@@ -99,7 +99,6 @@ for (const width of [390, 1280]) {
     await page.getByRole("option", { name: /^USD/ }).click();
     await original.fill("25");
     await expect(converted).toHaveJSProperty("readOnly", true);
-    await expect(converted).toHaveCSS("border-top-style", "dashed");
     await expect(converted).toHaveValue("20");
 
     const convertedBox = await converted.boundingBox();

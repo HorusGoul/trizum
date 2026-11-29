@@ -51,6 +51,13 @@ these fixture-based tests. Importing an expense file does not copy boosts.
   shortcut for "already joined party" setup because it seeds the party doc
   directly and then completes membership selection through the real join UI.
 - Page objects should stay focused on visible interaction and assertions.
+- Locate elements by role, label, text, or a `data-testid` / `data-*` attribute,
+  never by a styling class, and do not assert decorative CSS (colours, borders,
+  radii, shadows). A restyle must not break a journey; the visual parity suite
+  owns the look. The `trizum-e2e/no-class-selectors` and
+  `trizum-e2e/no-decorative-css-assertions` lint rules in
+  [`tools/oxlint/e2e`](../../../tools/oxlint/e2e) enforce this. When a CSS value is
+  the behaviour under test, disable the rule on that line with a reason.
 - Avoid hiding a journey's core user actions inside the fixture. If a step is
   what the ticket is validating, keep that interaction in the spec or page
   object even when seeded helpers are available.
@@ -194,3 +201,24 @@ after it lands on the default branch, so its own introduction PR needs a manuall
 prepared example. Older PR branches also need to incorporate the new reporter
 from `main` before they can produce the data artifact. It never publishes from
 a PR's untrusted workflow code.
+
+## Visual review gallery
+
+Use the gallery to look at every screen in dark and light mode while changing
+styles. It is a review aid, not a test: nothing compares the screenshots.
+
+- `vp run --filter @trizum/pwa review` serves the gallery on
+  `http://127.0.0.1:4310` (override with `VISUAL_REVIEW_PORT`). The page updates
+  on its own whenever a screenshot changes. Its Recapture button runs the capture
+  suite; with text in the filter box it recaptures only the matching screens.
+- `vp run --filter @trizum/pwa review:capture` runs the capture suite alone. Pass
+  `--grep <screen id>` to limit it, or `--grep light` for one mode.
+
+Screenshots land in `packages/pwa/visual-review/`, which is not committed. The
+capture suite builds and previews the app like `test:e2e`; without Cloudflare
+credentials, prefix either command with `CI=1`.
+
+[`review/screens.ts`](./review/screens.ts) lists the screens and their order, and
+[`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach
+each one. Adding an entry to the list without its steps is a type error. The app
+boots with a fixed dark class, so light mode is captured by removing it.

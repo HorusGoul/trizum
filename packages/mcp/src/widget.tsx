@@ -48,13 +48,13 @@ export function PartyCard({
     }).format(Number(amount));
 
   return (
-    <main className="text-accent-950 dark:text-accent-50 space-y-6 p-5 text-sm sm:p-6">
+    <main className="space-y-6 p-5 text-sm text-neutral-950 sm:p-6 dark:text-neutral-50">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold tracking-tight wrap-anywhere">
           {party.symbol} {party.name}
         </h1>
         {party.description && (
-          <p className="text-accent-700 dark:text-accent-200 leading-relaxed wrap-anywhere">
+          <p className="leading-relaxed wrap-anywhere text-neutral-600 dark:text-neutral-400">
             {party.description}
           </p>
         )}
@@ -63,7 +63,7 @@ export function PartyCard({
         <h2 id="balances-heading" className="text-base font-semibold">
           {labels.balancesLabel}
         </h2>
-        <ul className="divide-accent-100 dark:divide-accent-800 divide-y">
+        <ul className="divide-y divide-neutral-950/10 dark:divide-white/10">
           {party.participants.map((person) => (
             <li key={person.id} className="flex items-center gap-3 py-3">
               <span aria-hidden="true">
@@ -80,7 +80,7 @@ export function PartyCard({
           <h2 id="expenses-heading" className="text-base font-semibold">
             {labels.expensesLabel}
           </h2>
-          <ul className="divide-accent-100 dark:divide-accent-800 divide-y">
+          <ul className="divide-y divide-neutral-950/10 dark:divide-white/10">
             {party.expenses.map((expense) => (
               <li key={expense.id} className="flex items-center justify-between gap-4 py-3">
                 <span className="min-w-0 wrap-anywhere">{expense.name}</span>

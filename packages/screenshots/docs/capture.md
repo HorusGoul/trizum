@@ -15,8 +15,9 @@ organization:
 5. Stats — show group and participant totals.
 6. Group members — show how a person selects their identity.
 
-The output uses high-contrast localized copy, a restrained per-scene accent,
-embedded Inter fonts, and a lightweight device treatment that keeps the real app
+The output follows the app's monochrome design language: a black canvas, neutral
+shades, and one accent kept for the eyebrow. It uses high-contrast localized
+copy, embedded Inter fonts, and a borderless device treatment that keeps the real app
 UI as the focal point. Store previews are generated under `previews/` for local
 review and CI artifact upload rather than source control.
 

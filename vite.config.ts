@@ -35,6 +35,7 @@ const ignorePatterns = [
   "**/storybook-static/**",
   "**/visual-results/**",
   "**/visual-report/**",
+  "**/visual-review/**",
   "packages/ui/src/generated/**",
   "packages/mcp/src/generated/**",
   "**/locales/*/messages.ts",
@@ -93,6 +94,14 @@ const toolingConfig = {
       {
         name: "anti-slop",
         specifier: "./tools/oxlint/anti-slop/index.ts",
+      },
+      {
+        name: "trizum-design",
+        specifier: "./tools/oxlint/design/index.ts",
+      },
+      {
+        name: "trizum-e2e",
+        specifier: "./tools/oxlint/e2e/index.ts",
       },
       {
         name: "vite-plus",
@@ -168,6 +177,28 @@ const toolingConfig = {
         ],
         rules: {
           "react/only-export-components": "off",
+        },
+      },
+      {
+        files: [
+          "packages/pwa/src/**/*.{ts,tsx}",
+          "packages/ui/src/**/*.{ts,tsx}",
+          "packages/ui/stories/**/*.{ts,tsx}",
+          "packages/mcp/src/**/*.{ts,tsx}",
+          "src/**/*.{ts,tsx}",
+          "stories/**/*.{ts,tsx}",
+        ],
+        rules: {
+          // White surfaces must use the surface utilities so nested fields pick the right fill.
+          "trizum-design/prefer-surface-utility": "error",
+        },
+      },
+      {
+        files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts"],
+        rules: {
+          // Browser tests must survive a restyle: no styling-class selectors, no decorative CSS assertions.
+          "trizum-e2e/no-class-selectors": "error",
+          "trizum-e2e/no-decorative-css-assertions": "error",
         },
       },
       {

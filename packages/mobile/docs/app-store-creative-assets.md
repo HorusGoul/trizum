@@ -20,8 +20,8 @@ The [generation guide](../../screenshots/docs/creative-assets.md) covers local
 previews, exports, validation, and explicit selection. Generation writes ignored
 drafts. Only `creative:prepare` copies reviewed files into this selected manifest.
 The manifest selects the approved header videos and concept A (Shared adventures)
-search images in English and Spanish. The search images retain the original
-concept styling and are 1920 × 1280 RGB PNGs. Other search concepts remain drafts.
+search images in English and Spanish. The header and search images follow the
+app's monochrome design language; the search images are 1920 × 1280 RGB PNGs. Other search concepts remain drafts.
 
 `deploy_appstore_full` calls `upload_creative_assets` after `deliver` creates or
 updates the version and before submitting it for review. The lane uses the

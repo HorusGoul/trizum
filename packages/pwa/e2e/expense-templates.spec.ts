@@ -263,7 +263,7 @@ test.describe("Expense templates", () => {
   });
 
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`keeps the sheet border at the screen edge during overdrag in ${colorScheme} mode`, async ({
+    test(`keeps the sheet surface at the screen edge during overdrag in ${colorScheme} mode`, async ({
       harness,
       page,
     }) => {
@@ -311,8 +311,6 @@ test.describe("Expense templates", () => {
           return box ? box.y + box.height : Infinity;
         })
         .toBeLessThan(824);
-      await expect(container).toHaveCSS("border-bottom-width", "0px");
-      await expect(surface).toHaveCSS("border-bottom-width", "1px");
       await expect
         .poll(async () => {
           const box = await surface.boundingBox();

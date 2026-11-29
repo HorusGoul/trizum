@@ -218,6 +218,32 @@ export default defineConfig(({ mode }) => {
             "codegen",
           ],
         },
+        "review:capture": {
+          command: "vp exec playwright test --config playwright.review.config.ts",
+          cache: false,
+          dependsOn: [
+            "@trizum/mcp#build",
+            "@trizum/analytics#build",
+            "@trizum/logging#build",
+            "@trizum/react-suspense-cache#build",
+            "@trizum/revenuecat-api#build",
+            "@trizum/ui#build",
+            "codegen",
+          ],
+        },
+        review: {
+          command: "node e2e/review/server.ts",
+          cache: false,
+          dependsOn: [
+            "@trizum/mcp#build",
+            "@trizum/analytics#build",
+            "@trizum/logging#build",
+            "@trizum/react-suspense-cache#build",
+            "@trizum/revenuecat-api#build",
+            "@trizum/ui#build",
+            "codegen",
+          ],
+        },
         "test:e2e:prebuilt": {
           command: "PLAYWRIGHT_SKIP_BUILD=true vp exec playwright test",
           cache: false,

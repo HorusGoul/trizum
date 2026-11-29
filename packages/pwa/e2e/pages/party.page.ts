@@ -188,7 +188,7 @@ export class PartyPage {
 
   private settlementActionCard(action: SettlementAction) {
     return this.page
-      .locator("div.rounded-xl")
+      .getByTestId("balance-action-card")
       .filter({ hasText: action.fromLabel })
       .filter({ hasText: action.toLabel })
       .filter({
