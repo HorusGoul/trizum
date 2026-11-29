@@ -35,6 +35,7 @@ const ignorePatterns = [
   "**/storybook-static/**",
   "**/visual-results/**",
   "**/visual-report/**",
+  "**/visual-review/**",
   "packages/ui/src/generated/**",
   "packages/mcp/src/generated/**",
   "**/locales/*/messages.ts",
