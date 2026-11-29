@@ -165,7 +165,7 @@ function Who() {
                   value={participant.id}
                   className={({ isFocusVisible, isSelected, isPressed }) =>
                     cn(
-                      "group shadow-surface relative flex cursor-default rounded-2xl bg-white px-4 py-3 outline-hidden transition-colors dark:bg-neutral-900",
+                      "group relative flex cursor-default rounded-2xl bg-white px-4 py-3 outline-hidden transition-colors dark:bg-neutral-900",
                       isSelected && "ring-2 ring-accent-500 ring-inset dark:ring-accent-400",
                       isFocusVisible &&
                         "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-100 dark:ring-accent-400 dark:ring-offset-black",

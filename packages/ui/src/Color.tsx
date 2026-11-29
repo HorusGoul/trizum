@@ -53,7 +53,7 @@ function ColorArea({ className, ...props }: AriaColorAreaProps) {
   return (
     <AriaColorArea
       className={composeRenderProps(className, (className) =>
-        cn("size-[192px] shrink-0 rounded-2xl shadow-surface", className),
+        cn("size-[192px] shrink-0 rounded-2xl", className),
       )}
       {...props}
     />

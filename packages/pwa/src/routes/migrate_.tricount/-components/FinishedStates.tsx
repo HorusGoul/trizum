@@ -36,7 +36,7 @@ export function ErrorState({ onCheckLink }: { onCheckLink: () => void }) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center">
       <div className="w-full max-w-sm px-4 py-8 text-center">
-        <div className="shadow-surface mx-auto mb-5 flex size-13 items-center justify-center rounded-full bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">
+        <div className="mx-auto mb-5 flex size-13 items-center justify-center rounded-full bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">
           <Icon icon="lucide.unlink" />
         </div>
         <h1

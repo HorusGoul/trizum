@@ -6,7 +6,7 @@ import { cn } from "@trizum/ui/utils";
 export function NoActivePartiesCard() {
   return (
     <section className="flex flex-col items-center justify-center gap-5 px-4 py-12 text-center">
-      <div className="shadow-surface rounded-full bg-white p-4 text-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+      <div className="rounded-full bg-white p-4 text-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
         <Icon icon="lucide.folder-archive" width={22} height={22} />
       </div>
 

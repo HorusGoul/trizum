@@ -16,15 +16,18 @@ scale follows the user's chosen hue at runtime.
 | Surface (cards, grouped lists, fields)            | `bg-white`                | `dark:bg-neutral-900`     |
 | Fill inside a surface (chips, wells, nested rows) | `bg-neutral-100`          | `dark:bg-neutral-800`     |
 | Overlay (menus, popovers, tooltips, dialogs)      | `bg-white`                | `dark:bg-neutral-800`     |
-| Sheet                                             | `bg-neutral-100`          | `dark:bg-neutral-900`     |
+| Sheet                                             | `bg-white`                | `dark:bg-neutral-900`     |
 | Hover / pressed tint on any surface               | `bg-neutral-950/5`, `/10` | `dark:bg-white/10`, `/15` |
 | Primary text                                      | `text-neutral-950`        | `dark:text-neutral-50`    |
 | Secondary text                                    | `text-neutral-600`        | `dark:text-neutral-400`   |
 | Tertiary text, placeholders, disabled             | `text-neutral-400`        | `dark:text-neutral-500`   |
 
-Inside a sheet or overlay, step one shade up for nested surfaces: cards in a
-dark sheet use `dark:bg-neutral-800`, fills inside those use
-`dark:bg-neutral-700`. Pure black is reserved for the canvas.
+Surfaces separate by shade, not by shadow, the way iOS system backgrounds do: a
+white card on the grey canvas, a grey fill on a white card. Sheets and overlays
+are white in light mode, so anything nested in them uses the fill shade
+(`bg-neutral-100`) instead of white. In dark mode, step one shade up for nested
+surfaces: cards in a dark sheet use `dark:bg-neutral-800`, fills inside those
+use `dark:bg-neutral-700`. Pure black is reserved for the canvas.
 
 ### Where accent belongs
 
@@ -47,19 +50,26 @@ validation, and destructive actions. Avatars keep their own palette.
 ## Borders and elevation
 
 Do not draw borders around containers, cards, fields, buttons, or overlays.
-Separate layers with the shade steps above and the elevation tokens:
+Resting surfaces (cards, grouped lists, fields, buttons) carry no shadow in
+either mode; the shade steps above separate them. Shadows are reserved for
+layers that float above the page:
 
-- `shadow-surface`: cards and fields resting on the canvas.
 - `shadow-raised`: floating controls such as a floating action button, a
-  sticky bar, or a dragged item.
+  sticky bar, a switch thumb, or a dragged item.
 - `shadow-overlay`: anything that overlaps other UI — menus, popovers, select
   lists, tooltips, toasts, dialogs, and sheets.
 
-The tokens switch in dark mode: resting surfaces lose their shadow and rely on
-shade, while raised and overlay layers keep a deep shadow plus a faint top
+The tokens switch in dark mode, where they keep a deep shadow plus a faint top
 highlight so a menu stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
+
+Fields are the one exception to "no edge": in light mode they keep a faint
+inset ring (`inset-ring-neutral-950/5`) so a white field still reads on a white
+card, sheet, or overlay.
+
+Secondary actions use `color="neutral"`. Reserve `color="input-like"` for
+triggers that behave like a field, such as a picker button.
 
 Rows inside a grouped list may be separated by a hairline:
 `divide-y divide-neutral-950/5 dark:divide-white/10`. Prefer spacing where it

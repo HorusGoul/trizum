@@ -19,7 +19,7 @@ export function SheetSurface({
       <motion.div
         aria-hidden="true"
         data-sheet-surface=""
-        className="shadow-overlay pointer-events-none absolute inset-x-0 top-0 rounded-t-[2rem] bg-neutral-100 dark:bg-neutral-900"
+        className="shadow-overlay pointer-events-none absolute inset-x-0 top-0 rounded-t-[2rem] bg-white dark:bg-neutral-900"
         style={{ bottom }}
       />
       <div

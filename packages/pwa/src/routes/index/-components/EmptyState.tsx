@@ -44,7 +44,7 @@ export function EmptyState() {
           className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
             cn(
               defaultClassName,
-              "shadow-surface flex w-full scale-100 items-center gap-3 rounded-3xl bg-white p-4 text-start outline-hidden transition-all duration-200 dark:bg-neutral-900 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:p-3 [@media(max-height:600px)]:p-2!",
+              "flex w-full scale-100 items-center gap-3 rounded-3xl bg-white p-4 text-start outline-hidden transition-all duration-200 dark:bg-neutral-900 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:p-3 [@media(max-height:600px)]:p-2!",
               isHovered && "bg-neutral-50 dark:bg-neutral-800/50",
               isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
               isPressed && "scale-[0.98]",

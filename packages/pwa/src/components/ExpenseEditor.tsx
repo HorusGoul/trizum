@@ -760,7 +760,7 @@ function ParticipantItem({
   return (
     <div
       data-presence-element-id={`participant-${participant.id}`}
-      className="shadow-surface grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center justify-between rounded-2xl bg-white pr-3 dark:bg-neutral-900"
+      className="grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center justify-between rounded-2xl bg-white pr-3 dark:bg-neutral-900"
     >
       <div className="flex h-full items-center gap-3">
         <Checkbox
@@ -1002,7 +1002,7 @@ function ReceiptPhotosField({
         }}
       >
         {value.length === 0 ? (
-          <div className="shadow-surface flex h-32 w-32 flex-col items-center justify-center rounded-2xl bg-white p-4 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+          <div className="flex h-32 w-32 flex-col items-center justify-center rounded-2xl bg-white p-4 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
             <span className="text-center text-sm">
               <Trans>Upload or capture an image of your receipt</Trans>
             </span>
@@ -1150,7 +1150,7 @@ function AddPhotoButton({ onPhoto }: AddPhotoButtonProps) {
     <div className="flex h-32 w-max shrink-0 flex-col gap-2">
       <Button
         onPress={() => void openCamera()}
-        color="input-like"
+        color="neutral"
         className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
       >
         <Icon icon="lucide.camera" className="h-5 w-5" />
@@ -1159,7 +1159,7 @@ function AddPhotoButton({ onPhoto }: AddPhotoButtonProps) {
 
       <Button
         onPress={openGallery}
-        color="input-like"
+        color="neutral"
         className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
       >
         <Icon icon="lucide.image-up" className="h-5 w-5" />

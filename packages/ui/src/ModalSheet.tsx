@@ -386,10 +386,10 @@ export function ModalSheetChoice({
       {...props}
       className={composeRenderProps(className, (className, state) =>
         cn(
-          "min-h-16 w-full flex-row-reverse gap-4 rounded-2xl bg-white px-4 py-2.5 text-left shadow-surface dark:bg-neutral-800",
+          "min-h-16 w-full flex-row-reverse gap-4 rounded-2xl bg-neutral-100 px-4 py-2.5 text-left dark:bg-neutral-800",
           sheetRowFeedback(state, "default"),
-          (state.isHovered || state.isFocusVisible) && "bg-neutral-50 dark:bg-neutral-700",
-          state.isPressed && "bg-neutral-100 dark:bg-neutral-700",
+          (state.isHovered || state.isFocusVisible) && "bg-neutral-200 dark:bg-neutral-700",
+          state.isPressed && "bg-neutral-200 dark:bg-neutral-700",
           className,
         ),
       )}

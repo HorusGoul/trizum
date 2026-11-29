@@ -33,11 +33,11 @@ interface StatusAppearance {
 
 const statusAppearances: Record<ExpenseEditorValidationStatus, StatusAppearance> = {
   pristine: {
-    className: "bg-white text-neutral-600 shadow-surface dark:bg-neutral-900 dark:text-neutral-400",
+    className: "bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
     icon: "lucide.badge-info",
   },
   incomplete: {
-    className: "bg-white text-neutral-600 shadow-surface dark:bg-neutral-900 dark:text-neutral-400",
+    className: "bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
     icon: "lucide.badge-info",
   },
   valid: {

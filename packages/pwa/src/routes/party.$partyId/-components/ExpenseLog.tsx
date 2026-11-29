@@ -250,7 +250,7 @@ function ExpenseTemplateSheetAction({
     >
       <span
         aria-hidden="true"
-        className="shadow-surface flex size-10 items-center justify-center rounded-full bg-white text-xl dark:bg-neutral-800"
+        className="flex size-10 items-center justify-center rounded-full bg-neutral-100 text-xl dark:bg-neutral-800"
       >
         {symbol}
       </span>

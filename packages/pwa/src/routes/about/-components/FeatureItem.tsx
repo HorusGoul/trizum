@@ -11,7 +11,7 @@ export function FeatureItem({ icon, title, description }: FeatureItemProps) {
   return (
     <li className="flex gap-3">
       <div className="shrink-0">
-        <div className="shadow-surface flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-neutral-900">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-neutral-900">
           <Icon
             icon={icon}
             width={20}

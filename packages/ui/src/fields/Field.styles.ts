@@ -4,13 +4,13 @@ import { cn, cva } from "../utils.js";
  * Borderless field surface shared by inputs, select triggers, date fields, and
  * `input-like` buttons.
  *
- * Light mode: white with `shadow-surface`, plus a faint inset ring so the field
- * still reads on a white card or overlay. Dark mode: a translucent white fill,
+ * Light mode: white with a faint inset ring, so the field reads on the grey
+ * canvas and on a white card, sheet, or overlay alike. Fields carry no shadow. Dark mode: a translucent white fill,
  * which matches `neutral-900` on the black canvas and always lands one step
  * lighter than the card, sheet, or overlay the field sits on.
  */
 export const fieldSurface =
-  "bg-white text-neutral-950 shadow-surface inset-ring inset-ring-neutral-950/5 dark:bg-white/10 dark:text-neutral-50 dark:inset-ring-0";
+  "bg-white text-neutral-950 inset-ring inset-ring-neutral-950/5 dark:bg-white/10 dark:text-neutral-50 dark:inset-ring-0";
 
 /** Accent focus ring and danger ring for invalid fields. */
 export const fieldFocusRing = cn([

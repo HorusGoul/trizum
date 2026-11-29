@@ -26,7 +26,7 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
       className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
         cn(
           defaultClassName,
-          "shadow-surface flex min-h-24 w-full scale-100 rounded-3xl bg-white px-5 py-4 text-start outline-hidden transition-all duration-200 ease-in-out dark:bg-neutral-900",
+          "flex min-h-24 w-full scale-100 rounded-3xl bg-white px-5 py-4 text-start outline-hidden transition-all duration-200 ease-in-out dark:bg-neutral-900",
           (isHovered || isFocusVisible) && "bg-neutral-50 dark:bg-neutral-800",
           isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
           isPressed && "scale-[0.97] bg-neutral-50 dark:bg-neutral-800",

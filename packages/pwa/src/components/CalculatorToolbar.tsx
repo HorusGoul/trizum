@@ -1481,7 +1481,7 @@ function CalculatorExpressionDisplay({
   return (
     <div
       ref={expressionRef}
-      className="shadow-surface flex cursor-text touch-none items-center overflow-hidden rounded-2xl bg-white px-4 py-2 inset-ring inset-ring-neutral-950/5 select-none dark:bg-white/10 dark:inset-ring-0"
+      className="flex cursor-text touch-none items-center overflow-hidden rounded-2xl bg-neutral-100 px-4 py-2 select-none dark:bg-white/10"
     >
       <span
         ref={expressionScrollRef}
@@ -1576,7 +1576,7 @@ function CalculatorKeypad({
       {["7", "8", "9"].map((digit) => (
         <Button
           key={digit}
-          color="input-like"
+          color="neutral"
           aria-label={digit}
           onPress={() => onInsert(digit)}
           className={digitButtonClassName}
@@ -1596,7 +1596,7 @@ function CalculatorKeypad({
       {["4", "5", "6"].map((digit) => (
         <Button
           key={digit}
-          color="input-like"
+          color="neutral"
           aria-label={digit}
           onPress={() => onInsert(digit)}
           className={digitButtonClassName}
@@ -1616,7 +1616,7 @@ function CalculatorKeypad({
       {["1", "2", "3"].map((digit) => (
         <Button
           key={digit}
-          color="input-like"
+          color="neutral"
           aria-label={digit}
           onPress={() => onInsert(digit)}
           className={digitButtonClassName}
@@ -1634,7 +1634,7 @@ function CalculatorKeypad({
       </Button>
 
       <Button
-        color="input-like"
+        color="neutral"
         aria-label="0"
         onPress={() => onInsert("0")}
         className={digitButtonClassName}
@@ -1642,7 +1642,7 @@ function CalculatorKeypad({
         0
       </Button>
       <Button
-        color="input-like"
+        color="neutral"
         aria-label={t`Decimal point`}
         onPress={() => onInsert(".")}
         className={digitButtonClassName}

@@ -22,7 +22,7 @@ export function PartySettingsLink({
     <Link
       to={to}
       params={{ partyId }}
-      className="shadow-surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-20 w-full scale-100 items-center gap-3 rounded-3xl bg-white px-4 py-3 text-left outline-hidden transition-all duration-200 ease-in-out hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:bg-neutral-900 dark:hover:bg-neutral-800"
+      className="focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-20 w-full scale-100 items-center gap-3 rounded-3xl bg-white px-4 py-3 text-left outline-hidden transition-all duration-200 ease-in-out hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:bg-neutral-900 dark:hover:bg-neutral-800"
     >
       {badge}
 

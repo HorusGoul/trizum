@@ -21,7 +21,7 @@ export function DestinationPartyCard({
     <button
       type="button"
       className={cn(
-        "shadow-surface w-full rounded-3xl bg-white p-5 text-left transition-all duration-200 ease-in-out dark:bg-neutral-900",
+        "w-full rounded-3xl bg-white p-5 text-left transition-all duration-200 ease-in-out dark:bg-neutral-900",
         "active:scale-[0.99] hover:bg-neutral-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:hover:bg-neutral-800 dark:focus-visible:ring-accent-400",
       )}
       onClick={onPress}

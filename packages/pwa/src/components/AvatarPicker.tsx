@@ -164,7 +164,7 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
       <div className="flex h-32 w-max shrink-0 flex-col gap-2">
         <Button
           onPress={() => void openCamera()}
-          color="input-like"
+          color="neutral"
           className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
         >
           <Icon icon="lucide.camera" className="h-5 w-5" />
@@ -173,7 +173,7 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
 
         <Button
           onPress={openGallery}
-          color="input-like"
+          color="neutral"
           className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
         >
           <Icon icon="lucide.image-up" className="h-5 w-5" />

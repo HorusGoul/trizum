@@ -785,7 +785,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
         </output>
         {sessionStatus === "unavailable" ? (
           <Button
-            color="input-like"
+            color="neutral"
             pressAction={async () => {
               await session.refetch();
             }}

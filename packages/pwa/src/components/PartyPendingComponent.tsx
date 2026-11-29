@@ -97,7 +97,7 @@ export function PartyPendingComponent() {
 
       {/* Tips section - visible immediately */}
       <div className="mt-8 w-full max-w-sm">
-        <div className="shadow-surface relative overflow-hidden rounded-3xl bg-white p-5 dark:bg-neutral-900">
+        <div className="relative overflow-hidden rounded-3xl bg-white p-5 dark:bg-neutral-900">
           <div className="absolute top-4 right-4 text-neutral-300 dark:text-neutral-600">
             <Icon icon="lucide.lightbulb" width={20} height={20} />
           </div>
@@ -142,7 +142,7 @@ export function PartyPendingComponent() {
           {/* Collapsible insights */}
           <Disclosure>
             {({ isExpanded }) => (
-              <div className="shadow-surface rounded-3xl bg-white dark:bg-neutral-900">
+              <div className="rounded-3xl bg-white dark:bg-neutral-900">
                 <AriaButton
                   slot="trigger"
                   className="data-[focus-visible]:ring-accent-500 dark:data-[focus-visible]:ring-accent-400 flex w-full items-center justify-between gap-2 rounded-3xl px-5 py-4 text-neutral-600 outline-hidden data-[focus-visible]:ring-2 dark:text-neutral-400"
