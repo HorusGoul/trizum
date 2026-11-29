@@ -21,9 +21,8 @@ All source lives in [`src/creative-assets`](../src/creative-assets/):
 | `manifest.ts`, `schema.ts`            | File inspection and explicit release selection                   |
 
 The release selection includes the approved header and search concept A (Shared
-adventures) in English and Spanish. The sources follow the app's monochrome design language (black canvas, neutral
-shades, one accent), so newly generated drafts no longer match the selected
-release files until they are reviewed and selected again. Concepts B and C remain drafts. Header financial examples use integer cents. When changing
+adventures) in English and Spanish. Both follow the app's monochrome design language (black canvas, neutral shades,
+one accent). Concepts B and C remain drafts. Header financial examples use integer cents. When changing
 expenses or repayments, update the matching story amounts and states together;
 the ledger tests check zero-sum balances and settlement through every frame.
 

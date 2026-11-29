@@ -4,7 +4,7 @@
     {
       "locale": "en-US",
       "path": "en-US/header.mp4",
-      "sha256": "bb0c3017899898f7b44298baf5efefa60285a7b3661a404e188115396f330eda",
+      "sha256": "0ab0cdaee60d71b855479f0fdd0fb315be441d35dc766866db802ccc300518ed",
       "placement_type": "PRODUCT_PAGE_HEADER_ASSET",
       "media_type": "video",
       "width": 3840,
@@ -16,7 +16,7 @@
     {
       "locale": "es-ES",
       "path": "es-ES/header.mp4",
-      "sha256": "fe72fb3595c52e9bccd393582294fd1eb0471c88eba93080552400a1a751caf1",
+      "sha256": "df0433c36204cf82881b8122cbd0a8ce5429a7f8be815a1c1cacd444117ef251",
       "placement_type": "PRODUCT_PAGE_HEADER_ASSET",
       "media_type": "video",
       "width": 3840,
@@ -32,7 +32,7 @@
       "media_type": "image",
       "width": 1920,
       "height": 1280,
-      "sha256": "5d5b95c26474a798dd7aa35b0e3a9ef29099e257a4091e0c5812d76e81f94202"
+      "sha256": "246340971772ebb81dc9a2c1e0b20baadb6cc7c5857c8c842da363095e347b48"
     },
     {
       "locale": "es-ES",
@@ -41,7 +41,7 @@
       "media_type": "image",
       "width": 1920,
       "height": 1280,
-      "sha256": "ea311dc1707a3aeb3a64ffbf3f066fde6fccabd1e65db7ee7e0ef82daf02e601"
+      "sha256": "3776f2079e9ecf745f59a4117a7672c3e39b74caead0134a40418a365f05cfbb"
     }
   ]
 }
