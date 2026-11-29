@@ -1,6 +1,6 @@
 Selected App Store creative assets
 
-The manifest.json file selects the exact reviewed files that the next full App Store release will upload and attach. It selects the approved English and Spanish animated headers and concept A (Shared adventures) search images, preserving the search concept's original style.
+The manifest.json file selects the exact reviewed files that the next full App Store release will upload and attach. It selects the approved English and Spanish animated headers and concept A (Shared adventures) search images.
 
 Editable source: packages/screenshots/src/creative-assets/
 Generation, preview, validation, and selection commands: packages/screenshots/docs/creative-assets.md
