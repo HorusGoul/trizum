@@ -19,12 +19,12 @@ export function SheetSurface({
       <motion.div
         aria-hidden="true"
         data-sheet-surface=""
-        className="shadow-overlay pointer-events-none absolute inset-x-0 top-0 rounded-t-[2rem] bg-white dark:bg-neutral-900"
+        className="surface shadow-overlay pointer-events-none absolute inset-x-0 top-0 rounded-t-[2rem] bg-white dark:bg-neutral-900"
         style={{ bottom }}
       />
       <div
         className={cn(
-          "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[2rem] text-neutral-950 dark:text-neutral-50",
+          "surface relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[2rem] text-neutral-950 dark:text-neutral-50",
           contentClassName,
         )}
       >

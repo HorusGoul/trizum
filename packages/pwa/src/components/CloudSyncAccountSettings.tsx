@@ -152,7 +152,7 @@ function CloudSettingsItem({
     <span className="flex w-full items-center gap-3">
       <span
         className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
+          "surface flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-700 dark:bg-neutral-900 dark:text-neutral-50",
           tone === "danger" &&
             "bg-danger-50 text-danger-600 dark:bg-danger-950/50 dark:text-danger-300",
         )}
@@ -191,7 +191,7 @@ function CloudSettingsItem({
       ) : statusLabel ? (
         <span
           className={cn(
-            "ml-2 shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300",
+            "surface ml-2 shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300",
             tone === "danger" &&
               "bg-danger-50 text-danger-700 dark:bg-danger-950/50 dark:text-danger-300",
           )}

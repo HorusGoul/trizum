@@ -22,7 +22,7 @@ function ListBox<T extends object>({ className, ...props }: AriaListBoxProps<T>)
       className={composeRenderProps(className, (className) =>
         cn(
           className,
-          "group overflow-auto rounded-3xl bg-white p-2 text-neutral-950 outline-hidden dark:bg-neutral-900 dark:text-neutral-50",
+          "surface group overflow-auto rounded-3xl bg-white p-2 text-neutral-950 outline-hidden dark:bg-neutral-900 dark:text-neutral-50",
           /* Empty */
           "data-[empty]:p-6 data-[empty]:text-center data-[empty]:text-sm",
         ),

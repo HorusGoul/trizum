@@ -162,7 +162,7 @@ export function EmojiPicker({
         aria-label={ariaLabel ?? t`Select emoji`}
         className={composeRenderProps(className, (className) =>
           cn(
-            "flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-2xl inset-ring inset-ring-neutral-950/5 transition-all dark:bg-white/10 dark:inset-ring-0",
+            "flex h-10 w-10 items-center justify-center rounded-2xl bg-(--field-fill) text-2xl transition-all dark:bg-white/10",
             "data-[hovered]:bg-neutral-50 dark:data-[hovered]:bg-white/15",
             "data-[focus-visible]:outline-hidden data-[focus-visible]:ring-2 data-[focus-visible]:ring-accent-500 dark:data-[focus-visible]:ring-accent-400",
             "data-[pressed]:scale-95",

@@ -95,7 +95,7 @@ function RouteComponent() {
       </div>
 
       <div className="container flex flex-col gap-4 px-4 pt-4">
-        <div className="flex rounded-3xl bg-white p-5 dark:bg-neutral-900">
+        <div className="surface flex rounded-3xl bg-white p-5 dark:bg-neutral-900">
           <div className="flex flex-1 flex-col">
             <span className="text-lg font-medium text-neutral-950 dark:text-neutral-50">
               {from.name} {fromId === me.id ? t`(me)` : ""}
@@ -135,7 +135,7 @@ function RouteComponent() {
           </Alert>
         ) : null}
 
-        <div className="divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
+        <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
           {paymentMethodTypes.map((type) => {
             const details = methods[type];
 

@@ -123,7 +123,7 @@ function AiInvite() {
       </div>
 
       {!platform && (
-        <section className="flex flex-col items-center gap-3 rounded-3xl bg-white p-5 dark:bg-neutral-900">
+        <section className="surface flex flex-col items-center gap-3 rounded-3xl bg-white p-5 dark:bg-neutral-900">
           <h3 className="font-medium">
             <Trans>Open this invite on your phone</Trans>
           </h3>

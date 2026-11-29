@@ -298,7 +298,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
         ) : null}
       </section>
 
-      <section className="rounded-3xl bg-white p-5 text-neutral-950 lg:p-6 dark:bg-neutral-900 dark:text-white">
+      <section className="surface rounded-3xl bg-white p-5 text-neutral-950 lg:p-6 dark:bg-neutral-900 dark:text-white">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="text-[11px] font-semibold tracking-[0.24em] text-neutral-600 uppercase dark:text-neutral-400">
@@ -445,7 +445,7 @@ function StatsSummaryCard({
 
 function StatsPodium({ currency, currentParticipantId, first, second, third }: StatsPodiumProps) {
   return (
-    <div className="rounded-3xl bg-white p-4 dark:bg-neutral-900">
+    <div className="surface rounded-3xl bg-white p-4 dark:bg-neutral-900">
       <div className="grid grid-cols-3 items-end gap-3">
         {second ? (
           <SecondPlacePodiumColumn
@@ -670,7 +670,7 @@ function StatsParticipantRow({
   const amountSizeClassName = getRankingAmountClassName(participant.totalSpent, "list");
 
   return (
-    <div className="rounded-3xl bg-white p-4 dark:bg-neutral-900">
+    <div className="surface rounded-3xl bg-white p-4 dark:bg-neutral-900">
       <div className="flex items-start gap-4">
         <StatsParticipantAvatar
           avatarId={avatarId}
@@ -837,7 +837,7 @@ function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
 
 function StatsEmptyState({ hasAnyTrackedExpense }: StatsEmptyStateProps) {
   return (
-    <div className="rounded-3xl bg-white p-6 text-center dark:bg-neutral-900">
+    <div className="surface rounded-3xl bg-white p-6 text-center dark:bg-neutral-900">
       <h2 className="text-xl font-semibold">
         {hasAnyTrackedExpense ? (
           <Trans>No spending stats for this timeframe</Trans>

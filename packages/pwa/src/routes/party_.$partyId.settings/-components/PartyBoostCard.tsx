@@ -43,7 +43,7 @@ export function PartyBoostCard({
 
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900">
+      <div className="surface flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900">
         <div className="flex items-start gap-3">
           <span className="text-accent-500 dark:text-accent-400 flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
             <Icon icon="lucide.sparkles" width={21} height={21} />

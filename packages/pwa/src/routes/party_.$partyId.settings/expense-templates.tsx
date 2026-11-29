@@ -266,7 +266,7 @@ function ExpenseTemplatesSettings() {
               </div>
 
               {templates.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-3xl bg-white px-6 py-8 text-center dark:bg-neutral-900">
+                <div className="surface flex flex-col items-center gap-2 rounded-3xl bg-white px-6 py-8 text-center dark:bg-neutral-900">
                   <Icon
                     icon="lucide.layout-template"
                     className="size-8 text-neutral-400 dark:text-neutral-500"
@@ -285,7 +285,7 @@ function ExpenseTemplatesSettings() {
                       key={template.id}
                       to="/party/$partyId/settings/expense-templates/$templateId"
                       params={{ partyId, templateId: template.id }}
-                      className="focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-18 items-center gap-3 rounded-3xl bg-white px-4 py-3 outline-hidden transition-all hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:bg-neutral-900 dark:hover:bg-neutral-800"
+                      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-18 items-center gap-3 rounded-3xl bg-white px-4 py-3 outline-hidden transition-all hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:bg-neutral-900 dark:hover:bg-neutral-800"
                     >
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl dark:bg-neutral-800">
                         {template.symbol}

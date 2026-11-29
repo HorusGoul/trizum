@@ -151,7 +151,7 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
         {value && (
           <Button
             color="transparent"
-            className="shadow-raised absolute top-1 right-1 h-auto w-auto rounded-full bg-white p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-50 dark:hover:bg-neutral-700"
+            className="surface shadow-raised absolute top-1 right-1 h-auto w-auto rounded-full bg-white p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-50 dark:hover:bg-neutral-700"
             onPress={handleRemoveAvatar}
             isDisabled={isUploading}
             aria-label={t`Remove avatar`}

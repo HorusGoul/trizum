@@ -19,7 +19,7 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
         <span className="font-medium">{t`Shares`}</span>
       </dt>
 
-      <dd className="overflow-hidden rounded-3xl bg-white dark:bg-neutral-900">
+      <dd className="surface overflow-hidden rounded-3xl bg-white dark:bg-neutral-900">
         <ul className="divide-y divide-neutral-950/5 dark:divide-white/10">
           {Object.entries(unitAmounts)
             .sort(([a], [b]) =>

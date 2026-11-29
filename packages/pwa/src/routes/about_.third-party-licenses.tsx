@@ -82,7 +82,7 @@ function ThirdPartyLicenses() {
           </Trans>
         </p>
 
-        <pre className="mb-8 overflow-x-auto rounded-3xl bg-white p-5 text-xs leading-relaxed break-words whitespace-pre-wrap text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50">
+        <pre className="surface mb-8 overflow-x-auto rounded-3xl bg-white p-5 text-xs leading-relaxed break-words whitespace-pre-wrap text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50">
           {content}
         </pre>
       </div>

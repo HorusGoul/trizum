@@ -691,7 +691,7 @@ function renderPrivacyPolicyContent() {
           <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
             11. Contact Us
           </h2>
-          <div className="rounded-3xl bg-white p-5 dark:bg-neutral-900">
+          <div className="surface rounded-3xl bg-white p-5 dark:bg-neutral-900">
             <p className="mb-2 text-neutral-600 dark:text-neutral-400">
               If you have any questions about this Privacy Policy, please contact us:
             </p>

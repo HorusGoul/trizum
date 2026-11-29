@@ -143,7 +143,7 @@ export function PremiumPaywall({
       >
         <Dialog
           aria-label={t`trizum Premium`}
-          className="shadow-overlay relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-white text-neutral-950 outline-hidden sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl dark:bg-neutral-800 dark:text-neutral-50"
+          className="surface shadow-overlay relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-white text-neutral-950 outline-hidden sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl dark:bg-neutral-800 dark:text-neutral-50"
         >
           <IconButton
             aria-label={t`Close Premium`}

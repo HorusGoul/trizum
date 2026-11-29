@@ -10,7 +10,7 @@ export function ProfileSetupCard() {
       className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
         cn(
           defaultClassName,
-          "flex scale-100 items-start gap-4 rounded-3xl bg-white p-4 text-start outline-hidden transition-all duration-200 ease-in-out dark:bg-neutral-900",
+          "surface flex scale-100 items-start gap-4 rounded-3xl bg-white p-4 text-start outline-hidden transition-all duration-200 ease-in-out dark:bg-neutral-900",
           isHovered && "bg-neutral-50 dark:bg-neutral-800/50",
           isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
           isPressed && "scale-95 bg-neutral-50 dark:bg-neutral-800/50",

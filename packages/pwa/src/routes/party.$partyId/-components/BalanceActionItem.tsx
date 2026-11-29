@@ -31,7 +31,7 @@ export function BalanceActionItem({
   return (
     <div
       data-testid="balance-action-card"
-      className="flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900"
+      className="surface flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900"
     >
       <div className="flex">
         <div className="flex flex-1 flex-col">

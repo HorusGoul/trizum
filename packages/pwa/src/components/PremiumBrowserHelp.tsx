@@ -16,7 +16,7 @@ export function PremiumBrowserHelp({ onClose }: { onClose: () => void }) {
       <Modal className="w-full max-w-[420px] outline-hidden">
         <Dialog
           aria-label={t`trizum Premium`}
-          className="shadow-overlay relative rounded-3xl bg-white p-6 text-neutral-950 outline-hidden dark:bg-neutral-800 dark:text-neutral-50"
+          className="surface shadow-overlay relative rounded-3xl bg-white p-6 text-neutral-950 outline-hidden dark:bg-neutral-800 dark:text-neutral-50"
         >
           <IconButton
             icon="lucide.x"

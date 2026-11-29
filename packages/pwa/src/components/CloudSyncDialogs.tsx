@@ -50,7 +50,7 @@ export function CloudSyncSwitchDialog({
       >
         <Dialog
           aria-label={t`Use trizum cloud on this device?`}
-          className="shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-3">
@@ -130,7 +130,7 @@ export function AuthCallbackErrorDialog({
       >
         <Dialog
           aria-label={content?.title ?? t`Authentication error`}
-          className="shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
         >
           {content ? (
             <div className="flex flex-col gap-5 p-5 sm:p-6">
@@ -203,7 +203,7 @@ export function CloudSyncSignInDialog({
       >
         <Dialog
           aria-label={t`Sign in`}
-          className="shadow-overlay relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-white outline-hidden sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl dark:bg-neutral-800"
+          className="surface shadow-overlay relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-white outline-hidden sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl dark:bg-neutral-800"
         >
           <IconButton
             aria-label={t`Close sign-in`}
@@ -419,7 +419,7 @@ export function CloudActionConfirmationDialog({
       >
         <Dialog
           aria-label={config?.title ?? t`Confirm action`}
-          className="shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
         >
           {config && action ? (
             <div className="flex flex-col gap-5 p-5 sm:p-6">
@@ -592,7 +592,7 @@ export function DeleteAccountDialog({
       >
         <Dialog
           aria-label={t`Delete account`}
-          className="shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
         >
           <form className="flex flex-col gap-5 p-5 sm:p-6" onSubmit={onSubmit}>
             <div className="flex flex-col gap-2">

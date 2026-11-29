@@ -33,11 +33,11 @@ interface StatusAppearance {
 
 const statusAppearances: Record<ExpenseEditorValidationStatus, StatusAppearance> = {
   pristine: {
-    className: "bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
+    className: "surface bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
     icon: "lucide.badge-info",
   },
   incomplete: {
-    className: "bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
+    className: "surface bg-white text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400",
     icon: "lucide.badge-info",
   },
   valid: {
@@ -188,7 +188,7 @@ function ExpenseEditorValidationDialog({ issues }: { issues: ExpenseEditorValida
       >
         <Dialog
           aria-label={t`Expense checks`}
-          className="shadow-overlay max-h-[inherit] overflow-y-auto rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface shadow-overlay max-h-[inherit] overflow-y-auto rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-3">

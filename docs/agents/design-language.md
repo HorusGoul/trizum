@@ -64,9 +64,11 @@ highlight so a menu stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
 
-Fields are the one exception to "no edge": in light mode they keep a faint
-inset ring (`inset-ring-neutral-950/5`) so a white field still reads on a white
-card, sheet, or overlay.
+Every white surface (card, grouped list, sheet, overlay) carries the `surface`
+utility next to its background classes: `surface bg-white dark:bg-neutral-900`.
+It sets the inherited `--field-fill` variable, so fields and field-like controls
+nested inside switch from white to the grey fill on their own and never need an
+edge to stay visible. Do not add rings or shadows to fields.
 
 Secondary actions use `color="neutral"`. Reserve `color="input-like"` for
 triggers that behave like a field, such as a picker button.
