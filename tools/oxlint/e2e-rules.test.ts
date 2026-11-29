@@ -1,0 +1,77 @@
+/// <reference types="node" />
+
+import { describe, it } from "node:test";
+import { RuleTester } from "vite-plus/lint/plugins-dev";
+import { noClassSelectorsRule } from "./e2e/rules/no-class-selectors.ts";
+import { noDecorativeCssAssertionsRule } from "./e2e/rules/no-decorative-css-assertions.ts";
+
+RuleTester.describe = (name, run) => {
+  void describe(name, run);
+};
+
+RuleTester.it = (name, run) => {
+  void it(name, run);
+};
+
+const tester = new RuleTester();
+
+tester.run("no-class-selectors", noClassSelectorsRule, {
+  valid: [
+    'page.getByRole("button", { name: "Pay" });',
+    'page.getByTestId("balance-action-card");',
+    'page.locator("[data-sheet-surface]");',
+    "page.locator('input[aria-label=\"Upload photo. Now\"]');",
+    "page.locator('a[href=\"https://trizum.app/x.png\"]');",
+    'page.locator(".react-modal-sheet-container");',
+    'page.locator("text=1.5 km");',
+    "page.locator(dynamicSelector);",
+    'page.getByText("div.rounded-xl");',
+  ],
+  invalid: [
+    {
+      code: 'page.locator("div.rounded-xl");',
+      errors: [{ messageId: "classSelector" }],
+    },
+    {
+      code: 'page.locator(".react-modal-sheet-container .bg-white");',
+      errors: [{ messageId: "classSelector" }],
+    },
+    {
+      code: 'page.locator(`[data-card="${id}"] > .shadow-surface`);',
+      errors: [{ messageId: "classSelector" }],
+    },
+    {
+      code: 'document.querySelector(".dark\\\\:bg-black");',
+      errors: [{ messageId: "classSelector" }],
+    },
+    {
+      code: 'element.closest("li.flex");',
+      errors: [{ messageId: "classSelector" }],
+    },
+  ],
+});
+
+tester.run("no-decorative-css-assertions", noDecorativeCssAssertionsRule, {
+  valid: [
+    'expect(sheet).toHaveCSS("transform", "none");',
+    'expect(backdrop).toHaveCSS("opacity", "1");',
+    'expect(main).toHaveCSS("padding", "20px");',
+    'expect(html).toHaveCSS("color-scheme", "dark");',
+    'expect(html).toHaveCSS("scrollbar-gutter", "stable");',
+    "expect(card).toHaveCSS(property, value);",
+  ],
+  invalid: [
+    ...[
+      "background-color",
+      "border-bottom-width",
+      "border-radius",
+      "border-top-style",
+      "box-shadow",
+      "color",
+      "outline-color",
+    ].map((property) => ({
+      code: `expect(card).toHaveCSS("${property}", value);`,
+      errors: [{ messageId: "decorativeCss" }],
+    })),
+  ],
+});

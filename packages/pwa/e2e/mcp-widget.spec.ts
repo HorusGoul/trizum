@@ -112,23 +112,6 @@ for (const outcome of ["success", "rejected", "unsupported"] as const) {
     await expect(frame.getByRole("heading", { name: "🏝️ Weekend" })).toBeVisible();
     await expect(frame.locator("html")).toHaveAttribute("lang", locale);
     await expect(frame.locator("html")).toHaveCSS("color-scheme", theme);
-    await expect(frame.locator("main")).toHaveCSS("border-radius", "0px");
-    await expect(frame.locator("main")).toHaveCSS("border-top-width", "0px");
-
-    const background = await frame.locator("body").evaluate((body, theme) => {
-      const sample = document.createElement("div");
-      sample.style.backgroundColor = `var(--color-accent-${theme === "dark" ? "950" : "50"})`;
-      body.append(sample);
-      const color = getComputedStyle(sample).backgroundColor;
-      sample.remove();
-
-      return color;
-    }, theme);
-
-    expect(background).not.toBe("rgba(0, 0, 0, 0)");
-    await expect(frame.locator("html")).toHaveCSS("background-color", background);
-    await expect(frame.locator("body")).toHaveCSS("background-color", background);
-    await expect(frame.locator("main")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(frame.locator("main")).toHaveCSS("padding", "20px");
 
     expect(

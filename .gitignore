@@ -196,3 +196,6 @@ packages/ui/storybook-static/
 .visual-reference/
 packages/pwa/visual-results/
 packages/pwa/visual-report/
+
+# Visual review gallery screenshots
+packages/pwa/visual-review/

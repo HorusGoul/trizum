@@ -24,7 +24,7 @@ function receiptPath(w: number, h: number) {
 function receipt(i: number, locale: Locale, h = 300, contentOpacity = 1) {
   const c = creativeCopy[locale];
 
-  return `<path d="${receiptPath(650, h)}" fill="${palette.card}" stroke="${peopleColors[i]}" stroke-width="2"/><g opacity="${contentOpacity}">${blob(i, 48, 37, 51)}${text(99, 29, c.labels[i], 35, palette.text, 800)}${text(99, 62, peopleNames[i], 23, peopleColors[i], 500)}${text(618, 44, formatDemoMoney(expenseAmounts[i]), 40, peopleColors[i], 800, "end")}<path d="M32 87h586" stroke="${palette.line}" stroke-width="2"/>${text(32, 163, formatDemoMoney(expenseAmounts[i] / 3), 76, palette.bright, 800)}${text(32, 225, c.each, 30, palette.muted, 500)}${[0, 1, 2].map((k) => blob(k, 465 + k * 65, 229, 42)).join("")}</g>`;
+  return `<path d="${receiptPath(650, h)}" fill="${palette.card}" stroke="${palette.line}" stroke-width="2"/><g opacity="${contentOpacity}">${blob(i, 48, 37, 51)}${text(99, 29, c.labels[i], 35, palette.text, 800)}${text(99, 62, peopleNames[i], 23, peopleColors[i], 500)}${text(618, 44, formatDemoMoney(expenseAmounts[i]), 40, peopleColors[i], 800, "end")}<path d="M32 87h586" stroke="${palette.line}" stroke-width="2"/>${text(32, 163, formatDemoMoney(expenseAmounts[i] / 3), 76, palette.bright, 800)}${text(32, 225, c.each, 30, palette.muted, 500)}${[0, 1, 2].map((k) => blob(k, 465 + k * 65, 229, 42)).join("")}</g>`;
 }
 
 export function stack(t: number, locale: Locale, p: number) {
@@ -60,7 +60,7 @@ export function stack(t: number, locale: Locale, p: number) {
     const opacity = out((p - 0.72) / 0.28),
       c = creativeCopy[locale];
 
-    s += `<g opacity="${opacity}" transform="translate(65 164.5)"><path d="${receiptPath(650, 422)}" fill="${palette.card}" stroke="${palette.bright}" stroke-width="2"/>${logo(32, 28, 74)}${text(128, 49, c.total, 46, palette.text, 800)}${text(128, 95, c.expenses, 28, palette.muted, 500)}${text(32, 213, formatDemoMoney(12000), 102, palette.bright, 900)}<path d="M32 292h586" stroke="${palette.line}" stroke-width="2"/>${text(32, 350, locale === "es" ? "40,00 € por persona" : "40,00 € each", 34, palette.text, 700)}</g>`;
+    s += `<g opacity="${opacity}" transform="translate(65 164.5)"><path d="${receiptPath(650, 422)}" fill="${palette.card}" stroke="${palette.line}" stroke-width="2"/>${logo(32, 28, 74)}${text(128, 49, c.total, 46, palette.text, 800)}${text(128, 95, c.expenses, 28, palette.muted, 500)}${text(32, 213, formatDemoMoney(12000), 102, palette.bright, 900)}<path d="M32 292h586" stroke="${palette.line}" stroke-width="2"/>${text(32, 350, locale === "es" ? "40,00 € por persona" : "40,00 € each", 34, palette.text, 700)}</g>`;
   }
 
   return s;

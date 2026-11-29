@@ -22,10 +22,11 @@ const copy = {
   },
 };
 
+// Accent, canvas, and ambient highlight. The canvas stays black and neutral; the accent marks one detail.
 const themes = {
-  a: ["#38bdf8", "#07152c", "#082f49"],
-  b: ["#38bdf8", "#07152c", "#082f49"],
-  c: ["#7dd3fc", "#09142c", "#172554"],
+  a: ["#60a5fa", "#000000", "#242424"],
+  b: ["#60a5fa", "#000000", "#242424"],
+  c: ["#60a5fa", "#000000", "#242424"],
 };
 
 // These are the original search proposals, kept as drafts until one is selected.
@@ -43,23 +44,22 @@ export function renderSearchConcept(
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><style>
   ${fonts}
   *{box-sizing:border-box}html,body{margin:0;width:1920px;height:1280px;overflow:hidden}
-  body{position:relative;background:${bg};color:#f1f7ff;font-family:"Store Inter",sans-serif}
-  .ambient{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,${glow} 0,transparent 58%),radial-gradient(ellipse at 10% 10%,${accent}1a 0,transparent 45%)}
-  .ring{position:absolute;left:50%;top:50%;width:1060px;height:1060px;transform:translate(-50%,-50%);border:2px solid ${accent}20;border-radius:50%;box-shadow:0 0 0 120px ${accent}06,0 0 0 240px ${accent}04}
+  body{position:relative;background:${bg};color:#fafafa;font-family:"Store Inter",sans-serif}
+  .ambient{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,${glow} 0,transparent 58%)}
   .content{position:absolute;z-index:4;${variant === "c" ? "top:390px;left:420px;width:1080px;text-align:center" : "top:400px;left:430px;width:650px"}}
-  .brand{display:flex;justify-content:${variant === "c" ? "center" : "flex-start"};align-items:center;gap:15px;font-size:43px;font-weight:700;letter-spacing:-.025em;color:${accent};margin-bottom:32px}
+  .brand{display:flex;justify-content:${variant === "c" ? "center" : "flex-start"};align-items:center;gap:15px;font-size:43px;font-weight:700;letter-spacing:-.025em;color:#fafafa;margin-bottom:32px}
   .brand svg{width:64px;height:64px}
   h1{margin:0;font-size:${variant === "c" && locale === "es" ? 88 : locale === "es" ? 98 : 110}px;line-height:1.02;font-weight:800;letter-spacing:-.065em}
   h1 span{color:${accent}}
-  .surface{position:absolute;overflow:hidden;border:3px solid #ffffff24;border-radius:54px;background:#061c2e;box-shadow:0 60px 140px #0009;padding:12px}
-  .surface img{display:block;width:100%;border-radius:40px}
+  .surface{position:absolute;overflow:hidden;border-radius:64px;background:#1c1c1c;box-shadow:inset 0 1px 0 #ffffff1f,0 60px 140px #000c,0 0 140px #ffffff12;padding:12px}
+  .surface img{display:block;width:100%;border-radius:52px}
   .one{width:590px;height:1010px;left:1110px;top:245px;transform:rotate(6deg)}
   .two{width:530px;left:-230px;top:680px;transform:rotate(-12deg);opacity:.42}
   .vignette{position:absolute;inset:0;background:linear-gradient(0deg,${bg},transparent 32%);z-index:3;pointer-events:none}
   .route{position:absolute;inset:0;width:100%;height:100%;color:${accent}}
-  .token{position:absolute;display:grid;place-items:center;width:170px;height:170px;border-radius:32%;background:linear-gradient(140deg,${accent}33,${accent}09);border:2px solid ${accent}55;box-shadow:0 32px 70px #0005;color:${accent}}
+  .token{position:absolute;display:grid;place-items:center;width:170px;height:170px;border-radius:32%;background:#1c1c1c;box-shadow:inset 0 1px 0 #ffffff1f,0 32px 70px #0009;color:#fafafa}
   .token svg{width:70%;height:70%}.t1{left:140px;top:190px;transform:rotate(-14deg)}.t2{right:160px;top:930px;transform:rotate(14deg)}.t3{right:155px;top:170px;transform:rotate(10deg)}.t4{left:155px;bottom:150px;transform:rotate(-8deg)}
-  </style></head><body><div class="ambient"></div><div class="ring"></div>
+  </style></head><body><div class="ambient"></div>
   ${
     variant === "c"
       ? `<svg class="route" viewBox="0 0 1920 1280" fill="none"><path d="M ${1920 * 0.14} ${1280 * 0.3} C ${1920 * 0.25} ${1280 * 0.1},${1920 * 0.3} ${1280 * 0.8},${1920 * 0.5} ${1280 * 0.77} S ${1920 * 0.77} ${1280 * 0.96},${1920 * 0.86} ${1280 * 0.35}" stroke="currentColor" stroke-opacity=".27" stroke-width="4" /></svg>

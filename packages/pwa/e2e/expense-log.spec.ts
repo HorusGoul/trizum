@@ -9,7 +9,17 @@ import {
   expenseEntryJourney,
   expenseLogJourney,
 } from "./harness/scenarios";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./harness/trizum.fixture";
+
+async function expectGalleryBackdrop(overlay: Locator, state: "dimmed" | "clear") {
+  // The backdrop dim level is the behaviour under test: it must clear while the gallery is dragged away and return afterwards.
+  // oxlint-disable-next-line trizum-e2e/no-decorative-css-assertions
+  await expect(overlay).toHaveCSS(
+    "background-color",
+    state === "dimmed" ? "rgba(0, 0, 0, 0.25)" : "rgba(0, 0, 0, 0)",
+  );
+}
 
 function formatAmountText(amount: number) {
   return amount.toFixed(2).replace(".", ",");
@@ -513,7 +523,7 @@ test.describe("Expense log", () => {
       if (deltaY < 0) await scale.toBeGreaterThan(1);
       else await scale.toBeLessThan(1);
 
-      await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.25)");
+      await expectGalleryBackdrop(overlay, "dimmed");
     }
   });
 
@@ -553,7 +563,7 @@ test.describe("Expense log", () => {
       `,
     });
 
-    await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.25)");
+    await expectGalleryBackdrop(overlay, "dimmed");
     await expect(image).toBeVisible();
 
     const imageBox = await image.boundingBox();
@@ -571,13 +581,13 @@ test.describe("Expense log", () => {
 
     await expect(page).not.toHaveURL(/[?&]media=/);
     await expect(overlay).toHaveAttribute("data-exiting", "true");
-    await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expectGalleryBackdrop(overlay, "clear");
 
     // SAFETY: attachmentButton is a button locator; evaluate invokes its native click during the overlay exit animation.
     await attachmentButton.evaluate((element) => (element as HTMLElement).click());
 
     await expect(page).toHaveURL(/\?media=0$/);
-    await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.25)");
+    await expectGalleryBackdrop(overlay, "dimmed");
     await slowExitAnimation.evaluate((element) => element.parentNode?.removeChild(element));
 
     await page.getByRole("button", { name: "Close" }).click();
@@ -585,7 +595,7 @@ test.describe("Expense log", () => {
     await attachmentButton.click();
 
     await expect(page).toHaveURL(/\?media=0$/);
-    await expect(overlay).toHaveCSS("background-color", "rgba(0, 0, 0, 0.25)");
+    await expectGalleryBackdrop(overlay, "dimmed");
   });
 
   test("keeps expense draft values when validation fails", async ({ harness, page }) => {

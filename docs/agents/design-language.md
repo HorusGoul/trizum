@@ -1,0 +1,104 @@
+# Design language
+
+Read this when styling application UI or design-system components. The app is
+monochrome: black, white, and neutral shades carry the interface, and the
+user's accent hue appears only where it earns attention. Surfaces are
+borderless and generously rounded, in line with current iOS design.
+
+Use the Tailwind `neutral` scale with explicit `dark:` variants. The `accent`
+scale follows the user's chosen hue at runtime.
+
+## Color
+
+| Role                                                   | Light                     | Dark                      |
+| ------------------------------------------------------ | ------------------------- | ------------------------- |
+| Canvas (page background)                               | `bg-neutral-100`          | `dark:bg-black`           |
+| Surface (cards, grouped lists) — use `surface`         | white                     | `neutral-900`             |
+| Fill inside a surface (chips, wells, nested rows)      | `bg-neutral-100`          | `dark:bg-neutral-800`     |
+| Overlay (menus, popovers, dialogs) — `surface-overlay` | white                     | `neutral-800`             |
+| Sheet — use `surface`                                  | white                     | `neutral-900`             |
+| Hover / pressed tint on any surface                    | `bg-neutral-950/5`, `/10` | `dark:bg-white/10`, `/15` |
+| Primary text                                           | `text-neutral-950`        | `dark:text-neutral-50`    |
+| Secondary text                                         | `text-neutral-600`        | `dark:text-neutral-400`   |
+| Tertiary text, placeholders, disabled                  | `text-neutral-400`        | `dark:text-neutral-500`   |
+
+Surfaces separate by shade, not by shadow, the way iOS system backgrounds do: a
+white card on the grey canvas, a grey fill on a white card. Sheets and overlays
+are white in light mode, so anything nested in them uses the fill shade
+(`bg-neutral-100`) instead of white. In dark mode, step one shade up for nested
+surfaces: cards in a dark sheet use `dark:bg-neutral-800`, fills inside those
+use `dark:bg-neutral-700`. Pure black is reserved for the canvas.
+
+### Where accent belongs
+
+- Primary actions: `Button`/`IconButton` with `color="accent"`, the main call to
+  action of a screen or sheet. One per view where possible.
+- Inline links in prose.
+- Selected and checked state of controls: switch, checkbox, radio, selected
+  calendar day, the active tab indicator, sliders, and progress bars.
+- Focus rings (`ring-accent-500 dark:ring-accent-400`) and the text caret.
+- Small details that mark "you" or "current": a badge, a dot, a single icon.
+
+Everything else is neutral: backgrounds, cards, headers, body text, icons,
+secondary buttons, dividers, skeletons, empty states, and decorative gradients.
+Do not tint surfaces or text with accent. Secondary actions use
+`color="neutral"` (soft neutral fill) or `color="transparent"`.
+
+`success`, `warning`, and `danger` keep their meaning for money direction,
+validation, and destructive actions. Avatars keep their own palette.
+
+## Borders and elevation
+
+Do not draw borders around containers, cards, fields, buttons, or overlays.
+Resting surfaces (cards, grouped lists, fields, buttons) carry no shadow in
+either mode; the shade steps above separate them. Shadows are reserved for
+layers that float above the page:
+
+- `shadow-raised`: floating controls such as a floating action button, a
+  sticky bar, a switch thumb, or a dragged item.
+- `shadow-overlay`: anything that overlaps other UI — menus, popovers, select
+  lists, tooltips, toasts, dialogs, and sheets.
+
+The tokens switch in dark mode, where they keep a deep shadow plus a faint top
+highlight so a menu stays distinct from the card it covers. Because of this,
+never pair them with `dark:shadow-none`. An overlay must always be a different
+shade from what it can cover.
+
+Write surfaces with the surface utilities, never the raw background pair:
+
+- `surface`: cards, grouped lists, and sheets (white, `neutral-900` in dark).
+- `surface-overlay`: menus, popovers, dialogs, and toasts (white, `neutral-800`
+  in dark).
+
+Both paint the background and set the inherited `--field-fill` variable, so
+fields and field-like controls nested inside switch from white to the grey fill
+on their own and never need an edge to stay visible. Do not add rings or shadows
+to fields. A single `bg-*` utility beside a surface utility still overrides its
+background, which is how hover and pressed states work. The
+`trizum-design/prefer-surface-utility` lint rule rejects
+`bg-white dark:bg-neutral-900` and `bg-white dark:bg-neutral-800` and can fix
+them automatically.
+
+Secondary actions use `color="neutral"`. Reserve `color="input-like"` for
+triggers that behave like a field, such as a picker button.
+
+Rows inside a grouped list may be separated by a hairline:
+`divide-y divide-neutral-950/5 dark:divide-white/10`. Prefer spacing where it
+reads well enough. Dashed outlines for drop targets and focus rings are not
+borders in this sense.
+
+## Shape
+
+Round more than feels necessary, and keep nested radii concentric (inner radius
+= outer radius − padding).
+
+| Element                                          | Radius                       |
+| ------------------------------------------------ | ---------------------------- |
+| Buttons, icon buttons, chips, badges, tabs       | `rounded-full`               |
+| Cards, grouped lists, dialogs, menus, popovers   | `rounded-3xl`                |
+| Fields, selects, rows inside menus, small cards  | `rounded-2xl`                |
+| Sheets                                           | `rounded-t-[2rem]`           |
+| Small controls (checkbox, tiny tags, thumbnails) | `rounded-lg` or `rounded-xl` |
+
+Nothing interactive uses a radius below `rounded-lg`. First and last rows of a
+grouped list inherit the group's radius through `overflow-hidden` on the group.
