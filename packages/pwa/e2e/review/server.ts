@@ -84,12 +84,30 @@ function scheduleBroadcast() {
   broadcastTimer = setTimeout(broadcast, 250);
 }
 
+/** Screens whose title or file name contains the gallery's filter text. */
+function matchScreenIds(filter: string) {
+  const query = filter.trim().toLowerCase();
+
+  return reviewScreens
+    .filter((screen) => `${screen.title} ${screen.id}`.toLowerCase().includes(query))
+    .map((screen) => screen.id);
+}
+
 function startCapture(filter: string) {
   if (captureProcess) return;
 
   const args = ["exec", "playwright", "test", "--config", "playwright.review.config.ts"];
+  const screenIds = matchScreenIds(filter);
 
-  if (filter) args.push("--grep", filter);
+  if (screenIds.length === 0) {
+    captureStatus = { state: "failed", log: `No screen matches "${filter}".` };
+    broadcast();
+
+    return;
+  }
+
+  // Tests are titled "<mode> <screen id>"; match the ids exactly, not the filter text.
+  if (screenIds.length < reviewScreens.length) args.push("--grep", ` (${screenIds.join("|")})$`);
 
   captureStatus = { state: "running", log: "" };
   broadcast();

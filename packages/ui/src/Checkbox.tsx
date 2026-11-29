@@ -63,7 +63,7 @@ const Checkbox = ({
         <>
           <div
             className={cn(
-              "flex size-5 shrink-0 items-center justify-center rounded-lg bg-neutral-950/5 text-current inset-ring-2 inset-ring-neutral-950/15 dark:bg-white/10 dark:inset-ring-white/20",
+              "flex size-5 shrink-0 items-center justify-center rounded-lg bg-neutral-950/5 text-current inset-ring-2 inset-ring-neutral-950/15 dark:bg-white/10 dark:inset-ring-white/20 forced-colors:border-2 forced-colors:border-[ButtonText]",
               /* Focus Visible */
               "group-data-[focus-visible]/checkbox:outline-solid group-data-[focus-visible]/checkbox:outline-2 group-data-[focus-visible]/checkbox:outline-offset-2 group-data-[focus-visible]/checkbox:outline-accent-500 dark:group-data-[focus-visible]/checkbox:outline-accent-400",
               /* Selected */

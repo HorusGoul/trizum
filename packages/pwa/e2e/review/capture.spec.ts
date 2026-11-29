@@ -1,5 +1,6 @@
 /// <reference types="node" />
 
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
@@ -246,6 +247,8 @@ for (const mode of reviewModes) {
 
         const shots = "scroll" in screen ? maxScrollShots : 1;
 
+        let captured = 0;
+
         for (let shot = 1; shot <= shots; shot++) {
           if (shot > 1 && !(await scrollMainScroller(page))) break;
 
@@ -255,6 +258,14 @@ for (const mode of reviewModes) {
             path: path.join(outputDir, mode, reviewShotFileName(screen.id, shot)),
             animations: "disabled",
             caret: "hide",
+          });
+          captured = shot;
+        }
+
+        // A page that got shorter must not keep its old scrolled screenshots.
+        for (let shot = captured + 1; shot <= maxScrollShots; shot++) {
+          await rm(path.join(outputDir, mode, reviewShotFileName(screen.id, shot)), {
+            force: true,
           });
         }
       });

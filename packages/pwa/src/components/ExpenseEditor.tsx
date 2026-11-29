@@ -1224,7 +1224,7 @@ function CurrentPhoto({ photoId, onRemove, onViewPhoto }: CurrentPhotoProps) {
       </Button>
       <Button
         color="transparent"
-        className="surface-overlay shadow-raised absolute -top-2 -right-2 z-10 h-auto w-auto rounded-full p-1 text-neutral-950 hover:bg-neutral-100 dark:text-neutral-50 dark:hover:bg-neutral-700"
+        className="shadow-raised absolute -top-2 -right-2 z-10 h-auto w-auto rounded-full bg-(--surface-overlay-fill) p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-(--surface-overlay-fill) dark:text-neutral-50 dark:hover:bg-neutral-700"
         onPress={onRemove}
         aria-label={t`Remove photo`}
       >
