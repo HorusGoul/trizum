@@ -1,17 +1,21 @@
 export const HEADER_DURATION = 20;
 
+/**
+ * Monochrome, matching the app: black canvas and neutral shades, with the accent
+ * and the character colours as the only hues.
+ */
 export const palette = {
-  bg: "#061b30",
-  card: "#0a2d4b",
-  surface: "#103a5c",
-  line: "#2b628b",
-  text: "#f2f9ff",
-  muted: "#a2c6df",
-  blue: "#3583cd",
-  bright: "#79caff",
+  bg: "#000000",
+  card: "#171717",
+  surface: "#262626",
+  line: "#404040",
+  text: "#fafafa",
+  muted: "#a3a3a3",
+  blue: "#3b82f6",
+  bright: "#60a5fa",
   coral: "#ff91a8",
   teal: "#76d8c5",
-  ink: "#072744",
+  ink: "#0a0a0a",
 };
 
 export const peopleColors = [palette.bright, palette.coral, palette.teal],

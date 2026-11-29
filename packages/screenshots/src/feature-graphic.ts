@@ -85,9 +85,8 @@ async function composeFeatureGraphic(
           color: #fafafa;
           font-family: "Store Inter", sans-serif;
           background:
-            radial-gradient(circle at 18% -18%, ${STORE_COLOR_SYSTEM.sky}80 0, transparent 42%),
-            radial-gradient(circle at 88% 112%, ${STORE_COLOR_SYSTEM.emerald}4d 0, transparent 42%),
-            linear-gradient(145deg, ${STORE_COLOR_SYSTEM.backgroundHighlight} 0%, ${STORE_COLOR_SYSTEM.backgroundRaised} 54%, ${STORE_COLOR_SYSTEM.background} 100%);
+            radial-gradient(ellipse at 78% 40%, ${STORE_COLOR_SYSTEM.highlight} 0, transparent 60%),
+            linear-gradient(145deg, ${STORE_COLOR_SYSTEM.backgroundRaised} 0%, ${STORE_COLOR_SYSTEM.background} 70%);
         }
         body::after {
           content: "";
@@ -114,10 +113,10 @@ async function composeFeatureGraphic(
           font-weight: 700;
           letter-spacing: .035em;
         }
-        .brand svg { width: 48px; height: 48px; color: ${STORE_COLOR_SYSTEM.skyBright}; }
+        .brand svg { width: 48px; height: 48px; color: ${STORE_COLOR_SYSTEM.text}; }
         .eyebrow {
           margin-bottom: 13px;
-          color: ${STORE_COLOR_SYSTEM.skySoft};
+          color: ${STORE_COLOR_SYSTEM.accent};
           font-size: 15px;
           font-weight: 700;
           letter-spacing: .13em;
@@ -130,25 +129,13 @@ async function composeFeatureGraphic(
           line-height: .97;
           white-space: pre-line;
         }
-        .halo {
-          position: absolute;
-          z-index: 1;
-          top: 39px;
-          left: 559px;
-          width: 390px;
-          height: 390px;
-          border: 1px solid ${STORE_COLOR_SYSTEM.skyBright}3d;
-          border-radius: 50%;
-          box-shadow: 0 0 0 62px ${STORE_COLOR_SYSTEM.sky}0e, 0 0 0 126px ${STORE_COLOR_SYSTEM.emerald}06;
-        }
         .surface {
           position: absolute;
           z-index: 3;
           overflow: hidden;
-          border: 1px solid rgba(255,255,255,.16);
-          border-radius: 27px;
+          border-radius: 34px;
           background: ${STORE_COLOR_SYSTEM.background};
-          box-shadow: 0 28px 70px rgba(0,0,0,.52), 0 0 55px ${STORE_COLOR_SYSTEM.sky}1c;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 28px 70px rgba(0,0,0,.7), 0 0 70px rgba(255,255,255,.06);
         }
         .surface img { display: block; width: 100%; }
         .expense-log {
@@ -162,13 +149,10 @@ async function composeFeatureGraphic(
           top: 118px;
           left: 826px;
           width: 274px;
-          border-color: ${STORE_COLOR_SYSTEM.emeraldBright}40;
-          box-shadow: 0 26px 68px rgba(0,0,0,.5), 0 0 55px ${STORE_COLOR_SYSTEM.emerald}1a;
           transform: rotate(4deg);
         }
       </style></head>
       <body>
-        <div class="halo"></div>
         <section class="copy">
           <div class="brand">${renderBrandMark()}<span>trizum</span></div>
           <div class="eyebrow">${escapeHtml(copy.eyebrow)}</div>

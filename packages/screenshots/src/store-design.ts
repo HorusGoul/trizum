@@ -17,15 +17,17 @@ export type StoreLocale = "en" | "es";
 
 export type StorePlatform = "app-store" | "google-play" | "marketing";
 
+/**
+ * Store artwork follows the app's monochrome design language: black canvas,
+ * neutral shades, and a single accent kept for small details.
+ */
 export const STORE_COLOR_SYSTEM = {
-  background: "#020617",
-  backgroundHighlight: "#172554",
-  backgroundRaised: "#0f172a",
-  emerald: "#10b981",
-  emeraldBright: "#34d399",
-  sky: "#0ea5e9",
-  skyBright: "#38bdf8",
-  skySoft: "#7dd3fc",
+  background: "#000000",
+  backgroundRaised: "#0a0a0a",
+  highlight: "#2a2a2a",
+  text: "#fafafa",
+  muted: "#a3a3a3",
+  accent: "#60a5fa",
 } as const;
 
 export const STORE_DEVICE_OUTPUTS = {
@@ -50,8 +52,6 @@ interface StoreCopy {
 }
 
 interface StoreScene {
-  accent: string;
-  accentSoft: string;
   copy: Record<StoreLocale, StoreCopy>;
   name: StoreScreenshotName;
   tilt: number;
@@ -60,8 +60,6 @@ interface StoreScene {
 export const STORE_SCENES: readonly StoreScene[] = [
   {
     name: "expense-log",
-    accent: STORE_COLOR_SYSTEM.sky,
-    accentSoft: STORE_COLOR_SYSTEM.skyBright,
     tilt: -1.5,
     copy: {
       en: {
@@ -78,8 +76,6 @@ export const STORE_SCENES: readonly StoreScene[] = [
   },
   {
     name: "balances",
-    accent: STORE_COLOR_SYSTEM.emerald,
-    accentSoft: STORE_COLOR_SYSTEM.emeraldBright,
     tilt: 1.25,
     copy: {
       en: {
@@ -96,8 +92,6 @@ export const STORE_SCENES: readonly StoreScene[] = [
   },
   {
     name: "expense-editor",
-    accent: "#6366f1",
-    accentSoft: "#818cf8",
     tilt: -1,
     copy: {
       en: {
@@ -114,8 +108,6 @@ export const STORE_SCENES: readonly StoreScene[] = [
   },
   {
     name: "expense-details",
-    accent: "#06b6d4",
-    accentSoft: "#22d3ee",
     tilt: 1.4,
     copy: {
       en: {
@@ -132,8 +124,6 @@ export const STORE_SCENES: readonly StoreScene[] = [
   },
   {
     name: "stats",
-    accent: "#14b8a6",
-    accentSoft: "#2dd4bf",
     tilt: -1.2,
     copy: {
       en: {
@@ -150,8 +140,6 @@ export const STORE_SCENES: readonly StoreScene[] = [
   },
   {
     name: "group-members",
-    accent: "#3b82f6",
-    accentSoft: "#60a5fa",
     tilt: 1,
     copy: {
       en: {
@@ -243,7 +231,7 @@ export async function composeStoreScreenshot({
   const sidePadding = isTablet ? 150 : isGooglePlay ? 72 : 96;
   const deviceWidth = isTablet ? Math.round(width * 0.72) : Math.round(width * 0.76);
   const deviceTop = isTablet ? 650 : isGooglePlay ? 500 : 690;
-  const frameRadius = isTablet ? 68 : isGooglePlay ? 58 : 74;
+  const frameRadius = isTablet ? 84 : isGooglePlay ? 72 : 92;
   const framePadding = isTablet ? 22 : 18;
 
   const texture = encodeURIComponent(
@@ -258,12 +246,11 @@ export async function composeStoreScreenshot({
         * { box-sizing: border-box; }
         html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
         body {
-          color: #fff;
+          color: ${STORE_COLOR_SYSTEM.text};
           font-family: "Store Inter", sans-serif;
           background:
-            radial-gradient(circle at 12% 8%, ${scene.accent}66 0, transparent 34%),
-            radial-gradient(circle at 92% 45%, ${scene.accentSoft}33 0, transparent 38%),
-            linear-gradient(150deg, ${STORE_COLOR_SYSTEM.backgroundHighlight} 0%, ${STORE_COLOR_SYSTEM.backgroundRaised} 58%, ${STORE_COLOR_SYSTEM.background} 100%);
+            radial-gradient(ellipse at 50% 0%, ${STORE_COLOR_SYSTEM.highlight} 0, transparent 62%),
+            linear-gradient(180deg, ${STORE_COLOR_SYSTEM.backgroundRaised} 0%, ${STORE_COLOR_SYSTEM.background} 70%);
         }
         body::after {
           content: "";
@@ -271,25 +258,15 @@ export async function composeStoreScreenshot({
           inset: 0;
           background-image: url("data:image/svg+xml,${texture}");
           mix-blend-mode: soft-light;
-          opacity: .12;
+          opacity: .1;
           pointer-events: none;
         }
-        .orb {
-          position: absolute;
-          width: ${Math.round(width * 0.7)}px;
-          height: ${Math.round(width * 0.7)}px;
-          right: ${Math.round(width * -0.22)}px;
-          top: ${Math.round(height * 0.19)}px;
-          border: 2px solid ${scene.accent}55;
-          border-radius: 50%;
-          box-shadow: 0 0 0 ${Math.round(width * 0.09)}px ${scene.accent}12, 0 0 0 ${Math.round(width * 0.2)}px ${scene.accent}08;
-        }
         .header { position: absolute; z-index: 2; top: ${isGooglePlay ? 58 : 78}px; left: ${sidePadding}px; right: ${sidePadding}px; }
-        .brand { display: flex; align-items: center; gap: ${isGooglePlay ? 20 : 24}px; margin-bottom: ${isGooglePlay ? 30 : 42}px; color: ${scene.accentSoft}; font-size: ${isGooglePlay ? 34 : 46}px; font-weight: 700; letter-spacing: .04em; }
+        .brand { display: flex; align-items: center; gap: ${isGooglePlay ? 20 : 24}px; margin-bottom: ${isGooglePlay ? 30 : 42}px; color: ${STORE_COLOR_SYSTEM.text}; font-size: ${isGooglePlay ? 34 : 46}px; font-weight: 700; letter-spacing: .04em; }
         .brand svg { width: ${isGooglePlay ? 64 : 84}px; height: ${isGooglePlay ? 64 : 84}px; }
-        .eyebrow { margin-bottom: ${isGooglePlay ? 15 : 20}px; color: ${scene.accentSoft}; font-size: ${isGooglePlay ? 21 : 28}px; font-weight: 700; letter-spacing: .1em; }
+        .eyebrow { margin-bottom: ${isGooglePlay ? 15 : 20}px; color: ${STORE_COLOR_SYSTEM.accent}; font-size: ${isGooglePlay ? 21 : 28}px; font-weight: 700; letter-spacing: .1em; }
         h1 { max-width: ${isTablet ? 1500 : 1080}px; margin: 0; font-size: ${headlineSize}px; font-weight: 800; letter-spacing: -.055em; line-height: .94; white-space: pre-line; }
-        p { max-width: ${isTablet ? 1250 : 980}px; margin: ${isGooglePlay ? 22 : 30}px 0 0; color: #d4d4d8; font-size: ${isTablet ? 36 : isGooglePlay ? 26 : 34}px; line-height: 1.28; }
+        p { max-width: ${isTablet ? 1250 : 980}px; margin: ${isGooglePlay ? 22 : 30}px 0 0; color: ${STORE_COLOR_SYSTEM.muted}; font-size: ${isTablet ? 36 : isGooglePlay ? 26 : 34}px; line-height: 1.28; }
         .device {
           position: absolute;
           z-index: 1;
@@ -298,17 +275,15 @@ export async function composeStoreScreenshot({
           width: ${deviceWidth}px;
           padding: ${framePadding}px;
           overflow: hidden;
-          border: 1px solid rgba(255,255,255,.18);
           border-radius: ${frameRadius}px;
-          background: ${STORE_COLOR_SYSTEM.background};
-          box-shadow: 0 60px 130px rgba(0,0,0,.56), 0 0 0 1px rgba(255,255,255,.06), 0 0 90px ${scene.accent}2f;
+          background: #1c1c1c;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 60px 130px rgba(0,0,0,.7), 0 0 140px rgba(255,255,255,.07);
           transform: translateX(-50%) rotate(${scene.tilt}deg);
           transform-origin: 50% 15%;
         }
         .device img { display: block; width: 100%; border-radius: ${frameRadius - framePadding}px; }
       </style></head>
       <body>
-        <div class="orb"></div>
         <header class="header">
           ${scene.name === "expense-log" ? `<div class="brand">${renderBrandMark()}<span>trizum</span></div>` : ""}
           <div class="eyebrow">${escapeHtml(copy.eyebrow)}</div>
