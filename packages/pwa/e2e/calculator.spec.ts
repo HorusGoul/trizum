@@ -148,8 +148,6 @@ test.describe("Expense calculator", () => {
     await page.mouse.down();
     await page.mouse.move(x, y - 100, { steps: 10 });
 
-    await expect(calculator).toHaveCSS("border-bottom-width", "0px");
-    await expect(surface).toHaveCSS("border-bottom-width", "1px");
     await expect
       .poll(async () => {
         const box = await calculator.boundingBox();
@@ -898,23 +896,6 @@ test.describe("Expense calculator", () => {
         return Math.round(buttonBox.x - toolbarBox.x);
       })
       .toBe(16);
-    await expect
-      .poll(async () => {
-        const buttonBox = await firstAttachmentButton.boundingBox();
-        const imageBox = await firstAttachmentButton.locator("img").boundingBox();
-
-        if (!buttonBox || !imageBox) {
-          return Number.POSITIVE_INFINITY;
-        }
-
-        return Math.min(
-          Math.round(imageBox.x - buttonBox.x),
-          Math.round(imageBox.y - buttonBox.y),
-          Math.round(buttonBox.x + buttonBox.width - (imageBox.x + imageBox.width)),
-          Math.round(buttonBox.y + buttonBox.height - (imageBox.y + imageBox.height)),
-        );
-      })
-      .toBeGreaterThanOrEqual(1);
     await expect(page.getByRole("region", { name: "Attachment preview" })).toHaveCount(0);
 
     await firstAttachmentButton.click();

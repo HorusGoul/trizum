@@ -29,7 +29,10 @@ export function BalanceActionItem({
   const navigate = useNavigate();
 
   return (
-    <div className="shadow-surface flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900">
+    <div
+      data-testid="balance-action-card"
+      className="shadow-surface flex flex-col gap-4 rounded-3xl bg-white p-5 dark:bg-neutral-900"
+    >
       <div className="flex">
         <div className="flex flex-1 flex-col">
           <span className="text-lg font-medium text-neutral-950 dark:text-neutral-50">

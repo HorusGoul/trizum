@@ -51,6 +51,13 @@ these fixture-based tests. Importing an expense file does not copy boosts.
   shortcut for "already joined party" setup because it seeds the party doc
   directly and then completes membership selection through the real join UI.
 - Page objects should stay focused on visible interaction and assertions.
+- Locate elements by role, label, text, or a `data-testid` / `data-*` attribute,
+  never by a styling class, and do not assert decorative CSS (colours, borders,
+  radii, shadows). A restyle must not break a journey; the visual parity suite
+  owns the look. The `trizum-e2e/no-class-selectors` and
+  `trizum-e2e/no-decorative-css-assertions` lint rules in
+  [`tools/oxlint/e2e`](../../../tools/oxlint/e2e) enforce this. When a CSS value is
+  the behaviour under test, disable the rule on that line with a reason.
 - Avoid hiding a journey's core user actions inside the fixture. If a step is
   what the ticket is validating, keep that interaction in the spec or page
   object even when seeded helpers are available.

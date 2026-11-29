@@ -95,6 +95,10 @@ const toolingConfig = {
         specifier: "./tools/oxlint/anti-slop/index.ts",
       },
       {
+        name: "trizum-e2e",
+        specifier: "./tools/oxlint/e2e/index.ts",
+      },
+      {
         name: "vite-plus",
         specifier: "vite-plus/oxlint-plugin",
       },
@@ -168,6 +172,14 @@ const toolingConfig = {
         ],
         rules: {
           "react/only-export-components": "off",
+        },
+      },
+      {
+        files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts"],
+        rules: {
+          // Browser tests must survive a restyle: no styling-class selectors, no decorative CSS assertions.
+          "trizum-e2e/no-class-selectors": "error",
+          "trizum-e2e/no-decorative-css-assertions": "error",
         },
       },
       {
