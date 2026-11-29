@@ -64,7 +64,7 @@ function RouteComponent() {
       </div>
 
       <div className="container mt-16 flex flex-1 flex-col items-center">
-        <div className="surface relative flex aspect-square w-full max-w-60 items-center justify-center rounded-3xl bg-white p-4 dark:bg-neutral-900">
+        <div className="surface relative flex aspect-square w-full max-w-60 items-center justify-center rounded-3xl p-4">
           <QRCode
             value={shareUrl}
             size="xl"

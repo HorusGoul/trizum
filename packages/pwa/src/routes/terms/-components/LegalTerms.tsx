@@ -59,7 +59,7 @@ export function LegalTerms() {
         <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
           <Trans>16. Contact Us</Trans>
         </h2>
-        <div className="surface rounded-3xl bg-white p-5 dark:bg-neutral-900">
+        <div className="surface rounded-3xl p-5">
           <p className="mb-2 text-neutral-600 dark:text-neutral-400">
             <Trans>If you have questions about these Terms, please contact us:</Trans>
           </p>

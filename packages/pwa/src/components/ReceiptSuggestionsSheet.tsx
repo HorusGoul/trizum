@@ -105,7 +105,7 @@ export function ReceiptSuggestionsSheet({
                       value={title}
                       className="group/title relative flex min-h-11 shrink-0 cursor-pointer items-center outline-hidden select-none"
                     >
-                      <span className="surface group-data-[focus-visible]/title:ring-accent-500 group-data-[selected]/title:bg-accent-500 dark:group-data-[focus-visible]/title:ring-accent-400 dark:group-data-[selected]/title:bg-accent-500 rounded-full bg-white px-3.5 py-1.5 text-sm leading-5 text-neutral-700 transition-colors group-data-[focus-visible]/title:ring-2 group-data-[focus-visible]/title:ring-offset-2 group-data-[focus-visible]/title:ring-offset-neutral-100 group-data-[selected]/title:text-white dark:bg-neutral-800 dark:text-neutral-200 dark:group-data-[focus-visible]/title:ring-offset-neutral-900 dark:group-data-[selected]/title:text-white">
+                      <span className="surface-overlay group-data-[focus-visible]/title:ring-accent-500 group-data-[selected]/title:bg-accent-500 dark:group-data-[focus-visible]/title:ring-accent-400 dark:group-data-[selected]/title:bg-accent-500 rounded-full px-3.5 py-1.5 text-sm leading-5 text-neutral-700 transition-colors group-data-[focus-visible]/title:ring-2 group-data-[focus-visible]/title:ring-offset-2 group-data-[focus-visible]/title:ring-offset-neutral-100 group-data-[selected]/title:text-white dark:text-neutral-200 dark:group-data-[focus-visible]/title:ring-offset-neutral-900 dark:group-data-[selected]/title:text-white">
                         {title}
                       </span>
                     </Radio>

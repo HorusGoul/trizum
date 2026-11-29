@@ -95,6 +95,10 @@ const toolingConfig = {
         specifier: "./tools/oxlint/anti-slop/index.ts",
       },
       {
+        name: "trizum-design",
+        specifier: "./tools/oxlint/design/index.ts",
+      },
+      {
         name: "trizum-e2e",
         specifier: "./tools/oxlint/e2e/index.ts",
       },
@@ -172,6 +176,20 @@ const toolingConfig = {
         ],
         rules: {
           "react/only-export-components": "off",
+        },
+      },
+      {
+        files: [
+          "packages/pwa/src/**/*.{ts,tsx}",
+          "packages/ui/src/**/*.{ts,tsx}",
+          "packages/ui/stories/**/*.{ts,tsx}",
+          "packages/mcp/src/**/*.{ts,tsx}",
+          "src/**/*.{ts,tsx}",
+          "stories/**/*.{ts,tsx}",
+        ],
+        rules: {
+          // White surfaces must use the surface utilities so nested fields pick the right fill.
+          "trizum-design/prefer-surface-utility": "error",
         },
       },
       {

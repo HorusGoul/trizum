@@ -760,7 +760,7 @@ function ParticipantItem({
   return (
     <div
       data-presence-element-id={`participant-${participant.id}`}
-      className="surface grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center justify-between rounded-2xl bg-white pr-3 dark:bg-neutral-900"
+      className="surface grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center justify-between rounded-2xl pr-3"
     >
       <div className="flex h-full items-center gap-3">
         <Checkbox
@@ -1002,7 +1002,7 @@ function ReceiptPhotosField({
         }}
       >
         {value.length === 0 ? (
-          <div className="surface flex h-32 w-32 flex-col items-center justify-center rounded-2xl bg-white p-4 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+          <div className="surface flex h-32 w-32 flex-col items-center justify-center rounded-2xl p-4 text-neutral-600 dark:text-neutral-400">
             <span className="text-center text-sm">
               <Trans>Upload or capture an image of your receipt</Trans>
             </span>
@@ -1224,7 +1224,7 @@ function CurrentPhoto({ photoId, onRemove, onViewPhoto }: CurrentPhotoProps) {
       </Button>
       <Button
         color="transparent"
-        className="surface shadow-raised absolute -top-2 -right-2 z-10 h-auto w-auto rounded-full bg-white p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-50 dark:hover:bg-neutral-700"
+        className="surface-overlay shadow-raised absolute -top-2 -right-2 z-10 h-auto w-auto rounded-full p-1 text-neutral-950 hover:bg-neutral-100 dark:text-neutral-50 dark:hover:bg-neutral-700"
         onPress={onRemove}
         aria-label={t`Remove photo`}
       >

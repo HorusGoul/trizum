@@ -30,7 +30,7 @@ export function TransferReviewCard({
   const destinationCreditorName = destinationCreditor?.name ?? "";
 
   return (
-    <div className="surface grid gap-7 rounded-3xl bg-white p-5 dark:bg-neutral-900">
+    <div className="surface grid gap-7 rounded-3xl p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="text-sm font-medium text-neutral-600 dark:text-neutral-400">

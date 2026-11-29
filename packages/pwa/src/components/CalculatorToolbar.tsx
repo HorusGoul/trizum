@@ -1102,7 +1102,7 @@ export function CalculatorToolbar({
       role="application"
       aria-label={t`Calculator`}
       data-presence-proxy-element-id={presenceElementId}
-      className="surface shadow-overlay fixed z-50 overflow-y-auto rounded-3xl bg-white dark:bg-neutral-800"
+      className="surface-overlay shadow-overlay fixed z-50 overflow-y-auto rounded-3xl"
       style={{
         top: desktopPopoverPosition.top,
         left: desktopPopoverPosition.left,
@@ -1205,7 +1205,7 @@ function CalculatorMobileAttachmentContent({
     <>
       <m.div
         data-calculator-attachment-toolbar=""
-        className="surface pt-safe shadow-raised pointer-events-auto absolute inset-x-0 top-0 z-10 bg-white dark:bg-neutral-900"
+        className="surface pt-safe shadow-raised pointer-events-auto absolute inset-x-0 top-0 z-10"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

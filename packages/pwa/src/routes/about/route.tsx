@@ -83,7 +83,7 @@ function About() {
           <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
             <Trans>Links</Trans>
           </h3>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
+          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
             <AboutLink
               href="https://github.com/HorusGoul/trizum"
               icon="brand.github"
@@ -125,7 +125,7 @@ function About() {
           <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
             <Trans>Contributors</Trans>
           </h3>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
+          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
             <Contributor username="HorusGoul" website="https://horus.dev" />
             <Contributor username="marionauta" />
           </div>
@@ -139,7 +139,7 @@ function About() {
           <p className="text-neutral-600 dark:text-neutral-400">
             <Trans>This project uses various open source libraries and tools.</Trans>
           </p>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
+          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
             <AboutLink
               href="/about/third-party-licenses"
               icon="lucide.book-open"

@@ -15,8 +15,8 @@ msgstr ""
 
 #: src/routes/party_.$partyId.pay/route.tsx:101
 #: src/routes/party_.$partyId.pay/route.tsx:107
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:39
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:45
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:36
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:42
 msgid "(me)"
 msgstr "(me)"
 
@@ -2460,7 +2460,7 @@ msgstr "Manage your cloud account and synced data."
 
 #: src/routes/party_.$partyId.pay/route.tsx:93
 #: src/routes/party_.$partyId.pay/route.tsx:118
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:72
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Mark as paid"
 msgstr "Mark as paid"
 
@@ -2952,7 +2952,7 @@ msgid "Our infrastructure, sign-in, purchase, monitoring, and advertising provid
 msgstr "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 
 #: src/routes/party_.$partyId.pay/route.tsx:104
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:42
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:39
 msgid "owes"
 msgstr "owes"
 
@@ -3166,7 +3166,7 @@ msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc12
 msgstr "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 
 #: src/routes/party_.$partyId.pay/route.tsx:93
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:72
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Pay"
 msgstr "Pay"
 
@@ -4444,7 +4444,7 @@ msgstr "Total, including tax and discounts"
 msgid "Transfer debt"
 msgstr "Transfer debt"
 
-#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:99
+#: src/routes/party.$partyId/-components/BalanceActionItem.tsx:96
 msgid "Transfer to another party"
 msgstr "Transfer to another party"
 

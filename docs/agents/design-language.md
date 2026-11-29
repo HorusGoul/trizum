@@ -10,17 +10,17 @@ scale follows the user's chosen hue at runtime.
 
 ## Color
 
-| Role                                              | Light                     | Dark                      |
-| ------------------------------------------------- | ------------------------- | ------------------------- |
-| Canvas (page background)                          | `bg-neutral-100`          | `dark:bg-black`           |
-| Surface (cards, grouped lists, fields)            | `bg-white`                | `dark:bg-neutral-900`     |
-| Fill inside a surface (chips, wells, nested rows) | `bg-neutral-100`          | `dark:bg-neutral-800`     |
-| Overlay (menus, popovers, tooltips, dialogs)      | `bg-white`                | `dark:bg-neutral-800`     |
-| Sheet                                             | `bg-white`                | `dark:bg-neutral-900`     |
-| Hover / pressed tint on any surface               | `bg-neutral-950/5`, `/10` | `dark:bg-white/10`, `/15` |
-| Primary text                                      | `text-neutral-950`        | `dark:text-neutral-50`    |
-| Secondary text                                    | `text-neutral-600`        | `dark:text-neutral-400`   |
-| Tertiary text, placeholders, disabled             | `text-neutral-400`        | `dark:text-neutral-500`   |
+| Role                                                   | Light                     | Dark                      |
+| ------------------------------------------------------ | ------------------------- | ------------------------- |
+| Canvas (page background)                               | `bg-neutral-100`          | `dark:bg-black`           |
+| Surface (cards, grouped lists) — use `surface`         | white                     | `neutral-900`             |
+| Fill inside a surface (chips, wells, nested rows)      | `bg-neutral-100`          | `dark:bg-neutral-800`     |
+| Overlay (menus, popovers, dialogs) — `surface-overlay` | white                     | `neutral-800`             |
+| Sheet — use `surface`                                  | white                     | `neutral-900`             |
+| Hover / pressed tint on any surface                    | `bg-neutral-950/5`, `/10` | `dark:bg-white/10`, `/15` |
+| Primary text                                           | `text-neutral-950`        | `dark:text-neutral-50`    |
+| Secondary text                                         | `text-neutral-600`        | `dark:text-neutral-400`   |
+| Tertiary text, placeholders, disabled                  | `text-neutral-400`        | `dark:text-neutral-500`   |
 
 Surfaces separate by shade, not by shadow, the way iOS system backgrounds do: a
 white card on the grey canvas, a grey fill on a white card. Sheets and overlays
@@ -64,11 +64,20 @@ highlight so a menu stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
 
-Every white surface (card, grouped list, sheet, overlay) carries the `surface`
-utility next to its background classes: `surface bg-white dark:bg-neutral-900`.
-It sets the inherited `--field-fill` variable, so fields and field-like controls
-nested inside switch from white to the grey fill on their own and never need an
-edge to stay visible. Do not add rings or shadows to fields.
+Write surfaces with the surface utilities, never the raw background pair:
+
+- `surface`: cards, grouped lists, and sheets (white, `neutral-900` in dark).
+- `surface-overlay`: menus, popovers, dialogs, and toasts (white, `neutral-800`
+  in dark).
+
+Both paint the background and set the inherited `--field-fill` variable, so
+fields and field-like controls nested inside switch from white to the grey fill
+on their own and never need an edge to stay visible. Do not add rings or shadows
+to fields. A single `bg-*` utility beside a surface utility still overrides its
+background, which is how hover and pressed states work. The
+`trizum-design/prefer-surface-utility` lint rule rejects
+`bg-white dark:bg-neutral-900` and `bg-white dark:bg-neutral-800` and can fix
+them automatically.
 
 Secondary actions use `color="neutral"`. Reserve `color="input-like"` for
 triggers that behave like a field, such as a picker button.

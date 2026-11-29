@@ -7,7 +7,7 @@ export function Menu<T extends object>({ className, ...props }: MenuProps<T>) {
   return (
     <AriaMenu
       className={cn(
-        "surface min-w-40 overflow-hidden rounded-3xl bg-white p-2 text-neutral-950 shadow-overlay outline-hidden dark:bg-neutral-800 dark:text-neutral-50",
+        "surface-overlay min-w-40 overflow-hidden rounded-3xl p-2 text-neutral-950 shadow-overlay outline-hidden dark:text-neutral-50",
         className,
       )}
       {...props}

@@ -79,7 +79,7 @@ function useArchivedPartyIds(partyList: PartyList) {
 
 function ArchivedEmptyState() {
   return (
-    <div className="surface rounded-3xl bg-white p-6 text-center dark:bg-neutral-900">
+    <div className="surface rounded-3xl p-6 text-center">
       <div className="mx-auto flex max-w-md flex-col items-center gap-4">
         <div className="rounded-full bg-neutral-100 p-4 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
           <Icon icon="lucide.archive-restore" width={22} height={22} />

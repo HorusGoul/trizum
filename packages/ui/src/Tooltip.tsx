@@ -14,7 +14,7 @@ const Tooltip = ({ className, offset = 4, ...props }: AriaTooltipProps) => (
     offset={offset}
     className={composeRenderProps(className, (className) =>
       cn(
-        "surface z-50 overflow-hidden rounded-2xl bg-white px-3 py-1.5 text-sm text-neutral-950 shadow-overlay animate-in fade-in-0 dark:bg-neutral-800 dark:text-neutral-50",
+        "surface-overlay z-50 overflow-hidden rounded-2xl px-3 py-1.5 text-sm text-neutral-950 shadow-overlay animate-in fade-in-0 dark:text-neutral-50",
         /* Entering */
         "data-[entering]:zoom-in-95",
         /* Exiting */

@@ -23,7 +23,7 @@ export function SupportLink({
     <a
       href={href}
       {...linkProps}
-      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex gap-4 rounded-3xl bg-white p-4 outline-hidden transition-colors hover:bg-neutral-50 focus-visible:ring-2 dark:bg-neutral-900 dark:hover:bg-neutral-800/50"
+      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex gap-4 rounded-3xl p-4 outline-hidden transition-colors hover:bg-neutral-50 focus-visible:ring-2 dark:hover:bg-neutral-800/50"
     >
       <div className="shrink-0">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">

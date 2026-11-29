@@ -497,7 +497,7 @@ function useTransferDebtRouteView() {
                     description={t`This party needs another active participant besides you to receive the transferred debt.`}
                   />
                 ) : (
-                  <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl bg-white dark:divide-white/10 dark:bg-neutral-900">
+                  <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
                     {orderedDestinationParticipants.map((participant) => (
                       <DestinationParticipantCard
                         key={participant.id}

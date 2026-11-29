@@ -143,7 +143,7 @@ export function PartyListCard({
       data-testid="party-list-card"
       {...mergeProps(hoverProps, focusProps, focusWithinProps)}
       className={cn(
-        "surface relative cursor-pointer rounded-3xl bg-white transition-all duration-200 ease-in-out has-[>[data-party-card-surface][data-pressed]]:scale-[0.99] has-[>[data-party-card-surface][data-pressed]]:bg-neutral-50 dark:bg-neutral-900 dark:has-[>[data-party-card-surface][data-pressed]]:bg-neutral-800",
+        "surface relative cursor-pointer rounded-3xl transition-all duration-200 ease-in-out has-[>[data-party-card-surface][data-pressed]]:scale-[0.99] has-[>[data-party-card-surface][data-pressed]]:bg-neutral-50 dark:has-[>[data-party-card-surface][data-pressed]]:bg-neutral-800",
         isHovered && "bg-neutral-50 dark:bg-neutral-800/70",
         isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
         isPressed && "scale-[0.96]",

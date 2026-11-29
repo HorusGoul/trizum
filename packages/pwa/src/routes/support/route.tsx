@@ -25,7 +25,7 @@ function Support() {
         {/* Header Section */}
         <section className="flex flex-col gap-4">
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="surface flex h-16 w-16 items-center justify-center rounded-full bg-white dark:bg-neutral-900">
+            <div className="surface flex h-16 w-16 items-center justify-center rounded-full">
               <Icon
                 icon="lucide.circle-help"
                 width={32}

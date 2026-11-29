@@ -259,7 +259,7 @@ export function PullToRefresh({
           style={{ height: pullDistance }}
         >
           <motion.div
-            className="surface shadow-raised mb-3 flex size-10 items-center justify-center rounded-full bg-white text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+            className="surface-overlay shadow-raised mb-3 flex size-10 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
             style={{
               opacity: indicatorOpacity,
               scale: indicatorScale,

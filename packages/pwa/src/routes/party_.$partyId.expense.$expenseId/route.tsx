@@ -189,7 +189,7 @@ function ExpenseDeleteConfirmationDialog({
       >
         <Dialog
           aria-label={t`Delete expense`}
-          className="surface shadow-overlay rounded-3xl bg-white outline-hidden dark:bg-neutral-800"
+          className="surface-overlay shadow-overlay rounded-3xl outline-hidden"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-3">

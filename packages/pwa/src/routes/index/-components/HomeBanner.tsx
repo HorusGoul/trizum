@@ -61,7 +61,7 @@ export function HomeBanner({ isVisible }: { isVisible: boolean }) {
           {needsProfileSetup ? (
             <ProfileSetupCard />
           ) : (
-            <div className="surface flex items-start rounded-3xl bg-white dark:bg-neutral-900">
+            <div className="surface flex items-start rounded-3xl">
               <Button
                 onPress={openPremium}
                 isDisabled={dialogs.dialog.kind !== "closed"}
