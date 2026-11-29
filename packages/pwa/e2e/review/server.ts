@@ -60,6 +60,7 @@ function readManifest() {
             );
 
             return {
+              screenId: screen.id,
               fileName,
               title: index === 0 ? screen.title : `${screen.title} (scrolled ${index + 1})`,
               versions,
@@ -84,29 +85,24 @@ function scheduleBroadcast() {
   broadcastTimer = setTimeout(broadcast, 250);
 }
 
-/** Screens whose title or file name contains the gallery's filter text. */
-function matchScreenIds(filter: string) {
-  const query = filter.trim().toLowerCase();
-
-  return reviewScreens
-    .filter((screen) => `${screen.title} ${screen.id}`.toLowerCase().includes(query))
-    .map((screen) => screen.id);
-}
-
-function startCapture(filter: string) {
+/** Run the capture suite for the screens the gallery currently shows. */
+function startCapture(requestedIds: readonly string[]) {
   if (captureProcess) return;
 
   const args = ["exec", "playwright", "test", "--config", "playwright.review.config.ts"];
-  const screenIds = matchScreenIds(filter);
+
+  const screenIds = reviewScreens
+    .map((screen) => screen.id)
+    .filter((id) => requestedIds.includes(id));
 
   if (screenIds.length === 0) {
-    captureStatus = { state: "failed", log: `No screen matches "${filter}".` };
+    captureStatus = { state: "failed", log: "No screen matches the current filter." };
     broadcast();
 
     return;
   }
 
-  // Tests are titled "<mode> <screen id>"; match the ids exactly, not the filter text.
+  // Tests are titled "<mode> <screen id>"; match the ids exactly.
   if (screenIds.length < reviewScreens.length) args.push("--grep", ` (${screenIds.join("|")})$`);
 
   captureStatus = { state: "running", log: "" };
@@ -200,13 +196,23 @@ const statusText = { idle: "", running: "Capturing…", passed: "Capture finishe
 let manifest = null;
 let openShot = null;
 
+function matchesFilter(shot) {
+  return (shot.title + " " + shot.fileName).toLowerCase().includes(filter.value.trim().toLowerCase());
+}
+
+/** Recapture exactly the screens the filter is showing. */
+function visibleScreenIds() {
+  if (!manifest) return [];
+  const shots = manifest.groups.flatMap((group) => group.screens).filter(matchesFilter);
+  return [...new Set(shots.map((shot) => shot.screenId))];
+}
+
 function render() {
   if (!manifest) return;
-  const query = filter.value.trim().toLowerCase();
   gallery.replaceChildren();
 
   for (const group of manifest.groups) {
-    const shots = group.screens.filter((shot) => (shot.title + " " + shot.fileName).toLowerCase().includes(query));
+    const shots = group.screens.filter(matchesFilter);
     if (shots.length === 0) continue;
 
     const heading = document.createElement("h2");
@@ -276,7 +282,7 @@ document.querySelectorAll(".seg button").forEach((button) => {
 });
 filter.addEventListener("input", render);
 captureButton.addEventListener("click", () => {
-  fetch("/capture?filter=" + encodeURIComponent(filter.value.trim()), { method: "POST" });
+  fetch("/capture?screens=" + encodeURIComponent(visibleScreenIds().join(",")), { method: "POST" });
 });
 new EventSource("/events").addEventListener("message", (event) => {
   manifest = JSON.parse(event.data);
@@ -309,7 +315,7 @@ const server = createServer((request, response) => {
   }
 
   if (url.pathname === "/capture" && request.method === "POST") {
-    startCapture(url.searchParams.get("filter") ?? "");
+    startCapture((url.searchParams.get("screens") ?? "").split(","));
     response.writeHead(202).end();
 
     return;
@@ -348,5 +354,5 @@ for (const mode of reviewModes) {
 server.listen(port, host, () => {
   process.stdout.write(`Visual review gallery: http://${host}:${port}\n`);
 
-  if (process.argv.includes("--capture")) startCapture("");
+  if (process.argv.includes("--capture")) startCapture(reviewScreens.map((screen) => screen.id));
 });
