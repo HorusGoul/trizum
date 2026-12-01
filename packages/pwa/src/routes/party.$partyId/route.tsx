@@ -153,7 +153,7 @@ function PartyById() {
               aria-label={t`Sort balances`}
               className="shrink-0"
             />
-            <Popover placement="bottom end">
+            <Popover placement="bottom end" offset={8}>
               <Menu className="min-w-60">
                 <MenuItem onAction={() => changeBalancesSort("name")}>
                   <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
@@ -203,7 +203,7 @@ function PartyById() {
         ) : null}
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-          <Popover placement="bottom end">
+          <Popover placement="bottom end" offset={8}>
             <Menu className="min-w-60">
               <MenuItem
                 href={{

@@ -138,7 +138,7 @@ export function ExpenseLog() {
                 icon="lucide.ellipsis-vertical"
                 aria-label={t`Expense template options`}
               />
-              <Popover placement="top end">
+              <Popover placement="top end" offset={8}>
                 <Menu className="min-w-72">
                   <MenuItem onAction={toggleAlwaysUseDefaultTemplate}>
                     <Icon icon="lucide.fast-forward" width={20} height={20} className="mr-3" />

@@ -920,7 +920,7 @@ msgstr "Borrar todo"
 msgid "Clear expression"
 msgstr "Borrar expresión"
 
-#: src/components/EmojiPicker.tsx:199
+#: src/components/EmojiPicker.tsx:200
 msgid "Clear search"
 msgstr "Borrar búsqueda"
 
@@ -1565,8 +1565,8 @@ msgstr "Soporte por email"
 msgid "Email:"
 msgstr "Correo electrónico:"
 
-#: src/components/EmojiPicker.tsx:340
-#: src/components/EmojiPicker.tsx:529
+#: src/components/EmojiPicker.tsx:341
+#: src/components/EmojiPicker.tsx:530
 msgid "Emoji list"
 msgstr "Lista de emojis"
 
@@ -2640,7 +2640,7 @@ msgstr "Todavía no hay plantillas personalizadas"
 msgid "No destination party available"
 msgstr "No hay ningún grupo de destino disponible"
 
-#: src/components/EmojiPicker.tsx:333
+#: src/components/EmojiPicker.tsx:334
 msgid "No emoji found"
 msgstr "No se encontraron emojis"
 
@@ -3570,11 +3570,11 @@ msgstr "Escanear código QR"
 msgid "Scrape, reverse engineer, or automatically access the Service except as permitted by applicable law or an open-source license"
 msgstr "Extraer datos, aplicar ingeniería inversa o acceder automáticamente al Servicio, salvo en la medida permitida por la legislación aplicable o una licencia de código abierto"
 
-#: src/components/EmojiPicker.tsx:179
+#: src/components/EmojiPicker.tsx:180
 msgid "Search emoji"
 msgstr "Buscar emoji"
 
-#: src/components/EmojiPicker.tsx:190
+#: src/components/EmojiPicker.tsx:191
 msgid "Search emoji..."
 msgstr "Buscar emoji..."
 

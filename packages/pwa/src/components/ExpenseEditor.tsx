@@ -417,7 +417,7 @@ function ExpenseEditorHeader({
       <div className="flex-1" />
       <MenuTrigger>
         <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-        <Popover placement="bottom end">
+        <Popover placement="bottom end" offset={8}>
           <Menu>
             <MenuItem onAction={onToggleAutoOpenCalculator}>
               <Icon icon="lucide.calculator" width={20} height={20} className="mr-3 self-start" />

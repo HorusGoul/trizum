@@ -98,7 +98,7 @@ function ExpenseById() {
           <div className="flex-1" />
           <MenuTrigger>
             <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-            <Popover placement="bottom end">
+            <Popover placement="bottom end" offset={8}>
               <Menu>
                 <MenuItem
                   href={{

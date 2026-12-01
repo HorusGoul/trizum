@@ -69,8 +69,10 @@ utility, which `Popover` and `Tooltip` from `@trizum/ui` already apply. Put a
 `Menu` inside that `Popover`, not React Aria's unstyled one: the popover owns
 the surface, the shadow, the motion, and the content-sized width. The
 `trizum-design/prefer-design-system-components` lint rule rejects app imports
-from `react-aria-components` of any component `@trizum/ui` wraps; add new
-wrappers to its list in `tools/oxlint/design/rules`.
+from `react-aria-components` of the components in its list in
+`tools/oxlint/design/rules`. The list does not yet cover every wrapper, such as
+buttons and text inputs; add a component once no call site needs the unstyled
+one.
 
 Write surfaces with the surface utilities, never the raw background pair:
 

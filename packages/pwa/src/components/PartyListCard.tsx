@@ -254,7 +254,7 @@ export function PartyListCard({
                   )}
                 />
 
-                <Popover placement="bottom end">
+                <Popover placement="bottom end" offset={8}>
                   <Menu className="min-w-60">
                     {actions.map((action) => (
                       <MenuItem
