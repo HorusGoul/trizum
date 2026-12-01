@@ -1,5 +1,13 @@
-import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
-import { MenuTrigger } from "react-aria-components";
+import {
+  use,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Icon, type IconProps } from "./Icon.js";
 import { IconButton } from "./IconButton.js";
 import { ItemActionsContext } from "./itemActionsContext.js";
@@ -39,7 +47,7 @@ const buttonPlacements = {
  * - Mouse: a three-dot button appears on hover and opens a menu. A right click
  *   opens the same menu.
  * - Keyboard and assistive technology: the three-dot button is always
- *   focusable.
+ *   focusable and shows itself when focused.
  * - Touch: holding the card or row opens a sheet.
  *
  * Wrap a single `CardButton`, `CardLink`, `RowButton`, or `RowLink`. The
@@ -48,6 +56,7 @@ const buttonPlacements = {
 export function ItemActions({
   actions,
   label,
+  itemLabelId,
   title,
   longPressDescription,
   placement,
@@ -60,6 +69,11 @@ export function ItemActions({
   actions: ItemAction[];
   /** Names the three-dot button and its menu, such as "Party actions". */
   label: string;
+  /**
+   * The id of the element that names the item. In a list, pass it so each
+   * button reads as "Party actions, Camping weekend" and not just "Party actions".
+   */
+  itemLabelId?: string;
   /** Heading of the sheet, usually the item's name. */
   title: ReactNode;
   /** Tells assistive technology what holding does, such as "Long press for party actions". */
@@ -74,12 +88,19 @@ export function ItemActions({
   className?: string;
   children: ReactNode;
 }) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonId = useId();
   const [isOpenState, setIsOpenState] = useState(false);
   const [requestedSurface, setRequestedSurface] = useState<"menu" | "sheet" | null>(null);
   const hasMouse = useMediaQuery("(hover: hover) and (pointer: fine)");
   const isOpen = isOpenProp ?? isOpenState;
   const defaultSurface = hasMouse ? "menu" : "sheet";
   const open = isOpen ? (requestedSurface ?? defaultSurface) : null;
+
+  // A surface chosen for one opening must not carry over to the next.
+  if (!isOpen && requestedSurface) {
+    setRequestedSurface(null);
+  }
 
   // A list can hold many items, so each one mounts its sheet only once it has been needed.
   const [hasOpenedSheet, setHasOpenedSheet] = useState(false);
@@ -89,18 +110,35 @@ export function ItemActions({
   }
 
   function setOpen(surface: "menu" | "sheet" | null) {
+    const willBeOpen = surface !== null;
     setRequestedSurface(surface);
-    setIsOpenState(surface !== null);
-    onOpenChange?.(surface !== null);
+    setIsOpenState(willBeOpen);
+
+    if (willBeOpen !== isOpen) {
+      onOpenChange?.(willBeOpen);
+    }
   }
 
   if (actions.length === 0) {
     return children;
   }
 
-  function run(action: ItemAction) {
-    setOpen(null);
-    action.onAction();
+  function openFromRightClick(event: MouseEvent) {
+    // Route by the device that clicked: a mouse on a touch-first device still gets the menu.
+    const pointerType =
+      "pointerType" in event.nativeEvent ? event.nativeEvent.pointerType : undefined;
+
+    if (pointerType ? pointerType !== "mouse" : !hasMouse) return;
+
+    // Leave the browser's own menu for selected text, so part of it can be copied.
+    const selection = event.currentTarget.ownerDocument.getSelection();
+
+    if (selection && !selection.isCollapsed && selection.containsNode(event.currentTarget, true)) {
+      return;
+    }
+
+    event.preventDefault();
+    setOpen("menu");
   }
 
   return (
@@ -109,62 +147,65 @@ export function ItemActions({
         onLongPress: () => setOpen("sheet"),
         longPressDescription,
         pressableClassName: hasMouse ? "pe-14" : undefined,
-        onContextMenu: (event) => {
-          if (hasMouse) {
-            event.preventDefault();
-            setOpen("menu");
-          }
-        },
+        onContextMenu: openFromRightClick,
       }}
     >
       <div className={cn("group/item-actions relative", className)}>
         {children}
 
-        <MenuTrigger
+        <IconButton
+          ref={buttonRef}
+          id={buttonId}
+          icon="lucide.ellipsis-vertical"
+          aria-label={label}
+          aria-labelledby={itemLabelId ? `${buttonId} ${itemLabelId}` : undefined}
+          aria-haspopup={hasMouse ? "menu" : "dialog"}
+          aria-expanded={open !== null}
+          onPress={() => setOpen(defaultSurface)}
+          className={cn(
+            "absolute z-10 text-neutral-600 transition-opacity dark:text-neutral-400",
+            buttonPlacements[placement],
+            hasMouse
+              ? "opacity-0 group-focus-within/item-actions:opacity-100 group-hover/item-actions:opacity-100"
+              : // Touch users hold the item instead, so the button only shows for keyboard focus.
+                "pointer-events-none opacity-0 data-[focus-visible]:pointer-events-auto data-[focus-visible]:opacity-100",
+            open === "menu" && "bg-neutral-950/5 opacity-100 dark:bg-white/10",
+          )}
+        />
+
+        <Popover
+          triggerRef={buttonRef}
+          placement="bottom end"
           isOpen={open === "menu"}
-          onOpenChange={(isOpen) => setOpen(isOpen ? defaultSurface : null)}
+          onOpenChange={(isMenuOpen) => {
+            if (!isMenuOpen) setOpen(null);
+          }}
         >
-          <IconButton
-            icon="lucide.ellipsis-vertical"
-            aria-label={label}
-            className={cn(
-              "absolute z-10 text-neutral-600 transition-opacity dark:text-neutral-400",
-              buttonPlacements[placement],
-              hasMouse
-                ? "opacity-0 group-focus-within/item-actions:opacity-100 group-hover/item-actions:opacity-100"
-                : // Touch users hold the item instead; the button stays for assistive technology.
-                  "pointer-events-none opacity-0",
-              open === "menu" && "bg-neutral-950/5 opacity-100 dark:bg-white/10",
-            )}
-          />
-          <Popover placement="bottom end">
-            <CloseEnd onCloseEnd={onCloseEnd} />
-            <Menu aria-label={label} className="min-w-60">
-              {actions.map((action) => (
-                <MenuItem
-                  key={action.key}
-                  isDisabled={action.isDisabled}
-                  onAction={() => run(action)}
+          <CloseEnd onCloseEnd={onCloseEnd} />
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- The menu opens without a MenuTrigger, so it must take focus itself. */}
+          <Menu aria-label={label} autoFocus className="min-w-60" onClose={() => setOpen(null)}>
+            {actions.map((action) => (
+              <MenuItem key={action.key} isDisabled={action.isDisabled} onAction={action.onAction}>
+                <Icon icon={action.icon} width={20} height={20} className="mr-3" />
+                <span
+                  className={cn(
+                    "h-3.5 leading-none",
+                    action.tone === "danger" && "text-rose-700 dark:text-rose-300",
+                  )}
                 >
-                  <Icon icon={action.icon} width={20} height={20} className="mr-3" />
-                  <span
-                    className={cn(
-                      "h-3.5 leading-none",
-                      action.tone === "danger" && "text-rose-700 dark:text-rose-300",
-                    )}
-                  >
-                    {action.label}
-                  </span>
-                </MenuItem>
-              ))}
-            </Menu>
-          </Popover>
-        </MenuTrigger>
+                  {action.label}
+                </span>
+              </MenuItem>
+            ))}
+          </Menu>
+        </Popover>
 
         {hasOpenedSheet ? (
           <ModalSheet
             isOpen={open === "sheet"}
-            onOpenChange={(isOpen) => setOpen(isOpen ? "sheet" : null)}
+            onOpenChange={(isSheetOpen) => {
+              if (!isSheetOpen) setOpen(null);
+            }}
             onCloseEnd={onCloseEnd}
           >
             <ModalSheetHeader>
@@ -181,7 +222,10 @@ export function ItemActions({
                     icon={action.icon}
                     tone={action.tone}
                     isDisabled={action.isDisabled}
-                    onPress={() => run(action)}
+                    onPress={() => {
+                      setOpen(null);
+                      action.onAction();
+                    }}
                   >
                     {action.label}
                   </ModalSheetAction>
@@ -195,10 +239,36 @@ export function ItemActions({
   );
 }
 
+/**
+ * Content inside `ItemActions` that is not one of the pressables, such as a
+ * field shown in place of a row. Keeps the same space clear for the button.
+ */
+export function ItemActionsSpace({ className, ...props }: ComponentProps<"div">) {
+  const itemActions = use(ItemActionsContext);
+
+  return <div className={cn(className, itemActions?.pressableClassName)} {...props} />;
+}
+
 /** Reports that the popover and its focus scope have unmounted. */
 function CloseEnd({ onCloseEnd }: { onCloseEnd?: () => void }) {
-  const finishClose = useEffectEvent(() => onCloseEnd?.());
-  useEffect(() => () => finishClose(), []);
+  const latestOnCloseEnd = useRef(onCloseEnd);
+  const mounts = useRef(0);
+
+  useEffect(() => {
+    latestOnCloseEnd.current = onCloseEnd;
+  });
+
+  useEffect(() => {
+    mounts.current += 1;
+    const mount = mounts.current;
+
+    return () => {
+      // Strict Mode unmounts and remounts once on open; only a real unmount is a close.
+      queueMicrotask(() => {
+        if (mounts.current === mount) latestOnCloseEnd.current?.();
+      });
+    };
+  }, []);
 
   return null;
 }

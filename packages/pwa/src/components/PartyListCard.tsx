@@ -66,6 +66,7 @@ export function PartyListCard({
       <ItemActions
         actions={actions}
         label={t`Party actions`}
+        itemLabelId={titleId}
         title={party.name}
         longPressDescription={t`Long press for party actions`}
         placement="card"

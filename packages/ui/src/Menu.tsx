@@ -3,11 +3,15 @@ import { Menu as AriaMenu, MenuItem as AriaMenuItem } from "react-aria-component
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
 import { cn } from "./utils.js";
 
+/**
+ * The list of actions inside a `Popover`. The popover owns the surface, the
+ * shadow, and the open and close motion.
+ */
 export function Menu<T extends object>({ className, ...props }: MenuProps<T>) {
   return (
     <AriaMenu
       className={cn(
-        "surface-overlay min-w-40 overflow-hidden rounded-3xl p-2 text-neutral-950 shadow-overlay outline-hidden dark:text-neutral-50",
+        "max-h-[inherit] min-w-40 overflow-auto rounded-[inherit] p-2 outline-hidden",
         className,
       )}
       {...props}

@@ -48,7 +48,9 @@ function StoreLink({ platform }: { platform: MobilePlatform }) {
       referrerPolicy="no-referrer"
       color="accent"
       size="lg"
-      onPress={() =>
+      // A keyboard press opens the store on key down, and the key up that would
+      // complete a press can land in the new tab. The click always happens here.
+      onClickCapture={() =>
         trackEvent(
           platform === "ios" ? "ai_handoff_app_store_requested" : "ai_handoff_play_store_requested",
         )

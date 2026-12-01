@@ -12,7 +12,12 @@ export interface LongPressProps {
   onLongPressRelease?: () => void;
   /** Tells assistive technology what holding does. Required for either callback. */
   longPressDescription?: string;
+  /** Limit the hold to one kind of pointer. By default a mouse and touch can both hold. */
+  longPressPointerType?: "mouse" | "touch";
 }
+
+// How long after the pointer lifts the browser may still send the click for that press.
+const lateClickWindow = 300;
 
 interface LongPressHandlers {
   longPressProps: ReturnType<typeof useLongPress>["longPressProps"];
@@ -34,6 +39,7 @@ export function useLongPressProps({
   onLongPress,
   onLongPressRelease,
   longPressDescription,
+  longPressPointerType,
   isDisabled,
   cancelledClick,
 }: LongPressProps & {
@@ -52,12 +58,27 @@ export function useLongPressProps({
   const { longPressProps } = useLongPress({
     isDisabled: !isEnabled,
     accessibilityDescription: longPressDescription,
+    pointerType: longPressPointerType,
     onLongPressStart: () => {
       wasHeld.current = false;
     },
-    onLongPress: () => {
+    onLongPress: (event) => {
       wasHeld.current = true;
       shouldCancelClick.current = true;
+
+      // Only the click that ends this hold is cancelled. Without this, a later
+      // click that never starts with a pointer press, such as one from a screen
+      // reader, would be swallowed too.
+      const stopCancelling = () => {
+        setTimeout(() => {
+          shouldCancelClick.current = false;
+        }, lateClickWindow);
+      };
+
+      const ownerWindow = event.target.ownerDocument.defaultView;
+      ownerWindow?.addEventListener("pointerup", stopCancelling, { once: true });
+      ownerWindow?.addEventListener("pointercancel", stopCancelling, { once: true });
+
       onLongPress?.();
     },
   });

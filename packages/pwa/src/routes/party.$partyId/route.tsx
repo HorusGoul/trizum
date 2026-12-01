@@ -6,7 +6,8 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Capacitor } from "@capacitor/core";
 import { parseAiInviteSearch, type AiInviteSearch } from "#src/lib/aiInvite.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import { MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
@@ -152,7 +153,7 @@ function PartyById() {
               aria-label={t`Sort balances`}
               className="shrink-0"
             />
-            <Popover placement="bottom end">
+            <Popover placement="bottom end" offset={8}>
               <Menu className="min-w-60">
                 <MenuItem onAction={() => changeBalancesSort("name")}>
                   <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
@@ -202,7 +203,7 @@ function PartyById() {
         ) : null}
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-          <Popover placement="bottom end">
+          <Popover placement="bottom end" offset={8}>
             <Menu className="min-w-60">
               <MenuItem
                 href={{

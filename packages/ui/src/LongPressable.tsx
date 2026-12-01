@@ -15,6 +15,8 @@ interface PressableState {
 interface Appearance {
   /** The appearance's classes for the current interaction state. */
   appearance: (state: PressableState) => string;
+  /** Classes the caller's own `className` must not override, such as space reserved for a sibling. */
+  reservedClassName?: string;
 }
 
 // Holding must not select text or open the system callout on touch devices.
@@ -22,37 +24,64 @@ const heldClassName = "select-none [-webkit-touch-callout:none]";
 
 /**
  * A button that also responds to being held. React Aria's Button cannot take a
- * long press, so this composes the hooks itself.
+ * long press, so this composes the hooks itself and mirrors that component's
+ * pending and disabled behavior.
  */
 export function LongPressButton({
   appearance,
+  reservedClassName,
   className,
+  style,
   children,
   onLongPress,
   onLongPressRelease,
   longPressDescription,
+  longPressPointerType,
   ...props
 }: ButtonProps & LongPressProps & Appearance) {
   const ref = useRef<HTMLButtonElement>(null);
-  const { buttonProps, isPressed } = useButton(props, ref);
-  const { hoverProps, isHovered } = useHover(props);
+  const isPending = props.isPending ?? false;
+
+  // A pending button stays focusable but must not act, submit, or respond to a hold.
+  const { buttonProps, isPressed } = useButton(
+    isPending
+      ? {
+          ...props,
+          type: "button",
+          onPress: undefined,
+          onPressStart: undefined,
+          onPressEnd: undefined,
+          onPressUp: undefined,
+          onPressChange: undefined,
+          onClick: undefined,
+        }
+      : props,
+    ref,
+  );
+
+  const { hoverProps, isHovered } = useHover({
+    ...props,
+    isDisabled: props.isDisabled || isPending,
+  });
+
   const { focusProps, isFocused, isFocusVisible } = useFocusRing();
 
   const { longPressProps, describedBy, captureProps } = useLongPressProps({
     onLongPress,
     onLongPressRelease,
     longPressDescription,
-    isDisabled: props.isDisabled,
+    longPressPointerType,
+    isDisabled: props.isDisabled || isPending,
     cancelledClick: "stop",
   });
 
   const state = {
     isHovered,
-    isPressed,
+    isPressed: isPressed && !isPending,
     isFocused,
     isFocusVisible,
     isDisabled: props.isDisabled ?? false,
-    isPending: false,
+    isPending,
   };
 
   return (
@@ -62,10 +91,13 @@ export function LongPressButton({
       {...captureProps}
       onContextMenu={props.onContextMenu}
       aria-describedby={joinIds(props["aria-describedby"], describedBy)}
+      aria-disabled={isPending ? "true" : buttonProps["aria-disabled"]}
       data-hovered={isHovered || undefined}
-      data-pressed={isPressed || undefined}
+      data-pressed={state.isPressed || undefined}
       data-focus-visible={isFocusVisible || undefined}
       data-disabled={props.isDisabled || undefined}
+      data-pending={isPending || undefined}
+      style={composeRenderProps(style, (style) => style)({ ...state, defaultStyle: {} })}
       className={cn(
         appearance(state),
         heldClassName,
@@ -76,6 +108,7 @@ export function LongPressButton({
           ...state,
           defaultClassName: undefined,
         }),
+        reservedClassName,
       )}
     >
       {composeRenderProps(children, (children) => children)({ ...state, defaultChildren: null })}
@@ -83,18 +116,33 @@ export function LongPressButton({
   );
 }
 
-/** A link that also responds to being held; holding never navigates. */
+/**
+ * A link that also responds to being held; holding never navigates. Like React
+ * Aria's Link, it renders a span when it is disabled or has no destination, so
+ * it cannot be reached or followed.
+ */
 export function LongPressLink({
   appearance,
+  reservedClassName,
   className,
+  style,
   children,
   onLongPress,
   onLongPressRelease,
   longPressDescription,
+  longPressPointerType,
   ...props
 }: LinkProps & LongPressProps & Appearance) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const { linkProps, isPressed } = useLink(props, ref);
+  const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null);
+  const isAnchor = Boolean(props.href) && !props.isDisabled;
+
+  const { linkProps, isPressed } = useLink(
+    isAnchor
+      ? props
+      : { ...props, elementType: "span", href: undefined, target: undefined, rel: undefined },
+    ref,
+  );
+
   const { hoverProps, isHovered } = useHover(props);
   const { focusProps, isFocused, isFocusVisible } = useFocusRing();
 
@@ -102,6 +150,7 @@ export function LongPressLink({
     onLongPress,
     onLongPressRelease,
     longPressDescription,
+    longPressPointerType,
     isDisabled: props.isDisabled,
     cancelledClick: "prevent",
   });
@@ -112,11 +161,13 @@ export function LongPressLink({
     isFocused,
     isFocusVisible,
     isDisabled: props.isDisabled ?? false,
-    isCurrent: false,
+    isCurrent: Boolean(linkProps["aria-current"]),
   };
 
+  const Element = isAnchor ? "a" : "span";
+
   return (
-    <a
+    <Element
       {...mergeProps(linkProps, hoverProps, focusProps, longPressProps)}
       ref={ref}
       {...captureProps}
@@ -126,6 +177,8 @@ export function LongPressLink({
       data-pressed={isPressed || undefined}
       data-focus-visible={isFocusVisible || undefined}
       data-disabled={props.isDisabled || undefined}
+      data-current={state.isCurrent || undefined}
+      style={composeRenderProps(style, (style) => style)({ ...state, defaultStyle: {} })}
       className={cn(
         appearance(state),
         heldClassName,
@@ -136,9 +189,10 @@ export function LongPressLink({
           ...state,
           defaultClassName: undefined,
         }),
+        reservedClassName,
       )}
     >
       {composeRenderProps(children, (children) => children)({ ...state, defaultChildren: null })}
-    </a>
+    </Element>
   );
 }

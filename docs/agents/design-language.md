@@ -64,6 +64,16 @@ highlight so a menu stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
 
+Anything anchored to a trigger opens and closes with the `overlay-motion`
+utility, which `Popover` and `Tooltip` from `@trizum/ui` already apply. Put a
+`Menu` inside that `Popover`, not React Aria's unstyled one: the popover owns
+the surface, the shadow, the motion, and the content-sized width. The
+`trizum-design/prefer-design-system-components` lint rule rejects app imports
+from `react-aria-components` of the components in its list in
+`tools/oxlint/design/rules`. The list does not yet cover every wrapper, such as
+buttons and text inputs; add a component once no call site needs the unstyled
+one.
+
 Write surfaces with the surface utilities, never the raw background pair:
 
 - `surface`: cards, grouped lists, and sheets (white, `neutral-900` in dark).
@@ -121,7 +131,9 @@ actions and a link form for navigation.
 - Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
   destructive confirmations and `color="raised"` for a control that floats over
   other content. Pass `className` for layout only (width, margin, gap, font
-  weight), never to change the height, radius, or fill.
+  weight), never to change the height, radius, or fill. `IconButton` is the
+  exception for size: it has no `size` option, so set its width and height
+  through `className` when the default 40px does not fit.
 - Cards paint their own `surface`. Rows do not: the surface around them paints
   the background, and the caller sets padding, layout, and radius. A row can
   also wrap media, such as a photo thumbnail.

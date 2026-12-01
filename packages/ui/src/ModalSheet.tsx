@@ -21,6 +21,7 @@ import {
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ReactNode,
+  type RefObject,
   use,
   useEffect,
   useId,
@@ -68,12 +69,25 @@ export function ModalSheet({
   isOpen,
   onContextMenu,
   onOpenChange,
+  onOpenEnd,
   overlayClassName,
   ...props
 }: ModalSheetProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const close = () => {
     onOpenChange?.(false);
   };
+
+  function takeFocus() {
+    // The dialog cannot be focused while the sheet is still hidden for its entrance,
+    // so a sheet opened from the keyboard would otherwise leave focus behind it.
+    const container = containerRef.current;
+
+    if (container && !container.contains(container.ownerDocument.activeElement)) {
+      container.focus({ preventScroll: true });
+    }
+  }
 
   return (
     <>
@@ -87,6 +101,10 @@ export function ModalSheet({
         detent={detent}
         isOpen={isOpen}
         onClose={close}
+        onOpenEnd={() => {
+          takeFocus();
+          onOpenEnd?.();
+        }}
         style={{ zIndex: 50 }}
         unstyled
         tweenConfig={sheetTweenConfig}
@@ -98,6 +116,7 @@ export function ModalSheet({
               ariaLabel={ariaLabel}
               className={className}
               close={close}
+              containerRef={containerRef}
               isDismissable={isDismissable}
               isOpen={isOpen}
             >
@@ -151,6 +170,7 @@ function AccessibleSheetContainer({
   children,
   className,
   close,
+  containerRef,
   isDismissable,
   isOpen,
 }: {
@@ -158,10 +178,10 @@ function AccessibleSheetContainer({
   children: ReactNode;
   className?: ClassName;
   close: () => void;
+  containerRef: RefObject<HTMLDivElement | null>;
   isDismissable: boolean;
   isOpen: boolean;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const [hasDescription, setHasDescription] = useState(false);

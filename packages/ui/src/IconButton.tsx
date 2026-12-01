@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Button, composeRenderProps, type ButtonProps } from "react-aria-components";
 import { pillClassName, type ButtonColorScheme } from "./Button.styles.js";
 import { cn, type ClassName } from "./utils.js";
@@ -16,6 +17,7 @@ export function IconButton({
   pressAction,
   ...props
 }: Omit<ButtonProps, "children"> & {
+  ref?: Ref<HTMLButtonElement>;
   icon: IconProps["icon"];
   iconClassName?: ClassName;
   color?: ButtonColorScheme;

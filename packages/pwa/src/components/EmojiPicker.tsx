@@ -1,6 +1,7 @@
 import { IconButton } from "@trizum/ui/IconButton";
 import { RowButton } from "@trizum/ui/RowButton";
 import { TileButton } from "@trizum/ui/TileButton";
+import { Tooltip, TooltipTrigger } from "@trizum/ui/Tooltip";
 import { Suspense, use, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -166,7 +167,8 @@ export function EmojiPicker({
       >
         {selectedEmoji}
       </TileButton>
-      <Popover placement="bottom end" className="overflow-hidden">
+      {/* The grid has a fixed width, so it opts out of the popover's viewport cap rather than being clipped. */}
+      <Popover placement="bottom end" className="max-w-none overflow-hidden">
         <Dialog className="outline-hidden">
           <div className="flex flex-col" style={{ width: GRID_WIDTH }}>
             <SearchField
@@ -261,13 +263,16 @@ interface EmojiGridProps {
 
 function EmojiButton({ emoji, onSelect }: { emoji: Emoji; onSelect: (emoji: string) => void }) {
   return (
-    <RowButton
-      aria-label={emoji.label}
-      onPress={() => onSelect(emoji.emoji)}
-      className="flex size-9 items-center justify-center rounded-xl text-2xl"
-    >
-      {emoji.emoji}
-    </RowButton>
+    <TooltipTrigger>
+      <RowButton
+        aria-label={emoji.label}
+        onPress={() => onSelect(emoji.emoji)}
+        className="flex size-9 items-center justify-center rounded-xl text-2xl"
+      >
+        {emoji.emoji}
+      </RowButton>
+      <Tooltip>{emoji.label}</Tooltip>
+    </TooltipTrigger>
   );
 }
 
@@ -494,17 +499,19 @@ function CategorizedEmojiGrid({
       {/* Category tabs */}
       <div className="flex justify-between gap-0.5 px-2" style={{ height: CATEGORY_TAB_HEIGHT }}>
         {orderedGroups.map((group) => (
-          <RowButton
-            key={group}
-            onPress={() => scrollToGroup(group)}
-            aria-label={groupLabels[group]}
-            className={cn(
-              "flex w-auto flex-1 items-center justify-center rounded-xl text-lg",
-              activeGroup === group && "bg-neutral-950/10 dark:bg-white/15",
-            )}
-          >
-            {hasCategoryIcon(group) ? CATEGORY_ICONS[group] : "📁"}
-          </RowButton>
+          <TooltipTrigger key={group}>
+            <RowButton
+              onPress={() => scrollToGroup(group)}
+              aria-label={groupLabels[group]}
+              className={cn(
+                "flex w-auto flex-1 items-center justify-center rounded-xl text-lg",
+                activeGroup === group && "bg-neutral-950/10 dark:bg-white/15",
+              )}
+            >
+              {hasCategoryIcon(group) ? CATEGORY_ICONS[group] : "📁"}
+            </RowButton>
+            <Tooltip>{groupLabels[group]}</Tooltip>
+          </TooltipTrigger>
         ))}
       </div>
 

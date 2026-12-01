@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ItemActions, type ItemAction } from "@trizum/ui/ItemActions";
+import { ItemActions, ItemActionsSpace, type ItemAction } from "@trizum/ui/ItemActions";
 import { RowButton } from "@trizum/ui/RowButton";
 import { Input, TextArea, TextField } from "@trizum/ui/fields/TextField";
 import { useId, useLayoutEffect, useRef, useState } from "react";
@@ -122,7 +122,7 @@ export function PaymentMethodEditorRow({
       className="focus-within:ring-accent-500 dark:focus-within:ring-accent-400 first:rounded-t-3xl last:rounded-b-3xl focus-within:z-10 focus-within:ring-2 focus-within:ring-inset"
     >
       {isEditing ? (
-        <div className="flex items-start gap-3 px-4 md:pr-17">
+        <ItemActionsSpace className="flex items-start gap-3 px-4">
           {serviceLabel}
           <TextField
             ref={fieldRef}
@@ -156,7 +156,7 @@ export function PaymentMethodEditorRow({
               {t(paymentMethodDescriptions[type])}
             </Text>
           </TextField>
-        </div>
+        </ItemActionsSpace>
       ) : (
         <RowButton
           onPress={() => (details.trim() ? setIsOpen(true) : setIsEditing(true))}

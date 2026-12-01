@@ -16,6 +16,9 @@
   --font-mono: "Fira Code Variable", monospace;
   --animate-blink: blink 1s step-end infinite;
 
+  /* Strong ease-out for anything entering or exiting. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
   /*
    * Elevation. Surfaces have no borders: separation comes from the shade of
    * the surface and from these shadows. The values switch in dark mode below.
@@ -103,6 +106,35 @@
 @utility surface-overlay {
   background-color: var(--surface-overlay-fill);
   --field-fill: var(--color-neutral-100);
+}
+
+/*
+ * Open and close motion for layers anchored to a trigger: menus, selects,
+ * popovers, and tooltips. The layer scales out of the point where it meets
+ * its trigger, which React Aria exposes as `--trigger-anchor-point`. These are
+ * transitions, so a layer closed mid-open reverses from where it is. Reduced
+ * motion keeps the fade and drops the scale.
+ */
+@utility overlay-motion {
+  transform-origin: var(--trigger-anchor-point, center);
+  transition-property: opacity, transform;
+  transition-duration: var(--overlay-enter-duration, 200ms);
+  transition-timing-function: var(--ease-out-strong);
+
+  &[data-entering],
+  &[data-exiting] {
+    opacity: 0;
+    transform: scale(var(--overlay-motion-scale, 0.95));
+  }
+
+  &[data-exiting] {
+    transition-duration: var(--overlay-exit-duration, 150ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none !important;
+    transition-duration: 150ms !important;
+  }
 }
 
 @utility container {

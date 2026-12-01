@@ -18,17 +18,19 @@ export const ItemActionsContext = createContext<ItemActionsContextValue | null>(
  * already has a long press of its own.
  */
 export function resolveLongPress(
-  { onLongPress, onLongPressRelease, longPressDescription }: LongPressProps,
+  { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType }: LongPressProps,
   itemActions: ItemActionsContextValue | null,
 ): LongPressProps | null {
   if (onLongPress || onLongPressRelease) {
-    return { onLongPress, onLongPressRelease, longPressDescription };
+    return { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType };
   }
 
   if (itemActions) {
     return {
       onLongPress: itemActions.onLongPress,
       longPressDescription: itemActions.longPressDescription,
+      // A mouse has the three-dot button; holding one must stay an ordinary click.
+      longPressPointerType: "touch",
     };
   }
 

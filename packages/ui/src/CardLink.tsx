@@ -10,26 +10,30 @@ import { cn } from "./utils.js";
  * A standalone card that navigates.
  *
  * Pass `onLongPress` or `onLongPressRelease` when it also responds to being
- * held. Inside `ItemActions`, holding opens the actions instead.
+ * held. Inside `ItemActions`, holding opens the actions instead. Decide that
+ * once per item: adding or removing a long press later replaces the element,
+ * which drops focus.
  */
 export function CardLink({
   className,
   onLongPress,
   onLongPressRelease,
   longPressDescription,
+  longPressPointerType,
   ...props
 }: LinkProps & LongPressProps) {
   const itemActions = use(ItemActionsContext);
 
   const longPress = resolveLongPress(
-    { onLongPress, onLongPressRelease, longPressDescription },
+    { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
     itemActions,
   );
 
   if (longPress) {
     return (
       <LongPressLink
-        appearance={(state) => cn(cardClassName(state), itemActions?.pressableClassName)}
+        appearance={(state) => cardClassName(state)}
+        reservedClassName={itemActions?.pressableClassName}
         onContextMenu={itemActions?.onContextMenu}
         className={className}
         {...longPress}
