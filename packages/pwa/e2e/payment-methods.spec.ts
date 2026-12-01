@@ -434,8 +434,10 @@ test.describe("mobile payment settings", () => {
     await expect(sheet).not.toBeVisible();
     await expect(actions).toContainText("@alex");
     await expect(field).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "More Venmo actions", exact: true })).toHaveCount(
-      0,
+    // The button stays for assistive technology, but touch users hold the row instead.
+    await expect(page.getByRole("button", { name: "More Venmo actions", exact: true })).toHaveCSS(
+      "opacity",
+      "0",
     );
     await actions.tap({ position: { x: 2, y: 24 } });
     await sheet.getByRole("button", { name: "Edit", exact: true }).tap();

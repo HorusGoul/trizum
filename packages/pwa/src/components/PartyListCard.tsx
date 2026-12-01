@@ -1,33 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  mergeProps,
-  useFocusRing,
-  useFocusWithin,
-  useHover,
-  useLongPress,
-  usePress,
-} from "react-aria";
-import { MenuTrigger, Popover } from "react-aria-components";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { useMediaQuery } from "@trizum/ui/useMediaQuery";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import type { Party, PartyParticipant } from "#src/models/party.js";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
+import { CardLink } from "@trizum/ui/CardLink";
 import { Icon } from "@trizum/ui/Icon";
-import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
-import {
-  ModalSheet,
-  ModalSheetAction,
-  type ModalSheetActionTone,
-  ModalSheetActions,
-  ModalSheetContent,
-  ModalSheetHeader,
-  ModalSheetSection,
-  ModalSheetTitle,
-} from "@trizum/ui/ModalSheet";
+import { ItemActions } from "@trizum/ui/ItemActions";
+import type { ModalSheetActionTone } from "@trizum/ui/ModalSheet";
 import { cn } from "@trizum/ui/utils";
 
 export interface PartyListCardAction {
@@ -48,12 +28,6 @@ interface PartyListCardProps {
 
 const EMPTY_PARTY_LIST_CARD_ACTIONS: PartyListCardAction[] = [];
 
-const suppressNativeLongPress = {
-  WebkitTouchCallout: "none",
-  WebkitUserSelect: "none",
-  userSelect: "none",
-} as const;
-
 export function PartyListCard({
   actions = EMPTY_PARTY_LIST_CARD_ACTIONS,
   partyId,
@@ -61,53 +35,9 @@ export function PartyListCard({
   isPinned = false,
   currentParticipantId = null,
 }: PartyListCardProps) {
-  const navigate = useNavigate();
-  const isLargeScreen = useMediaQuery("(min-width: 768px)");
   const [party, handle] = useSuspenseDocument<Party>(partyId);
-  const [isFocusWithin, setIsFocusWithin] = useState(false);
-  const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
-  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
-  const { hoverProps, isHovered } = useHover({});
-
-  const { focusProps, isFocusVisible } = useFocusRing({
-    within: true,
-  });
-
-  const { focusWithinProps } = useFocusWithin({
-    onFocusWithinChange: setIsFocusWithin,
-  });
-
-  const { pressProps, isPressed } = usePress({
-    onPress: () => {
-      if (!party) {
-        return;
-      }
-
-      void navigate({
-        to: "/party/$partyId",
-        params: {
-          partyId: party.id,
-        },
-        search: {
-          tab: "expenses",
-        },
-      });
-    },
-  });
-
-  const hasActions = actions.length > 0;
-
-  const { longPressProps } = useLongPress({
-    isDisabled: !hasActions || isLargeScreen,
-    accessibilityDescription: t`Long press for party actions`,
-    onLongPress: () => {
-      if (!party || !hasActions) {
-        return;
-      }
-
-      setIsMobileSheetOpen(true);
-    },
-  });
+  const titleId = useId();
+  const detailsId = useId();
 
   if (!party || !handle) {
     return null;
@@ -118,13 +48,6 @@ export function PartyListCard({
   const participantPreview = getParticipantPreview(party, currentParticipantId);
   const hasDescription = description.length > 0;
   const hasSupportingCopy = hasDescription || participantPreview !== null;
-
-  const showDesktopActionButton =
-    hasActions && isLargeScreen && (isHovered || isFocusWithin || isDesktopMenuOpen);
-
-  const partyRouteParams = {
-    partyId: party.id,
-  };
 
   const statusBadge = isArchived
     ? {
@@ -139,175 +62,80 @@ export function PartyListCard({
       : null;
 
   return (
-    <div
-      data-testid="party-list-card"
-      {...mergeProps(hoverProps, focusProps, focusWithinProps)}
-      className={cn(
-        "surface relative cursor-pointer rounded-3xl transition-all duration-200 ease-in-out has-[>[data-party-card-surface][data-pressed]]:scale-[0.99] has-[>[data-party-card-surface][data-pressed]]:bg-neutral-50 dark:has-[>[data-party-card-surface][data-pressed]]:bg-neutral-800",
-        isHovered && "bg-neutral-50 dark:bg-neutral-800/70",
-        isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-        isPressed && "scale-[0.96]",
-      )}
-    >
-      <div
-        data-party-card-surface=""
-        aria-hidden="true"
-        {...mergeProps(pressProps, longPressProps)}
-        onContextMenu={(event) => {
-          event.preventDefault();
-        }}
-        style={suppressNativeLongPress}
-        className="absolute inset-0 rounded-3xl"
-      />
-
-      <div
-        className={cn(
-          "pointer-events-none relative flex gap-4 p-4",
-          hasSupportingCopy ? "items-start" : "items-center",
-        )}
+    <div data-testid="party-list-card">
+      <ItemActions
+        actions={actions}
+        label={t`Party actions`}
+        title={party.name}
+        longPressDescription={t`Long press for party actions`}
+        placement="card"
       >
-        <div className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
-          <span className="pt-0.5">{symbolOrFirstLetter}</span>
-
-          {statusBadge ? (
-            <span className="absolute -right-1 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-950 text-white ring-2 ring-white dark:bg-neutral-50 dark:text-neutral-950 dark:ring-neutral-900">
-              <Icon icon={statusBadge.icon} width={11} height={11} />
-              <span className="sr-only">{statusBadge.label}</span>
-            </span>
-          ) : null}
-        </div>
-
-        <div
-          className={cn(
-            "min-w-0 flex-1",
-            hasSupportingCopy ? undefined : "flex min-h-14 items-center",
-          )}
+        <CardLink
+          href={{
+            to: "/party/$partyId",
+            params: { partyId: party.id },
+            search: { tab: "expenses" },
+          }}
+          aria-labelledby={titleId}
+          aria-describedby={hasSupportingCopy ? detailsId : undefined}
+          className={hasSupportingCopy ? "items-start" : "items-center"}
         >
-          <Link
-            data-party-card-interactive=""
-            to="/party/$partyId"
-            params={partyRouteParams}
-            search={{ tab: "expenses" }}
-            onContextMenu={(event) => {
-              event.preventDefault();
-            }}
-            style={suppressNativeLongPress}
-            className={cn(
-              "inline-flex max-w-full rounded-lg text-start outline-hidden transition-colors duration-200 ease-in-out",
-              isLargeScreen ? "pointer-events-auto" : "pointer-events-none",
-            )}
-          >
-            <span className="line-clamp-2 block text-lg font-semibold tracking-tight text-neutral-950 sm:line-clamp-1 dark:text-neutral-50">
-              {party.name}
-            </span>
-          </Link>
+          <div className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
+            <span className="pt-0.5">{symbolOrFirstLetter}</span>
 
-          {participantPreview ? (
-            <p className="mt-1 flex min-w-0 items-start gap-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              <Icon
-                icon="lucide.users"
-                width={16}
-                height={16}
-                aria-hidden="true"
-                className="mt-1 shrink-0"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 block sm:hidden">
-                  <ParticipantPreviewText preview={participantPreview.mobile} />
-                </span>
-                <span className="line-clamp-1 hidden sm:block">
-                  <ParticipantPreviewText preview={participantPreview.desktop} />
-                </span>
+            {statusBadge ? (
+              <span className="absolute -right-1 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-950 text-white ring-2 ring-white dark:bg-neutral-50 dark:text-neutral-950 dark:ring-neutral-900">
+                <Icon icon={statusBadge.icon} width={11} height={11} />
+                <span className="sr-only">{statusBadge.label}</span>
               </span>
-            </p>
-          ) : null}
-
-          {hasDescription ? (
-            <p className="mt-1 text-sm leading-6 text-neutral-600 italic dark:text-neutral-400">
-              {description}
-            </p>
-          ) : null}
-        </div>
-
-        {hasActions && isLargeScreen ? (
-          <div
-            data-party-card-interactive=""
-            className={cn(
-              "pointer-events-auto w-10 shrink-0",
-              hasDescription ? "pt-0.5" : undefined,
-            )}
-          >
-            {showDesktopActionButton ? (
-              <MenuTrigger isOpen={isDesktopMenuOpen} onOpenChange={setIsDesktopMenuOpen}>
-                <IconButton
-                  icon="lucide.ellipsis-vertical"
-                  aria-label={t`Party actions`}
-                  color="transparent"
-                  className={cn(
-                    "h-10 w-10 shrink-0",
-                    isDesktopMenuOpen && "bg-neutral-950/5 dark:bg-white/10",
-                  )}
-                />
-
-                <Popover placement="bottom end">
-                  <Menu className="min-w-60">
-                    {actions.map((action) => (
-                      <MenuItem
-                        key={action.key}
-                        onAction={() => {
-                          setIsDesktopMenuOpen(false);
-                          action.onAction();
-                        }}
-                      >
-                        <Icon icon={action.icon} width={20} height={20} className="mr-3" />
-                        <span
-                          className={cn(
-                            "h-3.5 leading-none",
-                            action.tone === "danger" && "text-rose-700 dark:text-rose-300",
-                          )}
-                        >
-                          {action.label}
-                        </span>
-                      </MenuItem>
-                    ))}
-                  </Menu>
-                </Popover>
-              </MenuTrigger>
             ) : null}
           </div>
-        ) : null}
-      </div>
 
-      {hasActions ? (
-        <ModalSheet
-          isOpen={isMobileSheetOpen && !isLargeScreen}
-          onOpenChange={setIsMobileSheetOpen}
-        >
-          <ModalSheetHeader>
-            <ModalSheetSection>
-              <ModalSheetTitle className="line-clamp-2">{party.name}</ModalSheetTitle>
-            </ModalSheetSection>
-          </ModalSheetHeader>
+          <div
+            className={cn(
+              "min-w-0 flex-1",
+              hasSupportingCopy ? undefined : "flex min-h-14 items-center",
+            )}
+          >
+            <span
+              id={titleId}
+              className="line-clamp-2 block text-lg font-semibold tracking-tight text-neutral-950 sm:line-clamp-1 dark:text-neutral-50"
+            >
+              {party.name}
+            </span>
 
-          <ModalSheetContent>
-            <ModalSheetActions>
-              {actions.map((action) => (
-                <ModalSheetAction
-                  key={action.key}
-                  icon={action.icon}
-                  tone={action.tone}
-                  onPress={() => {
-                    setIsMobileSheetOpen(false);
-                    action.onAction();
-                  }}
-                >
-                  {action.label}
-                </ModalSheetAction>
-              ))}
-            </ModalSheetActions>
-          </ModalSheetContent>
-        </ModalSheet>
-      ) : null}
+            {hasSupportingCopy ? (
+              <div id={detailsId}>
+                {participantPreview ? (
+                  <p className="mt-1 flex min-w-0 items-start gap-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                    <Icon
+                      icon="lucide.users"
+                      width={16}
+                      height={16}
+                      aria-hidden="true"
+                      className="mt-1 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 block sm:hidden">
+                        <ParticipantPreviewText preview={participantPreview.mobile} />
+                      </span>
+                      <span className="line-clamp-1 hidden sm:block">
+                        <ParticipantPreviewText preview={participantPreview.desktop} />
+                      </span>
+                    </span>
+                  </p>
+                ) : null}
+
+                {hasDescription ? (
+                  <p className="mt-1 text-sm leading-6 text-neutral-600 italic dark:text-neutral-400">
+                    {description}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </CardLink>
+      </ItemActions>
     </div>
   );
 }

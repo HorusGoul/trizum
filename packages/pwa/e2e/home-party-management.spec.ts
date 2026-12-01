@@ -94,7 +94,7 @@ test.describe("Home party management", () => {
       await expect(homePage.partyCard(/Recent ski trip/)).toBeVisible();
     });
 
-    await test.step("show the desktop action button only while the card is hovered", async () => {
+    await test.step("reveal the action button while the card is hovered", async () => {
       const recentPartyCard = page.locator('[data-testid="party-list-card"]').nth(1);
 
       const recentPartyActionButton = recentPartyCard.getByRole("button", {
@@ -102,11 +102,11 @@ test.describe("Home party management", () => {
       });
 
       await page.mouse.move(0, 0);
-      await expect(recentPartyActionButton).toHaveCount(0);
+      await expect(recentPartyActionButton).toHaveCSS("opacity", "0");
 
       await recentPartyCard.hover();
 
-      await expect(recentPartyActionButton).toBeVisible();
+      await expect(recentPartyActionButton).toHaveCSS("opacity", "1");
 
       await recentPartyActionButton.click();
 
@@ -137,10 +137,10 @@ test.describe("Home party management", () => {
       });
 
       await page.mouse.move(0, 0);
-      await expect(archivedPartyActionButton).toHaveCount(0);
+      await expect(archivedPartyActionButton).toHaveCSS("opacity", "0");
 
       await archivedPartyCard.hover();
-      await expect(archivedPartyActionButton).toBeVisible();
+      await expect(archivedPartyActionButton).toHaveCSS("opacity", "1");
 
       await archivedPartyActionButton.click();
       await page.getByRole("menuitem", { name: "Restore to home" }).click();
@@ -186,7 +186,7 @@ test.describe("Home party management", () => {
     await harness.navigate("/");
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await expect(page.getByRole("button", { name: "Party actions" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Party actions" })).toHaveCSS("opacity", "0");
 
     const partyLink = page.getByRole("link", { name: "Camping weekend" });
     const linkBox = await partyLink.boundingBox();

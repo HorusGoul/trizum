@@ -136,7 +136,12 @@ actions and a link form for navigation.
 - Do not import `Button` or `Link` from `react-aria-components` in application
   code. A control that fits none of these appearances and appears more than
   once belongs in `@trizum/ui` as its own named component.
-- `RowButton` and `RowLink` take `onLongPress`, `onLongPressRelease`, and
-  `longPressDescription` for rows that respond to being held. A long press is
-  a touch shortcut only: every action behind it also needs a visible control
-  that works with a mouse and a keyboard.
+- Wrap a card or row in `ItemActions` to give it secondary actions. Declare the
+  actions once: a mouse gets a three-dot menu on hover and on right click, the
+  keyboard can always reach the button, and touch opens a sheet on long press.
+  `ItemActions` places and sizes the button; never position one by hand.
+- `CardButton`, `CardLink`, `RowButton`, and `RowLink` also take `onLongPress`
+  and `onLongPressRelease` directly, for a hold that is a shortcut and not a
+  list of actions. A long press is a touch gesture only: pair it with
+  `ItemActions` or another visible control so a mouse and a keyboard can reach
+  the same thing.

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export function useMediaQuery(query: string, fallbackValue = false) {
   return useSyncExternalStore(
     (onStoreChange) => {
-      if (typeof window === "undefined") {
+      if (typeof window === "undefined" || !window.matchMedia) {
         return () => {};
       }
 
@@ -15,7 +15,7 @@ export function useMediaQuery(query: string, fallbackValue = false) {
       };
     },
     () => {
-      if (typeof window === "undefined") {
+      if (typeof window === "undefined" || !window.matchMedia) {
         return fallbackValue;
       }
 

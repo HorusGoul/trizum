@@ -50,7 +50,7 @@ msgid "{0, plural, one {# year free} other {# years free}}"
 msgstr "{0, plural, one {# year free} other {# years free}}"
 
 #. placeholder {0}: preview.remainingCount
-#: src/components/PartyListCard.tsx:329
+#: src/components/PartyListCard.tsx:157
 #: src/routes/party_.$partyId.transfer-debt/-components/DestinationPartyCard.tsx:74
 msgid "{0, plural, one {and # other} other {and # others}}"
 msgstr "{0, plural, one {and # other} other {and # others}}"
@@ -88,8 +88,8 @@ msgstr "{issueCount, plural, one {# warning} other {# warnings}}"
 msgid "{message}"
 msgstr "{message}"
 
-#: src/components/PaymentMethodEditorRow.tsx:142
-#: src/components/PaymentMethodEditorRow.tsx:174
+#: src/components/PaymentMethodEditorRow.tsx:163
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:103
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
@@ -528,7 +528,7 @@ msgstr "Archive participants who left to keep balances clean."
 msgid "Archive party"
 msgstr "Archive party"
 
-#: src/components/PartyListCard.tsx:132
+#: src/components/PartyListCard.tsx:55
 msgid "Archived"
 msgstr "Archived"
 
@@ -1130,7 +1130,7 @@ msgstr "Contributors"
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:107
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:138
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
@@ -1138,8 +1138,8 @@ msgstr "Copy {methodName} details"
 msgid "Copy code"
 msgstr "Copy code"
 
-#: src/components/PaymentMethodEditorRow.tsx:184
-#: src/components/PaymentMethodEditorRow.tsx:219
+#: src/components/PaymentMethodEditorRow.tsx:99
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:78
 msgid "Copy details"
 msgstr "Copy details"
 
@@ -1516,13 +1516,12 @@ msgstr "e.g. Wise · your payment details"
 msgid "East Caribbean Dollar"
 msgstr "East Caribbean Dollar"
 
-#: src/components/PaymentMethodEditorRow.tsx:176
-#: src/components/PaymentMethodEditorRow.tsx:204
+#: src/components/PaymentMethodEditorRow.tsx:78
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:114
 msgid "Edit"
 msgstr "Edit"
 
-#: src/components/PaymentMethodEditorRow.tsx:54
+#: src/components/PaymentMethodEditorRow.tsx:40
 msgid "Edit {methodName}"
 msgstr "Edit {methodName}"
 
@@ -1877,7 +1876,7 @@ msgstr "Fixed rate"
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:27
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:28
 msgid "Follow these instructions to arrange payment."
 msgstr "Follow these instructions to arrange payment."
 
@@ -2042,11 +2041,11 @@ msgstr "Hide password sign in"
 msgid "Hide the blank option when adding an expense."
 msgstr "Hide the blank option when adding an expense."
 
-#: src/components/PaymentMethodEditorRow.tsx:141
+#: src/components/PaymentMethodEditorRow.tsx:117
 msgid "Hold for payment method actions"
 msgstr "Hold for payment method actions"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:70
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:71
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
@@ -2402,7 +2401,7 @@ msgstr "Loading Premium options"
 msgid "Loading sign-in…"
 msgstr "Loading sign-in…"
 
-#: src/components/PartyListCard.tsx:102
+#: src/components/PartyListCard.tsx:70
 msgid "Long press for party actions"
 msgstr "Long press for party actions"
 
@@ -2531,7 +2530,7 @@ msgstr "Monthly"
 msgid "Monthly and annual subscriptions automatically renew for another billing period unless canceled through the applicable store before renewal. Your store account is charged at confirmation and at each renewal using the price shown by the store, subject to any advance notice or consent the store or applicable law requires."
 msgstr "Monthly and annual subscriptions automatically renew for another billing period unless canceled through the applicable store before renewal. Your store account is charged at confirmation and at each renewal using the price shown by the store, subject to any advance notice or consent the store or applicable law requires."
 
-#: src/components/PaymentMethodEditorRow.tsx:169
+#: src/components/PaymentMethodEditorRow.tsx:115
 msgid "More {methodName} actions"
 msgstr "More {methodName} actions"
 
@@ -2793,7 +2792,7 @@ msgstr "Older parties stay tucked away, not gone"
 msgid "Omani Rial"
 msgstr "Omani Rial"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:61
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:62
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
@@ -2843,7 +2842,8 @@ msgstr "Only use custom templates?"
 msgid "Only your own debt can be transferred"
 msgstr "Only your own debt can be transferred"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:87
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:86
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:118
 msgid "Open {methodName}"
 msgstr "Open {methodName}"
 
@@ -3027,7 +3027,7 @@ msgstr "Participants saved!"
 msgid "Party"
 msgstr "Party"
 
-#: src/components/PartyListCard.tsx:244
+#: src/components/PartyListCard.tsx:68
 msgid "Party actions"
 msgstr "Party actions"
 
@@ -3246,7 +3246,7 @@ msgstr "Phone number must be less than 20 characters"
 msgid "Pin party"
 msgstr "Pin party"
 
-#: src/components/PartyListCard.tsx:137
+#: src/components/PartyListCard.tsx:60
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -3367,8 +3367,7 @@ msgstr "Premium suggestions"
 msgid "Premium, made for sharing."
 msgstr "Premium, made for sharing."
 
-#: src/components/PaymentMethodEditorRow.tsx:180
-#: src/components/PaymentMethodEditorRow.tsx:208
+#: src/components/PaymentMethodEditorRow.tsx:88
 msgid "Preview payment link"
 msgstr "Preview payment link"
 
@@ -3498,8 +3497,7 @@ msgstr "Remove {methodName}"
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/components/PaymentMethodEditorRow.tsx:187
-#: src/components/PaymentMethodEditorRow.tsx:229
+#: src/components/PaymentMethodEditorRow.tsx:106
 msgid "Remove payment method"
 msgstr "Remove payment method"
 
@@ -4145,11 +4143,11 @@ msgstr "Tanzanian Shilling"
 msgid "Tap to change"
 msgstr "Tap to change"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:24
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:25
 msgid "Tap to copy the phone number and pay through Bizum using your bank app."
 msgstr "Tap to copy the phone number and pay through Bizum using your bank app."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:22
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:23
 msgid "Tap to open {methodName} and pay."
 msgstr "Tap to open {methodName} and pay."
 
@@ -4691,7 +4689,7 @@ msgstr "Use personal mode to filter only your expenses."
 msgid "Use the Service to store or distribute unlawful or infringing content"
 msgstr "Use the Service to store or distribute unlawful or infringing content"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:26
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:27
 msgid "Use these bank details to make a transfer."
 msgstr "Use these bank details to make a transfer."
 
