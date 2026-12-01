@@ -1,3 +1,4 @@
+import { isExternalHref } from "#src/lib/externalHref.ts";
 import { AboutLink } from "./AboutLink.js";
 
 interface ContributorProps {
@@ -6,7 +7,9 @@ interface ContributorProps {
 }
 
 export function Contributor({ username, website }: ContributorProps) {
-  const href = website || `https://github.com/${username}`;
+  const href =
+    website && isExternalHref(website) ? website : (`https://github.com/${username}` as const);
+
   const avatarUrl = `https://github.com/${username}.png`;
 
   return (

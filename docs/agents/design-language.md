@@ -105,23 +105,33 @@ grouped list inherit the group's radius through `overflow-hidden` on the group.
 
 ## Pressable elements
 
-Anything the user presses takes one of three appearances. Each has a button
-form for actions and a link form for navigation inside the app, so feedback,
-focus, and disabled states stay the same everywhere.
+Anything the user presses takes one of these appearances, so feedback, focus,
+and disabled states stay the same everywhere. Most have a button form for
+actions and a link form for navigation.
 
-| Appearance                         | Action                 | Internal navigation |
-| ---------------------------------- | ---------------------- | ------------------- |
-| Pill                               | `Button`, `IconButton` | `ButtonLink`        |
-| Standalone card on the canvas      | `CardButton`           | `CardLink`          |
-| Region inside a surface or a group | `RowButton`            | `RowLink`           |
+| Appearance                         | Action                 | Navigation   |
+| ---------------------------------- | ---------------------- | ------------ |
+| Pill                               | `Button`, `IconButton` | `ButtonLink` |
+| Standalone card on the canvas      | `CardButton`           | `CardLink`   |
+| Region inside a surface or a group | `RowButton`            | `RowLink`    |
+| Filled tile inside a surface       | `TileButton`           |              |
+| Link written inline in prose       | `TextButton`           | native `<a>` |
 
 - Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
-  destructive confirmations. Pass `className` for layout only (width, margin,
-  gap, font weight), never to change the height, radius, or fill.
+  destructive confirmations and `color="raised"` for a control that floats over
+  other content. Pass `className` for layout only (width, margin, gap, font
+  weight), never to change the height, radius, or fill.
 - Cards paint their own `surface`. Rows do not: the surface around them paints
-  the background, and the caller sets padding, layout, and radius.
-- The link forms route through the app router, so use them for internal
-  destinations only. External URLs stay native `<a>` elements.
+  the background, and the caller sets padding, layout, and radius. A row can
+  also wrap media, such as a photo thumbnail.
+- Tiles are `Button` with the field radius, for stacked or multi-line content:
+  upload tiles, picker triggers, store rows.
+- The link forms take a typed router destination or an absolute `http`,
+  `https`, or `mailto` URL. Add `target="_blank"` and `rel` for external URLs.
 - Do not import `Button` or `Link` from `react-aria-components` in application
-  code. A control that fits none of the three appearances and appears more than
+  code. A control that fits none of these appearances and appears more than
   once belongs in `@trizum/ui` as its own named component.
+- `RowButton` and `RowLink` take `onLongPress`, `onLongPressRelease`, and
+  `longPressDescription` for rows that respond to being held. A long press is
+  a touch shortcut only: every action behind it also needs a visible control
+  that works with a mouse and a keyboard.

@@ -1,23 +1,26 @@
-import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
+import { RowLink } from "@trizum/ui/RowLink";
 
 interface AboutLinkProps {
-  href: string;
+  /** A router destination, or an absolute URL that opens in a new tab. */
+  href: NonNullable<ComponentProps<typeof RowLink>["href"]>;
   icon?: IconProps["icon"];
   label: ReactNode;
-  isInternal?: boolean;
 }
 
-export function AboutLink({ href, icon, label, isInternal }: AboutLinkProps) {
-  const className =
-    "flex min-h-13 items-center gap-3 px-4 py-3 text-neutral-950 outline-hidden transition-colors hover:bg-neutral-950/5 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-inset dark:text-neutral-50 dark:hover:bg-white/10 dark:focus-visible:ring-accent-400";
+export function AboutLink({ href, icon, label }: AboutLinkProps) {
+  const isExternal = !(href instanceof Object);
 
-  const content = (
-    <>
+  return (
+    <RowLink
+      href={href}
+      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="flex min-h-13 items-center gap-3 px-4 py-3 text-neutral-950 dark:text-neutral-50"
+    >
       {icon && <Icon icon={icon} width={20} height={20} />}
       <span className="flex-1">{label}</span>
-      {!isInternal && (
+      {isExternal && (
         <Icon
           icon="lucide.external-link"
           width={16}
@@ -25,20 +28,6 @@ export function AboutLink({ href, icon, label, isInternal }: AboutLinkProps) {
           className="text-neutral-400 dark:text-neutral-500"
         />
       )}
-    </>
-  );
-
-  if (isInternal) {
-    return (
-      <Link to={href} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-      {content}
-    </a>
+    </RowLink>
   );
 }

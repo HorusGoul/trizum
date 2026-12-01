@@ -1,11 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
-import { Button } from "@trizum/ui/Button";
+import { TextButton } from "@trizum/ui/TextButton";
 import { Icon } from "@trizum/ui/Icon";
 import { StoreRedemptionAction } from "./StoreRedemptionAction.tsx";
-
-const helpLinkClassName =
-  "font-semibold text-accent-600 underline decoration-current underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-accent-400 dark:focus-visible:outline-accent-400";
 
 export function PremiumRedemptionHelp({
   code,
@@ -53,7 +50,7 @@ export function PremiumRedemptionHelp({
               <Trans>
                 Copy your code, then open{" "}
                 <StoreRedemptionAction
-                  className={`inline h-auto w-auto rounded-lg ${helpLinkClassName}`}
+                  variant="text"
                   platform="ios"
                   code={code}
                   redeemAction={redeemAction}
@@ -67,7 +64,7 @@ export function PremiumRedemptionHelp({
               <Trans>
                 Copy your code, then open{" "}
                 <StoreRedemptionAction
-                  className={`inline h-auto w-auto rounded-lg ${helpLinkClassName}`}
+                  variant="text"
                   platform="android"
                   code={code}
                   redeemAction={redeemAction}
@@ -80,19 +77,11 @@ export function PremiumRedemptionHelp({
             ) : (
               <Trans>
                 Open this link on your phone and copy your code. Choose{" "}
-                <StoreRedemptionAction
-                  className={`inline h-auto w-auto rounded-lg ${helpLinkClassName}`}
-                  platform="ios"
-                  code={code}
-                >
+                <StoreRedemptionAction variant="text" platform="ios" code={code}>
                   App Store
                 </StoreRedemptionAction>{" "}
                 for iPhone or iPad, or{" "}
-                <StoreRedemptionAction
-                  className={`inline h-auto w-auto rounded-lg ${helpLinkClassName}`}
-                  platform="android"
-                  code={code}
-                >
+                <StoreRedemptionAction variant="text" platform="android" code={code}>
                   Google Play
                 </StoreRedemptionAction>{" "}
                 for Android.
@@ -170,12 +159,8 @@ function HelpButton({
   isDisabled: boolean;
 }) {
   return (
-    <Button
-      className={`inline h-auto w-auto rounded-lg ${helpLinkClassName}`}
-      onPress={onPress}
-      isDisabled={isDisabled || !onPress}
-    >
+    <TextButton onPress={onPress} isDisabled={isDisabled || !onPress}>
       {children}
-    </Button>
+    </TextButton>
   );
 }

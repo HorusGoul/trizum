@@ -1,7 +1,13 @@
 import { fieldSurface } from "./fields/Field.styles.js";
 import { cn, focusRing } from "./utils.js";
 
-export type ButtonColorScheme = "transparent" | "neutral" | "accent" | "danger" | "input-like";
+export type ButtonColorScheme =
+  | "transparent"
+  | "neutral"
+  | "accent"
+  | "danger"
+  | "input-like"
+  | "raised";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -30,6 +36,11 @@ const colorSchemes: Record<ButtonColorScheme, { base: string; focus: string; pre
     base: fieldSurface,
     focus: "bg-neutral-50 dark:bg-white/15",
     pressed: "bg-neutral-100 dark:bg-white/20",
+  },
+  raised: {
+    base: "shadow-raised bg-(--surface-overlay-fill) text-neutral-950 dark:text-neutral-50",
+    focus: "bg-neutral-100 dark:bg-neutral-700",
+    pressed: "bg-neutral-200 dark:bg-neutral-600",
   },
 };
 

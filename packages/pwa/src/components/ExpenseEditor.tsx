@@ -21,6 +21,8 @@ import { AppDatePicker } from "@trizum/ui/DatePicker";
 import { fromDate, getLocalTimeZone, type ZonedDateTime } from "@internationalized/date";
 import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
+import { RowButton } from "@trizum/ui/RowButton";
+import { TileButton } from "@trizum/ui/TileButton";
 import { MenuTrigger, Popover } from "react-aria-components";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Switch } from "@trizum/ui/Switch";
@@ -1148,23 +1150,18 @@ function AddPhotoButton({ onPhoto }: AddPhotoButtonProps) {
 
   return (
     <div className="flex h-32 w-max shrink-0 flex-col gap-2">
-      <Button
+      <TileButton
         onPress={() => void openCamera()}
-        color="neutral"
-        className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
+        className="flex-1 flex-col gap-1.5 px-3 text-xs"
       >
         <Icon icon="lucide.camera" className="h-5 w-5" />
         <Trans>Take photo</Trans>
-      </Button>
+      </TileButton>
 
-      <Button
-        onPress={openGallery}
-        color="neutral"
-        className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
-      >
+      <TileButton onPress={openGallery} className="flex-1 flex-col gap-1.5 px-3 text-xs">
         <Icon icon="lucide.image-up" className="h-5 w-5" />
         <Trans>Upload photo</Trans>
-      </Button>
+      </TileButton>
 
       <input
         type="file"
@@ -1213,23 +1210,22 @@ function CurrentPhoto({ photoId, onRemove, onViewPhoto }: CurrentPhotoProps) {
 
   return (
     <div className="relative shrink-0">
-      <Button
-        color="transparent"
+      <RowButton
         aria-label={t`View photo`}
-        className="h-auto w-auto rounded-2xl p-0"
+        className="w-auto rounded-2xl"
         onContextMenu={(e) => e.preventDefault()}
         onPress={handleViewPhoto}
       >
         <img src={url} className="block h-32 w-32 rounded-2xl object-cover" alt="" />
-      </Button>
-      <Button
-        color="transparent"
-        className="shadow-raised absolute -top-2 -right-2 z-10 h-auto w-auto rounded-full bg-(--surface-overlay-fill) p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-(--surface-overlay-fill) dark:text-neutral-50 dark:hover:bg-neutral-700"
+      </RowButton>
+      <IconButton
+        icon="lucide.x"
+        color="raised"
+        className="absolute -top-2 -right-2 z-10 size-6"
+        iconClassName="size-4"
         onPress={onRemove}
         aria-label={t`Remove photo`}
-      >
-        <Icon icon="lucide.x" className="h-4 w-4" />
-      </Button>
+      />
     </div>
   );
 }

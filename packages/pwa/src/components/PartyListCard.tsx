@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   mergeProps,
   useFocusRing,
@@ -10,7 +10,7 @@ import {
   useLongPress,
   usePress,
 } from "react-aria";
-import { Link, MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger, Popover } from "react-aria-components";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import type { Party, PartyParticipant } from "#src/models/party.js";
@@ -185,21 +185,17 @@ export function PartyListCard({
         >
           <Link
             data-party-card-interactive=""
-            href={{
-              to: "/party/$partyId",
-              params: partyRouteParams,
-            }}
+            to="/party/$partyId"
+            params={partyRouteParams}
+            search={{ tab: "expenses" }}
             onContextMenu={(event) => {
               event.preventDefault();
             }}
             style={suppressNativeLongPress}
-            className={({ defaultClassName }) =>
-              cn(
-                defaultClassName,
-                "inline-flex max-w-full rounded-lg text-start outline-hidden transition-colors duration-200 ease-in-out",
-                isLargeScreen ? "pointer-events-auto" : "pointer-events-none",
-              )
-            }
+            className={cn(
+              "inline-flex max-w-full rounded-lg text-start outline-hidden transition-colors duration-200 ease-in-out",
+              isLargeScreen ? "pointer-events-auto" : "pointer-events-none",
+            )}
           >
             <span className="line-clamp-2 block text-lg font-semibold tracking-tight text-neutral-950 sm:line-clamp-1 dark:text-neutral-50">
               {party.name}

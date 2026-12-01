@@ -100,22 +100,19 @@ function About() {
               label={<Trans>License</Trans>}
             />
             <AboutLink
-              href="/support"
+              href={{ to: "/support" }}
               icon="lucide.circle-help"
               label={<Trans>Support</Trans>}
-              isInternal
             />
             <AboutLink
-              href="/privacy-policy"
+              href={{ to: "/privacy-policy" }}
               icon="lucide.shield"
               label={<Trans>Privacy Policy</Trans>}
-              isInternal
             />
             <AboutLink
-              href="/terms"
+              href={{ to: "/terms" }}
               icon="lucide.scroll-text"
               label={<Trans comment="Link to the legal terms page">Terms of Service</Trans>}
-              isInternal
             />
           </div>
         </section>
@@ -141,10 +138,9 @@ function About() {
           </p>
           <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
             <AboutLink
-              href="/about/third-party-licenses"
+              href={{ to: "/about/third-party-licenses" }}
               icon="lucide.book-open"
               label={<Trans>View Third-Party Licenses</Trans>}
-              isInternal
             />
           </div>
         </section>

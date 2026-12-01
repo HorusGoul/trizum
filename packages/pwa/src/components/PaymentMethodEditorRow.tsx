@@ -10,10 +10,10 @@ import {
   ModalSheetSection,
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
+import { RowButton } from "@trizum/ui/RowButton";
 import { Input, TextArea, TextField } from "@trizum/ui/fields/TextField";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { mergeProps, useButton, useLongPress } from "react-aria";
 import { MenuTrigger, Text } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { useCopyPaymentDetails } from "#src/hooks/useCopyPaymentDetails.ts";
@@ -45,27 +45,16 @@ export function PaymentMethodEditorRow({
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(!details);
   const editAfterClose = useRef(false);
-  const actionRef = useRef<HTMLButtonElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const detailsId = useId();
   const hintId = useId();
   const errorId = useId();
-
-  const { buttonProps } = useButton(
-    { onPress: () => (details.trim() ? setIsOpen(true) : setIsEditing(true)) },
-    actionRef,
-  );
 
   const methodName = t(paymentMethodLabels[type]);
   const editLabel = t({ message: `Edit ${methodName}` });
   const href = getPaymentLink(type, details);
   const copyDetails = useCopyPaymentDetails(details);
   const error = isEditing ? null : validatePaymentMethod(type, details);
-
-  const { longPressProps } = useLongPress({
-    accessibilityDescription: t`Hold for payment method actions`,
-    onLongPress: () => setIsOpen(true),
-  });
 
   const fieldClassName =
     "min-h-12 w-full border-0 bg-transparent px-0 py-3 text-base font-medium shadow-none outline-none placeholder:font-normal placeholder:italic placeholder:text-neutral-400 dark:bg-transparent dark:placeholder:text-neutral-500 data-[focused]:ring-0 data-[focused]:ring-offset-0";
@@ -146,19 +135,13 @@ export function PaymentMethodEditorRow({
           </TextField>
         </div>
       ) : (
-        <button
-          {...mergeProps(buttonProps, longPressProps)}
-          ref={actionRef}
+        <RowButton
+          onPress={() => (details.trim() ? setIsOpen(true) : setIsEditing(true))}
+          onLongPress={() => setIsOpen(true)}
+          longPressDescription={t`Hold for payment method actions`}
           aria-label={details.trim() ? t({ message: `${methodName} actions` }) : editLabel}
-          aria-describedby={[
-            detailsId,
-            hintId,
-            error ? errorId : null,
-            longPressProps["aria-describedby"],
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          className="flex w-full cursor-pointer touch-pan-y items-start gap-3 px-4 text-left outline-hidden select-none [-webkit-touch-callout:none] md:pr-17"
+          aria-describedby={[detailsId, hintId, error ? errorId : null].filter(Boolean).join(" ")}
+          className="flex touch-pan-y items-start gap-3 rounded-[inherit] px-4 select-none [-webkit-touch-callout:none] md:pr-17"
         >
           {serviceLabel}
           <span className="min-w-0 flex-1">
@@ -177,7 +160,7 @@ export function PaymentMethodEditorRow({
               </span>
             ) : null}
           </span>
-        </button>
+        </RowButton>
       )}
       {isDesktop ? (
         <MenuTrigger isOpen={isOpen} onOpenChange={setIsOpen}>

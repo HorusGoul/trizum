@@ -1,3 +1,4 @@
+import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Capacitor } from "@capacitor/core";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
@@ -40,17 +41,19 @@ export const Route = createFileRoute("/party_/$partyId/continue")({
 
 function StoreLink({ platform }: { platform: MobilePlatform }) {
   return (
-    <a
+    <ButtonLink
       href={getAppStoreUrl(platform)}
       target="_blank"
       rel="noopener noreferrer"
       referrerPolicy="no-referrer"
-      onClick={() =>
+      color="accent"
+      size="lg"
+      onPress={() =>
         trackEvent(
           platform === "ios" ? "ai_handoff_app_store_requested" : "ai_handoff_play_store_requested",
         )
       }
-      className="bg-accent-500 text-accent-50 outline-accent-500 hover:bg-accent-600 dark:outline-accent-400 dark:hover:bg-accent-400 flex min-h-12 items-center justify-center gap-3 rounded-full px-5 py-3 font-semibold outline-offset-4"
+      className="gap-3 px-5 font-semibold"
     >
       <Icon
         icon={platform === "ios" ? "brand.app-store" : "brand.google-play"}
@@ -61,7 +64,7 @@ function StoreLink({ platform }: { platform: MobilePlatform }) {
       ) : (
         <Trans>Get it on Google Play</Trans>
       )}
-    </a>
+    </ButtonLink>
   );
 }
 

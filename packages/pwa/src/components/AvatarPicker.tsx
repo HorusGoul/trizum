@@ -4,6 +4,8 @@ import { t } from "@lingui/core/macro";
 import { Avatar } from "@trizum/ui/Avatar";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
+import { IconButton } from "@trizum/ui/IconButton";
+import { TileButton } from "@trizum/ui/TileButton";
 import { Skeleton } from "@trizum/ui/Skeleton";
 import { getImageUploadErrorMessage, useMediaFileActions } from "#src/hooks/useMediaFileActions.js";
 import { useMediaFile } from "#src/hooks/useMediaFile.js";
@@ -149,36 +151,31 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
           </div>
         )}
         {value && (
-          <Button
-            color="transparent"
-            className="shadow-raised absolute top-1 right-1 h-auto w-auto rounded-full bg-(--surface-overlay-fill) p-1 text-neutral-950 hover:bg-neutral-100 dark:bg-(--surface-overlay-fill) dark:text-neutral-50 dark:hover:bg-neutral-700"
+          <IconButton
+            icon="lucide.x"
+            color="raised"
+            className="absolute top-1 right-1 size-6"
+            iconClassName="size-4"
             onPress={handleRemoveAvatar}
             isDisabled={isUploading}
             aria-label={t`Remove avatar`}
-          >
-            <Icon icon="lucide.x" className="h-4 w-4" />
-          </Button>
+          />
         )}
       </div>
 
       <div className="flex h-32 w-max shrink-0 flex-col gap-2">
-        <Button
+        <TileButton
           onPress={() => void openCamera()}
-          color="neutral"
-          className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
+          className="flex-1 flex-col gap-1.5 px-3 text-xs"
         >
           <Icon icon="lucide.camera" className="h-5 w-5" />
           <Trans>Take photo</Trans>
-        </Button>
+        </TileButton>
 
-        <Button
-          onPress={openGallery}
-          color="neutral"
-          className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-xs"
-        >
+        <TileButton onPress={openGallery} className="flex-1 flex-col gap-1.5 px-3 text-xs">
           <Icon icon="lucide.image-up" className="h-5 w-5" />
           <Trans>Upload photo</Trans>
-        </Button>
+        </TileButton>
       </div>
 
       <input

@@ -1,15 +1,16 @@
+import { IconButton } from "@trizum/ui/IconButton";
+import { RowButton } from "@trizum/ui/RowButton";
+import { TileButton } from "@trizum/ui/TileButton";
 import { Suspense, use, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import type { Emoji, MessagesDataset } from "emojibase";
 import {
-  Button as AriaButton,
   Dialog,
   DialogTrigger,
   Input,
   SearchField,
-  Button as ClearButton,
   composeRenderProps,
 } from "react-aria-components";
 import { List, useListRef, type RowComponentProps } from "react-window";
@@ -158,20 +159,13 @@ export function EmojiPicker({
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <AriaButton
+      <TileButton
         aria-label={ariaLabel ?? t`Select emoji`}
-        className={composeRenderProps(className, (className) =>
-          cn(
-            "flex h-10 w-10 items-center justify-center rounded-2xl bg-(--field-fill) text-2xl transition-all dark:bg-white/10",
-            "data-[hovered]:bg-neutral-50 dark:data-[hovered]:bg-white/15",
-            "data-[focus-visible]:outline-hidden data-[focus-visible]:ring-2 data-[focus-visible]:ring-accent-500 dark:data-[focus-visible]:ring-accent-400",
-            "data-[pressed]:scale-95",
-            className,
-          ),
-        )}
+        color="input-like"
+        className={composeRenderProps(className, (className) => cn("w-10 text-2xl", className))}
       >
         {selectedEmoji}
-      </AriaButton>
+      </TileButton>
       <Popover placement="bottom end" className="overflow-hidden">
         <Dialog className="outline-hidden">
           <div className="flex flex-col" style={{ width: GRID_WIDTH }}>
@@ -195,14 +189,14 @@ export function EmojiPicker({
                   )}
                 />
                 {searchQuery && (
-                  <ClearButton
+                  <IconButton
+                    icon="lucide.x"
                     aria-label={t`Clear search`}
-                    className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 outline-hidden hover:bg-neutral-950/10 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-white/15 dark:hover:text-neutral-50"
+                    className="absolute top-1/2 right-2 size-5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400"
+                    iconClassName="size-3.5"
                     slot={null}
                     onPress={() => setSearchQuery("")}
-                  >
-                    <Icon icon="lucide.x" className="size-3.5" />
-                  </ClearButton>
+                  />
                 )}
               </div>
             </SearchField>
@@ -267,20 +261,13 @@ interface EmojiGridProps {
 
 function EmojiButton({ emoji, onSelect }: { emoji: Emoji; onSelect: (emoji: string) => void }) {
   return (
-    <button
-      type="button"
+    <RowButton
       aria-label={emoji.label}
-      title={emoji.label}
-      onClick={() => onSelect(emoji.emoji)}
-      className={cn(
-        "flex size-9 cursor-pointer items-center justify-center rounded-xl text-2xl outline-hidden transition-colors",
-        "hover:bg-neutral-950/5 dark:hover:bg-white/10",
-        "focus-visible:bg-neutral-950/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500 dark:focus-visible:bg-white/10 dark:focus-visible:ring-accent-400",
-        "active:bg-neutral-950/10 dark:active:bg-white/15",
-      )}
+      onPress={() => onSelect(emoji.emoji)}
+      className="flex size-9 items-center justify-center rounded-xl text-2xl"
     >
       {emoji.emoji}
-    </button>
+    </RowButton>
   );
 }
 
@@ -507,21 +494,17 @@ function CategorizedEmojiGrid({
       {/* Category tabs */}
       <div className="flex justify-between gap-0.5 px-2" style={{ height: CATEGORY_TAB_HEIGHT }}>
         {orderedGroups.map((group) => (
-          <button
+          <RowButton
             key={group}
-            type="button"
-            onClick={() => scrollToGroup(group)}
+            onPress={() => scrollToGroup(group)}
             aria-label={groupLabels[group]}
-            title={groupLabels[group]}
             className={cn(
-              "flex flex-1 items-center justify-center rounded-xl text-lg transition-colors",
-              "hover:bg-neutral-950/5 dark:hover:bg-white/10",
-              "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400",
+              "flex w-auto flex-1 items-center justify-center rounded-xl text-lg",
               activeGroup === group && "bg-neutral-950/10 dark:bg-white/15",
             )}
           >
             {hasCategoryIcon(group) ? CATEGORY_ICONS[group] : "📁"}
-          </button>
+          </RowButton>
         ))}
       </div>
 

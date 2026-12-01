@@ -32,6 +32,7 @@ import { SheetSurface } from "./SheetSurface.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { Checkbox } from "./Checkbox.js";
 import { ModalSheetNavigationContext } from "./modalSheetNavigation.js";
+import { rowClassName } from "./Row.styles.js";
 import { cn, type ClassName } from "./utils.js";
 
 interface ModalSheetContextValue {
@@ -296,22 +297,8 @@ function sheetRowFeedback(
   tone: ModalSheetActionTone,
 ) {
   return cn(
-    "outline-hidden transition-[scale,background-color,box-shadow] duration-200 ease-in-out motion-reduce:scale-100 motion-reduce:transition-none",
-    tone === "danger"
-      ? "text-rose-700 dark:text-rose-300"
-      : "text-neutral-950 dark:text-neutral-50",
-    state.isHovered &&
-      (tone === "danger"
-        ? "bg-rose-500/10 dark:bg-rose-400/10"
-        : "bg-neutral-950/5 dark:bg-white/10"),
-    state.isFocusVisible &&
-      (tone === "danger"
-        ? "bg-rose-500/10 ring-2 ring-rose-500 dark:bg-rose-400/10 dark:ring-rose-400"
-        : "bg-neutral-950/5 ring-2 ring-accent-500 dark:bg-white/10 dark:ring-accent-400"),
-    state.isPressed &&
-      (tone === "danger"
-        ? "scale-[0.98] bg-rose-500/15 dark:bg-rose-400/15"
-        : "scale-[0.98] bg-neutral-950/10 dark:bg-white/15"),
+    rowClassName(state, tone),
+    tone === "default" && "text-neutral-950 dark:text-neutral-50",
   );
 }
 
