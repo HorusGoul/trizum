@@ -16,6 +16,8 @@ import { cn } from "@trizum/ui/utils";
 import { suppressCalculatorAutoOpen } from "./calculatorAutoOpenSuppression.ts";
 import type { CalculatorSelectionRange } from "#src/hooks/useCalculatorMode.ts";
 import type { MediaFile } from "#src/models/media.ts";
+import { SheetBackGestureTarget } from "#src/prototypes/stackNavigator/SheetBackGestureTarget.tsx";
+import { useUNSAFE_PortalContext } from "react-aria";
 
 const DRAG_THRESHOLD = 20; // Minimum pixels to trigger a cursor move
 const TAP_THRESHOLD = 5; // Maximum movement to consider it a tap (not drag)
@@ -906,6 +908,7 @@ export function CalculatorToolbar({
   });
 
   const { isLargeScreen, popoverPosition } = useCalculatorPopoverPosition(fieldContainerRef);
+  const { getContainer: portalContainer } = useUNSAFE_PortalContext();
   const mobileSheetHeight = useElementHeight(toolbarRef, !isLargeScreen);
 
   const {
@@ -1057,6 +1060,9 @@ export function CalculatorToolbar({
   );
 
   if (!isLargeScreen) {
+    // PROTOTYPE: mount into the owning screen's overlay layer when there is one.
+    const overlayMountPoint = portalContainer?.() ?? undefined;
+
     return (
       <Sheet
         detent="content"
@@ -1071,7 +1077,10 @@ export function CalculatorToolbar({
         style={{ zIndex: 50 }}
         tweenConfig={MOBILE_SHEET_TWEEN_CONFIG}
         unstyled
+        mountPoint={overlayMountPoint}
       >
+        {/* PROTOTYPE: a back gesture drags the calculator down before it commits. */}
+        <SheetBackGestureTarget />
         <CalculatorMobileAttachmentLayer
           layerRef={attachmentLayerRef}
           photoIds={attachmentPhotoIds}

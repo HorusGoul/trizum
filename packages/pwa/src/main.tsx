@@ -13,7 +13,14 @@ import {
   type ParsedLocation,
   type ToOptions,
   type RegisteredRouter,
+  type RouterHistory,
+  type AnyRouter,
 } from "@tanstack/react-router";
+import { createStackCoordinator } from "./prototypes/stackNavigator/stackCoordinator.ts";
+import { StackHost } from "./prototypes/stackNavigator/StackHost.tsx";
+import { StackAppShell } from "./prototypes/stackNavigator/StackAppShell.tsx";
+import { connectAndroidBackGesture } from "./prototypes/stackNavigator/nativeBackGesture.ts";
+import type { BackGesture } from "./prototypes/stackNavigator/backGesture.ts";
 import { parseAppSearch, stringifyAppSearch, type AppSearch } from "./lib/routerSearch.ts";
 import {
   initializeAnalytics,
@@ -108,7 +115,13 @@ const i18n = initializeI18n();
 // Register the router instance for type safety
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createAppRouter>;
+  }
+
+  // PROTOTYPE: how the stack navigator presents a route's entry.
+  interface StaticDataRouteOption {
+    presentation?: "modal";
+    background?: string;
   }
 }
 
@@ -243,26 +256,173 @@ const sheetNavigation = createSheetNavigation(() =>
 
 const history = sheetNavigation.history;
 
-const router = createRouter({
-  parseSearch: parseAppSearch,
-  stringifySearch: stringifyAppSearch,
-  routeTree,
-  history,
-  context: { repo },
-  defaultGcTime: 0,
-  defaultStaleTime: Infinity,
-});
+// PROTOTYPE (throwaway): `?stackProto=1` swaps the single router for the stack
+// navigator in ./prototypes/stackNavigator. `?stackProto=0` turns it off again.
+const stackProtoParam = initialUrl.searchParams.get("stackProto");
 
-initializeAnalytics(Object.values(router.routesById).map((route) => route.fullPath));
+if (stackProtoParam) localStorage.setItem("__PROTOTYPE_stackNavigator", stackProtoParam);
 
-router.subscribe("onResolved", () => trackPage(router.state.location.pathname));
+// The native wrappers cannot pass the URL flag. On this prototype branch they
+// run the stack navigator by default, so a store test build exercises it; a
+// dev-server env var turns it on for every other client. `0` always wins.
+const storedStackPrototype = localStorage.getItem("__PROTOTYPE_stackNavigator");
 
-router.subscribe("onBeforeNavigate", (event) => {
-  if (shouldPreserveCalculatorSearchScroll(event)) {
-    // Browser back/forward does not carry the calculator's resetScroll: false option.
-    router._scroll.n = false;
+const isStackPrototype =
+  storedStackPrototype !== "0" &&
+  (storedStackPrototype === "1" ||
+    Capacitor.isNativePlatform() ||
+    import.meta.env.VITE_STACK_PROTOTYPE === "true");
+
+/**
+ * The router whose screen owns the window scroll. Replaced once the stack
+ * coordinator exists; undefined means a lone router, which always owns it.
+ */
+let getWindowScrollOwner: () => AnyRouter | undefined = () => undefined;
+
+function createAppRouter(history: RouterHistory) {
+  const created = createRouter({
+    parseSearch: parseAppSearch,
+    stringifySearch: stringifyAppSearch,
+    routeTree,
+    history,
+    context: { repo },
+    defaultGcTime: 0,
+    defaultStaleTime: Infinity,
+  });
+
+  created.subscribe("onBeforeNavigate", (event) => {
+    if (shouldPreserveCalculatorSearchScroll(event)) {
+      // Browser back/forward does not carry the calculator's resetScroll: false option.
+      created._scroll.n = false;
+    }
+  });
+
+  if (isStackPrototype) {
+    // The router scrolls the window to the top after every render it resolves.
+    // Only the topmost screen owns the window: a screen below it, or a modal
+    // entry over it, must never do it.
+    //
+    // A router also re-renders its unchanged location after it pushes: the
+    // push opened a new stack entry, so its own location never moved. That is
+    // not a navigation of this screen and must not reset its scroll either,
+    // which matters when the new entry is a modal over it.
+    let resetNextScroll = created._scroll.n;
+    let lastScrolledKey: string | undefined;
+
+    Object.defineProperty(created._scroll, "n", {
+      // The router reads this once per rendered navigation.
+      get: () => {
+        const key = created.latestLocation.state.__TSR_key;
+        const moved = key !== lastScrolledKey;
+        lastScrolledKey = key;
+
+        const owner = getWindowScrollOwner();
+
+        return resetNextScroll && moved && (owner === undefined || owner === created);
+      },
+      set: (value: boolean) => {
+        resetNextScroll = value;
+      },
+    });
+  } else {
+    created.subscribe("onResolved", () => trackPage(created.state.location.pathname));
   }
-});
+
+  return created;
+}
+
+const stackCoordinator = isStackPrototype
+  ? createStackCoordinator({
+      realHistory: history,
+      createEntryRouter: createAppRouter,
+      prewarm: async (entryRouter) => {
+        await entryRouter.load();
+      },
+      // An overlay kept in the URL of the same screen (calculator, gallery, scanner)
+      // pushes a history entry without leaving the screen.
+      isSameScreen: (from, to) => from.pathname === to.pathname,
+      describe: (entryRouter, pathname) => {
+        const staticData = entryRouter.getMatchedRoutes(pathname)[2]?.options.staticData;
+
+        return {
+          presentation: staticData?.presentation ?? "screen",
+          background: staticData?.background,
+        };
+      },
+    })
+  : undefined;
+
+// A modal entry is on top, but the window still belongs to the screen under it.
+if (stackCoordinator) getWindowScrollOwner = () => stackCoordinator.getSnapshot().base.router;
+
+const singleRouter = stackCoordinator ? undefined : createAppRouter(history);
+
+/** The router of the screen the user is looking at. */
+function getActiveRouter() {
+  const active = stackCoordinator?.getSnapshot().top.router ?? singleRouter;
+
+  if (!active) throw new Error("No router has been created");
+
+  return active;
+}
+
+function whenScreenReady(entryRouter: RegisteredRouter) {
+  if (entryRouter.state.status === "idle" && entryRouter.state.resolvedLocation) {
+    return Promise.resolve();
+  }
+
+  return new Promise<void>((resolve) => {
+    const unsubscribe = entryRouter.subscribe("onRendered", () => {
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
+/** Back with nothing on screen to animate: the same rules the native back button had. */
+function backWithoutTarget() {
+  const { pathname, state } = getActiveRouter().state.location;
+  const canGoBack = state.__TSR_index > 0;
+
+  if (canGoBack) history.go(-1);
+  else if (shouldNavigateToPartyListOnNativeBack({ canGoBack, pathname })) {
+    void getActiveRouter().navigate({ to: "/", replace: true });
+  }
+}
+
+/** Android only: the system back gesture drives the app's back gesture. */
+const connectNativeGesture =
+  stackCoordinator && Capacitor.getPlatform() === "android"
+    ? (backGesture: BackGesture) =>
+        connectAndroidBackGesture({
+          backGesture,
+          // When Back would leave the app, the system takes it and previews the home screen.
+          canHandleBack: () => {
+            const { top, below } = stackCoordinator.getSnapshot();
+
+            return (
+              sheetNavigation.hasOpenSheets() ||
+              top.currentIndex > 0 ||
+              below !== undefined ||
+              shouldNavigateToPartyListOnNativeBack({
+                canGoBack: false,
+                pathname: top.location.pathname,
+              })
+            );
+          },
+          onChange: (listener) => {
+            const unsubscribeStack = stackCoordinator.subscribe(listener);
+            const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
+
+            return () => {
+              unsubscribeStack();
+              unsubscribeSheets();
+            };
+          },
+        })
+    : undefined;
+
+initializeAnalytics(Object.values(getActiveRouter().routesById).map((route) => route.fullPath));
 
 let UpdateControllerComponent = UpdateController;
 
@@ -281,7 +441,7 @@ if (Capacitor.isNativePlatform()) {
     void resolveNativeDeepLink(rawUrl).then(({ href }) => {
       if (href) {
         captureAnalyticsCampaign(new URL(href, window.location.origin).search);
-        pushHistoryWithoutDuplicateEntry(router.history, href);
+        pushHistoryWithoutDuplicateEntry(history, href);
       }
     });
   }
@@ -302,14 +462,14 @@ if (Capacitor.isNativePlatform()) {
     if (sheetNavigation.handleBack()) return;
 
     if (canGoBack) {
-      router.history.go(-1);
+      history.go(-1);
     } else if (
       shouldNavigateToPartyListOnNativeBack({
         canGoBack,
-        pathname: router.state.location.pathname,
+        pathname: getActiveRouter().state.location.pathname,
       })
     ) {
-      void router.navigate({ to: "/", replace: true });
+      void getActiveRouter().navigate({ to: "/", replace: true });
     } else {
       void App.exitApp();
     }
@@ -338,7 +498,24 @@ if (!rootElement.innerHTML) {
           <RepoContext value={repo}>
             <MediaGalleryController>
               <PremiumProvider>
-                <RouterProvider router={router} InnerWrap={InnerWrap} />
+                {stackCoordinator ? (
+                  <InnerWrap>
+                    <StackAppShell coordinator={stackCoordinator}>
+                      <StackHost
+                        coordinator={stackCoordinator}
+                        whenScreenReady={whenScreenReady}
+                        beginSheetGesture={sheetNavigation.beginBackGesture}
+                        backWithoutTarget={backWithoutTarget}
+                        edgeSwipe={Capacitor.getPlatform() !== "android"}
+                        connectNativeGesture={connectNativeGesture}
+                        debugPanelOpen={!Capacitor.isNativePlatform()}
+                        renderScreen={(entry) => <RouterProvider router={entry.router} />}
+                      />
+                    </StackAppShell>
+                  </InnerWrap>
+                ) : (
+                  <RouterProvider router={getActiveRouter()} InnerWrap={InnerWrap} />
+                )}
               </PremiumProvider>
               <Toaster />
             </MediaGalleryController>
@@ -355,7 +532,7 @@ function InnerWrap({ children }: { children: React.ReactNode }) {
   const { partyListHandle } = usePartyList();
 
   useEffect(() => {
-    return bindAnalytics(partyListHandle, () => router.state.location.pathname);
+    return bindAnalytics(partyListHandle, () => getActiveRouter().state.location.pathname);
   }, [partyListHandle]);
 
   useEffect(() => {

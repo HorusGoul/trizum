@@ -3,7 +3,8 @@ import { OfflineAccountNotice } from "#src/components/OfflineAccountNotice.tsx";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useEffectEvent, useReducer, useRef, type FormEvent } from "react";
+import { use, useEffect, useEffectEvent, useReducer, useRef, type FormEvent } from "react";
+import { StackPresentationContext } from "#src/prototypes/stackNavigator/stackPresentationContext.ts";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { BackButton } from "#src/components/BackButton.js";
@@ -242,6 +243,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
   const currentLocation = useLocation();
   const navigate = useNavigate();
   const { auth, error: authCallbackError, returnTo } = search;
+  const stackOwnsMotion = use(StackPresentationContext) === "modal";
   const session = useAppSession();
   const sessionUser = session.data?.user;
 
@@ -735,6 +737,15 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
   }
 
   function closeSignInDialog() {
+    // PROTOTYPE: the stack plays the exit while the dialog stays open in the leaving entry.
+    if (stackOwnsMotion && !onClose) {
+      closeRouteState(currentLocation, router.history, () => {
+        void navigate({ to: "/", replace: true });
+      });
+
+      return;
+    }
+
     dispatchRouteState({
       type: "patch",
       values: {

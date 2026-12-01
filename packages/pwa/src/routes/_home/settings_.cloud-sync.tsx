@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_home/settings_/cloud-sync")({
     error: optionalSearchTextSchema.parse(search.error),
     returnTo: parseAuthReturnTo(search.returnTo),
   }),
+  // PROTOTYPE: read by the stack navigator; ignored by the single router.
+  staticData: { presentation: "modal", background: "/" },
   component: CloudSyncSettings,
 });
 

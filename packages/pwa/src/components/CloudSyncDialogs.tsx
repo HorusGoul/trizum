@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { type FormEvent, type ReactNode } from "react";
+import { use, type FormEvent, type ReactNode } from "react";
+import { StackPresentationContext } from "#src/prototypes/stackNavigator/stackPresentationContext.ts";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { LazyMotion, domAnimation, m as motion } from "motion/react";
 import { getAuthCallbackErrorContent } from "#src/lib/authCallbackErrors.ts";
@@ -175,8 +176,12 @@ export function CloudSyncSignInDialog({
   onOpenChange: () => void;
   showHeader: boolean;
 }) {
+  // PROTOTYPE: as a modal stack entry, the stack animates this dialog in and out.
+  const stackOwnsMotion = use(StackPresentationContext) === "modal";
+
   return (
     <ModalOverlay
+      data-stack-modal-backdrop=""
       isDismissable
       isOpen={isOpen}
       onOpenChange={(open) => {
@@ -187,17 +192,20 @@ export function CloudSyncSignInDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-stretch justify-center bg-black/40 dark:bg-black/60 p-0 backdrop-blur-md sm:items-center sm:px-safe-or-4 sm:py-safe-offset-6",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
+          !stackOwnsMotion && isEntering && "duration-200 ease-out animate-in fade-in",
+          !stackOwnsMotion && isExiting && "duration-150 ease-in animate-out fade-out",
         )
       }
     >
       <Modal
+        data-stack-modal-panel=""
         className={({ isEntering, isExiting }) =>
           cn(
             "h-full w-full outline-hidden sm:h-auto sm:max-w-[420px]",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
+            !stackOwnsMotion && isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
+            !stackOwnsMotion &&
+              isExiting &&
+              "duration-150 ease-in animate-out fade-out zoom-out-95",
           )
         }
       >

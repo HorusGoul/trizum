@@ -15,6 +15,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_ADMOB_IOS_APP_OPEN_ID: string;
   readonly VITE_APP_ADMOB_IOS_INTERSTITIAL_ID: string;
   readonly VITE_APP_REVENUECAT_TEST_STORE: "false" | "true";
+  /** PROTOTYPE: turns the stack navigator on without the `?stackProto=1` URL flag. */
+  readonly VITE_STACK_PROTOTYPE?: string;
 }
 
 interface ImportMeta {
