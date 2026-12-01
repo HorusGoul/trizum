@@ -194,6 +194,17 @@ const toolingConfig = {
         },
       },
       {
+        files: [
+          "packages/pwa/src/**/*.{ts,tsx}",
+          "packages/mcp/src/**/*.{ts,tsx}",
+          "src/**/*.{ts,tsx}",
+        ],
+        rules: {
+          // Apps take wrapped components from the design system; only `@trizum/ui` builds on the unstyled ones.
+          "trizum-design/prefer-design-system-components": "error",
+        },
+      },
+      {
         files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts"],
         rules: {
           // Browser tests must survive a restyle: no styling-class selectors, no decorative CSS assertions.

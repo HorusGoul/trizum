@@ -11,7 +11,8 @@ import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { use } from "react";
@@ -82,7 +83,7 @@ function Home() {
           <MenuTrigger>
             <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Profile and app menu`} />
 
-            <Popover placement="bottom end">
+            <Popover placement="bottom end" offset={8}>
               <Menu>
                 <MenuItem href={{ to: "/settings" }}>
                   <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />

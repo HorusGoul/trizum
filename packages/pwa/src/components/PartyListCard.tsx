@@ -10,7 +10,8 @@ import {
   useLongPress,
   usePress,
 } from "react-aria";
-import { MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import type { Party, PartyParticipant } from "#src/models/party.js";
@@ -249,7 +250,7 @@ export function PartyListCard({
                   )}
                 />
 
-                <Popover placement="bottom end">
+                <Popover placement="bottom end" offset={8}>
                   <Menu className="min-w-60">
                     {actions.map((action) => (
                       <MenuItem

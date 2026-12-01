@@ -2,6 +2,7 @@
 
 import { describe, it } from "node:test";
 import { RuleTester } from "vite-plus/lint/plugins-dev";
+import { preferDesignSystemComponentsRule } from "./design/rules/prefer-design-system-components.ts";
 import { preferSurfaceUtilityRule } from "./design/rules/prefer-surface-utility.ts";
 
 RuleTester.describe = (name, run) => {
@@ -42,6 +43,40 @@ tester.run("prefer-surface-utility", preferSurfaceUtilityRule, {
       code: "const card = `rounded-3xl bg-white dark:bg-neutral-900 ${extra}`;",
       output: null,
       errors: [{ messageId: "preferSurface" }],
+    },
+  ],
+});
+
+tester.run("prefer-design-system-components", preferDesignSystemComponentsRule, {
+  valid: [
+    'import { Popover } from "@trizum/ui/Popover";',
+    'import { MenuTrigger, Dialog, Button } from "react-aria-components";',
+    {
+      code: 'import type { PopoverProps } from "react-aria-components";',
+      filename: "types.ts",
+    },
+    {
+      code: 'import { MenuTrigger, type Popover } from "react-aria-components";',
+      filename: "types.ts",
+    },
+  ],
+  invalid: [
+    {
+      code: 'import { MenuTrigger, Popover } from "react-aria-components";',
+      errors: [
+        {
+          messageId: "preferDesignSystem",
+          data: { name: "Popover", module: "@trizum/ui/Popover" },
+        },
+      ],
+    },
+    {
+      code: 'import { Menu as AriaMenu, MenuItem, Select } from "react-aria-components";',
+      errors: [
+        { messageId: "preferDesignSystem" },
+        { messageId: "preferDesignSystem" },
+        { messageId: "preferDesignSystem" },
+      ],
     },
   ],
 });

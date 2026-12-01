@@ -6,7 +6,8 @@ import { decodeExpenseId, findExpenseById, getExpenseTotalAmount } from "#src/mo
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { BackButton } from "#src/components/BackButton.js";
-import { Dialog, MenuTrigger, Modal, ModalOverlay, Popover } from "react-aria-components";
+import { Dialog, MenuTrigger, Modal, ModalOverlay } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
@@ -97,7 +98,7 @@ function ExpenseById() {
           <div className="flex-1" />
           <MenuTrigger>
             <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-            <Popover placement="bottom end">
+            <Popover placement="bottom end" offset={8}>
               <Menu>
                 <MenuItem
                   href={{

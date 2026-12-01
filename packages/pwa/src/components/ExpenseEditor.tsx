@@ -23,7 +23,8 @@ import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
 import { RowButton } from "@trizum/ui/RowButton";
 import { TileButton } from "@trizum/ui/TileButton";
-import { MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Switch } from "@trizum/ui/Switch";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
@@ -418,7 +419,7 @@ function ExpenseEditorHeader({
       <div className="flex-1" />
       <MenuTrigger>
         <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-        <Popover placement="bottom end">
+        <Popover placement="bottom end" offset={8}>
           <Menu>
             <MenuItem onAction={onToggleAutoOpenCalculator}>
               <Icon icon="lucide.calculator" width={20} height={20} className="mr-3 self-start" />

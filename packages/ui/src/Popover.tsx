@@ -16,13 +16,12 @@ const Popover = ({ className, offset = 4, ...props }: AriaPopoverProps) => (
     offset={offset}
     className={composeRenderProps(className, (className) =>
       cn(
-        "surface-overlay z-50 rounded-3xl text-neutral-950 shadow-overlay outline-hidden dark:text-neutral-50",
-        /* Entering */
-        "data-[entering]:animate-in data-[entering]:fade-in-0 data-[entering]:zoom-in-95",
-        /* Exiting */
-        "data-[exiting]:animate-out data-[exiting]:fade-out-0 data-[exiting]:zoom-out-95",
-        /* Placement */
-        "data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2",
+        /*
+         * `w-max` sizes the popover to its content. Without it the width is
+         * capped by the space to the right of wherever React Aria first places
+         * it, and the popover visibly widens as it is repositioned.
+         */
+        "surface-overlay overlay-motion z-50 w-max max-w-[calc(100vw-1.5rem)] rounded-3xl text-neutral-950 shadow-overlay outline-hidden dark:text-neutral-50",
         className,
       ),
     )}

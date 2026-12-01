@@ -166,7 +166,8 @@ export function EmojiPicker({
       >
         {selectedEmoji}
       </TileButton>
-      <Popover placement="bottom end" className="overflow-hidden">
+      {/* The grid has a fixed width, so it opts out of the popover's viewport cap rather than being clipped. */}
+      <Popover placement="bottom end" className="max-w-none overflow-hidden">
         <Dialog className="outline-hidden">
           <div className="flex flex-col" style={{ width: GRID_WIDTH }}>
             <SearchField
