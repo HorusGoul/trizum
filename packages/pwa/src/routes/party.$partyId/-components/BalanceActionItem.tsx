@@ -51,7 +51,7 @@ export function BalanceActionItem({
       <div className="flex flex-col gap-1">
         <Button
           color="neutral"
-          className="h-10 rounded-full px-4 font-semibold"
+          className="px-4 font-semibold"
           onPress={() =>
             void navigate({
               to: "/party/$partyId/pay",
@@ -72,7 +72,7 @@ export function BalanceActionItem({
         {isFromMe && canTransferDebt ? (
           <Button
             color="transparent"
-            className="h-10 rounded-full px-4 text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
+            className="px-4 text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
             onPress={() =>
               void navigate({
                 to: "/party/$partyId/transfer-debt",

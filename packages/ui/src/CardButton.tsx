@@ -1,21 +1,15 @@
-import { Button, type ButtonProps } from "react-aria-components";
-import { cn, focusRing } from "./utils.js";
+import { Button, composeRenderProps, type ButtonProps } from "react-aria-components";
+import { cardClassName } from "./Card.styles.js";
+import { cn } from "./utils.js";
 
-export function CardButton({ className, children, ...props }: ButtonProps) {
+/** A standalone card that performs an action. Use `CardLink` when it navigates. */
+export function CardButton({ className, ...props }: ButtonProps) {
   return (
     <Button
-      className={({ isPressed, isFocusVisible, isHovered }) =>
-        cn(
-          "surface flex w-full scale-100 items-start gap-4 rounded-3xl p-4 text-start text-neutral-950 outline-hidden transition-all duration-200 ease-in-out dark:text-neutral-50",
-          focusRing,
-          (isHovered || isFocusVisible) && "bg-neutral-50 dark:bg-neutral-800",
-          isPressed && "scale-95 bg-neutral-100 dark:bg-neutral-800",
-          className,
-        )
-      }
+      className={composeRenderProps(className, (className, state) =>
+        cn(state.defaultClassName, cardClassName(state), className),
+      )}
       {...props}
-    >
-      {children}
-    </Button>
+    />
   );
 }

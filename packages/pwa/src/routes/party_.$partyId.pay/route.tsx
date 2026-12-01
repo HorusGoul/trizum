@@ -113,7 +113,7 @@ function RouteComponent() {
           </div>
         </div>
 
-        <Button color="accent" className="min-h-12 font-semibold" onPress={onMarkAsPaid}>
+        <Button color="accent" size="lg" className="font-semibold" onPress={onMarkAsPaid}>
           <Icon icon="lucide.circle-check" width={20} height={20} className="mr-2" />
           <Trans>Mark as paid</Trans>
         </Button>

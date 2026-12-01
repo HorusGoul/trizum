@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Full-width action button; pressAction handles async pending state automatically. Use `accent` for the one primary action of a view, `neutral` or `transparent` for secondary actions, and `input-like` for field-like pickers.",
+          "Full-width action button; pressAction handles async pending state automatically. Use `accent` for the one primary action of a view, `neutral` or `transparent` for secondary actions, `danger` for destructive confirmations, and `input-like` for field-like pickers.",
       },
     },
   },
@@ -20,6 +20,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { args: { children: "Continue" } };
 export const Accent: Story = { args: { children: "Save", color: "accent" } };
+export const Danger: Story = { args: { children: "Delete", color: "danger" } };
+export const Large: Story = { args: { children: "Continue", color: "accent", size: "lg" } };
+export const Small: Story = { args: { children: "Add", color: "neutral", size: "sm" } };
 export const Neutral: Story = { args: { children: "Edit", color: "neutral" } };
 export const InputLike: Story = { args: { children: "Choose a file", color: "input-like" } };
 export const Disabled: Story = { args: { children: "Continue", isDisabled: true } };

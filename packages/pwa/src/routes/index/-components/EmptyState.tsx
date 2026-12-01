@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import { Link } from "react-aria-components";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { Icon } from "@trizum/ui/Icon";
-import { cn } from "@trizum/ui/utils";
+import { ButtonLink } from "@trizum/ui/ButtonLink";
+import { CardLink } from "@trizum/ui/CardLink";
 
 export function EmptyState() {
   const session = useAppSession();
@@ -38,18 +38,10 @@ export function EmptyState() {
           </ActionLink>
         </div>
 
-        <Link
+        <CardLink
           href={{ to: "/settings/cloud-sync" }}
           routerOptions={{ resetScroll: false }}
-          className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-            cn(
-              defaultClassName,
-              "surface flex w-full scale-100 items-center gap-3 rounded-3xl p-4 text-start outline-hidden transition-all duration-200 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:p-3 [@media(max-height:600px)]:p-2!",
-              isHovered && "bg-neutral-50 dark:bg-neutral-800/50",
-              isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-              isPressed && "scale-[0.98]",
-            )
-          }
+          className="items-center gap-3 [@media(max-height:600px)]:p-2! [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:p-3"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 [@media(max-height:720px)]:size-10">
             <Icon
@@ -73,23 +65,16 @@ export function EmptyState() {
           <span className="shrink-0 rounded-full bg-neutral-950/5 px-3 py-1.5 text-sm font-semibold text-neutral-950 dark:bg-white/10 dark:text-neutral-50">
             {isSignedIn ? <Trans>Manage</Trans> : <Trans>Sign in</Trans>}
           </span>
-        </Link>
+        </CardLink>
 
-        <Link
+        <ButtonLink
           href={{ to: "/migrate/tricount" }}
-          className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-            cn(
-              defaultClassName,
-              "text-neutral-600 dark:text-neutral-400 flex scale-100 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium outline-hidden transition-all",
-              isHovered && "bg-neutral-950/5 dark:bg-white/10",
-              isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-              isPressed && "scale-95",
-            )
-          }
+          size="sm"
+          className="w-auto gap-2 px-4 font-medium text-neutral-600 dark:text-neutral-400"
         >
           <Icon icon="lucide.import" width={18} height={18} />
           <Trans>Import from Tricount</Trans>
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );
@@ -101,33 +86,15 @@ function ActionLink({
   color = "neutral",
   children,
 }: {
-  href: React.ComponentProps<typeof Link>["href"];
+  href: React.ComponentProps<typeof ButtonLink>["href"];
   icon: React.ComponentProps<typeof Icon>["icon"];
   color?: "accent" | "neutral";
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-        cn(
-          defaultClassName,
-          "flex h-12 w-full scale-100 items-center justify-center gap-2 rounded-full font-semibold outline-hidden transition-all duration-200",
-          color === "accent"
-            ? "bg-accent-500 text-accent-50"
-            : "bg-neutral-950/5 text-neutral-950 dark:bg-white/10 dark:text-neutral-50",
-          isHovered &&
-            (color === "accent"
-              ? "bg-accent-600 dark:bg-accent-400"
-              : "bg-neutral-950/10 dark:bg-white/15"),
-          isFocusVisible &&
-            "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-100 dark:ring-accent-400 dark:ring-offset-black",
-          isPressed && "scale-95",
-        )
-      }
-    >
+    <ButtonLink href={href} color={color} size="lg" className="gap-2 font-semibold">
       <Icon icon={icon} width={20} height={20} />
       {children}
-    </Link>
+    </ButtonLink>
   );
 }

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Link } from "react-aria-components";
+import { CardLink } from "@trizum/ui/CardLink";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
 import { useParty } from "#src/hooks/useParty.js";
@@ -15,7 +15,7 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
   const participant = useCurrentParticipant();
 
   return (
-    <Link
+    <CardLink
       href={{
         to: "/party/$partyId/expense/$expenseId",
         params: {
@@ -23,15 +23,7 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
           expenseId: expense.id,
         },
       }}
-      className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-        cn(
-          defaultClassName,
-          "surface flex min-h-24 w-full scale-100 rounded-3xl px-5 py-4 text-start outline-hidden transition-all duration-200 ease-in-out",
-          (isHovered || isFocusVisible) && "bg-neutral-50 dark:bg-neutral-800",
-          isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-          isPressed && "scale-[0.97] bg-neutral-50 dark:bg-neutral-800",
-        )
-      }
+      className="min-h-24 items-stretch gap-0 px-5 py-4"
     >
       <div className="flex flex-1 flex-col">
         <span className="font-medium">{expense.name}</span>
@@ -65,6 +57,6 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
           </Trans>
         </span>
       </div>
-    </Link>
+    </CardLink>
   );
 }

@@ -102,3 +102,26 @@ Round more than feels necessary, and keep nested radii concentric (inner radius
 
 Nothing interactive uses a radius below `rounded-lg`. First and last rows of a
 grouped list inherit the group's radius through `overflow-hidden` on the group.
+
+## Pressable elements
+
+Anything the user presses takes one of three appearances. Each has a button
+form for actions and a link form for navigation inside the app, so feedback,
+focus, and disabled states stay the same everywhere.
+
+| Appearance                         | Action                 | Internal navigation |
+| ---------------------------------- | ---------------------- | ------------------- |
+| Pill                               | `Button`, `IconButton` | `ButtonLink`        |
+| Standalone card on the canvas      | `CardButton`           | `CardLink`          |
+| Region inside a surface or a group | `RowButton`            | `RowLink`           |
+
+- Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
+  destructive confirmations. Pass `className` for layout only (width, margin,
+  gap, font weight), never to change the height, radius, or fill.
+- Cards paint their own `surface`. Rows do not: the surface around them paints
+  the background, and the caller sets padding, layout, and radius.
+- The link forms route through the app router, so use them for internal
+  destinations only. External URLs stay native `<a>` elements.
+- Do not import `Button` or `Link` from `react-aria-components` in application
+  code. A control that fits none of the three appearances and appears more than
+  once belongs in `@trizum/ui` as its own named component.

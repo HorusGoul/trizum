@@ -223,8 +223,9 @@ export function PremiumPaywall({
 
                   <div className="flex flex-col gap-1.5">
                     <Button
-                      className="h-12 text-base font-bold"
+                      className="text-base font-bold"
                       color="accent"
+                      size="lg"
                       isDisabled={!userId || !selectedPlan || activeAction !== null}
                       isPending={activeAction === "purchase"}
                       onPress={() => onActionPress("purchase")}
@@ -243,7 +244,8 @@ export function PremiumPaywall({
                     </Button>
 
                     <Button
-                      className="mx-auto h-9 w-auto px-4 text-sm font-semibold text-neutral-600 dark:text-neutral-400"
+                      className="mx-auto w-auto px-4 font-semibold text-neutral-600 dark:text-neutral-400"
+                      size="sm"
                       isDisabled={!userId || activeAction !== null}
                       isPending={activeAction === "restore"}
                       onPress={() => onActionPress("restore")}
@@ -253,7 +255,8 @@ export function PremiumPaywall({
                       <Trans>Restore purchases</Trans>
                     </Button>
                     <Button
-                      className="mx-auto h-9 w-auto px-4 text-sm font-semibold text-neutral-600 dark:text-neutral-400"
+                      className="mx-auto w-auto px-4 font-semibold text-neutral-600 dark:text-neutral-400"
+                      size="sm"
                       isDisabled={activeAction !== null}
                       aria-expanded={showRedemption}
                       onPress={() => {

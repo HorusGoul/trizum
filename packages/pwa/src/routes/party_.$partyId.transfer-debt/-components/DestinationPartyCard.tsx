@@ -1,6 +1,7 @@
 import { Plural } from "@lingui/react/macro";
 import type { PartyParticipant } from "#src/models/party.ts";
 import { Icon } from "@trizum/ui/Icon";
+import { CardButton } from "@trizum/ui/CardButton";
 import { cn } from "@trizum/ui/utils";
 import { PartySymbolBadge } from "./PartySymbolBadge.js";
 import type { DestinationPartyOption } from "./types.js";
@@ -18,14 +19,7 @@ export function DestinationPartyCard({
   const hasSupportingCopy = hasDescription || participantPreview !== null;
 
   return (
-    <button
-      type="button"
-      className={cn(
-        "surface w-full rounded-3xl p-5 text-left transition-all duration-200 ease-in-out",
-        "active:scale-[0.99] hover:bg-neutral-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:hover:bg-neutral-800 dark:focus-visible:ring-accent-400",
-      )}
-      onClick={onPress}
-    >
+    <CardButton className="block p-5" onPress={onPress}>
       <div className={cn("flex gap-4", hasSupportingCopy ? "items-start" : "items-center")}>
         <PartySymbolBadge party={option.entry.party} className="mt-1 h-12 w-12 text-xl" />
 
@@ -59,7 +53,7 @@ export function DestinationPartyCard({
           ) : null}
         </div>
       </div>
-    </button>
+    </CardButton>
   );
 }
 

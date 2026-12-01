@@ -210,8 +210,8 @@ function ExpenseDeleteConfirmationDialog({
 
             <div className="flex flex-col gap-3">
               <Button
-                className="bg-danger-500 text-danger-50 dark:bg-danger-500 font-semibold"
-                color="accent"
+                className="font-semibold"
+                color="danger"
                 isPending={isPending}
                 onPress={() => confirmDelete?.()}
                 type="button"
