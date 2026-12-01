@@ -116,6 +116,7 @@ actions and a link form for navigation.
 | Region inside a surface or a group | `RowButton`            | `RowLink`    |
 | Filled tile inside a surface       | `TileButton`           |              |
 | Link written inline in prose       | `TextButton`           | native `<a>` |
+| Status with details behind it      | `AlertButton`          |              |
 
 - Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
   destructive confirmations and `color="raised"` for a control that floats over
@@ -125,7 +126,11 @@ actions and a link form for navigation.
   the background, and the caller sets padding, layout, and radius. A row can
   also wrap media, such as a photo thumbnail.
 - Tiles are `Button` with the field radius, for stacked or multi-line content:
-  upload tiles, picker triggers, store rows.
+  upload tiles, picker triggers, keypad keys, store rows. `size` sets a minimum
+  height. Use `color="neutral-strong"` for a tile that needs more weight than
+  its neighbours, such as an operator key.
+- `AlertButton` is a pressable `Alert` with the same variants. Use `Alert` for
+  the same message when there is nothing to open.
 - The link forms take a typed router destination or an absolute `http`,
   `https`, or `mailto` URL. Add `target="_blank"` and `rel` for external URLs.
 - Do not import `Button` or `Link` from `react-aria-components` in application

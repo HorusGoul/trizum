@@ -4,6 +4,7 @@ import { cn, focusRing } from "./utils.js";
 export type ButtonColorScheme =
   | "transparent"
   | "neutral"
+  | "neutral-strong"
   | "accent"
   | "danger"
   | "input-like"
@@ -21,6 +22,11 @@ const colorSchemes: Record<ButtonColorScheme, { base: string; focus: string; pre
     base: "bg-neutral-950/5 text-neutral-950 dark:bg-white/10 dark:text-neutral-50",
     focus: "bg-neutral-950/10 dark:bg-white/15",
     pressed: "bg-neutral-950/15 dark:bg-white/20",
+  },
+  "neutral-strong": {
+    base: "bg-neutral-950/10 text-neutral-950 dark:bg-white/15 dark:text-neutral-50",
+    focus: "bg-neutral-950/15 dark:bg-white/20",
+    pressed: "bg-neutral-950/20 dark:bg-white/25",
   },
   accent: {
     base: "bg-accent-500 text-white dark:bg-accent-500 dark:text-white",
@@ -64,7 +70,7 @@ export function pillClassName(
   const colorStyles = colorSchemes[color];
 
   return cn(
-    "cursor-pointer select-none items-center justify-center rounded-full outline-hidden transition-all duration-200 ease-in-out",
+    "cursor-pointer touch-manipulation select-none items-center justify-center rounded-full outline-hidden transition-all duration-200 ease-in-out",
     colorStyles.base,
     focusRing,
     (isHovered || isFocusVisible) && colorStyles.focus,

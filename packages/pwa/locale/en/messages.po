@@ -76,11 +76,11 @@ msgstr "{archivedParticipantCount, plural, one {# archived} other {# archived}}"
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archived"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:159
+#: src/components/ExpenseEditorValidationStatus.tsx:138
 msgid "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
 msgstr "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:156
+#: src/components/ExpenseEditorValidationStatus.tsx:135
 msgid "{issueCount, plural, one {# warning} other {# warnings}}"
 msgstr "{issueCount, plural, one {# warning} other {# warnings}}"
 
@@ -332,7 +332,7 @@ msgstr "Ad-free for you"
 msgid "ADB Unit of Account"
 msgstr "ADB Unit of Account"
 
-#: src/components/CalculatorToolbar.tsx:1629
+#: src/components/CalculatorToolbar.tsx:1639
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:260
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:270
 msgid "Add"
@@ -347,7 +347,7 @@ msgstr "Add an expense"
 msgid "Add Apple as a sign-in method"
 msgstr "Add Apple as a sign-in method"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:150
+#: src/components/ExpenseEditorValidationStatus.tsx:129
 msgid "Add expense details to get started"
 msgstr "Add expense details to get started"
 
@@ -430,7 +430,7 @@ msgstr "Align QR code here"
 msgid "All active participants, including people added in the future."
 msgstr "All active participants, including people added in the future."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:154
+#: src/components/ExpenseEditorValidationStatus.tsx:133
 msgid "All expense checks passed"
 msgstr "All expense checks passed"
 
@@ -573,11 +573,11 @@ msgstr "At least one participant is required"
 msgid "Attach photos of receipts to your expenses"
 msgstr "Attach photos of receipts to your expenses"
 
-#: src/components/CalculatorToolbar.tsx:1248
+#: src/components/CalculatorToolbar.tsx:1249
 msgid "Attachment preview"
 msgstr "Attachment preview"
 
-#: src/components/CalculatorToolbar.tsx:1217
+#: src/components/CalculatorToolbar.tsx:1218
 #: src/routes/party_.$partyId.expense.$expenseId/-components/Photos.tsx:26
 msgid "Attachments"
 msgstr "Attachments"
@@ -634,7 +634,7 @@ msgstr "Back to settings"
 msgid "Back to sign in"
 msgstr "Back to sign in"
 
-#: src/components/CalculatorToolbar.tsx:1654
+#: src/components/CalculatorToolbar.tsx:1667
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -765,7 +765,7 @@ msgstr "Business Data Responsibility information"
 msgid "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 msgstr "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 
-#: src/components/CalculatorToolbar.tsx:1662
+#: src/components/CalculatorToolbar.tsx:1676
 msgid "Calculate result"
 msgstr "Calculate result"
 
@@ -773,12 +773,12 @@ msgstr "Calculate result"
 msgid "Calculated from the original amount and exchange rate"
 msgstr "Calculated from the original amount and exchange rate"
 
-#: src/components/CalculatorToolbar.tsx:1083
-#: src/components/CalculatorToolbar.tsx:1103
+#: src/components/CalculatorToolbar.tsx:1084
+#: src/components/CalculatorToolbar.tsx:1104
 msgid "Calculator"
 msgstr "Calculator"
 
-#: src/components/CalculatorToolbar.tsx:1490
+#: src/components/CalculatorToolbar.tsx:1491
 msgid "Calculator expression"
 msgstr "Calculator expression"
 
@@ -936,7 +936,7 @@ msgstr "Choose the currency for expenses in this party"
 msgid "Choose who receives it"
 msgstr "Choose who receives it"
 
-#: src/components/CalculatorToolbar.tsx:1545
+#: src/components/CalculatorToolbar.tsx:1546
 msgid "Clear all"
 msgstr "Clear all"
 
@@ -952,7 +952,7 @@ msgstr "Clear search"
 msgid "Close"
 msgstr "Close"
 
-#: src/components/CalculatorToolbar.tsx:1236
+#: src/components/CalculatorToolbar.tsx:1237
 msgid "Close attachment preview"
 msgstr "Close attachment preview"
 
@@ -960,7 +960,7 @@ msgstr "Close attachment preview"
 msgid "Close calculator"
 msgstr "Close calculator"
 
-#: src/components/CalculatorToolbar.tsx:1561
+#: src/components/CalculatorToolbar.tsx:1564
 msgid "Close parenthesis"
 msgstr "Close parenthesis"
 
@@ -1017,7 +1017,7 @@ msgstr "Comorian Franc"
 msgid "Compare how much everyone has paid across different timeframes. Settlement transfers are excluded from these totals."
 msgstr "Compare how much everyone has paid across different timeframes. Settlement transfers are excluded from these totals."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:152
+#: src/components/ExpenseEditorValidationStatus.tsx:131
 msgid "Complete the required details"
 msgstr "Complete the required details"
 
@@ -1382,7 +1382,7 @@ msgstr "Debt transfer to another party"
 msgid "Debt transferred"
 msgstr "Debt transferred"
 
-#: src/components/CalculatorToolbar.tsx:1646
+#: src/components/CalculatorToolbar.tsx:1658
 msgid "Decimal point"
 msgstr "Decimal point"
 
@@ -1467,7 +1467,7 @@ msgstr "Discard"
 msgid "Dismiss Premium banner"
 msgstr "Dismiss Premium banner"
 
-#: src/components/CalculatorToolbar.tsx:1569
+#: src/components/CalculatorToolbar.tsx:1573
 msgid "Divide"
 msgstr "Divide"
 
@@ -1718,8 +1718,8 @@ msgstr "Expense added"
 msgid "Expense amounts don't match total. Please check your split configuration."
 msgstr "Expense amounts don't match total. Please check your split configuration."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:190
-#: src/components/ExpenseEditorValidationStatus.tsx:199
+#: src/components/ExpenseEditorValidationStatus.tsx:169
+#: src/components/ExpenseEditorValidationStatus.tsx:178
 msgid "Expense checks"
 msgstr "Expense checks"
 
@@ -2572,7 +2572,7 @@ msgstr "Mozambican Metical"
 msgid "Multi-Party Splitting"
 msgstr "Multi-Party Splitting"
 
-#: src/components/CalculatorToolbar.tsx:1589
+#: src/components/CalculatorToolbar.tsx:1595
 msgid "Multiply"
 msgstr "Multiply"
 
@@ -2875,7 +2875,7 @@ msgstr "Open in trizum"
 msgid "Open last party on launch"
 msgstr "Open last party on launch"
 
-#: src/components/CalculatorToolbar.tsx:1553
+#: src/components/CalculatorToolbar.tsx:1555
 msgid "Open parenthesis"
 msgstr "Open parenthesis"
 
@@ -3573,7 +3573,7 @@ msgstr "RevenueCat:"
 msgid "RevenueCat's Privacy Policy"
 msgstr "RevenueCat's Privacy Policy"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:210
+#: src/components/ExpenseEditorValidationStatus.tsx:189
 msgid "Review expense"
 msgstr "Review expense"
 
@@ -3774,7 +3774,7 @@ msgstr "Shares for {0}"
 msgid "Shares for {participantName}"
 msgstr "Shares for {participantName}"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:230
+#: src/components/ExpenseEditorValidationStatus.tsx:209
 msgid "Shares sum up to <0/>, while the expense amount is <1/>."
 msgstr "Shares sum up to <0/>, while the expense amount is <1/>."
 
@@ -3998,7 +3998,7 @@ msgstr "Split expenses fairly among multiple participants"
 msgid "Split expenses, stay even."
 msgstr "Split expenses, stay even."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:227
+#: src/components/ExpenseEditorValidationStatus.tsx:206
 msgid "Split total does not match"
 msgstr "Split total does not match"
 
@@ -4047,7 +4047,7 @@ msgstr "Submit a Request"
 msgid "Submitting..."
 msgstr "Submitting..."
 
-#: src/components/CalculatorToolbar.tsx:1609
+#: src/components/CalculatorToolbar.tsx:1617
 msgid "Subtract"
 msgstr "Subtract"
 
@@ -4748,7 +4748,7 @@ msgstr "via"
 msgid "Vietnamese Dong"
 msgstr "Vietnamese Dong"
 
-#: src/components/CalculatorToolbar.tsx:33
+#: src/components/CalculatorToolbar.tsx:34
 msgid "View attachment {attachmentNumber}"
 msgstr "View attachment {attachmentNumber}"
 

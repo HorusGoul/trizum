@@ -8,6 +8,7 @@ import { useMediaFileObjectUrls } from "#src/hooks/useMediaFile.ts";
 import { useMultipleSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import MediaGallery, { type MediaGalleryItem } from "@trizum/ui/MediaGallery";
 import { Button } from "@trizum/ui/Button";
+import { TileButton } from "@trizum/ui/TileButton";
 import { sheetTweenConfig } from "@trizum/ui/sheetMotion";
 import { SheetSurface } from "@trizum/ui/SheetSurface";
 import { Icon } from "@trizum/ui/Icon";
@@ -1531,50 +1532,54 @@ function CalculatorKeypad({
   onCommit,
   onInsert,
 }: Pick<CalculatorToolbarProps, "onBackspace" | "onClear" | "onCommit" | "onInsert">) {
-  const utilityButtonClassName = "h-12 touch-manipulation rounded-2xl text-lg font-medium";
+  const utilityButtonClassName = "text-lg font-medium";
 
-  const operatorButtonClassName =
-    "h-12 touch-manipulation rounded-2xl bg-neutral-950/10 text-xl font-semibold data-[hovered]:bg-neutral-950/15 data-[pressed]:bg-neutral-950/20 dark:bg-white/15 dark:data-[hovered]:bg-white/20 dark:data-[pressed]:bg-white/25";
+  const operatorButtonClassName = "text-xl font-semibold";
 
-  const digitButtonClassName = "h-12 touch-manipulation rounded-2xl text-xl font-medium";
+  const digitButtonClassName = "text-xl font-medium";
 
   return (
     <div className="grid grid-cols-4 gap-1.5">
-      <Button
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label={t`Clear all`}
         onPress={onClear}
         className={utilityButtonClassName}
       >
         AC
-      </Button>
-      <Button
+      </TileButton>
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label={t`Open parenthesis`}
         onPress={() => onInsert("(")}
         className={utilityButtonClassName}
       >
         (
-      </Button>
-      <Button
+      </TileButton>
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label={t`Close parenthesis`}
         onPress={() => onInsert(")")}
         className={utilityButtonClassName}
       >
         )
-      </Button>
-      <Button
-        color="neutral"
+      </TileButton>
+      <TileButton
+        size="lg"
+        color="neutral-strong"
         aria-label={t`Divide`}
         onPress={() => onInsert("/")}
         className={operatorButtonClassName}
       >
         ÷
-      </Button>
+      </TileButton>
 
       {["7", "8", "9"].map((digit) => (
-        <Button
+        <TileButton
+          size="lg"
           key={digit}
           color="neutral"
           aria-label={digit}
@@ -1582,19 +1587,21 @@ function CalculatorKeypad({
           className={digitButtonClassName}
         >
           {digit}
-        </Button>
+        </TileButton>
       ))}
-      <Button
-        color="neutral"
+      <TileButton
+        size="lg"
+        color="neutral-strong"
         aria-label={t`Multiply`}
         onPress={() => onInsert("*")}
         className={operatorButtonClassName}
       >
         ×
-      </Button>
+      </TileButton>
 
       {["4", "5", "6"].map((digit) => (
-        <Button
+        <TileButton
+          size="lg"
           key={digit}
           color="neutral"
           aria-label={digit}
@@ -1602,19 +1609,21 @@ function CalculatorKeypad({
           className={digitButtonClassName}
         >
           {digit}
-        </Button>
+        </TileButton>
       ))}
-      <Button
-        color="neutral"
+      <TileButton
+        size="lg"
+        color="neutral-strong"
         aria-label={t`Subtract`}
         onPress={() => onInsert("-")}
         className={operatorButtonClassName}
       >
         −
-      </Button>
+      </TileButton>
 
       {["1", "2", "3"].map((digit) => (
-        <Button
+        <TileButton
+          size="lg"
           key={digit}
           color="neutral"
           aria-label={digit}
@@ -1622,49 +1631,54 @@ function CalculatorKeypad({
           className={digitButtonClassName}
         >
           {digit}
-        </Button>
+        </TileButton>
       ))}
-      <Button
-        color="neutral"
+      <TileButton
+        size="lg"
+        color="neutral-strong"
         aria-label={t`Add`}
         onPress={() => onInsert("+")}
         className={operatorButtonClassName}
       >
         +
-      </Button>
+      </TileButton>
 
-      <Button
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label="0"
         onPress={() => onInsert("0")}
         className={digitButtonClassName}
       >
         0
-      </Button>
-      <Button
+      </TileButton>
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label={t`Decimal point`}
         onPress={() => onInsert(".")}
         className={digitButtonClassName}
       >
         .
-      </Button>
-      <Button
+      </TileButton>
+      <TileButton
+        size="lg"
         color="neutral"
         aria-label={t`Backspace`}
         onPress={onBackspace}
         className={utilityButtonClassName}
       >
         <Icon icon="lucide.delete" className="size-5" />
-      </Button>
-      <Button
+      </TileButton>
+      <TileButton
+        size="lg"
         color="accent"
         aria-label={t`Calculate result`}
         onPress={onCommit}
         className={utilityButtonClassName}
       >
         =
-      </Button>
+      </TileButton>
     </div>
   );
 }
