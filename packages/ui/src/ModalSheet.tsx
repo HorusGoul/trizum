@@ -17,7 +17,6 @@ import {
   type HeadingProps,
 } from "react-aria-components";
 import { Sheet, type SheetProps } from "react-modal-sheet";
-import { animate, type MotionValue } from "motion/react";
 import {
   createContext,
   type ComponentProps,
@@ -34,6 +33,7 @@ import { SheetSurface } from "./SheetSurface.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { Checkbox } from "./Checkbox.js";
 import { ModalSheetNavigationContext, type ModalSheetBackGesture } from "./modalSheetNavigation.js";
+import { useSheetBackGesture, type SheetPosition } from "./sheetBackGesture.js";
 import { cn, type ClassName } from "./utils.js";
 
 interface ModalSheetContextValue {
@@ -81,15 +81,7 @@ export function ModalSheet({
   const { getContainer } = useUNSAFE_PortalContext();
 
   // A back gesture drags the sheet down before it commits. A locked sheet only gives a little.
-  const backGesture: ModalSheetBackGesture = {
-    update: (progress) => {
-      const travel = sheet.current?.height || window.innerHeight;
-      sheet.current?.y.set(progress * travel * (isDismissable ? 1 : 0.06));
-    },
-    cancel: () => {
-      if (sheet.current) animate(sheet.current.y, 0, sheetTweenConfig);
-    },
-  };
+  const backGesture = useSheetBackGesture(sheet, isDismissable ? 1 : 0.06);
 
   return (
     <>
@@ -142,11 +134,6 @@ export function ModalSheet({
   );
 }
 
-interface SheetPosition {
-  y: MotionValue<number>;
-  height: number;
-}
-
 /** Hands the sheet's own position out of its tree, so a back gesture can drag it. */
 function SheetPositionBridge({
   onPosition,
@@ -192,8 +179,9 @@ function SheetBackNavigation({
         return true;
       },
       {
+        begin: () => current.current.backGesture.begin?.(),
         update: (progress) => current.current.backGesture.update(progress),
-        cancel: () => current.current.backGesture.cancel(),
+        cancel: (velocity) => current.current.backGesture.cancel(velocity),
       },
     );
   }, [isOpen, navigation]);

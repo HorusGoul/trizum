@@ -4,6 +4,7 @@
 // calculator) register here while open, so a back gesture can move them before
 // it commits. Committing is a plain history back: the route closes the overlay.
 
+import { animate } from "motion/react";
 import { useEffect, useRef, type RefObject } from "react";
 import type { ModalSheetBackGesture } from "@trizum/ui/modalSheetNavigation";
 
@@ -25,8 +26,9 @@ export function useBackGestureTarget(isOpen: boolean, gesture: ModalSheetBackGes
     if (!isOpen) return;
 
     const target: ModalSheetBackGesture = {
+      begin: () => latest.current.begin?.(),
       update: (progress) => latest.current.update(progress),
-      cancel: () => latest.current.cancel(),
+      cancel: (velocity) => latest.current.cancel(velocity),
     };
 
     targets.push(target);
@@ -39,26 +41,40 @@ export function useBackGestureTarget(isOpen: boolean, gesture: ModalSheetBackGes
 
 /** A full-screen overlay fades and shrinks with the gesture. */
 export function useFadeOutBackGesture(isOpen: boolean, overlayRef: RefObject<HTMLElement | null>) {
+  const motion = useRef<{
+    progress: number;
+    caughtAt: number;
+    settle: { stop: () => void } | undefined;
+  }>({ progress: 0, caughtAt: 0, settle: undefined });
+
+  function show(progress: number) {
+    const element = overlayRef.current;
+
+    motion.current.progress = progress;
+
+    if (!element) return;
+
+    // Back at rest the overlay owns its styles again.
+    element.style.opacity = progress === 0 ? "" : String(1 - progress);
+    element.style.transform = progress === 0 ? "" : `scale(${1 - progress * 0.06})`;
+  }
+
   useBackGestureTarget(isOpen, {
-    update: (progress) => {
-      const element = overlayRef.current;
-
-      if (!element) return;
-
-      element.style.opacity = String(1 - progress);
-      element.style.transform = `scale(${1 - progress * 0.06})`;
+    begin: () => {
+      // A new gesture catches the overlay wherever its settle had got to.
+      motion.current.settle?.stop();
+      motion.current.settle = undefined;
+      motion.current.caughtAt = motion.current.progress;
     },
-    cancel: () => {
-      const element = overlayRef.current;
-
-      if (!element) return;
-
-      const from = { opacity: element.style.opacity, transform: element.style.transform };
-      element.style.opacity = "";
-      element.style.transform = "";
-      element.animate([from, { opacity: "1", transform: "scale(1)" }], {
-        duration: 220,
-        easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+    update: (progress) => show(Math.min(motion.current.caughtAt + progress, 1)),
+    cancel: (velocity = 0) => {
+      motion.current.settle = animate(motion.current.progress, 0, {
+        type: "spring",
+        bounce: 0,
+        duration: 0.3,
+        velocity,
+        onUpdate: show,
+        onComplete: () => show(0),
       });
     },
   });

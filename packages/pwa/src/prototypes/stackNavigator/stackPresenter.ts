@@ -4,9 +4,11 @@
 // pop, or a back gesture. `begin` / `update` / `end` is the interface a native
 // gesture source (Android predictive back, an iOS edge pan) would call.
 //
-// Finger-driven frames write inline styles. Everything that plays on its own
-// (settle, push, pop) is a Web Animation on transform and opacity, so it keeps
-// running on the compositor while a new screen mounts on the main thread.
+// While the finger is down the screen is the finger: progress maps 1:1 to
+// inline transforms, no easing. Once it lifts, a spring seeded with the release
+// velocity finishes the motion. Springs are sampled into Web Animations on
+// transform and opacity, so they run on the compositor while a new screen
+// mounts on the main thread, and they can be caught mid-flight by a new gesture.
 
 import type { StackCoordinator } from "./stackCoordinator.ts";
 
@@ -39,7 +41,55 @@ interface Frame {
 }
 
 const settingsKey = "__PROTOTYPE_stackNavigator_settings";
-const easing = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+/**
+ * A critically damped spring over stack progress. No bounce: a full-screen page
+ * that overshoots shows a gap at the edge, and nothing here is small enough to
+ * want one. What makes it feel physical is the release velocity it starts with.
+ */
+interface Spring {
+  from: number;
+  to: number;
+  /** Initial velocity in progress per second. */
+  velocity: number;
+  /** Angular frequency: 2π over the perceptual duration. */
+  omega: number;
+  /** Seconds until it has visibly come to rest. */
+  duration: number;
+}
+
+/** Snap-back is fast: a slow one reads as the UI disagreeing with the user. */
+const SNAP_BACK_RESPONSE = 0.26;
+const COMMIT_RESPONSE = 0.34;
+
+/** A push or pop started by a tap: no finger behind it, so it starts from rest. */
+const TRANSITION_RESPONSE = 0.4;
+
+function springAt(spring: Spring, seconds: number) {
+  const offset = spring.from - spring.to;
+  const drift = spring.velocity + spring.omega * offset;
+  const decay = Math.exp(-spring.omega * seconds);
+
+  return {
+    position: spring.to + (offset + drift * seconds) * decay,
+    velocity: (drift - spring.omega * (offset + drift * seconds)) * decay,
+  };
+}
+
+function createSpring(from: number, to: number, velocity: number, response: number): Spring {
+  const spring: Spring = { from, to, velocity, omega: (2 * Math.PI) / response, duration: 0 };
+  let seconds = 0;
+
+  while (seconds < 1.2) {
+    const { position, velocity: speed } = springAt(spring, seconds);
+
+    if (Math.abs(position - to) < 0.002 && Math.abs(speed) < 0.02) break;
+
+    seconds += 1 / 120;
+  }
+
+  return { ...spring, duration: Math.max(seconds, 1 / 60) };
+}
 
 /** A push slides in an empty screen rather than wait longer than this for its content. */
 const PUSH_WAIT_LIMIT_MS = 120;
@@ -72,6 +122,12 @@ export function createStackPresenter<Router>(
   let beganAt = 0;
   let committed = false;
   let transitionTopId: number | undefined;
+  /** The spring now playing, so a new gesture can catch it at its real position and speed. */
+  let playing: Spring | undefined;
+  /** Where the screen was when the gesture caught it; gesture progress adds to this. */
+  let caughtAt = 0;
+  /** Android-style shrink only for a gesture begun from rest; a caught transition keeps sliding. */
+  let shrink = false;
   /** Bumped whenever the current animation is abandoned, so stale callbacks do nothing. */
   let generation = 0;
 
@@ -125,9 +181,7 @@ export function createStackPresenter<Router>(
       };
     }
 
-    const androidGesture =
-      state.settings.style === "android" &&
-      (state.phase === "gesture" || state.phase === "settling");
+    const androidGesture = shrink && (state.phase === "gesture" || state.phase === "settling");
 
     if (androidGesture) {
       // 0..1 shrinks with the finger, 1..2 is the committed exit.
@@ -192,6 +246,19 @@ export function createStackPresenter<Router>(
     cancelAnimationFrame(stallProbe);
     running.forEach((animation) => animation.cancel());
     running = [];
+    playing = undefined;
+  }
+
+  /** Where the playing spring is right now, read from the animation's own clock. */
+  function playhead() {
+    const animation = running[0];
+
+    if (!playing || !animation) return undefined;
+
+    // `currentTime` is null until the animation has started: that is time zero.
+    const time = Number(animation.currentTime ?? 0);
+
+    return springAt(playing, Math.min(time / 1000, playing.duration));
   }
 
   function apply(progress: number) {
@@ -248,43 +315,80 @@ export function createStackPresenter<Router>(
     if (dim) dim.style.opacity = "0";
   }
 
-  function animate(from: number, to: number, done: () => void) {
+  /**
+   * Plays a spring as Web Animations. The spring is sampled into keyframes, so
+   * it runs on the compositor and keeps going while a screen mounts on the main
+   * thread, and it can still be caught: `playhead` knows where it is.
+   */
+  function animate(spring: Spring, done: () => void) {
     stopAnimations();
 
     const current = generation;
     const { moving, under, modal } = pair();
-    const [first, last] = [frameAt(from, modal), frameAt(to, modal)];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Reduced motion keeps the outcome and drops the fling: a short, even settle.
+    const samples = hurried || reducedMotion ? 1 : Math.max(2, Math.ceil(spring.duration * 60));
+
+    const positions = Array.from({ length: samples + 1 }, (_, index) =>
+      Math.min(Math.max(springAt(spring, (spring.duration * index) / samples).position, 0), 2),
+    );
+
+    positions[0] = spring.from;
+    positions[samples] = spring.to;
 
     const options: KeyframeAnimationOptions = {
-      duration: hurried ? 1 : Math.max(160, 340 * Math.min(Math.abs(to - from), 1)),
-      easing,
+      duration: hurried ? 1 : reducedMotion ? 150 : spring.duration * 1000,
+      easing: "linear",
       fill: "forwards",
     };
 
-    apply(from);
+    apply(spring.from);
 
     const parts = modal ? modalParts(moving) : undefined;
-    const [firstPart, lastPart] = [modalPartFrames(from), modalPartFrames(to)];
+    const frames = positions.map((position) => frameAt(position, modal));
+    const partFrames = positions.map((position) => modalPartFrames(position));
 
     running = [
       ...(parts && parts.backdrops.length > 0
         ? [
             ...parts.backdrops.map((element) =>
-              element.animate([firstPart.backdrop, lastPart.backdrop], options),
+              element.animate(
+                partFrames.map((frame) => frame.backdrop),
+                options,
+              ),
             ),
             ...parts.panels.map((element) =>
-              element.animate([firstPart.panel, lastPart.panel], options),
+              element.animate(
+                partFrames.map((frame) => frame.panel),
+                options,
+              ),
             ),
           ]
         : moving.map((element) =>
             element.animate(
-              [forElement(element, first.moving), forElement(element, last.moving)],
+              frames.map((frame) => forElement(element, frame.moving)),
               options,
             ),
           )),
-      ...under.map((element) => element.animate([first.under, last.under], options)),
-      ...(dim ? [dim.animate([first.dim, last.dim], options)] : []),
+      ...under.map((element) =>
+        element.animate(
+          frames.map((frame) => frame.under),
+          options,
+        ),
+      ),
+      ...(dim
+        ? [
+            dim.animate(
+              frames.map((frame) => frame.dim),
+              options,
+            ),
+          ]
+        : []),
     ];
+    playing = hurried || reducedMotion ? undefined : spring;
+
+    const to = spring.to;
 
     let lastTick = performance.now();
     let stall = 0;
@@ -342,44 +446,76 @@ export function createStackPresenter<Router>(
       set({ settings });
     },
 
+    /**
+     * Starts a gesture, or catches whatever is in flight. A screen that is still
+     * settling, or still sliding in from a push, can be grabbed where it is: the
+     * gesture continues from that position instead of the screen jumping.
+     * Returns false when there is nothing to grab.
+     */
     begin: () => {
       const { top, below } = coordinator.getSnapshot();
 
       // With an in-screen overlay open, back closes that overlay: there is nothing to peek.
-      if (state.phase !== "idle" || !below || top.currentIndex > top.index) return false;
+      if (!below || top.currentIndex > top.index) return false;
 
-      beganAt = performance.now();
-      set({ phase: "gesture", progress: 0, revealMs: undefined });
-      apply(0);
+      if (state.phase === "idle") {
+        beganAt = performance.now();
+        caughtAt = 0;
+        shrink = state.settings.style === "android" && top.presentation !== "modal";
+        set({ phase: "gesture", progress: 0, revealMs: undefined });
+        apply(0);
+
+        return true;
+      }
+
+      // A committed settle is only waiting for the history pop, and a pop is moving
+      // a screen that is already gone: neither can be dragged back.
+      const catchable = (state.phase === "settling" && !committed) || state.phase === "push";
+
+      if (!catchable) return false;
+
+      const position = Math.min(Math.max(playhead()?.position ?? state.progress, 0), 1);
+
+      if (state.phase === "push") shrink = false;
+
+      stopAnimations();
+      caughtAt = position;
+      set({ phase: "gesture", progress: position });
+      apply(position);
 
       return true;
     },
     update: (progress: number) => {
       if (state.phase !== "gesture") return;
 
-      const clamped = Math.min(Math.max(progress, 0), 1);
+      const clamped = Math.min(Math.max(caughtAt + progress, 0), 1);
       apply(clamped);
       set({ progress: clamped });
     },
-    end: (commit: boolean) => {
+    /** `velocity` is the gesture's speed at release, in progress per second. */
+    end: (commit: boolean, velocity = 0) => {
       if (state.phase !== "gesture") return;
 
       const from = state.progress;
-      const twoPhaseExit = state.settings.style === "android" && !pair().modal;
-      const to = commit ? (twoPhaseExit ? 2 : 1) : 0;
+      const to = commit ? (shrink ? 2 : 1) : 0;
       set({ phase: "settling" });
-      animate(from, to, () => {
-        if (commit) {
-          // Hold the final frame until the real history pop lands; `sync` finishes the hand-over.
-          committed = true;
-          coordinator.popWithoutTransition();
+      animate(
+        createSpring(from, to, velocity, commit ? COMMIT_RESPONSE : SNAP_BACK_RESPONSE),
+        () => {
+          if (commit) {
+            // Hold the final frame until the real history pop lands; `sync` finishes the hand-over.
+            committed = true;
+            coordinator.popWithoutTransition();
 
-          return;
-        }
+            return;
+          }
 
-        clear();
-        set({ phase: "idle", progress: 0 });
-      });
+          clear();
+          set({ phase: "idle", progress: 0 });
+          // A push that was caught and then let go still has to be closed out.
+          coordinator.finishTransition();
+        },
+      );
     },
 
     /** Called before paint whenever the screen below becomes visible. */
@@ -429,7 +565,7 @@ export function createStackPresenter<Router>(
 
       if (transition === "pop") {
         set({ phase: "pop", progress: 0 });
-        animate(0, 1, finish);
+        animate(createSpring(0, 1, 0, TRANSITION_RESPONSE), finish);
 
         return;
       }
@@ -448,7 +584,7 @@ export function createStackPresenter<Router>(
         if (current !== generation) return;
 
         state = { ...state, pushWaitMs: Math.round(performance.now() - waitingSince) };
-        animate(1, 0, finish);
+        animate(createSpring(1, 0, 0, TRANSITION_RESPONSE), finish);
       });
     },
   };

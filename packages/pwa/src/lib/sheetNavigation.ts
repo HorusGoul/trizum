@@ -135,17 +135,19 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
 
     if (!sheet) return undefined;
 
+    sheet.gesture?.begin?.();
+
     return {
       update: (progress: number) => sheet.gesture?.update(progress),
-      end: (commit: boolean) => {
+      end: (commit: boolean, velocity = 0) => {
         if (!commit || !sheets.includes(sheet)) {
-          sheet.gesture?.cancel();
+          sheet.gesture?.cancel(velocity);
 
           return;
         }
 
         if (sheet.dismiss()) unregister(sheet);
-        else sheet.gesture?.cancel();
+        else sheet.gesture?.cancel(velocity);
       },
     };
   }

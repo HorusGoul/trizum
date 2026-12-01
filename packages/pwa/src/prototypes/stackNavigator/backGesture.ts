@@ -9,8 +9,12 @@ import type { StackPresenter } from "./stackPresenter.ts";
 
 interface GestureTarget {
   update: (progress: number) => void;
-  end: (commit: boolean) => void;
+  /** `velocity` is the gesture's speed at release, in progress per second. */
+  end: (commit: boolean, velocity: number) => void;
 }
+
+/** Release velocity is measured over the last stretch of the gesture, not its whole length. */
+const VELOCITY_WINDOW_MS = 100;
 
 export interface BackGestureState {
   /** `pending`: the gesture arrived while the stack was still moving and waits for it. */
@@ -25,7 +29,13 @@ export function createBackGesture({
   back,
 }: {
   /** The open overlay that lives in the URL of the top screen, if any. Back closes it. */
-  overlayTarget: () => { update: (progress: number) => void; cancel: () => void } | undefined;
+  overlayTarget: () =>
+    | {
+        begin?: () => void;
+        update: (progress: number) => void;
+        cancel: (velocity?: number) => void;
+      }
+    | undefined;
   /** Starts dragging the top open sheet. Undefined when no sheet is open. */
   beginSheetGesture: () => GestureTarget | undefined;
   presenter: Pick<
@@ -42,6 +52,7 @@ export function createBackGesture({
    * and the gesture starts from there, replaying whatever happened meanwhile.
    */
   let pending: { progress: number; ended: boolean | undefined } | undefined;
+  const samples: { progress: number; at: number }[] = [];
   let state: BackGestureState = { target: undefined, progress: 0 };
 
   function set(next: BackGestureState) {
@@ -62,12 +73,13 @@ export function createBackGesture({
     const overlay = overlayTarget();
 
     if (overlay) {
+      overlay.begin?.();
       active = {
         update: overlay.update,
-        end: (commit) => {
+        end: (commit, velocity) => {
           // The overlay keeps its dragged position and exits from there.
           if (commit) back();
-          else overlay.cancel();
+          else overlay.cancel(velocity);
         },
       };
       set({ target: "overlay", progress: 0 });
@@ -75,17 +87,20 @@ export function createBackGesture({
       return;
     }
 
-    if (presenter.getState().phase !== "idle") {
-      pending = { progress: 0, ended: undefined };
-      set({ target: "pending", progress: 0 });
-      presenter.finishNow();
+    // Also catches a screen that is still settling or sliding in, where it is.
+    if (presenter.begin()) {
+      active = { update: presenter.update, end: presenter.end };
+      set({ target: "stack", progress: 0 });
 
       return;
     }
 
-    if (presenter.begin()) {
-      active = { update: presenter.update, end: presenter.end };
-      set({ target: "stack", progress: 0 });
+    // The stack is busy with something that cannot be caught (a pop, or a commit
+    // waiting for its history entry). Hurry it along and start once it is idle.
+    if (presenter.getState().phase !== "idle") {
+      pending = { progress: 0, ended: undefined };
+      set({ target: "pending", progress: 0 });
+      presenter.finishNow();
 
       return;
     }
@@ -106,6 +121,11 @@ export function createBackGesture({
     else if (active) active.update(clamped);
     else return;
 
+    const now = performance.now();
+    samples.push({ progress: clamped, at: now });
+
+    while (samples.length > 2 && now - samples[0]!.at > VELOCITY_WINDOW_MS) samples.shift();
+
     set({ ...state, progress: clamped });
   }
 
@@ -122,9 +142,19 @@ export function createBackGesture({
     }
 
     const ending = active;
+    const first = samples[0];
+    const last = samples.at(-1);
+
+    // The screen leaves the finger at the speed the finger was moving.
+    const velocity =
+      first && last && last.at > first.at
+        ? ((last.progress - first.progress) / (last.at - first.at)) * 1000
+        : 0;
+
     active = undefined;
+    samples.length = 0;
     set({ target: undefined, progress: 0 });
-    ending?.end(commit);
+    ending?.end(commit, velocity);
   }
 
   presenter.subscribe(() => {

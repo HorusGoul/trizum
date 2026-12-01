@@ -111,10 +111,23 @@ whatever is on top answers it:
 3. otherwise the stack peeks the screen below, or closes the modal entry;
 4. with nothing to animate, a committed gesture is a plain history back.
 
-A gesture that arrives while the stack is still animating (a push, a pop, or
-the previous gesture settling) is never dropped. The stack jumps to its end
-state, and the gesture then starts from there with whatever progress or commit
-arrived meanwhile.
+Motion follows the `gestures` skill:
+
+- **Track:** while the finger is down, progress maps 1:1 to inline transforms.
+  No easing, no React state per move.
+- **Release:** a critically damped spring seeded with the release velocity
+  finishes the motion, so a fling leaves faster than a slow let-go. No bounce:
+  a full-screen page that overshoots shows a gap. Snap-back is quicker than
+  commit. A push or pop started by a tap uses the same spring from rest.
+- **Compositor:** each spring is sampled into Web Animation keyframes, so it
+  keeps running while a new screen mounts on the main thread.
+- **Interruptible:** a screen that is still settling, or still sliding in from
+  a push, can be caught where it is and the gesture continues from there.
+  Sheets and the in-screen overlays can be caught mid-settle the same way.
+- **Not catchable:** a pop that is already under way, and a commit waiting for
+  its history entry. A gesture arriving then is queued: the stack jumps to its
+  end state and the gesture starts from there, with whatever arrived meanwhile.
+- **Reduced motion:** the outcome stays, the fling goes: a short even settle.
 
 Sheets take part through an optional second argument to
 `ModalSheetNavigation.register`. `ModalSheet` and the calculator sheet mount
