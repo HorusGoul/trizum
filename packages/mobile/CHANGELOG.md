@@ -1,5 +1,12 @@
 # @trizum/mobile
 
+## 1.16.0
+
+### Patch Changes
+
+- Updated dependencies [[`5d198f3`](https://github.com/HorusGoul/trizum/commit/5d198f312b4743d3856ae63e1b8afc3fa0c794ec), [`bb7bbab`](https://github.com/HorusGoul/trizum/commit/bb7bbabba322deb24efbe5f7a263f0f5adbac52a), [`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a)]:
+  - @trizum/pwa@1.16.0
+
 ## 1.15.6
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @trizum/screenshots
 
+## 1.2.0
+
+### Minor Changes
+
+- [#679](https://github.com/HorusGoul/trizum/pull/679) [`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Restyle store screenshots, the Google Play feature graphic, the App Store header and search artwork, and the ChatGPT widget to match the app's monochrome design: black canvas, neutral shades, a single accent, and borderless rounded frames.
+
 ## 1.1.2
 
 ### Patch Changes
