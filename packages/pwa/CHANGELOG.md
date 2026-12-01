@@ -1,5 +1,20 @@
 # @trizum/pwa
 
+## 1.16.0
+
+### Minor Changes
+
+- [#679](https://github.com/HorusGoul/trizum/pull/679) [`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Redesign the app with a monochrome look: black, white, and neutral surfaces with the accent color reserved for primary actions and details, borderless elevated surfaces, and rounder shapes.
+
+### Patch Changes
+
+- [#683](https://github.com/HorusGoul/trizum/pull/683) [`5d198f3`](https://github.com/HorusGoul/trizum/commit/5d198f312b4743d3856ae63e1b8afc3fa0c794ec) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Menus and selects now open and close with a short animation from the button that opened them, and menus no longer change width while opening in Spanish.
+
+- [#680](https://github.com/HorusGoul/trizum/pull/680) [`bb7bbab`](https://github.com/HorusGoul/trizum/commit/bb7bbabba322deb24efbe5f7a263f0f5adbac52a) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep cloud account sign-ins active for 30 days of inactivity instead of 7, so you are signed out less often.
+- Updated dependencies [[`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a), [`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a)]:
+  - @trizum/ui@0.3.0
+  - @trizum/mcp@0.3.1
+
 ## 1.15.6
 
 ### Patch Changes
