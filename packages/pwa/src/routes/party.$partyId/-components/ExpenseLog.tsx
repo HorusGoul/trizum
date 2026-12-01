@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { Button as AriaButton, MenuTrigger, Popover } from "react-aria-components";
+import { Button as AriaButton, MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { useState } from "react";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";

@@ -64,6 +64,14 @@ highlight so a menu stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
 
+Anything anchored to a trigger opens and closes with the `overlay-motion`
+utility, which `Popover` and `Tooltip` from `@trizum/ui` already apply. Put a
+`Menu` inside that `Popover`, not React Aria's unstyled one: the popover owns
+the surface, the shadow, the motion, and the content-sized width. The
+`trizum-design/prefer-design-system-components` lint rule rejects app imports
+from `react-aria-components` of any component `@trizum/ui` wraps; add new
+wrappers to its list in `tools/oxlint/design/rules`.
+
 Write surfaces with the surface utilities, never the raw background pair:
 
 - `surface`: cards, grouped lists, and sheets (white, `neutral-900` in dark).
