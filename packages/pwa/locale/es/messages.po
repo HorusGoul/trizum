@@ -398,7 +398,7 @@ msgstr "AdMob puede crear un ID propio del editor seudónimo que reconoce un dis
 msgid "Afghan Afghani"
 msgstr "Afgani Afgano"
 
-#: src/routes/party_.$partyId.continue.tsx:122
+#: src/routes/party_.$partyId.continue.tsx:124
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "Después de instalar la app, vuelve a abrir esta invitación para unirte al Grupo. No necesitas una cuenta."
 
@@ -920,7 +920,7 @@ msgstr "Borrar todo"
 msgid "Clear expression"
 msgstr "Borrar expresión"
 
-#: src/components/EmojiPicker.tsx:195
+#: src/components/EmojiPicker.tsx:196
 msgid "Clear search"
 msgstr "Borrar búsqueda"
 
@@ -1082,7 +1082,7 @@ msgstr "Conexiones"
 msgid "Contact Us"
 msgstr "Contacto"
 
-#: src/routes/party_.$partyId.continue.tsx:153
+#: src/routes/party_.$partyId.continue.tsx:155
 msgid "Continue on the web"
 msgstr "Continuar en la web"
 
@@ -1119,7 +1119,7 @@ msgstr "Copiar código"
 msgid "Copy details"
 msgstr "Copiar datos"
 
-#: src/routes/party_.$partyId.continue.tsx:169
+#: src/routes/party_.$partyId.continue.tsx:171
 msgid "Copy invite link"
 msgstr "Copiar enlace de invitación"
 
@@ -1451,7 +1451,7 @@ msgstr "Franco Yibutiano"
 msgid "Dominican Peso"
 msgstr "Peso Dominicano"
 
-#: src/routes/party_.$partyId.continue.tsx:63
+#: src/routes/party_.$partyId.continue.tsx:65
 msgid "Download on the App Store"
 msgstr "Descargar en el App Store"
 
@@ -1565,8 +1565,8 @@ msgstr "Soporte por email"
 msgid "Email:"
 msgstr "Correo electrónico:"
 
-#: src/components/EmojiPicker.tsx:328
-#: src/components/EmojiPicker.tsx:513
+#: src/components/EmojiPicker.tsx:332
+#: src/components/EmojiPicker.tsx:519
 msgid "Emoji list"
 msgstr "Lista de emojis"
 
@@ -1869,7 +1869,7 @@ msgstr "Lari Georgiano"
 msgid "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 msgstr "Ponte en contacto con la persona para hacer el pago en efectivo o de otra forma diferente a las descritas anteriormente."
 
-#: src/routes/party_.$partyId.continue.tsx:65
+#: src/routes/party_.$partyId.continue.tsx:67
 msgid "Get it on Google Play"
 msgstr "Descargar en Google Play"
 
@@ -1877,7 +1877,7 @@ msgstr "Descargar en Google Play"
 msgid "Get paid"
 msgstr "Recibir pagos"
 
-#: src/routes/party_.$partyId.continue.tsx:111
+#: src/routes/party_.$partyId.continue.tsx:113
 msgid "Get the app to track shared expenses with your group, even offline."
 msgstr "Descarga la app para llevar los gastos compartidos de tu Grupo, incluso sin conexión."
 
@@ -2145,7 +2145,7 @@ msgstr "Código de grupo de trizum no válido"
 msgid "Invalid trizum party link"
 msgstr "Enlace de grupo de trizum no válido"
 
-#: src/routes/party_.$partyId.continue.tsx:133
+#: src/routes/party_.$partyId.continue.tsx:135
 msgid "Invite QR code"
 msgstr "Código QR de invitación"
 
@@ -2640,7 +2640,7 @@ msgstr "Todavía no hay plantillas personalizadas"
 msgid "No destination party available"
 msgstr "No hay ningún grupo de destino disponible"
 
-#: src/components/EmojiPicker.tsx:321
+#: src/components/EmojiPicker.tsx:325
 msgid "No emoji found"
 msgstr "No se encontraron emojis"
 
@@ -2827,7 +2827,7 @@ msgstr "Abrir paréntesis"
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Abre la app de trizum instalada e inicia sesión en la cuenta que quieras usar para Premium."
 
-#: src/routes/party_.$partyId.continue.tsx:131
+#: src/routes/party_.$partyId.continue.tsx:133
 msgid "Open this invite on your phone"
 msgstr "Abre esta invitación en tu teléfono"
 
@@ -3019,7 +3019,7 @@ msgstr "¡Detalles del grupo guardados!"
 msgid "Party leaderboard"
 msgstr "Clasificación del grupo"
 
-#: src/routes/party_.$partyId.continue.tsx:162
+#: src/routes/party_.$partyId.continue.tsx:164
 #: src/routes/party_.$partyId.share.tsx:50
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
@@ -3570,11 +3570,11 @@ msgstr "Escanear código QR"
 msgid "Scrape, reverse engineer, or automatically access the Service except as permitted by applicable law or an open-source license"
 msgstr "Extraer datos, aplicar ingeniería inversa o acceder automáticamente al Servicio, salvo en la medida permitida por la legislación aplicable o una licencia de código abierto"
 
-#: src/components/EmojiPicker.tsx:174
+#: src/components/EmojiPicker.tsx:175
 msgid "Search emoji"
 msgstr "Buscar emoji"
 
-#: src/components/EmojiPicker.tsx:185
+#: src/components/EmojiPicker.tsx:186
 msgid "Search emoji..."
 msgstr "Buscar emoji..."
 
@@ -3590,7 +3590,7 @@ msgstr "Seguridad"
 msgid "See spending totals and rankings"
 msgstr "Ver totales y clasificación de gasto"
 
-#: src/components/EmojiPicker.tsx:163
+#: src/components/EmojiPicker.tsx:164
 msgid "Select emoji"
 msgstr "Seleccionar emoji"
 
@@ -3602,7 +3602,7 @@ msgstr "Selecciona a todos ahora e incluye automáticamente a los nuevos partici
 msgid "Select the expense currency above to apply this total."
 msgstr "Selecciona arriba la moneda del gasto para aplicar este total."
 
-#: src/routes/party_.$partyId.continue.tsx:174
+#: src/routes/party_.$partyId.continue.tsx:176
 msgid "Select this link to copy your invite:"
 msgstr "Selecciona este enlace para copiar la invitación:"
 
@@ -4944,7 +4944,7 @@ msgstr "Podrás volver a mover Party Boost el {transferableDate}."
 msgid "Your Party Boost is active elsewhere and can be moved here."
 msgstr "Tu Party Boost está activo en otro grupo y puedes moverlo aquí."
 
-#: src/routes/party_.$partyId.continue.tsx:103
+#: src/routes/party_.$partyId.continue.tsx:105
 msgid "Your party is ready"
 msgstr "Tu Grupo está listo"
 

@@ -56,13 +56,8 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   await page.mouse.down();
   await page.clock.runFor(600);
   await page.mouse.up();
-  await page.clock.resume();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
-    .toBe("@alex");
-  await expect(venmo).toBeFocused();
 
-  // Some browsers deliver a compatibility click after the hold was cancelled.
+  // Some browsers deliver a compatibility click right after the hold was cancelled.
   const heldClickWasAllowed = await venmo.evaluate((link) =>
     link.dispatchEvent(
       new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, detail: 1 }),
@@ -71,6 +66,12 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
 
   expect(heldClickWasAllowed).toBe(false);
   expect(context.pages()).toHaveLength(1);
+
+  await page.clock.resume();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
+    .toBe("@alex");
+  await expect(venmo).toBeFocused();
 
   const keyboardPopupPromise = page.waitForEvent("popup");
   await venmo.press("Enter");

@@ -131,7 +131,9 @@ actions and a link form for navigation.
 - Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
   destructive confirmations and `color="raised"` for a control that floats over
   other content. Pass `className` for layout only (width, margin, gap, font
-  weight), never to change the height, radius, or fill.
+  weight), never to change the height, radius, or fill. `IconButton` is the
+  exception for size: it has no `size` option, so set its width and height
+  through `className` when the default 40px does not fit.
 - Cards paint their own `surface`. Rows do not: the surface around them paints
   the background, and the caller sets padding, layout, and radius. A row can
   also wrap media, such as a photo thumbnail.
