@@ -81,7 +81,11 @@ const SelectTrigger = ({ className, children, ...props }: AriaButtonProps) => (
 const SelectPopover = ({ className, ...props }: AriaPopoverProps) => (
   <Popover
     className={composeRenderProps(className, (className) =>
-      cn("w-[var(--trigger-width)]", className),
+      cn(
+        /* As wide as its trigger, so it opens from the middle of the shared edge rather than a corner. */
+        "w-[var(--trigger-width)] origin-top data-[placement=top]:origin-bottom",
+        className,
+      ),
     )}
     {...props}
   />

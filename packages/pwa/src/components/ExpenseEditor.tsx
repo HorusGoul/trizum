@@ -21,7 +21,8 @@ import { AppDatePicker } from "@trizum/ui/DatePicker";
 import { fromDate, getLocalTimeZone, type ZonedDateTime } from "@internationalized/date";
 import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
-import { MenuTrigger, Popover } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
+import { Popover } from "@trizum/ui/Popover";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Switch } from "@trizum/ui/Switch";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
@@ -416,7 +417,7 @@ function ExpenseEditorHeader({
       <div className="flex-1" />
       <MenuTrigger>
         <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-        <Popover placement="bottom end">
+        <Popover placement="bottom end" offset={8}>
           <Menu>
             <MenuItem onAction={onToggleAutoOpenCalculator}>
               <Icon icon="lucide.calculator" width={20} height={20} className="mr-3 self-start" />
