@@ -21,6 +21,10 @@ normal single router.
 In the native wrappers the prototype is on by default on this branch, so a
 store test build exercises it.
 
+The motion style follows the platform: a shrink on Android, a slide everywhere
+else. The debug panel, its stored settings and the `__PROTOTYPE_stack` console
+handle exist only on the dev server, never in a build.
+
 Navigate party list → party → expense, then:
 
 - drag from the left screen edge (stand-in for an iOS edge pan), or

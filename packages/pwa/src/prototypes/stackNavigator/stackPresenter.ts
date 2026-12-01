@@ -94,8 +94,14 @@ function createSpring(from: number, to: number, velocity: number, response: numb
 /** A push slides in an empty screen rather than wait longer than this for its content. */
 const PUSH_WAIT_LIMIT_MS = 120;
 
-function readSettings(): PresenterSettings {
-  const defaults: PresenterSettings = { style: "ios", below: "hidden" };
+/**
+ * `style` defaults to the platform's own back motion. Stored settings come from
+ * the debug panel, so they only count where that panel exists.
+ */
+function readSettings(style: TransitionStyle, useStored: boolean): PresenterSettings {
+  const defaults: PresenterSettings = { style, below: "hidden" };
+
+  if (!useStored) return defaults;
 
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(settingsKey) ?? "{}") };
@@ -108,6 +114,8 @@ export function createStackPresenter<Router>(
   coordinator: StackCoordinator<Router>,
   /** Resolves once the entry's screen has rendered its content. */
   whenScreenReady: (router: Router) => Promise<void>,
+  /** The platform's back motion, and whether the debug panel may override it. */
+  { style, debug }: { style: TransitionStyle; debug: boolean },
 ) {
   // A screen and the overlay layer its modals, menus and popovers portal into.
   const elements = new Map<string, HTMLElement>();
@@ -134,7 +142,7 @@ export function createStackPresenter<Router>(
   let state: PresenterState = {
     phase: "idle",
     progress: 0,
-    settings: readSettings(),
+    settings: readSettings(style, debug),
     revealMs: undefined,
     mainThreadStallMs: undefined,
     pushWaitMs: undefined,

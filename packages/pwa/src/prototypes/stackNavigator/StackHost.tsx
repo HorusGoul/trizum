@@ -14,7 +14,11 @@ import { createBackGesture, type BackGesture } from "./backGesture.ts";
 import { topBackGestureTarget } from "./backGestureTargets.ts";
 import type { StackCoordinator, StackEntry } from "./stackCoordinator.ts";
 import { StackPresentationContext } from "./stackPresentationContext.ts";
-import { createStackPresenter, type StackPresenter } from "./stackPresenter.ts";
+import {
+  createStackPresenter,
+  type StackPresenter,
+  type TransitionStyle,
+} from "./stackPresenter.ts";
 
 const EDGE_WIDTH = 14;
 const DRAG_SLOP = 8;
@@ -27,7 +31,8 @@ export function StackHost<Router>({
   backWithoutTarget,
   edgeSwipe,
   connectNativeGesture,
-  debugPanelOpen,
+  transitionStyle,
+  debugPanel,
 }: {
   coordinator: StackCoordinator<Router>;
   renderScreen: (entry: StackEntry<Router>) => ReactNode;
@@ -39,10 +44,16 @@ export function StackHost<Router>({
   edgeSwipe: boolean;
   /** Hooks a native gesture source up to the app's back gesture. Returns its cleanup. */
   connectNativeGesture?: (backGesture: BackGesture) => () => void;
-  debugPanelOpen: boolean;
+  /** The platform's own back motion: a slide on iOS, a shrink on Android. */
+  transitionStyle: TransitionStyle;
+  /** Development only. `off` in any build that ships. */
+  debugPanel: "open" | "collapsed" | "off";
 }) {
   const [{ presenter, backGesture }] = useState(() => {
-    const presenter = createStackPresenter(coordinator, whenScreenReady);
+    const presenter = createStackPresenter(coordinator, whenScreenReady, {
+      style: transitionStyle,
+      debug: debugPanel !== "off",
+    });
 
     const backGesture = createBackGesture({
       beginSheetGesture,
@@ -51,8 +62,10 @@ export function StackHost<Router>({
       back: backWithoutTarget,
     });
 
-    // `backGesture` is the seam a native gesture source would call.
-    Object.assign(window, { __PROTOTYPE_stack: { coordinator, presenter, backGesture } });
+    // A handle for poking at the prototype from a dev console. Development only.
+    if (debugPanel !== "off") {
+      Object.assign(window, { __PROTOTYPE_stack: { coordinator, presenter, backGesture } });
+    }
 
     return { presenter, backGesture };
   });
@@ -131,12 +144,14 @@ export function StackHost<Router>({
       {/* React Aria leaves this subtree interactive while a modal or sheet is open. */}
       <div data-react-aria-top-layer="true">
         {edgeSwipe ? <EdgeSwipe backGesture={backGesture} /> : null}
-        <DebugPanel
-          coordinator={coordinator}
-          presenter={presenter}
-          backGesture={backGesture}
-          initiallyOpen={debugPanelOpen}
-        />
+        {debugPanel === "off" ? null : (
+          <DebugPanel
+            coordinator={coordinator}
+            presenter={presenter}
+            backGesture={backGesture}
+            initiallyOpen={debugPanel === "open"}
+          />
+        )}
       </div>
     </>
   );

@@ -379,6 +379,13 @@ function whenScreenReady(entryRouter: RegisteredRouter) {
   });
 }
 
+/** The prototype's debug panel exists only on the dev server, never in a build. */
+const stackDebugPanel = !import.meta.env.DEV
+  ? "off"
+  : Capacitor.isNativePlatform()
+    ? "collapsed"
+    : "open";
+
 /** Back with nothing on screen to animate: the same rules the native back button had. */
 function backWithoutTarget() {
   const { pathname, state } = getActiveRouter().state.location;
@@ -508,7 +515,8 @@ if (!rootElement.innerHTML) {
                         backWithoutTarget={backWithoutTarget}
                         edgeSwipe={Capacitor.getPlatform() !== "android"}
                         connectNativeGesture={connectNativeGesture}
-                        debugPanelOpen={!Capacitor.isNativePlatform()}
+                        transitionStyle={Capacitor.getPlatform() === "android" ? "android" : "ios"}
+                        debugPanel={stackDebugPanel}
                         renderScreen={(entry) => <RouterProvider router={entry.router} />}
                       />
                     </StackAppShell>
