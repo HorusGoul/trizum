@@ -6,6 +6,7 @@ import {
   type CloudSyncSearchParams,
 } from "#src/components/CloudSyncSettingsView.tsx";
 import { parseAuthReturnTo } from "#src/lib/authReturnTo.ts";
+import { isKnownSignedOut } from "#src/lib/auth-client.ts";
 
 export const Route = createFileRoute("/_home/settings_/cloud-sync")({
   validateSearch: (search: AppSearch): CloudSyncSearchParams => ({
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/_home/settings_/cloud-sync")({
     returnTo: parseAuthReturnTo(search.returnTo),
   }),
   // PROTOTYPE: read by the stack navigator; ignored by the single router.
-  staticData: { presentation: "modal", background: "/" },
+  // The route is the sign-in dialog while signed out and a full page otherwise.
+  staticData: {
+    presentation: () => (isKnownSignedOut() ? "modal" : "screen"),
+    background: "/",
+  },
   component: CloudSyncSettings,
 });
 

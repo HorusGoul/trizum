@@ -120,7 +120,7 @@ declare module "@tanstack/react-router" {
 
   // PROTOTYPE: how the stack navigator presents a route's entry.
   interface StaticDataRouteOption {
-    presentation?: "modal";
+    presentation?: () => "modal" | "screen";
     background?: string;
   }
 }
@@ -345,7 +345,8 @@ const stackCoordinator = isStackPrototype
         const staticData = entryRouter.getMatchedRoutes(pathname)[2]?.options.staticData;
 
         return {
-          presentation: staticData?.presentation ?? "screen",
+          // Decided when the entry is made: a function lets a route be a dialog in one state and a page in another.
+          presentation: staticData?.presentation?.() ?? "screen",
           background: staticData?.background,
         };
       },
