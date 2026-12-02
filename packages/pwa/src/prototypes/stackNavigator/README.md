@@ -151,6 +151,12 @@ Verified in the browser: sheets and the calculator. The gallery and the
 scanner use the same hook but were not exercised (no photos in the seed, no
 camera in a headless browser).
 
+- Effects that assume they run once per mount break under keep-alive: a hidden
+  `<Activity>` cleans effects up and re-runs them when shown again.
+  `AnimatedTabs` reset its pager to the tab it was first mounted with, which
+  selected that tab again on return to the screen. Any "initialise on mount"
+  effect in a screen has to use current values.
+
 Still open: real devices (touch, WKWebView, Android WebView), sheets and the
 sheet guard under the stack, a production build, and router instances that are
 never disposed.
