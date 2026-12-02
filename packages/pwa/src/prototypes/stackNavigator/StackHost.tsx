@@ -102,7 +102,12 @@ export function StackHost<Router>({
 
   return (
     <>
-      <style>{"[data-prototype-layer] > * { pointer-events: auto; }"}</style>
+      {/* The fixed boxes ignore input so an empty one never blocks what is under it; their content takes it. */}
+      <style>
+        {
+          "[data-prototype-layer] > *, [data-prototype-overlay-content] > * { pointer-events: auto; }"
+        }
+      </style>
       {screens.map((entry) => {
         const placement =
           entry === stack.base ? "flow" : entry.presentation === "modal" ? "overlay" : "parked";
@@ -268,6 +273,7 @@ function Screen<Router>({
             )}
             <div
               ref={scroller}
+              data-prototype-overlay-content={placement === "overlay" ? "" : undefined}
               style={
                 parked ? { position: "absolute", inset: 0, overflow: "hidden" } : { height: "100%" }
               }
