@@ -16,6 +16,8 @@ interface GestureTarget {
 /** Release velocity is measured over the last stretch of the gesture, not its whole length. */
 const VELOCITY_WINDOW_MS = 100;
 
+export type SwipeEdge = "left" | "right";
+
 export interface BackGestureState {
   /** `pending`: the gesture arrived while the stack was still moving and waits for it. */
   target: "sheet" | "overlay" | "stack" | "none" | "pending" | undefined;
@@ -51,7 +53,7 @@ export function createBackGesture({
    * still settling. It is never dropped: the stack is hurried to its end state
    * and the gesture starts from there, replaying whatever happened meanwhile.
    */
-  let pending: { progress: number; ended: boolean | undefined } | undefined;
+  let pending: { progress: number; ended: boolean | undefined; edge: SwipeEdge } | undefined;
   const samples: { progress: number; at: number }[] = [];
   let state: BackGestureState = { target: undefined, progress: 0 };
 
@@ -60,7 +62,7 @@ export function createBackGesture({
     listeners.forEach((listener) => listener());
   }
 
-  function start() {
+  function start(edge: SwipeEdge) {
     const sheet = beginSheetGesture();
 
     if (sheet) {
@@ -88,7 +90,7 @@ export function createBackGesture({
     }
 
     // Also catches a screen that is still settling or sliding in, where it is.
-    if (presenter.begin()) {
+    if (presenter.begin(edge)) {
       active = { update: presenter.update, end: presenter.end };
       set({ target: "stack", progress: 0 });
 
@@ -98,7 +100,7 @@ export function createBackGesture({
     // The stack is busy with something that cannot be caught (a pop, or a commit
     // waiting for its history entry). Hurry it along and start once it is idle.
     if (presenter.getState().phase !== "idle") {
-      pending = { progress: 0, ended: undefined };
+      pending = { progress: 0, ended: undefined, edge };
       set({ target: "pending", progress: 0 });
       presenter.finishNow();
 
@@ -167,7 +169,7 @@ export function createBackGesture({
       if (!waited || presenter.getState().phase !== "idle") return;
 
       pending = undefined;
-      start();
+      start(waited.edge);
 
       if (waited.ended) end(true);
       else update(waited.progress);
@@ -181,8 +183,9 @@ export function createBackGesture({
       return () => listeners.delete(listener);
     },
     getState: () => state,
-    begin: () => {
-      if (!active && !pending) start();
+    /** `edge` is the screen edge the swipe started from; Android offers both. */
+    begin: (edge: SwipeEdge = "left") => {
+      if (!active && !pending) start(edge);
     },
     update,
     end,

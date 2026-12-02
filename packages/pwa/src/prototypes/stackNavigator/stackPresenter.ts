@@ -71,6 +71,17 @@ const COMMIT_RESPONSE = 0.34;
 /** A push or pop started by a tap: no finger behind it, so it starts from rest. */
 const TRANSITION_RESPONSE = 0.4;
 
+/** Android's push is a quick fade and scale in place, not a screen travelling its full width. */
+const APPEAR_RESPONSE = 0.24;
+
+/**
+ * How eagerly the grabbed Android screen follows the start of a swipe: its
+ * shrink is `1 - (1 - progress) ^ GRAB_EAGERNESS`, so this is how many times
+ * further it moves early on than a linear mapping would. The system's own
+ * progress is already damped, which is what makes a linear mapping feel stiff.
+ */
+const GRAB_EAGERNESS = 4;
+
 function springAt(spring: Spring, seconds: number) {
   const offset = spring.from - spring.to;
   const drift = spring.velocity + spring.omega * offset;
@@ -99,6 +110,9 @@ function createSpring(from: number, to: number, velocity: number, response: numb
 
 /** A push slides in an empty screen rather than wait longer than this for its content. */
 const PUSH_WAIT_LIMIT_MS = 120;
+
+/** Android's push fades in, so an empty first frame costs less than a late start. */
+const APPEAR_WAIT_LIMIT_MS = 50;
 
 /**
  * `style` defaults to the platform's own back motion. Stored settings come from
@@ -140,6 +154,8 @@ export function createStackPresenter<Router>(
   let playing: Spring | undefined;
   /** Where the screen was when the gesture caught it; gesture progress adds to this. */
   let caughtAt = 0;
+  /** Which way the grabbed Android screen leans: away from the edge the swipe started on. */
+  let lean = 1;
   /**
    * The family of frames in play. It is chosen when a motion starts and kept
    * until the stack is idle, so a caught transition never switches look mid-way.
@@ -206,13 +222,12 @@ export function createStackPresenter<Router>(
     if (mode === "shrink") {
       // 0..1 shrinks with the finger, 1..2 is the committed exit.
       const exit = Math.max(progress - 1, 0);
-      // Eased so the screen answers the first part of the swipe twice as readily,
-      // without a hard stop later: the system's own progress is already damped.
-      const grabbed = 1 - (1 - revealed) ** 2;
+      // Eased so the screen answers the first part of the swipe readily, without a hard stop later.
+      const grabbed = 1 - (1 - revealed) ** GRAB_EAGERNESS;
 
       return {
         moving: {
-          transform: `translate3d(${grabbed * 4 + exit * 6}%,0,0) scale(${1 - grabbed * 0.1 - exit * 0.05})`,
+          transform: `translate3d(${lean * (grabbed * 4 + exit * 6)}%,0,0) scale(${1 - grabbed * 0.1 - exit * 0.05})`,
           opacity: String(1 - exit),
           transformOrigin: VIEWPORT_CENTRE,
         },
@@ -267,7 +282,7 @@ export function createStackPresenter<Router>(
    * breaking window scrolling, so the clip is cut to the visible viewport.
    */
   function roundCorners(element: HTMLElement, progress: number) {
-    const grabbed = 1 - (1 - Math.min(progress, 1)) ** 2;
+    const grabbed = 1 - (1 - Math.min(progress, 1)) ** GRAB_EAGERNESS;
     const radius = Math.round(Math.min(grabbed * 3, 1) * GRABBED_RADIUS);
     const offset = isInFlow(element) ? window.scrollY : 0;
 
@@ -515,7 +530,7 @@ export function createStackPresenter<Router>(
      * gesture continues from that position instead of the screen jumping.
      * Returns false when there is nothing to grab.
      */
-    begin: () => {
+    begin: (edge: "left" | "right" = "left") => {
       const { top, below } = coordinator.getSnapshot();
 
       // With an in-screen overlay open, back closes that overlay: there is nothing to peek.
@@ -524,6 +539,8 @@ export function createStackPresenter<Router>(
       if (state.phase === "idle") {
         beganAt = performance.now();
         caughtAt = 0;
+        // Android's back gesture starts from either edge; the screen moves away from it.
+        lean = edge === "right" ? -1 : 1;
         mode =
           state.settings.style === "android" && top.presentation !== "modal" ? "shrink" : "slide";
         set({ phase: "gesture", progress: 0, revealMs: undefined });
@@ -633,7 +650,10 @@ export function createStackPresenter<Router>(
 
       if (transition === "pop") {
         set({ phase: "pop", progress: 0 });
-        animate(createSpring(0, 1, 0, TRANSITION_RESPONSE), finish);
+        animate(
+          createSpring(0, 1, 0, mode === "appear" ? APPEAR_RESPONSE : TRANSITION_RESPONSE),
+          finish,
+        );
 
         return;
       }
@@ -647,12 +667,17 @@ export function createStackPresenter<Router>(
 
       void Promise.race([
         whenScreenReady(top.router),
-        new Promise((resolve) => setTimeout(resolve, PUSH_WAIT_LIMIT_MS)),
+        new Promise((resolve) =>
+          setTimeout(resolve, mode === "appear" ? APPEAR_WAIT_LIMIT_MS : PUSH_WAIT_LIMIT_MS),
+        ),
       ]).then(() => {
         if (current !== generation) return;
 
         state = { ...state, pushWaitMs: Math.round(performance.now() - waitingSince) };
-        animate(createSpring(1, 0, 0, TRANSITION_RESPONSE), finish);
+        animate(
+          createSpring(1, 0, 0, mode === "appear" ? APPEAR_RESPONSE : TRANSITION_RESPONSE),
+          finish,
+        );
       });
     },
   };

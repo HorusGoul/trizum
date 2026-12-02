@@ -54,7 +54,7 @@ export function connectAndroidBackGesture({
   };
 
   const handles = [
-    PredictiveBack.addListener("backStarted", () => backGesture.begin()),
+    PredictiveBack.addListener("backStarted", ({ swipeEdge }) => backGesture.begin(swipeEdge)),
     PredictiveBack.addListener("backProgressed", ({ progress }) => backGesture.update(progress)),
     PredictiveBack.addListener("backCancelled", () => backGesture.end(false)),
     PredictiveBack.addListener("backInvoked", () => {

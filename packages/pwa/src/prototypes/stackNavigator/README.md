@@ -26,12 +26,12 @@ The motion style follows the platform:
 - **iOS and web:** screens slide in from the right and back out, over a
   parallaxed screen underneath.
 - **Android gesture:** the grabbed screen shrinks with rounded corners, then
-  fades away in place. The shrink is eased so the first part of the swipe moves
-  it about twice as far as a linear mapping would.
-- **Android push and pop from a tap:** the screen fades and scales in on top.
-  Nothing slides in from the side.
-  The debug panel, its stored settings and the `__PROTOTYPE_stack` console
-  handle exist only on the dev server, never in a build.
+  fades away in place. It leans away from whichever edge the swipe started on,
+  since Android offers the gesture on both. The shrink is eased
+  (`GRAB_EAGERNESS`) so the start of the swipe moves it about four times as far
+  as a linear mapping would, without a hard stop later.
+- **Android push and pop from a tap:** the screen fades and scales in on top,
+  on a quicker spring than the iOS slide. Nothing slides in from the side.
 
 Navigate party list → party → expense, then:
 
