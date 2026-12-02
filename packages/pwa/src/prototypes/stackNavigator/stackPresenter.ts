@@ -58,6 +58,12 @@ interface Spring {
   duration: number;
 }
 
+/** Marks a frame that scales around the middle of the viewport; resolved per element. */
+const VIEWPORT_CENTRE = "viewport-centre";
+
+/** Corner radius of a screen the Android back gesture has grabbed, in px. */
+const GRABBED_RADIUS = 28;
+
 /** Snap-back is fast: a slow one reads as the UI disagreeing with the user. */
 const SNAP_BACK_RESPONSE = 0.26;
 const COMMIT_RESPONSE = 0.34;
@@ -134,8 +140,16 @@ export function createStackPresenter<Router>(
   let playing: Spring | undefined;
   /** Where the screen was when the gesture caught it; gesture progress adds to this. */
   let caughtAt = 0;
-  /** Android-style shrink only for a gesture begun from rest; a caught transition keeps sliding. */
-  let shrink = false;
+  /**
+   * The family of frames in play. It is chosen when a motion starts and kept
+   * until the stack is idle, so a caught transition never switches look mid-way.
+   * - `slide`: iOS. The screen slides off to the right over a parallaxed one.
+   * - `shrink`: Android back gesture. The grabbed screen shrinks with rounded
+   *   corners, then fades away in place.
+   * - `appear`: Android push and pop from a tap. The screen fades and scales in
+   *   on top; nothing slides in from the side.
+   */
+  let mode: "slide" | "shrink" | "appear" = "slide";
   /** Bumped whenever the current animation is abandoned, so stale callbacks do nothing. */
   let generation = 0;
 
@@ -189,17 +203,30 @@ export function createStackPresenter<Router>(
       };
     }
 
-    const androidGesture = shrink && (state.phase === "gesture" || state.phase === "settling");
-
-    if (androidGesture) {
+    if (mode === "shrink") {
       // 0..1 shrinks with the finger, 1..2 is the committed exit.
       const exit = Math.max(progress - 1, 0);
+      // Eased so the screen answers the first part of the swipe twice as readily,
+      // without a hard stop later: the system's own progress is already damped.
+      const grabbed = 1 - (1 - revealed) ** 2;
 
       return {
         moving: {
-          transform: `translate3d(${revealed * 4 + exit * 100}%,0,0) scale(${1 - revealed * 0.1})`,
+          transform: `translate3d(${grabbed * 4 + exit * 6}%,0,0) scale(${1 - grabbed * 0.1 - exit * 0.05})`,
           opacity: String(1 - exit),
-          transformOrigin: `50% ${window.scrollY + window.innerHeight / 2}px`,
+          transformOrigin: VIEWPORT_CENTRE,
+        },
+        under: { transform: "translate3d(0,0,0)" },
+        dim: { opacity: String((1 - grabbed) * 0.3) },
+      };
+    }
+
+    if (mode === "appear") {
+      return {
+        moving: {
+          transform: `scale(${1 - revealed * 0.06})`,
+          opacity: String(1 - revealed),
+          transformOrigin: VIEWPORT_CENTRE,
         },
         under: { transform: "translate3d(0,0,0)" },
         dim: { opacity: String((1 - revealed) * 0.3) },
@@ -217,11 +244,35 @@ export function createStackPresenter<Router>(
     };
   }
 
-  /** The overlay layer is viewport-sized, so it always transforms around its own centre. */
+  /** The screen in document flow is as tall as its content, so its centre is not the viewport's. */
+  function isInFlow(element: HTMLElement) {
+    return element.dataset.prototypeScreen?.endsWith(":flow") === true;
+  }
+
+  /** Scales happen around the middle of what is on screen, wherever the element's own box is. */
   function forElement(element: HTMLElement, frame: Frame["moving"]) {
-    return element.dataset.prototypeLayer === undefined
-      ? frame
-      : { ...frame, transformOrigin: "50% 50%" };
+    if (frame.transformOrigin !== VIEWPORT_CENTRE) return frame;
+
+    return {
+      ...frame,
+      transformOrigin: isInFlow(element)
+        ? `50% ${window.scrollY + window.innerHeight / 2}px`
+        : "50% 50%",
+    };
+  }
+
+  /**
+   * Rounds the corners of the screen the Android gesture has grabbed. A clip
+   * and not a border radius: the in-flow screen cannot clip its overflow without
+   * breaking window scrolling, so the clip is cut to the visible viewport.
+   */
+  function roundCorners(element: HTMLElement, progress: number) {
+    const grabbed = 1 - (1 - Math.min(progress, 1)) ** 2;
+    const radius = Math.round(Math.min(grabbed * 3, 1) * GRABBED_RADIUS);
+    const offset = isInFlow(element) ? window.scrollY : 0;
+
+    element.style.clipPath =
+      radius === 0 ? "" : `inset(${offset}px 0 ${-offset}px 0 round ${radius}px)`;
   }
 
   /**
@@ -295,6 +346,9 @@ export function createStackPresenter<Router>(
         Object.assign(element.style, forElement(element, frame.moving));
 
         if (!modal) element.style.boxShadow = "0 0 32px rgb(0 0 0 / 0.35)";
+
+        // Set while tracking and left alone during the release, so the spring stays composited.
+        if (!modal && mode === "shrink") roundCorners(element, progress);
       }
     }
 
@@ -311,6 +365,7 @@ export function createStackPresenter<Router>(
       element.style.transformOrigin = "";
       element.style.opacity = "";
       element.style.boxShadow = "";
+      element.style.clipPath = "";
     }
 
     for (const element of styledParts) {
@@ -469,7 +524,8 @@ export function createStackPresenter<Router>(
       if (state.phase === "idle") {
         beganAt = performance.now();
         caughtAt = 0;
-        shrink = state.settings.style === "android" && top.presentation !== "modal";
+        mode =
+          state.settings.style === "android" && top.presentation !== "modal" ? "shrink" : "slide";
         set({ phase: "gesture", progress: 0, revealMs: undefined });
         apply(0);
 
@@ -482,9 +538,10 @@ export function createStackPresenter<Router>(
 
       if (!catchable) return false;
 
-      const position = Math.min(Math.max(playhead()?.position ?? state.progress, 0), 1);
+      const position = Math.max(playhead()?.position ?? state.progress, 0);
 
-      if (state.phase === "push") shrink = false;
+      // Past 1 the Android exit is already fading the screen away: too late to grab.
+      if (position > 1) return false;
 
       stopAnimations();
       caughtAt = position;
@@ -505,7 +562,7 @@ export function createStackPresenter<Router>(
       if (state.phase !== "gesture") return;
 
       const from = state.progress;
-      const to = commit ? (shrink ? 2 : 1) : 0;
+      const to = commit ? (mode === "shrink" ? 2 : 1) : 0;
       set({ phase: "settling" });
       animate(
         createSpring(from, to, velocity, commit ? COMMIT_RESPONSE : SNAP_BACK_RESPONSE),
@@ -570,6 +627,9 @@ export function createStackPresenter<Router>(
         set({ phase: "idle", progress: 0 });
         coordinator.finishTransition();
       };
+
+      // A push or pop from a tap: Android brings the screen in on top, iOS slides it.
+      mode = state.settings.style === "android" ? "appear" : "slide";
 
       if (transition === "pop") {
         set({ phase: "pop", progress: 0 });
