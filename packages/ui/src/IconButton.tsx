@@ -2,7 +2,7 @@ import { Button, composeRenderProps, type ButtonProps } from "react-aria-compone
 import { pillClassName, type ButtonColorScheme } from "./Button.styles.js";
 import { cn, type ClassName } from "./utils.js";
 import { Icon, type IconProps } from "./Icon.js";
-import { useIsHeldOpen } from "./useIsHeldOpen.js";
+import { usePressed } from "./usePressed.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
 
 type IconButtonPressArgs = Parameters<NonNullable<ButtonProps["onPress"]>>;
@@ -28,7 +28,7 @@ export function IconButton({
   });
 
   const isButtonPending = isPending || isActionPending;
-  const isHeldOpen = useIsHeldOpen(props.slot);
+  const [isPressed, onPressChange] = usePressed(props.onPressChange);
 
   return (
     <Button
@@ -36,16 +36,14 @@ export function IconButton({
         cn(
           state.defaultClassName,
           "flex h-10 w-10",
-          pillClassName(
-            { ...state, isPressed: state.isPressed && !isButtonPending && !isHeldOpen },
-            color,
-          ),
+          pillClassName({ ...state, isPressed: isPressed && !isButtonPending }, color),
           className,
         ),
       )}
       isPending={isButtonPending}
       onPress={onPressWithAction}
       {...props}
+      onPressChange={onPressChange}
     >
       <Icon
         icon={isButtonPending ? "lucide.loader-circle" : icon}
