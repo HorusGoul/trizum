@@ -45,12 +45,12 @@ test("a menu trigger plays its press, then keeps only the tint while the menu is
 
   // Even an instant tap shows the press scale.
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(trigger.className).toContain("scale-90");
+  expect(trigger.className).toContain("scale-[0.97]");
 
   await act(async () => vi.advanceTimersByTime(300));
 
   // The scale releases with the press; the tint stays to mark the trigger as active.
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(trigger.className).not.toContain("scale-90");
+  expect(trigger.className).not.toContain("scale-[0.97]");
   expect(trigger.className).toContain("bg-neutral-950/10");
 });
