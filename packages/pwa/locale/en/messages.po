@@ -89,7 +89,7 @@ msgid "{message}"
 msgstr "{message}"
 
 #: src/components/PaymentMethodEditorRow.tsx:163
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:103
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:106
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
@@ -1130,7 +1130,7 @@ msgstr "Contributors"
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:138
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:142
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
@@ -1139,7 +1139,7 @@ msgid "Copy code"
 msgstr "Copy code"
 
 #: src/components/PaymentMethodEditorRow.tsx:99
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:78
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:81
 msgid "Copy details"
 msgstr "Copy details"
 
@@ -2045,7 +2045,7 @@ msgstr "Hide the blank option when adding an expense."
 msgid "Hold for payment method actions"
 msgstr "Hold for payment method actions"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:71
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:74
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
@@ -2792,7 +2792,7 @@ msgstr "Older parties stay tucked away, not gone"
 msgid "Omani Rial"
 msgstr "Omani Rial"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:62
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:65
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
@@ -2842,8 +2842,8 @@ msgstr "Only use custom templates?"
 msgid "Only your own debt can be transferred"
 msgstr "Only your own debt can be transferred"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:86
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:118
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:89
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:122
 msgid "Open {methodName}"
 msgstr "Open {methodName}"
 

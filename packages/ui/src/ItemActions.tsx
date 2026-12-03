@@ -60,6 +60,7 @@ export function ItemActions({
   title,
   longPressDescription,
   placement,
+  clearance = "item",
   isOpen: isOpenProp,
   onOpenChange,
   onCloseEnd,
@@ -80,6 +81,12 @@ export function ItemActions({
   longPressDescription: string;
   /** Where the button sits: `card` for cards, `row` or `row-start` (multi-line) for rows. */
   placement: keyof typeof buttonPlacements;
+  /**
+   * What stays clear of the button. `item` narrows the whole card or row.
+   * `marked` narrows only what is wrapped in `ItemActionsSpace`, so text below
+   * the button keeps the full width.
+   */
+  clearance?: "item" | "marked";
   /** Control the open state to also open the actions from elsewhere, such as pressing the item. */
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
@@ -146,7 +153,8 @@ export function ItemActions({
       value={{
         onLongPress: () => setOpen("sheet"),
         longPressDescription,
-        pressableClassName: hasMouse ? "pe-14" : undefined,
+        pressableClassName: hasMouse && clearance === "item" ? "pe-14" : undefined,
+        spaceClassName: hasMouse ? "pe-14" : undefined,
         onContextMenu: openFromRightClick,
       }}
     >
@@ -240,13 +248,18 @@ export function ItemActions({
 }
 
 /**
- * Content inside `ItemActions` that is not one of the pressables, such as a
- * field shown in place of a row. Keeps the same space clear for the button.
+ * Content inside `ItemActions` that has to stay clear of the button: something
+ * shown in place of the pressable, such as a field, or with `clearance="marked"`
+ * the one line that sits beside the button. Use `as="span"` inside a pressable.
  */
-export function ItemActionsSpace({ className, ...props }: ComponentProps<"div">) {
+export function ItemActionsSpace({
+  as: Element = "div",
+  className,
+  ...props
+}: ComponentProps<"div"> & { as?: "div" | "span" }) {
   const itemActions = use(ItemActionsContext);
 
-  return <div className={cn(className, itemActions?.pressableClassName)} {...props} />;
+  return <Element className={cn(className, itemActions?.spaceClassName)} {...props} />;
 }
 
 /** Reports that the popover and its focus scope have unmounted. */

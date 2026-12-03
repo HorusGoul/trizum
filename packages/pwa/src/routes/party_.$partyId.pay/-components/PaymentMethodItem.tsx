@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ItemActions, type ItemAction } from "@trizum/ui/ItemActions";
+import { ItemActions, ItemActionsSpace, type ItemAction } from "@trizum/ui/ItemActions";
 import { RowButton } from "@trizum/ui/RowButton";
 import { RowLink } from "@trizum/ui/RowLink";
 import { useId, type KeyboardEvent } from "react";
@@ -45,7 +45,10 @@ export function PaymentMethodItem({ type, details }: { type: PaymentMethodType; 
         <PaymentMethodIcon type={type} size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-semibold">{methodName}</span>
+        {/* Only the name sits beside the actions button; the lines below use the full width. */}
+        <ItemActionsSpace as="span" className="block text-lg font-semibold">
+          {methodName}
+        </ItemActionsSpace>
         <span
           id={valueId}
           className={`mt-1 block text-base text-neutral-950 dark:text-neutral-50 ${showInstructions ? "wrap-anywhere whitespace-pre-wrap select-text" : "truncate"}`}
@@ -104,6 +107,7 @@ export function PaymentMethodItem({ type, details }: { type: PaymentMethodType; 
         title={methodName}
         longPressDescription={longPressDescription}
         placement="row-start"
+        clearance="marked"
       >
         {href && isExternalHref(href) ? (
           // Copying on release keeps clipboard access inside the gesture on touch browsers.

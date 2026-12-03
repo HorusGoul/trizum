@@ -38,6 +38,16 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
     `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
   );
   const venmo = page.getByRole("link", { name: "Open Venmo", exact: true });
+
+  // Only the method name makes room for the actions button; the description runs the row's full width.
+  const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
+  const rowBox = await bizum.boundingBox();
+  const descriptionBox = await bizum.getByText(/^Tap to copy the phone number/).boundingBox();
+
+  expect(
+    rowBox!.x + rowBox!.width - (descriptionBox!.x + descriptionBox!.width),
+  ).toBeLessThanOrEqual(16);
+
   await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
     0,
   );
@@ -101,7 +111,6 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
     .toBe("+34612345678");
-  const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
 
   const beforeHold = await page.evaluate(() =>
     Number(localStorage.getItem("e2e-payment-copy-count")),

@@ -7,6 +7,8 @@ export interface ItemActionsContextValue {
   longPressDescription: string;
   /** Keeps the pressable's content clear of the actions button. */
   pressableClassName: string | undefined;
+  /** The same clearance, for content marked with `ItemActionsSpace`. */
+  spaceClassName: string | undefined;
   /** Opens the actions on a right click. */
   onContextMenu: (event: MouseEvent) => void;
 }
