@@ -3,7 +3,7 @@ import { Button, composeRenderProps, type ButtonProps } from "react-aria-compone
 import { ItemActionsContext, resolveLongPress } from "./itemActionsContext.js";
 import { LongPressButton } from "./LongPressable.js";
 import { cardClassName } from "./Card.styles.js";
-import { useIsHeldOpen } from "./useIsHeldOpen.js";
+import { usePressed } from "./usePressed.js";
 import type { LongPressProps } from "./useLongPressProps.js";
 import { cn } from "./utils.js";
 
@@ -24,7 +24,7 @@ export function CardButton({
   ...props
 }: ButtonProps & LongPressProps) {
   const itemActions = use(ItemActionsContext);
-  const isHeldOpen = useIsHeldOpen(props.slot);
+  const [isPressed, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
     { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
@@ -47,13 +47,10 @@ export function CardButton({
   return (
     <Button
       className={composeRenderProps(className, (className, state) =>
-        cn(
-          state.defaultClassName,
-          cardClassName({ ...state, isPressed: state.isPressed && !isHeldOpen }),
-          className,
-        ),
+        cn(state.defaultClassName, cardClassName({ ...state, isPressed }), className),
       )}
       {...props}
+      onPressChange={onPressChange}
     />
   );
 }
