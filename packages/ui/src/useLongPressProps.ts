@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLongPress } from "react-aria";
 
 export interface LongPressProps {
@@ -50,7 +50,36 @@ export function useLongPressProps({
 }): LongPressHandlers {
   const wasHeld = useRef(false);
   const shouldCancelClick = useRef(false);
+
+  const release = useRef<{ listeners: AbortController; timer?: ReturnType<typeof setTimeout> }>(
+    null,
+  );
+
+  const isMounted = useRef(false);
+  const isEnabledNow = useRef(false);
   const isEnabled = !isDisabled && Boolean(onLongPress || onLongPressRelease);
+
+  // Everything waiting on one hold's release goes together, so nothing left
+  // over from an earlier hold can end the next one early.
+  function forgetRelease() {
+    release.current?.listeners.abort();
+    clearTimeout(release.current?.timer);
+    release.current = null;
+  }
+
+  useEffect(() => {
+    isEnabledNow.current = isEnabled;
+  });
+
+  useEffect(() => {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+      release.current?.listeners.abort();
+      clearTimeout(release.current?.timer);
+    };
+  }, []);
 
   const { longPressProps } = useLongPress({
     isDisabled: !isEnabled,
@@ -59,21 +88,30 @@ export function useLongPressProps({
       wasHeld.current = false;
     },
     onLongPress: (event) => {
+      // React Aria's timer survives the element being removed or disabled mid-hold.
+      if (!isMounted.current || !isEnabledNow.current) return;
+
       wasHeld.current = true;
       shouldCancelClick.current = true;
+      forgetRelease();
 
       // Only the click that ends this hold is cancelled. Without this, a later
       // click that never starts with a pointer press, such as one from a screen
       // reader, would be swallowed too.
+      const listeners = new AbortController();
+      const pending: NonNullable<typeof release.current> = { listeners };
+      release.current = pending;
+
       const stopCancelling = () => {
-        setTimeout(() => {
+        listeners.abort();
+        pending.timer = setTimeout(() => {
           shouldCancelClick.current = false;
         }, lateClickWindow);
       };
 
       const ownerWindow = event.target.ownerDocument.defaultView;
-      ownerWindow?.addEventListener("pointerup", stopCancelling, { once: true });
-      ownerWindow?.addEventListener("pointercancel", stopCancelling, { once: true });
+      ownerWindow?.addEventListener("pointerup", stopCancelling, { signal: listeners.signal });
+      ownerWindow?.addEventListener("pointercancel", stopCancelling, { signal: listeners.signal });
 
       onLongPress?.();
     },
@@ -85,11 +123,13 @@ export function useLongPressProps({
     captureProps: {
       onPointerDownCapture: () => {
         shouldCancelClick.current = false;
+        forgetRelease();
       },
       onPointerUpCapture: () => {
         if (wasHeld.current) {
           wasHeld.current = false;
-          onLongPressRelease?.();
+
+          if (isEnabledNow.current) onLongPressRelease?.();
         }
       },
       onClickCapture: (event: MouseEvent) => {

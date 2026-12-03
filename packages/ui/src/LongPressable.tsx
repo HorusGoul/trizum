@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { mergeProps, useButton, useFocusRing, useHover, useLink } from "react-aria";
+import { filterDOMProps } from "react-aria/filterDOMProps";
 import { composeRenderProps, type ButtonProps, type LinkProps } from "react-aria-components";
 import { joinIds, useLongPressProps, type LongPressProps } from "./useLongPressProps.js";
 import { usePressed } from "./usePressed.js";
@@ -21,6 +22,17 @@ interface Appearance {
 
 // Holding must not select text or open the system callout on touch devices.
 const heldClassName = "select-none [-webkit-touch-callout:none]";
+
+/**
+ * The DOM attributes and event handlers React Aria's own Button and Link pass
+ * through, such as `lang` or `onClickCapture`, so adding a hold does not drop
+ * them. Clicks stay with the press handling.
+ */
+function forwardedProps(props: ButtonProps | LinkProps) {
+  const { onClick: _onClick, ...domProps } = filterDOMProps(props, { global: true });
+
+  return domProps;
+}
 
 /**
  * A button that also responds to being held. React Aria's Button cannot take a
@@ -85,9 +97,15 @@ export function LongPressButton({
 
   return (
     <button
-      {...mergeProps(buttonProps, hoverProps, focusProps, longPressProps)}
+      {...mergeProps(
+        forwardedProps(props),
+        buttonProps,
+        hoverProps,
+        focusProps,
+        longPressProps,
+        captureProps,
+      )}
       ref={ref}
-      {...captureProps}
       onContextMenu={props.onContextMenu}
       aria-describedby={joinIds(props["aria-describedby"], describedBy)}
       aria-disabled={isPending ? "true" : buttonProps["aria-disabled"]}
@@ -165,9 +183,15 @@ export function LongPressLink({
 
   return (
     <Element
-      {...mergeProps(linkProps, hoverProps, focusProps, longPressProps)}
+      {...mergeProps(
+        forwardedProps(props),
+        linkProps,
+        hoverProps,
+        focusProps,
+        longPressProps,
+        captureProps,
+      )}
       ref={ref}
-      {...captureProps}
       onContextMenu={props.onContextMenu}
       aria-describedby={joinIds(props["aria-describedby"], describedBy)}
       data-hovered={isHovered || undefined}

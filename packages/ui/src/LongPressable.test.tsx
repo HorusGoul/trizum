@@ -34,7 +34,7 @@ function click(element: Element, detail: number) {
   return event;
 }
 
-async function hold(element: Element) {
+async function hold(element: Element, duration = 600) {
   await act(async () => {
     element.dispatchEvent(
       new PointerEvent("pointerdown", {
@@ -48,7 +48,7 @@ async function hold(element: Element) {
       }),
     );
   });
-  await act(async () => vi.advanceTimersByTime(600));
+  await act(async () => vi.advanceTimersByTime(duration));
   await act(async () => {
     window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
   });
@@ -123,4 +123,76 @@ test("a hold cancels only the click that ends it", async () => {
   });
   await act(async () => void click(link, 1));
   expect(cancelledLater).toBe(false);
+});
+
+test("a second long hold on a link still does not navigate", async () => {
+  vi.useFakeTimers();
+
+  await render(
+    <RowLink href="/somewhere" onLongPress={() => {}}>
+      Somewhere
+    </RowLink>,
+  );
+
+  const link = container.querySelector("a")!;
+  link.addEventListener("click", (event) => event.preventDefault());
+
+  // Each hold lasts well past the threshold, with its click arriving a little after release.
+  for (const _attempt of [1, 2]) {
+    await hold(link, 920);
+    await act(async () => vi.advanceTimersByTime(155));
+
+    let cancelledByHold = false;
+    link.addEventListener("click", (event) => (cancelledByHold = event.defaultPrevented), {
+      capture: true,
+      once: true,
+    });
+    await act(async () => void click(link, 1));
+    expect(cancelledByHold).toBe(true);
+
+    await act(async () => vi.advanceTimersByTime(1000));
+  }
+});
+
+test("a row that can be held keeps the caller's attributes and capture handlers", async () => {
+  const onClickCapture = vi.fn<() => void>();
+
+  await render(
+    <RowButton lang="es" onClickCapture={onClickCapture} onLongPress={() => {}}>
+      Guardar
+    </RowButton>,
+  );
+
+  const button = container.querySelector("button")!;
+  await act(async () => button.click());
+
+  expect(button.getAttribute("lang")).toBe("es");
+  expect(onClickCapture).toHaveBeenCalledOnce();
+});
+
+test("a hold does nothing once its row is gone", async () => {
+  vi.useFakeTimers();
+  const onLongPress = vi.fn<() => void>();
+
+  await render(<RowButton onLongPress={onLongPress}>Edit</RowButton>);
+
+  const button = container.querySelector("button")!;
+  await act(async () => {
+    button.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        pointerId: 1,
+        pointerType: "touch",
+        width: 20,
+        height: 20,
+      }),
+    );
+  });
+  await act(async () => vi.advanceTimersByTime(120));
+  await render(null);
+  await act(async () => vi.advanceTimersByTime(600));
+
+  expect(onLongPress).not.toHaveBeenCalled();
 });
