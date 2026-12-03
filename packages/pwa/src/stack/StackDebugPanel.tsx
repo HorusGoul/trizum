@@ -23,7 +23,7 @@ export function StackDebugPanel<Router extends AnyRouter>({
 
   const describe = (label: string, entry: StackEntry<Router> | undefined) =>
     entry
-      ? `${label} #${entry.id} ${entry.presentation}${entry.synthetic ? "(backdrop)" : ""} @${entry.index}${entry.currentIndex > entry.index ? `..${entry.currentIndex}` : ""} y=${Math.round(entry.scrollY)} ${entry.location.href}`
+      ? `${label} #${entry.id} ${entry.presentation}${entry.synthetic ? "(parent)" : ""} @${entry.index}${entry.currentIndex > entry.index ? `..${entry.currentIndex}` : ""} y=${Math.round(entry.scrollY)} ${entry.location.href}`
       : `${label} —`;
 
   return (

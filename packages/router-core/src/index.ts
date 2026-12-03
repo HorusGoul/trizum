@@ -165,6 +165,8 @@ export type {
   PreloadableObj,
   RoutePathOptions,
   StaticDataRouteOption,
+  RouteParent,
+  RouteParentContext,
   RoutePresentation,
   StackRouteOption,
   RoutePathOptionsIntersection,

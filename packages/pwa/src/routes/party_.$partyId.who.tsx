@@ -1,3 +1,4 @@
+import { partyParent } from "#src/lib/routeParents.ts";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -22,6 +23,7 @@ interface WhoSearchParams {
 }
 
 export const Route = createFileRoute("/party_/$partyId/who")({
+  parent: partyParent,
   component: Who,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): WhoSearchParams => {
@@ -103,7 +105,7 @@ function Who() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/party/$partyId" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Who are you?</Trans>

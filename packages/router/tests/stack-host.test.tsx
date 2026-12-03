@@ -136,7 +136,7 @@ describe('dispose', () => {
   })
 })
 
-describe('getPresentation', () => {
+describe('getPresentation and getParent', () => {
   function createPresentationRouter(isSignedOut: () => boolean) {
     const rootRoute = createRootRoute()
     const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/' })
@@ -144,7 +144,7 @@ describe('getPresentation', () => {
       getParentRoute: () => rootRoute,
       path: '/account',
       presentation: () => (isSignedOut() ? 'modal' : 'screen'),
-      presentationBackground: '/',
+      parent: '/',
     })
     const sheetRoute = createRoute({
       getParentRoute: () => rootRoute,
@@ -166,23 +166,42 @@ describe('getPresentation', () => {
   it('defaults to a screen', () => {
     const router = createPresentationRouter(() => true)
 
-    expect(router.getPresentation('/')).toEqual({ presentation: 'screen', background: undefined })
+    expect(router.getPresentation('/')).toBe('screen')
+    expect(router.getParent({ pathname: '/' })).toBeUndefined()
   })
 
-  it('asks a function each time, with the background the route declares', () => {
+  it('asks a function each time', () => {
     let signedOut = true
     const router = createPresentationRouter(() => signedOut)
 
-    expect(router.getPresentation('/account')).toEqual({ presentation: 'modal', background: '/' })
+    expect(router.getPresentation('/account')).toBe('modal')
+    expect(router.getParent({ pathname: '/account' })).toBe('/')
 
     signedOut = false
 
-    expect(router.getPresentation('/account')).toEqual({ presentation: 'screen', background: '/' })
+    expect(router.getPresentation('/account')).toBe('screen')
+  })
+
+  it('replaces a location with no history behind it by its parent on back', async () => {
+    const history = createMemoryHistory({ initialEntries: ['/account'] })
+    const rootRoute = createRootRoute()
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([
+        createRoute({ getParentRoute: () => rootRoute, path: '/' }),
+        createRoute({ getParentRoute: () => rootRoute, path: '/account', parent: '/' }),
+      ]),
+      history,
+    })
+
+    router.back()
+
+    expect(history.location.pathname).toBe('/')
+    expect(history.location.state.__TSR_index).toBe(0)
   })
 
   it('lets a child route inherit the presentation of its parent', () => {
     const router = createPresentationRouter(() => true)
 
-    expect(router.getPresentation('/sheet/step').presentation).toBe('modal')
+    expect(router.getPresentation('/sheet/step')).toBe('modal')
   })
 })

@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -15,6 +16,7 @@ import { Icon } from "@trizum/ui/Icon";
 import { cn } from "@trizum/ui/utils";
 
 export const Route = createFileRoute("/archived")({
+  parent: parentAt("/"),
   component: ArchivedParties,
 });
 
@@ -25,7 +27,7 @@ function ArchivedParties() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Archived Parties</Trans>

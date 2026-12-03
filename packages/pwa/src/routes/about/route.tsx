@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
 import { BackButton } from "#src/components/BackButton.js";
 import { createFileRoute } from "@trizum/router";
@@ -7,6 +8,7 @@ import { FeatureItem } from "./-components/FeatureItem.js";
 import { useState } from "react";
 
 export const Route = createFileRoute("/about")({
+  parent: parentAt("/"),
   component: About,
 });
 
@@ -18,7 +20,7 @@ function About() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>About</Trans>

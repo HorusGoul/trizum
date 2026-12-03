@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -24,6 +25,7 @@ interface ResetPasswordFormValues {
 }
 
 export const Route = createFileRoute("/reset-password")({
+  parent: parentAt("/settings"),
   component: ResetPassword,
   validateSearch: (search: AppSearch): ResetPasswordSearchParams => ({
     error: optionalSearchTextSchema.parse(search.error),
@@ -69,7 +71,7 @@ function ResetPassword() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/settings" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Reset password</Trans>

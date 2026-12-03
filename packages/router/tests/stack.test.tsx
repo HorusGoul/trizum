@@ -14,11 +14,27 @@ const routeTree = (() => {
   const rootRoute = createRootRoute({ component: () => <Outlet /> })
   const page = (path: string, label: string) =>
     createRoute({ getParentRoute: () => rootRoute, path, component: () => <h1>{label}</h1> })
+  const itemRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/list/$listId/item/$itemId',
+    parent: ({ params }) => ({
+      to: '/list/$listId',
+      params: { listId: params.listId! },
+      search: { tab: 'items' },
+    }),
+    component: () => <h1>Item</h1>,
+  })
+  const listRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/list/$listId',
+    parent: '/',
+    component: () => <h1>List</h1>,
+  })
   const sheetRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/sheet',
     presentation: 'modal',
-    presentationBackground: '/',
+    parent: '/',
     component: () => <h1>Sheet</h1>,
   })
 
@@ -27,6 +43,8 @@ const routeTree = (() => {
     page('/a', 'Screen A'),
     page('/b', 'Screen B'),
     sheetRoute,
+    listRoute,
+    itemRoute,
   ])
 })()
 
@@ -201,7 +219,7 @@ describe('createStack', () => {
     expect(stack.getSnapshot().kept).toBe(home)
   })
 
-  it('mounts the declared background under a modal opened directly', () => {
+  it('mounts the declared parent under a modal opened directly', () => {
     const { stack } = createTestStack('/sheet')
     const snapshot = stack.getSnapshot()
 
@@ -211,7 +229,7 @@ describe('createStack', () => {
     expect(snapshot.base).toBe(snapshot.below)
   })
 
-  it('hands the history entry to the backdrop when a deep-linked modal closes', async () => {
+  it('hands the history entry to the parent when a deep-linked modal closes', async () => {
     const { history, stack } = createTestStack('/sheet')
     const backdrop = stack.getSnapshot().below
 
@@ -223,6 +241,55 @@ describe('createStack', () => {
     expect(snapshot.top).toBe(backdrop)
     expect(snapshot.top.synthetic).toBe(false)
     expect(history.location.pathname).toBe('/')
+  })
+
+  it('mounts the parent under a screen opened with no history behind it', () => {
+    const { stack } = createTestStack('/list/7/item/3')
+    const snapshot = stack.getSnapshot()
+
+    expect(snapshot.below?.synthetic).toBe(true)
+    expect(snapshot.below?.location.href).toBe('/list/7?tab=items')
+    expect(snapshot.base).toBe(snapshot.top)
+    expect(stack.canGoBack()).toBe(true)
+  })
+
+  it('goes back up the chain of parents, one screen at a time, then has nowhere to go', async () => {
+    const { history, stack } = createTestStack('/list/7/item/3')
+    const list = stack.getSnapshot().below
+
+    stack.getSnapshot().top.router.back()
+    await settle()
+
+    expect(stack.getSnapshot().top).toBe(list)
+    expect(stack.getSnapshot().transition).toBe('pop')
+    expect(history.location.href).toBe('/list/7?tab=items')
+    expect(history.location.state.__TSR_index).toBe(0)
+    stack.finishTransition()
+
+    const home = stack.getSnapshot().below
+    expect(home?.location.pathname).toBe('/')
+
+    stack.back()
+    await settle()
+
+    expect(stack.getSnapshot().top).toBe(home)
+    expect(stack.getSnapshot().below).toBeUndefined()
+    expect(stack.canGoBack()).toBe(false)
+  })
+
+  it('prefers the history behind a screen over its parent', async () => {
+    const { history, stack } = createTestStack('/a')
+    const first = stack.getSnapshot().top
+
+    history.push('/list/7')
+    await settle()
+
+    expect(stack.getSnapshot().below).toBe(first)
+
+    stack.getSnapshot().top.router.back()
+    await settle()
+
+    expect(stack.getSnapshot().top).toBe(first)
   })
 
   it('retargets a screen that navigates while it is not on top', async () => {

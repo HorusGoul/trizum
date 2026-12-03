@@ -1,8 +1,10 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { BackButton } from "#src/components/BackButton.js";
 import { createFileRoute } from "@trizum/router";
 import { Trans } from "@lingui/react/macro";
 
 export const Route = createFileRoute("/privacy-policy")({
+  parent: parentAt("/about"),
   component: PrivacyPolicy,
 });
 
@@ -14,7 +16,7 @@ function renderPrivacyPolicyContent() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/about" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium text-neutral-950 dark:text-neutral-50">
           Privacy Policy

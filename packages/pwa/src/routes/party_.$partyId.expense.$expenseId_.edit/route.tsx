@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
 import { expenseEditorSearchSchema } from "#src/lib/routerSearch.ts";
 import { getFailureMessage } from "#src/lib/failureMessage.ts";
@@ -46,6 +47,7 @@ interface EditExpenseSearchParams {
 }
 
 export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit")({
+  parent: ({ params }) => parentAt("/party/$partyId/expense/$expenseId", params),
   component: EditExpense,
   pendingComponent: PartyPendingComponent,
 
@@ -234,7 +236,6 @@ function EditExpense() {
         ref={editorRef}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- We don't want to auto focus the edit form
         autoFocus={false}
-        goBackFallbackOptions={{ to: "/party/$partyId/expense/$expenseId" }}
         activeCalculatorId={activeCalculatorId}
         onCloseCalculator={closeCalculator}
         onOpenCalculator={openCalculator}

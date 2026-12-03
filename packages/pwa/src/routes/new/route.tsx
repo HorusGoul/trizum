@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { usePartyList } from "#src/hooks/usePartyList.js";
@@ -19,6 +20,7 @@ import type {
 } from "./-components/types.js";
 
 export const Route = createFileRoute("/new")({
+  parent: parentAt("/"),
   component: New,
 });
 

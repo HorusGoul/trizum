@@ -20,10 +20,6 @@ export function ExpenseTemplateEditorHeader({
   return (
     <PartySettingsHeader
       title={isNew ? <Trans>New template</Trans> : <Trans>Edit template</Trans>}
-      fallbackOptions={{
-        to: "/party/$partyId/settings/expense-templates",
-        params: { partyId },
-      }}
       submitButton={
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
           {([canSubmit, isSubmitting, isDirty]) =>

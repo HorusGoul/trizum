@@ -1,3 +1,4 @@
+import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -223,6 +224,7 @@ function getDestinationPartyOptions(
 }
 
 export const Route = createFileRoute("/party_/$partyId/transfer-debt")({
+  parent: partyBalancesParent,
   component: RouteComponent,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): TransferDebtSearchParams => {

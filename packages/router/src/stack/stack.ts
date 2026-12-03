@@ -14,8 +14,8 @@ type ParsedHistoryState = HistoryLocation["state"];
 export interface EntryPresentation {
   /** `screen` replaces what is under it; `modal` sits over it and leaves it visible. */
   presentation: RoutePresentation;
-  /** What a modal shows underneath when nothing is under it, as on a deep link. */
-  background: string | undefined;
+  /** What is mounted under the entry when no history is behind it, as on a deep link. */
+  parent: string | undefined;
 }
 
 export interface StackEntry<Router extends AnyRouter = AnyRouter> extends EntryPresentation {
@@ -31,7 +31,7 @@ export interface StackEntry<Router extends AnyRouter = AnyRouter> extends EntryP
   scrollY: number;
   /** The entry navigated while it was not on top, so the browser URL for it is out of date. */
   retargeted: boolean;
-  /** A backdrop mounted under a deep-linked modal. It has no browser history entry yet. */
+  /** The parent mounted under an entry with no history behind it. It has no browser history entry yet. */
   synthetic: boolean;
 }
 
@@ -95,8 +95,10 @@ export function createStack<Router extends AnyRouter>({
   createRouter: createEntryRouter,
   isSameScreen = (from, to) => from.pathname === to.pathname,
 }: StackOptions<Router>) {
-  const describe = (router: Router, pathname: string): EntryPresentation =>
-    router.getPresentation(pathname);
+  const describe = (router: Router, location: HistoryLocation): EntryPresentation => ({
+    presentation: router.getPresentation(location.pathname),
+    parent: router.getParent(location),
+  });
   // Persisted so a reload can still peek the entry below.
   const known = readKnownLocations();
   const entries = new Set<StackEntry<Router>>();
@@ -146,7 +148,7 @@ export function createStack<Router extends AnyRouter>({
           key: entry.location.state.key,
         },
       });
-      Object.assign(entry, describe(entry.router, entry.location.pathname));
+      Object.assign(entry, describe(entry.router, entry.location));
       entry.retargeted = true;
       // The saved offset belonged to the screen this entry no longer shows.
       entry.scrollY = 0;
@@ -160,7 +162,7 @@ export function createStack<Router extends AnyRouter>({
         persist();
       }
 
-      note(`background ${kind} retargets entry #${entry.id} -> ${path}`);
+      note(`hidden ${kind} retargets entry #${entry.id} -> ${path}`);
       publish(snapshot.top, snapshot.leaving, snapshot.transition);
     };
 
@@ -185,15 +187,16 @@ export function createStack<Router extends AnyRouter>({
 
         realHistory.replace(path, state);
       },
-      go: (delta) => realHistory.go(delta),
-      back: () => realHistory.back(),
+      // One step back is the stack's to take: it may lead onto a parent with no history entry.
+      go: (delta) => (delta === -1 ? back() : realHistory.go(delta)),
+      back,
       forward: () => realHistory.forward(),
       createHref: (path) => realHistory.createHref(path),
       notifyOnIndexChange: false,
     });
     entry.router = createEntryRouter(entry.history);
     ownWindowScroll(entry);
-    Object.assign(entry, describe(entry.router, location.pathname));
+    Object.assign(entry, describe(entry.router, location));
     entries.add(entry);
     undisposed.add(entry);
 
@@ -224,7 +227,7 @@ export function createStack<Router extends AnyRouter>({
   function moveWithin(entry: StackEntry<Router>, location: HistoryLocation) {
     entry.currentIndex = location.state.__TSR_index;
     entry.location = location;
-    Object.assign(entry, describe(entry.router, location.pathname));
+    Object.assign(entry, describe(entry.router, location));
     entry.history.notify({ type: "REPLACE" });
   }
 
@@ -262,18 +265,21 @@ export function createStack<Router extends AnyRouter>({
       return entry;
     }
 
-    if (top.presentation !== "modal" || top.background === undefined) return undefined;
+    if (top.parent === undefined) return undefined;
 
-    // A modal opened directly has nothing under it, so mount its declared background.
-    const backdrop = makeEntry(
-      toLocation({
-        href: top.background,
-        state: { __TSR_index: target, __TSR_key: "backdrop", key: "backdrop" },
-      }),
-    );
+    const parent = toLocation({
+      href: top.parent,
+      state: { __TSR_index: target, __TSR_key: "parent", key: "parent" },
+    });
+
+    // A parent that is the same screen would put the screen under itself.
+    if (isSameScreen(top.location, parent)) return undefined;
+
+    // Nothing in history is behind this screen, so its logical parent is mounted there.
+    const backdrop = makeEntry(parent);
 
     backdrop.synthetic = true;
-    note(`backdrop #${backdrop.id} for modal #${top.id} -> ${top.background}`);
+    note(`parent #${backdrop.id} under #${top.id} -> ${top.parent}`);
     warmUp(backdrop);
 
     return backdrop;
@@ -355,14 +361,14 @@ export function createStack<Router extends AnyRouter>({
     if (index === current) {
       const backdrop = snapshot.below;
 
-      // Closing a deep-linked modal replaces it with the location its backdrop
-      // already shows: the backdrop takes over the history entry, still mounted.
+      // Going back with no history behind replaces the screen with its parent, which is
+      // already mounted underneath: the parent takes over the history entry.
       if (backdrop?.synthetic && backdrop.location.pathname === location.pathname) {
         entries.delete(previousTop);
         backdrop.synthetic = false;
         backdrop.index = index;
         moveWithin(backdrop, location);
-        note(`backdrop #${backdrop.id} takes over @${index} -> ${location.href}`);
+        note(`parent #${backdrop.id} takes over @${index} -> ${location.href}`);
 
         const animate = !skipNextPopTransition;
         skipNextPopTransition = false;
@@ -440,6 +446,14 @@ export function createStack<Router extends AnyRouter>({
     }
   });
 
+  function back() {
+    const { top, below } = snapshot;
+
+    if (top.currentIndex === top.index && below?.synthetic) {
+      realHistory.replace(below.location.href);
+    } else realHistory.go(-1);
+  }
+
   return {
     history: realHistory,
     /** Resolves once the entry's screen has rendered its current location. */
@@ -461,12 +475,14 @@ export function createStack<Router extends AnyRouter>({
       return () => listeners.delete(listener);
     },
     getSnapshot: () => snapshot,
+    /** Whether Back has somewhere to go inside the app. */
+    canGoBack: () => snapshot.top.currentIndex > 0 || snapshot.below !== undefined,
+    /** Goes back: a history pop, or onto the parent mounted under a screen with no history. */
+    back,
     /** The gesture already animated the exit, so the pop must not animate again. */
     popWithoutTransition: () => {
       skipNextPopTransition = true;
-
-      if (snapshot.below?.synthetic) realHistory.replace(snapshot.below.location.href);
-      else realHistory.go(-1);
+      back();
     },
     finishTransition: () => {
       if (!snapshot.transition && !snapshot.leaving) return;

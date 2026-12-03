@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { PaymentMethodsEditor } from "#src/components/PaymentMethodsEditor.tsx";
 import {
   getPaymentMethods,
@@ -35,6 +36,7 @@ import { getAuthSessionStatus, type AuthSessionStatus } from "#src/lib/authSessi
 import { usePremium } from "#src/lib/premium/PremiumContext.ts";
 
 export const Route = createFileRoute("/settings")({
+  parent: parentAt("/"),
   component: Settings,
 });
 
@@ -133,7 +135,7 @@ export function Settings() {
 function SettingsHeader({ submitButton }: { submitButton: React.ReactNode }) {
   return (
     <div className="mt-safe container flex h-16 items-center px-2">
-      <BackButton fallbackOptions={{ to: "/" }} />
+      <BackButton />
 
       <h1 className="max-h-12 truncate px-4 text-xl font-medium">
         <Trans>Settings</Trans>

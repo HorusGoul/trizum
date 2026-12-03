@@ -818,7 +818,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
     return (
       <div className="fixed inset-0 z-40 flex min-h-full flex-col overflow-y-auto bg-neutral-100 dark:bg-black">
         <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton fallbackOptions={{ to: "/" }} />
+          <BackButton />
           <h1 className="max-h-12 truncate px-4 text-xl font-medium">
             <Trans>trizum cloud</Trans>
           </h1>
@@ -958,7 +958,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
   return (
     <div className="fixed inset-0 z-40 flex min-h-full flex-col overflow-y-auto bg-neutral-100 dark:bg-black">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>trizum cloud</Trans>

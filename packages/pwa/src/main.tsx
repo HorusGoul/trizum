@@ -59,7 +59,6 @@ import { resolveNativeDeepLink } from "./lib/nativeDeepLinks.ts";
 import {
   preventDuplicateHistoryEntries,
   pushHistoryWithoutDuplicateEntry,
-  shouldNavigateToPartyListOnNativeBack,
 } from "./lib/navigationHistory.ts";
 import { createPartyFromMigrationData, type MigrationData } from "./models/migration.ts";
 import type { Party } from "./models/party.ts";
@@ -316,15 +315,9 @@ const stackDebugPanel = !import.meta.env.DEV
     ? "collapsed"
     : "open";
 
-/** Back with nothing on screen to animate: the same rules the native back button had. */
+/** Back with nothing on screen to animate. */
 function backWithoutTarget() {
-  const { pathname, state } = getActiveRouter().state.location;
-  const canGoBack = state.__TSR_index > 0;
-
-  if (canGoBack) history.go(-1);
-  else if (shouldNavigateToPartyListOnNativeBack({ canGoBack, pathname })) {
-    void getActiveRouter().navigate({ to: "/", replace: true });
-  }
+  getActiveRouter().back();
 }
 
 /** Android only: the system back gesture drives the app's back gesture. */
@@ -334,19 +327,7 @@ const connectNativeGesture =
         connectAndroidBackGesture({
           backGesture,
           // When Back would leave the app, the system takes it and previews the home screen.
-          canHandleBack: () => {
-            const { top, below } = stackCoordinator.getSnapshot();
-
-            return (
-              sheetNavigation.hasOpenSheets() ||
-              top.currentIndex > 0 ||
-              below !== undefined ||
-              shouldNavigateToPartyListOnNativeBack({
-                canGoBack: false,
-                pathname: top.location.pathname,
-              })
-            );
-          },
+          canHandleBack: () => sheetNavigation.hasOpenSheets() || stackCoordinator.canGoBack(),
           onChange: (listener) => {
             const unsubscribeStack = stackCoordinator.subscribe(listener);
             const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
@@ -398,18 +379,11 @@ if (Capacitor.isNativePlatform()) {
   void App.addListener("backButton", ({ canGoBack }) => {
     if (sheetNavigation.handleBack()) return;
 
-    if (canGoBack) {
-      history.go(-1);
-    } else if (
-      shouldNavigateToPartyListOnNativeBack({
-        canGoBack,
-        pathname: getActiveRouter().state.location.pathname,
-      })
-    ) {
-      void getActiveRouter().navigate({ to: "/", replace: true });
-    } else {
-      void App.exitApp();
-    }
+    const router = getActiveRouter();
+
+    // With no history behind the screen, Back goes to the parent its route declares.
+    if (canGoBack || router.getParent(router.history.location) !== undefined) router.back();
+    else void App.exitApp();
   });
 
   void App.addListener("appUrlOpen", (event) => {

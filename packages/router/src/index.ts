@@ -147,6 +147,8 @@ export type {
   Register,
   StaticDataRouteOption,
   RegisteredRouter,
+  RouteParent,
+  RouteParentContext,
   RoutePresentation,
   StackRouteOption,
 } from '@trizum/router-core'

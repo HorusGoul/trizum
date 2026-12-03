@@ -3,7 +3,9 @@ import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, redirect } from "@trizum/router";
 
-let hasRedirectedThisSession = false;
+// The shortcut is for a launch on the home screen. Launched anywhere else, the home screen
+// is only what Back leads to, and must not send the user away again.
+let hasRedirectedThisSession = window.location.pathname !== "/";
 
 export const Route = createFileRoute("/_home/")({
   beforeLoad: async ({ context, search }) => {

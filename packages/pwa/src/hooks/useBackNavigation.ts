@@ -1,19 +1,13 @@
-import { useCanGoBack, useRouter, type ToOptions } from "@trizum/router";
+import { useRouter } from "@trizum/router";
 
-export function useBackNavigation(fallbackOptions: Omit<ToOptions, "replace">) {
-  const { history, navigate } = useRouter();
-  const canGoBack = useCanGoBack();
+/**
+ * Goes back. With no history behind the screen, as after a deep link, it goes to the parent
+ * the screen's route declares instead.
+ */
+export function useBackNavigation() {
+  const router = useRouter();
 
   return function goBack() {
-    if (canGoBack) {
-      history.go(-1);
-
-      return;
-    }
-
-    void navigate({
-      ...fallbackOptions,
-      replace: true,
-    });
+    router.back();
   };
 }

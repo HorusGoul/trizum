@@ -16,9 +16,6 @@ its own.
 | `@trizum/router-plugin` | [`packages/router-plugin`](../router-plugin) | Route tree generator and Vite plugin |
 | `@trizum/router-dev` | [`packages/router-dev`](../router-dev) | Build script, test setup and the TanStack conformance suite |
 
-The PWA still imports the router as `@tanstack/react-router`; its `package.json` aliases that name
-to `@trizum/router`. New code imports `@trizum/router` directly.
-
 ## The stack
 
 `@trizum/router/stack` turns the router into a stack of screens:
@@ -32,6 +29,9 @@ to `@trizum/router`. New code imports `@trizum/router` directly.
   and tells the stack when a transition has finished. `@trizum/stack-motion` is the one trizum uses.
 - `useBackTarget` registers something open inside a screen that a back gesture should close first.
 - `useStackPresentation` tells a component how its screen is presented.
+- A screen opened with no history behind it, as after a deep link, gets the `parent` its route
+  declares mounted underneath. Back and the back gesture lead onto it, one parent at a time, until
+  a route without a parent: there `stack.canGoBack()` is false and Back leaves the app.
 
 ## Working on it
 
@@ -62,8 +62,11 @@ upstream's formatting.
 - `router.dispose()`: releases a router that a host no longer renders.
 - A pop between two browser entries that share one router index no longer cancels a pending
   push or replace. The PWA's sheet guard depends on this.
-- `presentation` and `presentationBackground` route options, read with `router.getPresentation(path)`:
-  how a stack of screens shows a route.
+- `presentation` route option, read with `router.getPresentation(path)`: how a stack of screens
+  shows a route.
+- `parent` route option, read with `router.getParent(location)`: the screen Back leads to when no
+  history is behind a location. `router.back()` replaces the location with it, and a stack mounts
+  it underneath so a back gesture can reveal it.
 - Server rendering is removed: the server loader, hydration, streaming, the request handler and the
   `Scripts` and `ScriptOnce` components. The conformance tests for them are removed as well. Some
   `isServer` branches remain in the core as dead code.

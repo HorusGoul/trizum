@@ -1,3 +1,4 @@
+import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -14,6 +15,7 @@ import { PartySettingsHeader } from "./-components/PartySettingsHeader.js";
 import type { PartyDetailsFormValues } from "./-components/types.js";
 
 export const Route = createFileRoute("/party_/$partyId/settings/details")({
+  parent: partySettingsParent,
   component: PartyDetailsSettings,
 });
 
@@ -22,10 +24,7 @@ function PartyDetailsSettings() {
   const router = useRouter();
   const { party, updateDetails } = useParty(partyId);
 
-  const returnToSettings = useBackNavigation({
-    to: "/party/$partyId/settings",
-    params: { partyId },
-  });
+  const returnToSettings = useBackNavigation();
 
   const formId = useId();
   // Finish persistence after departure, but discard this form's completion UI.
@@ -81,10 +80,6 @@ function PartyDetailsSettings() {
     <div className="flex min-h-full flex-col">
       <PartySettingsHeader
         title={<Trans>Party details</Trans>}
-        fallbackOptions={{
-          to: "/party/$partyId/settings",
-          params: { partyId },
-        }}
         submitButton={
           <form.Subscribe
             selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}

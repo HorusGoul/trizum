@@ -235,10 +235,24 @@ export interface StackRouteOption {
    */
   presentation?: RoutePresentation | (() => RoutePresentation)
   /**
-   * The path to mount under this route when it is a modal with nothing below it, as after a
-   * deep link or a reload.
+   * The screen Back leads to when there is no history behind this one, as after a deep link,
+   * a reload or a launch straight into it. A stack mounts it underneath, so a back gesture
+   * can reveal it. A child route inherits it from the nearest parent that sets it; a route
+   * without one is a root, where Back leaves the app.
    */
-  presentationBackground?: string
+  parent?: RouteParent | ((context: RouteParentContext) => RouteParent | undefined)
+}
+
+/** A route's logical parent: an href, or a destination the router builds one from. */
+export type RouteParent =
+  | string
+  | { to: string; params?: Record<string, string>; search?: Record<string, unknown> }
+
+export interface RouteParentContext {
+  /** The path params of the location whose parent is asked for. */
+  params: Record<string, string>
+  /** Its parsed search, before any route validated it. */
+  search: Record<string, unknown>
 }
 
 export type UpdatableStaticRouteOption = ({} extends StaticDataRouteOption

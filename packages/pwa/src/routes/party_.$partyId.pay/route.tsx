@@ -1,3 +1,4 @@
+import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -24,6 +25,7 @@ interface PaySearchParams {
 }
 
 export const Route = createFileRoute("/party_/$partyId/pay")({
+  parent: partyBalancesParent,
   component: RouteComponent,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): PaySearchParams => {
@@ -88,7 +90,7 @@ function RouteComponent() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/party/$partyId" }} />
+        <BackButton />
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           {isFromMe ? <Trans>Pay</Trans> : <Trans>Mark as paid</Trans>}
         </h1>

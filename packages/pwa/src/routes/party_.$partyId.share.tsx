@@ -1,3 +1,4 @@
+import { partyParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
@@ -15,6 +16,7 @@ import { getAppLink } from "#src/lib/link.ts";
 import { getSupportedLocale, type SupportedLocale } from "#src/lib/locales.js";
 
 export const Route = createFileRoute("/party_/$partyId/share")({
+  parent: partyParent,
   component: RouteComponent,
   pendingComponent: PartyPendingComponent,
   loader: async () => {
@@ -56,7 +58,7 @@ function RouteComponent() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/party/$partyId" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Share party</Trans>

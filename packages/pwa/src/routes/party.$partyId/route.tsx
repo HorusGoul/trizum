@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -31,6 +32,7 @@ interface PartyByIdSearchParams extends AiInviteSearch {
 }
 
 export const Route = createFileRoute("/party/$partyId")({
+  parent: parentAt("/"),
   component: PartyById,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search: AppSearch): PartyByIdSearchParams => {
@@ -141,7 +143,7 @@ function PartyById() {
   return (
     <div className="flex h-full max-h-full flex-col">
       <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/" }} />
+        <BackButton />
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           {[party.symbol, party.name].filter((v) => !!v).join(" ")}
         </h1>

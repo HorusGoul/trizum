@@ -39,6 +39,7 @@ import type { AnyRouteMatch as PublicRouteMatch } from './matches'
 import type {
   AnyContext as RouteAnyContext,
   AnyRoute,
+  RouteParent,
   RoutePresentation,
   StackRouteOption,
 } from './route'
@@ -1453,7 +1454,15 @@ export class RouterCore<
     return this.buildAndCommitLocation({ to, href, publicHref, ...rest })
   }
 
+  /**
+   * Goes back in history. With no history behind the current location, replaces it with its
+   * logical parent instead, when its route declares one.
+   */
   back() {
+    if (!this.history.canGoBack()) {
+      const parent = this.getParent(this.history.location)
+      if (parent !== undefined) return this.history.replace(parent)
+    }
     return this.history.back()
   }
   forward() {
@@ -1803,21 +1812,40 @@ export class RouterCore<
    * How a stack of screens should present the route at this path, read from the deepest
    * matched route that sets `presentation`.
    */
-  getPresentation(pathname: string): {
-    presentation: RoutePresentation
-    background: string | undefined
-  } {
+  getPresentation(pathname: string): RoutePresentation {
     const routes = this.getMatchedRoutes(pathname)[0] as Array<AnyRoute>
     for (let index = routes.length - 1; index >= 0; index--) {
       const options = routes[index]!.options as StackRouteOption | undefined
       const presentation = options?.presentation
       if (presentation === undefined) continue
-      return {
-        presentation: typeof presentation === 'function' ? presentation() : presentation,
-        background: options?.presentationBackground,
-      }
+      return typeof presentation === 'function' ? presentation() : presentation
     }
-    return { presentation: 'screen', background: undefined }
+    return 'screen'
+  }
+
+  /**
+   * The href of the logical parent of a location, read from the deepest matched route that
+   * sets `parent`. `undefined` for a root, and for a parent that is the location itself.
+   */
+  getParent(location: { pathname: string; search?: string }): string | undefined {
+    const [routes, params] = this.getMatchedRoutes(location.pathname) as unknown as [
+      Array<AnyRoute>,
+      Record<string, string>,
+    ]
+    for (let index = routes.length - 1; index >= 0; index--) {
+      const option = (routes[index]!.options as StackRouteOption | undefined)?.parent
+      if (option === undefined) continue
+      const parseSearch = this.options.parseSearch ?? defaultParseSearch
+      const parent: RouteParent | undefined =
+        typeof option === 'function'
+          ? option({ params, search: parseSearch(location.search ?? '') })
+          : option
+      if (parent === undefined) return undefined
+      const href =
+        typeof parent === 'string' ? parent : this.buildLocation(parent as any).href
+      return href === location.pathname + (location.search ?? '') ? undefined : href
+    }
+    return undefined
   }
 
   getMatchedRoutes(pathname: string): ReturnType<GetMatchRoutesFn> {

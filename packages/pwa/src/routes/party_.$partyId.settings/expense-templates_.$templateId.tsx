@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -31,6 +32,7 @@ import { ExpenseTemplateEditorHeader } from "./-components/ExpenseTemplateEditor
 import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
 
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates_/$templateId")({
+  parent: ({ params }) => parentAt("/party/$partyId/settings/expense-templates", params),
   component: ExpenseTemplateEditor,
 });
 
@@ -84,10 +86,7 @@ function ExpenseTemplateEditor() {
     throw notFound();
   }
 
-  const returnToTemplates = useBackNavigation({
-    to: "/party/$partyId/settings/expense-templates",
-    params: { partyId },
-  });
+  const returnToTemplates = useBackNavigation();
 
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
   const formId = useId();
