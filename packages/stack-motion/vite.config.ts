@@ -5,7 +5,7 @@ export default defineConfig({
     tasks: {
       build: {
         command: "NODE_ENV=production tsc -b tsconfig.json --force",
-        dependsOn: ["@trizum/router-workspace#build"],
+        dependsOn: ["@trizum/router-dev#build"],
         cache: {
           input: ["src/**", "tsconfig.json", "!dist/**", "!**/*.tsbuildinfo"],
           output: ["dist/**"],
@@ -13,7 +13,7 @@ export default defineConfig({
       },
       check: {
         command: "vp check .",
-        dependsOn: ["@trizum/router-workspace#build"],
+        dependsOn: ["@trizum/router-dev#build"],
       },
     },
   },

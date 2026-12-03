@@ -1,4 +1,5 @@
-The packages under ./packages are a fork of speedy-router
+The packages @trizum/router, @trizum/router-core, @trizum/router-history and
+@trizum/router-plugin (sibling directories of this one) are a fork of speedy-router
 (https://github.com/anonrig/router) by Yagiz Nizipli, taken at commit
 f5e7e36c1434bc2f36838d689df2c4b2d2693117 and licensed under the MIT License.
 

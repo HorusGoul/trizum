@@ -1,8 +1,8 @@
 {
-  "name": "@trizum/router-plugin",
+  "name": "@trizum/router-history",
   "version": "0.1.0",
   "private": true,
-  "description": "Vite plugin and route tree generator for @trizum/router.",
+  "description": "Browser, hash and memory history for @trizum/router.",
   "license": "MIT",
   "author": "Horus Lugo <hola@horus.dev> (https://horus.dev)",
   "contributors": [
@@ -22,16 +22,9 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./vite": {
-      "types": "./dist/vite.d.ts",
-      "default": "./dist/vite.js"
-    },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "oxc-parser": "^0.144.0"
-  },
   "devDependencies": {
-    "vite": "catalog:"
+    "@types/node": "catalog:"
   }
 }

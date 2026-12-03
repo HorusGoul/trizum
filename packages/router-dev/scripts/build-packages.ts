@@ -8,17 +8,19 @@ import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { build } from 'vite'
 
-const repo = join(import.meta.dirname, '..')
+const dev = join(import.meta.dirname, '..')
+// The four router packages are siblings of this one under packages/.
+const repo = join(dev, '..')
 
 const packages = [
   {
-    dir: 'packages/history',
-    src: 'packages/history/src',
+    dir: 'router-history',
+    src: 'router-history/src',
     entries: ['index.ts'],
   },
   {
-    dir: 'packages/router-core',
-    src: 'packages/router-core/src',
+    dir: 'router-core',
+    src: 'router-core/src',
     entries: [
       'index.ts',
       'is-server.ts',
@@ -29,8 +31,8 @@ const packages = [
     ],
   },
   {
-    dir: 'packages/react-router',
-    src: 'packages/react-router/src',
+    dir: 'router',
+    src: 'router/src',
     entries: [
       'index.ts',
       'warm.ts',
@@ -39,8 +41,8 @@ const packages = [
     ],
   },
   {
-    dir: 'packages/router-plugin',
-    src: 'packages/router-plugin/src',
+    dir: 'router-plugin',
+    src: 'router-plugin/src',
     entries: ['index.ts', 'vite.ts'],
   },
 ] as const
@@ -58,7 +60,7 @@ async function emitJs(pkg: (typeof packages)[number]) {
   await build({
     configFile: false,
     envDir: false,
-    root: repo,
+    root: dev,
     logLevel: 'warn',
     define: {},
     build: {
@@ -91,7 +93,7 @@ function emitDts(pkg: (typeof packages)[number]) {
   const result = spawnSync(
     process.execPath,
     [
-      join(repo, 'node_modules/typescript/bin/tsc'),
+      join(dev, 'node_modules/typescript/bin/tsc'),
       '-p',
       join(repo, pkg.dir, 'tsconfig.build.json'),
       '--pretty',
@@ -123,7 +125,7 @@ async function main() {
     ? process.argv[process.argv.indexOf('--package') + 1]
     : undefined
   const selected = only
-    ? packages.filter((pkg) => pkg.dir === `packages/${only}` || pkg.dir.endsWith(`/${only}`))
+    ? packages.filter((pkg) => pkg.dir === only)
     : [...packages]
   if (only && selected.length === 0) {
     throw new Error(`unknown package: ${only}`)

@@ -50,6 +50,7 @@
     "@trizum/react-suspense-cache": "workspace:*",
     "@trizum/revenuecat-api": "workspace:*",
     "@trizum/router": "workspace:*",
+    "@trizum/router-history": "workspace:*",
     "@trizum/stack-motion": "workspace:*",
     "@trizum/ui": "workspace:*",
     "barcode-detector": "catalog:",

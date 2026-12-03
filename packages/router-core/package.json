@@ -53,5 +53,8 @@
   },
   "dependencies": {
     "@trizum/router-history": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:"
   }
 }

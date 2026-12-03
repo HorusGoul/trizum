@@ -1,7 +1,7 @@
 import { defineConfig } from "vite-plus";
 
-// The router fork keeps upstream's layout: four packages under ./packages, built and tested
-// from here. Tests run through vitest.config.ts, not this file.
+// Builds and tests the four router packages, which are siblings of this one. Tests run through
+// vitest.config.ts, not this file.
 export default defineConfig({
   run: {
     tasks: {
@@ -10,13 +10,16 @@ export default defineConfig({
         command: "node scripts/build-packages.ts",
         cache: {
           input: [
-            "packages/*/src/**",
-            "packages/*/package.json",
-            "packages/*/tsconfig.build.json",
+            "../router/src/**",
+            "../router-core/src/**",
+            "../router-history/src/**",
+            "../router-plugin/src/**",
+            "../router*/package.json",
+            "../router*/tsconfig.build.json",
             "scripts/build-packages.ts",
             "tsconfig.build.json",
           ],
-          output: ["packages/*/dist/**"],
+          output: ["../router/dist/**", "../router-core/dist/**", "../router-history/dist/**", "../router-plugin/dist/**"],
         },
       },
       test: {

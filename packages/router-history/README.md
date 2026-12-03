@@ -1,8 +1,8 @@
 # @trizum/router-history
 
-Browser, hash and memory history for [`@trizum/router`](../react-router).
+Browser, hash and memory history for [`@trizum/router`](../router).
 
-Built and tested from the workspace in [`packages/router`](../../README.md).
+Built and tested from [`packages/router-dev`](../router-dev). See [`@trizum/router`](../router/README.md) for the overview.
 
 ## Origin and license
 
@@ -11,4 +11,4 @@ taken at commit `f5e7e36c`. speedy-router is an original, MIT-licensed implement
 [TanStack Router](https://github.com/TanStack/router) API (MIT, Tanner Linsley).
 
 Changes made since the fork are part of trizum and are also MIT licensed. See [LICENSE](./LICENSE)
-and the workspace [NOTICE](../../NOTICE).
+and [NOTICE](../router-dev/NOTICE).

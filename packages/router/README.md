@@ -1,4 +1,4 @@
-# trizum router
+# @trizum/router
 
 A fork of [speedy-router](https://github.com/anonrig/router), which is a from-scratch
 implementation of the [TanStack Router](https://github.com/TanStack/router) API. trizum owns this
@@ -10,10 +10,11 @@ its own.
 
 | Package | Directory | What it is |
 | --- | --- | --- |
-| `@trizum/router` | [`packages/react-router`](./packages/react-router) | React bindings: `RouterProvider`, `Link`, hooks |
-| `@trizum/router-core` | [`packages/router-core`](./packages/router-core) | Matcher, navigation, loaders, search params |
-| `@trizum/router-history` | [`packages/history`](./packages/history) | Browser, hash and memory history |
-| `@trizum/router-plugin` | [`packages/router-plugin`](./packages/router-plugin) | Route tree generator and Vite plugin |
+| `@trizum/router` | this directory | React bindings: `RouterProvider`, `Link`, hooks |
+| `@trizum/router-core` | [`packages/router-core`](../router-core) | Matcher, navigation, loaders, search params |
+| `@trizum/router-history` | [`packages/router-history`](../router-history) | Browser, hash and memory history |
+| `@trizum/router-plugin` | [`packages/router-plugin`](../router-plugin) | Route tree generator and Vite plugin |
+| `@trizum/router-dev` | [`packages/router-dev`](../router-dev) | Build script, test setup and the TanStack conformance suite |
 
 The PWA still imports the router as `@tanstack/react-router`; its `package.json` aliases that name
 to `@trizum/router`. New code imports `@trizum/router` directly.
@@ -34,7 +35,7 @@ to `@trizum/router`. New code imports `@trizum/router` directly.
 
 ## Working on it
 
-Run these from this directory.
+Run these from [`packages/router-dev`](../router-dev), which builds and tests all four packages.
 
 | Task | Command |
 | --- | --- |
@@ -50,8 +51,8 @@ The conformance tests are TanStack Router's own tests, run against this implemen
 safety net for any change to the navigation core, and they are not part of the repository's
 `vp run test`.
 
-The directory is excluded from the repository's lint and format checks for now: it keeps upstream's
-formatting and its own lint configuration.
+These five packages are excluded from the repository's lint and format checks for now: they keep
+upstream's formatting.
 
 ## What differs from upstream
 
@@ -69,4 +70,4 @@ formatting and its own lint configuration.
 
 Forked at commit `f5e7e36c1434bc2f36838d689df2c4b2d2693117`. speedy-router is MIT licensed, by Yagiz
 Nizipli; TanStack Router is MIT licensed, by Tanner Linsley. See [LICENSE](./LICENSE) and
-[NOTICE](./NOTICE).
+[NOTICE](../router-dev/NOTICE).

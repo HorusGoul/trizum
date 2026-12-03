@@ -30,29 +30,29 @@ function resolveUnder(baseDir: string, rest: string) {
 const specialSubpaths: Record<string, string> = {
   '@tanstack/router-core/new-process-route-tree': resolve(
     root,
-    'packages/router-core/src/new-process-route-tree.ts',
+    '../router-core/src/new-process-route-tree.ts',
   ),
-  '@tanstack/router-core/isServer': resolve(root, 'packages/router-core/src/is-server.ts'),
-  '@tanstack/router-core/warm': resolve(root, 'packages/router-core/src/warm.ts'),
+  '@tanstack/router-core/isServer': resolve(root, '../router-core/src/is-server.ts'),
+  '@tanstack/router-core/warm': resolve(root, '../router-core/src/warm.ts'),
   '@tanstack/router-core/scroll-restoration-script': resolve(
     root,
-    'packages/router-core/src/scroll-restoration-script/server.ts',
+    '../router-core/src/scroll-restoration-script/server.ts',
   ),
-  '@trizum/router-core/isServer': resolve(root, 'packages/router-core/src/is-server.ts'),
+  '@trizum/router-core/isServer': resolve(root, '../router-core/src/is-server.ts'),
   '@trizum/router-core/scroll-restoration-script': resolve(
     root,
-    'packages/router-core/src/scroll-restoration-script/server.ts',
+    '../router-core/src/scroll-restoration-script/server.ts',
   ),
   '@tanstack/react-router/ssr/renderRouterToStream': resolve(
     root,
-    'packages/react-router/src/ssr/render-router-to-stream.tsx',
+    '../router/src/ssr/render-router-to-stream.tsx',
   ),
   '@tanstack/react-router/ssr/RouterClient': resolve(
     root,
-    'packages/react-router/src/ssr/router-client.tsx',
+    '../router/src/ssr/router-client.tsx',
   ),
-  '@tanstack/react-router/ClientOnly': resolve(root, 'packages/react-router/src/client-only.tsx'),
-  '@tanstack/react-router/Scripts': resolve(root, 'packages/react-router/src/scripts.tsx'),
+  '@tanstack/react-router/ClientOnly': resolve(root, '../router/src/client-only.tsx'),
+  '@tanstack/react-router/Scripts': resolve(root, '../router/src/scripts.tsx'),
 }
 
 function stripQuery(id: string) {
@@ -68,25 +68,25 @@ function resolveTanstackId(id: string) {
 
   if (id.startsWith('@tanstack/router-core/')) {
     return resolveUnder(
-      resolve(root, 'packages/router-core/src'),
+      resolve(root, '../router-core/src'),
       id.slice('@tanstack/router-core/'.length),
     )
   }
   if (id.startsWith('@trizum/router-core/')) {
     return resolveUnder(
-      resolve(root, 'packages/router-core/src'),
+      resolve(root, '../router-core/src'),
       id.slice('@trizum/router-core/'.length),
     )
   }
   if (id.startsWith('@tanstack/react-router/')) {
     return resolveUnder(
-      resolve(root, 'packages/react-router/src'),
+      resolve(root, '../router/src'),
       id.slice('@tanstack/react-router/'.length),
     )
   }
   if (id.startsWith('@trizum/router/')) {
     return resolveUnder(
-      resolve(root, 'packages/react-router/src'),
+      resolve(root, '../router/src'),
       id.slice('@trizum/router/'.length),
     )
   }
@@ -154,128 +154,128 @@ export function tanstackSubpathPlugin(): Plugin {
 export const tanstackAliases = [
   {
     find: '@tanstack/router-core/path',
-    replacement: resolve(root, 'packages/router-core/src/path.ts'),
+    replacement: resolve(root, '../router-core/src/path.ts'),
   },
   {
     find: '@tanstack/router-core/qss',
-    replacement: resolve(root, 'packages/router-core/src/qss.ts'),
+    replacement: resolve(root, '../router-core/src/qss.ts'),
   },
   {
     find: '@tanstack/router-core/utils',
-    replacement: resolve(root, 'packages/router-core/src/utils.ts'),
+    replacement: resolve(root, '../router-core/src/utils.ts'),
   },
   {
     find: '@tanstack/router-core/lru-cache',
-    replacement: resolve(root, 'packages/router-core/src/utils.ts'),
+    replacement: resolve(root, '../router-core/src/utils.ts'),
   },
   {
     find: /^@tanstack\/router-core\/new-process-route-tree$/,
-    replacement: resolve(root, 'packages/router-core/src/new-process-route-tree.ts'),
+    replacement: resolve(root, '../router-core/src/new-process-route-tree.ts'),
   },
   {
     find: '@tanstack/router-core/isServer',
-    replacement: resolve(root, 'packages/router-core/src/is-server.ts'),
+    replacement: resolve(root, '../router-core/src/is-server.ts'),
   },
   {
     find: /^@tanstack\/router-core\/scroll-restoration-script$/,
-    replacement: resolve(root, 'packages/router-core/src/scroll-restoration-script/server.ts'),
+    replacement: resolve(root, '../router-core/src/scroll-restoration-script/server.ts'),
   },
   {
     find: '@trizum/router-core/isServer',
-    replacement: resolve(root, 'packages/router-core/src/is-server.ts'),
+    replacement: resolve(root, '../router-core/src/is-server.ts'),
   },
   {
     find: /^@trizum\/router-core\/scroll-restoration-script$/,
-    replacement: resolve(root, 'packages/router-core/src/scroll-restoration-script/server.ts'),
+    replacement: resolve(root, '../router-core/src/scroll-restoration-script/server.ts'),
   },
   {
     find: '@tanstack/router-core/ssr/server',
-    replacement: resolve(root, 'packages/router-core/src/ssr/server.ts'),
+    replacement: resolve(root, '../router-core/src/ssr/server.ts'),
   },
   {
     find: '@tanstack/router-core/ssr/client',
-    replacement: resolve(root, 'packages/router-core/src/ssr/client.ts'),
+    replacement: resolve(root, '../router-core/src/ssr/client.ts'),
   },
   {
     find: '@tanstack/router-core/ssr/ssr-match-id',
-    replacement: resolve(root, 'packages/router-core/src/ssr/ssr-match-id.ts'),
+    replacement: resolve(root, '../router-core/src/ssr/ssr-match-id.ts'),
   },
   {
     find: '@tanstack/react-router/ssr/renderRouterToStream',
-    replacement: resolve(root, 'packages/react-router/src/ssr/render-router-to-stream.tsx'),
+    replacement: resolve(root, '../router/src/ssr/render-router-to-stream.tsx'),
   },
   {
     find: '@tanstack/react-router/ssr/RouterClient',
-    replacement: resolve(root, 'packages/react-router/src/ssr/router-client.tsx'),
+    replacement: resolve(root, '../router/src/ssr/router-client.tsx'),
   },
   {
     find: '@tanstack/react-router/ssr/server',
-    replacement: resolve(root, 'packages/react-router/src/ssr/server.ts'),
+    replacement: resolve(root, '../router/src/ssr/server.ts'),
   },
   {
     find: '@tanstack/react-router/ssr/client',
-    replacement: resolve(root, 'packages/react-router/src/ssr/client.ts'),
+    replacement: resolve(root, '../router/src/ssr/client.ts'),
   },
   {
     find: '@tanstack/react-router/ClientOnly',
-    replacement: resolve(root, 'packages/react-router/src/client-only.tsx'),
+    replacement: resolve(root, '../router/src/client-only.tsx'),
   },
   {
     find: '@tanstack/react-router/Scripts',
-    replacement: resolve(root, 'packages/react-router/src/scripts.tsx'),
+    replacement: resolve(root, '../router/src/scripts.tsx'),
   },
   {
     find: '@trizum/router-core/ssr/server',
-    replacement: resolve(root, 'packages/router-core/src/ssr/server.ts'),
+    replacement: resolve(root, '../router-core/src/ssr/server.ts'),
   },
   {
     find: '@trizum/router-core/ssr/client',
-    replacement: resolve(root, 'packages/router-core/src/ssr/client.ts'),
+    replacement: resolve(root, '../router-core/src/ssr/client.ts'),
   },
   {
     find: '@trizum/router-core/is-server',
-    replacement: resolve(root, 'packages/router-core/src/is-server.ts'),
+    replacement: resolve(root, '../router-core/src/is-server.ts'),
   },
   {
     find: '@trizum/router-core/warm',
-    replacement: resolve(root, 'packages/router-core/src/warm.ts'),
+    replacement: resolve(root, '../router-core/src/warm.ts'),
   },
   {
     find: '@tanstack/router-core/warm',
-    replacement: resolve(root, 'packages/router-core/src/warm.ts'),
+    replacement: resolve(root, '../router-core/src/warm.ts'),
   },
   {
     find: '@trizum/router/warm',
-    replacement: resolve(root, 'packages/react-router/src/warm.ts'),
+    replacement: resolve(root, '../router/src/warm.ts'),
   },
   {
     find: '@trizum/router-core/path',
-    replacement: resolve(root, 'packages/router-core/src/path.ts'),
+    replacement: resolve(root, '../router-core/src/path.ts'),
   },
   {
     find: '@trizum/router-core/qss',
-    replacement: resolve(root, 'packages/router-core/src/qss.ts'),
+    replacement: resolve(root, '../router-core/src/qss.ts'),
   },
-  { find: /^@trizum\/router-history$/, replacement: resolve(root, 'packages/history/src/index.ts') },
+  { find: /^@trizum\/router-history$/, replacement: resolve(root, '../router-history/src/index.ts') },
   {
     find: /^@trizum\/router-core$/,
-    replacement: resolve(root, 'packages/router-core/src/index.ts'),
+    replacement: resolve(root, '../router-core/src/index.ts'),
   },
   {
     find: /^@trizum\/router$/,
-    replacement: resolve(root, 'packages/react-router/src/index.ts'),
+    replacement: resolve(root, '../router/src/index.ts'),
   },
-  { find: /^@tanstack\/history$/, replacement: resolve(root, 'packages/history/src/index.ts') },
+  { find: /^@tanstack\/history$/, replacement: resolve(root, '../router-history/src/index.ts') },
   {
     find: /^@tanstack\/router-core$/,
-    replacement: resolve(root, 'packages/router-core/src/index.ts'),
+    replacement: resolve(root, '../router-core/src/index.ts'),
   },
   {
     find: /^@tanstack\/react-router$/,
-    replacement: resolve(root, 'packages/react-router/src/index.ts'),
+    replacement: resolve(root, '../router/src/index.ts'),
   },
   {
     find: /^@tanstack\/react-store$/,
-    replacement: resolve(root, 'packages/react-router/src/react-store.ts'),
+    replacement: resolve(root, '../router/src/react-store.ts'),
   },
 ]
