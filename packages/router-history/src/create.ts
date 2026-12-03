@@ -68,12 +68,22 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
   let committedNavigationId = 0
 
   const notify = (action: SubscriberHistoryAction) => {
+    const previousIndex = location.state[STATE_INDEX]
     location = opts.getLocation()
     // A pop takes ownership only once it has actually landed. opts.back, opts.go,
     // and opts.forward can return before the pop is applied, and a popstate
     // blocker may still reject it, so claiming ownership at call time would retire
     // an in-flight blocked push that is still valid.
-    if (action.type !== 'PUSH' && action.type !== 'REPLACE') {
+    //
+    // It also has to have moved. A pop between two native entries that share one
+    // router index is not a traversal the router knows about: an app that keeps a
+    // guard entry of its own (to catch Back while a sheet is open) removes it from
+    // inside a push blocker, and that push must still commit.
+    if (
+      action.type !== 'PUSH' &&
+      action.type !== 'REPLACE' &&
+      location.state[STATE_INDEX] !== previousIndex
+    ) {
       committedNavigationId = ++navigationId
     }
     if (subscribers.size === 0) return

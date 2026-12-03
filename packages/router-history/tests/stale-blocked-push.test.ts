@@ -179,6 +179,27 @@ describe('browser history pops only retire a pending blocked push when they comm
     history.destroy()
   })
 
+  test('a pop between native entries of one router index keeps a push released after it', async () => {
+    // An app can keep an extra native entry at the same router index, such as a guard that
+    // catches Back while a sheet is open, and pop it from inside a push blocker.
+    const harness = createBrowserHistoryHarness()
+    const { history } = harness
+    await popTo(harness, 1, '/second')
+
+    const blocker = blockPushUntilReleased(history, false)
+    const pending = Promise.resolve(history.push('/pending'))
+
+    // Same index, same location: the app's own entry went away, nothing was traversed.
+    await popTo(harness, 1, '/second')
+
+    blocker.release(false)
+    await pending
+
+    expect(history.location.pathname).toBe('/pending')
+    expect(history.location.state.__TSR_index).toBe(2)
+    history.destroy()
+  })
+
   test('a pop that commits drops a push released after it', async () => {
     const harness = createBrowserHistoryHarness()
     const { history } = harness
