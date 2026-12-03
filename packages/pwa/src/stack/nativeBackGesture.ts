@@ -1,12 +1,10 @@
-// PROTOTYPE — throwaway. See ./README.md.
-//
 // Android: connects the system back gesture (PredictiveBackPlugin in the
 // mobile wrapper) to the app's back gesture. iOS needs nothing here: its edge
-// swipe is the JS strip in StackHost, which works inside the web view.
+// swipe is the EdgeSwipe strip, which works inside the web view.
 
 import { App } from "@capacitor/app";
 import { registerPlugin, type PluginListenerHandle } from "@capacitor/core";
-import type { BackGesture } from "./backGesture.ts";
+import type { BackGesture } from "@trizum/stack-motion";
 
 interface BackEvent {
   progress: number;

@@ -1,0 +1,42 @@
+{
+  "name": "@trizum/stack-motion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Animates a @trizum/router stack: push and pop transitions, the back gesture, and the edge swipe that starts it.",
+  "keywords": [],
+  "license": "MIT",
+  "author": "Horus Lugo <hola@horus.dev> (https://horus.dev)",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "cleanup": "rm -rf dist",
+    "dev": "tsc -b tsconfig.json --watch"
+  },
+  "dependencies": {
+    "@trizum/router": "workspace:*",
+    "motion": "catalog:"
+  },
+  "devDependencies": {
+    "@trizum/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "@typescript/native": "catalog:",
+    "react": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
+}

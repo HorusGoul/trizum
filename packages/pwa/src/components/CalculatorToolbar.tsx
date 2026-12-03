@@ -16,7 +16,7 @@ import { cn } from "@trizum/ui/utils";
 import { suppressCalculatorAutoOpen } from "./calculatorAutoOpenSuppression.ts";
 import type { CalculatorSelectionRange } from "#src/hooks/useCalculatorMode.ts";
 import type { MediaFile } from "#src/models/media.ts";
-import { SheetBackGestureTarget } from "#src/prototypes/stackNavigator/SheetBackGestureTarget.tsx";
+import { SheetBackGestureTarget } from "#src/stack/SheetBackGestureTarget.tsx";
 import { useUNSAFE_PortalContext } from "react-aria";
 
 const DRAG_THRESHOLD = 20; // Minimum pixels to trigger a cursor move

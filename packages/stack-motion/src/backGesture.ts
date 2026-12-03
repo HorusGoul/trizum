@@ -1,11 +1,9 @@
-// PROTOTYPE — throwaway. See ./README.md.
-//
 // The one place a back gesture enters the app. Whatever is on top answers it:
 // an open sheet is dragged closed, then an overlay kept in the screen's URL,
 // otherwise the stack peeks the screen below or closes the modal entry. With
 // nothing to animate, a committed gesture is a plain history back.
 
-import type { StackPresenter } from "./stackPresenter.ts";
+import type { StackPresenter } from "./stackPresenter.js";
 
 interface GestureTarget {
   update: (progress: number) => void;

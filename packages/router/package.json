@@ -6,7 +6,6 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:packages": "node scripts/build-packages.ts",
     "test:tanstack": "node scripts/test-tanstack.mjs",
     "test:tanstack-core": "vitest run --config vitest.tanstack.config.ts tests/tanstack-core",
     "test:tanstack-core:ci": "NODE_OPTIONS='--max-old-space-size=4096' vitest run --config vitest.tanstack.config.ts --pool=forks --maxWorkers=1 tests/tanstack-core",

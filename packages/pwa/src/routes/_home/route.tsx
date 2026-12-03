@@ -24,7 +24,7 @@ import { NoActivePartiesCard } from "#src/routes/index/-components/NoActiveParti
 import { HomeBanner } from "#src/routes/index/-components/HomeBanner.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { getAuthSessionStatus } from "#src/lib/authSessionStatus.ts";
-import { StackPresentationContext } from "#src/prototypes/stackNavigator/stackPresentationContext.ts";
+import { useStackPresentation } from "@trizum/router/stack";
 
 interface HomeSearch {
   premium?: boolean;
@@ -43,7 +43,7 @@ function Home() {
   const { update, isUpdateAvailable, isUpdating, checkForUpdate } = use(UpdateContext);
   const session = useAppSession();
   const location = useLocation();
-  const stackPresentation = use(StackPresentationContext);
+  const stackPresentation = useStackPresentation();
 
   const showPartyHub = activeCount > 0 || archivedCount > 0;
   const hasCloudSyncChild = location.pathname === "/settings/cloud-sync";

@@ -4,7 +4,7 @@ import { useMediaFileObjectUrls } from "#src/hooks/useMediaFile.ts";
 import MediaGallery, { MediaGalleryImage } from "@trizum/ui/MediaGallery";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import type { MediaFile } from "#src/models/media.ts";
-import { useFadeOutBackGesture } from "#src/prototypes/stackNavigator/backGestureTargets.ts";
+import { useFadeOutBackGesture } from "@trizum/stack-motion";
 
 export interface RouteMediaGalleryProps {
   /** List of photo IDs to display in the gallery */

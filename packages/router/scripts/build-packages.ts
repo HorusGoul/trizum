@@ -35,6 +35,7 @@ const packages = [
       'index.ts',
       'warm.ts',
       'client-only.tsx',
+      'stack/index.ts',
     ],
   },
   {

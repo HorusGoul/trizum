@@ -15,8 +15,22 @@ its own.
 | `@trizum/router-history` | [`packages/history`](./packages/history) | Browser, hash and memory history |
 | `@trizum/router-plugin` | [`packages/router-plugin`](./packages/router-plugin) | Route tree generator and Vite plugin |
 
-The PWA still imports `@tanstack/react-router` and `@tanstack/router-plugin`; its `package.json`
-aliases those names to the packages here.
+The PWA still imports the router as `@tanstack/react-router`; its `package.json` aliases that name
+to `@trizum/router`. New code imports `@trizum/router` directly.
+
+## The stack
+
+`@trizum/router/stack` turns the router into a stack of screens:
+
+- `createStack({ history, createRouter })` maps one history onto a stack of entries. Each entry has
+  its own router, frozen at the location the screen was left at, so the screen below stays alive
+  with its state and scroll. A route's `presentation` decides whether it opens as a screen or as a
+  modal over the one below.
+- `StackProvider` renders it, in place of `RouterProvider`. Without a `driver`, screens swap at once.
+- `StackDriver` is the interface an animation layer implements: it receives each screen's elements
+  and tells the stack when a transition has finished. `@trizum/stack-motion` is the one trizum uses.
+- `useBackTarget` registers something open inside a screen that a back gesture should close first.
+- `useStackPresentation` tells a component how its screen is presented.
 
 ## Working on it
 
@@ -24,7 +38,7 @@ Run these from this directory.
 
 | Task | Command |
 | --- | --- |
-| Build all four packages | `vp run build:packages` |
+| Build all four packages | `vp run build` |
 | The fork's own tests | `vp run test` |
 | TanStack conformance tests | `vp run test:tanstack` |
 | Type tests | `vp run test:types` |

@@ -1,5 +1,3 @@
-// PROTOTYPE — throwaway. See ./README.md.
-//
 // Drives the visual transition between the two screens involved in a push, a
 // pop, or a back gesture. `begin` / `update` / `end` is the interface a native
 // gesture source (Android predictive back, an iOS edge pan) would call.
@@ -10,7 +8,8 @@
 // transform and opacity, so they run on the compositor while a new screen
 // mounts on the main thread, and they can be caught mid-flight by a new gesture.
 
-import type { StackCoordinator } from "./stackCoordinator.ts";
+import type { AnyRouter } from "@trizum/router";
+import type { Stack, StackDriver, StackSnapshot } from "@trizum/router/stack";
 
 export type TransitionStyle = "ios" | "android";
 
@@ -40,7 +39,7 @@ interface Frame {
   dim: { opacity: string };
 }
 
-const settingsKey = "__PROTOTYPE_stackNavigator_settings";
+const settingsKey = "__trizum_stack_motion_settings";
 
 /**
  * A critically damped spring over stack progress. No bounce: a full-screen page
@@ -130,10 +129,11 @@ function readSettings(style: TransitionStyle, useStored: boolean): PresenterSett
   }
 }
 
-export function createStackPresenter<Router>(
-  coordinator: StackCoordinator<Router>,
-  /** Resolves once the entry's screen has rendered its content. */
-  whenScreenReady: (router: Router) => Promise<void>,
+export function createStackPresenter<Router extends AnyRouter>(
+  coordinator: Pick<
+    Stack<Router>,
+    "getSnapshot" | "popWithoutTransition" | "finishTransition" | "whenScreenReady"
+  >,
   /** The platform's back motion, and whether the debug panel may override it. */
   { style, debug }: { style: TransitionStyle; debug: boolean },
 ) {
@@ -261,7 +261,7 @@ export function createStackPresenter<Router>(
 
   /** The screen in document flow is as tall as its content, so its centre is not the viewport's. */
   function isInFlow(element: HTMLElement) {
-    return element.dataset.prototypeScreen?.endsWith(":flow") === true;
+    return element.dataset.stackScreen?.endsWith(":flow") === true;
   }
 
   /** Scales happen around the middle of what is on screen, wherever the element's own box is. */
@@ -493,13 +493,33 @@ export function createStackPresenter<Router>(
     );
   }
 
-  return {
+  const presenter = {
     subscribe: (listener: () => void) => {
       listeners.add(listener);
 
       return () => listeners.delete(listener);
     },
     getState: () => state,
+    // What the stack host asks of its driver.
+    isMoving: () => state.phase !== "idle",
+    revealsBelow: () => state.phase === "gesture" || state.phase === "settling",
+    keepsBelowWarm: () => state.settings.below === "warm",
+    /** The layer that darkens the screen underneath while another moves over it. */
+    render: (snapshot: StackSnapshot<Router>) => (
+      <div
+        ref={(element) => {
+          dim = element;
+        }}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: snapshot.leaving ? 3 : 1,
+          background: "black",
+          opacity: 0,
+          pointerEvents: "none",
+        }}
+      />
+    ),
     /**
      * Jumps whatever is playing to its end state, and keeps anything queued
      * behind it instant, until the stack is idle again. A new back gesture
@@ -514,9 +534,6 @@ export function createStackPresenter<Router>(
     register: (id: number, slot: "screen" | "layer", element: HTMLElement | null) => {
       if (element) elements.set(`${id}:${slot}`, element);
       else elements.delete(`${id}:${slot}`);
-    },
-    registerDim: (element: HTMLElement | null) => {
-      dim = element;
     },
     setSettings: (patch: Partial<PresenterSettings>) => {
       const settings = { ...state.settings, ...patch };
@@ -666,7 +683,7 @@ export function createStackPresenter<Router>(
       const waitingSince = performance.now();
 
       void Promise.race([
-        whenScreenReady(top.router),
+        coordinator.whenScreenReady(top),
         new Promise((resolve) =>
           setTimeout(resolve, mode === "appear" ? APPEAR_WAIT_LIMIT_MS : PUSH_WAIT_LIMIT_MS),
         ),
@@ -681,6 +698,11 @@ export function createStackPresenter<Router>(
       });
     },
   };
+
+  // The host's `driver` prop takes this object as it is.
+  return presenter satisfies StackDriver<Router>;
 }
 
-export type StackPresenter = ReturnType<typeof createStackPresenter>;
+export type StackPresenter<Router extends AnyRouter = AnyRouter> = ReturnType<
+  typeof createStackPresenter<Router>
+>;

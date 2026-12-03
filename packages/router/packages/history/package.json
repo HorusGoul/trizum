@@ -23,8 +23,5 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
-  },
-  "scripts": {
-    "build": "node ../../scripts/build-packages.ts --package history"
   }
 }

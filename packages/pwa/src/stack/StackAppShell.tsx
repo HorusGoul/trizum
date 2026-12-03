@@ -1,5 +1,3 @@
-// PROTOTYPE — throwaway. See ./README.md.
-//
 // App-level pieces that the single-router app mounts in the root route. With
 // one router per screen they would mount once per screen, so the stack mounts
 // them once here and the root route skips them.
@@ -11,13 +9,13 @@ import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
 import { isProtectedAdRoute } from "#src/lib/advertising/advertisingPolicy.ts";
 import { trackPage } from "#src/lib/analytics.ts";
 import { AppShellHoistedContext } from "./appShellHoistedContext.ts";
-import type { StackCoordinator } from "./stackCoordinator.ts";
+import type { Stack } from "@trizum/router/stack";
 
 export function StackAppShell({
   coordinator,
   children,
 }: {
-  coordinator: StackCoordinator<RegisteredRouter>;
+  coordinator: Stack<RegisteredRouter>;
   children: ReactNode;
 }) {
   const top = useSyncExternalStore(coordinator.subscribe, () => coordinator.getSnapshot().top);

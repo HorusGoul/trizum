@@ -6,7 +6,7 @@ import { IconButton } from "@trizum/ui/IconButton";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { useRef } from "react";
-import { useFadeOutBackGesture } from "#src/prototypes/stackNavigator/backGestureTargets.ts";
+import { useFadeOutBackGesture } from "@trizum/stack-motion";
 
 export interface RouteQRScannerProps {
   /** Whether the scanner is open */

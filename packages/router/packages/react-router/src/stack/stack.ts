@@ -1,25 +1,24 @@
-// PROTOTYPE — throwaway. See ./README.md.
+// The stack of screens. Each entry gets its own router instance whose history is frozen at
+// that entry's location, so a screen that is no longer on top keeps rendering against the
+// state it had when it was left.
 //
-// Owns the stack of entries. Each entry gets its own router instance whose
-// history is frozen at that entry's location, so a screen that is no longer on
-// top keeps rendering against the state it had when it was left.
-//
-// One entry can span several browser history entries: opening an overlay that
-// lives in the URL of the same screen (the calculator, the media gallery) adds
-// a history entry but stays inside the entry, handled by its own router.
+// One entry can span several browser history entries: opening an overlay that lives in the
+// URL of the same screen (a calculator, a media gallery) adds a history entry but stays
+// inside the entry, handled by its own router.
 
-import { createHistory, type HistoryLocation, type RouterHistory } from "@tanstack/react-router";
+import { createHistory, type HistoryLocation, type RouterHistory } from "@trizum/router-history";
+import type { AnyRouter, RoutePresentation } from "@trizum/router-core";
 
 type ParsedHistoryState = HistoryLocation["state"];
 
 export interface EntryPresentation {
   /** `screen` replaces what is under it; `modal` sits over it and leaves it visible. */
-  presentation: "screen" | "modal";
+  presentation: RoutePresentation;
   /** What a modal shows underneath when nothing is under it, as on a deep link. */
   background: string | undefined;
 }
 
-export interface StackEntry<Router> extends EntryPresentation {
+export interface StackEntry<Router extends AnyRouter = AnyRouter> extends EntryPresentation {
   id: number;
   /** First browser history position (`__TSR_index`) this entry covers. */
   index: number;
@@ -36,7 +35,7 @@ export interface StackEntry<Router> extends EntryPresentation {
   synthetic: boolean;
 }
 
-export interface StackSnapshot<Router> {
+export interface StackSnapshot<Router extends AnyRouter = AnyRouter> {
   top: StackEntry<Router>;
   below: StackEntry<Router> | undefined;
   /** The entry that owns the document flow and the window scroll: the topmost screen. */
@@ -55,7 +54,7 @@ export interface StackSnapshot<Router> {
   log: string[];
 }
 
-const knownLocationsKey = "__PROTOTYPE_stackNavigator_locations";
+const knownLocationsKey = "__trizum_router_stack_locations";
 
 /** A browser history position: where it points and which entry (by first index) covers it. */
 type KnownLocation = { href: string; state: ParsedHistoryState; base: number };
@@ -76,25 +75,28 @@ function toLocation({ href, state }: Omit<KnownLocation, "base">): HistoryLocati
   return { href, pathname: url.pathname, search: url.search, hash: url.hash, state };
 }
 
-export function createStackCoordinator<Router>({
-  realHistory,
-  createEntryRouter,
-  prewarm,
-  describe,
-  isSameScreen,
-  disposeEntryRouter,
-}: {
-  /** Releases the router of an entry that left the stack and is no longer rendered. */
-  disposeEntryRouter: (router: Router) => void;
-  realHistory: RouterHistory;
-  createEntryRouter: (history: RouterHistory) => Router;
-  /** Loads a router that is not rendered yet, so its screen is ready before it is peeked. */
-  prewarm: (router: Router) => Promise<void>;
-  /** How the route at this path wants to be presented. */
-  describe: (router: Router, pathname: string) => EntryPresentation;
-  /** Whether a push stays inside the current screen, as an overlay in its URL does. */
-  isSameScreen: (from: HistoryLocation, to: HistoryLocation) => boolean;
-}) {
+export interface StackOptions<Router extends AnyRouter> {
+  /** The history the user navigates: the browser's, or a memory history in tests. */
+  history: RouterHistory;
+  /**
+   * Creates the router of one entry. It must use the history it is given, which stays at
+   * that entry's location, and every call must use the same route tree.
+   */
+  createRouter: (history: RouterHistory) => Router;
+  /**
+   * Whether a push stays inside the current screen, as an overlay kept in its URL does.
+   * Defaults to comparing pathnames.
+   */
+  isSameScreen?: (from: HistoryLocation, to: HistoryLocation) => boolean;
+}
+
+export function createStack<Router extends AnyRouter>({
+  history: realHistory,
+  createRouter: createEntryRouter,
+  isSameScreen = (from, to) => from.pathname === to.pathname,
+}: StackOptions<Router>) {
+  const describe = (router: Router, pathname: string): EntryPresentation =>
+    router.getPresentation(pathname);
   // Persisted so a reload can still peek the entry below.
   const known = readKnownLocations();
   const entries = new Set<StackEntry<Router>>();
@@ -190,11 +192,32 @@ export function createStackCoordinator<Router>({
       notifyOnIndexChange: false,
     });
     entry.router = createEntryRouter(entry.history);
+    ownWindowScroll(entry);
     Object.assign(entry, describe(entry.router, location.pathname));
     entries.add(entry);
     undisposed.add(entry);
 
     return entry;
+  }
+
+  /**
+   * A router scrolls the window to the top after every navigation it renders. In a stack only
+   * the screen that owns the window may do that: a screen below it, or a modal over it, must not.
+   *
+   * A router also re-renders its unchanged location after it pushes: the push opened a new
+   * entry, so its own location never moved. That is not a navigation of this screen either.
+   */
+  function ownWindowScroll(entry: StackEntry<Router>) {
+    const allowedByApp = entry.router.options.resetWindowScroll;
+    let lastScrolledKey: string | undefined;
+
+    entry.router.options.resetWindowScroll = (event) => {
+      const key = event.toLocation.state.__TSR_key;
+      const moved = key !== lastScrolledKey;
+      lastScrolledKey = key;
+
+      return moved && snapshot.base === entry && (allowedByApp?.(event) ?? true);
+    };
   }
 
   /** Moves an entry to another history position it covers, handled by its own router. */
@@ -206,7 +229,8 @@ export function createStackCoordinator<Router>({
   }
 
   function warmUp(entry: StackEntry<Router>) {
-    void prewarm(entry.router).then(() => {
+    // Loaded before it is rendered, so the screen is ready by the time it is peeked.
+    void entry.router.load().then(() => {
       if (snapshot.below !== entry && snapshot.kept !== entry) return;
 
       warmed++;
@@ -284,7 +308,7 @@ export function createStackCoordinator<Router>({
 
       undisposed.delete(entry);
       // After React has unmounted the screen, which the listeners above only scheduled.
-      setTimeout(() => disposeEntryRouter(entry.router));
+      setTimeout(() => entry.router.dispose());
     }
   }
 
@@ -390,7 +414,20 @@ export function createStackCoordinator<Router>({
   });
 
   return {
-    realHistory,
+    history: realHistory,
+    /** Resolves once the entry's screen has rendered its current location. */
+    whenScreenReady: (entry: StackEntry<Router>) => {
+      const { state } = entry.router;
+
+      if (state.status === "idle" && state.resolvedLocation) return Promise.resolve();
+
+      return new Promise<void>((resolve) => {
+        const unsubscribe = entry.router.subscribe("onRendered", () => {
+          unsubscribe();
+          resolve();
+        });
+      });
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener);
 
@@ -416,4 +453,4 @@ export function createStackCoordinator<Router>({
   };
 }
 
-export type StackCoordinator<Router> = ReturnType<typeof createStackCoordinator<Router>>;
+export type Stack<Router extends AnyRouter = AnyRouter> = ReturnType<typeof createStack<Router>>;

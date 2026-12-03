@@ -5,7 +5,7 @@ import { shouldReplaceNavigation } from "#src/lib/navigationHistory.ts";
 import { AdvertisingController } from "#src/components/AdvertisingController.tsx";
 import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
 import { isProtectedAdRoute } from "#src/lib/advertising/advertisingPolicy.ts";
-import { AppShellHoistedContext } from "#src/prototypes/stackNavigator/appShellHoistedContext.ts";
+import { AppShellHoistedContext } from "#src/stack/appShellHoistedContext.ts";
 import { use } from "react";
 
 interface RouterContext {

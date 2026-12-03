@@ -34,10 +34,11 @@
       "types": "./dist/warm.d.ts",
       "default": "./dist/warm.js"
     },
+    "./stack": {
+      "types": "./dist/stack/index.d.ts",
+      "default": "./dist/stack/index.js"
+    },
     "./package.json": "./package.json"
-  },
-  "scripts": {
-    "build": "node ../../scripts/build-packages.ts --package react-router"
   },
   "dependencies": {
     "@trizum/router-core": "workspace:*",

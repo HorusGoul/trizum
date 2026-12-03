@@ -28,18 +28,10 @@
     },
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "node ../../scripts/build-packages.ts --package router-plugin"
-  },
   "dependencies": {
     "oxc-parser": "^0.144.0"
   },
-  "peerDependencies": {
-    "vite": ">=6"
-  },
-  "peerDependenciesMeta": {
-    "vite": {
-      "optional": true
-    }
+  "devDependencies": {
+    "vite": "catalog:"
   }
 }

@@ -16,11 +16,11 @@ import {
   type RouterHistory,
   type AnyRouter,
 } from "@tanstack/react-router";
-import { createStackCoordinator } from "./prototypes/stackNavigator/stackCoordinator.ts";
-import { StackHost } from "./prototypes/stackNavigator/StackHost.tsx";
-import { StackAppShell } from "./prototypes/stackNavigator/StackAppShell.tsx";
-import { connectAndroidBackGesture } from "./prototypes/stackNavigator/nativeBackGesture.ts";
-import type { BackGesture } from "./prototypes/stackNavigator/backGesture.ts";
+import { createStack } from "@trizum/router/stack";
+import type { BackGesture } from "@trizum/stack-motion";
+import { AppStack } from "./stack/AppStack.tsx";
+import { StackAppShell } from "./stack/StackAppShell.tsx";
+import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
 import { parseAppSearch, stringifyAppSearch, type AppSearch } from "./lib/routerSearch.ts";
 import {
   initializeAnalytics,
@@ -267,17 +267,7 @@ const isStackPrototype =
     Capacitor.isNativePlatform() ||
     import.meta.env.VITE_STACK_PROTOTYPE === "true");
 
-/**
- * The router whose screen owns the window scroll. Replaced once the stack
- * coordinator exists; undefined means a lone router, which always owns it.
- */
-let getWindowScrollOwner: () => AnyRouter | undefined = () => undefined;
-
 function createAppRouter(history: RouterHistory) {
-  let lastScrolledKey: string | undefined;
-  // Set once the router exists; the scroll callback below needs to recognise it.
-  let self: AnyRouter | undefined;
-
   const created = createRouter({
     parseSearch: parseAppSearch,
     stringifySearch: stringifyAppSearch,
@@ -286,26 +276,7 @@ function createAppRouter(history: RouterHistory) {
     context: { repo },
     defaultGcTime: 0,
     defaultStaleTime: Infinity,
-    // The router scrolls the window to the top after every render it resolves.
-    // In the stack, only the topmost screen owns the window: a screen below it,
-    // or a modal entry over it, must never do it.
-    //
-    // A router also re-renders its unchanged location after it pushes: the
-    // push opened a new stack entry, so its own location never moved. That is
-    // not a navigation of this screen and must not reset its scroll either,
-    // which matters when the new entry is a modal over it.
-    resetWindowScroll: (event) => {
-      const key = event.toLocation.state.__TSR_key;
-      const moved = key !== lastScrolledKey;
-      lastScrolledKey = key;
-
-      const owner = getWindowScrollOwner();
-
-      return owner === undefined || (moved && owner === self);
-    },
   });
-
-  self = created;
 
   created.subscribe("onBeforeNavigate", (event) => {
     if (shouldPreserveCalculatorSearchScroll(event)) {
@@ -321,23 +292,11 @@ function createAppRouter(history: RouterHistory) {
   return created;
 }
 
+// An overlay kept in the URL of the same screen (calculator, gallery, scanner) pushes a
+// history entry without leaving the screen: the stack's default, which compares pathnames.
 const stackCoordinator = isStackPrototype
-  ? createStackCoordinator({
-      realHistory: history,
-      createEntryRouter: createAppRouter,
-      prewarm: async (entryRouter) => {
-        await entryRouter.load();
-      },
-      // An overlay kept in the URL of the same screen (calculator, gallery, scanner)
-      // pushes a history entry without leaving the screen.
-      isSameScreen: (from, to) => from.pathname === to.pathname,
-      disposeEntryRouter: (entryRouter) => entryRouter.dispose(),
-      describe: (entryRouter, pathname) => entryRouter.getPresentation(pathname),
-    })
+  ? createStack({ history, createRouter: createAppRouter })
   : undefined;
-
-// A modal entry is on top, but the window still belongs to the screen under it.
-if (stackCoordinator) getWindowScrollOwner = () => stackCoordinator.getSnapshot().base.router;
 
 const singleRouter = stackCoordinator ? undefined : createAppRouter(history);
 
@@ -348,19 +307,6 @@ function getActiveRouter() {
   if (!active) throw new Error("No router has been created");
 
   return active;
-}
-
-function whenScreenReady(entryRouter: RegisteredRouter) {
-  if (entryRouter.state.status === "idle" && entryRouter.state.resolvedLocation) {
-    return Promise.resolve();
-  }
-
-  return new Promise<void>((resolve) => {
-    const unsubscribe = entryRouter.subscribe("onRendered", () => {
-      unsubscribe();
-      resolve();
-    });
-  });
 }
 
 /** The prototype's debug panel exists only on the dev server, never in a build. */
@@ -492,9 +438,8 @@ if (!rootElement.innerHTML) {
                 {stackCoordinator ? (
                   <InnerWrap>
                     <StackAppShell coordinator={stackCoordinator}>
-                      <StackHost
-                        coordinator={stackCoordinator}
-                        whenScreenReady={whenScreenReady}
+                      <AppStack
+                        stack={stackCoordinator}
                         beginSheetGesture={sheetNavigation.beginBackGesture}
                         backWithoutTarget={backWithoutTarget}
                         edgeSwipe={Capacitor.getPlatform() !== "android"}
