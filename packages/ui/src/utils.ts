@@ -18,6 +18,20 @@ export function cn(...className: ClassName[]) {
 export const pressMotion =
   "transition-[scale,background-color,color,opacity] duration-160 ease-out-strong";
 
+/**
+ * Press feedback for controls smaller than a fingertip, such as icon buttons
+ * and checkboxes. A finger covers them, so they grow past it instead of
+ * shrinking under it, then spring back with a slight overshoot on release.
+ */
+export function growPressMotion(isPressing: boolean) {
+  return cn(
+    "transition-[scale,background-color,color,opacity]",
+    isPressing
+      ? "duration-160 ease-out-strong motion-safe:scale-110"
+      : "duration-[300ms,160ms,160ms,160ms] ease-[var(--ease-out-back),var(--ease-out-strong),var(--ease-out-strong),var(--ease-out-strong)]",
+  );
+}
+
 export const focusRing =
   "data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent-500 dark:data-[focus-visible]:outline-accent-400";
 

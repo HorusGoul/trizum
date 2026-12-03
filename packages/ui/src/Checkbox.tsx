@@ -9,7 +9,8 @@ import {
 } from "react-aria-components";
 import { useOptimistic } from "react";
 
-import { cn } from "./utils.js";
+import { cn, growPressMotion } from "./utils.js";
+import { usePressed } from "./usePressed.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
 
 import { FieldError, Label } from "./fields/Field.js";
@@ -28,6 +29,8 @@ const Checkbox = ({
   ...props
 }: AriaCheckboxProps & { changeAction?: AsyncAction<[boolean]> }) => {
   const [optimisticSelected, setOptimisticSelected] = useOptimistic(isSelected);
+
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const [isPending, onChangeWithAction] = useActionProp<[boolean]>({
     action: changeAction
@@ -58,6 +61,7 @@ const Checkbox = ({
       isSelected={isSelected === undefined ? undefined : optimisticSelected}
       onChange={onChangeWithAction}
       {...props}
+      onPressChange={onPressChange}
     >
       {composeRenderProps(children, (children, renderProps) => (
         <>
@@ -74,8 +78,8 @@ const Checkbox = ({
               "group-data-[invalid]/checkbox:inset-ring-danger-500 dark:group-data-[invalid]/checkbox:inset-ring-danger-400 group-data-[invalid]/checkbox:group-data-[selected]/checkbox:bg-danger-500 group-data-[invalid]/checkbox:group-data-[selected]/checkbox:text-white",
               /* Resets */
               "focus:outline-hidden focus-visible:outline-hidden",
-              "transition-transform duration-200 ease-in-out",
-              renderProps.isPressed && !isPending && "scale-90",
+              growPressMotion(isPressing && !isPending),
+              "transition-[scale]",
               isPending && "animate-pulse",
             )}
           >

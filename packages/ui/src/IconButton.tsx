@@ -45,6 +45,7 @@ export function IconButton({
               isPressing: isPressing && !isButtonPending,
             },
             color,
+            "grow",
           ),
           className,
         ),
