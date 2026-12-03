@@ -5,12 +5,12 @@ import { cn } from "./utils.js";
 
 /** A standalone card that performs an action. Use `CardLink` when it navigates. */
 export function CardButton({ className, ...props }: ButtonProps) {
-  const [isPressed, onPressChange] = usePressed(props.onPressChange);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   return (
     <Button
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, cardClassName({ ...state, isPressed }), className),
+        cn(state.defaultClassName, cardClassName({ ...state, isPressing }), className),
       )}
       {...props}
       onPressChange={onPressChange}

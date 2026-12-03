@@ -1,4 +1,4 @@
-import { cn } from "./utils.js";
+import { cn, pressMotion } from "./utils.js";
 
 export type RowTone = "default" | "danger";
 
@@ -6,6 +6,7 @@ interface RowState {
   isHovered: boolean;
   isFocusVisible: boolean;
   isPressed: boolean;
+  isPressing: boolean;
 }
 
 const tones: Record<RowTone, { base: string; focus: string; pressed: string; outline: string }> = {
@@ -29,18 +30,20 @@ const tones: Record<RowTone, { base: string; focus: string; pressed: string; out
  * a translucent tint and the focus indicator stays inside the row.
  */
 export function rowClassName(
-  { isHovered, isFocusVisible, isPressed }: RowState,
+  { isHovered, isFocusVisible, isPressed, isPressing }: RowState,
   tone: RowTone = "default",
 ) {
   const toneStyles = tones[tone];
 
   return cn(
-    "w-full cursor-pointer text-start outline-hidden transition-[scale,background-color] duration-200 ease-in-out",
+    "w-full cursor-pointer text-start outline-hidden",
+    pressMotion,
     "data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:-outline-offset-2",
     toneStyles.base,
     toneStyles.outline,
     (isHovered || isFocusVisible) && toneStyles.focus,
-    isPressed && ["motion-safe:scale-[0.98]", toneStyles.pressed],
+    isPressed && toneStyles.pressed,
+    isPressing && "motion-safe:scale-[0.98]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   );
 }

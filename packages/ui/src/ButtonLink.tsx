@@ -5,6 +5,7 @@ import {
   type ButtonColorScheme,
   type ButtonSize,
 } from "./Button.styles.js";
+import { usePressed } from "./usePressed.js";
 import { cn } from "./utils.js";
 
 /** Internal navigation that looks like `Button`. Use a native anchor for external URLs. */
@@ -17,6 +18,8 @@ export function ButtonLink({
   color?: ButtonColorScheme;
   size?: ButtonSize;
 }) {
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
+
   return (
     <Link
       className={composeRenderProps(className, (className, state) =>
@@ -24,11 +27,12 @@ export function ButtonLink({
           state.defaultClassName,
           "flex w-full",
           buttonSizes[size],
-          pillClassName(state, color),
+          pillClassName({ ...state, isPressing }, color),
           className,
         ),
       )}
       {...props}
+      onPressChange={onPressChange}
     />
   );
 }

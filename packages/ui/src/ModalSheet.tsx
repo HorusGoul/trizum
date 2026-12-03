@@ -297,7 +297,7 @@ function sheetRowFeedback(
   tone: ModalSheetActionTone,
 ) {
   return cn(
-    rowClassName(state, tone),
+    rowClassName({ ...state, isPressing: state.isPressed }, tone),
     tone === "default" && "text-neutral-950 dark:text-neutral-50",
   );
 }

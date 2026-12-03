@@ -1,5 +1,5 @@
 import { fieldSurface } from "./fields/Field.styles.js";
-import { cn, focusRing } from "./utils.js";
+import { cn, focusRing, pressMotion } from "./utils.js";
 
 export type ButtonColorScheme =
   | "transparent"
@@ -59,22 +59,27 @@ export const buttonSizes: Record<ButtonSize, string> = {
 interface PillState {
   isHovered: boolean;
   isFocusVisible: boolean;
+  /** Pressed, or holding open the menu or popover it triggers. Drives the tint. */
   isPressed: boolean;
+  /** Physically pressed. Drives the scale. */
+  isPressing: boolean;
 }
 
 /** Pill appearance shared by `Button`, `IconButton`, and `ButtonLink`. */
 export function pillClassName(
-  { isHovered, isFocusVisible, isPressed }: PillState,
+  { isHovered, isFocusVisible, isPressed, isPressing }: PillState,
   color: ButtonColorScheme,
 ) {
   const colorStyles = colorSchemes[color];
 
   return cn(
-    "cursor-pointer touch-manipulation select-none items-center justify-center rounded-full outline-hidden transition-all duration-200 ease-in-out",
+    "cursor-pointer touch-manipulation select-none items-center justify-center rounded-full outline-hidden",
+    pressMotion,
     colorStyles.base,
     focusRing,
     (isHovered || isFocusVisible) && colorStyles.focus,
-    isPressed && ["motion-safe:scale-90", colorStyles.pressed],
+    isPressed && colorStyles.pressed,
+    isPressing && "motion-safe:scale-90",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   );
 }
