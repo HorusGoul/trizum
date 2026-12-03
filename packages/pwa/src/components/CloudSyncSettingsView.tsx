@@ -2,7 +2,7 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { OfflineAccountNotice } from "#src/components/OfflineAccountNotice.tsx";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { useLocation, useNavigate, useRouter } from "@trizum/router";
 import { use, useEffect, useEffectEvent, useReducer, useRef, type FormEvent } from "react";
 import { useStackPresentation } from "@trizum/router/stack";
 import { AnimatePresence } from "motion/react";

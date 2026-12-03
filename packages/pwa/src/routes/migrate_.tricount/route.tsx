@@ -1,6 +1,6 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { useState } from "react";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { createPartyFromMigrationData } from "#src/models/migration.ts";

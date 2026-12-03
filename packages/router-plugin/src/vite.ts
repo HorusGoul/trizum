@@ -28,7 +28,7 @@ function isRootRouteFile(fileName: string) {
 /**
  * Drop-in for `@tanstack/router-plugin/vite`.
  * Emits the same `routeTree.gen.ts` shape: eager `Route` imports, `.update()`,
- * and `declare module '@tanstack/react-router'`.
+ * and `declare module '@trizum/router'`.
  * When `autoCodeSplitting` is on, route UI properties become
  * `lazyRouteComponent` imports so page components stay out of the client
  * entry graph. During SSR, `ssr: false` split modules are stubbed; other

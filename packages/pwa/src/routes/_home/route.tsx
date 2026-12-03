@@ -2,7 +2,7 @@ import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@trizum/router";
 import type { Party } from "#src/models/party.js";
 import type { PartyList } from "#src/models/partyList.js";
 import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";

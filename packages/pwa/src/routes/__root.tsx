@@ -1,5 +1,5 @@
 import type { Repo } from "@automerge/automerge-repo/slim";
-import { createRootRouteWithContext, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet, useLocation, useRouter } from "@trizum/router";
 import { RouterProvider } from "react-aria-components";
 import { shouldReplaceNavigation } from "#src/lib/navigationHistory.ts";
 import { AdvertisingController } from "#src/components/AdvertisingController.tsx";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BackButton } from "#src/components/BackButton.js";
-import type { ToOptions } from "@tanstack/react-router";
+import type { ToOptions } from "@trizum/router";
 
 export function PartySettingsHeader({
   fallbackOptions = { to: "/party/$partyId" },

@@ -1,4 +1,4 @@
-import type { RouterHistory } from "@tanstack/react-router";
+import type { RouterHistory } from "@trizum/router";
 import { z } from "zod";
 import type { ModalSheetBackGesture, ModalSheetNavigation } from "@trizum/ui/modalSheetNavigation";
 

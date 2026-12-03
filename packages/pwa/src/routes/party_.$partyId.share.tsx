@@ -7,7 +7,7 @@ import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { QRCode } from "@trizum/ui/QRCode";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { toast } from "sonner";
 import { Share } from "@capacitor/share";

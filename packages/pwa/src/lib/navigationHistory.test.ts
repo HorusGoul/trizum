@@ -1,4 +1,4 @@
-import type { RouterHistory } from "@tanstack/react-router";
+import type { RouterHistory } from "@trizum/router";
 import { describe, expect, test, vi } from "vite-plus/test";
 import {
   closeRouteState,

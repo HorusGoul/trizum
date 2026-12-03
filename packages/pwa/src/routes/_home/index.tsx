@@ -1,7 +1,7 @@
 import type { PartyList } from "#src/models/partyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@trizum/router";
 
 let hasRedirectedThisSession = false;
 

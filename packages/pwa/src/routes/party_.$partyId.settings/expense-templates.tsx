@@ -1,7 +1,7 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@trizum/router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.ts";

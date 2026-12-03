@@ -10,7 +10,7 @@ import {
   createRouter,
   RouterProvider,
   type RouterHistory,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { ModalSheet } from "@trizum/ui/ModalSheet";
 import { PwaUIProvider } from "./PwaUIProvider";

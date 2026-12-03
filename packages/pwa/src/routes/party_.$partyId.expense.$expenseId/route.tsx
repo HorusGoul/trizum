@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { decodeExpenseId, findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { BackButton } from "#src/components/BackButton.js";
 import { Dialog, MenuTrigger, Modal, ModalOverlay } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";

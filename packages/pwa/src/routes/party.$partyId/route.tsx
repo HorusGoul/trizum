@@ -2,7 +2,7 @@ import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { parseAiInviteSearch, type AiInviteSearch } from "#src/lib/aiInvite.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";

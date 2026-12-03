@@ -11,7 +11,7 @@ import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { Suspense, useId, useState } from "react";
 import { Radio, RadioGroup } from "react-aria-components";

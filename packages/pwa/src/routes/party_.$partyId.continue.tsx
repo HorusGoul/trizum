@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { Trans, useLingui } from "@lingui/react/macro";

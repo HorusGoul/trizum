@@ -1,6 +1,6 @@
 import { BackButton } from "#src/components/BackButton.js";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { AccountAndUsageTerms } from "./-components/AccountAndUsageTerms.js";
 import { LegalTerms } from "./-components/LegalTerms.js";
 import { PremiumTerms } from "./-components/PremiumTerms.js";

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { lazy, Suspense, useState } from "react";
 import { PremiumCodeRedemption } from "#src/components/PremiumCodeRedemption.tsx";
 import { BackButton } from "#src/components/BackButton.tsx";

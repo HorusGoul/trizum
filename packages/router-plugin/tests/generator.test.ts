@@ -362,7 +362,7 @@ describe('generateRouteTree', () => {
     expect(runtime).toContain('IndexRouteImport.update({')
     expect(runtime).toContain("id: '/'")
     expect(runtime).toContain('export interface FileRouteTypes')
-    expect(runtime).toContain("declare module '@tanstack/react-router'")
+    expect(runtime).not.toContain("declare module '@tanstack/react-router'")
     expect(runtime).toContain("declare module '@trizum/router'")
     expect(runtime).toContain('._addFileChildren(rootRouteChildren)')
     expect(runtime).toContain('._addFileTypes<FileRouteTypes>()')

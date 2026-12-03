@@ -2,7 +2,7 @@
 // one router per screen they would mount once per screen, so the stack mounts
 // them once here and the root route skips them.
 
-import { useRouterState, type RegisteredRouter } from "@tanstack/react-router";
+import { useRouterState, type RegisteredRouter } from "@trizum/router";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { AdvertisingController } from "#src/components/AdvertisingController.tsx";
 import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";

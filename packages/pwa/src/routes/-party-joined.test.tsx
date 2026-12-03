@@ -11,7 +11,7 @@ import {
   createRoute,
   createRouter,
   RouterProvider,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { Repo } from "@automerge/automerge-repo";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";

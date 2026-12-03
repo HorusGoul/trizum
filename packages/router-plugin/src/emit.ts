@@ -206,7 +206,7 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
       `import { Route as rootRouteImport } from ${quoted(importSpecifier(options.generatedRouteTree, root.filePath))}${semi}`,
     )
   } else {
-    const rootImport = options.rootImport ?? options.runtimeImport ?? '@tanstack/react-router'
+    const rootImport = options.rootImport ?? options.runtimeImport ?? '@trizum/router'
     lines.push(`import { createRootRoute } from ${quoted(rootImport)}${semi}`)
     lines.push(`const rootRouteImport = createRootRoute()${semi}`)
   }
@@ -322,9 +322,16 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
     '',
   )
 
-  for (const moduleName of ['@tanstack/react-router', '@trizum/router'] as const) {
-    lines.push(fileRoutesByPathInterface(moduleName, children, parentName, quoted), '')
-  }
+  // The route types augment the module the app imports the router from.
+  lines.push(
+    fileRoutesByPathInterface(
+      options.runtimeImport ?? '@trizum/router',
+      children,
+      parentName,
+      quoted,
+    ),
+    '',
+  )
 
   return lines.join('\n')
 }

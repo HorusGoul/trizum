@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { useRef } from "react";
 import { BackButton } from "#src/components/BackButton.tsx";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";

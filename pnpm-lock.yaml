@@ -789,9 +789,6 @@ importers:
       '@tanstack/react-form':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-router':
-        specifier: workspace:@trizum/router@*
-        version: link:../router
       '@trizum/analytics':
         specifier: workspace:*
         version: link:../analytics
@@ -15091,7 +15088,6 @@ snapshots:
       '@sentry/vite-plugin': 5.4.1(rollup@4.65.1)(supports-color@10.2.2)
       '@takker/md5': '@jsr/takker__md5@0.1.0'
       '@tanstack/react-form': 1.33.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-router': '@trizum/router@file:packages/router(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@trizum/analytics': file:packages/analytics
       '@trizum/logging': file:packages/logging
       '@trizum/mcp': file:packages/mcp(@babel/core@8.0.9)(@modelcontextprotocol/client@2.4.0)(@modelcontextprotocol/core@2.4.0)(@types/react@19.3.0)(babel-plugin-macros@3.1.0)(supports-color@10.2.2)(tailwindcss@4.3.3)

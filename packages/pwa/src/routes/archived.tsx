@@ -1,7 +1,7 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { Link } from "react-aria-components";
 import { toast } from "sonner";
 import { BackButton } from "#src/components/BackButton.js";

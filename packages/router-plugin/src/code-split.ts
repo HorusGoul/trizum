@@ -530,7 +530,7 @@ export function compileReferenceRoute(code: string, fileName: string): string | 
   const used = identifiersIn(needed)
   used.add(helperName)
 
-  const runtimeImport = createFileRouteImportSource(nextProgram) ?? '@tanstack/react-router'
+  const runtimeImport = createFileRouteImportSource(nextProgram) ?? '@trizum/router'
   const parts: Array<string> = []
   for (const statement of nextProgram.body ?? []) {
     if (!needed.has(statement)) continue

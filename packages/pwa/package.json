@@ -43,7 +43,6 @@
     "@sentry/vite-plugin": "catalog:",
     "@takker/md5": "jsr:^0.1.0",
     "@tanstack/react-form": "catalog:",
-    "@tanstack/react-router": "workspace:@trizum/router@*",
     "@trizum/analytics": "workspace:*",
     "@trizum/logging": "workspace:*",
     "@trizum/mcp": "workspace:>=0.0.0",

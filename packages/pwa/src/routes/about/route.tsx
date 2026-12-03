@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { BackButton } from "#src/components/BackButton.js";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { AboutLink } from "./-components/AboutLink.js";
 import { Contributor } from "./-components/Contributor.js";
 import { FeatureItem } from "./-components/FeatureItem.js";

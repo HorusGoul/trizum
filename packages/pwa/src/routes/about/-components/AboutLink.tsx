@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link } from "@trizum/router";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
 
 interface AboutLinkProps {

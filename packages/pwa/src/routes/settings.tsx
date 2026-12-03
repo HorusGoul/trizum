@@ -11,7 +11,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { Capacitor } from "@capacitor/core";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@trizum/router";
 import { Suspense, useId } from "react";
 import { toast } from "sonner";
 import { BackButton } from "#src/components/BackButton.js";

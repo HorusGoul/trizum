@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@trizum/router";
 import type { ReactNode } from "react";
 import { Icon } from "@trizum/ui/Icon";
 

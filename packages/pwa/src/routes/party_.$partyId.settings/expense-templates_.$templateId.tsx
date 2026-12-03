@@ -2,7 +2,7 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm, useStore } from "@tanstack/react-form";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@trizum/router";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { CurrencyField } from "#src/components/CurrencyField.tsx";

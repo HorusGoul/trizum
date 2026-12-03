@@ -15,7 +15,7 @@ import {
   type RegisteredRouter,
   type RouterHistory,
   type AnyRouter,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { createStack } from "@trizum/router/stack";
 import type { BackGesture } from "@trizum/stack-motion";
 import { AppStack } from "./stack/AppStack.tsx";
@@ -113,7 +113,7 @@ if (shouldInitializeSentry) {
 const i18n = initializeI18n();
 
 // Register the router instance for type safety
-declare module "@tanstack/react-router" {
+declare module "@trizum/router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }

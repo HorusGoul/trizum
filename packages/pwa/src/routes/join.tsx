@@ -10,7 +10,7 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { useId } from "react";
 import { toast } from "sonner";
 

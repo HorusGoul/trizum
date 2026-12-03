@@ -1,5 +1,5 @@
 import { BackButton } from "#src/components/BackButton.js";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { Trans } from "@lingui/react/macro";
 
 export const Route = createFileRoute("/privacy-policy")({

@@ -1,4 +1,4 @@
-import { useCanGoBack, useRouter, type ToOptions } from "@tanstack/react-router";
+import { useCanGoBack, useRouter, type ToOptions } from "@trizum/router";
 
 export function useBackNavigation(fallbackOptions: Omit<ToOptions, "replace">) {
   const { history, navigate } = useRouter();

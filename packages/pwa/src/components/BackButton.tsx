@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type { ToOptions } from "@tanstack/react-router";
+import type { ToOptions } from "@trizum/router";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
 import { IconButton } from "@trizum/ui/IconButton";
 

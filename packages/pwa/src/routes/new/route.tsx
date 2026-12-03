@@ -5,7 +5,7 @@ import { DEFAULT_PARTY_SYMBOL, type Party, type PartyParticipant } from "#src/mo
 import { IconButton } from "@trizum/ui/IconButton";
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@trizum/router";
 import { useForm } from "@tanstack/react-form";
 import { Suspense, useId, useState } from "react";
 import { toast } from "sonner";

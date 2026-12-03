@@ -1,6 +1,6 @@
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import {
   CloudSyncSettingsView,
   type CloudSyncSearchParams,
