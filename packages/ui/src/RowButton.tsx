@@ -1,6 +1,7 @@
 import { Button, composeRenderProps, type ButtonProps } from "react-aria-components";
 import { LongPressButton } from "./LongPressable.js";
 import { rowClassName, type RowTone } from "./Row.styles.js";
+import { useIsHeldOpen } from "./useIsHeldOpen.js";
 import type { LongPressProps } from "./useLongPressProps.js";
 import { cn } from "./utils.js";
 
@@ -20,6 +21,8 @@ export function RowButton({
   longPressDescription,
   ...props
 }: ButtonProps & { tone?: RowTone } & LongPressProps) {
+  const isHeldOpen = useIsHeldOpen(props.slot);
+
   if (onLongPress || onLongPressRelease) {
     return (
       <LongPressButton
@@ -36,7 +39,11 @@ export function RowButton({
   return (
     <Button
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, rowClassName(state, tone), className),
+        cn(
+          state.defaultClassName,
+          rowClassName({ ...state, isPressed: state.isPressed && !isHeldOpen }, tone),
+          className,
+        ),
       )}
       {...props}
     />
