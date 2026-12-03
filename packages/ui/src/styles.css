@@ -18,6 +18,8 @@
 
   /* Strong ease-out for anything entering or exiting. */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Overshoots slightly before settling, for a control springing back after a press. */
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /*
    * Elevation. Surfaces have no borders: separation comes from the shade of

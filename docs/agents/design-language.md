@@ -124,6 +124,11 @@ even on a quick tap, and springs back on release. The tint follows the state:
 it also stays on while a button holds its menu or popover open. Reduced motion
 keeps the tint and drops the scale.
 
+The direction of the scale depends on size. Surfaces larger than a fingertip
+shrink a little. Controls a finger covers completely, `IconButton` and
+`Checkbox`, grow instead so the feedback shows past the finger, then spring
+back with a slight overshoot.
+
 | Appearance                         | Action                 | Navigation   |
 | ---------------------------------- | ---------------------- | ------------ |
 | Pill                               | `Button`, `IconButton` | `ButtonLink` |

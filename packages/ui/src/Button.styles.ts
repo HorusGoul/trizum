@@ -1,5 +1,5 @@
 import { fieldSurface } from "./fields/Field.styles.js";
-import { cn, focusRing, pressMotion } from "./utils.js";
+import { cn, focusRing, growPressMotion, pressMotion } from "./utils.js";
 
 export type ButtonColorScheme =
   | "transparent"
@@ -69,17 +69,18 @@ interface PillState {
 export function pillClassName(
   { isHovered, isFocusVisible, isPressed, isPressing }: PillState,
   color: ButtonColorScheme,
+  press: "shrink" | "grow" = "shrink",
 ) {
   const colorStyles = colorSchemes[color];
 
   return cn(
     "cursor-pointer touch-manipulation select-none items-center justify-center rounded-full outline-hidden",
-    pressMotion,
+    press === "grow" ? growPressMotion(isPressing) : pressMotion,
     colorStyles.base,
     focusRing,
     (isHovered || isFocusVisible) && colorStyles.focus,
     isPressed && colorStyles.pressed,
-    isPressing && "motion-safe:scale-[0.97]",
+    press === "shrink" && isPressing && "motion-safe:scale-[0.97]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   );
 }
