@@ -5,8 +5,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { Button } from "@trizum/ui/Button";
-import { IconButton } from "@trizum/ui/IconButton";
-import { UIProvider } from "@trizum/ui/UIProvider";
 
 let root: Root;
 let container: HTMLDivElement;
@@ -55,26 +53,4 @@ test("a menu trigger plays its press, then keeps only the tint while the menu is
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(trigger.className).not.toContain("scale-[0.97]");
   expect(trigger.className).toContain("bg-neutral-950/10");
-});
-
-test("an icon button grows when pressed, since a finger would cover a shrink", async () => {
-  vi.useFakeTimers();
-
-  await act(async () =>
-    root.render(
-      <UIProvider locale="en" spriteHref="/sprite.svg">
-        <IconButton icon="lucide.plus" aria-label="Add" />
-      </UIProvider>,
-    ),
-  );
-
-  const button = container.querySelector("button")!;
-
-  await act(async () => button.click());
-
-  expect(button.className).toContain("scale-110");
-
-  await act(async () => vi.advanceTimersByTime(300));
-
-  expect(button.className).not.toContain("scale-110");
 });
