@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 // A tap is over before the press scale has visibly moved. Holding the pressed
 // look this long lets the dip play before it springs back.
-const minimumPressMs = 120;
+const minimumPressMs = 200;
 
 /**
  * Tracks whether an element is physically being pressed, for the press scale.
