@@ -82,7 +82,10 @@ export function createStackCoordinator<Router>({
   prewarm,
   describe,
   isSameScreen,
+  disposeEntryRouter,
 }: {
+  /** Releases the router of an entry that left the stack and is no longer rendered. */
+  disposeEntryRouter: (router: Router) => void;
   realHistory: RouterHistory;
   createEntryRouter: (history: RouterHistory) => Router;
   /** Loads a router that is not rendered yet, so its screen is ready before it is peeked. */
@@ -95,6 +98,8 @@ export function createStackCoordinator<Router>({
   // Persisted so a reload can still peek the entry below.
   const known = readKnownLocations();
   const entries = new Set<StackEntry<Router>>();
+  // Every entry whose router is still held, including one that is animating out.
+  const undisposed = new Set<StackEntry<Router>>();
   const listeners = new Set<() => void>();
   const log: string[] = [];
   let nextId = 0;
@@ -187,6 +192,7 @@ export function createStackCoordinator<Router>({
     entry.router = createEntryRouter(entry.history);
     Object.assign(entry, describe(entry.router, location.pathname));
     entries.add(entry);
+    undisposed.add(entry);
 
     return entry;
   }
@@ -272,6 +278,14 @@ export function createStackCoordinator<Router>({
 
     snapshot = { top, below, base, kept, leaving, transition, warmed, log: [...log] };
     listeners.forEach((listener) => listener());
+
+    for (const entry of undisposed) {
+      if (entry === top || entry === below || entry === kept || entry === leaving) continue;
+
+      undisposed.delete(entry);
+      // After React has unmounted the screen, which the listeners above only scheduled.
+      setTimeout(() => disposeEntryRouter(entry.router));
+    }
   }
 
   const start = realHistory.location;

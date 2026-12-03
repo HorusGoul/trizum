@@ -1,5 +1,6 @@
 packages:
   - packages/*
+  - packages/router/packages/*
 autoInstallPeers: true
 injectWorkspacePackages: true
 minimumReleaseAge: 1440

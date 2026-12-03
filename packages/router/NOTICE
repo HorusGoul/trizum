@@ -1,0 +1,18 @@
+The packages under ./packages are a fork of speedy-router
+(https://github.com/anonrig/router) by Yagiz Nizipli, taken at commit
+f5e7e36c1434bc2f36838d689df2c4b2d2693117 and licensed under the MIT License.
+
+Copyright (c) 2026 Yagiz Nizipli
+
+Changes made in this repository since the fork are part of trizum and are
+licensed under the MIT License.
+
+Copyright (c) 2026 Horus Lugo
+
+This directory also includes compatibility tests copied from TanStack Router
+(https://github.com/TanStack/router), which is licensed under the MIT License.
+
+Copyright (c) 2021-present Tanner Linsley
+
+speedy-router's runtime implementation is original work that implements the
+TanStack Router public API; it does not include TanStack Router source code.

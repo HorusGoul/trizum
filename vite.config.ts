@@ -31,6 +31,8 @@ const ignorePatterns = [
   ".windsurf/**",
   ".vite-hooks/**",
   "tools/oxlint/anti-slop/**",
+  // Vendored router fork: keeps upstream formatting and lint rules until it is reworked.
+  "packages/router/**",
   "**/dist/**",
   "**/storybook-static/**",
   "**/visual-results/**",

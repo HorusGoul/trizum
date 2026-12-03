@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "packages/history",
+    "packages/router-core/src/**/*.ts",
+    "packages/router-core/src/ssr/serializer/transformer-types.ts",
+    "tests/tanstack-core-types"
+  ],
+  "exclude": ["packages/router-core/src/ssr/**"]
+}

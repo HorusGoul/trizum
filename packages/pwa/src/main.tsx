@@ -117,12 +117,6 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }
-
-  // PROTOTYPE: how the stack navigator presents a route's entry.
-  interface StaticDataRouteOption {
-    presentation?: () => "modal" | "screen";
-    background?: string;
-  }
 }
 
 type Routes = NonNullable<ToOptions["to"]>;
@@ -280,6 +274,10 @@ const isStackPrototype =
 let getWindowScrollOwner: () => AnyRouter | undefined = () => undefined;
 
 function createAppRouter(history: RouterHistory) {
+  let lastScrolledKey: string | undefined;
+  // Set once the router exists; the scroll callback below needs to recognise it.
+  let self: AnyRouter | undefined;
+
   const created = createRouter({
     parseSearch: parseAppSearch,
     stringifySearch: stringifyAppSearch,
@@ -288,43 +286,35 @@ function createAppRouter(history: RouterHistory) {
     context: { repo },
     defaultGcTime: 0,
     defaultStaleTime: Infinity,
-  });
-
-  created.subscribe("onBeforeNavigate", (event) => {
-    if (shouldPreserveCalculatorSearchScroll(event)) {
-      // Browser back/forward does not carry the calculator's resetScroll: false option.
-      created._scroll.n = false;
-    }
-  });
-
-  if (isStackPrototype) {
     // The router scrolls the window to the top after every render it resolves.
-    // Only the topmost screen owns the window: a screen below it, or a modal
-    // entry over it, must never do it.
+    // In the stack, only the topmost screen owns the window: a screen below it,
+    // or a modal entry over it, must never do it.
     //
     // A router also re-renders its unchanged location after it pushes: the
     // push opened a new stack entry, so its own location never moved. That is
     // not a navigation of this screen and must not reset its scroll either,
     // which matters when the new entry is a modal over it.
-    let resetNextScroll = created._scroll.n;
-    let lastScrolledKey: string | undefined;
+    resetWindowScroll: (event) => {
+      const key = event.toLocation.state.__TSR_key;
+      const moved = key !== lastScrolledKey;
+      lastScrolledKey = key;
 
-    Object.defineProperty(created._scroll, "n", {
-      // The router reads this once per rendered navigation.
-      get: () => {
-        const key = created.latestLocation.state.__TSR_key;
-        const moved = key !== lastScrolledKey;
-        lastScrolledKey = key;
+      const owner = getWindowScrollOwner();
 
-        const owner = getWindowScrollOwner();
+      return owner === undefined || (moved && owner === self);
+    },
+  });
 
-        return resetNextScroll && moved && (owner === undefined || owner === created);
-      },
-      set: (value: boolean) => {
-        resetNextScroll = value;
-      },
-    });
-  } else {
+  self = created;
+
+  created.subscribe("onBeforeNavigate", (event) => {
+    if (shouldPreserveCalculatorSearchScroll(event)) {
+      // Browser back/forward does not carry the calculator's resetScroll: false option.
+      created._scroll.next = false;
+    }
+  });
+
+  if (!isStackPrototype) {
     created.subscribe("onResolved", () => trackPage(created.state.location.pathname));
   }
 
@@ -341,15 +331,8 @@ const stackCoordinator = isStackPrototype
       // An overlay kept in the URL of the same screen (calculator, gallery, scanner)
       // pushes a history entry without leaving the screen.
       isSameScreen: (from, to) => from.pathname === to.pathname,
-      describe: (entryRouter, pathname) => {
-        const staticData = entryRouter.getMatchedRoutes(pathname)[2]?.options.staticData;
-
-        return {
-          // Decided when the entry is made: a function lets a route be a dialog in one state and a page in another.
-          presentation: staticData?.presentation?.() ?? "screen",
-          background: staticData?.background,
-        };
-      },
+      disposeEntryRouter: (entryRouter) => entryRouter.dispose(),
+      describe: (entryRouter, pathname) => entryRouter.getPresentation(pathname),
     })
   : undefined;
 

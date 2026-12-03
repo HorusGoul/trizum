@@ -14,12 +14,10 @@ export const Route = createFileRoute("/_home/settings_/cloud-sync")({
     error: optionalSearchTextSchema.parse(search.error),
     returnTo: parseAuthReturnTo(search.returnTo),
   }),
-  // PROTOTYPE: read by the stack navigator; ignored by the single router.
-  // The route is the sign-in dialog while signed out and a full page otherwise.
-  staticData: {
-    presentation: () => (isKnownSignedOut() ? "modal" : "screen"),
-    background: "/",
-  },
+  // Read by the stack navigator. The route is the sign-in dialog while signed out and a full
+  // page otherwise.
+  presentation: () => (isKnownSignedOut() ? "modal" : "screen"),
+  presentationBackground: "/",
   component: CloudSyncSettings,
 });
 

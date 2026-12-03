@@ -1,0 +1,58 @@
+# trizum router
+
+A fork of [speedy-router](https://github.com/anonrig/router), which is a from-scratch
+implementation of the [TanStack Router](https://github.com/TanStack/router) API. trizum owns this
+copy so the router can serve a stack of screens directly: the stack navigator in the PWA keeps the
+previous screen alive under the current one, which a single-location router does not support on
+its own.
+
+## Packages
+
+| Package | Directory | What it is |
+| --- | --- | --- |
+| `@trizum/router` | [`packages/react-router`](./packages/react-router) | React bindings: `RouterProvider`, `Link`, hooks |
+| `@trizum/router-core` | [`packages/router-core`](./packages/router-core) | Matcher, navigation, loaders, search params |
+| `@trizum/router-history` | [`packages/history`](./packages/history) | Browser, hash and memory history |
+| `@trizum/router-plugin` | [`packages/router-plugin`](./packages/router-plugin) | Route tree generator and Vite plugin |
+
+The PWA still imports `@tanstack/react-router` and `@tanstack/router-plugin`; its `package.json`
+aliases those names to the packages here.
+
+## Working on it
+
+Run these from this directory.
+
+| Task | Command |
+| --- | --- |
+| Build all four packages | `vp run build:packages` |
+| The fork's own tests | `vp run test` |
+| TanStack conformance tests | `vp run test:tanstack` |
+| Type tests | `vp run test:types` |
+
+After rebuilding, run `vp install` from the repository root before starting the PWA: pnpm copies
+workspace packages into `node_modules`, so consumers otherwise keep the previous build.
+
+The conformance tests are TanStack Router's own tests, run against this implementation. They are the
+safety net for any change to the navigation core, and they are not part of the repository's
+`vp run test`.
+
+The directory is excluded from the repository's lint and format checks for now: it keeps upstream's
+formatting and its own lint configuration.
+
+## What differs from upstream
+
+- The route scanner skips directories that start with `-`, as TanStack Router does.
+- Navigation lifecycle events are typed (`NavigationEvents`).
+- `resetWindowScroll` router option: lets a host decide which mounted router may scroll the window.
+- `router.dispose()`: releases a router that a host no longer renders.
+- `presentation` and `presentationBackground` route options, read with `router.getPresentation(path)`:
+  how a stack of screens shows a route.
+- Server rendering is removed: the server loader, hydration, streaming, the request handler and the
+  `Scripts` and `ScriptOnce` components. The conformance tests for them are removed as well. Some
+  `isServer` branches remain in the core as dead code.
+
+## Origin and license
+
+Forked at commit `f5e7e36c1434bc2f36838d689df2c4b2d2693117`. speedy-router is MIT licensed, by Yagiz
+Nizipli; TanStack Router is MIT licensed, by Tanner Linsley. See [LICENSE](./LICENSE) and
+[NOTICE](./NOTICE).
