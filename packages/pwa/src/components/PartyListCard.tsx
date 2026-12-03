@@ -13,7 +13,7 @@ import { cn } from "@trizum/ui/utils";
 export interface PartyListCardAction {
   key: string;
   icon: ComponentProps<typeof Icon>["icon"];
-  label: ReactNode;
+  label: string;
   onAction: () => void;
   tone?: ModalSheetActionTone;
 }

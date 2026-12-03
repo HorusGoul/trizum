@@ -115,6 +115,18 @@ test.describe("Home party management", () => {
       await expect(page.getByRole("menuitem", { name: "Archive party" })).toBeVisible();
 
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
+
+      // A keyboard opens the same menu with the arrow keys, lands on its first
+      // action, and can jump to another by typing.
+      await recentPartyActionButton.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(page.getByRole("menuitem").first()).toBeFocused();
+      await page.keyboard.press("a");
+      await expect(page.getByRole("menuitem", { name: "Archive party" })).toBeFocused();
+
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
     });
 
     await test.step("list archived parties on the archived screen", async () => {

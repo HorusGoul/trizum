@@ -39,7 +39,7 @@ function ArchivedParties() {
               {
                 key: "restore",
                 icon: "lucide.archive-restore",
-                label: <Trans>Restore to home</Trans>,
+                label: t`Restore to home`,
                 onAction: () => {
                   setPartyArchived(partyId, false);
                   trackEvent("party_restored");

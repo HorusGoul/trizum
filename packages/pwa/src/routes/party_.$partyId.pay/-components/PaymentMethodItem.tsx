@@ -78,7 +78,7 @@ export function PaymentMethodItem({ type, details }: { type: PaymentMethodType; 
     {
       key: "copy",
       icon: "lucide.copy",
-      label: <Trans>Copy details</Trans>,
+      label: t`Copy details`,
       onAction: () => void copyDetails(),
     },
     ...(href

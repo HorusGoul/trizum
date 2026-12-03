@@ -28,7 +28,8 @@ import { cn } from "./utils.js";
 export interface ItemAction {
   key: string;
   icon: IconProps["icon"];
-  label: ReactNode;
+  /** Plain text, so the menu can also match it as the user types. */
+  label: string;
   onAction: () => void;
   tone?: "default" | "danger";
   isDisabled?: boolean;
@@ -104,9 +105,15 @@ export function ItemActions({
   const defaultSurface = hasMouse ? "menu" : "sheet";
   const open = isOpen ? (requestedSurface ?? defaultSurface) : null;
 
-  // A surface chosen for one opening must not carry over to the next.
-  if (!isOpen && requestedSurface) {
-    setRequestedSurface(null);
+  // A surface chosen for one opening must not carry over to the next. It is
+  // dropped when the actions close, not while a parent that controls them is
+  // still about to open them.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+
+    if (!isOpen) setRequestedSurface(null);
   }
 
   // A list can hold many items, so each one mounts its sheet only once it has been needed.
@@ -170,6 +177,13 @@ export function ItemActions({
           aria-haspopup={hasMouse ? "menu" : "dialog"}
           aria-expanded={open !== null}
           onPress={() => setOpen(defaultSurface)}
+          onKeyDown={(event) => {
+            // A menu button also opens with the arrow keys.
+            if (hasMouse && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+              event.preventDefault();
+              setOpen("menu");
+            }
+          }}
           className={cn(
             "absolute z-10 text-neutral-600 transition-opacity dark:text-neutral-400",
             buttonPlacements[placement],
@@ -184,16 +198,27 @@ export function ItemActions({
         <Popover
           triggerRef={buttonRef}
           placement="bottom end"
+          aria-label={label}
           isOpen={open === "menu"}
           onOpenChange={(isMenuOpen) => {
             if (!isMenuOpen) setOpen(null);
           }}
         >
           <CloseEnd onCloseEnd={onCloseEnd} />
-          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- The menu opens without a MenuTrigger, so it must take focus itself. */}
-          <Menu aria-label={label} autoFocus className="min-w-60" onClose={() => setOpen(null)}>
+          <Menu
+            aria-label={label}
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The menu opens without a MenuTrigger, so it must take focus itself.
+            autoFocus="first"
+            className="min-w-60"
+            onClose={() => setOpen(null)}
+          >
             {actions.map((action) => (
-              <MenuItem key={action.key} isDisabled={action.isDisabled} onAction={action.onAction}>
+              <MenuItem
+                key={action.key}
+                textValue={action.label}
+                isDisabled={action.isDisabled}
+                onAction={action.onAction}
+              >
                 <Icon icon={action.icon} width={20} height={20} className="mr-3" />
                 <span
                   className={cn(

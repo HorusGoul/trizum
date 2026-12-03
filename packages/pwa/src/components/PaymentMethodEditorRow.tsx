@@ -75,7 +75,7 @@ export function PaymentMethodEditorRow({
     {
       key: "edit",
       icon: "lucide.pencil",
-      label: <Trans>Edit</Trans>,
+      label: t`Edit`,
       onAction: () => {
         editAfterClose.current = true;
       },
@@ -85,7 +85,7 @@ export function PaymentMethodEditorRow({
           {
             key: "preview",
             icon: "lucide.arrow-up-right" as const,
-            label: <Trans>Preview payment link</Trans>,
+            label: t`Preview payment link`,
             onAction: () => {
               trackEvent("payment_link_requested");
               window.open(href, "_blank", "noopener,noreferrer");
@@ -96,14 +96,14 @@ export function PaymentMethodEditorRow({
     {
       key: "copy",
       icon: "lucide.copy",
-      label: <Trans>Copy details</Trans>,
+      label: t`Copy details`,
       isDisabled: !details.trim(),
       onAction: () => void copyDetails(),
     },
     {
       key: "remove",
       icon: "lucide.trash-2",
-      label: <Trans>Remove payment method</Trans>,
+      label: t`Remove payment method`,
       tone: "danger",
       onAction: onRemove,
     },
