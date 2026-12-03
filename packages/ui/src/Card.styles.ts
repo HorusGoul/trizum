@@ -14,7 +14,7 @@ export function cardClassName({ isHovered, isFocusVisible, isPressed, isPressing
     pressMotion,
     focusRing,
     (isHovered || isFocusVisible) && "bg-neutral-50 dark:bg-neutral-800",
-    isPressed && "bg-neutral-100 dark:bg-neutral-800",
+    isPressed && "bg-neutral-100 dark:bg-neutral-700",
     isPressing && "motion-safe:scale-[0.97]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   );
