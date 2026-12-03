@@ -60,6 +60,8 @@ upstream's formatting.
 - Navigation lifecycle events are typed (`NavigationEvents`).
 - `resetWindowScroll` router option: lets a host decide which mounted router may scroll the window.
 - `router.dispose()`: releases a router that a host no longer renders.
+- A pop between two browser entries that share one router index no longer cancels a pending
+  push or replace. The PWA's sheet guard depends on this.
 - `presentation` and `presentationBackground` route options, read with `router.getPresentation(path)`:
   how a stack of screens shows a route.
 - Server rendering is removed: the server loader, hydration, streaming, the request handler and the

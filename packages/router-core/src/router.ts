@@ -35,7 +35,6 @@ import {
 } from './rewrite'
 import { rootRouteId } from './root'
 import type { ParsedLocation } from './location'
-import type { ManifestRouteAssets, RouterManagedTag as ManifestRouterManagedTag } from './manifest'
 import type { AnyRouteMatch as PublicRouteMatch } from './matches'
 import type {
   AnyContext as RouteAnyContext,
@@ -299,28 +298,6 @@ export type RouteMatch = PublicRouteMatch & {
 export type AnyRouteMatch = RouteMatch
 export type MakeRouteMatch = RouteMatch
 export type MakeRouteMatchUnion = RouteMatch
-
-export interface ServerSsr {
-  injectHtml: (html: string) => void
-  injectScript: (script: string) => void
-  isDehydrated: () => boolean
-  isSerializationFinished: () => boolean
-  reserveStreamFastPath: () => boolean
-  onInjectedHtml: (listener: () => void) => () => void
-  onRenderFinished: (listener: () => void) => void
-  onSerializationFinished: (listener: () => void) => () => void
-  onCleanup: (listener: () => void) => void
-  setRenderFinished: () => void
-  cleanup: () => void
-  dehydrate: (opts?: { requestAssets?: ManifestRouteAssets }) => void | Promise<void>
-  takeBufferedScripts: () => ManifestRouterManagedTag | undefined
-  takeBufferedHtml: () => string | undefined
-  liftScriptBarrier: () => void
-}
-
-export interface RouterSsrLifecycle {
-  onServerSsrAttach?: Array<(serverSsr: ServerSsr) => void>
-}
 
 export interface RouterState<
   in out TRouteTree extends AnyRoute = AnyRoute,
@@ -712,8 +689,6 @@ export class RouterCore<
   pathParamsDecoder?: (encoded: string) => string
   protocolAllowlist = DEFAULT_PROTOCOL_SET
   ssr: any = undefined
-  serverSsr?: ServerSsr
-  serverSsrLifecycle?: RouterSsrLifecycle
   // Extra bag fields (`state`, client location atoms) stay open for the
   // runtime store implementations. `matches` is the public SSR/client API.
   stores!: {
@@ -738,7 +713,6 @@ export class RouterCore<
   _preflight?: AbortController
   _handoff?: any
   _pending?: any
-  _serverResult?: any
   _pendingLocation?: ParsedLocation
   _commitPromise?: Promise<void> & { resolve: () => void }
   _forcePending = false
@@ -2280,7 +2254,6 @@ export const createRouter: CreateRouterFn = /*#__PURE__*/ (options) => new Route
 if (process.env.NODE_ENV !== 'production') {
   RouterCore.prototype._replaceRouteChunk = replaceRouteChunk
   RouterCore.prototype._refreshRoute = async function () {
-    this._serverResult = undefined
     this.updateLatestLocation()
     const { refreshClientRoute } = await import('./load-hmr')
     await refreshClientRoute(this)
