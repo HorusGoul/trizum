@@ -2177,6 +2177,9 @@ export class RouterCore<
     for (const match of this.state.matches) match.abortController?.abort()
     for (const match of this.state.pendingMatches ?? []) match.abortController?.abort()
     for (const controller of this._preloads?.keys() ?? []) controller.abort()
+    // Whoever awaits a navigation of this router must not wait forever.
+    this._commitPromise?.resolve()
+    this._commitPromise = undefined
     this.subscribers.clear()
     this._cache = Object.create(null)
     this._matchesByPath = undefined

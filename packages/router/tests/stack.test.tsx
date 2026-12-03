@@ -252,6 +252,42 @@ describe('createStack', () => {
     expect(history.location.pathname).toBe('/b')
   })
 
+  it('goes back to the screen below when the top screen is replaced by it', async () => {
+    const { history, stack } = createTestStack('/')
+    const home = stack.getSnapshot().top
+
+    history.push('/a')
+    await settle()
+    const left = stack.getSnapshot().top
+    const navigated = left.router.navigate({ to: '/', replace: true })
+    await settle()
+
+    const snapshot = stack.getSnapshot()
+    expect(snapshot.top).toBe(home)
+    expect(snapshot.below).toBeUndefined()
+    expect(snapshot.transition).toBeUndefined()
+    expect(history.location.state.__TSR_index).toBe(0)
+    await expect(navigated).resolves.toBeUndefined()
+
+    // The position left ahead belongs to the same screen now.
+    history.forward()
+    await settle()
+    expect(stack.getSnapshot().top).toBe(home)
+    expect(stack.getSnapshot().below).toBeUndefined()
+  })
+
+  it('keeps a replace to a different location than the one below in place', async () => {
+    const { history, stack } = createTestStack('/')
+
+    history.push('/a')
+    await settle()
+    history.replace('/b')
+    await settle()
+
+    expect(stack.getSnapshot().top.location.pathname).toBe('/b')
+    expect(stack.getSnapshot().below?.location.pathname).toBe('/')
+  })
+
   it('recreates the entry below from the persisted locations after a reload', async () => {
     const first = createTestStack()
 

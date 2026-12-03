@@ -312,6 +312,31 @@ export function createStack<Router extends AnyRouter>({
     }
   }
 
+  /**
+   * A screen replaced by exactly the screen under it is a way of going back to it: leaving a
+   * party replaces the party with the home screen it was opened from. Kept as two history
+   * entries, Back from that home screen would reveal the same home screen again.
+   */
+  function returnToScreenBelow(top: StackEntry<Router>) {
+    const below = snapshot.below;
+
+    if (snapshot.top !== top || !below || below.synthetic) return;
+    if (below.location.href !== top.location.href) return;
+
+    // The positions left ahead cannot be removed, so they now belong to the screen below:
+    // going forward to one stays inside it.
+    for (let index = top.index; index <= top.currentIndex; index++) {
+      const location = known[index];
+
+      if (location) location.base = below.index;
+    }
+
+    persist();
+    note(`#${top.id} became the screen below it, back to #${below.id}`);
+    skipNextPopTransition = true;
+    realHistory.go(below.currentIndex - top.currentIndex);
+  }
+
   const start = realHistory.location;
   const startIndex = start.state.__TSR_index;
 
@@ -349,6 +374,8 @@ export function createStack<Router extends AnyRouter>({
       note(`${action.type} in place #${previousTop.id} -> ${location.href}`);
       moveWithin(previousTop, location);
       publish(previousTop, snapshot.leaving, snapshot.transition);
+
+      if (action.type === "REPLACE" && !syncingRetargetedUrl) returnToScreenBelow(previousTop);
 
       return;
     }
