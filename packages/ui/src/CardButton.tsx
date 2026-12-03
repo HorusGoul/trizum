@@ -24,7 +24,7 @@ export function CardButton({
   ...props
 }: ButtonProps & LongPressProps) {
   const itemActions = use(ItemActionsContext);
-  const [isPressed, onPressChange] = usePressed(props.onPressChange);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
     { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
@@ -47,7 +47,7 @@ export function CardButton({
   return (
     <Button
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, cardClassName({ ...state, isPressed }), className),
+        cn(state.defaultClassName, cardClassName({ ...state, isPressing }), className),
       )}
       {...props}
       onPressChange={onPressChange}

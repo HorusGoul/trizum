@@ -4,6 +4,7 @@ import { ItemActionsContext, resolveLongPress } from "./itemActionsContext.js";
 import { LongPressLink } from "./LongPressable.js";
 import { cardClassName } from "./Card.styles.js";
 import type { LongPressProps } from "./useLongPressProps.js";
+import { usePressed } from "./usePressed.js";
 import { cn } from "./utils.js";
 
 /**
@@ -23,6 +24,7 @@ export function CardLink({
   ...props
 }: LinkProps & LongPressProps) {
   const itemActions = use(ItemActionsContext);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
     { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
@@ -45,9 +47,10 @@ export function CardLink({
   return (
     <Link
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, cardClassName(state), className),
+        cn(state.defaultClassName, cardClassName({ ...state, isPressing }), className),
       )}
       {...props}
+      onPressChange={onPressChange}
     />
   );
 }

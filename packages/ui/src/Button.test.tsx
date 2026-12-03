@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
-import { afterEach, beforeEach, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { Button } from "@trizum/ui/Button";
 
 let root: Root;
@@ -20,9 +20,12 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  vi.useRealTimers();
 });
 
-test("a button does not look pressed while the menu it opens is showing", async () => {
+test("a menu trigger plays its press, then keeps only the tint while the menu is open", async () => {
+  vi.useFakeTimers();
+
   await act(async () =>
     root.render(
       <MenuTrigger>
@@ -40,8 +43,14 @@ test("a button does not look pressed while the menu it opens is showing", async 
 
   await act(async () => trigger.click());
 
+  // Even an instant tap shows the press scale.
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  // React Aria still reports the trigger as pressed while the menu is open.
-  expect(trigger.hasAttribute("data-pressed")).toBe(true);
+  expect(trigger.className).toContain("scale-90");
+
+  await act(async () => vi.advanceTimersByTime(200));
+
+  // The scale releases with the press; the tint stays to mark the trigger as active.
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(trigger.className).not.toContain("scale-90");
+  expect(trigger.className).toContain("bg-neutral-950/10");
 });

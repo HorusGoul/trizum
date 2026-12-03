@@ -30,7 +30,7 @@ export function IconButton({
   });
 
   const isButtonPending = isPending || isActionPending;
-  const [isPressed, onPressChange] = usePressed(props.onPressChange);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   return (
     <Button
@@ -38,7 +38,14 @@ export function IconButton({
         cn(
           state.defaultClassName,
           "flex h-10 w-10",
-          pillClassName({ ...state, isPressed: isPressed && !isButtonPending }, color),
+          pillClassName(
+            {
+              ...state,
+              isPressed: state.isPressed && !isButtonPending,
+              isPressing: isPressing && !isButtonPending,
+            },
+            color,
+          ),
           className,
         ),
       )}

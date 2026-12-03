@@ -3,6 +3,7 @@ import { Link, composeRenderProps, type LinkProps } from "react-aria-components"
 import { ItemActionsContext, resolveLongPress } from "./itemActionsContext.js";
 import { LongPressLink } from "./LongPressable.js";
 import { rowClassName, type RowTone } from "./Row.styles.js";
+import { usePressed } from "./usePressed.js";
 import type { LongPressProps } from "./useLongPressProps.js";
 import { cn } from "./utils.js";
 
@@ -25,6 +26,7 @@ export function RowLink({
   ...props
 }: LinkProps & { tone?: RowTone } & LongPressProps) {
   const itemActions = use(ItemActionsContext);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
     { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
@@ -47,9 +49,10 @@ export function RowLink({
   return (
     <Link
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, rowClassName(state, tone), className),
+        cn(state.defaultClassName, rowClassName({ ...state, isPressing }, tone), className),
       )}
       {...props}
+      onPressChange={onPressChange}
     />
   );
 }

@@ -119,6 +119,11 @@ Anything the user presses takes one of these appearances, so feedback, focus,
 and disabled states stay the same everywhere. Most have a button form for
 actions and a link form for navigation.
 
+Press feedback has two parts. The scale follows the finger: it always plays,
+even on a quick tap, and springs back on release. The tint follows the state:
+it also stays on while a button holds its menu or popover open. Reduced motion
+keeps the tint and drops the scale.
+
 | Appearance                         | Action                 | Navigation   |
 | ---------------------------------- | ---------------------- | ------------ |
 | Pill                               | `Button`, `IconButton` | `ButtonLink` |

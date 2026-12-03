@@ -2,11 +2,13 @@ import { useRef } from "react";
 import { mergeProps, useButton, useFocusRing, useHover, useLink } from "react-aria";
 import { composeRenderProps, type ButtonProps, type LinkProps } from "react-aria-components";
 import { joinIds, useLongPressProps, type LongPressProps } from "./useLongPressProps.js";
+import { usePressed } from "./usePressed.js";
 import { cn } from "./utils.js";
 
 interface PressableState {
   isHovered: boolean;
   isPressed: boolean;
+  isPressing: boolean;
   isFocused: boolean;
   isFocusVisible: boolean;
   isDisabled: boolean;
@@ -41,6 +43,7 @@ export function LongPressButton({
 }: ButtonProps & LongPressProps & Appearance) {
   const ref = useRef<HTMLButtonElement>(null);
   const isPending = props.isPending ?? false;
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   // A pending button stays focusable but must not act, submit, or respond to a hold.
   const { buttonProps, isPressed } = useButton(
@@ -55,7 +58,7 @@ export function LongPressButton({
           onPressChange: undefined,
           onClick: undefined,
         }
-      : props,
+      : { ...props, onPressChange },
     ref,
   );
 
@@ -78,6 +81,7 @@ export function LongPressButton({
   const state = {
     isHovered,
     isPressed: isPressed && !isPending,
+    isPressing: isPressing && !isPending,
     isFocused,
     isFocusVisible,
     isDisabled: props.isDisabled ?? false,
@@ -135,10 +139,11 @@ export function LongPressLink({
 }: LinkProps & LongPressProps & Appearance) {
   const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null);
   const isAnchor = Boolean(props.href) && !props.isDisabled;
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const { linkProps, isPressed } = useLink(
     isAnchor
-      ? props
+      ? { ...props, onPressChange }
       : { ...props, elementType: "span", href: undefined, target: undefined, rel: undefined },
     ref,
   );
@@ -158,6 +163,7 @@ export function LongPressLink({
   const state = {
     isHovered,
     isPressed,
+    isPressing,
     isFocused,
     isFocusVisible,
     isDisabled: props.isDisabled ?? false,

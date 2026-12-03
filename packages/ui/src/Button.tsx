@@ -36,7 +36,7 @@ export function Button({
   });
 
   const isButtonPending = isPending || isActionPending;
-  const [isPressed, onPressChange] = usePressed(props.onPressChange);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   return (
     <AriaButton
@@ -45,7 +45,14 @@ export function Button({
           state.defaultClassName,
           "relative flex w-full",
           buttonSizes[size],
-          pillClassName({ ...state, isPressed: isPressed && !isButtonPending }, color),
+          pillClassName(
+            {
+              ...state,
+              isPressed: state.isPressed && !isButtonPending,
+              isPressing: isPressing && !isButtonPending,
+            },
+            color,
+          ),
           className,
         ),
       )}

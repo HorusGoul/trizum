@@ -26,7 +26,7 @@ export function RowButton({
   ...props
 }: ButtonProps & { tone?: RowTone } & LongPressProps) {
   const itemActions = use(ItemActionsContext);
-  const [isPressed, onPressChange] = usePressed(props.onPressChange);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
     { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
@@ -49,7 +49,7 @@ export function RowButton({
   return (
     <Button
       className={composeRenderProps(className, (className, state) =>
-        cn(state.defaultClassName, rowClassName({ ...state, isPressed }, tone), className),
+        cn(state.defaultClassName, rowClassName({ ...state, isPressing }, tone), className),
       )}
       {...props}
       onPressChange={onPressChange}
