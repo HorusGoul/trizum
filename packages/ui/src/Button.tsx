@@ -11,6 +11,7 @@ import {
 } from "./Button.styles.js";
 import { Icon } from "./Icon.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
+import { useIsHeldOpen } from "./useIsHeldOpen.js";
 import { cn } from "./utils.js";
 
 type ButtonPressArgs = Parameters<NonNullable<AriaButtonProps["onPress"]>>;
@@ -35,6 +36,7 @@ export function Button({
   });
 
   const isButtonPending = isPending || isActionPending;
+  const isHeldOpen = useIsHeldOpen(props.slot);
 
   return (
     <AriaButton
@@ -43,7 +45,10 @@ export function Button({
           state.defaultClassName,
           "relative flex w-full",
           buttonSizes[size],
-          pillClassName({ ...state, isPressed: state.isPressed && !isButtonPending }, color),
+          pillClassName(
+            { ...state, isPressed: state.isPressed && !isButtonPending && !isHeldOpen },
+            color,
+          ),
           className,
         ),
       )}
