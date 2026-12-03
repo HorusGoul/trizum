@@ -79,7 +79,7 @@ export function pillClassName(
     focusRing,
     (isHovered || isFocusVisible) && colorStyles.focus,
     isPressed && colorStyles.pressed,
-    isPressing && "motion-safe:scale-90",
+    isPressing && "motion-safe:scale-[0.97]",
     "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   );
 }
