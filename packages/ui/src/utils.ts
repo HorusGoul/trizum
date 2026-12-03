@@ -16,7 +16,7 @@ export function cn(...className: ClassName[]) {
  * and the curve settles hard so the scale reads as a physical press.
  */
 export const pressMotion =
-  "transition-[scale,background-color,color,opacity] duration-160 ease-out-strong";
+  "transition-[scale,background-color,color,opacity] duration-200 ease-out-strong";
 
 export const focusRing =
   "data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent-500 dark:data-[focus-visible]:outline-accent-400";
