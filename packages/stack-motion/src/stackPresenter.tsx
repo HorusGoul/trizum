@@ -153,6 +153,8 @@ export function createStackPresenter<Router extends AnyRouter>(
   let beganAt = 0;
   let committed = false;
   let transitionTopId: number | undefined;
+  /** The top screen when the gesture in progress began. It owns the gesture and its settle. */
+  let gestureTopId: number | undefined;
   /** The spring now playing, so a new gesture can catch it at its real position and speed. */
   let playing: Spring | undefined;
   /** Where the screen was when the gesture caught it; gesture progress adds to this. */
@@ -592,6 +594,7 @@ export function createStackPresenter<Router extends AnyRouter>(
         lean = edge === "right" ? -1 : 1;
         mode =
           state.settings.style === "android" && top.presentation !== "modal" ? "shrink" : "slide";
+        gestureTopId = top.id;
         set({ phase: "gesture", progress: 0, revealMs: undefined });
         apply(0);
 
@@ -623,6 +626,7 @@ export function createStackPresenter<Router extends AnyRouter>(
         unshown = position;
         unshownSince = beganAt;
         caughtAt = 0;
+        gestureTopId = top.id;
         set({ phase: "gesture", progress: 0, revealMs: undefined });
         apply(0);
         finishAppearing();
@@ -631,6 +635,7 @@ export function createStackPresenter<Router extends AnyRouter>(
       }
 
       caughtAt = position;
+      gestureTopId = top.id;
       set({ phase: "gesture", progress: position });
       apply(position);
 
@@ -689,15 +694,30 @@ export function createStackPresenter<Router extends AnyRouter>(
     sync: () => {
       const { transition, top } = coordinator.getSnapshot();
 
-      if (committed) {
-        committed = false;
+      if (state.phase === "gesture" || state.phase === "settling") {
+        // A gesture, its settle and a committed settle belong to the screen that was on top
+        // when the gesture began. A republish that leaves that screen on top, such as the
+        // screen below finishing its load, changes nothing for them. See spec/StackMotion.tla.
+        if (top.id === gestureTopId) return;
+
+        if (committed) {
+          // The hand-over: the pop the gesture asked for has landed, or another one got there
+          // first. Either way the screen is already out of view, so a transition the stack
+          // still holds for it is closed out, not played.
+          committed = false;
+          clear();
+          set({ phase: "idle", progress: 0 });
+
+          if (transition) coordinator.finishTransition();
+
+          return;
+        }
+
+        // The stack moved under a gesture that had not committed: a pop or a push landed
+        // from somewhere else. The gesture is over; what follows is the stack's own change.
         clear();
-        set({ phase: "idle", progress: 0 });
-
-        return;
+        state = { ...state, phase: "idle", progress: 0 };
       }
-
-      if (state.phase === "gesture" || state.phase === "settling") return;
 
       // An in-place replace republishes the same transition; let it keep running.
       if (transition && state.phase === transition && transitionTopId === top.id) return;

@@ -32,7 +32,10 @@
     "@trizum/tsconfig": "workspace:*",
     "@types/react": "catalog:",
     "@typescript/native": "catalog:",
+    "everystate": "0.4.6",
+    "jsdom": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },

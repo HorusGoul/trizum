@@ -30,7 +30,18 @@ const presenter = createStackPresenter(stack, { style: "ios", debug: false });
 
 The PWA wires this up, together with the gesture sources, in `packages/pwa/src/stack/AppStack.tsx`.
 
-## Not tested yet
+## How it is checked
 
-This package has no automated tests. The stack it drives is tested in `@trizum/router`; the motion
-has only been checked by hand and in a headless browser.
+- **Unit tests** (`src/stackPresenter.test.ts`) drive the presenter against a real
+  `@trizum/router` stack, with Web Animations stubbed so the test decides when one finishes.
+- **A model** (`spec/StackMotion.tla`, checked with [everystate](https://github.com/mattzcarey/everystate))
+  covers the order in which the presenter and the stack act: pushes, taps on Back, pops landing
+  later, gestures caught mid-flight, and the stack republishing. It checks that a settled stack
+  has nothing left open, that a committed gesture is never left waiting for a pop that cannot
+  come, and that a screen animated away is not shown again before its pop lands.
+
+`vp run test` runs both. `spec/StackMotionBeforeFixes.cfg` runs the same model against the
+presenter as it was before the model existed, and fails: it is kept as a record of what the model
+found. The unit tests replay those traces against the code.
+
+The model is about ordering only. How the motion looks and feels is checked by hand.
