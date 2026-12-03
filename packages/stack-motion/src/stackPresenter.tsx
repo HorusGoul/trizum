@@ -113,6 +113,9 @@ const PUSH_WAIT_LIMIT_MS = 120;
 /** Android's push fades in, so an empty first frame costs less than a late start. */
 const APPEAR_WAIT_LIMIT_MS = 50;
 
+/** How long a screen caught while appearing takes to finish appearing under the finger. */
+const APPEAR_CATCH_MS = 120;
+
 /**
  * `style` defaults to the platform's own back motion. Stored settings come from
  * the debug panel, so they only count where that panel exists.
@@ -166,6 +169,13 @@ export function createStackPresenter<Router extends AnyRouter>(
    *   on top; nothing slides in from the side.
    */
   let mode: "slide" | "shrink" | "appear" = "slide";
+  /**
+   * How far from fully shown the screen was when a gesture caught it appearing, and when.
+   * The shrink carries this on top of its own frames and lets it fade out, so the screen does
+   * not jump to full opacity under the finger.
+   */
+  let unshown = 0;
+  let unshownSince = 0;
   /** Bumped whenever the current animation is abandoned, so stale callbacks do nothing. */
   let generation = 0;
 
@@ -203,6 +213,13 @@ export function createStackPresenter<Router extends AnyRouter>(
     };
   }
 
+  /** What is left of `unshown` at this moment. */
+  function stillUnshown() {
+    if (unshown === 0) return 0;
+
+    return unshown * Math.max(0, 1 - (performance.now() - unshownSince) / APPEAR_CATCH_MS);
+  }
+
   function frameAt(progress: number, modal: boolean): Frame {
     const revealed = Math.min(progress, 1);
 
@@ -224,11 +241,12 @@ export function createStackPresenter<Router extends AnyRouter>(
       const exit = Math.max(progress - 1, 0);
       // Eased so the screen answers the first part of the swipe readily, without a hard stop later.
       const grabbed = 1 - (1 - revealed) ** GRAB_EAGERNESS;
+      const fading = stillUnshown();
 
       return {
         moving: {
-          transform: `translate3d(${lean * (grabbed * 4 + exit * 6)}%,0,0) scale(${1 - grabbed * 0.1 - exit * 0.05})`,
-          opacity: String(1 - exit),
+          transform: `translate3d(${lean * (grabbed * 4 + exit * 6)}%,0,0) scale(${(1 - grabbed * 0.1 - exit * 0.05) * (1 - fading * 0.06)})`,
+          opacity: String((1 - exit) * (1 - fading)),
           transformOrigin: VIEWPORT_CENTRE,
         },
         under: { transform: "translate3d(0,0,0)" },
@@ -257,6 +275,19 @@ export function createStackPresenter<Router extends AnyRouter>(
       under: { transform: `translate3d(${(1 - revealed) * -28}%,0,0)` },
       dim: { opacity: String((1 - revealed) * 0.3) },
     };
+  }
+
+  /** Re-applies the gesture's frame until the caught screen has finished appearing. */
+  function finishAppearing() {
+    requestAnimationFrame(() => {
+      if (state.phase !== "gesture" || unshown === 0) return;
+
+      if (stillUnshown() === 0) unshown = 0;
+
+      apply(state.progress);
+
+      if (unshown !== 0) finishAppearing();
+    });
   }
 
   /** The screen in document flow is as tall as its content, so its centre is not the viewport's. */
@@ -556,6 +587,7 @@ export function createStackPresenter<Router extends AnyRouter>(
       if (state.phase === "idle") {
         beganAt = performance.now();
         caughtAt = 0;
+        unshown = 0;
         // Android's back gesture starts from either edge; the screen moves away from it.
         lean = edge === "right" ? -1 : 1;
         mode =
@@ -578,6 +610,26 @@ export function createStackPresenter<Router extends AnyRouter>(
       if (position > 1) return false;
 
       stopAnimations();
+
+      if (mode === "appear") {
+        // Android brings a pushed screen in with a fade. The fade's frames are not something a
+        // finger can drag: progress there means "not shown yet", so the screen would hang half
+        // transparent for as long as the gesture lasted. The gesture takes the screen as if it
+        // had arrived, in the shrink it always uses, and what was left of the fade plays out
+        // underneath it.
+        mode = "shrink";
+        lean = edge === "right" ? -1 : 1;
+        beganAt = performance.now();
+        unshown = position;
+        unshownSince = beganAt;
+        caughtAt = 0;
+        set({ phase: "gesture", progress: 0, revealMs: undefined });
+        apply(0);
+        finishAppearing();
+
+        return true;
+      }
+
       caughtAt = position;
       set({ phase: "gesture", progress: position });
       apply(position);
@@ -594,6 +646,9 @@ export function createStackPresenter<Router extends AnyRouter>(
     /** `velocity` is the gesture's speed at release, in progress per second. */
     end: (commit: boolean, velocity = 0) => {
       if (state.phase !== "gesture") return;
+
+      // The release spring is sampled once, so it cannot carry a fade that is still running.
+      unshown = 0;
 
       const from = state.progress;
       const to = commit ? (mode === "shrink" ? 2 : 1) : 0;
