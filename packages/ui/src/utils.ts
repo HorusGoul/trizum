@@ -19,9 +19,9 @@ export const pressMotion =
   "transition-[scale,background-color,color,opacity] duration-160 ease-out-strong";
 
 /**
- * Press feedback for controls smaller than a fingertip, such as icon buttons
- * and checkboxes. A finger covers them, so they grow past it instead of
- * shrinking under it, then spring back with a slight overshoot on release.
+ * Press feedback for controls a fingertip covers completely, such as
+ * checkboxes. They grow past the finger instead of shrinking under it, then
+ * spring back with a slight overshoot on release.
  */
 export function growPressMotion(isPressing: boolean) {
   return cn(
