@@ -37,7 +37,7 @@ export function RouteMediaGallery({
   // Track drag progress for background opacity animation
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // PROTOTYPE: a back gesture fades the gallery before it commits to closing it.
+  // A back gesture fades the gallery before it commits to closing it.
   useFadeOutBackGesture(isOpen, overlayRef);
 
   function setDragProgress(progress: number) {

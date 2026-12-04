@@ -99,6 +99,7 @@ export function createStack<Router extends AnyRouter>({
     presentation: router.getPresentation(location.pathname),
     parent: router.getParent(location),
   });
+
   // Persisted so a reload can still peek the entry below.
   const known = readKnownLocations();
   const entries = new Set<StackEntry<Router>>();
@@ -327,6 +328,7 @@ export function createStack<Router extends AnyRouter>({
     const below = snapshot.below;
 
     if (snapshot.top !== top || !below || below.synthetic) return;
+
     if (below.location.href !== top.location.href) return;
 
     // The positions left ahead cannot be removed, so they now belong to the screen below:

@@ -300,7 +300,7 @@ msgstr "Accept suggestions"
 msgid "Account created"
 msgstr "Account created"
 
-#: src/components/CloudSyncSettingsView.tsx:717
+#: src/components/CloudSyncSettingsView.tsx:718
 msgid "Account deleted"
 msgstr "Account deleted"
 
@@ -590,10 +590,10 @@ msgstr "Australian Dollar"
 msgid "Authentication error"
 msgstr "Authentication error"
 
-#: src/components/CloudSyncSettingsView.tsx:497
-#: src/components/CloudSyncSettingsView.tsx:513
-#: src/components/CloudSyncSettingsView.tsx:538
-#: src/components/CloudSyncSettingsView.tsx:549
+#: src/components/CloudSyncSettingsView.tsx:498
+#: src/components/CloudSyncSettingsView.tsx:514
+#: src/components/CloudSyncSettingsView.tsx:539
+#: src/components/CloudSyncSettingsView.tsx:550
 msgid "Authentication failed"
 msgstr "Authentication failed"
 
@@ -806,8 +806,8 @@ msgstr "Can't add an expense to a party that doesn't exist"
 msgid "Canadian Dollar"
 msgstr "Canadian Dollar"
 
-#: src/components/CloudSyncDialogs.tsx:478
-#: src/components/CloudSyncDialogs.tsx:650
+#: src/components/CloudSyncDialogs.tsx:479
+#: src/components/CloudSyncDialogs.tsx:651
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:235
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
@@ -871,15 +871,15 @@ msgstr "Check tricount link"
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
-#: src/components/CloudSyncSettingsView.tsx:601
+#: src/components/CloudSyncSettingsView.tsx:602
 msgid "Check your email for the password link"
 msgstr "Check your email for the password link"
 
-#: src/components/CloudSyncSettingsView.tsx:457
+#: src/components/CloudSyncSettingsView.tsx:458
 msgid "Check your email for the sign-in link"
 msgstr "Check your email for the sign-in link"
 
-#: src/components/CloudSyncSettingsView.tsx:792
+#: src/components/CloudSyncSettingsView.tsx:793
 #: src/routes/settings.tsx:395
 msgid "Checking account…"
 msgstr "Checking account…"
@@ -969,7 +969,7 @@ msgstr "Close parenthesis"
 msgid "Close Premium"
 msgstr "Close Premium"
 
-#: src/components/CloudSyncDialogs.tsx:217
+#: src/components/CloudSyncDialogs.tsx:218
 msgid "Close sign-in"
 msgstr "Close sign-in"
 
@@ -1033,7 +1033,7 @@ msgstr "Configure Profile"
 msgid "Configure reusable defaults for new expenses"
 msgstr "Configure reusable defaults for new expenses"
 
-#: src/components/CloudSyncDialogs.tsx:429
+#: src/components/CloudSyncDialogs.tsx:430
 msgid "Confirm action"
 msgstr "Confirm action"
 
@@ -1043,7 +1043,7 @@ msgstr "Confirm action"
 msgid "Confirm transfer"
 msgstr "Confirm transfer"
 
-#: src/components/CloudSyncDialogs.tsx:625
+#: src/components/CloudSyncDialogs.tsx:626
 msgid "Confirmation"
 msgstr "Confirmation"
 
@@ -1060,15 +1060,15 @@ msgstr "Congolese Franc"
 msgid "Connect"
 msgstr "Connect"
 
-#: src/components/CloudSyncDialogs.tsx:509
+#: src/components/CloudSyncDialogs.tsx:510
 msgid "Connect Apple"
 msgstr "Connect Apple"
 
-#: src/components/CloudSyncDialogs.tsx:516
+#: src/components/CloudSyncDialogs.tsx:517
 msgid "Connect Apple?"
 msgstr "Connect Apple?"
 
-#: src/components/CloudSyncDialogs.tsx:520
+#: src/components/CloudSyncDialogs.tsx:521
 msgid "Connect Google"
 msgstr "Connect Google"
 
@@ -1076,7 +1076,7 @@ msgstr "Connect Google"
 msgid "Connect Google, Apple, or a password to the same account."
 msgstr "Connect Google, Apple, or a password to the same account."
 
-#: src/components/CloudSyncDialogs.tsx:527
+#: src/components/CloudSyncDialogs.tsx:528
 msgid "Connect Google?"
 msgstr "Connect Google?"
 
@@ -1183,7 +1183,7 @@ msgstr "Could not apply cloud settings"
 msgid "Could not confirm this action. Check the group in trizum before trying again."
 msgstr "Could not confirm this action. Check the group in trizum before trying again."
 
-#: src/components/CloudSyncSettingsView.tsx:576
+#: src/components/CloudSyncSettingsView.tsx:577
 msgid "Could not connect sign-in method"
 msgstr "Could not connect sign-in method"
 
@@ -1195,7 +1195,7 @@ msgstr "Could not copy payment details. You can select and copy them manually."
 msgid "Could not copy the code. Select and copy it from the field above."
 msgstr "Could not copy the code. Select and copy it from the field above."
 
-#: src/components/CloudSyncSettingsView.tsx:726
+#: src/components/CloudSyncSettingsView.tsx:727
 msgid "Could not delete account"
 msgstr "Could not delete account"
 
@@ -1243,15 +1243,15 @@ msgstr "Could not save cloud settings"
 msgid "Could not save party details. Please try again."
 msgstr "Could not save party details. Please try again."
 
-#: src/components/CloudSyncSettingsView.tsx:606
+#: src/components/CloudSyncSettingsView.tsx:607
 msgid "Could not send password email"
 msgstr "Could not send password email"
 
-#: src/components/CloudSyncSettingsView.tsx:463
+#: src/components/CloudSyncSettingsView.tsx:464
 msgid "Could not send sign-in link"
 msgstr "Could not send sign-in link"
 
-#: src/components/CloudSyncSettingsView.tsx:641
+#: src/components/CloudSyncSettingsView.tsx:642
 msgid "Could not sign out"
 msgstr "Could not sign out"
 
@@ -1403,12 +1403,12 @@ msgid "Delete"
 msgstr "Delete"
 
 #: src/components/CloudSyncAccountSettings.tsx:95
-#: src/components/CloudSyncDialogs.tsx:602
-#: src/components/CloudSyncDialogs.tsx:639
+#: src/components/CloudSyncDialogs.tsx:603
+#: src/components/CloudSyncDialogs.tsx:640
 msgid "Delete account"
 msgstr "Delete account"
 
-#: src/components/CloudSyncDialogs.tsx:608
+#: src/components/CloudSyncDialogs.tsx:609
 msgid "Delete account?"
 msgstr "Delete account?"
 
@@ -1569,11 +1569,11 @@ msgstr "Email link"
 msgid "Email me a sign-in link"
 msgstr "Email me a sign-in link"
 
-#: src/components/CloudSyncDialogs.tsx:531
+#: src/components/CloudSyncDialogs.tsx:532
 msgid "Email password link"
 msgstr "Email password link"
 
-#: src/components/CloudSyncDialogs.tsx:544
+#: src/components/CloudSyncDialogs.tsx:545
 msgid "Email password link?"
 msgstr "Email password link?"
 
@@ -1863,8 +1863,8 @@ msgstr "Fijian Dollar"
 msgid "Filter totals and rankings"
 msgstr "Filter totals and rankings"
 
-#: src/components/CloudSyncDialogs.tsx:276
-#: src/components/CloudSyncDialogs.tsx:287
+#: src/components/CloudSyncDialogs.tsx:277
+#: src/components/CloudSyncDialogs.tsx:288
 msgid "Finishing sign in"
 msgstr "Finishing sign in"
 
@@ -3129,7 +3129,7 @@ msgstr "Party unpinned"
 msgid "Password"
 msgstr "Password"
 
-#: src/components/CloudSyncSettingsView.tsx:604
+#: src/components/CloudSyncSettingsView.tsx:605
 msgid "Password email sent"
 msgstr "Password email sent"
 
@@ -3548,7 +3548,7 @@ msgstr "Restore to home"
 msgid "Retry"
 msgstr "Retry"
 
-#: src/components/CloudSyncSettingsView.tsx:804
+#: src/components/CloudSyncSettingsView.tsx:805
 #: src/routes/settings.tsx:397
 msgid "Retry account check"
 msgstr "Retry account check"
@@ -3706,7 +3706,7 @@ msgstr "Set up"
 msgid "Set up password sign-in"
 msgstr "Set up password sign-in"
 
-#: src/components/CloudSyncDialogs.tsx:544
+#: src/components/CloudSyncDialogs.tsx:545
 msgid "Set up password?"
 msgstr "Set up password?"
 
@@ -3790,13 +3790,13 @@ msgstr "Shares sum up to <0>{totalAmount} {currency}</0> while the expense amoun
 msgid "Sierra Leonean Leone"
 msgstr "Sierra Leonean Leone"
 
-#: src/components/CloudSyncDialogs.tsx:213
+#: src/components/CloudSyncDialogs.tsx:214
 #: src/routes/index/-components/EmptyState.tsx:74
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:277
 msgid "Sign in"
 msgstr "Sign in"
 
-#: src/components/CloudSyncSettingsView.tsx:1093
+#: src/components/CloudSyncSettingsView.tsx:1094
 msgid "Sign in again before deleting your account"
 msgstr "Sign in again before deleting your account"
 
@@ -3812,7 +3812,7 @@ msgstr "Sign in to get Premium"
 msgid "Sign in to purchase or restore Premium across your devices."
 msgstr "Sign in to purchase or restore Premium across your devices."
 
-#: src/components/CloudSyncDialogs.tsx:233
+#: src/components/CloudSyncDialogs.tsx:234
 #: src/routes/_home/route.tsx:115
 msgid "Sign in to trizum cloud"
 msgstr "Sign in to trizum cloud"
@@ -3840,11 +3840,11 @@ msgstr "Sign in with password"
 
 #: src/components/CloudSyncAccountSettings.tsx:85
 #: src/components/CloudSyncDialogs.tsx:88
-#: src/components/CloudSyncDialogs.tsx:548
+#: src/components/CloudSyncDialogs.tsx:549
 msgid "Sign out"
 msgstr "Sign out"
 
-#: src/components/CloudSyncDialogs.tsx:555
+#: src/components/CloudSyncDialogs.tsx:556
 msgid "Sign out?"
 msgstr "Sign out?"
 
@@ -3864,15 +3864,15 @@ msgstr "Sign-in link expired"
 msgid "Sign-in link is invalid or expired"
 msgstr "Sign-in link is invalid or expired"
 
-#: src/components/CloudSyncSettingsView.tsx:461
+#: src/components/CloudSyncSettingsView.tsx:462
 msgid "Sign-in link sent"
 msgstr "Sign-in link sent"
 
-#: src/components/CloudSyncSettingsView.tsx:573
+#: src/components/CloudSyncSettingsView.tsx:574
 msgid "Sign-in method connected"
 msgstr "Sign-in method connected"
 
-#: src/components/CloudSyncSettingsView.tsx:510
+#: src/components/CloudSyncSettingsView.tsx:511
 msgid "Sign-in method is not configured"
 msgstr "Sign-in method is not configured"
 
@@ -3881,8 +3881,8 @@ msgid "Sign-in methods"
 msgstr "Sign-in methods"
 
 #: src/components/CloudSyncAccountSettings.tsx:70
-#: src/components/CloudSyncDialogs.tsx:383
-#: src/components/CloudSyncSettingsView.tsx:420
+#: src/components/CloudSyncDialogs.tsx:384
+#: src/components/CloudSyncSettingsView.tsx:421
 msgid "Signed in"
 msgstr "Signed in"
 
@@ -3890,7 +3890,7 @@ msgstr "Signed in"
 msgid "Signed in as {email}"
 msgstr "Signed in as {email}"
 
-#: src/components/CloudSyncSettingsView.tsx:636
+#: src/components/CloudSyncSettingsView.tsx:637
 msgid "Signed out"
 msgstr "Signed out"
 
@@ -4346,7 +4346,7 @@ msgstr "This party will receive your Party Boost. You will not be able to move i
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
 
-#: src/components/CloudSyncDialogs.tsx:611
+#: src/components/CloudSyncDialogs.tsx:612
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
@@ -4362,7 +4362,7 @@ msgstr "This removes the template for everyone in the party. Existing expenses a
 msgid "This sign-in link is invalid or expired. Request a new link and try again."
 msgstr "This sign-in link is invalid or expired. Request a new link and try again."
 
-#: src/components/CloudSyncDialogs.tsx:550
+#: src/components/CloudSyncDialogs.tsx:551
 msgid "This stops trizum cloud on this device. Your local data stays on this device."
 msgstr "This stops trizum cloud on this device. Your local data stays on this device."
 
@@ -4472,8 +4472,8 @@ msgstr "Tricount URL or key"
 msgid "Trinidad and Tobago Dollar"
 msgstr "Trinidad and Tobago Dollar"
 
-#: src/components/CloudSyncSettingsView.tsx:823
-#: src/components/CloudSyncSettingsView.tsx:964
+#: src/components/CloudSyncSettingsView.tsx:824
+#: src/components/CloudSyncSettingsView.tsx:965
 #: src/routes/_home/route.tsx:117
 msgid "trizum cloud"
 msgstr "trizum cloud"
@@ -4517,11 +4517,11 @@ msgstr "trizum stores all your data locally on your device. When you're online a
 msgid "trizum uses a peer-to-peer sharing model. When you create an expense group (party), it is accessible to anyone who has the link to that group. This means that anyone with access to the link can view and modify all information in that expense group, including participant names, expenses, media files, and any optional payment receiving details if shared. Please keep your expense group links secure and only share them with people you trust."
 msgstr "trizum uses a peer-to-peer sharing model. When you create an expense group (party), it is accessible to anyone who has the link to that group. This means that anyone with access to the link can view and modify all information in that expense group, including participant names, expenses, media files, and any optional payment receiving details if shared. Please keep your expense group links secure and only share them with people you trust."
 
-#: src/components/CloudSyncDialogs.tsx:511
+#: src/components/CloudSyncDialogs.tsx:512
 msgid "trizum will open Apple so you can add it as a sign-in method for this account."
 msgstr "trizum will open Apple so you can add it as a sign-in method for this account."
 
-#: src/components/CloudSyncDialogs.tsx:522
+#: src/components/CloudSyncDialogs.tsx:523
 msgid "trizum will open Google so you can add it as a sign-in method for this account."
 msgstr "trizum will open Google so you can add it as a sign-in method for this account."
 
@@ -4530,7 +4530,7 @@ msgstr "trizum will open Google so you can add it as a sign-in method for this a
 msgid "Try again"
 msgstr "Try again"
 
-#: src/components/CloudSyncDialogs.tsx:328
+#: src/components/CloudSyncDialogs.tsx:329
 msgid "Try another email"
 msgstr "Try another email"
 
@@ -4554,7 +4554,7 @@ msgstr "Turkish Lira"
 msgid "Turkmenistani Manat"
 msgstr "Turkmenistani Manat"
 
-#: src/components/CloudSyncDialogs.tsx:623
+#: src/components/CloudSyncDialogs.tsx:624
 msgid "Type \"delete account\" to confirm."
 msgstr "Type \"delete account\" to confirm."
 
@@ -4814,7 +4814,7 @@ msgstr "We may maintain, update, add, remove, or change parts of the Service. We
 msgid "We may update these Terms to reflect changes to the Service, law, security, or our business. We will post the updated Terms and change the \"Last updated\" date. If a change materially affects your rights, we will provide additional notice when required. Your continued use after the updated Terms take effect means you accept them, except where applicable law requires another form of consent."
 msgstr "We may update these Terms to reflect changes to the Service, law, security, or our business. We will post the updated Terms and change the \"Last updated\" date. If a change materially affects your rights, we will provide additional notice when required. Your continued use after the updated Terms take effect means you accept them, except where applicable law requires another form of consent."
 
-#: src/components/CloudSyncDialogs.tsx:322
+#: src/components/CloudSyncDialogs.tsx:323
 msgid "We sent a sign-in link to {email}. Open it to finish signing in."
 msgstr "We sent a sign-in link to {email}. Open it to finish signing in."
 
@@ -4822,11 +4822,11 @@ msgstr "We sent a sign-in link to {email}. Open it to finish signing in."
 msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
 msgstr "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
 
-#: src/components/CloudSyncDialogs.tsx:533
+#: src/components/CloudSyncDialogs.tsx:534
 msgid "We will email a password link to {email}. Your current password keeps working until you change it."
 msgstr "We will email a password link to {email}. Your current password keeps working until you change it."
 
-#: src/components/CloudSyncDialogs.tsx:538
+#: src/components/CloudSyncDialogs.tsx:539
 msgid "We will email a password setup link to {email}. Password sign-in starts working after you add one."
 msgstr "We will email a password setup link to {email}. Password sign-in starts working after you add one."
 
@@ -5008,7 +5008,7 @@ msgstr "You're now seeing the party as {participantName}"
 msgid "Your $Cashtag or Cash App profile link."
 msgstr "Your $Cashtag or Cash App profile link."
 
-#: src/components/CloudSyncSettingsView.tsx:794
+#: src/components/CloudSyncSettingsView.tsx:795
 #: src/routes/settings.tsx:428
 msgid "Your account could not be checked. Connect to the internet and try again."
 msgstr "Your account could not be checked. Connect to the internet and try again."

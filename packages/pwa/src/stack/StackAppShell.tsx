@@ -1,6 +1,5 @@
-// App-level pieces that the single-router app mounts in the root route. With
-// one router per screen they would mount once per screen, so the stack mounts
-// them once here and the root route skips them.
+// The pieces every screen shares. Each screen has its own router, so anything in the root
+// route would mount once per screen: these mount once here, above the stack.
 
 import { useRouterState, type RegisteredRouter } from "@trizum/router";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
@@ -8,7 +7,6 @@ import { AdvertisingController } from "#src/components/AdvertisingController.tsx
 import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
 import { isProtectedAdRoute } from "#src/lib/advertising/advertisingPolicy.ts";
 import { trackPage } from "#src/lib/analytics.ts";
-import { AppShellHoistedContext } from "./appShellHoistedContext.ts";
 import type { Stack } from "@trizum/router/stack";
 
 export function StackAppShell({
@@ -29,11 +27,9 @@ export function StackAppShell({
   }, [top.id, location.pathname]);
 
   return (
-    <AppShellHoistedContext value>
-      <AdvertisingController protectedFlow={protectedFlow}>
-        {children}
-        <AppRecoveryDialog />
-      </AdvertisingController>
-    </AppShellHoistedContext>
+    <AdvertisingController protectedFlow={protectedFlow}>
+      {children}
+      <AppRecoveryDialog />
+    </AdvertisingController>
   );
 }

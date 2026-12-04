@@ -1,24 +1,16 @@
 import {
   Activity,
-  createContext,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { AnyRouter, RoutePresentation } from "@trizum/router-core";
+import type { AnyRouter } from "@trizum/router-core";
 import { RouterProvider } from "../router-provider";
 import type { StackDriver } from "./driver";
 import type { Stack, StackEntry } from "./stack";
-
-const StackPresentationContext = createContext<RoutePresentation | undefined>(undefined);
-
-/** How the stack presents the screen this component is in. `undefined` outside a stack. */
-export function useStackPresentation() {
-  return useContext(StackPresentationContext);
-}
+import { StackAnimatedContext, StackPresentationContext } from "./stack-context";
 
 const never = () => false;
 const noSubscription = () => () => {};
@@ -107,11 +99,7 @@ export function StackProvider<Router extends AnyRouter>({
           key={entry.id}
           entry={entry}
           placement={
-            entry === snapshot.base
-              ? "flow"
-              : entry.presentation === "modal"
-                ? "overlay"
-                : "parked"
+            entry === snapshot.base ? "flow" : entry.presentation === "modal" ? "overlay" : "parked"
           }
           zIndex={
             entry === snapshot.leaving
@@ -183,6 +171,7 @@ function Screen<Router extends AnyRouter>({
   const scroller = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const background = useRef<HTMLDivElement>(null);
+  const getOverlayLayer = () => layer.current;
   const parked = placement === "parked";
 
   useLayoutEffect(() => {
@@ -217,46 +206,57 @@ function Screen<Router extends AnyRouter>({
 
   return (
     <Activity mode={visible || warm ? "visible" : "hidden"}>
-      <StackPresentationContext value={entry.presentation}>
-        <div
-          ref={(element) => {
-            driver?.register(entry.id, "screen", element);
-
-            return () => driver?.register(entry.id, "screen", null);
-          }}
-          data-stack-screen={`${entry.id}:${placement}`}
-          inert={covered || undefined}
-          style={
-            placement === "flow"
-              ? {
-                  position: "relative",
-                  zIndex,
-                  height: "100%",
-                  // Keeps one rasterised layer while it scales, instead of re-drawing text every frame.
-                  willChange: moving ? "transform" : undefined,
-                }
-              : { ...fixed, overflow: "hidden", willChange: "transform" }
-          }
-        >
-          {placement === "overlay" ? null : (
-            <div
-              ref={background}
-              aria-hidden="true"
-              className={backgroundClassName}
-              style={{ position: "absolute", top: 0, left: 0, right: 0, height: "100%", zIndex: -1 }}
-            />
-          )}
+      <StackAnimatedContext value={driver !== undefined}>
+        <StackPresentationContext value={entry.presentation}>
           <div
-            ref={scroller}
-            data-stack-overlay-content={placement === "overlay" ? "" : undefined}
+            ref={(element) => {
+              driver?.register(entry.id, "screen", element);
+
+              return () => driver?.register(entry.id, "screen", null);
+            }}
+            data-stack-screen={`${entry.id}:${placement}`}
+            inert={covered || undefined}
             style={
-              parked ? { position: "absolute", inset: 0, overflow: "hidden" } : { height: "100%" }
+              placement === "flow"
+                ? {
+                    position: "relative",
+                    zIndex,
+                    height: "100%",
+                    // Keeps one rasterised layer while it scales, instead of re-drawing text every frame.
+                    willChange: moving ? "transform" : undefined,
+                  }
+                : { ...fixed, overflow: "hidden", willChange: "transform" }
             }
           >
-            {wrapScreen(children, () => layer.current, entry)}
+            {placement === "overlay" ? null : (
+              <div
+                ref={background}
+                aria-hidden="true"
+                className={backgroundClassName}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "100%",
+                  zIndex: -1,
+                }}
+              />
+            )}
+            <div
+              ref={scroller}
+              data-stack-overlay-content={placement === "overlay" ? "" : undefined}
+              style={
+                parked ? { position: "absolute", inset: 0, overflow: "hidden" } : { height: "100%" }
+              }
+            >
+              <WrappedScreen wrap={wrapScreen} getOverlayLayer={getOverlayLayer} entry={entry}>
+                {children}
+              </WrappedScreen>
+            </div>
           </div>
-        </div>
-      </StackPresentationContext>
+        </StackPresentationContext>
+      </StackAnimatedContext>
       <div
         ref={(element) => {
           layer.current = element;
@@ -270,4 +270,19 @@ function Screen<Router extends AnyRouter>({
       />
     </Activity>
   );
+}
+
+/** A component, so the wrapper receives the layer getter as a prop and not during render. */
+function WrappedScreen<Router extends AnyRouter>({
+  wrap,
+  getOverlayLayer,
+  entry,
+  children,
+}: {
+  wrap: NonNullable<StackProviderProps<Router>["wrapScreen"]>;
+  getOverlayLayer: () => HTMLElement | null;
+  entry: StackEntry<Router>;
+  children: ReactNode;
+}) {
+  return wrap(children, getOverlayLayer, entry);
 }

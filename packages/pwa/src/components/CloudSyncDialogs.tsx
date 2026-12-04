@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { use, type FormEvent, type ReactNode } from "react";
-import { useStackPresentation } from "@trizum/router/stack";
+import { useStackIsAnimated, useStackPresentation } from "@trizum/router/stack";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { LazyMotion, domAnimation, m as motion } from "motion/react";
 import { getAuthCallbackErrorContent } from "#src/lib/authCallbackErrors.ts";
@@ -176,8 +176,9 @@ export function CloudSyncSignInDialog({
   onOpenChange: () => void;
   showHeader: boolean;
 }) {
-  // PROTOTYPE: as a modal stack entry, the stack animates this dialog in and out.
-  const stackOwnsMotion = useStackPresentation() === "modal";
+  // As a modal entry of an animated stack, the stack moves this dialog in and out.
+  const isAnimatedStack = useStackIsAnimated();
+  const stackOwnsMotion = useStackPresentation() === "modal" && isAnimatedStack;
 
   return (
     <ModalOverlay

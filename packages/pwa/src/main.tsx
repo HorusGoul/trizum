@@ -17,8 +17,7 @@ import {
   type AnyRouter,
 } from "@trizum/router";
 import { createStack } from "@trizum/router/stack";
-import type { BackGesture } from "@trizum/stack-motion";
-import { AppStack } from "./stack/AppStack.tsx";
+import { AppStack, type AppStackMotion } from "./stack/AppStack.tsx";
 import { StackAppShell } from "./stack/StackAppShell.tsx";
 import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
 import { parseAppSearch, stringifyAppSearch, type AppSearch } from "./lib/routerSearch.ts";
@@ -249,23 +248,6 @@ const sheetNavigation = createSheetNavigation(() =>
 
 const history = sheetNavigation.history;
 
-// PROTOTYPE (throwaway): `?stackProto=1` swaps the single router for the stack
-// navigator in ./prototypes/stackNavigator. `?stackProto=0` turns it off again.
-const stackProtoParam = initialUrl.searchParams.get("stackProto");
-
-if (stackProtoParam) localStorage.setItem("__PROTOTYPE_stackNavigator", stackProtoParam);
-
-// The native wrappers cannot pass the URL flag. On this prototype branch they
-// run the stack navigator by default, so a store test build exercises it; a
-// dev-server env var turns it on for every other client. `0` always wins.
-const storedStackPrototype = localStorage.getItem("__PROTOTYPE_stackNavigator");
-
-const isStackPrototype =
-  storedStackPrototype !== "0" &&
-  (storedStackPrototype === "1" ||
-    Capacitor.isNativePlatform() ||
-    import.meta.env.VITE_STACK_PROTOTYPE === "true");
-
 function createAppRouter(history: RouterHistory) {
   const created = createRouter({
     parseSearch: parseAppSearch,
@@ -284,61 +266,62 @@ function createAppRouter(history: RouterHistory) {
     }
   });
 
-  if (!isStackPrototype) {
-    created.subscribe("onResolved", () => trackPage(created.state.location.pathname));
-  }
-
   return created;
 }
 
-// An overlay kept in the URL of the same screen (calculator, gallery, scanner) pushes a
-// history entry without leaving the screen: the stack's default, which compares pathnames.
-const stackCoordinator = isStackPrototype
-  ? createStack({ history, createRouter: createAppRouter })
-  : undefined;
-
-const singleRouter = stackCoordinator ? undefined : createAppRouter(history);
+// The app navigates as a stack of screens, one router per screen. An overlay kept in the URL
+// of the same screen (calculator, gallery, scanner) pushes a history entry without leaving
+// the screen: the stack's default, which compares pathnames.
+const stack = createStack({ history, createRouter: createAppRouter });
 
 /** The router of the screen the user is looking at. */
 function getActiveRouter() {
-  const active = stackCoordinator?.getSnapshot().top.router ?? singleRouter;
-
-  if (!active) throw new Error("No router has been created");
-
-  return active;
+  return stack.getSnapshot().top.router;
 }
 
-/** The prototype's debug panel exists only on the dev server, never in a build. */
-const stackDebugPanel = !import.meta.env.DEV
-  ? "off"
-  : Capacitor.isNativePlatform()
-    ? "collapsed"
-    : "open";
+/**
+ * Screens move, and a back gesture can peek the one below, only in the native apps. In a
+ * browser they swap at once: its own back gestures and buttons already navigate, and a
+ * second animation under them would fight theirs. A dev server can turn motion on to work
+ * on it in a desktop browser.
+ */
+const hasStackMotion =
+  Capacitor.isNativePlatform() ||
+  (import.meta.env.DEV && import.meta.env.VITE_STACK_MOTION === "true");
 
-/** Back with nothing on screen to animate. */
-function backWithoutTarget() {
-  getActiveRouter().back();
-}
+const stackMotion: AppStackMotion | undefined = hasStackMotion
+  ? {
+      transitionStyle: Capacitor.getPlatform() === "android" ? "android" : "ios",
+      edgeSwipe: Capacitor.getPlatform() !== "android",
+      beginSheetGesture: sheetNavigation.beginBackGesture,
+      backWithoutTarget: () => getActiveRouter().back(),
+      // The debug panel exists only on the dev server, never in a build.
+      debugPanel: !import.meta.env.DEV
+        ? "off"
+        : Capacitor.isNativePlatform()
+          ? "collapsed"
+          : "open",
+      // Android only: the system back gesture drives the app's back gesture.
+      connectNativeGesture:
+        Capacitor.getPlatform() === "android"
+          ? (backGesture) =>
+              connectAndroidBackGesture({
+                backGesture,
+                // When Back would leave the app, the system takes it and previews the home screen.
+                canHandleBack: () => sheetNavigation.hasOpenSheets() || stack.canGoBack(),
+                onChange: (listener) => {
+                  const unsubscribeStack = stack.subscribe(listener);
+                  const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
 
-/** Android only: the system back gesture drives the app's back gesture. */
-const connectNativeGesture =
-  stackCoordinator && Capacitor.getPlatform() === "android"
-    ? (backGesture: BackGesture) =>
-        connectAndroidBackGesture({
-          backGesture,
-          // When Back would leave the app, the system takes it and previews the home screen.
-          canHandleBack: () => sheetNavigation.hasOpenSheets() || stackCoordinator.canGoBack(),
-          onChange: (listener) => {
-            const unsubscribeStack = stackCoordinator.subscribe(listener);
-            const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
-
-            return () => {
-              unsubscribeStack();
-              unsubscribeSheets();
-            };
-          },
-        })
-    : undefined;
+                  return () => {
+                    unsubscribeStack();
+                    unsubscribeSheets();
+                  };
+                },
+              })
+          : undefined,
+    }
+  : undefined;
 
 initializeAnalytics(Object.values(getActiveRouter().routesById).map((route) => route.fullPath));
 
@@ -376,16 +359,6 @@ if (Capacitor.isNativePlatform()) {
     }
   });
 
-  void App.addListener("backButton", ({ canGoBack }) => {
-    if (sheetNavigation.handleBack()) return;
-
-    const router = getActiveRouter();
-
-    // With no history behind the screen, Back goes to the parent its route declares.
-    if (canGoBack || router.getParent(router.history.location) !== undefined) router.back();
-    else void App.exitApp();
-  });
-
   void App.addListener("appUrlOpen", (event) => {
     handleNativeOpenUrl(event.url);
   });
@@ -409,24 +382,15 @@ if (!rootElement.innerHTML) {
           <RepoContext value={repo}>
             <MediaGalleryController>
               <PremiumProvider>
-                {stackCoordinator ? (
-                  <InnerWrap>
-                    <StackAppShell coordinator={stackCoordinator}>
-                      <AppStack
-                        stack={stackCoordinator}
-                        beginSheetGesture={sheetNavigation.beginBackGesture}
-                        backWithoutTarget={backWithoutTarget}
-                        edgeSwipe={Capacitor.getPlatform() !== "android"}
-                        connectNativeGesture={connectNativeGesture}
-                        transitionStyle={Capacitor.getPlatform() === "android" ? "android" : "ios"}
-                        debugPanel={stackDebugPanel}
-                        renderScreen={(entry) => <RouterProvider router={entry.router} />}
-                      />
-                    </StackAppShell>
-                  </InnerWrap>
-                ) : (
-                  <RouterProvider router={getActiveRouter()} InnerWrap={InnerWrap} />
-                )}
+                <InnerWrap>
+                  <StackAppShell coordinator={stack}>
+                    <AppStack
+                      stack={stack}
+                      motion={stackMotion}
+                      renderScreen={(entry) => <RouterProvider router={entry.router} />}
+                    />
+                  </StackAppShell>
+                </InnerWrap>
               </PremiumProvider>
               <Toaster />
             </MediaGalleryController>

@@ -29,7 +29,7 @@ export interface RouteQRScannerProps {
 export function RouteQRScanner({ isOpen, onScan, onClose, validate }: RouteQRScannerProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // PROTOTYPE: a back gesture fades the scanner before it commits to closing it.
+  // A back gesture fades the scanner before it commits to closing it.
   useFadeOutBackGesture(isOpen, overlayRef);
 
   function handleResult(result: ScanResult) {

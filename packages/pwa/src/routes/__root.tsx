@@ -1,12 +1,7 @@
 import type { Repo } from "@automerge/automerge-repo/slim";
-import { createRootRouteWithContext, Outlet, useLocation, useRouter } from "@trizum/router";
+import { createRootRouteWithContext, Outlet, useRouter } from "@trizum/router";
 import { RouterProvider } from "react-aria-components";
 import { shouldReplaceNavigation } from "#src/lib/navigationHistory.ts";
-import { AdvertisingController } from "#src/components/AdvertisingController.tsx";
-import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
-import { isProtectedAdRoute } from "#src/lib/advertising/advertisingPolicy.ts";
-import { AppShellHoistedContext } from "#src/stack/appShellHoistedContext.ts";
-import { use } from "react";
 
 interface RouterContext {
   repo: Repo;
@@ -18,13 +13,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function Root() {
   const router = useRouter();
-  const location = useLocation();
-  const protectedFlow = isProtectedAdRoute(location.pathname, location.search);
 
-  // PROTOTYPE: the stack navigator mounts the app-level pieces once above every screen.
-  const appShellHoisted = use(AppShellHoistedContext);
-
-  const content = (
+  // The pieces every screen shares are mounted once above the stack, in StackAppShell.
+  return (
     <RouterProvider
       navigate={(to, options) => {
         const navigationOptions = {
@@ -49,14 +40,5 @@ function Root() {
     >
       <Outlet />
     </RouterProvider>
-  );
-
-  if (appShellHoisted) return content;
-
-  return (
-    <AdvertisingController protectedFlow={protectedFlow}>
-      {content}
-      <AppRecoveryDialog />
-    </AdvertisingController>
   );
 }

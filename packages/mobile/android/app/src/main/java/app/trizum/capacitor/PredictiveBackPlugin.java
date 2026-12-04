@@ -10,7 +10,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * PROTOTYPE: forwards the system back gesture to the web app as it happens, so
+ * Forwards the system back gesture to the web app as it happens, so
  * the app can animate with it instead of only hearing about it once committed.
  *
  * While enabled it owns Back. The web app disables it when Back would leave the

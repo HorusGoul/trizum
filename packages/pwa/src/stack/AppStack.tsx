@@ -16,45 +16,65 @@ function withOverlayLayer(screen: ReactNode, getOverlayLayer: () => HTMLElement 
   return <UNSAFE_PortalProvider getContainer={getOverlayLayer}>{screen}</UNSAFE_PortalProvider>;
 }
 
-/**
- * The app's stack of screens: the router's stack host, driven by the motion package, with the
- * one back gesture every source feeds (the edge swipe here, Android's system gesture natively).
- */
-export function AppStack<Router extends AnyRouter>({
-  stack,
-  renderScreen,
-  beginSheetGesture,
-  backWithoutTarget,
-  edgeSwipe,
-  connectNativeGesture,
-  transitionStyle,
-  debugPanel,
-}: {
-  stack: Stack<Router>;
-  renderScreen: (entry: StackEntry<Router>) => ReactNode;
-  beginSheetGesture: Parameters<typeof createBackGesture>[0]["beginSheetGesture"];
-  /** What a committed gesture does when nothing on screen answers it. */
-  backWithoutTarget: () => void;
-  /** Android has its own back gesture on both edges; everywhere else gets the JS edge swipe. */
+export interface AppStackMotion {
+  /** The platform's own back motion: a slide on iOS, a shrink on Android. */
+  transitionStyle: TransitionStyle;
+  /** Android has its own back gesture on both edges; iOS gets the JS edge swipe. */
   edgeSwipe: boolean;
   /** Hooks a native gesture source up to the app's back gesture. Returns its cleanup. */
   connectNativeGesture?: (backGesture: BackGesture) => () => void;
-  /** The platform's own back motion: a slide on iOS, a shrink on Android. */
-  transitionStyle: TransitionStyle;
+  beginSheetGesture: Parameters<typeof createBackGesture>[0]["beginSheetGesture"];
+  /** What a committed gesture does when nothing on screen answers it. */
+  backWithoutTarget: () => void;
   /** Development only. `off` in any build that ships. */
   debugPanel: "open" | "collapsed" | "off";
-}) {
+}
+
+interface AppStackProps<Router extends AnyRouter> {
+  stack: Stack<Router>;
+  renderScreen: (entry: StackEntry<Router>) => ReactNode;
+}
+
+const backgroundClassName = "bg-neutral-100 dark:bg-black";
+
+/**
+ * The app's stack of screens. With `motion`, the motion package animates it and one back
+ * gesture answers every source: the edge swipe here, Android's system gesture natively.
+ * Without it, as in a browser, screens swap at once and Back is the browser's.
+ */
+export function AppStack<Router extends AnyRouter>({
+  motion,
+  ...props
+}: AppStackProps<Router> & { motion: AppStackMotion | undefined }) {
+  if (motion) return <AnimatedAppStack {...props} motion={motion} />;
+
+  return (
+    <StackProvider
+      {...props}
+      backgroundClassName={backgroundClassName}
+      wrapScreen={withOverlayLayer}
+    />
+  );
+}
+
+function AnimatedAppStack<Router extends AnyRouter>({
+  stack,
+  renderScreen,
+  motion,
+}: AppStackProps<Router> & { motion: AppStackMotion }) {
+  const { connectNativeGesture, debugPanel, edgeSwipe } = motion;
+
   const [{ presenter, backGesture }] = useState(() => {
     const presenter = createStackPresenter(stack, {
-      style: transitionStyle,
+      style: motion.transitionStyle,
       debug: debugPanel !== "off",
     });
 
     const backGesture = createBackGesture({
-      beginSheetGesture,
+      beginSheetGesture: motion.beginSheetGesture,
       overlayTarget: topBackTarget,
       presenter,
-      back: backWithoutTarget,
+      back: motion.backWithoutTarget,
     });
 
     // A handle for poking at the stack from a dev console. Development only.
@@ -73,7 +93,7 @@ export function AppStack<Router extends AnyRouter>({
         stack={stack}
         driver={presenter}
         renderScreen={renderScreen}
-        backgroundClassName="bg-neutral-100 dark:bg-black"
+        backgroundClassName={backgroundClassName}
         wrapScreen={withOverlayLayer}
       />
       {/* React Aria leaves this subtree interactive while a modal or sheet is open. */}

@@ -49,7 +49,7 @@ function Home() {
   const hasCloudSyncChild = location.pathname === "/settings/cloud-sync";
   const sessionStatus = getAuthSessionStatus(session);
 
-  // PROTOTYPE: as a modal stack entry, the home screen is the entry underneath,
+  // As a modal stack entry, the home screen is the entry underneath,
   // so this layout must not render it a second time.
   if (stackPresentation === "modal") return <Outlet />;
 

@@ -1060,7 +1060,7 @@ export function CalculatorToolbar({
   );
 
   if (!isLargeScreen) {
-    // PROTOTYPE: mount into the owning screen's overlay layer when there is one.
+    // Mounted in its screen's overlay layer, so it moves with the screen.
     const overlayMountPoint = portalContainer?.() ?? undefined;
 
     return (
@@ -1079,7 +1079,7 @@ export function CalculatorToolbar({
         unstyled
         mountPoint={overlayMountPoint}
       >
-        {/* PROTOTYPE: a back gesture drags the calculator down before it commits. */}
+        {/* A back gesture drags the calculator down before it commits. */}
         <SheetBackGestureTarget />
         <CalculatorMobileAttachmentLayer
           layerRef={attachmentLayerRef}
