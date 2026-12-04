@@ -26,6 +26,8 @@ export interface AppStackMotion {
   beginSheetGesture: Parameters<typeof createBackGesture>[0]["beginSheetGesture"];
   /** What a committed gesture does when nothing on screen answers it. */
   backWithoutTarget: () => void;
+  /** An open sheet answers Back before the stack does. */
+  hasOpenSheets: () => boolean;
   /** Development only. `off` in any build that ships. */
   debugPanel: "open" | "collapsed" | "off";
 }
@@ -68,6 +70,7 @@ function AnimatedAppStack<Router extends AnyRouter>({
     const presenter = createStackPresenter(stack, {
       style: motion.transitionStyle,
       debug: debugPanel !== "off",
+      isBackTaken: motion.hasOpenSheets,
     });
 
     const backGesture = createBackGesture({

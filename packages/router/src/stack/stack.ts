@@ -33,6 +33,8 @@ export interface StackEntry<Router extends AnyRouter = AnyRouter> extends EntryP
   retargeted: boolean;
   /** The parent mounted under an entry with no history behind it. It has no browser history entry yet. */
   synthetic: boolean;
+  /** For a synthetic entry, the parent href it was mounted for. Its own location may move on. */
+  mountedAs: string | undefined;
 }
 
 export interface StackSnapshot<Router extends AnyRouter = AnyRouter> {
@@ -51,13 +53,23 @@ export interface StackSnapshot<Router extends AnyRouter = AnyRouter> {
   transition: "push" | "pop" | undefined;
   /** Bumped when a screen below finished loading, so its hidden tree renders the result. */
   warmed: number;
+  /** How many history events the stack has answered. A driver waiting for one compares it. */
+  moves: number;
   log: string[];
 }
 
 const knownLocationsKey = "__trizum_router_stack_locations";
 
 /** A browser history position: where it points and which entry (by first index) covers it. */
-type KnownLocation = { href: string; state: ParsedHistoryState; base: number };
+type KnownLocation = {
+  href: string;
+  state: ParsedHistoryState;
+  base: number;
+  /** The window scroll offset the screen had when it was last left. */
+  scrollY?: number;
+  /** The screen navigated while hidden: the browser still holds its old URL for this position. */
+  retargeted?: boolean;
+};
 
 function readKnownLocations(): KnownLocation[] {
   try {
@@ -110,6 +122,7 @@ export function createStack<Router extends AnyRouter>({
   let nextId = 0;
   let skipNextPopTransition = false;
   let warmed = 0;
+  let moves = 0;
   let syncingRetargetedUrl = false;
   /** The location wanted of the screen below while a replace by it is turned into a pop. */
   let returningToBelow: string | undefined;
@@ -121,7 +134,22 @@ export function createStack<Router extends AnyRouter>({
   }
 
   function persist() {
-    sessionStorage.setItem(knownLocationsKey, JSON.stringify(known));
+    try {
+      sessionStorage.setItem(knownLocationsKey, JSON.stringify(known));
+    } catch {
+      // Storage is full or unavailable. The stack works without it; only a reload loses
+      // what was under the current screen.
+    }
+  }
+
+  /** Recreates the entry of a history position the stack has seen before. */
+  function restoreEntry(location: KnownLocation) {
+    const entry = makeEntry(toLocation(location), location.base);
+
+    entry.scrollY = location.scrollY ?? 0;
+    entry.retargeted = location.retargeted === true;
+
+    return entry;
   }
 
   function makeEntry(location: HistoryLocation, base = location.state.__TSR_index) {
@@ -135,6 +163,7 @@ export function createStack<Router extends AnyRouter>({
       scrollY: 0,
       retargeted: false,
       synthetic: false,
+      mountedAs: undefined,
     } as StackEntry<Router>;
 
     // A screen that is not on top must not open something over the screen the
@@ -142,6 +171,20 @@ export function createStack<Router extends AnyRouter>({
     // navigation retargets the entry itself; the browser URL catches up when
     // the entry becomes the top one again.
     const retarget = (kind: string, path: string, state: ParsedHistoryState) => {
+      // A parent that redirects to the screen it is mounted under, as a guard sending the
+      // user back to where they are, is no place to go back to.
+      if (
+        entry.synthetic &&
+        isSameScreen(toLocation({ href: path, state }), snapshot.top.location)
+      ) {
+        note(`parent #${entry.id} leads back to #${snapshot.top.id}, dropped`);
+        snapshot.top.parent = undefined;
+        entries.delete(entry);
+        publish(snapshot.top, snapshot.leaving, snapshot.transition);
+
+        return;
+      }
+
       entry.location = toLocation({
         href: path,
         state: {
@@ -161,6 +204,7 @@ export function createStack<Router extends AnyRouter>({
           href: entry.location.href,
           state: entry.location.state,
           base: entry.index,
+          retargeted: true,
         };
         persist();
       }
@@ -190,10 +234,22 @@ export function createStack<Router extends AnyRouter>({
 
         realHistory.replace(path, state);
       },
-      // One step back is the stack's to take: it may lead onto a parent with no history entry.
-      go: (delta) => (delta === -1 ? back() : realHistory.go(delta)),
-      back,
-      forward: () => realHistory.forward(),
+      // Only the screen on top moves through history. One that was left, or is already gone,
+      // may still finish something and ask to go back: that must not pop the screen the user
+      // is looking at now.
+      go: (delta) => {
+        if (snapshot.top !== entry) return;
+
+        // One step back is the stack's to take: it may lead onto a parent with no history entry.
+        if (delta === -1) back();
+        else realHistory.go(delta);
+      },
+      back: () => {
+        if (snapshot.top === entry) back();
+      },
+      forward: () => {
+        if (snapshot.top === entry) realHistory.forward();
+      },
       createHref: (path) => realHistory.createHref(path),
       notifyOnIndexChange: false,
     });
@@ -257,18 +313,21 @@ export function createStack<Router extends AnyRouter>({
     const target = top.index - 1;
     const existing = entryCovering(target, top);
 
-    if (existing) return existing;
+    // A parent mounted for the screen that was here before is not this screen's parent.
+    if (existing?.synthetic && existing.mountedAs !== top.parent) entries.delete(existing);
+    else if (existing) return existing;
 
     const location = target >= 0 ? known[target] : undefined;
 
     if (location) {
-      const entry = makeEntry(toLocation(location), location.base);
+      const entry = restoreEntry(location);
       warmUp(entry);
 
       return entry;
     }
 
-    if (top.parent === undefined) return undefined;
+    // History the stack knows nothing about is still history: Back goes there, not to a parent.
+    if (target >= 0 || top.parent === undefined) return undefined;
 
     const parent = toLocation({
       href: top.parent,
@@ -282,6 +341,7 @@ export function createStack<Router extends AnyRouter>({
     const backdrop = makeEntry(parent);
 
     backdrop.synthetic = true;
+    backdrop.mountedAs = top.parent;
     note(`parent #${backdrop.id} under #${top.id} -> ${top.parent}`);
     warmUp(backdrop);
 
@@ -306,10 +366,11 @@ export function createStack<Router extends AnyRouter>({
       href: top.location.href,
       state: top.location.state,
       base: top.index,
+      scrollY: top.scrollY,
     };
     persist();
 
-    snapshot = { top, below, base, kept, leaving, transition, warmed, log: [...log] };
+    snapshot = { top, below, base, kept, leaving, transition, warmed, moves, log: [...log] };
     listeners.forEach((listener) => listener());
 
     for (const entry of undisposed) {
@@ -373,7 +434,20 @@ export function createStack<Router extends AnyRouter>({
     const index = location.state.__TSR_index;
     const current = previousTop.currentIndex;
 
-    if (!syncingRetargetedUrl) snapshot.base.scrollY = window.scrollY;
+    // A gesture that already animated the exit skips the transition of the pop it asked
+    // for. An event that turns out not to be that pop uses the request up all the same.
+    const skipPopTransition = skipNextPopTransition;
+    skipNextPopTransition = false;
+    moves++;
+
+    if (!syncingRetargetedUrl) {
+      const { base } = snapshot;
+      const leftAt = known[base.currentIndex];
+
+      base.scrollY = window.scrollY;
+
+      if (leftAt && !base.synthetic) leftAt.scrollY = base.scrollY;
+    }
 
     const returnedTo = index === current ? undefined : returningToBelow;
 
@@ -391,8 +465,7 @@ export function createStack<Router extends AnyRouter>({
         moveWithin(backdrop, location);
         note(`parent #${backdrop.id} takes over @${index} -> ${location.href}`);
 
-        const animate = !skipNextPopTransition;
-        skipNextPopTransition = false;
+        const animate = !skipPopTransition;
         publish(backdrop, animate ? previousTop : undefined, animate ? "pop" : undefined);
 
         return;
@@ -434,6 +507,9 @@ export function createStack<Router extends AnyRouter>({
         action.type === "PUSH" ? index : (known[index]?.base ?? index),
       );
 
+      // Going forward returns to a screen at the offset it was left at.
+      if (action.type !== "PUSH") entry.scrollY = known[index]?.scrollY ?? 0;
+
       note(`${action.type} ${entry.presentation} #${entry.id} @${index} -> ${location.href}`);
       publish(entry, undefined, index === current + 1 ? "push" : undefined);
 
@@ -450,7 +526,14 @@ export function createStack<Router extends AnyRouter>({
     }
 
     const keptAlive = entryCovering(index, previousTop);
-    const entry = keptAlive ?? makeEntry(location, known[index]?.base);
+    const seen = known[index];
+
+    // A screen that navigated while hidden comes back where it navigated to, not at the
+    // URL the browser still holds for it.
+    const entry =
+      keptAlive ?? (seen?.retargeted ? restoreEntry(seen) : makeEntry(location, seen?.base));
+
+    if (!keptAlive && seen && !seen.retargeted) entry.scrollY = seen.scrollY ?? 0;
 
     if (keptAlive && keptAlive.location.state.__TSR_key !== location.state.__TSR_key) {
       moveWithin(keptAlive, location);
@@ -460,8 +543,7 @@ export function createStack<Router extends AnyRouter>({
       `${action.type} to ${keptAlive ? "kept-alive" : "cold"} entry #${entry.id} @${index} -> ${location.href}`,
     );
 
-    const animate = !skipNextPopTransition && (keptAlive !== undefined || index === current - 1);
-    skipNextPopTransition = false;
+    const animate = !skipPopTransition && (keptAlive !== undefined || index === current - 1);
     publish(entry, animate ? previousTop : undefined, animate ? "pop" : undefined);
 
     if (returnedTo !== undefined && entry.location.href !== returnedTo) {

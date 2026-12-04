@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { getPartyListId, subscribeToPartyListId, type PartyList } from "#src/models/partyList.js";
+import { useEffect, useSyncExternalStore } from "react";
+import {
+  getActivePartyListId,
+  subscribeToPartyListId,
+  type PartyList,
+} from "#src/models/partyList.js";
 import type { DocHandle, DocumentId } from "@automerge/automerge-repo/slim";
 import type { Party, PartyParticipant } from "#src/models/party.js";
 import {
@@ -37,15 +41,16 @@ function ensureLastUsedAt(list: PartyList) {
 
 export function usePartyList() {
   const repo = useRepo();
-  const [partyListId, setPartyListId] = useState<DocumentId>(() => getPartyListId(repo));
+
+  // Read from the store, not copied into state: a screen kept alive while hidden stops
+  // listening, and must pick up a profile switched meanwhile when it is shown again.
+  const partyListId = useSyncExternalStore<DocumentId>(subscribeToPartyListId, () =>
+    getActivePartyListId(repo),
+  );
 
   const [partyList, partyListHandle] = useSuspenseDocument<PartyList>(partyListId, {
     required: true,
   });
-
-  useEffect(() => {
-    return subscribeToPartyListId(setPartyListId);
-  }, []);
 
   useEffect(() => {
     setLocale(partyList.locale ?? getBrowserLocale());

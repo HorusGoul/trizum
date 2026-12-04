@@ -34,6 +34,7 @@ export function createBackGesture({
         begin?: () => void;
         update: (progress: number) => void;
         cancel: (velocity?: number) => void;
+        commit?: () => void;
       }
     | undefined;
   /** Starts dragging the top open sheet. Undefined when no sheet is open. */
@@ -77,8 +78,9 @@ export function createBackGesture({
       active = {
         update: overlay.update,
         end: (commit, velocity) => {
-          // The overlay keeps its dragged position and exits from there.
-          if (commit) back();
+          // The overlay keeps its dragged position and exits from there. It closes the way
+          // its own close button does when it has one; otherwise through history.
+          if (commit) (overlay.commit ?? back)();
           else overlay.cancel(velocity);
         },
       };

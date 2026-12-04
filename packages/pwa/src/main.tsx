@@ -295,6 +295,7 @@ const stackMotion: AppStackMotion | undefined = hasStackMotion
       edgeSwipe: Capacitor.getPlatform() !== "android",
       beginSheetGesture: sheetNavigation.beginBackGesture,
       backWithoutTarget: () => getActiveRouter().back(),
+      hasOpenSheets: sheetNavigation.hasOpenSheets,
       // The debug panel exists only on the dev server, never in a build.
       debugPanel: !import.meta.env.DEV
         ? "off"

@@ -135,10 +135,19 @@ function readSettings(style: TransitionStyle, useStored: boolean): PresenterSett
 export function createStackPresenter<Router extends AnyRouter>(
   coordinator: Pick<
     Stack<Router>,
-    "getSnapshot" | "popWithoutTransition" | "finishTransition" | "whenScreenReady"
+    "getSnapshot" | "back" | "popWithoutTransition" | "finishTransition" | "whenScreenReady"
   >,
   /** The platform's back motion, and whether the debug panel may override it. */
-  { style, debug }: { style: TransitionStyle; debug: boolean },
+  {
+    style,
+    debug,
+    isBackTaken = () => false,
+  }: {
+    style: TransitionStyle;
+    debug: boolean;
+    /** Something outside the stack, such as an open sheet, will answer the next Back. */
+    isBackTaken?: () => boolean;
+  },
 ) {
   // A screen and the overlay layer its modals, menus and popovers portal into.
   const elements = new Map<string, HTMLElement>();
@@ -152,6 +161,8 @@ export function createStackPresenter<Router extends AnyRouter>(
   let stallProbe = 0;
   let beganAt = 0;
   let committed = false;
+  /** The stack's count of history events when the gesture committed. */
+  let movesAtCommit = 0;
   let transitionTopId: number | undefined;
   /** The top screen when the gesture in progress began. It owns the gesture and its settle. */
   let gestureTopId: number | undefined;
@@ -662,8 +673,31 @@ export function createStackPresenter<Router extends AnyRouter>(
         createSpring(from, to, velocity, commit ? COMMIT_RESPONSE : SNAP_BACK_RESPONSE),
         () => {
           if (commit) {
+            const { top, below, moves } = coordinator.getSnapshot();
+
+            // Back no longer removes this screen: a sheet opened over it, an overlay opened
+            // inside it, or the stack moved. Back goes to whatever answers it now, and the
+            // screen returns to rest instead of waiting for a pop that will not come.
+            const removesScreen =
+              top.id === gestureTopId &&
+              below !== undefined &&
+              top.currentIndex === top.index &&
+              !isBackTaken();
+
+            if (!removesScreen) {
+              clear();
+              set({ phase: "idle", progress: 0 });
+              coordinator.finishTransition();
+
+              // Unless the stack already moved on its own, which was the Back.
+              if (top.id === gestureTopId) coordinator.back();
+
+              return;
+            }
+
             // Hold the final frame until the real history pop lands; `sync` finishes the hand-over.
             committed = true;
+            movesAtCommit = moves;
             coordinator.popWithoutTransition();
 
             return;
@@ -692,13 +726,26 @@ export function createStackPresenter<Router extends AnyRouter>(
 
     /** Called before paint after every stack change. */
     sync: () => {
-      const { transition, top } = coordinator.getSnapshot();
+      const { transition, top, moves } = coordinator.getSnapshot();
 
       if (state.phase === "gesture" || state.phase === "settling") {
         // A gesture, its settle and a committed settle belong to the screen that was on top
         // when the gesture began. A republish that leaves that screen on top, such as the
         // screen below finishing its load, changes nothing for them. See spec/StackMotion.tla.
-        if (top.id === gestureTopId) return;
+        if (top.id === gestureTopId) {
+          // Unless the pop the gesture committed to was answered and the screen is still
+          // here: something else took that Back. The screen comes back to rest.
+          if (committed && moves !== movesAtCommit) {
+            committed = false;
+            clear();
+            set({ phase: "idle", progress: 0 });
+
+            // A push the gesture had caught is still open on the stack.
+            if (transition) coordinator.finishTransition();
+          }
+
+          return;
+        }
 
         if (committed) {
           // The hand-over: the pop the gesture asked for has landed, or another one got there

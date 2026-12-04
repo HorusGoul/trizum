@@ -38,7 +38,7 @@ export function RouteMediaGallery({
   const overlayRef = useRef<HTMLDivElement>(null);
 
   // A back gesture fades the gallery before it commits to closing it.
-  useFadeOutBackGesture(isOpen, overlayRef);
+  useFadeOutBackGesture(isOpen, overlayRef, onClose);
 
   function setDragProgress(progress: number) {
     const overlay = overlayRef.current;

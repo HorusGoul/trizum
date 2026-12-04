@@ -88,18 +88,23 @@ function setUp(style: TransitionStyle) {
   /** A pop the presenter asked for, held back so the test decides when it lands. */
   let heldPop: (() => void) | undefined;
   let popsAsked = 0;
+  let backsAsked = 0;
+  let backTaken = false;
 
   const presenter = createStackPresenter(
     {
       getSnapshot: stack.getSnapshot,
       finishTransition: stack.finishTransition,
       whenScreenReady: () => Promise.resolve(),
+      back: () => {
+        backsAsked++;
+      },
       popWithoutTransition: () => {
         popsAsked++;
         heldPop = stack.popWithoutTransition;
       },
     },
-    { style, debug: false },
+    { style, debug: false, isBackTaken: () => backTaken },
   );
 
   const screens = new Map<number, HTMLElement>();
@@ -129,6 +134,11 @@ function setUp(style: TransitionStyle) {
     render,
     screenOf: (id: number) => screens.get(id),
     popsAsked: () => popsAsked,
+    backsAsked: () => backsAsked,
+    /** Something outside the stack, such as an open sheet, answers Back from now on. */
+    takeBack: () => {
+      backTaken = true;
+    },
     landHeldPop: async () => {
       heldPop?.();
       heldPop = undefined;
@@ -205,6 +215,48 @@ describe("a committed gesture waiting for its pop", () => {
 
     await app.landHeldPop();
 
+    expect(app.presenter.getState().phase).toBe("idle");
+    expect(app.screenOf(party.id)?.style.transform).toBe("");
+  });
+});
+
+describe("a committed gesture whose Back does not remove the screen", () => {
+  test("goes back without waiting for a pop when a sheet opened during the gesture", async () => {
+    const app = setUp("ios");
+    await app.openParty();
+    const party = app.stack.getSnapshot().top;
+
+    app.presenter.begin();
+    app.presenter.update(0.6);
+    app.takeBack();
+    app.presenter.end(true);
+    await finishAnimations();
+
+    // Back went to the sheet, and the screen is back at rest, free for the next gesture.
+    expect(app.backsAsked()).toBe(1);
+    expect(app.popsAsked()).toBe(0);
+    expect(app.presenter.getState().phase).toBe("idle");
+    expect(app.screenOf(party.id)?.style.transform).toBe("");
+    expect(app.presenter.begin()).toBe(true);
+  });
+
+  test("returns to rest when the pop it asked for is answered inside the screen", async () => {
+    const app = setUp("ios");
+    await app.openParty();
+    const party = app.stack.getSnapshot().top;
+
+    app.presenter.begin();
+    app.presenter.update(0.6);
+    app.presenter.end(true);
+    await finishAnimations();
+
+    expect(app.presenter.getState().phase).toBe("settling");
+
+    // History moved, but the screen is still on top: an overlay in its URL took the Back.
+    app.history.replace("/party?overlay=closed");
+    await landed();
+
+    expect(app.stack.getSnapshot().top).toBe(party);
     expect(app.presenter.getState().phase).toBe("idle");
     expect(app.screenOf(party.id)?.style.transform).toBe("");
   });

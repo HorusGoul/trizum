@@ -2205,6 +2205,9 @@ export class RouterCore<
     for (const match of this.state.matches) match.abortController?.abort()
     for (const match of this.state.pendingMatches ?? []) match.abortController?.abort()
     for (const controller of this._preloads?.keys() ?? []) controller.abort()
+    // The navigation in flight and the loaders it shares, before their references go.
+    this._tx?.[0 /* controller */]?.abort()
+    for (const flight of Object.values(this._flights ?? {})) flight?.[1 /* controller */]?.abort()
     // Whoever awaits a navigation of this router must not wait forever.
     this._commitPromise?.resolve()
     this._commitPromise = undefined
@@ -2212,7 +2215,8 @@ export class RouterCore<
     this._cache = Object.create(null)
     this._matchesByPath = undefined
     this._flights = undefined
-    this._preloads = undefined
+    // Emptied, not dropped: a preload still running removes itself from it when it ends.
+    this._preloads?.clear()
     this._tx = undefined
   }
 

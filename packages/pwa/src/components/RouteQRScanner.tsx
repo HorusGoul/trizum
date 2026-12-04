@@ -30,7 +30,7 @@ export function RouteQRScanner({ isOpen, onScan, onClose, validate }: RouteQRSca
   const overlayRef = useRef<HTMLDivElement>(null);
 
   // A back gesture fades the scanner before it commits to closing it.
-  useFadeOutBackGesture(isOpen, overlayRef);
+  useFadeOutBackGesture(isOpen, overlayRef, onClose);
 
   function handleResult(result: ScanResult) {
     if (result.type === "cancelled") {

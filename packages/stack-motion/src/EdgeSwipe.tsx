@@ -6,9 +6,13 @@ const DRAG_SLOP = 8;
 
 /** Stand-in for an iOS edge pan: drag from the left edge to peek the screen below. */
 export function EdgeSwipe({ backGesture }: { backGesture: BackGesture }) {
-  const drag = useRef<{ startX: number; samples: { x: number; at: number }[]; active: boolean }>(
-    null,
-  );
+  const drag = useRef<{
+    /** The pointer that started the drag. Another finger on the strip is not part of it. */
+    pointerId: number;
+    startX: number;
+    samples: { x: number; at: number }[];
+    active: boolean;
+  }>(null);
 
   function finish(commit: boolean) {
     if (drag.current?.active) backGesture.end(commit);
@@ -28,13 +32,20 @@ export function EdgeSwipe({ backGesture }: { backGesture: BackGesture }) {
         touchAction: "none",
       }}
       onPointerDown={(event) => {
+        if (drag.current) return;
+
         event.currentTarget.setPointerCapture(event.pointerId);
-        drag.current = { startX: event.clientX, samples: [], active: false };
+        drag.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          samples: [],
+          active: false,
+        };
       }}
       onPointerMove={(event) => {
         const current = drag.current;
 
-        if (!current) return;
+        if (current?.pointerId !== event.pointerId) return;
 
         const distance = event.clientX - current.startX;
 
@@ -49,8 +60,10 @@ export function EdgeSwipe({ backGesture }: { backGesture: BackGesture }) {
         current.samples = current.samples.slice(-5);
         backGesture.update((distance - DRAG_SLOP) / window.innerWidth);
       }}
-      onPointerUp={() => {
-        const samples = drag.current?.samples ?? [];
+      onPointerUp={(event) => {
+        if (drag.current?.pointerId !== event.pointerId) return;
+
+        const samples = drag.current.samples;
         const first = samples[0];
         const last = samples.at(-1);
 
@@ -59,7 +72,13 @@ export function EdgeSwipe({ backGesture }: { backGesture: BackGesture }) {
 
         finish(velocity > 0.4 || (backGesture.getState().progress > 0.5 && velocity > -0.2));
       }}
-      onPointerCancel={() => finish(false)}
+      onPointerCancel={(event) => {
+        if (drag.current?.pointerId === event.pointerId) finish(false);
+      }}
+      onLostPointerCapture={(event) => {
+        // Already ended by a pointer up or cancel unless the capture was taken away.
+        if (drag.current?.pointerId === event.pointerId) finish(false);
+      }}
     />
   );
 }

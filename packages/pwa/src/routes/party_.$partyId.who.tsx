@@ -1,4 +1,4 @@
-import { partyParent } from "#src/lib/routeParents.ts";
+import { parentAt } from "#src/lib/routeParents.ts";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -23,7 +23,8 @@ interface WhoSearchParams {
 }
 
 export const Route = createFileRoute("/party_/$partyId/who")({
-  parent: partyParent,
+  // Not the party: someone who has not joined it is sent straight back here from there.
+  parent: parentAt("/"),
   component: Who,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): WhoSearchParams => {

@@ -398,7 +398,7 @@ msgstr "AdMob puede crear un ID propio del editor seudónimo que reconoce un dis
 msgid "Afghan Afghani"
 msgstr "Afgani Afgano"
 
-#: src/routes/party_.$partyId.continue.tsx:119
+#: src/routes/party_.$partyId.continue.tsx:121
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "Después de instalar la app, vuelve a abrir esta invitación para unirte al Grupo. No necesitas una cuenta."
 
@@ -1082,7 +1082,7 @@ msgstr "Conexiones"
 msgid "Contact Us"
 msgstr "Contacto"
 
-#: src/routes/party_.$partyId.continue.tsx:150
+#: src/routes/party_.$partyId.continue.tsx:152
 msgid "Continue on the web"
 msgstr "Continuar en la web"
 
@@ -1119,7 +1119,7 @@ msgstr "Copiar código"
 msgid "Copy details"
 msgstr "Copiar datos"
 
-#: src/routes/party_.$partyId.continue.tsx:166
+#: src/routes/party_.$partyId.continue.tsx:168
 msgid "Copy invite link"
 msgstr "Copiar enlace de invitación"
 
@@ -1451,7 +1451,7 @@ msgstr "Franco Yibutiano"
 msgid "Dominican Peso"
 msgstr "Peso Dominicano"
 
-#: src/routes/party_.$partyId.continue.tsx:60
+#: src/routes/party_.$partyId.continue.tsx:62
 msgid "Download on the App Store"
 msgstr "Descargar en el App Store"
 
@@ -1869,7 +1869,7 @@ msgstr "Lari Georgiano"
 msgid "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 msgstr "Ponte en contacto con la persona para hacer el pago en efectivo o de otra forma diferente a las descritas anteriormente."
 
-#: src/routes/party_.$partyId.continue.tsx:62
+#: src/routes/party_.$partyId.continue.tsx:64
 msgid "Get it on Google Play"
 msgstr "Descargar en Google Play"
 
@@ -1877,7 +1877,7 @@ msgstr "Descargar en Google Play"
 msgid "Get paid"
 msgstr "Recibir pagos"
 
-#: src/routes/party_.$partyId.continue.tsx:108
+#: src/routes/party_.$partyId.continue.tsx:110
 msgid "Get the app to track shared expenses with your group, even offline."
 msgstr "Descarga la app para llevar los gastos compartidos de tu Grupo, incluso sin conexión."
 
@@ -2145,7 +2145,7 @@ msgstr "Código de grupo de trizum no válido"
 msgid "Invalid trizum party link"
 msgstr "Enlace de grupo de trizum no válido"
 
-#: src/routes/party_.$partyId.continue.tsx:130
+#: src/routes/party_.$partyId.continue.tsx:132
 msgid "Invite QR code"
 msgstr "Código QR de invitación"
 
@@ -2827,7 +2827,7 @@ msgstr "Abrir paréntesis"
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Abre la app de trizum instalada e inicia sesión en la cuenta que quieras usar para Premium."
 
-#: src/routes/party_.$partyId.continue.tsx:128
+#: src/routes/party_.$partyId.continue.tsx:130
 msgid "Open this invite on your phone"
 msgstr "Abre esta invitación en tu teléfono"
 
@@ -3019,7 +3019,7 @@ msgstr "¡Detalles del grupo guardados!"
 msgid "Party leaderboard"
 msgstr "Clasificación del grupo"
 
-#: src/routes/party_.$partyId.continue.tsx:159
+#: src/routes/party_.$partyId.continue.tsx:161
 #: src/routes/party_.$partyId.share.tsx:52
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
@@ -3551,7 +3551,7 @@ msgstr "Riyal Saudí"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:122
+#: src/routes/party_.$partyId.who.tsx:123
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Save"
@@ -3602,7 +3602,7 @@ msgstr "Selecciona a todos ahora e incluye automáticamente a los nuevos partici
 msgid "Select the expense currency above to apply this total."
 msgstr "Selecciona arriba la moneda del gasto para aplicar este total."
 
-#: src/routes/party_.$partyId.continue.tsx:171
+#: src/routes/party_.$partyId.continue.tsx:173
 msgid "Select this link to copy your invite:"
 msgstr "Selecciona este enlace para copiar la invitación:"
 
@@ -3965,7 +3965,7 @@ msgstr "Enviar sugerencia"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:122
+#: src/routes/party_.$partyId.who.tsx:123
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Submitting..."
@@ -4322,7 +4322,7 @@ msgstr "Para conectar Google o Apple, elige una cuenta con el mismo correo que t
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "Para unirte al <0>{0}</0>, por favor selecciona quién eres para que podamos mostrarte los gastos y estadísticas que te importan."
 
-#: src/routes/party_.$partyId.who.tsx:144
+#: src/routes/party_.$partyId.who.tsx:145
 msgid "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "Para unirte al <0>{partyName}</0>, por favor selecciona quién eres para que podamos mostrarte los gastos y estadísticas que te importan."
 
@@ -4511,7 +4511,7 @@ msgstr "La actualización ya no está disponible."
 msgid "Update password"
 msgstr "Actualizar contraseña"
 
-#: src/routes/party_.$partyId.who.tsx:149
+#: src/routes/party_.$partyId.who.tsx:150
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gastos y estadísticas que te importan."
 
@@ -4733,7 +4733,7 @@ msgstr "Enviaremos un enlace para configurar la contraseña a {email}. El inicio
 msgid "Welcome to the party, {0}!"
 msgstr "¡Bienvenido al grupo, {0}!"
 
-#: src/routes/party_.$partyId.who.tsx:77
+#: src/routes/party_.$partyId.who.tsx:78
 msgid "Welcome to the party, {participantName}!"
 msgstr "¡Bienvenido al grupo, {participantName}!"
 
@@ -4778,7 +4778,7 @@ msgstr "Cuando usas Premium en la aplicación instalada para Android o iOS, prop
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Cuando la legislación aplicable exige consentimiento, usamos la Plataforma de Gestión del Consentimiento de Google para solicitarlo antes de usar el almacenamiento local o datos personales para publicidad personalizada. Puedes retirar ese consentimiento mediante Privacidad y configuración de cookies cuando ese control sea obligatorio. Cuando esté permitido sin consentimiento, la entrega de anuncios no personalizados, el control de frecuencia, la medición, la seguridad y la prevención del fraude pueden basarse en nuestro interés legítimo en financiar y proteger el Servicio, sin perjuicio de tus derechos y opciones aplicables."
 
-#: src/routes/party_.$partyId.who.tsx:111
+#: src/routes/party_.$partyId.who.tsx:112
 msgid "Who are you?"
 msgstr "¿Quién eres?"
 
@@ -4899,7 +4899,7 @@ msgstr "¡Estás libre de deudas!"
 msgid "You're now seeing the party as {0}"
 msgstr "Ahora estás viendo el grupo como {0}"
 
-#: src/routes/party_.$partyId.who.tsx:80
+#: src/routes/party_.$partyId.who.tsx:81
 msgid "You're now seeing the party as {participantName}"
 msgstr "Ahora estás viendo el grupo como {participantName}"
 
@@ -4944,7 +4944,7 @@ msgstr "Podrás volver a mover Party Boost el {transferableDate}."
 msgid "Your Party Boost is active elsewhere and can be moved here."
 msgstr "Tu Party Boost está activo en otro grupo y puedes moverlo aquí."
 
-#: src/routes/party_.$partyId.continue.tsx:100
+#: src/routes/party_.$partyId.continue.tsx:102
 msgid "Your party is ready"
 msgstr "Tu Grupo está listo"
 

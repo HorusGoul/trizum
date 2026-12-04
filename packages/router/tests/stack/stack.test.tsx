@@ -293,6 +293,67 @@ describe("createStack", () => {
     expect(stack.getSnapshot().top).toBe(first);
   });
 
+  it("drops a mounted parent when the screen is replaced by one with another parent", async () => {
+    const { history, stack } = createTestStack("/list/7/item/3");
+
+    expect(stack.getSnapshot().below?.location.pathname).toBe("/list/7");
+
+    // Not its parent: a different screen altogether, which has no parent of its own.
+    history.replace("/a");
+    await settle();
+
+    expect(stack.getSnapshot().top.location.pathname).toBe("/a");
+    expect(stack.getSnapshot().below).toBeUndefined();
+    expect(stack.canGoBack()).toBe(false);
+  });
+
+  it("does not let a screen that was left go back for the screen on top", async () => {
+    const { history, stack } = createTestStack("/");
+
+    history.push("/a");
+    await settle();
+    const left = stack.getSnapshot().top;
+    history.push("/b");
+    await settle();
+
+    // Work that finishes late in the screen below asks to go back.
+    left.history.go(-1);
+    left.router.back();
+    await settle();
+
+    expect(stack.getSnapshot().top.location.pathname).toBe("/b");
+    expect(history.location.state.__TSR_index).toBe(2);
+  });
+
+  it("keeps working when the session storage cannot be written", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    try {
+      const { history, stack } = createTestStack("/");
+
+      history.push("/a");
+      await settle();
+
+      expect(stack.getSnapshot().top.location.pathname).toBe("/a");
+      expect(stack.getSnapshot().below?.location.pathname).toBe("/");
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
+  it("counts the history events it answers, for a driver waiting on one", async () => {
+    const { history, stack } = createTestStack("/");
+    const before = stack.getSnapshot().moves;
+
+    history.push("/a");
+    await settle();
+    stack.finishTransition();
+
+    expect(stack.getSnapshot().moves).toBe(before + 1);
+  });
+
   it("retargets a screen that navigates while it is not on top", async () => {
     const { history, stack } = createTestStack();
     const home = stack.getSnapshot().top;

@@ -406,7 +406,7 @@ msgstr "Advanced"
 msgid "Afghan Afghani"
 msgstr "Afghan Afghani"
 
-#: src/routes/party_.$partyId.continue.tsx:119
+#: src/routes/party_.$partyId.continue.tsx:121
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "After installing, reopen this invite to join your group. No account is needed."
 
@@ -1106,7 +1106,7 @@ msgstr "Connections"
 msgid "Contact Us"
 msgstr "Contact Us"
 
-#: src/routes/party_.$partyId.continue.tsx:150
+#: src/routes/party_.$partyId.continue.tsx:152
 msgid "Continue on the web"
 msgstr "Continue on the web"
 
@@ -1143,7 +1143,7 @@ msgstr "Copy code"
 msgid "Copy details"
 msgstr "Copy details"
 
-#: src/routes/party_.$partyId.continue.tsx:166
+#: src/routes/party_.$partyId.continue.tsx:168
 msgid "Copy invite link"
 msgstr "Copy invite link"
 
@@ -1479,7 +1479,7 @@ msgstr "Djiboutian Franc"
 msgid "Dominican Peso"
 msgstr "Dominican Peso"
 
-#: src/routes/party_.$partyId.continue.tsx:60
+#: src/routes/party_.$partyId.continue.tsx:62
 msgid "Download on the App Store"
 msgstr "Download on the App Store"
 
@@ -1913,7 +1913,7 @@ msgstr "Georgian Lari"
 msgid "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 msgstr "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 
-#: src/routes/party_.$partyId.continue.tsx:62
+#: src/routes/party_.$partyId.continue.tsx:64
 msgid "Get it on Google Play"
 msgstr "Get it on Google Play"
 
@@ -1921,7 +1921,7 @@ msgstr "Get it on Google Play"
 msgid "Get paid"
 msgstr "Get paid"
 
-#: src/routes/party_.$partyId.continue.tsx:108
+#: src/routes/party_.$partyId.continue.tsx:110
 msgid "Get the app to track shared expenses with your group, even offline."
 msgstr "Get the app to track shared expenses with your group, even offline."
 
@@ -2193,7 +2193,7 @@ msgstr "Invalid trizum party code"
 msgid "Invalid trizum party link"
 msgstr "Invalid trizum party link"
 
-#: src/routes/party_.$partyId.continue.tsx:130
+#: src/routes/party_.$partyId.continue.tsx:132
 msgid "Invite QR code"
 msgstr "Invite QR code"
 
@@ -2883,7 +2883,7 @@ msgstr "Open parenthesis"
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Open the installed trizum app and sign in to the account you want to use for Premium."
 
-#: src/routes/party_.$partyId.continue.tsx:128
+#: src/routes/party_.$partyId.continue.tsx:130
 msgid "Open this invite on your phone"
 msgstr "Open this invite on your phone"
 
@@ -3087,7 +3087,7 @@ msgstr "Party is completely balanced!"
 msgid "Party leaderboard"
 msgstr "Party leaderboard"
 
-#: src/routes/party_.$partyId.continue.tsx:159
+#: src/routes/party_.$partyId.continue.tsx:161
 #: src/routes/party_.$partyId.share.tsx:52
 msgid "Party link copied to clipboard!"
 msgstr "Party link copied to clipboard!"
@@ -3623,7 +3623,7 @@ msgstr "Saudi Riyal"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:122
+#: src/routes/party_.$partyId.who.tsx:123
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Save"
@@ -3674,7 +3674,7 @@ msgstr "Select everyone now and automatically include new participants."
 msgid "Select the expense currency above to apply this total."
 msgstr "Select the expense currency above to apply this total."
 
-#: src/routes/party_.$partyId.continue.tsx:171
+#: src/routes/party_.$partyId.continue.tsx:173
 msgid "Select this link to copy your invite:"
 msgstr "Select this link to copy your invite:"
 
@@ -4041,7 +4041,7 @@ msgstr "Submit a Request"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:122
+#: src/routes/party_.$partyId.who.tsx:123
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Submitting..."
@@ -4398,7 +4398,7 @@ msgstr "To connect Google or Apple, choose an account with the same email addres
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 
-#: src/routes/party_.$partyId.who.tsx:144
+#: src/routes/party_.$partyId.who.tsx:145
 msgid "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 
@@ -4599,7 +4599,7 @@ msgstr "Update is no longer available."
 msgid "Update password"
 msgstr "Update password"
 
-#: src/routes/party_.$partyId.who.tsx:149
+#: src/routes/party_.$partyId.who.tsx:150
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 
@@ -4834,7 +4834,7 @@ msgstr "We will email a password setup link to {email}. Password sign-in starts 
 msgid "Welcome to the party, {0}!"
 msgstr "Welcome to the party, {0}!"
 
-#: src/routes/party_.$partyId.who.tsx:77
+#: src/routes/party_.$partyId.who.tsx:78
 msgid "Welcome to the party, {participantName}!"
 msgstr "Welcome to the party, {participantName}!"
 
@@ -4879,7 +4879,7 @@ msgstr "When you use Premium in the installed Android or iOS app, we provide Rev
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 
-#: src/routes/party_.$partyId.who.tsx:111
+#: src/routes/party_.$partyId.who.tsx:112
 msgid "Who are you?"
 msgstr "Who are you?"
 
@@ -5000,7 +5000,7 @@ msgstr "You're debt free!"
 msgid "You're now seeing the party as {0}"
 msgstr "You're now seeing the party as {0}"
 
-#: src/routes/party_.$partyId.who.tsx:80
+#: src/routes/party_.$partyId.who.tsx:81
 msgid "You're now seeing the party as {participantName}"
 msgstr "You're now seeing the party as {participantName}"
 
@@ -5045,7 +5045,7 @@ msgstr "Your Party Boost can be moved again on {transferableDate}."
 msgid "Your Party Boost is active elsewhere and can be moved here."
 msgstr "Your Party Boost is active elsewhere and can be moved here."
 
-#: src/routes/party_.$partyId.continue.tsx:100
+#: src/routes/party_.$partyId.continue.tsx:102
 msgid "Your party is ready"
 msgstr "Your party is ready"
 

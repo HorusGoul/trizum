@@ -117,7 +117,7 @@ export function StackProvider<Router extends AnyRouter>({
             (entry === snapshot.below && showBelow)
           }
           warm={entry === snapshot.below && keepsBelowWarm}
-          covered={entry === snapshot.base && entry !== snapshot.top}
+          covered={entry !== snapshot.top}
           moving={moving}
           driver={driver}
           wrapScreen={wrapScreen}
@@ -159,7 +159,7 @@ function Screen<Router extends AnyRouter>({
   zIndex: number;
   visible: boolean;
   warm: boolean;
-  /** A modal entry sits on top of this screen, so it must not take input. */
+  /** Another screen is on top of this one, or it is on its way out: it must not take input or focus. */
   covered: boolean;
   /** A gesture or transition is in progress. */
   moving: boolean;
