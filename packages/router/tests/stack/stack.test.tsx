@@ -334,6 +334,8 @@ describe("createStack", () => {
     expect(snapshot.top).toBe(home);
     expect(snapshot.below).toBeUndefined();
     expect(snapshot.transition).toBeUndefined();
+    // The replaced screen never shows the screen below in its own place.
+    expect(left.location.pathname).toBe("/a");
     expect(history.location.state.__TSR_index).toBe(0);
     await expect(navigated).resolves.toBeUndefined();
 
@@ -342,6 +344,36 @@ describe("createStack", () => {
     await settle();
     expect(stack.getSnapshot().top).toBe(home);
     expect(stack.getSnapshot().below).toBeUndefined();
+  });
+
+  it("gives the screen below the location it was replaced with", async () => {
+    const { history, stack } = createTestStack("/list/7?tab=items");
+    const list = stack.getSnapshot().top;
+
+    history.push("/a");
+    await settle();
+    history.replace("/list/7?tab=people");
+    await settle();
+
+    expect(stack.getSnapshot().top).toBe(list);
+    expect(stack.getSnapshot().below?.synthetic).toBe(true);
+    expect(history.location.href).toBe("/list/7?tab=people");
+    expect(history.location.state.__TSR_index).toBe(0);
+  });
+
+  it("goes back once when the top screen is replaced by the one below twice", async () => {
+    const { history, stack } = createTestStack("/a");
+
+    history.push("/b");
+    await settle();
+    history.push("/a");
+    await settle();
+    history.replace("/b");
+    history.replace("/b");
+    await settle();
+
+    expect(stack.getSnapshot().top.location.pathname).toBe("/b");
+    expect(history.location.state.__TSR_index).toBe(1);
   });
 
   it("keeps a replace to a different location than the one below in place", async () => {

@@ -111,6 +111,8 @@ export function createStack<Router extends AnyRouter>({
   let skipNextPopTransition = false;
   let warmed = 0;
   let syncingRetargetedUrl = false;
+  /** The location wanted of the screen below while a replace by it is turned into a pop. */
+  let returningToBelow: string | undefined;
   let snapshot: StackSnapshot<Router>;
 
   function note(message: string) {
@@ -320,29 +322,42 @@ export function createStack<Router extends AnyRouter>({
   }
 
   /**
-   * A screen replaced by exactly the screen under it is a way of going back to it: leaving a
+   * A screen replaced by the screen under it is a way of going back to it: leaving a
    * party replaces the party with the home screen it was opened from. Kept as two history
    * entries, Back from that home screen would reveal the same home screen again.
+   *
+   * The replaced screen is left as it is, not moved to the new location: it is on its way
+   * out, and rendering the screen below a second time in its place would only flash.
    */
-  function returnToScreenBelow(top: StackEntry<Router>) {
+  function returnToScreenBelow(top: StackEntry<Router>, location: HistoryLocation) {
     const below = snapshot.below;
+    const alreadyReturning = returningToBelow !== undefined;
 
-    if (snapshot.top !== top || !below || below.synthetic) return;
-
-    if (below.location.href !== top.location.href) return;
+    if (!below || below.synthetic || !isSameScreen(below.location, location)) return false;
 
     // The positions left ahead cannot be removed, so they now belong to the screen below:
     // going forward to one stays inside it.
-    for (let index = top.index; index <= top.currentIndex; index++) {
-      const location = known[index];
+    known[top.currentIndex] = { href: location.href, state: location.state, base: below.index };
 
-      if (location) location.base = below.index;
+    for (let index = top.index; index < top.currentIndex; index++) {
+      const covered = known[index];
+
+      if (covered) covered.base = below.index;
     }
 
     persist();
-    note(`#${top.id} became the screen below it, back to #${below.id}`);
+
+    // The screen below may be asked for at another location of its own, such as another tab.
+    returningToBelow = location.href;
+
+    // A second replace before the pop lands must not go back twice.
+    if (alreadyReturning) return true;
+
+    note(`#${top.id} was replaced by the screen below it, back to #${below.id}`);
     skipNextPopTransition = true;
     realHistory.go(below.currentIndex - top.currentIndex);
+
+    return true;
   }
 
   const start = realHistory.location;
@@ -359,6 +374,10 @@ export function createStack<Router extends AnyRouter>({
     const current = previousTop.currentIndex;
 
     if (!syncingRetargetedUrl) snapshot.base.scrollY = window.scrollY;
+
+    const returnedTo = index === current ? undefined : returningToBelow;
+
+    if (index !== current) returningToBelow = undefined;
 
     if (index === current) {
       const backdrop = snapshot.below;
@@ -379,11 +398,17 @@ export function createStack<Router extends AnyRouter>({
         return;
       }
 
+      if (
+        action.type === "REPLACE" &&
+        !syncingRetargetedUrl &&
+        returnToScreenBelow(previousTop, location)
+      ) {
+        return;
+      }
+
       note(`${action.type} in place #${previousTop.id} -> ${location.href}`);
       moveWithin(previousTop, location);
       publish(previousTop, snapshot.leaving, snapshot.transition);
-
-      if (action.type === "REPLACE" && !syncingRetargetedUrl) returnToScreenBelow(previousTop);
 
       return;
     }
@@ -438,6 +463,12 @@ export function createStack<Router extends AnyRouter>({
     const animate = !skipNextPopTransition && (keptAlive !== undefined || index === current - 1);
     skipNextPopTransition = false;
     publish(entry, animate ? previousTop : undefined, animate ? "pop" : undefined);
+
+    if (returnedTo !== undefined && entry.location.href !== returnedTo) {
+      realHistory.replace(returnedTo);
+
+      return;
+    }
 
     if (entry.retargeted) {
       entry.retargeted = false;
