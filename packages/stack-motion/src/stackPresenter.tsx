@@ -29,8 +29,6 @@ export interface PresenterState {
   revealMs: number | undefined;
   /** Longest main-thread stall while the last animation played. The animation itself is composited. */
   mainThreadStallMs: number | undefined;
-  /** How long the last push waited for the new screen before sliding it in. */
-  pushWaitMs: number | undefined;
 }
 
 interface Frame {
@@ -107,11 +105,11 @@ function createSpring(from: number, to: number, velocity: number, response: numb
   return { ...spring, duration: Math.max(seconds, 1 / 60) };
 }
 
-/** A push slides in an empty screen rather than wait longer than this for its content. */
-const PUSH_WAIT_LIMIT_MS = 120;
-
-/** Android's push fades in, so an empty first frame costs less than a late start. */
-const APPEAR_WAIT_LIMIT_MS = 50;
+/**
+ * A modal is held invisible until its dialog has mounted, so its backdrop and panel can each
+ * get their own motion. It appears without them rather than wait longer than this.
+ */
+const MODAL_WAIT_LIMIT_MS = 120;
 
 /** How long a screen caught while appearing takes to finish appearing under the finger. */
 const APPEAR_CATCH_MS = 120;
@@ -198,7 +196,6 @@ export function createStackPresenter<Router extends AnyRouter>(
     settings: readSettings(style, debug),
     revealMs: undefined,
     mainThreadStallMs: undefined,
-    pushWaitMs: undefined,
   };
 
   function set(patch: Partial<PresenterState>) {
@@ -797,26 +794,31 @@ export function createStackPresenter<Router extends AnyRouter>(
         return;
       }
 
-      // Park the new screen off-screen until it has content, then slide it in.
-      set({ phase: "push", progress: 1 });
-      apply(1);
-
-      const current = generation;
-      const waitingSince = performance.now();
-
-      void Promise.race([
-        coordinator.whenScreenReady(top),
-        new Promise((resolve) =>
-          setTimeout(resolve, mode === "appear" ? APPEAR_WAIT_LIMIT_MS : PUSH_WAIT_LIMIT_MS),
-        ),
-      ]).then(() => {
-        if (current !== generation) return;
-
-        state = { ...state, pushWaitMs: Math.round(performance.now() - waitingSince) };
+      const enter = () =>
         animate(
           createSpring(1, 0, 0, mode === "appear" ? APPEAR_RESPONSE : TRANSITION_RESPONSE),
           finish,
         );
+
+      set({ phase: "push", progress: 1 });
+
+      if (top.presentation !== "modal") {
+        // The screen starts moving on the tap, as a native one does. The host mounts it
+        // empty and renders its content while it is already on its way in.
+        enter();
+
+        return;
+      }
+
+      apply(1);
+
+      const current = generation;
+
+      void Promise.race([
+        coordinator.whenScreenReady(top),
+        new Promise((resolve) => setTimeout(resolve, MODAL_WAIT_LIMIT_MS)),
+      ]).then(() => {
+        if (current === generation) enter();
       });
     },
   };

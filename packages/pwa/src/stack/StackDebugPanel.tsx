@@ -101,7 +101,7 @@ export function StackDebugPanel<Router extends AnyRouter>({
             {[
               `gesture target ${gesture.target ?? "—"}  progress ${gesture.progress.toFixed(2)}`,
               `stack phase ${state.phase}`,
-              `reveal ${state.revealMs ?? "—"}ms  push wait ${state.pushWaitMs ?? "—"}ms  stall ${state.mainThreadStallMs ?? "—"}ms`,
+              `reveal ${state.revealMs ?? "—"}ms  stall ${state.mainThreadStallMs ?? "—"}ms`,
               describe("top    ", stack.top),
               describe("below  ", stack.below),
               describe("leaving", stack.leaving),

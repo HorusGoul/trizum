@@ -1,8 +1,10 @@
 import {
   Activity,
+  startTransition,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -118,6 +120,12 @@ export function StackProvider<Router extends AnyRouter>({
           }
           warm={entry === snapshot.below && keepsBelowWarm}
           covered={entry !== snapshot.top}
+          arriving={
+            driver !== undefined &&
+            snapshot.transition === "push" &&
+            entry === snapshot.top &&
+            entry.presentation !== "modal"
+          }
           moving={moving}
           driver={driver}
           wrapScreen={wrapScreen}
@@ -148,6 +156,7 @@ function Screen<Router extends AnyRouter>({
   visible,
   warm,
   covered,
+  arriving,
   moving,
   driver,
   wrapScreen,
@@ -161,6 +170,8 @@ function Screen<Router extends AnyRouter>({
   warm: boolean;
   /** Another screen is on top of this one, or it is on its way out: it must not take input or focus. */
   covered: boolean;
+  /** The screen is being pushed and a driver is sliding it in. Not a modal: that waits for its dialog. */
+  arriving: boolean;
   /** A gesture or transition is in progress. */
   moving: boolean;
   driver: StackDriver<Router> | undefined;
@@ -173,6 +184,16 @@ function Screen<Router extends AnyRouter>({
   const background = useRef<HTMLDivElement>(null);
   const getOverlayLayer = () => layer.current;
   const parked = placement === "parked";
+
+  // A screen that is pushed starts moving in before it has content: it mounts as an empty
+  // box, which costs nothing, and its content renders as a transition while the driver is
+  // already animating it. Rendering the content first would hold the tap for as long as
+  // the screen takes to render. Decided once, when the screen mounts.
+  const [hasContent, setHasContent] = useState(!arriving);
+
+  useEffect(() => {
+    if (!hasContent) startTransition(() => setHasContent(true));
+  }, [hasContent]);
 
   useLayoutEffect(() => {
     if (placement === "flow") window.scrollTo(0, entry.scrollY);
@@ -250,9 +271,11 @@ function Screen<Router extends AnyRouter>({
                 parked ? { position: "absolute", inset: 0, overflow: "hidden" } : { height: "100%" }
               }
             >
-              <WrappedScreen wrap={wrapScreen} getOverlayLayer={getOverlayLayer} entry={entry}>
-                {children}
-              </WrappedScreen>
+              {hasContent ? (
+                <WrappedScreen wrap={wrapScreen} getOverlayLayer={getOverlayLayer} entry={entry}>
+                  {children}
+                </WrappedScreen>
+              ) : null}
             </div>
           </div>
         </StackPresentationContext>
