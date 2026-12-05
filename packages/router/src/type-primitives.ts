@@ -69,6 +69,7 @@ export type ValidateUseParamsOptions<
     InferSelected<TOptions>
   >
 >;
+
 export type ValidateLinkOptionsArray<
   TRouter extends AnyRouter = RegisteredRouter,
   TOptions extends ReadonlyArray<any> = ReadonlyArray<unknown>,

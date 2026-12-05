@@ -76,6 +76,7 @@ export function redirect<
   }
 
   const headers = new Headers(opts.headers);
+
   if (opts.href && headers.get("Location") === null) {
     headers.set("Location", opts.href);
   }
@@ -84,9 +85,11 @@ export function redirect<
     status: opts.statusCode,
     headers,
   });
+
   (response as Redirect<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>).options = opts;
 
   if (opts.throw) throw response;
+
   return response as Redirect<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>;
 }
 
@@ -102,5 +105,6 @@ export function parseRedirect(obj: any) {
   if (obj !== null && typeof obj === "object" && obj.isSerializedRedirect) {
     return redirect(obj);
   }
+
   return undefined;
 }

@@ -31,40 +31,50 @@ function parsedLocation(
 
 function defaultHistoryState(): ParsedHistoryState {
   const key = createRandomKey();
+
   return { __TSR_index: 0, key, __TSR_key: key };
 }
 
 export function assignKeyAndIndex(index: number, state: HistoryState | undefined) {
   const key = createRandomKey();
+
   if (state == null) {
     return { key, __TSR_key: key, __TSR_index: index };
   }
+
   const next = { key, __TSR_key: key, __TSR_index: index } as ParsedHistoryState;
+
   for (const k in state) {
     if (k !== "key" && k !== "__TSR_key" && k !== STATE_INDEX) {
       (next as any)[k] = (state as any)[k];
     }
   }
+
   return next;
 }
 
 /** Plain absolute pathname: starts with a single `/`, no `?`/`#`/control chars. */
 function isSimplePathname(path: string): boolean {
   const len = path.length;
+
   if (len === 0 || path.charCodeAt(0) !== 47 || (len > 1 && path.charCodeAt(1) === 47)) {
     return false;
   }
+
   for (let i = 1; i < len; i++) {
     const code = path.charCodeAt(i);
+
     if (code <= 0x1f || code === 0x7f || code === 63 || code === 35) {
       return false;
     }
   }
+
   return true;
 }
 
 export function parseHref(href: string, state: ParsedHistoryState | undefined): HistoryLocation {
   if (state == null) state = defaultHistoryState();
+
   if (href === lastHref) {
     return parsedLocation(lastSanitizedHref, lastPathname, lastHash, lastSearch, state);
   }
@@ -75,6 +85,7 @@ export function parseHref(href: string, state: ParsedHistoryState | undefined): 
     lastPathname = href;
     lastSearch = "";
     lastHash = "";
+
     return parsedLocation(href, href, "", "", state);
   }
 
@@ -84,13 +95,17 @@ export function parseHref(href: string, state: ParsedHistoryState | undefined): 
   let dirty = false;
   let lead = 0;
   const len = href.length;
+
   for (let i = 0; i < len; i++) {
     const code = href.charCodeAt(i);
+
     if (code <= 0x1f || code === 0x7f) {
       dirty = true;
       break;
     }
+
     if (lead === i && code === 47) lead++;
+
     if (hashIndex === -1) {
       if (code === 63 && searchIndex === -1) searchIndex = i;
       else if (code === 35) hashIndex = i;
@@ -102,14 +117,19 @@ export function parseHref(href: string, state: ParsedHistoryState | undefined): 
     lead = 0;
     hashIndex = -1;
     searchIndex = -1;
+
     for (let i = 0; i < len; i++) {
       const code = href.charCodeAt(i);
+
       if (code <= 0x1f || code === 0x7f) continue;
+
       if (lead === sanitizedHref.length && code === 47) lead++;
+
       if (hashIndex === -1) {
         if (code === 63 && searchIndex === -1) searchIndex = sanitizedHref.length;
         else if (code === 35) hashIndex = sanitizedHref.length;
       }
+
       sanitizedHref += href[i];
     }
   }
@@ -117,7 +137,9 @@ export function parseHref(href: string, state: ParsedHistoryState | undefined): 
   if (lead > 1) {
     const drop = lead - 1;
     sanitizedHref = sanitizedHref.slice(drop);
+
     if (searchIndex !== -1) searchIndex -= drop;
+
     if (hashIndex !== -1) hashIndex -= drop;
   }
 
@@ -132,10 +154,12 @@ export function parseHref(href: string, state: ParsedHistoryState | undefined): 
 
   const pathname = sanitizedHref.substring(0, pathEnd);
   const hash = hashIndex > -1 ? sanitizedHref.substring(hashIndex) : "";
+
   const search =
     searchIndex > -1
       ? sanitizedHref.slice(searchIndex, hashIndex === -1 ? undefined : hashIndex)
       : "";
+
   lastHref = href;
   lastSanitizedHref = sanitizedHref;
   lastPathname = pathname;

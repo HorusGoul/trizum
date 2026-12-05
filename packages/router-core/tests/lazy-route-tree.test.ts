@@ -15,11 +15,15 @@ function lazyRoute(opts: {
       ? { id: opts.id, getParentRoute: opts.parent }
       : { id: opts.id, path: opts.path, getParentRoute: opts.parent }) as any,
   );
+
   const lazy = route.lazy(async () => {
     const loaded = await opts.load();
+
     return { options: { id: opts.id, ...loaded.options } } as any;
   });
+
   (lazy as any)._lazyOptions = true;
+
   return lazy;
 }
 
@@ -27,6 +31,7 @@ describe("lazy file routes", () => {
   it("reduces rejected lazy options into client route errors", async () => {
     const error = new Error("lazy chunk failed");
     const root = createRootRoute();
+
     const lazy = lazyRoute({
       id: "/lazy",
       path: "/lazy",
@@ -35,11 +40,14 @@ describe("lazy file routes", () => {
         throw error;
       },
     });
+
     const history = createMemoryHistory({ initialEntries: ["/"] });
+
     const router = createRouter({
       routeTree: root.addChildren([lazy]),
       history,
     });
+
     await router.load();
 
     await router.navigate({ to: "/lazy" });
@@ -55,30 +63,36 @@ describe("lazy file routes", () => {
   it("matches without importing unused route modules", async () => {
     const loaded: Array<string> = [];
     const root = createRootRoute();
+
     const indexRoute = lazyRoute({
       id: "/",
       path: "/",
       parent: () => root,
       load: async () => {
         loaded.push("/");
+
         return { options: { loader: () => ({ page: "home" }) } };
       },
     });
+
     const aboutRoute = lazyRoute({
       id: "/about",
       path: "/about",
       parent: () => root,
       load: async () => {
         loaded.push("/about");
+
         return { options: { loader: () => ({ page: "about" }) } };
       },
     });
+
     const postRoute = lazyRoute({
       id: "/posts/$postId",
       path: "/posts/$postId",
       parent: () => root,
       load: async () => {
         loaded.push("/posts/$postId");
+
         return {
           options: {
             loader: ({ params }: { params: { postId: string } }) => ({
@@ -106,6 +120,7 @@ describe("lazy file routes", () => {
 
   it("nests pathless layouts without consuming URL segments", async () => {
     const root = createRootRoute();
+
     const authRoute = lazyRoute({
       id: "/_auth",
       parent: () => root,
@@ -113,6 +128,7 @@ describe("lazy file routes", () => {
         options: { beforeLoad: () => ({ authed: true }) },
       }),
     });
+
     const loginRoute = lazyRoute({
       id: "/login",
       path: "/login",
@@ -128,6 +144,7 @@ describe("lazy file routes", () => {
       routeTree: root.addChildren([authRoute.addChildren([loginRoute])]),
       history: createMemoryHistory({ initialEntries: ["/login"] }),
     });
+
     await router.load();
     expect(router.state.location.pathname).toBe("/login");
     expect(router.state.matches.map((match) => match.routeId)).toEqual([
@@ -140,24 +157,28 @@ describe("lazy file routes", () => {
 
   it("matches sibling pathful underscore layouts by their children", async () => {
     const root = createRootRoute();
+
     const profile = lazyRoute({
       id: "/$username/_profile",
       path: "/$username",
       parent: () => root,
       load: async () => ({ options: { loader: () => ({ layout: "profile" }) } }),
     });
+
     const profileIndex = lazyRoute({
       id: "/",
       path: "/",
       parent: () => profile,
       load: async () => ({ options: { loader: () => ({ page: "posts" }) } }),
     });
+
     const followers = lazyRoute({
       id: "/$username/_followers",
       path: "/$username",
       parent: () => root,
       load: async () => ({ options: { loader: () => ({ layout: "followers" }) } }),
     });
+
     const followersList = lazyRoute({
       id: "/followers",
       path: "/followers",
@@ -172,6 +193,7 @@ describe("lazy file routes", () => {
       ]),
       history: createMemoryHistory({ initialEntries: ["/jack"] }),
     });
+
     await router.load();
     expect(router.state.matches.map((match) => match.routeId)).toEqual([
       "__root__",

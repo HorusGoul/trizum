@@ -22,6 +22,7 @@ export {
   SEGMENT_TYPE_OPTIONAL_PARAM,
   buildRouteBranch,
 } from "./match";
+
 export type {
   SegmentKind,
   ProcessedTree,
@@ -36,10 +37,12 @@ export function processRouteTree<T extends AnyRouteLike>(
 ): ProcessedTree & { processedTree: ProcessedTree } {
   const result = processRouteTreeCore(routeTree, caseSensitive);
   const processedTree = result.processedTree;
+
   if (!processedTree.singleCache) {
     processedTree.singleCache = createLRUCache<string, any>(1000);
     processedTree.segmentMatchCache = createLRUCache<string, SegmentMatch | null>(1000);
   }
+
   if (!Object.getOwnPropertyDescriptor(processedTree, "segmentTree")?.get) {
     let segmentTree: ReturnType<typeof buildSegmentTree> | undefined;
     const getSegmentTree = () => (segmentTree ??= buildSegmentTree(routeTree, caseSensitive));
@@ -54,6 +57,7 @@ export function processRouteTree<T extends AnyRouteLike>(
       configurable: true,
     });
   }
+
   return result;
 }
 
@@ -73,8 +77,10 @@ export function findRouteMatch(
     !!fuzzy,
     tree.segmentMatchCache,
   );
+
   if (!result) return null;
   const route = result.route as AnyRouteLike;
+
   return {
     route,
     rawParams: result.rawParams,
@@ -93,6 +99,7 @@ export function findSingleMatch(
   if ((typeof pattern !== "string" && pattern && typeof pattern === "object") || !tree) {
     return null;
   }
+
   const matched = findSingleSegmentMatch(
     pattern,
     caseSensitive,
@@ -100,7 +107,9 @@ export function findSingleMatch(
     pathname ?? "",
     tree.singleCache,
   );
+
   if (!matched) return null;
+
   return { rawParams: matched.rawParams, params: matched.rawParams };
 }
 
@@ -110,17 +119,25 @@ export function findFlatMatch(
 ): any {
   if (typeof treeOrPath === "string") {
     const tree = fromOrTree as ProcessedTree | undefined;
+
     if (!tree) return undefined;
+
     if (tree.masksTree && tree.flatCache) {
       return findFlatSegmentMatch(treeOrPath, tree.masksTree, tree.flatCache);
     }
+
     const match = findRouteMatch(treeOrPath, tree);
+
     if (!match) return null;
+
     return { route: match.route, rawParams: match.rawParams };
   }
+
   const from = fromOrTree as string;
   const mask = treeOrPath.masks?.find((item) => item.from === from);
+
   if (mask) return mask as unknown as AnyRouteLike;
+
   return treeOrPath.routesById[from] ?? treeOrPath.routesByPath[from];
 }
 
@@ -133,5 +150,6 @@ export function processRouteMasks(
     processedTree.masksTree = buildMasksTree(routeList);
     processedTree.flatCache = createLRUCache<string, SegmentMatch | null>(1000);
   }
+
   return routeList;
 }

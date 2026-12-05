@@ -3,11 +3,13 @@ import { createHashHistory } from "../src/hash";
 
 function createHashWindow(pathWithHash: string) {
   const url = new URL(`http://example.com${pathWithHash}`);
+
   const location = {
     pathname: url.pathname,
     search: url.search,
     hash: url.hash,
   };
+
   return {
     location,
     history: {

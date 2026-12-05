@@ -9,6 +9,7 @@ describe("flight registry", () => {
     const index = createRoute({ getParentRoute: () => root, path: "/" });
     const about = createRoute({ getParentRoute: () => root, path: "/about" });
     root.addChildren([index, about]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),

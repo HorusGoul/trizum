@@ -11,11 +11,13 @@ describe("router history updates", () => {
     root.addChildren([first, second]);
     const oldHistory = createMemoryHistory({ initialEntries: ["/first"] });
     const nextHistory = createMemoryHistory({ initialEntries: ["/first"] });
+
     const router = createRouter({
       routeTree: root,
       history: oldHistory,
       isServer: false,
     });
+
     await router.load();
 
     router.update({ history: nextHistory });

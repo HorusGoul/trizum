@@ -101,6 +101,7 @@ export function bindRouteHooks(
   const useFrom = options?.lookupFullPath
     ? () => useRouter().routesById[getId()]?.fullPath
     : () => getFullPath!();
+
   target.useNavigate = () => useNavigate({ from: useFrom() });
 
   if (options?.link) {
@@ -561,6 +562,7 @@ export function createRouteMask<
 export interface DefaultRouteTypes<TProps> {
   component: ((props: TProps) => any) | React.LazyExoticComponent<(props: TProps) => any>;
 }
+
 export interface RouteTypes<TProps> extends DefaultRouteTypes<TProps> {}
 
 export type AsyncRouteComponent<TProps> = RouteTypes<TProps>["component"] & {

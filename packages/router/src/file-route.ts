@@ -37,8 +37,10 @@ type FileRoutesByPath = CoreFileRoutesByPath & ReactFileRoutesByPath;
 function fileRouteFullPath(id: string): string | undefined {
   const trailingSlash = id.endsWith("/") && id !== "/";
   const parts: Array<string> = [];
+
   for (const segment of id.split("/")) {
     if (!segment) continue;
+
     if (
       segment.startsWith("_") ||
       segment.startsWith("@") ||
@@ -46,12 +48,16 @@ function fileRouteFullPath(id: string): string | undefined {
     ) {
       continue;
     }
+
     parts.push(segment.endsWith("_") ? segment.slice(0, -1) : segment);
   }
+
   if (parts.length === 0) {
     if (id === "/" || trailingSlash) return "/";
+
     return undefined;
   }
+
   return `/${parts.join("/")}${trailingSlash ? "/" : ""}`;
 }
 
@@ -64,6 +70,7 @@ function fileRouteFullPath(id: string): string | undefined {
  */
 function bindFileRoutePath(route: Record<string, unknown>, path?: string) {
   route.isRoot = false;
+
   if (typeof path !== "string" || path === "") return;
   route._id = path;
   // Pure pathless ids (`/_auth`, `/@modal`, `/(auth)`) have no URL segments.
@@ -94,6 +101,7 @@ export function createFileRoute<
   return (options) => {
     const route = createRoute(options as any);
     bindFileRoutePath(route as unknown as Record<string, unknown>, path as string | undefined);
+
     return route as any;
   };
 }
@@ -187,8 +195,10 @@ export class FileRoute<
         );
       }
     }
+
     const route = createRoute(options as any);
     bindFileRoutePath(route as unknown as Record<string, unknown>, this.path as string | undefined);
+
     return route as any;
   };
 }
@@ -222,6 +232,7 @@ export function FileRouteLoader<
       `Warning: FileRouteLoader is deprecated and will be removed in the next major version. Please place the loader function in the main route file, inside the \`createFileRoute('/path/to/file')(options)\` options`,
     );
   }
+
   return (loaderFn) => loaderFn as any;
 }
 

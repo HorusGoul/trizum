@@ -2,12 +2,15 @@ import { awaitCurrent, loadClientRoute, type CoordinatorRouter } from "./load-cl
 
 export async function refreshClientRoute(router: CoordinatorRouter): Promise<void> {
   const pending = router._tx;
+
   if (pending && !pending[6 /* refresh */] && router.stores.status.get() === "pending") {
     await pending[5 /* done */];
+
     if (router._tx !== pending) {
       await awaitCurrent(router, pending);
     }
   }
+
   // Existing owners remain presented but cannot donate stale work.
   router._flights = undefined;
   router.clearCache();

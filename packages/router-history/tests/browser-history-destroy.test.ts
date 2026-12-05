@@ -4,6 +4,7 @@ import { createBrowserHistory } from "../src/browser";
 function makeWindow() {
   const location = { pathname: "/", search: "", hash: "" };
   let state: any = { __TSR_index: 0, key: "0", __TSR_key: "0" };
+
   const win: any = {
     location,
     history: {
@@ -16,6 +17,7 @@ function makeWindow() {
       length: 1,
       pushState(s: any, _: string, url?: string) {
         state = s;
+
         if (url) location.pathname = new URL(url, "http://x").pathname;
       },
       replaceState(s: any) {
@@ -28,6 +30,7 @@ function makeWindow() {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   };
+
   return { win };
 }
 

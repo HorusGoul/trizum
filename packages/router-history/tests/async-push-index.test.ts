@@ -12,11 +12,13 @@ describe("memory history async push indexes", () => {
     history.block({
       blockerFn: () => {
         n++;
+
         if (n === 1) {
           return new Promise<boolean>((resolve) => {
             release1 = resolve;
           });
         }
+
         return new Promise<boolean>((resolve) => {
           release2 = resolve;
         });

@@ -66,9 +66,11 @@ function toBlockerLocation(router: AnyRouter, location: any) {
     location && typeof location.search === "object" && !Array.isArray(location.search)
       ? location
       : (router.parseLocation?.(location) ?? location ?? {});
+
   const matches = router.matchRoutes?.(parsed) ?? [];
   const last = matches[matches.length - 1];
   const route = last ? router.routesById?.[last.routeId] : undefined;
+
   return {
     routeId: last?.routeId ?? route?.id,
     fullPath: last?.fullPath ?? route?.fullPath ?? parsed.pathname,
@@ -87,14 +89,17 @@ export function useBlocker<
 export function useBlocker(opts?: any): any {
   const router = useRouter();
   const optsRef = useRef(opts);
+
   const [state, setState] = useState<{
     status: "idle" | "blocked";
     current?: any;
     next?: any;
     action?: HistoryAction;
   }>({ status: "idle" });
+
   const proceedRef = useRef<(() => void) | undefined>(undefined);
   const resetRef = useRef<(() => void) | undefined>(undefined);
+
   const activeResolverRef = useRef<
     { settle: (blocked: boolean, updateState?: boolean) => void } | undefined
   >(undefined);
@@ -110,29 +115,39 @@ export function useBlocker(opts?: any): any {
     // Highest attempt that let a navigation through. A superseded pop uses this to
     // tell whether the history stack it wanted to revert has already moved on.
     let releasedAttempt = 0;
+
     const unblock = router.history.block({
       blockerFn: async (args: any) => {
         // Every attempt claims a generation, including the ones that bail out below,
         // so a newer navigation always invalidates an in-flight shouldBlockFn.
         const attempt = ++generation;
+
         const release = () => {
           if (attempt > releasedAttempt) releasedAttempt = attempt;
+
           return false;
         };
+
         const current = optsRef.current;
+
         if (current && typeof current !== "function" && current.disabled) return release();
+
         const fn =
           typeof current === "function"
             ? current
             : (current?.shouldBlockFn ?? (current as any)?.blockerFn);
+
         const from = args.currentLocation ?? args.current;
+
         const mapped = {
           action: args.action,
           current: toBlockerLocation(router, from),
           next: toBlockerLocation(router, args.nextLocation ?? args.next),
         };
+
         const fromPath = from?.pathname ?? mapped.current.pathname;
         const nextPath = mapped.next.pathname;
+
         if (
           fromPath &&
           fromPath !== "/" &&
@@ -142,7 +157,9 @@ export function useBlocker(opts?: any): any {
         ) {
           return release();
         }
+
         const should = fn ? await fn(mapped) : true;
+
         if (attempt !== generation) {
           // A pop is already applied when the blocker runs, so blocking it means
           // reverting with the delta captured when the pop fired. Once a newer
@@ -151,27 +168,36 @@ export function useBlocker(opts?: any): any {
           // that still owns the pop may block it.
           const isPop =
             mapped.action === "BACK" || mapped.action === "FORWARD" || mapped.action === "GO";
+
           return !(isPop && releasedAttempt > attempt);
         }
+
         if (!should) return release();
+
         if (typeof current !== "function" && current?.withResolver) {
           return await new Promise<boolean>((resolve) => {
             activeResolverRef.current?.settle(true);
             let settled = false;
+
             const entry = {
               settle: (blocked: boolean, updateState = true) => {
                 if (settled) return;
                 settled = true;
+
                 if (!blocked) release();
+
                 if (activeResolverRef.current === entry) {
                   activeResolverRef.current = undefined;
                   proceedRef.current = undefined;
                   resetRef.current = undefined;
+
                   if (updateState) setState({ status: "idle" });
                 }
+
                 resolve(blocked);
               },
             };
+
             activeResolverRef.current = entry;
             setState({
               status: "blocked",
@@ -183,15 +209,19 @@ export function useBlocker(opts?: any): any {
             resetRef.current = () => entry.settle(true);
           });
         }
+
         return should;
       },
       enableBeforeUnload: () => {
         const current = optsRef.current;
+
         if (typeof current === "function") return true;
         const option = current?.enableBeforeUnload;
+
         return typeof option === "function" ? option() : (option ?? true);
       },
     });
+
     return () => {
       unblock();
       // Invalidate any pending shouldBlockFn so it cannot install a resolver that
@@ -204,10 +234,12 @@ export function useBlocker(opts?: any): any {
   const blocked = state.status === "blocked";
   let proceed: (() => void) | undefined;
   let reset: (() => void) | undefined;
+
   if (blocked) {
     proceed = () => proceedRef.current?.();
     reset = () => resetRef.current?.();
   }
+
   return {
     status: state.status,
     current: state.current,
@@ -220,5 +252,6 @@ export function useBlocker(opts?: any): any {
 
 export function Block(props: UseBlockerOpts & { children?: ReactNode }) {
   useBlocker(props);
+
   return props.children ?? null;
 }

@@ -23,6 +23,7 @@ function renderTree(initial = "/") {
       </div>
     ),
   });
+
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
@@ -43,6 +44,7 @@ function renderTree(initial = "/") {
       </div>
     ),
   });
+
   const aboutRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/about",
@@ -53,11 +55,14 @@ function renderTree(initial = "/") {
       </div>
     ),
   });
+
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute, aboutRoute]),
     history: createMemoryHistory({ initialEntries: [initial] }),
   });
+
   render(<RouterProvider router={router} />);
+
   return router;
 }
 
@@ -93,6 +98,7 @@ describe("Link", () => {
     expect(screen.getByText("Home")).toBeInTheDocument();
 
     cleanup();
+
     const rootRoute = createRootRoute({
       component: () => (
         <Link to="/about" disabled onClick={onClick}>
@@ -100,15 +106,18 @@ describe("Link", () => {
         </Link>
       ),
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const router2 = createRouter({
       routeTree: rootRoute.addChildren([aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     render(<RouterProvider router={router2} />);
     fireEvent.click(await screen.findByRole("link", { name: "Disabled" }));
     expect(onClick).toHaveBeenCalled();
@@ -146,15 +155,18 @@ describe("Link", () => {
         </Link>
       ),
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const blocked = createRouter({
       routeTree: rootRoute.addChildren([aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     render(<RouterProvider router={blocked} />);
     fireEvent.click(await screen.findByRole("link", { name: "Stay" }));
     expect(blocked.state.location.pathname).toBe("/");
@@ -162,6 +174,7 @@ describe("Link", () => {
 
   it("passes disabled through createLink hosts and keeps leftover href from winning", async () => {
     const ButtonLink = createLink("button");
+
     const rootRoute = createRootRoute({
       component: () => (
         <div>
@@ -175,15 +188,18 @@ describe("Link", () => {
         </div>
       ),
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     cleanup();
     render(<RouterProvider router={router} />);
     const button = await screen.findByRole("link", { name: "Disabled button" });
@@ -197,6 +213,7 @@ describe("Link", () => {
 
   it("navigates through Route.Link with from set", async () => {
     const rootRoute = createRootRoute();
+
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/",
@@ -209,15 +226,18 @@ describe("Link", () => {
         );
       },
     });
+
     const postsRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/posts",
       component: () => <h1>Posts page</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute, postsRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     render(<RouterProvider router={router} />);
     fireEvent.click(await screen.findByRole("link", { name: "Posts" }));
     expect(await screen.findByText("Posts page")).toBeInTheDocument();
@@ -227,6 +247,7 @@ describe("Link", () => {
   it("observes viewport preload when the caller passes a callback ref", async () => {
     const observed: Element[] = [];
     const callbackNodes: Array<HTMLAnchorElement | null> = [];
+
     class FakeIntersectionObserver {
       observe(node: Element) {
         observed.push(node);
@@ -237,6 +258,7 @@ describe("Link", () => {
         return [];
       }
     }
+
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
 
     const rootRoute = createRootRoute({
@@ -252,15 +274,18 @@ describe("Link", () => {
         </Link>
       ),
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     render(<RouterProvider router={router} />);
     const link = await screen.findByRole("link", { name: "About" });
     expect(observed).toContain(link);
@@ -281,17 +306,21 @@ describe("Link", () => {
         </Link>
       ),
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     const preloadSpy = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined);
     render(<RouterProvider router={router} />);
+
     return preloadSpy;
   }
 

@@ -24,5 +24,6 @@ export function defer<T>(promise: Promise<T>): DeferredPromise<T> {
       state.status = "error";
     },
   );
+
   return deferred;
 }

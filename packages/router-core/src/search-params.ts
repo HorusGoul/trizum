@@ -2,12 +2,19 @@ import { decode, encode } from "./qss";
 
 function looksLikeJson(val: string) {
   const c = val.charCodeAt(0);
+
   if (c === 32 || c === 9 || c === 10 || c === 13) return true;
+
   if (c === 34 || c === 91 || c === 123 || c === 45) return true;
+
   if (c >= 48 && c <= 57) return true;
+
   if (c === 102) return val.charCodeAt(1) === 97;
+
   if (c === 110) return val.charCodeAt(1) === 117;
+
   if (c === 116) return val.charCodeAt(1) === 114;
+
   return false;
 }
 
@@ -18,8 +25,10 @@ export function parseSearchWith(parser: (str: string) => any) {
   return (searchStr: string): Record<string, any> => {
     if (searchStr.charCodeAt(0) === 63) searchStr = searchStr.substring(1);
     const query = decode(searchStr);
+
     for (const key in query) {
       const value = query[key];
+
       if (typeof value === "string") {
         try {
           query[key] = parser(value);
@@ -28,6 +37,7 @@ export function parseSearchWith(parser: (str: string) => any) {
         }
       }
     }
+
     return query;
   };
 }
@@ -37,6 +47,7 @@ export function stringifySearchWith(
   parser?: (str: string) => any,
 ) {
   const isJsonParser = parser === JSON.parse;
+
   function stringifyValue(val: any) {
     if (val && typeof val === "object") {
       try {
@@ -46,21 +57,26 @@ export function stringifySearchWith(
       }
     } else if (parser && typeof val === "string") {
       if (isJsonParser && !looksLikeJson(val)) return val;
+
       try {
         parser(val);
+
         return stringify(val);
       } catch {
         // silent
       }
     }
+
     return val;
   }
 
   return (search: Record<string, any>) => {
     const searchStr = encode(search, stringifyValue);
+
     return searchStr ? `?${searchStr}` : "";
   };
 }
 
 export type SearchSerializer = (searchObj: Record<string, any>) => string;
+
 export type SearchParser = (searchStr: string) => Record<string, any>;

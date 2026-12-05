@@ -14,11 +14,13 @@ import type { AnyValidator } from "./validators";
 export const createFileRoute = /*#__PURE__*/ (path: string) => {
   return (options: any = {}) => {
     const opts: any = { ...options };
+
     if (!opts.path && !opts.id) {
       if (path === "/" || path === "") opts.path = "/";
       else if (path.startsWith("/")) opts.path = path;
       else opts.path = "/" + path;
     }
+
     return createRoute(opts);
   };
 };

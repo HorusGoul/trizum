@@ -12,6 +12,7 @@ function createOverlappingBlockerRouter() {
   const root = createRootRoute();
   const index = createRoute({ getParentRoute: () => root, path: "/" });
   const about = createRoute({ getParentRoute: () => root, path: "/about" });
+
   const other = createRoute({
     getParentRoute: () => root,
     path: "/other",
@@ -20,12 +21,15 @@ function createOverlappingBlockerRouter() {
       await new Promise((resolve) => {
         setTimeout(resolve, 10);
       });
+
       return "other";
     },
   });
+
   root.addChildren([index, about, other] as any);
   const history = createMemoryHistory({ initialEntries: ["/"] });
   const router = createRouter({ routeTree: root as any, history, isServer: true });
+
   return {
     first,
     second,

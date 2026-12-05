@@ -3,6 +3,7 @@ import { createBrowserHistory } from "../src/browser";
 
 function harness(state: any) {
   const location = { pathname: "/", search: "", hash: "" };
+
   const nativeHistory = {
     state,
     length: 1,
@@ -16,12 +17,14 @@ function harness(state: any) {
     forward: vi.fn(),
     go: vi.fn(),
   };
+
   const win = {
     location,
     history: nativeHistory,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   };
+
   return { history: createBrowserHistory({ window: win as any }), nativeHistory };
 }
 

@@ -5,12 +5,15 @@ import { createRouter } from "../src/router";
 
 test("hash-only location updates preserve validated search", () => {
   const root = createRootRoute();
+
   const page = createRoute({
     getParentRoute: () => root,
     path: "/page",
     validateSearch: (search: any) => ({ query: search.query }),
   });
+
   root.addChildren([page]);
+
   const router = createRouter({
     routeTree: root,
     history: createMemoryHistory({ initialEntries: ["/page?query=keep"] }),

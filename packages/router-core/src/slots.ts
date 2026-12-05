@@ -45,6 +45,7 @@ function interpolateSlotPath(path: string, params: any) {
   if (!params || params === true || typeof params === "function" || path.indexOf("$") === -1) {
     return path;
   }
+
   return interpolatePath({ path, params }).interpolatedPath;
 }
 
@@ -53,17 +54,21 @@ function readSlotState(search: Record<string, any> | undefined, names: string[],
   const raw = search?.[key];
   const slotSearch: Record<string, any> = Object.create(null);
   const searchPrefix = `${key}.`;
+
   if (search) {
     for (const name in search) {
       if (name.startsWith(searchPrefix)) slotSearch[name.slice(searchPrefix.length)] = search[name];
     }
   }
+
   if (raw === false || raw === "false") {
     return { path: null as string | null, disabled: true, search: slotSearch };
   }
+
   if (raw == null || raw === true || raw === "") {
     return { path: null as string | null, disabled: false, search: slotSearch };
   }
+
   return { path: String(raw), disabled: false, search: slotSearch };
 }
 
@@ -71,6 +76,7 @@ function clearSlotKeys(search: Record<string, any>, names: string[], prefix: str
   const key = slotKey(names, prefix);
   const nestedPrefix = key + prefix;
   const searchPrefix = `${key}.`;
+
   for (const name of Object.keys(search)) {
     if (name === key || name.startsWith(searchPrefix) || name.startsWith(nestedPrefix)) {
       delete search[name];
@@ -87,40 +93,51 @@ function applySlotsObject(
   for (const name in slots) {
     const dest = slots[name];
     const nextNames = names.length ? [...names, name] : [name];
+
     if (dest === null) {
       clearSlotKeys(search, nextNames, prefix);
       continue;
     }
+
     if (dest === false) {
       clearSlotKeys(search, nextNames, prefix);
       search[slotKey(nextNames, prefix)] = false;
       continue;
     }
+
     if (!dest || typeof dest !== "object") continue;
     const key = slotKey(nextNames, prefix);
+
     if (dest.to != null) {
       const path = interpolateSlotPath(dest.to, dest.params);
+
       if (!path || path === "/") delete search[key];
       else search[key] = path.charCodeAt(0) === 47 ? path : `/${path}`;
     } else if (dest.search == null && dest.slots == null) {
       delete search[key];
     }
+
     if (dest.search != null) {
       const nextSearch = functionalUpdate(
         dest.search,
         readSlotState(search, nextNames, prefix).search,
       );
+
       const searchPrefix = `${key}.`;
+
       for (const existing of Object.keys(search)) {
         if (existing.startsWith(searchPrefix)) delete search[existing];
       }
+
       if (nextSearch && typeof nextSearch === "object") {
         for (const field in nextSearch) {
           const value = nextSearch[field];
+
           if (value !== undefined) search[`${key}.${field}`] = value;
         }
       }
     }
+
     if (dest.slots) applySlotsObject(search, dest.slots, prefix, nextNames);
   }
 }
@@ -131,11 +148,13 @@ function retainSlotSearch(
   prefix: string,
 ) {
   const result = { ...nextSearch };
+
   for (const key in currentSearch) {
     if (key.startsWith(prefix) && !(key in result)) {
       result[key] = currentSearch[key];
     }
   }
+
   return result;
 }
 
@@ -144,9 +163,12 @@ function parseQualifiedSlotTo(to: string) {
   const internal: string[] = [];
   let seen = false;
   const parts = trimPathRight(to).split("/");
+
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
+
     if (!part) continue;
+
     if (part.charCodeAt(0) === 64) {
       seen = true;
       names.push(part.slice(1));
@@ -154,6 +176,7 @@ function parseQualifiedSlotTo(to: string) {
       internal.push(part);
     }
   }
+
   return names.length
     ? { names, internal: internal.length ? `/${internal.join("/")}` : "/" }
     : undefined;
@@ -162,14 +185,17 @@ function parseQualifiedSlotTo(to: string) {
 export function splitSlotChildren(route: SlotRoute) {
   const regular: SlotRoute[] = [];
   const slots = { ...(route._slots ?? {}) };
+
   for (const child of kids(route)) {
     if (child._slotRoot && child._slotName) slots[child._slotName] = child;
     else regular.push(child);
     splitSlotChildren(child);
   }
+
   if (Object.keys(slots).length) {
     route._slots = slots;
     route.children = regular as any;
+
     for (const name in slots) splitSlotChildren(slots[name]!);
   }
 }
@@ -182,8 +208,10 @@ export function installSlotTrees(
 ) {
   splitSlotChildren(routeTree as SlotRoute);
   let found = false;
+
   const walk = (route: SlotRoute) => {
     const slots = route._slots;
+
     if (slots) {
       for (const name in slots) {
         found = true;
@@ -195,9 +223,12 @@ export function installSlotTrees(
         walk(slotRoot);
       }
     }
+
     for (const child of kids(route)) walk(child);
   };
+
   walk(routeTree as SlotRoute);
+
   return found;
 }
 
@@ -212,6 +243,7 @@ function buildSlotMatch(
 ): AnyRouteMatch {
   const route = result.route as SlotRoute;
   let interpolatedPath = route.fullPath || "/";
+
   if (interpolatedPath.indexOf("$") !== -1) {
     interpolatedPath = interpolatePath({
       path: interpolatedPath,
@@ -219,7 +251,9 @@ function buildSlotMatch(
       decoder: router.pathParamsDecoder,
     }).interpolatedPath;
   }
+
   let validated = search;
+
   if (route.options?.validateSearch) {
     try {
       validated = { ...search, ...(validateSearch(route.options.validateSearch, search) ?? {}) };
@@ -227,6 +261,7 @@ function buildSlotMatch(
       validated = search;
     }
   }
+
   return {
     id: route.id + interpolatedPath,
     routeId: route.id,
@@ -269,24 +304,32 @@ export function appendSlotMatches(
   const prefix = router.options.slotPrefix ?? "@";
   const extra: AnyRouteMatch[] = [];
   const seen = new Set<string>();
+
   const consider = (
     parentRoute: SlotRoute | undefined,
     parentMatch: AnyRouteMatch | undefined,
     names: string[],
   ) => {
     const slots = parentRoute?._slots;
+
     if (!slots) return;
+
     for (const name in slots) {
       const slotRoot = slots[name]!;
       const nextNames = names.length ? [...names, name] : [name];
       const seenKey = nextNames.join("\0");
+
       if (seen.has(seenKey)) continue;
       seen.add(seenKey);
       const state = readSlotState(location.search, nextNames, prefix);
+
       if (state.disabled) continue;
+
       if (state.path == null) {
         const enabled = slotRoot.options?.enabled;
+
         if (enabled === false) continue;
+
         if (typeof enabled === "function") {
           if (
             !enabled({
@@ -300,16 +343,22 @@ export function appendSlotMatches(
           }
         }
       }
+
       const tree = slotRoot._slotTree;
       const path = state.path || "/";
       const pathPrefix = slotRoot.fullPath && slotRoot.fullPath !== "/" ? slotRoot.fullPath : "";
+
       const matchPath =
         path === "/" ? "/" : `${pathPrefix}${path.charCodeAt(0) === 47 ? path : `/${path}`}`;
+
       const caseSensitive = router.options.caseSensitive ?? false;
+
       const found =
         (tree && findRouteMatchFromTree(tree, matchPath, caseSensitive)) ||
         (tree && matchPath !== "/" ? findRouteMatchFromTree(tree, "/", caseSensitive) : undefined);
+
       const search = { ...(parentMatch?.search ?? EMPTY_PARAMS), ...state.search };
+
       if (!found?.length) {
         extra.push(
           buildSlotMatch(
@@ -325,7 +374,9 @@ export function appendSlotMatches(
         consider(slotRoot, extra[extra.length - 1], nextNames);
         continue;
       }
+
       const built: AnyRouteMatch[] = [];
+
       for (let i = 0; i < found.length; i++) {
         const match = buildSlotMatch(
           router,
@@ -336,31 +387,39 @@ export function appendSlotMatches(
           nextNames,
           mainMatches.length + extra.length + i,
         );
+
         built.push(match);
         extra.push(match);
       }
+
       consider(built[built.length - 1]?.route as SlotRoute, built[built.length - 1], nextNames);
       consider(slotRoot, built[0], nextNames);
     }
   };
+
   for (let i = 0; i < mainMatches.length; i++) {
     consider(mainMatches[i]!.route as SlotRoute, mainMatches[i], []);
   }
+
   if (!extra.length) return mainMatches;
   const out: AnyRouteMatch[] = [];
+
   const flush = (parentId: string | undefined) => {
     for (let i = 0; i < extra.length; i++) {
       const match = extra[i]!;
+
       if (match.slotParentId !== parentId) continue;
       out.push(match);
       flush(match.routeId);
     }
   };
+
   for (let i = 0; i < mainMatches.length; i++) {
     const match = mainMatches[i]!;
     out.push(match);
     flush(match.routeId);
   }
+
   return out;
 }
 
@@ -372,7 +431,9 @@ function resolveSlotNavigateDest(
 ) {
   if (!on.has(router)) return dest;
   const qualified = typeof dest.to === "string" ? parseQualifiedSlotTo(dest.to) : undefined;
+
   if (!qualified && dest.slots == null) return dest;
+
   return {
     ...dest,
     to: qualified ? (current?.pathname ?? "/") : dest.to,
@@ -384,7 +445,9 @@ function resolveSlotNavigateDest(
 
 function nestSlotDest(names: string[], dest: { to?: string; search?: any }): any {
   let current: any = dest;
+
   for (let i = names.length - 1; i >= 1; i--) current = { slots: { [names[i]!]: current } };
+
   return { [names[0]!]: current };
 }
 
@@ -399,6 +462,7 @@ function applySlotSearchUpdates(
   const prefix = router.options.slotPrefix ?? "@";
   const result = retainSlotSearch(currentSearch, { ...nextSearch }, prefix);
   const nav = dest._slotNav;
+
   if (nav?.qualified) {
     applySlotsObject(
       result,
@@ -409,7 +473,9 @@ function applySlotSearchUpdates(
       prefix,
     );
   }
+
   if (nav?.slots || dest.slots) applySlotsObject(result, nav?.slots ?? dest.slots, prefix);
+
   return result;
 }
 
@@ -418,13 +484,17 @@ export function listParentSlots(
   matches: AnyRouteMatch[],
 ): SlotRenderInfo[] {
   const slots = route?._slots;
+
   if (!slots) return [];
   const infos: SlotRenderInfo[] = [];
+
   for (const name in slots) {
     const slotRoot = slots[name]!;
+
     const slotMatches = matches.filter(
       (match) => match.slot === name && match.slotParentId === (route as AnyRoute).id,
     );
+
     infos.push({
       name,
       staticData: slotRoot.options?.staticData,
@@ -434,6 +504,7 @@ export function listParentSlots(
       route: slotRoot,
     });
   }
+
   return infos;
 }
 
@@ -441,23 +512,28 @@ function lastNonSlotMatch(matches: any[]) {
   for (let i = matches.length - 1; i >= 0; i--) {
     if (!matches[i].slot) return matches[i];
   }
+
   return matches[matches.length - 1];
 }
 
 function parentMatchContext(matches: any[] | undefined, index: number, match: any) {
   if (!matches) return;
+
   if (match.slot) {
     for (let i = 0; i < matches.length; i++) {
       if (matches[i].routeId === match.slotParentId) return matches[i].context;
     }
+
     return;
   }
+
   for (let i = index - 1; i >= 0; i--) {
     if (!matches[i].slot) return matches[i].context;
   }
 }
 
 let slotRuntimeInstalled = false;
+
 function ensureSlotRuntime() {
   if (slotRuntimeInstalled) return;
   slotRuntimeInstalled = true;
@@ -480,12 +556,15 @@ export function markSlotRoute(route: any, options: { slot?: string; enabled?: an
   const slotRoute = route as SlotRoute;
   slotRoute._slotName = options.slot ?? (slotRoute.parentRoute as SlotRoute | undefined)?._slotName;
   slotRoute._slotRoot = !!options.slot;
+
   if (options.enabled !== undefined) {
     slotRoute.options = { ...slotRoute.options, enabled: options.enabled };
   }
+
   const originalInit = slotRoute.init.bind(slotRoute);
   slotRoute.init = (opts) => {
     originalInit(opts);
+
     if (!slotRoute._slotRoot || !slotRoute._slotName) return;
     const parentRoute = slotRoute.parentRoute as SlotRoute | undefined;
     const parentPath = !parentRoute || parentRoute.fullPath === "/" ? "" : parentRoute.fullPath;
@@ -495,6 +574,7 @@ export function markSlotRoute(route: any, options: { slot?: string; enabled?: an
     writable._to = fullPath;
     writable._id = fullPath;
   };
+
   return route;
 }
 

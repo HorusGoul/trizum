@@ -8,23 +8,28 @@ describe("navigateHrefFast respects blockers", () => {
   test("blocked href navigate does not desync router from history", async () => {
     (globalThis as any).document = {};
     const root = createRootRoute();
+
     const about = createRoute({
       getParentRoute: () => root,
       path: "/about",
       loader: () => "about",
     });
+
     const posts = createRoute({
       getParentRoute: () => root,
       path: "/posts",
       loader: () => "posts",
     });
+
     root.addChildren([about, posts] as any);
     const history = createMemoryHistory({ initialEntries: ["/about"] });
+
     const router = createRouter({
       routeTree: root as any,
       history,
       isServer: true,
     });
+
     await router.load();
     history.block({ blockerFn: () => true });
 

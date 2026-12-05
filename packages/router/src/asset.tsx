@@ -26,8 +26,10 @@ export function forEachManifestRoute(
   visit: (route: ManifestRoute) => void,
 ) {
   if (!manifest) return;
+
   for (const match of matches) {
     const route = manifest.routes[match.routeId];
+
     if (route) visit(route);
   }
 }
@@ -39,6 +41,7 @@ export function collectMatchAssets(
   extraAttrs: Record<string, unknown>,
 ): Array<RouterManagedTag> {
   const tags: Array<RouterManagedTag> = [];
+
   for (const match of matches) {
     for (const asset of match[key] ?? []) {
       if (!asset) continue;
@@ -46,6 +49,7 @@ export function collectMatchAssets(
       tags.push({ tag, attrs: { ...attrs, ...extraAttrs }, children });
     }
   }
+
   return tags;
 }
 
@@ -141,11 +145,13 @@ function InlineCssStyle({
   nonce?: string;
 }) {
   const isInlineCssPlaceholder = children === undefined;
+
   const hydratedInlineCss =
     isInlineCssPlaceholder && typeof document !== "undefined"
       ? (document.querySelector<HTMLStyleElement>(`style[${INLINE_CSS_HYDRATION_ATTR}]`)
           ?.textContent ?? undefined)
       : undefined;
+
   const html = isInlineCssPlaceholder ? (hydratedInlineCss ?? "") : (children ?? "");
 
   return (
@@ -170,6 +176,7 @@ function Script({
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
+
   const dataScript =
     typeof attrs?.type === "string" &&
     attrs.type !== "" &&
@@ -194,11 +201,13 @@ function Script({
       const normSrc = (() => {
         try {
           const base = document.baseURI || window.location.href;
+
           return new URL(attrs.src, base).href;
         } catch {
           return attrs.src;
         }
       })();
+
       for (const el of document.querySelectorAll("script[src]")) {
         if ((el as HTMLScriptElement).src === normSrc) {
           return;
@@ -217,6 +226,7 @@ function Script({
     if (typeof children === "string") {
       const typeAttr = typeof attrs?.type === "string" ? attrs.type : "text/javascript";
       const nonceAttr = typeof attrs?.nonce === "string" ? attrs.nonce : undefined;
+
       for (const el of document.querySelectorAll("script:not([src])")) {
         if (!(el instanceof HTMLScriptElement)) {
           continue;
@@ -224,6 +234,7 @@ function Script({
 
         const sType = el.getAttribute("type") ?? "text/javascript";
         const sNonce = el.getAttribute("nonce") ?? undefined;
+
         if (el.textContent === children && sType === typeAttr && sNonce === nonceAttr) {
           return;
         }

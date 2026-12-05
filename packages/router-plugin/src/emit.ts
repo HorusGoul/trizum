@@ -25,6 +25,7 @@ const ESCAPED_DOT = "\0";
 
 function toVariableSafeChar(char: string) {
   if (ALPHANUMERIC.test(char)) return char;
+
   switch (char) {
     case ".":
       return "Dot";
@@ -52,6 +53,7 @@ function removeUnderscores(value: string) {
 /** Same identifier rules as TanStack's `routePathToVariable`. */
 export function routePathToVariable(routePath: string): string {
   const cleaned = removeUnderscores(routePath);
+
   if (!cleaned) return "";
 
   const parts = cleaned
@@ -62,8 +64,10 @@ export function routePathToVariable(routePath: string): string {
     .split(SPLIT_PATH);
 
   let result = "";
+
   for (let i = 0; i < parts.length; i++) {
     const segment = i > 0 ? capitalize(parts[i]!) : parts[i]!;
+
     for (let j = 0; j < segment.length; j++) {
       result += toVariableSafeChar(segment[j]!);
     }
@@ -81,36 +85,46 @@ function flattenFileId(fileId: string) {
 
 function variableNameFor(route: ScannedRoute) {
   if (route.isRoot) return "root";
+
   return routePathToVariable(`/${flattenFileId(route.fileId)}`);
 }
 
 function typePath(path: string | undefined) {
   if (!path) return "";
+
   return path !== "/" && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
 function importSpecifier(fromFile: string, toFile: string) {
   let spec = toPosix(relative(dirname(fromFile), toFile)).replace(/\.[^.]+$/, "");
+
   if (!spec.startsWith(".")) spec = `./${spec}`;
+
   return spec;
 }
 
 function quote(value: string, style: "single" | "double") {
   if (style === "double") return JSON.stringify(value);
   const escaped = JSON.stringify(value).slice(1, -1).replace(/'/g, "\\'");
+
   return `'${escaped}'`;
 }
 
 function uniqueVariableNames(routes: Array<ScannedRoute>): Array<NamedRoute> {
   const used = new Set<string>();
+
   return routes.map((route) => {
     let name = variableNameFor(route);
+
     if (used.has(name)) {
       let suffix = 2;
+
       while (used.has(`${name}${suffix}`)) suffix++;
       name = `${name}${suffix}`;
     }
+
     used.add(name);
+
     return { ...route, variableName: name };
   });
 }
@@ -131,13 +145,17 @@ function isIndexRoute(route: NamedRoute) {
 
 function prefer(current: NamedRoute, existing: NamedRoute, preferIndex: boolean) {
   if (preferIndex && isIndexRoute(current) !== isIndexRoute(existing)) return isIndexRoute(current);
+
   if (current.isPathless !== existing.isPathless) return !current.isPathless;
+
   return true;
 }
 
 function union(values: Array<string>, quoted: (value: string) => string) {
   if (values.length === 0) return "never";
+
   if (values.length === 1) return quoted(values[0]!);
+
   return `\n    | ${values.map(quoted).join("\n    | ")}`;
 }
 
@@ -156,6 +174,7 @@ function fileRoutesByPathInterface(
           parentRoute: typeof ${parentName(route)}
         }`,
   );
+
   return `declare module ${quoted(moduleName)} {
   interface FileRoutesByPath {
 ${entries.join("\n")}
@@ -174,15 +193,19 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
   const routes = uniqueVariableNames(options.routes);
   const root = routes.find((route) => route.isRoot);
   const children = routes.filter((route) => !route.isRoot);
+
   const byKey = new Map(
     routes.map((route) => [route.isRoot ? "__root__" : route.key, route] as const),
   );
+
   const childrenByParent = new Map<string, Array<NamedRoute>>();
+
   for (const route of children) {
     const list = childrenByParent.get(route.parentId) ?? [];
     list.push(route);
     childrenByParent.set(route.parentId, list);
   }
+
   const parentName = (route: NamedRoute) =>
     route.parentId === "__root__"
       ? "rootRouteImport"
@@ -221,6 +244,7 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
 
   for (const route of children) {
     const fields = [`  id: ${quoted(route.id)}`];
+
     if (route.path !== undefined) fields.push(`  path: ${quoted(route.path)}`);
     fields.push(`  getParentRoute: () => ${parentName(route)}`);
     lines.push(`const ${route.variableName}Route = ${route.variableName}RouteImport.update({`);
@@ -230,9 +254,11 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
 
   const byFullPath = new Map<string, NamedRoute>();
   const byTo = new Map<string, NamedRoute>();
+
   for (const route of children) {
     const fullPath = urlPathFromId(route.key) ?? "/";
     const existingFull = byFullPath.get(fullPath);
+
     if (!existingFull || prefer(route, existingFull, false)) {
       byFullPath.set(fullPath, route);
     }
@@ -240,30 +266,38 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
     const hasIndexChild = (childrenByParent.get(route.key) ?? []).some(
       (child) => child.id === "/" || child.path === "/",
     );
+
     if (hasIndexChild) continue;
     const to = typePath(fullPath);
     const existingTo = byTo.get(to);
+
     if (!existingTo || prefer(route, existingTo, true)) {
       byTo.set(to, route);
     }
   }
 
   lines.push("");
+
   const emitRouteInterface = (name: string, entries: Iterable<[string, NamedRoute]>) => {
     lines.push(`export interface ${name} {`);
+
     for (const [key, route] of entries) {
       lines.push(`  ${quoted(key)}: ${typeofResolved(route, childrenByParent)}`);
     }
+
     lines.push("}");
   };
+
   emitRouteInterface("FileRoutesByFullPath", byFullPath);
   emitRouteInterface("FileRoutesByTo", byTo);
 
   lines.push("export interface FileRoutesById {");
   lines.push(`  ${quoted("__root__")}: typeof rootRouteImport`);
+
   for (const route of children) {
     lines.push(`  ${quoted(route.key)}: ${typeofResolved(route, childrenByParent)}`);
   }
+
   lines.push("}");
 
   const fullPaths = [...byFullPath.keys()];
@@ -278,30 +312,39 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
   lines.push("  fileRoutesById: FileRoutesById");
   lines.push("}");
   lines.push("export interface RootRouteChildren {");
+
   for (const route of childrenByParent.get("__root__") ?? []) {
     lines.push(`  ${route.variableName}Route: ${typeofResolved(route, childrenByParent)}`);
   }
+
   lines.push("}");
   lines.push("");
 
   function emitChildConfigs(parentKey: string) {
     const kids = childrenByParent.get(parentKey) ?? [];
+
     for (const kid of kids) emitChildConfigs(kid.key);
+
     if (parentKey === "__root__" || kids.length === 0) return;
     const parent = byKey.get(parentKey);
+
     if (!parent) return;
     lines.push(`interface ${parent.variableName}RouteChildren {`);
+
     for (const kid of kids) {
       lines.push(`  ${kid.variableName}Route: ${typeofResolved(kid, childrenByParent)}`);
     }
+
     lines.push("}");
     lines.push("");
     lines.push(
       `const ${parent.variableName}RouteChildren: ${parent.variableName}RouteChildren = {`,
     );
+
     for (const kid of kids) {
       lines.push(`  ${kid.variableName}Route: ${resolvedName(kid, childrenByParent)},`);
     }
+
     lines.push("}");
     lines.push("");
     lines.push(
@@ -313,9 +356,11 @@ export function emitRouteTree(options: EmitRouteTreeOptions): string {
   emitChildConfigs("__root__");
 
   lines.push("const rootRouteChildren: RootRouteChildren = {");
+
   for (const route of childrenByParent.get("__root__") ?? []) {
     lines.push(`  ${route.variableName}Route: ${resolvedName(route, childrenByParent)},`);
   }
+
   lines.push("}");
   lines.push(
     `export const routeTree = rootRouteImport`,

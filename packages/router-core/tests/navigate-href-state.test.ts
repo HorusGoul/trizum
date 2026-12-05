@@ -38,6 +38,7 @@ describe("navigateHrefFast history state", () => {
     const index = createRoute({ getParentRoute: () => root, path: "/" });
     root.addChildren([index] as any);
     const history = createMemoryHistory({ initialEntries: ["/"] });
+
     const router = createRouter({
       routeTree: root as any,
       history,

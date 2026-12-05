@@ -20,14 +20,19 @@ export function useStore<T, U = T>(
   const getSnapshot = useCallback(() => {
     const source = store.get();
     const cached = cacheRef.current;
+
     if (cached && cached.source === source && cached.select === select) {
       return cached.selected;
     }
+
     const selected = select(source);
+
     if (cached && isEqual(cached.selected, selected)) {
       cacheRef.current = { source, selected: cached.selected, select };
+
       return cached.selected;
     }
+
     if (
       cached &&
       typeof cached.selected === "object" &&
@@ -35,9 +40,12 @@ export function useStore<T, U = T>(
       deepEqual(cached.selected, selected)
     ) {
       cacheRef.current = { source, selected: cached.selected, select };
+
       return cached.selected;
     }
+
     cacheRef.current = { source, selected, select };
+
     return selected;
   }, [store, select, isEqual]);
 

@@ -19,6 +19,7 @@ export function HeadContent(props: HeadContentProps) {
   const tags = useTags(props.assetCrossOrigin);
   const router = useRouter();
   const nonce = router.options.ssr?.nonce;
+
   return (
     <>
       {tags.map((tag) => (

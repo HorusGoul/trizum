@@ -61,6 +61,7 @@ export const defaultGetScrollRestorationKey = (location: ParsedLocation) => {
 
 export function getScrollRestorationSelector(element: Element): string {
   const attrId = element.getAttribute(scrollRestorationIdAttribute);
+
   if (attrId) {
     return `[${scrollRestorationIdAttribute}="${attrId}"]`;
   }
@@ -72,6 +73,7 @@ export function getScrollRestorationSelector(element: Element): string {
   while ((parent = el.parentNode)) {
     let index = 1;
     let sibling = el;
+
     while ((sibling = sibling.previousElementSibling)) {
       index++;
     }
@@ -112,6 +114,7 @@ export function getElementScrollRestorationEntry(
   }
 
   const element = options.getElement?.();
+
   if (!element) {
     return;
   }

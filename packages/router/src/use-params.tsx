@@ -75,6 +75,7 @@ export function useParams<
     strict: opts?.strict,
     select: (match: any) => {
       const params = opts?.strict === false ? match.params : (match._strictParams ?? match.params);
+
       return opts?.select ? opts.select(params) : params;
     },
   }) as any;

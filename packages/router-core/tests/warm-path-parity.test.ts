@@ -7,9 +7,11 @@ import "../src/warm";
 
 function deferred<T>() {
   let fulfill!: (value: T) => void;
+
   const promise = new Promise<T>((resolve) => {
     fulfill = resolve;
   });
+
   return { promise, resolve: fulfill };
 }
 
@@ -20,12 +22,15 @@ function createApp(opts: {
 }) {
   const root = createRootRoute(opts.root as any);
   const about = createRoute({ getParentRoute: () => root, path: "/about" });
+
   const posts = createRoute({
     getParentRoute: () => root,
     path: "/posts",
     ...(opts.posts as any),
   });
+
   root.addChildren([about, posts]);
+
   return createRouter({
     routeTree: root,
     history: createMemoryHistory({ initialEntries: [opts.initial ?? "/about"] }),
@@ -36,10 +41,12 @@ function createApp(opts: {
 describe("warm-path TanStack behavior parity", () => {
   test("does not replay a loader that returns a redirect", async () => {
     let calls = 0;
+
     const router = createApp({
       posts: {
         loader: () => {
           calls++;
+
           return redirect({ to: "/about" });
         },
       },
@@ -57,21 +64,26 @@ describe("warm-path TanStack behavior parity", () => {
       const staleLoader = deferred<ReturnType<typeof redirect>>();
       const newerLoader = deferred<string>();
       const root = createRootRoute();
+
       const posts = createRoute({
         getParentRoute: () => root,
         path: "/posts",
         loader: () => staleLoader.promise,
       });
+
       const newer = createRoute({
         getParentRoute: () => root,
         path: "/newer",
         loader: () => newerLoader.promise,
       });
+
       const staleTarget = createRoute({
         getParentRoute: () => root,
         path: "/stale-target",
       });
+
       root.addChildren([posts, newer, staleTarget]);
+
       const router = createRouter({
         routeTree: root,
         history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -101,28 +113,37 @@ describe("warm-path TanStack behavior parity", () => {
   test("stops a warm redirect cycle after 20 hops", async () => {
     let calls = 0;
     const reachedLimit = deferred<void>();
+
     const countCall = () => {
       calls++;
+
       if (calls === 21) reachedLimit.resolve();
     };
+
     const root = createRootRoute();
+
     const routeA = createRoute({
       getParentRoute: () => root,
       path: "/a",
       loader: () => {
         countCall();
+
         return redirect({ to: "/b" });
       },
     });
+
     const routeB = createRoute({
       getParentRoute: () => root,
       path: "/b",
       loader: () => {
         countCall();
+
         return redirect({ to: "/a" });
       },
     });
+
     root.addChildren([routeA, routeB]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -141,11 +162,13 @@ describe("warm-path TanStack behavior parity", () => {
 
   test("loaderDeps changes reload the loader and store deps on the match", async () => {
     const seen: unknown[] = [];
+
     const router = createApp({
       posts: {
         loaderDeps: ({ search }: { search: { mode?: string } }) => ({ mode: search.mode }),
         loader: (ctx: { deps: { mode?: string } }) => {
           seen.push(ctx.deps);
+
           return ctx.deps;
         },
       },
@@ -166,41 +189,53 @@ describe("warm-path TanStack behavior parity", () => {
     let childStarted = 0;
     let childSeenParent = false;
     let bothStarted!: () => void;
+
     const started = new Promise<void>((resolve) => {
       bothStarted = resolve;
     });
+
     let releaseParent!: () => void;
     let releaseChild!: () => void;
+
     const parentGate = new Promise<void>((resolve) => {
       releaseParent = resolve;
     });
+
     const childGate = new Promise<void>((resolve) => {
       releaseChild = resolve;
     });
 
     const root = createRootRoute();
+
     const posts = createRoute({
       getParentRoute: () => root,
       path: "/posts",
       loader: async () => {
         parentStarted += 1;
+
         if (parentStarted && childStarted) bothStarted();
         await parentGate;
+
         return { who: "parent" };
       },
     });
+
     const post = createRoute({
       getParentRoute: () => posts,
       path: "/$postId",
       loader: async () => {
         childStarted += 1;
         childSeenParent = parentStarted > 0;
+
         if (parentStarted && childStarted) bothStarted();
         await childGate;
+
         return { who: "child" };
       },
     });
+
     root.addChildren([posts.addChildren([post])]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -225,23 +260,29 @@ describe("warm-path TanStack behavior parity", () => {
   test("child loader parentMatchPromise waits for the parent loader result", async () => {
     let childParentMatch: { loaderData?: unknown } | undefined;
     let childStarted!: () => void;
+
     const childBegan = new Promise<void>((resolve) => {
       childStarted = resolve;
     });
+
     let releaseParent!: () => void;
+
     const parentGate = new Promise<void>((resolve) => {
       releaseParent = resolve;
     });
 
     const root = createRootRoute();
+
     const posts = createRoute({
       getParentRoute: () => root,
       path: "/posts",
       loader: async () => {
         await parentGate;
+
         return { who: "parent" };
       },
     });
+
     const post = createRoute({
       getParentRoute: () => posts,
       path: "/$postId",
@@ -252,10 +293,13 @@ describe("warm-path TanStack behavior parity", () => {
       }) => {
         childStarted();
         childParentMatch = await parentMatchPromise;
+
         return { who: "child" };
       },
     });
+
     root.addChildren([posts.addChildren([post])]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -275,15 +319,19 @@ describe("warm-path TanStack behavior parity", () => {
     let childStarted = 0;
     const boom = new Error("parent boom");
     let bothStarted!: () => void;
+
     const started = new Promise<void>((resolve) => {
       bothStarted = resolve;
     });
+
     let releaseParent!: () => void;
+
     const parentGate = new Promise<void>((resolve) => {
       releaseParent = resolve;
     });
 
     const root = createRootRoute();
+
     const posts = createRoute({
       getParentRoute: () => root,
       path: "/posts",
@@ -293,16 +341,20 @@ describe("warm-path TanStack behavior parity", () => {
         throw boom;
       },
     });
+
     const post = createRoute({
       getParentRoute: () => posts,
       path: "/$postId",
       loader: async () => {
         childStarted += 1;
         bothStarted();
+
         return { who: "child" };
       },
     });
+
     root.addChildren([posts.addChildren([post])]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -325,17 +377,20 @@ describe("warm-path TanStack behavior parity", () => {
 
   test("nested loaders receive distinct mutable context objects", async () => {
     const refs: { who: string; ctx: Record<string, any> }[] = [];
+
     const router = createApp({
       root: {
         loader: (ctx: { context: Record<string, any> }) => {
           refs.push({ who: "root", ctx: ctx.context });
           ctx.context.fromRoot = true;
+
           return "root";
         },
       },
       posts: {
         loader: (ctx: { context: Record<string, any> }) => {
           refs.push({ who: "posts", ctx: ctx.context });
+
           return "posts";
         },
       },
@@ -353,6 +408,7 @@ describe("warm-path TanStack behavior parity", () => {
     let calls = 0;
     const onError = { n: 0, err: null as unknown };
     const boom = new Error("sync-boom");
+
     const router = createApp({
       posts: {
         loader: () => {
@@ -378,12 +434,15 @@ describe("warm-path TanStack behavior parity", () => {
 
   test("additionalContext is passed through to warm loaders", async () => {
     const root = createRootRoute();
+
     const posts = createRoute({
       getParentRoute: () => root,
       path: "/posts",
       loader: (ctx: { extra?: string }) => ctx.extra,
     });
+
     root.addChildren([posts]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -397,6 +456,7 @@ describe("warm-path TanStack behavior parity", () => {
 
   test("warm matches expose TanStack identity fields and parentMatchPromise", async () => {
     const seen: { parent?: { routeId?: string } }[] = [];
+
     const router = createApp({
       root: {
         staticData: { kind: "root" },
@@ -408,6 +468,7 @@ describe("warm-path TanStack behavior parity", () => {
           seen.push({
             parent: ctx.parentMatchPromise ? await ctx.parentMatchPromise : undefined,
           });
+
           return "posts";
         },
       },
@@ -428,6 +489,7 @@ describe("warm-path TanStack behavior parity", () => {
     let calls = 0;
     const onError = { n: 0 };
     const boom = new Error("async-boom");
+
     const router = createApp({
       posts: {
         loader: async () => {
@@ -488,6 +550,7 @@ describe("warm-path TanStack behavior parity", () => {
   test("a parent loader throw does not leave child matches fetching", async () => {
     const boom = new Error("root-boom");
     let postsCalls = 0;
+
     const router = createApp({
       root: {
         loader: () => {
@@ -497,6 +560,7 @@ describe("warm-path TanStack behavior parity", () => {
       posts: {
         loader: () => {
           postsCalls++;
+
           return "posts";
         },
       },

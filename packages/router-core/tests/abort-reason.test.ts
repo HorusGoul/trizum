@@ -14,11 +14,13 @@ function createApp() {
   const resolvers: Array<() => void> = [];
 
   const root = createRootRoute();
+
   const post = createRoute({
     getParentRoute: () => root,
     path: "/posts/$id",
     loader: ({ abortController }: { abortController: AbortController }) => {
       signals.push(abortController.signal);
+
       return new Promise<string>((resolve) => {
         resolvers.push(() => resolve("post"));
       });
@@ -29,6 +31,7 @@ function createApp() {
     routeTree: root.addChildren([post]) as any,
     history: createMemoryHistory({ initialEntries: ["/posts/1"] }) as any,
   });
+
   return { router, signals, resolvers };
 }
 

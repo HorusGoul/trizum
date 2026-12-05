@@ -30,6 +30,7 @@ function getScrollToTopElements(
     }
 
     const element = queryScrollElement(selector);
+
     if (element) {
       elements.add(element);
     }
@@ -82,6 +83,7 @@ export function setupScrollRestoration(router: AnyRouter, force?: boolean) {
         if (ignoreScroll) {
           return;
         }
+
         trackedScrollTargets.add(event.target as Document | Element);
       },
       true,
@@ -90,6 +92,7 @@ export function setupScrollRestoration(router: AnyRouter, force?: boolean) {
       if (event.fromLocation) {
         snapshotCurrentScrollTargets(getKey(event.fromLocation));
       }
+
       trackedScrollTargets.clear();
     });
     addEventListener("pagehide", () => {
@@ -140,12 +143,14 @@ export function setupScrollRestoration(router: AnyRouter, force?: boolean) {
             }
           } else {
             const element = queryScrollElement(elementSelector);
+
             if (!element) {
               continue;
             }
 
             if (shouldResetScroll && scrollToTopSelectors) {
               scrollToTopElements ??= getScrollToTopElements(scrollToTopSelectors);
+
               if (scrollToTopElements.has(element)) {
                 continue;
               }
@@ -194,6 +199,7 @@ export function setupScrollRestoration(router: AnyRouter, force?: boolean) {
               windowRestored = true;
             } else {
               const element = queryScrollElement(elementSelector);
+
               if (element) {
                 element.scrollLeft = scrollX;
                 element.scrollTop = scrollY;
@@ -213,6 +219,7 @@ export function setupScrollRestoration(router: AnyRouter, force?: boolean) {
           if (!windowRestored) {
             scrollTo(scrollOptions);
           }
+
           if (scrollToTopElements) {
             for (const element of scrollToTopElements) {
               element.scrollTo(scrollOptions);

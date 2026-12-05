@@ -8,6 +8,7 @@ function setup(trailingSlash: "always" | "never", initialEntry = "/") {
   const index = createRoute({ getParentRoute: () => root, path: "/" });
   const about = createRoute({ getParentRoute: () => root, path: "/about" });
   root.addChildren([index, about] as any);
+
   return createRouter({
     routeTree: root as any,
     history: createMemoryHistory({ initialEntries: [initialEntry] }),

@@ -18,6 +18,7 @@ export type TanStackRouterPluginOptions = GenerateRouteTreeOptions & {
 
 function isInsideDirectory(file: string, directory: string) {
   const resolved = resolve(file);
+
   return resolved === directory || resolved.startsWith(directory + sep);
 }
 
@@ -56,7 +57,9 @@ export function tanstackRouter(options: TanStackRouterPluginOptions = {}): Plugi
 
   function isWatchedRouteFile(file: string) {
     if (!routesDirectory || !isInsideDirectory(file, routesDirectory)) return false;
+
     if (!isRouteFile(basename(file))) return false;
+
     return !matchesRouteFileIgnorePattern(
       toPosix(relative(routesDirectory, file)),
       options.routeFileIgnorePattern,
@@ -67,6 +70,7 @@ export function tanstackRouter(options: TanStackRouterPluginOptions = {}): Plugi
     const result = generateRouteTree(resolved ?? options);
     generated = result.runtimePath;
     routesDirectory = result.routesDirectory;
+
     return result;
   };
 
@@ -85,11 +89,14 @@ export function tanstackRouter(options: TanStackRouterPluginOptions = {}): Plugi
         if (!isWatchedRouteFile(file)) return;
         // Generated output is derived from route file names, not contents.
         run();
+
         if (generated) {
           const module = server.moduleGraph.getModuleById(generated);
+
           if (module) void server.reloadModule(module);
         }
       };
+
       server.watcher.add(routesDirectory);
       // `change` cannot alter ids/parents; skip the rescan and writes.
       server.watcher.on("add", regen);
@@ -107,19 +114,25 @@ export function tanstackRouter(options: TanStackRouterPluginOptions = {}): Plugi
     },
     async transform(code, id, options) {
       const fileName = fileNameFromModuleId(id);
+
       if (!isWatchedRouteFile(fileName)) return null;
       const splitTarget = splitTargetFromModuleId(id);
+
       const { compileReferenceRoute, compileVirtualRoute, routeHasDisabledSsr } =
         await import("./code-split");
+
       if (splitTarget) {
         // Stub only client-only UI (`ssr: false`) during SSR. SSR pages still
         // need the real virtual module so `lazyRouteComponent` can render.
         if (options?.ssr && routeHasDisabledSsr(code, fileName)) {
           return `export const ${splitTarget} = () => null\n`;
         }
+
         return compileVirtualRoute(code, fileName, splitTarget);
       }
+
       if (isRootRouteFile(fileName)) return null;
+
       return compileReferenceRoute(code, fileName);
     },
   };

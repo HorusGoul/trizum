@@ -58,6 +58,7 @@ function settleWarmSuccess(
   ) {
     return;
   }
+
   result.match.loaderData = result.value;
   result.match.status = "success";
   result.match.isFetching = false;
@@ -68,8 +69,10 @@ function settleWarmSuccess(
 
 function abortWarmFetching(matches: RouteMatch[], state?: WarmParallelState) {
   if (state) state.canceled = true;
+
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i]!;
+
     if (match.isFetching) {
       match.abortController.abort(ABORT_REASON);
       match.isFetching = false;
@@ -84,8 +87,10 @@ function discardSettledWarmMatches(
 ) {
   if (!state) return;
   const failedIndex = matches.indexOf(failed);
+
   for (let i = 0; i < state.settled.length; i++) {
     const match = state.settled[i]!;
+
     if (matches.indexOf(match) <= failedIndex) continue;
     match.loaderData = undefined;
     match.status = "pending";
@@ -135,9 +140,12 @@ function callWarmLoader(
 
 function warmLoaderDeps(route: AnyRoute, search: any): { deps: any; hash: string } | undefined {
   const fn = route.options.loaderDeps;
+
   if (!fn) return { deps: "", hash: "" };
+
   try {
     const deps = fn({ search }) ?? "";
+
     return { deps, hash: deps ? JSON.stringify(deps) || "" : "" };
   } catch {
     return;
@@ -147,9 +155,12 @@ function warmLoaderDeps(route: AnyRoute, search: any): { deps: any; hash: string
 function routeCanWarmLoad(route: AnyRoute): boolean {
   if (route.lazyFn && !route._lazy) return false;
   const cached = route._warmLoad;
+
   if (cached === 1) return true;
+
   if (cached === 0) return false;
   const options = route.options;
+
   // `staleTime` is not a warm-path opt-out. Omitted staleTime is 0, the same
   // default as TanStack, and only controls whether a successful match reloads.
   const ok = !(
@@ -164,7 +175,9 @@ function routeCanWarmLoad(route: AnyRoute): boolean {
     (options.component as { preload?: unknown } | undefined)?.preload ||
     (options.pendingComponent as { preload?: unknown } | undefined)?.preload
   );
+
   route._warmLoad = ok ? 1 : 0;
+
   return ok;
 }
 
@@ -182,16 +195,22 @@ function warmMatchNeedsLoader(
   now: number,
 ): boolean {
   if (!route.options.loader) return false;
+
   if (match.status !== "success" || match.invalid) return true;
   const staleAge = route.options.staleTime ?? router.options.defaultStaleTime ?? 0;
+
   if (staleAge === Infinity || now - match.updatedAt < staleAge) return false;
+
   if (match.cause === "enter") return true;
   const routeId = match.routeId;
   const matchId = match.id;
+
   for (let i = 0; i < prevMatches.length; i++) {
     const prev = prevMatches[i]!;
+
     if (prev.routeId === routeId && prev.id !== matchId) return true;
   }
+
   return false;
 }
 
@@ -202,20 +221,27 @@ export function tryWarmLoad(
 ): boolean | Promise<void> {
   if (router._forcePending || router._handoff || router._tx || router._refreshNextLoad)
     return false;
+
   if (isWarmLoadBlocked(router)) return false;
 
   const cacheKey = location.searchStr
     ? `${location.pathname}\0${location.searchStr}`
     : location.pathname;
+
   const cached = router._matchesByPath?.get(cacheKey);
+
   if (cached) {
     const prepared = prepareCachedWarmMatches(router, cached, location);
+
     if (prepared) {
       if (!prepared.needsLoader) {
         completeWarmLoad(router, location, cached);
+
         return true;
       }
+
       const next = finishWarmMatches(router, location, id, cached, cacheKey, 0);
+
       return next ?? true;
     }
   }
@@ -225,17 +251,21 @@ export function tryWarmLoad(
     location.pathname,
     router.options.caseSensitive ?? false,
   );
+
   if (!found) return false;
 
   for (let i = 0; i < found.length; i++) {
     if (!routeCanWarmLoad(found[i]!.route as AnyRoute)) return false;
   }
+
   if (router._preloads !== undefined && router._preloads.size > 0) return false;
 
   const prevMatches = router._committed;
   const prevByRoute = prevMatches.length > 4 ? null : prevMatches;
+
   const prevMap: Record<string, RouteMatch> | null =
     prevMatches.length > 4 ? Object.create(null) : null;
+
   if (prevMap) {
     for (let i = 0; i < prevMatches.length; i++) {
       const prev = prevMatches[i]!;
@@ -250,6 +280,7 @@ export function tryWarmLoad(
   for (let i = 0; i < found.length; i++) {
     const result = found[i]!;
     const route = result.route as AnyRoute;
+
     if (route.options.validateSearch) {
       try {
         const strict = validateSearch(route.options.validateSearch, { ...search }) ?? {};
@@ -259,10 +290,13 @@ export function tryWarmLoad(
         return false;
       }
     }
+
     const matchStrictSearch = { ...strictSearch };
     const deps = warmLoaderDeps(route, search);
+
     if (!deps) return false;
     let interpolatedPath = route.fullPath || location.pathname;
+
     if (interpolatedPath.indexOf("$") !== -1) {
       interpolatedPath = interpolatePath({
         path: interpolatedPath,
@@ -270,10 +304,13 @@ export function tryWarmLoad(
         decoder: router.pathParamsDecoder,
       }).interpolatedPath;
     }
+
     const matchId = route.id + interpolatedPath + deps.hash;
     const prev = prevMap ? prevMap[route.id] : findPrevMatch(prevByRoute!, route.id);
     const cached = router._cache[matchId];
+
     if (cached !== undefined && cached.preload) return false;
+
     const reusable =
       cached &&
       cached.routeId === route.id &&
@@ -284,6 +321,7 @@ export function tryWarmLoad(
         : prev && prev.id === matchId && deepEqual(prev.params, result.params) && !prev.invalid
           ? prev
           : undefined;
+
     if (reusable) {
       reusable.index = i;
       reusable.search = search;
@@ -295,6 +333,7 @@ export function tryWarmLoad(
       matches[i] = reusable;
       continue;
     }
+
     const options = route.options;
     const needsLoad = !!options.loader;
     matches[i] = {
@@ -327,6 +366,7 @@ export function tryWarmLoad(
   }
 
   const next = finishWarmMatches(router, location, id, matches, cacheKey, 0);
+
   return next ?? true;
 }
 
@@ -339,18 +379,22 @@ export function finishWarmMatches(
   start: number,
 ): void | Promise<void> {
   const now = Date.now();
+
   let context = {
     ...((start === 0
       ? router.options.context
       : (matches[start - 1]?.context ?? router.options.context)) ?? {}),
   };
+
   let parallel: WarmParallelState | undefined;
   let parentMatchPromise: Promise<RouteMatch> | undefined;
+
   for (let i = start; i < matches.length; i++) {
     if (id !== router.loadId) return;
     const match = matches[i]!;
     const route = router.routesById[match.routeId]!;
     const opts = route.options;
+
     if (opts.context) {
       try {
         const routeContext =
@@ -368,22 +412,28 @@ export function finishWarmMatches(
             routeId: route.id,
             deps: match.loaderDeps,
           } as any) || {};
+
         context = { ...context, ...routeContext };
       } catch (cause) {
         abortWarmFetching(matches, parallel);
         discardSettledWarmMatches(matches, parallel, match);
+
         return settleWarmFailure(router, location, id, matches, match, route, cause);
       }
     } else {
       context = { ...context };
     }
+
     match.context = context;
     const matchContext = context;
+
     if (!warmMatchNeedsLoader(match, route, router, router._committed, now)) {
       parentMatchPromise = undefined;
       continue;
     }
+
     const loader = resolveRouteLoader(opts.loader);
+
     if (!loader) {
       match.status = "success";
       match.isFetching = false;
@@ -404,6 +454,7 @@ export function finishWarmMatches(
         router.options.additionalContext,
       ),
     );
+
     if (
       data.ok &&
       data.value != null &&
@@ -413,15 +464,19 @@ export function finishWarmMatches(
       const state = parallel;
       const resultIndex = state.results.length;
       state.results.push(undefined);
+
       const resultPromise = Promise.resolve(data.value).then(
         (value): WarmResult => ({ match, route, context: matchContext, ok: true, value }),
         (value): WarmResult => ({ match, route, context: matchContext, ok: false, value }),
       );
+
       const matchPromise = resultPromise.then((result) => {
         state.results[resultIndex] = result;
         settleWarmSuccess(state, result, Date.now(), id === router.loadId);
+
         return match;
       });
+
       parentMatchPromise = matchPromise;
       state.pending.push(matchPromise.then(() => undefined));
     } else if (parallel) {
@@ -451,17 +506,22 @@ export function finishWarmMatches(
     leaveWarmMatches(router, matches);
     completeWarmLoad(router, location, matches);
     rememberWarmMatches(router, cacheKey, matches);
+
     return;
   }
 
   const state = parallel;
+
   const settle = () => {
     if (id !== router.loadId) return;
+
     for (let i = 0; i < state.results.length; i++) {
       const result = state.results[i]!;
+
       if (!result.ok) {
         abortWarmFetching(matches, state);
         discardSettledWarmMatches(matches, state, result.match);
+
         return settleWarmFailure(
           router,
           location,
@@ -472,17 +532,22 @@ export function finishWarmMatches(
           result.value,
         );
       }
+
       if (isRedirect(result.value)) {
         abortWarmFetching(matches, state);
         discardSettledWarmMatches(matches, state, result.match);
+
         return followWarmRedirect(router, location, id, matches, result.match, result.value);
       }
+
       if (isNotFound(result.value)) {
         abortWarmFetching(matches, state);
         discardSettledWarmMatches(matches, state, result.match);
+
         return importLoadClient(router);
       }
     }
+
     leaveWarmMatches(router, matches);
     completeWarmLoad(router, location, matches);
     rememberWarmMatches(router, cacheKey, matches);
@@ -503,25 +568,31 @@ export function settleWarmFailure(
   if (isRedirect(cause)) {
     return followWarmRedirect(router, location, id, matches, match, cause);
   }
+
   if (isNotFound(cause)) return importLoadClient(router);
   let error = cause;
+
   try {
     route.options.onError?.(error);
   } catch (onErrorCause) {
     if (isRedirect(onErrorCause)) {
       return followWarmRedirect(router, location, id, matches, match, onErrorCause);
     }
+
     if (isNotFound(onErrorCause)) return importLoadClient(router);
     error = onErrorCause;
   }
+
   match.status = "error";
   match.error = error;
   match.isFetching = false;
   match.updatedAt = Date.now();
+
   for (let i = matches.indexOf(match) + 1; i < matches.length; i++) {
     const child = matches[i]!;
     child.isFetching = false;
   }
+
   if (id !== router.loadId) return;
   leaveWarmMatches(router, matches);
   completeWarmLoad(router, location, matches);
@@ -537,18 +608,23 @@ export function followWarmRedirect(
 ): void | Promise<void> {
   if (id !== router.loadId) return;
   const redirects = (location as ParsedLocation & { _redirects?: number })._redirects ?? 0;
+
   if (redirects >= 20) {
     match.status = "error";
     match.error = new Error("Too many redirects");
     match.isFetching = false;
     match.updatedAt = Date.now();
+
     for (let i = matches.indexOf(match) + 1; i < matches.length; i++) {
       matches[i]!.isFetching = false;
     }
+
     leaveWarmMatches(router, matches);
     completeWarmLoad(router, location, matches);
+
     return;
   }
+
   return router.navigate({
     ...redirect.options,
     _redirects: redirects + 1,
@@ -567,6 +643,7 @@ export function prepareCachedWarmMatches(
   let needsLoader = false;
   const prevLen = prevMatches.length;
   let allStay = prevLen === matches.length && prevLen > 0;
+
   if (allStay) {
     for (let i = 0; i < prevLen; i++) {
       if (prevMatches[i]!.routeId !== matches[i]!.routeId) {
@@ -575,42 +652,54 @@ export function prepareCachedWarmMatches(
       }
     }
   }
+
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i]!;
+
     if (match.status !== "success" || match.invalid || match.isFetching) return;
     const route = router.routesById[match.routeId];
+
     if (route === undefined || !routeCanWarmLoad(route)) return;
     match.cause = allStay || findPrevMatch(prevMatches, match.routeId) ? "stay" : "enter";
     match.publicHref = location.publicHref;
+
     if (warmMatchNeedsLoader(match, route, router, prevMatches, now)) needsLoader = true;
   }
+
   return { needsLoader };
 }
 
 export function leaveWarmMatches(router: any, matches: RouteMatch[]) {
   const prevMatches = router._committed;
   const prevLen = prevMatches.length;
+
   if (prevLen === matches.length) {
     let sameRoutes = true;
+
     for (let i = 0; i < prevLen; i++) {
       if (prevMatches[i]!.routeId !== matches[i]!.routeId) {
         sameRoutes = false;
         break;
       }
     }
+
     if (sameRoutes) return;
   }
+
   for (let i = 0; i < prevMatches.length; i++) {
     const left = prevMatches[i]!;
     const hook = router.routesById[left.routeId]?.options.onLeave;
+
     if (!hook) continue;
     let still = false;
+
     for (let j = 0; j < matches.length; j++) {
       if (matches[j]!.routeId === left.routeId) {
         still = true;
         break;
       }
     }
+
     if (still) continue;
     hook({
       params: left.params,
@@ -624,19 +713,24 @@ export function leaveWarmMatches(router: any, matches: RouteMatch[]) {
 export function completeWarmLoad(router: any, location: ParsedLocation, matches: RouteMatch[]) {
   const prevResolved = router.stores.resolvedLocation.get();
   router._committed = matches;
+
   for (let i = 0; i < matches.length; i++) {
     router._cache[matches[i]!.id] = matches[i]!;
   }
+
   router.batch(() => {
     router.stores.commitIdleNavigation!(location, matches);
   });
+
   if (router.subscribers.size) {
     const change = getLocationChangeInfo(location, prevResolved);
     router.emit({ type: "onLoad", ...change });
     router.emit({ type: "onResolved", ...change });
     router.emit({ type: "onRendered", ...change });
   }
+
   const rendered = router._rendered;
+
   if (rendered?.[1]) {
     const settle = rendered[1];
     rendered.length = 0;
@@ -648,6 +742,7 @@ function findPrevMatch(matches: RouteMatch[], routeId: string) {
   for (let i = 0; i < matches.length; i++) {
     if (matches[i]!.routeId === routeId) return matches[i];
   }
+
   return undefined;
 }
 
@@ -657,6 +752,7 @@ function rememberWarmMatches(
   matches: RouteMatch[],
 ) {
   const cache = (router._matchesByPath ??= createStringMap<RouteMatch[]>());
+
   if (cache.get(key) === matches) return;
   rememberBounded(cache, key, matches, WARM_MATCH_CACHE_MAX);
 }

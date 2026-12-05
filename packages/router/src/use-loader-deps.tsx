@@ -47,6 +47,7 @@ export function useLoaderDeps<
   opts?: UseLoaderDepsOptions<TRouter, TFrom, TSelected, TStructuralSharing>,
 ): UseLoaderDepsResult<TRouter, TFrom, TSelected> {
   const router = useRouter();
+
   return useMatch({
     from: opts?.from as any,
     strict: (opts as any)?.strict,
@@ -54,6 +55,7 @@ export function useLoaderDeps<
     structuralSharing: opts?.structuralSharing,
     select: (match: any) => {
       const route = router.routesById[match.routeId];
+
       const deps =
         match.loaderDeps ??
         route?.options.loaderDeps?.({
@@ -61,6 +63,7 @@ export function useLoaderDeps<
           params: match.params,
         } as any) ??
         {};
+
       return opts?.select ? opts.select(deps) : deps;
     },
   }) as UseLoaderDepsResult<TRouter, TFrom, TSelected>;

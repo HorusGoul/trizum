@@ -10,6 +10,7 @@ function kebabSegment(segment: string) {
 
 function resolveUnder(baseDir: string, rest: string) {
   const kebabed = rest.split("/").map(kebabSegment).join("/");
+
   const candidates = [
     `${baseDir}/${kebabed}.ts`,
     `${baseDir}/${kebabed}.tsx`,
@@ -21,9 +22,11 @@ function resolveUnder(baseDir: string, rest: string) {
     `${baseDir}/${rest}/index.ts`,
     `${baseDir}/${rest}/index.tsx`,
   ];
+
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
+
   return undefined;
 }
 
@@ -54,6 +57,7 @@ const specialSubpaths: Record<string, string> = {
 
 function stripQuery(id: string) {
   const index = id.indexOf("?");
+
   return index === -1
     ? { bare: id, query: "" }
     : { bare: id.slice(0, index), query: id.slice(index) };
@@ -61,6 +65,7 @@ function stripQuery(id: string) {
 
 function resolveTanstackId(id: string) {
   const special = specialSubpaths[id];
+
   if (special) return special;
 
   if (id.startsWith("@tanstack/router-core/")) {
@@ -69,18 +74,22 @@ function resolveTanstackId(id: string) {
       id.slice("@tanstack/router-core/".length),
     );
   }
+
   if (id.startsWith("@trizum/router-core/")) {
     return resolveUnder(
       resolve(root, "../router-core/src"),
       id.slice("@trizum/router-core/".length),
     );
   }
+
   if (id.startsWith("@tanstack/react-router/")) {
     return resolveUnder(resolve(root, "../router/src"), id.slice("@tanstack/react-router/".length));
   }
+
   if (id.startsWith("@trizum/router/")) {
     return resolveUnder(resolve(root, "../router/src"), id.slice("@trizum/router/".length));
   }
+
   return undefined;
 }
 
@@ -88,10 +97,13 @@ function resolveScriptStringRelative(id: string, importer?: string) {
   if (importer == null || importer === "" || !(id.startsWith("./") || id.startsWith("../"))) {
     return undefined;
   }
+
   const resolved = resolve(dirname(stripQuery(importer).bare), id);
+
   for (const candidate of [resolved, `${resolved}.ts`, `${resolved}.tsx`, `${resolved}.js`]) {
     if (existsSync(candidate)) return candidate;
   }
+
   return undefined;
 }
 
@@ -101,12 +113,14 @@ export function ssrFlagForNodeTestsPlugin(): Plugin {
     enforce: "pre",
     transform(code, id) {
       const file = stripQuery(id).bare.replaceAll("\\", "/");
+
       if (
         !file.endsWith("/packages/router-core/src/router.ts") ||
         !code.includes("import.meta.env.SSR")
       ) {
         return undefined;
       }
+
       return {
         code: code.replaceAll(
           "import.meta.env.SSR",
@@ -124,19 +138,25 @@ export function tanstackSubpathPlugin(): Plugin {
     enforce: "pre",
     resolveId(id, importer) {
       const { bare, query } = stripQuery(id);
+
       const resolved = query.includes("script-string")
         ? (resolveTanstackId(bare) ?? resolveScriptStringRelative(bare, importer))
         : resolveTanstackId(bare);
+
       if (resolved == null) return undefined;
+
       return query === "" ? resolved : `${resolved}${query}`;
     },
     load(id) {
       if (!id.includes("?script-string")) return undefined;
       const file = stripQuery(id).bare;
+
       if (!existsSync(file)) return undefined;
+
       const source = readFileSync(file, "utf8")
         .replace(/^export default\s+/m, "")
         .trim();
+
       return `export default ${JSON.stringify(source)}`;
     },
   };

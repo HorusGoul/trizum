@@ -33,6 +33,7 @@ function writeIfChanged(filePath: string, contents: string) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     mkdirSync(dirname(filePath), { recursive: true });
   }
+
   writeFileSync(filePath, contents);
 }
 
@@ -47,10 +48,12 @@ function removeIfExists(filePath: string) {
 export function generateRouteTree(options: GenerateRouteTreeOptions): GeneratedRouteTree {
   const routesDirectory = resolve(options.routesDirectory ?? "./src/routes");
   const runtimePath = resolve(options.generatedRouteTree ?? "./src/routeTree.gen.ts");
+
   const routes = scanRoutes({
     routesDirectory,
     routeFileIgnorePattern: options.routeFileIgnorePattern,
   });
+
   const generated = emitRouteTree({
     routes,
     generatedRouteTree: runtimePath,
@@ -59,9 +62,11 @@ export function generateRouteTree(options: GenerateRouteTreeOptions): GeneratedR
     quoteStyle: options.quoteStyle,
     semicolons: options.semicolons,
   });
+
   writeIfChanged(runtimePath, generated);
   // Older versions of this package wrote a sibling types file.
   removeIfExists(staleTypesPathFor(runtimePath));
+
   return {
     routesDirectory,
     runtimePath,

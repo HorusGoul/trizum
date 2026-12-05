@@ -7,15 +7,19 @@ function topLevelNames(statement: any): Array<string> {
   if (statement.type === "ImportDeclaration") {
     return (statement.specifiers ?? []).map((specifier: any) => specifier.local?.name);
   }
+
   if (statement.type === "VariableDeclaration") {
     return (statement.declarations ?? []).map((declaration: any) => declaration.id?.name);
   }
+
   if (statement.type === "FunctionDeclaration" || statement.type === "ClassDeclaration") {
     return [statement.id?.name];
   }
+
   if (statement.type === "ExportNamedDeclaration" && statement.declaration) {
     return topLevelNames(statement.declaration);
   }
+
   return [];
 }
 
@@ -26,16 +30,22 @@ function moduleShape(code: string | null) {
   const errors = parsed.errors.map((error) => error.message);
   const bindings: Array<string> = [];
   const exports: Array<string> = [];
+
   for (const statement of program.body ?? []) {
     bindings.push(...topLevelNames(statement).filter(Boolean));
+
     if (statement.type !== "ExportNamedDeclaration") continue;
+
     if (statement.declaration)
       exports.push(...topLevelNames(statement.declaration).filter(Boolean));
+
     for (const specifier of statement.specifiers ?? []) {
       const name = specifier.exported?.name ?? specifier.exported?.value;
+
       if (name) exports.push(name);
     }
   }
+
   return { errors, bindings, exports };
 }
 
@@ -46,13 +56,17 @@ function occurrences(names: Array<string>, name: string): number {
 /** The initializer node behind `export const <name> = ...` in an emitted module. */
 function exportedInit(code: string | null, name: string) {
   const program = parseSync("emitted.tsx", code ?? "").program as any;
+
   for (const statement of program.body ?? []) {
     const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : null;
+
     if (declaration?.type !== "VariableDeclaration") continue;
+
     for (const declarator of declaration.declarations ?? []) {
       if (declarator.id?.name === name) return declarator.init;
     }
   }
+
   return undefined;
 }
 
@@ -168,6 +182,7 @@ function Page() {
 }
 export const Route = createFileRoute('/effects')({ component: Page })
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/effects.tsx");
 
     expect(result).toContain("'use client'");
@@ -222,6 +237,7 @@ function HeavySettings() {
   return <div>settings</div>
 }
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/settings.tsx");
     expect(result).toContain("export function mapRouteParams");
     expect(result).toContain("ssr: false");
@@ -237,6 +253,7 @@ const helper = 1
 export { Component, helper }
 export const Route = createFileRoute('/mixed')({ component: Component })
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/mixed.tsx");
 
     expect(result).toContain("export { Component, helper }");
@@ -258,6 +275,7 @@ function Heavy() {
   return <div>ready</div>
 }
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/status.tsx");
     expect(result).toContain("pendingComponent: () => <div>Loading</div>");
     expect(result).toContain("?tsr-split=component");
@@ -271,6 +289,7 @@ export const Route = createFileRoute('/login')({
   beforeLoad: () => undefined,
 })
 `;
+
     expect(compileReferenceRoute(source, "/app/src/routes/login.tsx")).toBeNull();
   });
 
@@ -288,6 +307,7 @@ function StoriesHomePage() {
   return <StoriesFeed stories={stories} />
 }
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/stories/home.tsx");
     expect(result).toBeTruthy();
     expect(result).toContain("loader: async () => ({ stories: [] })");
@@ -304,6 +324,7 @@ function StoriesHomePage() {
 import { component } from '@/components/heavy'
 export const Route = createFileRoute('/imported')({ component })
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/imported.tsx");
 
     expect(moduleShape(result).errors).toEqual([]);
@@ -330,6 +351,7 @@ function EmailRedirect() {
   return null
 }
 `;
+
     const result = compileReferenceRoute(source, "/app/src/routes/redirect/index.tsx");
     expect(result).toContain("ssr: false");
     expect(result).toContain(
@@ -376,12 +398,14 @@ describe("compileVirtualRoute", () => {
         star: true,
       },
     ];
+
     for (const form of forms) {
       const result = compileVirtualRoute(
         methodRoute(form.method),
         "/app/src/routes/method.tsx",
         "component",
       );
+
       const init = exportedInit(result, "component");
 
       expect(moduleShape(result).errors).toEqual([]);
@@ -417,6 +441,7 @@ function Wrapper(props: { inner: () => unknown }) {
   return <div>{String(props.inner)}</div>
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/wrapped.tsx", "component");
     const shape = moduleShape(result);
 
@@ -436,6 +461,7 @@ function Page() {
   return <Widget label="long enough to force route splitting" />
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/quoted.tsx", "component");
 
     expect(parseSync("quoted.tsx", result!).errors).toEqual([]);
@@ -456,6 +482,7 @@ export default function Page() {
   return <div>large enough component body for automatic splitting</div>
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/default.tsx", "component");
 
     expect(result).toContain("export default function Page()");
@@ -488,6 +515,7 @@ function Page() {
 }
 export const Route = createFileRoute('/directive')({ component: Page })
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/directive.tsx", "component");
 
     expect(result?.trimStart().startsWith("'use client'")).toBe(true);
@@ -504,6 +532,7 @@ function Page() {
   return <div>{url}</div>
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/directive-route.tsx", "component");
 
     expect(result).toBeTruthy();
@@ -524,6 +553,7 @@ function Page() {
 
 export const Route = createFileRoute('/late-literal')({ component: Page })
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/late-literal.tsx", "component");
 
     expect(result).toBeTruthy();
@@ -541,6 +571,7 @@ function Wrapper(props: { inner: () => unknown }) {
   return <div>{String(props.inner)}</div>
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/wrapped.tsx", "component");
     const shape = moduleShape(result);
 
@@ -560,6 +591,7 @@ const LargeComponent = () => <div>large</div>
 const component = () => <LargeComponent />
 export const Route = createFileRoute('/local')({ component })
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/local.tsx", "component");
     const shape = moduleShape(result);
 
@@ -575,6 +607,7 @@ export const Route = createFileRoute('/local')({ component })
 import { component } from '@/components/heavy'
 export const Route = createFileRoute('/imported')({ component })
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/imported.tsx", "component");
     const shape = moduleShape(result);
 
@@ -592,6 +625,7 @@ const LargeComponent = () => <div>large</div>
 export const component = () => <LargeComponent />
 export const Route = createFileRoute('/shorthand')({ component })
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/shorthand.tsx", "component");
     const shape = moduleShape(result);
 
@@ -635,6 +669,7 @@ function EmailRedirect() {
   return null
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/redirect/index.tsx", "component");
     expect(result).toBeTruthy();
     expect(result).toContain("import { Route } from './index.tsx'");
@@ -661,6 +696,7 @@ function StoriesHomePage() {
   return <StoriesFeed stories={stories} />
 }
 `;
+
     const result = compileVirtualRoute(source, "/app/src/routes/stories/home.tsx", "component");
     expect(result).toBeTruthy();
     expect(result).toContain("import { Route } from './home.tsx'");

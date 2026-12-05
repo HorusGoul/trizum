@@ -8,12 +8,14 @@ export function composeRewrites(rewrites: Array<LocationRewrite>) {
       for (const rewrite of rewrites) {
         url = executeRewriteInput(rewrite, url);
       }
+
       return url;
     },
     output: ({ url }) => {
       for (let i = rewrites.length - 1; i >= 0; i--) {
         url = executeRewriteOutput(rewrites[i], url);
       }
+
       return url;
     },
   } satisfies LocationRewrite;
@@ -37,10 +39,12 @@ export function rewriteBasepath(opts: { basepath: string; caseSensitive?: boolea
         // Handle basepath with trailing content (e.g., /my-app/users -> /users)
         url.pathname = url.pathname.slice(normalizedBasepath.length);
       }
+
       return url;
     },
     output: ({ url }) => {
       url.pathname = joinPaths(["/", trimmedBasepath, url.pathname]);
+
       return url;
     },
   } satisfies LocationRewrite;
@@ -49,13 +53,17 @@ export function rewriteBasepath(opts: { basepath: string; caseSensitive?: boolea
 /** Execute a location input rewrite if provided. */
 export function executeRewriteInput(rewrite: LocationRewrite | undefined, url: URL): URL {
   const res = rewrite?.input?.({ url });
+
   if (!res) return url;
+
   return typeof res === "string" ? new URL(res, url) : res;
 }
 
 /** Execute a location output rewrite if provided. */
 export function executeRewriteOutput(rewrite: LocationRewrite | undefined, url: URL): URL {
   const res = rewrite?.output?.({ url });
+
   if (!res) return url;
+
   return typeof res === "string" ? new URL(res, url) : res;
 }

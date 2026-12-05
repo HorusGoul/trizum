@@ -9,6 +9,7 @@ test("cached warm matches use updated router context", async () => {
   const first = createRoute({ getParentRoute: () => root, path: "/first" });
   const second = createRoute({ getParentRoute: () => root, path: "/second" });
   root.addChildren([first, second]);
+
   const router = createRouter({
     routeTree: root,
     history: createMemoryHistory(),
@@ -28,20 +29,25 @@ function createLoaderRouter(context: Record<string, unknown>) {
   const loader = vi.fn(({ context: matchContext }: any) => ({
     version: matchContext.version,
   }));
+
   const root = createRootRoute();
   const home = createRoute({ getParentRoute: () => root, path: "/" });
+
   const reports = createRoute({
     getParentRoute: () => root,
     path: "/reports",
     staleTime: Infinity,
     loader,
   });
+
   root.addChildren([home, reports]);
+
   const router = createRouter({
     routeTree: root,
     history: createMemoryHistory({ initialEntries: ["/"] }),
     context,
   });
+
   return { loader, router };
 }
 

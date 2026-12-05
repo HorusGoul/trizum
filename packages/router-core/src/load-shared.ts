@@ -14,6 +14,7 @@ import type { AnyRouter } from "./router";
 export const SUCCESS = 0;
 export const ERROR = 1;
 export const NOT_FOUND = 2;
+
 // Control outcomes stay contiguous so the hot path can test them together.
 export const REDIRECTED = 3;
 
@@ -52,13 +53,17 @@ export function normalize(
   if (isRedirect(value)) {
     return [REDIRECTED, value];
   }
+
   if (isNotFound(value)) {
     if (routeId) value.routeId ||= routeId;
+
     return [NOT_FOUND, value];
   }
+
   if (rejected && typeof (value as any)?.then === "function") {
     value = new Error("A Promise was thrown", { cause: value });
   }
+
   return rejected ? [ERROR, value] : [SUCCESS, value];
 }
 
@@ -68,6 +73,7 @@ export function normalize(
  */
 export function pendingRouteOptions(route: AnyRoute): Promise<void> | undefined {
   if (!route._lazyOptions || !route.lazyFn || route._lazy === true) return;
+
   return loadRouteChunk(route, false) || undefined;
 }
 
@@ -84,19 +90,25 @@ export async function findNotFoundBoundary(
   fallback = 0,
 ): Promise<number> {
   const cause = indexed?.[1][1] as NotFoundError | undefined;
+
   let index = cause?.routeId
     ? matches.findIndex((match) => match.routeId === cause.routeId)
     : (indexed?.[0] ?? matches.length - 1);
+
   if (index < 0) {
     index = 0;
   }
+
   for (let i = index; i >= 0; i--) {
     const route = getRoute(router, matches[i]!);
     const pending = awaitChunk(loadRouteChunk(route, false) || undefined);
+
     if (pending) await pending;
+
     if (route.options.notFoundComponent) {
       return i;
     }
   }
+
   return cause?.routeId ? index : fallback;
 }

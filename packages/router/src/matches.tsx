@@ -43,6 +43,7 @@ export function Matches() {
 function MatchesInner() {
   const router = useRouter();
   const acknowledgement = (router._rendered ??= []);
+
   const matches = (
     (isServer ?? router.isServer)
       ? router.stores.matches.get()
@@ -51,9 +52,11 @@ function MatchesInner() {
           select: (state) => acknowledgement[0 /* offered */] ?? state.matches,
         })
   ) as ReturnType<typeof router.stores.matches.get>;
+
   const match = matches[0];
   const routeId = match?.routeId;
   let errorReset = "";
+
   for (let i = 0; i < matches.length; i++) {
     const item = matches[i]!;
     errorReset += `${item.id}:${item.status}:${item.updatedAt}:`;
@@ -131,11 +134,13 @@ function useRelativeMatches<
   pick: (matches: Array<any>, index: number) => Array<any>,
 ): UseMatchesResult<TRouter, TSelected> {
   const routeId = useMatch({ select: (m: any) => m?.routeId } as any);
+
   return useRouterState({
     structuralSharing: opts?.structuralSharing,
     select: (s) => {
       const index = s.matches.findIndex((m: any) => m.routeId === routeId);
       const picked = pick(s.matches, index);
+
       return opts?.select ? opts.select(picked as any) : (picked as any);
     },
   }) as UseMatchesResult<TRouter, TSelected>;

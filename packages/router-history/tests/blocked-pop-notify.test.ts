@@ -7,10 +7,12 @@ function createBrowserHistoryHarness() {
     search: "",
     hash: "",
   };
+
   const pushState = vi.fn();
   const replaceState = vi.fn();
   const go = vi.fn();
   const listeners: Record<string, (e?: any) => any> = {};
+
   const nativeHistory = {
     state: { __TSR_index: 0, __TSR_key: "0" },
     length: 1,
@@ -20,6 +22,7 @@ function createBrowserHistoryHarness() {
     forward: vi.fn(),
     go,
   };
+
   const win = {
     location,
     history: nativeHistory,
@@ -28,6 +31,7 @@ function createBrowserHistoryHarness() {
     }),
     removeEventListener: vi.fn(),
   };
+
   const history = createBrowserHistory({ window: win });
 
   return {

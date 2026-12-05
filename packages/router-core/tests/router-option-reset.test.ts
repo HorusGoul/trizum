@@ -8,11 +8,13 @@ describe("router option resets", () => {
     const root = createRootRoute();
     const child = createRoute({ getParentRoute: () => root, path: "/$id" });
     root.addChildren([child]);
+
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ["/"] }),
       pathParamsAllowedCharacters: [";"],
     });
+
     expect(router.buildLocation({ to: "/$id", params: { id: "a;b" } }).pathname).toBe("/a;b");
 
     router.update({ pathParamsAllowedCharacters: undefined });

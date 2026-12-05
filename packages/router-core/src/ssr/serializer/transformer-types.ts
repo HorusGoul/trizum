@@ -8,6 +8,7 @@ export interface RawStream {
 }
 
 declare const TSR_SERIALIZABLE: unique symbol;
+
 export type TSR_SERIALIZABLE = typeof TSR_SERIALIZABLE;
 
 export type TsrSerializable = { [TSR_SERIALIZABLE]: true };

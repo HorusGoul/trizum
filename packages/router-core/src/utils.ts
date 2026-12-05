@@ -3,7 +3,9 @@ import type { RouteIds } from "./route-info";
 import type { AnyRouter } from "./router";
 
 export type Awaitable<T> = T | Promise<T>;
+
 export type NoInfer<T> = [T][T extends any ? 0 : never];
+
 export type IsAny<TValue, TYesResult, TNoResult = TValue> = 1 extends 0 & TValue
   ? TYesResult
   : TNoResult;
@@ -190,7 +192,9 @@ export function routeChildren<T extends { children?: Array<T> | Record<string, T
   route: T,
 ): Array<T> {
   const kids = route.children;
+
   if (!kids) return [];
+
   return Array.isArray(kids) ? kids : Object.values(kids);
 }
 
@@ -216,6 +220,7 @@ export function hasKeys(obj: Record<string, unknown>) {
   for (const key in obj) {
     if (hasOwn.call(obj, key)) return true;
   }
+
   return false;
 }
 
@@ -224,6 +229,7 @@ export const createNull = () => Object.create(null);
 function firstOwnKey(store: object): string | undefined {
   return Object.keys(store)[0];
 }
+
 export const nullReplaceEqualDeep: typeof replaceEqualDeep = (prev, next) =>
   replaceEqualDeep(prev, next, createNull);
 
@@ -237,6 +243,7 @@ export function replaceEqualDeep<T>(prev: any, _next: T, _makeObj = () => ({}), 
   if (isServer) {
     return _next;
   }
+
   if (prev === _next) {
     return prev;
   }
@@ -250,8 +257,10 @@ export function replaceEqualDeep<T>(prev: any, _next: T, _makeObj = () => ({}), 
   if (!array && !(isPlainObject(prev) && isPlainObject(next))) return next;
 
   const prevItems = array ? prev : getEnumerableOwnKeys(prev);
+
   if (!prevItems) return next;
   const nextItems = array ? next : getEnumerableOwnKeys(next);
+
   if (!nextItems) return next;
   const prevSize = prevItems.length;
   const nextSize = nextItems.length;
@@ -266,6 +275,7 @@ export function replaceEqualDeep<T>(prev: any, _next: T, _makeObj = () => ({}), 
 
     if (p === n) {
       copy[key] = p;
+
       if (array ? i < prevSize : hasOwn.call(prev, key)) equalItems++;
       continue;
     }
@@ -277,6 +287,7 @@ export function replaceEqualDeep<T>(prev: any, _next: T, _makeObj = () => ({}), 
 
     const v = replaceEqualDeep(p, n, _makeObj, _depth + 1);
     copy[key] = v;
+
     if (v === p) equalItems++;
   }
 
@@ -296,6 +307,7 @@ function getEnumerableOwnKeys(o: object) {
   // "clone-friendly" -> bail. This replaces an O(n) loop of
   // `propertyIsEnumerable` calls with two native calls.
   const keys = Object.keys(o);
+
   if (keys.length !== Object.getOwnPropertyNames(o).length) {
     return false;
   }
@@ -314,8 +326,10 @@ function getEnumerableOwnKeys(o: object) {
     if (!isEnumerable.call(o, symbol)) {
       return false;
     }
+
     (keys as Array<string | symbol>).push(symbol);
   }
+
   return keys;
 }
 
@@ -327,12 +341,14 @@ export function isPlainObject(o: any) {
 
   // If has modified constructor
   const ctor = o.constructor;
+
   if (typeof ctor === "undefined") {
     return true;
   }
 
   // If has modified prototype
   const prot = ctor.prototype;
+
   if (!hasObjectPrototype(prot)) {
     return false;
   }
@@ -376,17 +392,21 @@ export function deepEqual(
 
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
+
     for (let i = 0, l = a.length; i < l; i++) {
       if (!deepEqual(a[i], b[i], opts)) return false;
     }
+
     return true;
   }
 
   if (isPlainObject(a) && isPlainObject(b)) {
     const ignoreUndefined = opts?.ignoreUndefined ?? true;
+
     if (opts?.partial) {
       return deepEqualPartial(a, b, opts ?? {}, ignoreUndefined);
     }
+
     return deepEqualObjects(a, b, opts ?? {}, ignoreUndefined);
   }
 
@@ -402,10 +422,12 @@ function deepEqualPartial(
   for (const k in b) {
     if (!Object.hasOwn(b, k)) continue;
     const bv = b[k];
+
     if (!ignoreUndefined || bv !== undefined) {
       if (!deepEqual(a[k], bv, opts)) return false;
     }
   }
+
   return !objectHasHiddenOwnKeys(b) || deepEqualOwnKeys(a, b, opts, ignoreUndefined, true);
 }
 
@@ -417,40 +439,50 @@ function deepEqualObjects(
 ): boolean {
   let aCount = 0;
   let aEnum = 0;
+
   for (const k in a) {
     if (!Object.hasOwn(a, k)) continue;
     aEnum++;
+
     if (!ignoreUndefined || a[k] !== undefined) aCount++;
   }
 
   let bCount = 0;
   let bEnum = 0;
+
   for (const k in b) {
     if (!Object.hasOwn(b, k)) continue;
     bEnum++;
     const bv = b[k];
+
     if (!ignoreUndefined || bv !== undefined) {
       bCount++;
+
       if (bCount > aCount || !deepEqual(a[k], bv, opts)) return false;
     }
   }
 
   if (aCount !== bCount) return false;
+
   if (!objectHasHiddenOwnKeys(a, aEnum) && !objectHasHiddenOwnKeys(b, bEnum)) {
     return true;
   }
+
   return deepEqualOwnKeys(a, b, opts, ignoreUndefined, false);
 }
 
 function objectHasHiddenOwnKeys(obj: object, enumerableStringCount?: number): boolean {
   const names = Object.getOwnPropertyNames(obj);
   let enumerable = enumerableStringCount;
+
   if (enumerable === undefined) {
     enumerable = 0;
+
     for (const k in obj) {
       if (Object.hasOwn(obj, k)) enumerable++;
     }
   }
+
   return names.length !== enumerable || Object.getOwnPropertySymbols(obj).length > 0;
 }
 
@@ -462,19 +494,23 @@ function deepEqualOwnKeys(
   partial: boolean,
 ): boolean {
   const bKeys = Reflect.ownKeys(b);
+
   if (partial) {
     for (let i = 0; i < bKeys.length; i++) {
       const k = bKeys[i]!;
       const bv = b[k];
+
       if (!ignoreUndefined || bv !== undefined) {
         if (!deepEqual(a[k], bv, opts)) return false;
       }
     }
+
     return true;
   }
 
   const aKeys = Reflect.ownKeys(a);
   let aCount = 0;
+
   if (!ignoreUndefined) {
     aCount = aKeys.length;
   } else {
@@ -484,11 +520,14 @@ function deepEqualOwnKeys(
   }
 
   let bCount = 0;
+
   for (let i = 0; i < bKeys.length; i++) {
     const k = bKeys[i]!;
     const bv = b[k];
+
     if (!ignoreUndefined || bv !== undefined) {
       bCount++;
+
       if (bCount > aCount || !deepEqual(a[k], bv, opts)) return false;
     }
   }
@@ -566,6 +605,7 @@ export function isModuleNotFoundError(error: any): boolean {
   // firefox: "error loading dynamically imported module: http://localhost:5173/src/routes/posts.index.tsx?tsr-split"
   // safari: "Importing a module script failed."
   if (typeof error?.message !== "string") return false;
+
   return (
     error.message.startsWith("Failed to fetch dynamically imported module") ||
     error.message.startsWith("error loading dynamically imported module") ||
@@ -603,12 +643,15 @@ function sanitizePathSegment(segment: string): string {
   const len = segment.length;
   let out = "";
   let last = 0;
+
   for (let i = 0; i < len; i++) {
     const c = segment.charCodeAt(i);
+
     if (!isUnsafePathChar(c)) continue;
     out += segment.slice(last, i) + "%" + c.toString(16).toUpperCase().padStart(2, "0");
     last = i + 1;
   }
+
   return last === 0 ? segment : out + segment.slice(last);
 }
 
@@ -620,10 +663,13 @@ function decodeMalformedPercent(segment: string): string {
   const len = segment.length;
   let out = "";
   let last = 0;
+
   for (let i = 0; i < len - 2; i++) {
     if (segment.charCodeAt(i) !== 37) continue;
+
     if (!isHexChar(segment.charCodeAt(i + 1)) || !isHexChar(segment.charCodeAt(i + 2))) continue;
     const match = segment.slice(i, i + 3);
+
     try {
       out += segment.slice(last, i) + decodeURI(match);
       last = i + 3;
@@ -632,16 +678,19 @@ function decodeMalformedPercent(segment: string): string {
       // leave the malformed tag in place
     }
   }
+
   return last === 0 ? segment : out + segment.slice(last);
 }
 
 function decodeSegment(segment: string): string {
   let decoded: string;
+
   try {
     decoded = decodeURI(segment.toWellFormed());
   } catch {
     decoded = decodeMalformedPercent(segment);
   }
+
   return sanitizePathSegment(decoded);
 }
 
@@ -682,6 +731,7 @@ export function isDangerousProtocol(url: string, allowlist: Set<string>): boolea
   // URL.parse normalizes protocols per the WHATWG URL spec and returns
   // null for relative URLs (no protocol). Those are safe.
   const parsed = URL.parse(url);
+
   return parsed !== null && !allowlist.has(parsed.protocol);
 }
 
@@ -698,9 +748,11 @@ export function escapeHtml(str: string): string {
   const len = str.length;
   let out = "";
   let last = 0;
+
   for (let i = 0; i < len; i++) {
     const c = str.charCodeAt(i);
     let escaped: string | undefined;
+
     if (c === 38) escaped = "\\u0026";
     else if (c === 62) escaped = "\\u003e";
     else if (c === 60) escaped = "\\u003c";
@@ -710,6 +762,7 @@ export function escapeHtml(str: string): string {
     out += str.slice(last, i) + escaped;
     last = i + 1;
   }
+
   return last === 0 ? str : out + str.slice(last);
 }
 
@@ -721,30 +774,37 @@ export function decodePath(path: string) {
   // a backslash (explicitly handled), a control character, or a protocol-relative
   // prefix which needs collapsing.
   const len = path.length;
+
   if (!(len >= 2 && path.charCodeAt(0) === 47 && path.charCodeAt(1) === 47)) {
     let encoded = false;
+
     for (let i = 0; i < len; i++) {
       const c = path.charCodeAt(i);
+
       if (c === 37 || c === 92 || c <= 0x1f || c === 0x7f) {
         encoded = true;
         break;
       }
     }
+
     if (!encoded) return { path, handledProtocolRelativeURL: false };
   }
 
   let cursor = 0;
   let result = "";
   const pathLen = path.length;
+
   for (let i = 0; i < pathLen - 2; i++) {
     if (path.charCodeAt(i) !== 37) continue;
     const a = path.charCodeAt(i + 1) | 32;
     const b = path.charCodeAt(i + 2) | 32;
+
     if ((a !== 50 || b !== 53) && (a !== 53 || b !== 99)) continue;
     result += decodeSegment(path.slice(cursor, i)) + path.slice(i, i + 3);
     cursor = i + 3;
     i += 2;
   }
+
   result += decodeSegment(cursor ? path.slice(cursor) : path);
 
   // Prevent open redirect via protocol-relative URLs (e.g. "//evil.com")
@@ -752,6 +812,7 @@ export function decodePath(path: string) {
   // paths like "/%0d/evil.com" can no longer become "//evil.com". But we keep
   // this check to guard against other edge cases.
   let handledProtocolRelativeURL = false;
+
   // decodeURI leaves %2F encoded, so /%2Fevil.com would otherwise stay raw.
   while (
     result.length >= 4 &&
@@ -763,9 +824,11 @@ export function decodePath(path: string) {
     handledProtocolRelativeURL = true;
     result = "/" + result.slice(4);
   }
+
   if (result.charCodeAt(0) === 47 && result.charCodeAt(1) === 47) {
     handledProtocolRelativeURL = true;
     let i = 0;
+
     while (i < result.length && result.charCodeAt(i) === 47) i++;
     result = "/" + result.slice(i);
   }
@@ -805,20 +868,27 @@ function encodeWhitespaceAndNonAscii(path: string): string {
   let out = "";
   let last = 0;
   const len = path.length;
+
   for (let i = 0; i < len;) {
     const c = path.charCodeAt(i);
     let end = i + 1;
+
     if (c >= 0xd800 && c <= 0xdbff && end < len) {
       const lo = path.charCodeAt(end);
+
       if (lo >= 0xdc00 && lo <= 0xdfff) end++;
     }
+
     const cp = end === i + 2 ? path.codePointAt(i)! : c;
+
     if (cp === 0x20 || (cp >= 0x09 && cp <= 0x0d) || cp > 0x7f) {
       out += path.slice(last, i) + encodeURIComponentWellFormed(path.slice(i, end));
       last = end;
     }
+
     i = end;
   }
+
   return last === 0 ? path : out + path.slice(last);
 }
 
@@ -827,10 +897,13 @@ function unescapeEncodedBrackets(encoded: string): string {
   let out = "";
   let last = 0;
   const len = encoded.length;
+
   for (let i = 0; i < len - 2; i++) {
     if (encoded.charCodeAt(i) !== 37) continue;
+
     if ((encoded.charCodeAt(i + 1) | 32) !== 53) continue;
     const third = encoded.charCodeAt(i + 2) | 32;
+
     if (third === 98) {
       out += encoded.slice(last, i) + "[";
       last = i + 3;
@@ -841,6 +914,7 @@ function unescapeEncodedBrackets(encoded: string): string {
       i += 2;
     }
   }
+
   return last === 0 ? encoded : out + encoded.slice(last);
 }
 
@@ -848,14 +922,18 @@ export function encodePathLikeUrl(path: string): string {
   // Encode whitespace and non-ASCII characters that browsers encode in URLs
   const pathLen = path.length;
   let needsEncode = false;
+
   for (let i = 0; i < pathLen; i++) {
     const c = path.charCodeAt(i);
+
     if (c === 0x20 || (c >= 0x09 && c <= 0x0d) || c > 0x7f) {
       needsEncode = true;
       break;
     }
   }
+
   const encoded = needsEncode ? encodeWhitespaceAndNonAscii(path) : path;
+
   // Browsers leave [] in pathnames; interpolatePath keeps them encoded so core
   // path tests stay strict. Public hrefs unescape them for Link/history.
   return unescapeEncodedBrackets(encoded);
@@ -873,8 +951,11 @@ export function encodePathLikeUrl(path: string): string {
 function trimSlashes(value: string): string {
   let start = 0;
   let end = value.length;
+
   while (start < end && value.charCodeAt(start) === 47) start++;
+
   while (end > start && value.charCodeAt(end - 1) === 47) end--;
+
   return start === 0 && end === value.length ? value : value.slice(start, end);
 }
 
@@ -883,15 +964,19 @@ export function buildDevStylesUrl(basepath: string, routeIds: Array<string>): st
   const trimmedBasepath = trimSlashes(basepath);
   // Build normalized basepath: empty string for root, or '/path' for non-root
   const normalizedBasepath = trimmedBasepath === "" ? "" : `/${trimmedBasepath}`;
+
   return `${normalizedBasepath}/@tanstack-start/styles.css?routes=${encodeURIComponentWellFormed(routeIds.join(","))}`;
 }
 
 export function arraysEqual<T>(a: Array<T>, b: Array<T>) {
   if (a === b) return true;
+
   if (a.length !== b.length) return false;
+
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) return false;
   }
+
   return true;
 }
 
@@ -907,6 +992,7 @@ export class StringMap<V> {
   set(key: string, value: V) {
     if (!(key in this.store)) this._size++;
     this.store[key] = value;
+
     return this;
   }
 
@@ -918,11 +1004,13 @@ export class StringMap<V> {
     if (!(key in this.store)) return false;
     delete this.store[key];
     this._size--;
+
     return true;
   }
 
   clear() {
     const store = this.store;
+
     for (const key in store) delete store[key];
     this._size = 0;
   }
@@ -939,6 +1027,7 @@ export class StringMap<V> {
 
   *[Symbol.iterator](): IterableIterator<[string, V]> {
     const store = this.store;
+
     for (const key in store) yield [key, store[key]!];
   }
 }
@@ -950,36 +1039,45 @@ export function createStringMap<V>() {
 export function rememberBounded<V>(map: StringMap<V>, key: string, value: V, max: number) {
   if (map.size >= max && !map.has(key)) {
     const first = map.keys().next().value;
+
     if (first !== undefined) map.delete(first);
   }
+
   map.set(key, value);
 }
 
 export function evictOldest<V>(store: Record<string, V>) {
   const first = firstOwnKey(store);
+
   if (first !== undefined) delete store[first];
 }
 
 export function objectValues<T>(store: Record<string, T>): T[] {
   const out: T[] = [];
+
   for (const key in store) out.push(store[key]!);
+
   return out;
 }
 
 export function createLRUCache<K, V>(max = 1000) {
   const store: Record<string, V> = Object.create(null);
   let size = 0;
+
   return {
     get(key: K): V | undefined {
       const k = key as string;
+
       if (!(k in store)) return undefined;
       const value = store[k]!;
       delete store[k];
       store[k] = value;
+
       return value;
     },
     set(key: K, value: V) {
       const k = key as string;
+
       if (k in store) {
         delete store[k];
       } else if (size >= max) {
@@ -987,6 +1085,7 @@ export function createLRUCache<K, V>(max = 1000) {
       } else {
         size++;
       }
+
       store[k] = value;
     },
     clear() {

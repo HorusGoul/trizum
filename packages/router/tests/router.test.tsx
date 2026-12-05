@@ -48,6 +48,7 @@ describe("getRouteApi", () => {
   it("exposes the same hooks as createRoute", () => {
     const api = getRouteApi("foo");
     const route = createRoute({} as any);
+
     for (const name of Object.keys(api).filter((key) => key.startsWith("use"))) {
       expect(route[name as keyof typeof route]).toBeDefined();
     }
@@ -64,16 +65,19 @@ describe("RouterProvider", () => {
         </div>
       ),
     });
+
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/",
       component: () => <h1>Home</h1>,
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About page</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute, aboutRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -89,6 +93,7 @@ describe("RouterProvider", () => {
 
   it("runs loaders and beforeLoad", async () => {
     const rootRoute = createRootRoute();
+
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/",
@@ -96,6 +101,7 @@ describe("RouterProvider", () => {
       loader: ({ context }) => ({ hello: "world", ...context }),
       component: () => {
         const data = indexRoute.useLoaderData();
+
         return (
           <div>
             {data.hello}-{String(data.fromBefore)}
@@ -103,6 +109,7 @@ describe("RouterProvider", () => {
         );
       },
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -150,6 +157,7 @@ describe("createFileRoute", () => {
     const Profile = createFileRoute("/$username/_profile")({
       component: function ProfileLayout() {
         const { username } = Profile.useParams();
+
         return (
           <div>
             <span>profile:{username}</span>
@@ -159,6 +167,7 @@ describe("createFileRoute", () => {
         );
       },
     });
+
     const ProfileIndex = createFileRoute("/$username/_profile/")({
       component: function ProfilePosts() {
         return <div>posts</div>;
@@ -181,11 +190,13 @@ describe("createFileRoute", () => {
       );
       route.lazy(async () => ({ options: { id, ...fileRoute.options } }) as any);
       (route as any)._lazyOptions = true;
+
       return route;
     }
 
     const profileStub = stub("/$username/_profile", "/$username", () => root, Profile);
     const indexStub = stub("/$username/_profile/", "/", () => profileStub, ProfileIndex);
+
     const router = createRouter({
       routeTree: root.addChildren([profileStub.addChildren([indexStub])]),
       history: createMemoryHistory({ initialEntries: ["/jack"] }),
@@ -203,6 +214,7 @@ describe("useMatch", () => {
     function PostComponent() {
       const matchByFullPath = useMatch({ from: "/posts" as any });
       const matchByRouteId = useMatch({ from: "/_layout/posts" as any });
+
       return (
         <div>
           <span>byFullPath:{matchByFullPath.routeId}</span>
@@ -213,6 +225,7 @@ describe("useMatch", () => {
 
     const root = createRootRoute({ component: () => <Outlet /> });
     const layout = createRoute({ getParentRoute: () => root, id: "_layout" });
+
     const posts = createRoute({
       getParentRoute: () => layout,
       path: "/posts",
@@ -232,12 +245,14 @@ describe("useMatch", () => {
   it("does not shadow an inactive index route with ancestor layout matches", async () => {
     function AboutComponent() {
       const matchIndex = useMatch({ from: "/" as any, shouldThrow: false });
+
       return <div>indexMatch:{matchIndex ? "found" : "none"}</div>;
     }
 
     const root = createRootRoute({ component: () => <Outlet /> });
     const layout = createRoute({ getParentRoute: () => root, id: "_auth" });
     const index = createRoute({ getParentRoute: () => layout, path: "/" });
+
     const about = createRoute({
       getParentRoute: () => layout,
       path: "/about",
@@ -256,11 +271,13 @@ describe("useMatch", () => {
   it('resolves from: "/" to an active nested index', async () => {
     function IndexComponent() {
       const matchIndex = useMatch({ from: "/" as any });
+
       return <div>indexMatch:{matchIndex.routeId}</div>;
     }
 
     const root = createRootRoute({ component: () => <Outlet /> });
     const layout = createRoute({ getParentRoute: () => root, id: "_layout" });
+
     const index = createRoute({
       getParentRoute: () => layout,
       path: "/",
@@ -283,11 +300,14 @@ describe("useElementScrollRestoration", () => {
       const restoration = useElementScrollRestoration({
         getElement: () => window,
       });
+
       return <h1>{restoration ? `${restoration.scrollY}` : "none"}</h1>;
     }
+
     const rootRoute = createRootRoute({
       component: Home,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([]),
       history: createMemoryHistory({ initialEntries: ["/"] }),

@@ -13,7 +13,9 @@ export type NotFoundError = Error & NotFoundOptions;
 export function notFound(options: NotFoundOptions = {}): NotFoundError {
   const error = options as NotFoundError;
   error.isNotFound = true;
+
   if (options.throw) throw error;
+
   return error;
 }
 

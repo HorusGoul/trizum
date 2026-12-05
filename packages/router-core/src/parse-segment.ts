@@ -34,6 +34,7 @@ export function parseSegment(
     output[3] = end;
     output[4] = end;
     output[5] = end;
+
     return output as ParsedSegment;
   }
 
@@ -45,6 +46,7 @@ export function parseSegment(
     output[3] = total;
     output[4] = total;
     output[5] = total;
+
     return output as ParsedSegment;
   }
 
@@ -55,21 +57,25 @@ export function parseSegment(
     output[3] = end;
     output[4] = end;
     output[5] = end;
+
     return output as ParsedSegment;
   }
 
   const openBrace = part.indexOf("{");
   let closeBrace = -1;
+
   if (
     openBrace !== -1 &&
     openBrace + 1 < part.length &&
     (closeBrace = part.indexOf("}", openBrace)) !== -1
   ) {
     const firstChar = part.charCodeAt(openBrace + 1);
+
     if (firstChar === 45) {
       if (openBrace + 2 < part.length && part.charCodeAt(openBrace + 2) === 36) {
         const paramStart = openBrace + 3;
         const paramEnd = closeBrace;
+
         if (paramStart < paramEnd) {
           output[0] = SEGMENT_TYPE_OPTIONAL_PARAM;
           output[1] = start + openBrace;
@@ -77,12 +83,14 @@ export function parseSegment(
           output[3] = start + paramEnd;
           output[4] = start + closeBrace + 1;
           output[5] = end;
+
           return output as ParsedSegment;
         }
       }
     } else if (firstChar === 36) {
       const dollarPos = openBrace + 1;
       const afterDollar = openBrace + 2;
+
       if (afterDollar === closeBrace) {
         output[0] = SEGMENT_TYPE_WILDCARD;
         output[1] = start + openBrace;
@@ -90,14 +98,17 @@ export function parseSegment(
         output[3] = start + afterDollar;
         output[4] = start + closeBrace + 1;
         output[5] = path.length;
+
         return output as ParsedSegment;
       }
+
       output[0] = SEGMENT_TYPE_PARAM;
       output[1] = start + openBrace;
       output[2] = start + afterDollar;
       output[3] = start + closeBrace;
       output[4] = start + closeBrace + 1;
       output[5] = end;
+
       return output as ParsedSegment;
     }
   }
@@ -108,5 +119,6 @@ export function parseSegment(
   output[3] = end;
   output[4] = end;
   output[5] = end;
+
   return output as ParsedSegment;
 }

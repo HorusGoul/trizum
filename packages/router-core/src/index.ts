@@ -1,9 +1,13 @@
 export * from "./global";
 
 export { TSR_DEFERRED_PROMISE, defer } from "./defer";
+
 export type { DeferredPromiseState, DeferredPromise } from "./defer";
+
 export { invariant, isModuleNotFoundError } from "./utils";
+
 export { preloadWarning } from "./link";
+
 export type {
   IsRequiredParams,
   AddTrailingSlash,
@@ -68,6 +72,7 @@ export type {
 } from "./file-route";
 
 export type { ParsedLocation } from "./location";
+
 export type {
   Manifest,
   ServerManifest,
@@ -91,6 +96,7 @@ export type {
   ManifestAssetLink,
   ScriptFormat,
 } from "./manifest";
+
 export {
   DEV_STYLES_ATTR,
   appendUniqueUserTags,
@@ -102,15 +108,20 @@ export {
   resolveManifestAssetLink,
   resolveManifestCssLink,
 } from "./manifest";
+
 export { isMatch } from "./matches";
+
 export {
   _getAssetMatches,
   _getRenderedMatches,
   loadRouteChunk,
   replaceRouteChunk,
 } from "./load-chunk";
+
 export { loadClientRoute, preloadClientRoute } from "./load-client";
+
 export { refreshClientRoute } from "./load-hmr";
+
 export type {
   AnyMatchAndValue,
   FindValueByIndex,
@@ -130,6 +141,7 @@ export type {
   MatchRouteOptions,
   RouteMatchExtensions,
 } from "./matches";
+
 export {
   joinPaths,
   cleanPath,
@@ -142,8 +154,11 @@ export {
   interpolatePath,
   compileDecodeCharMap,
 } from "./path";
+
 export { encode, decode } from "./qss";
+
 export { rootRouteId } from "./root";
+
 export type { RootRouteId } from "./root";
 
 export {
@@ -157,6 +172,7 @@ export {
   createRouteMask,
   NotFoundRoute,
 } from "./route";
+
 export type {
   AnyPathParams,
   SearchSchemaInput,
@@ -246,9 +262,13 @@ export type {
   FilebaseRouteOptionsInterface,
   LoaderStaleReloadMode,
 } from "./route";
+
 export { createStore } from "./store";
+
 export type { Store } from "./store";
+
 export { createNonReactiveMutableStore, createNonReactiveReadonlyStore } from "./stores";
+
 export type {
   RouterBatchFn,
   RouterReadableStore,
@@ -256,6 +276,7 @@ export type {
   RouterStores,
   RouterWritableStore,
 } from "./stores";
+
 export {
   RouterCore,
   createRouter,
@@ -266,6 +287,7 @@ export {
   runRouteLifecycle,
   setWarmLoad,
 } from "./router";
+
 export type {
   ViewTransitionOptions,
   TrailingSlashOption,
@@ -326,6 +348,7 @@ export {
   parseSearchWith,
   stringifySearchWith,
 } from "./search-params";
+
 export type { SearchSerializer, SearchParser } from "./search-params";
 
 export type { OptionalStructuralSharing } from "./structural-sharing";
@@ -350,6 +373,7 @@ export {
   arraysEqual,
   nullReplaceEqualDeep,
 } from "./utils";
+
 export type {
   NoInfer,
   IsAny,
@@ -444,6 +468,7 @@ export type {
 export { redirect, isRedirect, isResolvedRedirect, parseRedirect } from "./redirect";
 
 export type { NotFoundError, NotFoundOptions } from "./not-found";
+
 export { isNotFound, notFound } from "./not-found";
 
 export {
@@ -451,6 +476,7 @@ export {
   getElementScrollRestorationEntry,
   storageKey,
 } from "./scroll-restoration-cache";
+
 export { setupScrollRestoration } from "./scroll-restoration";
 
 export type { ScrollRestorationOptions, ScrollRestorationEntry } from "./scroll-restoration-cache";
@@ -477,7 +503,9 @@ export type {
 } from "./type-primitives";
 
 export { composeRewrites } from "./rewrite";
+
 export type { LocationRewrite, LocationRewriteFunction } from "./router";
+
 export type {
   AnySerializationAdapter,
   SerializationAdapter,
@@ -492,6 +520,7 @@ export type {
   SerializationError,
   DefaultSerializable,
 } from "./ssr/serializer/transformer-types";
+
 export { createSerializationAdapter } from "./ssr/serializer/transformer-types";
 
 export {
@@ -507,10 +536,15 @@ export {
   SEGMENT_TYPE_WILDCARD,
   SEGMENT_TYPE_OPTIONAL_PARAM,
 } from "./match";
+
 export type { ProcessedTree, RouteMatchResult, SegmentKind } from "./match";
+
 export { isServer } from "./is-server";
+
 export { createSlotRoute, listParentSlots, markSlotRoute } from "./slots";
+
 export type { SlotNavigateDest, SlotNavigateTo, SlotRenderInfo } from "./slots";
+
 export {
   createFileRoute,
   createLazyFileRoute,
@@ -518,5 +552,7 @@ export {
   FileRoute,
   FileRouteLoader,
 } from "./file-route";
+
 export { lazyFn, SearchParamError, PathParamError } from "./misc";
+
 export { rewriteBasepath, executeRewriteInput, executeRewriteOutput } from "./rewrite";

@@ -18,6 +18,7 @@ afterEach(() => {
 
 function BlockerComponent() {
   const router = useRouter();
+
   const blocker = useBlocker({
     withResolver: true,
     shouldBlockFn: () => true,
@@ -58,6 +59,7 @@ function BeforeUnloadBlocker() {
     shouldBlockFn: () => true,
     enableBeforeUnload: enabled,
   });
+
   return (
     <button type="button" onClick={() => setEnabled(false)}>
       Disable before unload
@@ -74,21 +76,25 @@ function createBlockerRouter() {
       </div>
     ),
   });
+
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
     component: () => <h1>Home</h1>,
   });
+
   const aboutRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/about",
     component: () => <h1>About</h1>,
   });
+
   const otherRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/other",
     component: () => <h1>Other</h1>,
   });
+
   return createRouter({
     routeTree: rootRoute.addChildren([indexRoute, aboutRoute, otherRoute]),
     history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -157,12 +163,15 @@ describe("useBlocker withResolver", () => {
     const first = Promise.withResolvers<boolean>();
     const second = Promise.withResolvers<boolean>();
     let calls = 0;
+
     function DelayedBlockerComponent() {
       const router = useRouter();
+
       const blocker = useBlocker({
         withResolver: true,
         shouldBlockFn: () => (++calls === 1 ? first.promise : second.promise),
       });
+
       return (
         <div>
           <div data-testid="status">{blocker.status}</div>
@@ -187,6 +196,7 @@ describe("useBlocker withResolver", () => {
         </div>
       );
     }
+
     const rootRoute = createRootRoute({
       component: () => (
         <div>
@@ -195,25 +205,30 @@ describe("useBlocker withResolver", () => {
         </div>
       ),
     });
+
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/",
       component: () => <h1>Home</h1>,
     });
+
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/about",
       component: () => <h1>About</h1>,
     });
+
     const otherRoute = createRoute({
       getParentRoute: () => rootRoute,
       path: "/other",
       component: () => <h1>Other</h1>,
     });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute, aboutRoute, otherRoute]),
       history: createMemoryHistory({ initialEntries: ["/"] }),
     });
+
     render(<RouterProvider router={router} />);
     expect(await screen.findByTestId("status")).toHaveTextContent("idle");
 
@@ -255,26 +270,32 @@ function createPopRouter(Blocker: () => ReactNode) {
       </div>
     ),
   });
+
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
     component: () => <h1>Home</h1>,
   });
+
   const aboutRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/about",
     component: () => <h1>About</h1>,
   });
+
   const otherRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/other",
     component: () => <h1>Other</h1>,
   });
+
   const history = createMemoryHistory({ initialEntries: ["/", "/about"] });
+
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute, aboutRoute, otherRoute]),
     history,
   });
+
   return { router, history };
 }
 
@@ -297,11 +318,13 @@ describe("useBlocker superseded pop", () => {
     const first = Promise.withResolvers<boolean>();
     const second = Promise.withResolvers<boolean>();
     let calls = 0;
+
     function DelayedBlocker() {
       const blocker = useBlocker({
         withResolver: true,
         shouldBlockFn: () => (++calls === 1 ? first.promise : second.promise),
       });
+
       return (
         <div>
           <div data-testid="status">{blocker.status}</div>
@@ -311,6 +334,7 @@ describe("useBlocker superseded pop", () => {
         </div>
       );
     }
+
     const { router, history } = createPopRouter(DelayedBlocker);
     render(<RouterProvider router={router} />);
     expect(await screen.findByText("About")).toBeInTheDocument();
@@ -340,17 +364,21 @@ describe("useBlocker options", () => {
     const rootRoute = createRootRoute({ component: BeforeUnloadBlocker });
     const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
     const history = createMemoryHistory({ initialEntries: ["/"] });
+
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute]),
       history,
     });
+
     render(<RouterProvider router={router} />);
     const button = await screen.findByText("Disable before unload");
     const blocker = (history as any).blockers[0];
+
     const isEnabled = () =>
       typeof blocker.enableBeforeUnload === "function"
         ? blocker.enableBeforeUnload()
         : blocker.enableBeforeUnload;
+
     expect(isEnabled()).toBe(true);
 
     fireEvent.click(button);

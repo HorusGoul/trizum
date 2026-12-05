@@ -273,8 +273,11 @@ export type MetaDescriptor =
 type LdJsonObject = { [Key in string]: LdJsonValue } & {
   [Key in string]?: LdJsonValue | undefined;
 };
+
 type LdJsonArray = Array<LdJsonValue> | ReadonlyArray<LdJsonValue>;
+
 type LdJsonPrimitive = string | number | boolean | null;
+
 type LdJsonValue = LdJsonPrimitive | LdJsonObject | LdJsonArray;
 
 export type RouteLinkEntry = {};
@@ -414,6 +417,7 @@ export type ResolveAllContext<
   BeforeLoadContextParameter<TParentRoute, TRouterContext, TRouteContextFn>,
   ContextAsyncReturnType<TBeforeLoadFn>
 >;
+
 export interface FullSearchSchemaOption<
   in out TParentRoute extends AnyRoute,
   in out TSearchValidator,
@@ -1830,6 +1834,7 @@ export class BaseRoute<
     }
 
     let route: any = this;
+
     while (route) {
       route._treeGen++;
       route = route.parentRoute;
@@ -1876,6 +1881,7 @@ export class BaseRoute<
     >;
   }) => {
     Object.assign(this.options, options);
+
     return this as unknown as BaseRoute<
       TRegister,
       TParentRoute,
@@ -1914,6 +1920,7 @@ export class BaseRoute<
   ): this => {
     Object.assign(this.options, options);
     this._warmLoad = undefined;
+
     return this;
   };
 
@@ -1940,6 +1947,7 @@ export class BaseRoute<
     >
   > = (lazyFn) => {
     this.lazyFn = lazyFn;
+
     return this as any;
   };
 

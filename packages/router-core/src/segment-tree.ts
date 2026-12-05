@@ -80,27 +80,41 @@ function createDynamicNode(
   node.caseSensitive = caseSensitive;
   node.prefix = prefix;
   node.suffix = suffix;
+
   return node;
 }
 
 function sortDynamic(a: SegmentTreeNode, b: SegmentTreeNode) {
   if (a.parse && !b.parse) return -1;
+
   if (!a.parse && b.parse) return 1;
+
   if (a.parse && b.parse && (a.priority || b.priority)) return b.priority - a.priority;
+
   if (a.prefix && b.prefix && a.prefix !== b.prefix) {
     if (a.prefix.startsWith(b.prefix)) return -1;
+
     if (b.prefix.startsWith(a.prefix)) return 1;
   }
+
   if (a.suffix && b.suffix && a.suffix !== b.suffix) {
     if (a.suffix.endsWith(b.suffix)) return -1;
+
     if (b.suffix.endsWith(a.suffix)) return 1;
   }
+
   if (a.prefix && !b.prefix) return -1;
+
   if (!a.prefix && b.prefix) return 1;
+
   if (a.suffix && !b.suffix) return -1;
+
   if (!a.suffix && b.suffix) return 1;
+
   if (a.caseSensitive && !b.caseSensitive) return -1;
+
   if (!a.caseSensitive && b.caseSensitive) return 1;
+
   return 0;
 }
 
@@ -122,6 +136,7 @@ function parseSegments(
     const length = path.length;
     const caseSensitive = options?.caseSensitive ?? defaultCaseSensitive;
     const parseParams = options?.params?.parse ?? options?.parseParams;
+
     while (cursor < length) {
       const segment = parseSegment(path, cursor, data);
       let nextNode: SegmentTreeNode;
@@ -130,18 +145,22 @@ function parseSegments(
       cursor = end + 1;
       depth++;
       const kind = segment[0];
+
       switch (kind) {
         case SEGMENT_TYPE_PATHNAME: {
           const value = path.substring(segment[2], segment[3]);
           let name = value;
           let staticChildren: Map<string, SegmentTreeNode>;
+
           if (caseSensitive) {
             staticChildren = node.static ??= new Map();
           } else {
             name = value.toLowerCase();
             staticChildren = node.staticInsensitive ??= new Map();
           }
+
           const existingNode = staticChildren.get(name);
+
           if (existingNode) {
             nextNode = existingNode;
           } else {
@@ -151,30 +170,36 @@ function parseSegments(
             nextNode = next;
             staticChildren.set(name, next);
           }
+
           break;
         }
+
         case SEGMENT_TYPE_PARAM:
         case SEGMENT_TYPE_OPTIONAL_PARAM:
         case SEGMENT_TYPE_WILDCARD: {
           const prefix_raw = path.substring(segStart, segment[1]);
           const suffix_raw = path.substring(segment[4], end);
           const actuallyCaseSensitive = caseSensitive && !!(prefix_raw || suffix_raw);
+
           const prefix = !prefix_raw
             ? undefined
             : actuallyCaseSensitive
               ? prefix_raw
               : prefix_raw.toLowerCase();
+
           const suffix = !suffix_raw
             ? undefined
             : actuallyCaseSensitive
               ? suffix_raw
               : suffix_raw.toLowerCase();
+
           const siblings =
             kind === SEGMENT_TYPE_PARAM
               ? node.dynamic
               : kind === SEGMENT_TYPE_OPTIONAL_PARAM
                 ? node.optional
                 : node.wildcard;
+
           const existingNode =
             kind !== SEGMENT_TYPE_WILDCARD &&
             !parseParams &&
@@ -185,6 +210,7 @@ function parseSegments(
                 s.prefix === prefix &&
                 s.suffix === suffix,
             );
+
           if (existingNode) {
             nextNode = existingNode;
           } else {
@@ -193,6 +219,7 @@ function parseSegments(
             next.parent = node;
             next.depth = depth;
             let nodes: SegmentTreeNode[];
+
             if (kind === SEGMENT_TYPE_PARAM) {
               nodes = node.dynamic ??= [];
             } else if (kind === SEGMENT_TYPE_OPTIONAL_PARAM) {
@@ -200,23 +227,29 @@ function parseSegments(
             } else {
               nodes = node.wildcard ??= [];
             }
+
             nodes.push(next);
+
             if (nodes.length === 2) {
               dynamicListsToSort?.push(nodes);
             }
           }
+
           break;
         }
+
         default: {
           nextNode = node;
         }
       }
+
       node = nextNode;
     }
 
     const lastSlash = route.id ? route.id.lastIndexOf("/") : -1;
     const lastSegment = route.id ? route.id.slice(lastSlash + 1) : "";
     const prefix = lastSegment.charCodeAt(0);
+
     const isPathlessSegment =
       prefix === 95 ||
       prefix === 64 ||
@@ -234,6 +267,7 @@ function parseSegments(
     }
 
     const isLeaf = (route.path || !route.children) && !route.isRoot;
+
     if (isLeaf && path.endsWith("/")) {
       const indexNode = createStaticNode(path);
       indexNode.kind = SEGMENT_TYPE_INDEX;
@@ -252,7 +286,9 @@ function parseSegments(
       node.fullPath = path;
     }
   }
+
   const kids = routeChildren(route);
+
   for (let i = 0; i < kids.length; i++) {
     parseSegments(
       defaultCaseSensitive,
@@ -275,9 +311,11 @@ export function buildSegmentTree(
   const data = new Uint16Array(6);
   const dynamicListsToSort: SegmentTreeNode[][] = [];
   parseSegments(caseSensitive, data, routeTree, 1, segmentTree, 0, dynamicListsToSort);
+
   for (let i = 0; i < dynamicListsToSort.length; i++) {
     dynamicListsToSort[i]!.sort(sortDynamic);
   }
+
   return segmentTree;
 }
 
@@ -285,6 +323,7 @@ export function buildMasksTree(routeList: Array<{ from: string; [key: string]: a
   const segmentTree = createStaticNode("/");
   const data = new Uint16Array(6);
   const dynamicListsToSort: SegmentTreeNode[][] = [];
+
   for (let i = 0; i < routeList.length; i++) {
     parseSegments(
       false,
@@ -296,9 +335,11 @@ export function buildMasksTree(routeList: Array<{ from: string; [key: string]: a
       dynamicListsToSort,
     );
   }
+
   for (let i = 0; i < dynamicListsToSort.length; i++) {
     dynamicListsToSort[i]!.sort(sortDynamic);
   }
+
   return segmentTree;
 }
 
@@ -322,10 +363,12 @@ type MatchStackFrame = {
 
 function buildNodeBranch(node: SegmentTreeNode) {
   const list: SegmentTreeNode[] = Array(node.depth + 1);
+
   do {
     list[node.depth] = node;
     node = node.parent!;
   } while (node);
+
   return list;
 }
 
@@ -346,23 +389,30 @@ function extractParams(
   let nodeIndex = leaf.extract?.node ?? 0;
   let pathIndex = leaf.extract?.path ?? 0;
   let segmentCount = leaf.extract?.segment ?? 0;
+
   for (; nodeIndex < list.length; partIndex++, nodeIndex++, pathIndex++, segmentCount++) {
     const node = list[nodeIndex]!;
+
     if (node.kind === SEGMENT_TYPE_INDEX) break;
+
     if (node.kind === SEGMENT_TYPE_PATHLESS) {
       segmentCount--;
       partIndex--;
       pathIndex--;
       continue;
     }
+
     const part = parts[partIndex];
     const currentPathIndex = pathIndex;
+
     if (part) pathIndex += part.length;
+
     if (node.kind === SEGMENT_TYPE_PARAM) {
       nodeParts ??= leaf.node.fullPath.split("/");
       const nodePart = nodeParts[segmentCount]!;
       const preLength = node.prefix?.length ?? 0;
       const isCurlyBraced = nodePart.charCodeAt(preLength) === 123;
+
       if (isCurlyBraced) {
         const sufLength = node.suffix?.length ?? 0;
         const name = nodePart.substring(preLength + 2, nodePart.length - sufLength - 1);
@@ -378,26 +428,32 @@ function extractParams(
         pathIndex = currentPathIndex - 1;
         continue;
       }
+
       nodeParts ??= leaf.node.fullPath.split("/");
       const nodePart = nodeParts[segmentCount]!;
       const preLength = node.prefix?.length ?? 0;
       const sufLength = node.suffix?.length ?? 0;
       const name = nodePart.substring(preLength + 3, nodePart.length - sufLength - 1);
+
       const value =
         node.suffix || node.prefix ? part!.substring(preLength, part!.length - sufLength) : part;
+
       if (value) rawParams[name] = decodeURIComponent(value);
     } else if (node.kind === SEGMENT_TYPE_WILDCARD) {
       const value = path.substring(
         currentPathIndex + (node.prefix?.length ?? 0),
         path.length - (node.suffix?.length ?? 0),
       );
+
       const splat = decodeURIComponent(value);
       rawParams["*"] = splat;
       rawParams._splat = splat;
       break;
     }
   }
+
   if (leaf.rawParams) Object.assign(rawParams, leaf.rawParams);
+
   return [
     rawParams,
     {
@@ -420,6 +476,7 @@ function isPerfectStaticMatch(statics: number, partsLength: number): boolean {
 function validateParseParams(path: string, parts: string[], frame: MatchStackFrame) {
   let rawParams: Record<string, string>;
   let state: ParamExtractionState;
+
   try {
     [rawParams, state] = extractParams(path, parts, frame);
   } catch {
@@ -442,6 +499,7 @@ function validateParseParams(path: string, parts: string[], frame: MatchStackFra
 
 function isFrameMoreSpecific(prev: MatchStackFrame | null, next: MatchStackFrame): boolean {
   if (!prev) return true;
+
   return (
     next.statics > prev.statics ||
     (next.statics === prev.statics &&
@@ -494,6 +552,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
 
     if (node.parse) {
       const result = validateParseParams(path, parts, frame);
+
       if (!result) continue;
       rawParams = frame.rawParams;
       extract = frame.extract;
@@ -509,6 +568,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
     }
 
     const isBeyondPath = index === partsLength;
+
     if (isBeyondPath) {
       if (
         node.route &&
@@ -517,6 +577,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
       ) {
         bestMatch = frame;
       }
+
       if (!node.optional && !node.wildcard && !node.index && !node.pathless) continue;
     }
 
@@ -534,15 +595,20 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
         extract,
         rawParams,
       };
+
       let indexValid = true;
+
       if (node.index.parse) {
         const result = validateParseParams(path, parts, indexFrame);
+
         if (!result) indexValid = false;
       }
+
       if (indexValid) {
         if (!dynamics && !optionals && !skipped && isPerfectStaticMatch(statics, partsLength)) {
           return indexFrame;
         }
+
         if (isFrameMoreSpecific(bestMatch, indexFrame)) {
           bestMatch = indexFrame;
         }
@@ -553,17 +619,22 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
       for (let i = node.wildcard.length - 1; i >= 0; i--) {
         const segment = node.wildcard[i]!;
         const { prefix, suffix } = segment;
+
         if (prefix) {
           if (isBeyondPath) continue;
           const casePart = segment.caseSensitive ? part : (lowerPart ??= part!.toLowerCase());
+
           if (!casePart!.startsWith(prefix)) continue;
         }
+
         if (suffix) {
           if (isBeyondPath) continue;
           const end = parts.slice(index).join("/").slice(-suffix.length);
           const casePart = segment.caseSensitive ? end : end.toLowerCase();
+
           if (casePart !== suffix) continue;
         }
+
         stack.push({
           node: segment,
           index: partsLength,
@@ -579,6 +650,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
 
     if (node.optional) {
       const nextSkipped = skipped | (1n << BigInt(node.depth + 1));
+
       for (let i = node.optional.length - 1; i >= 0; i--) {
         const segment = node.optional[i]!;
         stack.push({
@@ -592,15 +664,20 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
           rawParams,
         });
       }
+
       if (!isBeyondPath) {
         for (let i = node.optional.length - 1; i >= 0; i--) {
           const segment = node.optional[i]!;
           const { prefix, suffix } = segment;
+
           if (prefix || suffix) {
             const casePart = segment.caseSensitive ? part! : (lowerPart ??= part!.toLowerCase());
+
             if (prefix && !casePart.startsWith(prefix)) continue;
+
             if (suffix && !casePart.endsWith(suffix)) continue;
           }
+
           stack.push({
             node: segment,
             index: index + 1,
@@ -619,11 +696,15 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
       for (let i = node.dynamic.length - 1; i >= 0; i--) {
         const segment = node.dynamic[i]!;
         const { prefix, suffix } = segment;
+
         if (prefix || suffix) {
           const casePart = segment.caseSensitive ? part : (lowerPart ??= part.toLowerCase());
+
           if (prefix && !casePart.startsWith(prefix)) continue;
+
           if (suffix && !casePart.endsWith(suffix)) continue;
         }
+
         stack.push({
           node: segment,
           index: index + 1,
@@ -639,6 +720,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
 
     if (!isBeyondPath && node.staticInsensitive) {
       const match = node.staticInsensitive.get((lowerPart ??= part!.toLowerCase()));
+
       if (match) {
         stack.push({
           node: match,
@@ -655,6 +737,7 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
 
     if (!isBeyondPath && node.static) {
       const match = node.static.get(part!);
+
       if (match) {
         stack.push({
           node: match,
@@ -690,12 +773,15 @@ function getNodeMatch(path: string, parts: string[], segmentTree: SegmentTreeNod
 
   if (fuzzy && bestFuzzy) {
     let sliceIndex = bestFuzzy.index;
+
     for (let i = 0; i < bestFuzzy.index; i++) {
       sliceIndex += parts[i]!.length;
     }
+
     const splat = sliceIndex === path.length ? "/" : path.slice(sliceIndex);
     bestFuzzy.rawParams ??= Object.create(null);
     bestFuzzy.rawParams!["**"] = decodeURIComponent(splat);
+
     return bestFuzzy;
   }
 
@@ -709,8 +795,10 @@ export function findSegmentMatch(
 ): SegmentMatch | null {
   const parts = path.split("/");
   const leaf = getNodeMatch(path, parts, segmentTree, fuzzy);
+
   if (!leaf) return null;
   const [rawParams] = extractParams(path, parts, leaf);
+
   return {
     route: leaf.node.route!,
     rawParams,
@@ -725,9 +813,11 @@ export function findCachedSegmentMatch(
 ): SegmentMatch | null {
   const key = fuzzy ? path : `nofuzz\0${path}`;
   const cached = cache.get(key);
+
   if (cached !== undefined) return cached;
   const normalized = path || "/";
   let result: SegmentMatch | null;
+
   try {
     result = findSegmentMatch(normalized, segmentTree, fuzzy);
   } catch (err) {
@@ -737,7 +827,9 @@ export function findCachedSegmentMatch(
       throw err;
     }
   }
+
   cache.set(key, result);
+
   return result;
 }
 
@@ -752,12 +844,14 @@ export function findSingleSegmentMatch(
   path ||= "/";
   const key = caseSensitive ? `case\0${from}` : from;
   let tree = singleCache.get(key);
+
   if (!tree) {
     tree = createStaticNode("/");
     const data = new Uint16Array(6);
     parseSegments(caseSensitive, data, { from } as SegmentTreeRoute, 1, tree, 0);
     singleCache.set(key, tree);
   }
+
   return findSegmentMatch(path, tree, fuzzy);
 }
 
@@ -768,8 +862,10 @@ export function findFlatSegmentMatch(
 ): SegmentMatch | null {
   path ||= "/";
   const cached = cache.get(path);
+
   if (cached !== undefined) return cached;
   const result = findSegmentMatch(path, masksTree);
   cache.set(path, result);
+
   return result;
 }

@@ -9,5 +9,6 @@ export function ScrollRestoration(_props?: any) {
     if (router.options.scrollRestoration === false) return;
     window.scrollTo(0, 0);
   }, [href, router]);
+
   return null;
 }

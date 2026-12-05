@@ -29,6 +29,7 @@ export type StoreConfig = {
 };
 
 type MatchStore = RouterWritableStore<AnyRouteMatch | undefined>;
+
 type ReadableStore<TValue> = RouterReadableStore<TValue>;
 
 /** SSR non-reactive createMutableStore */
@@ -92,9 +93,11 @@ export function createRouterStores<TRouteTree extends AnyRoute>(
   // atoms
   const status = createMutableStore<RouterState<TRouteTree>["status"]>("idle");
   const location = createMutableStore(initialLocation);
+
   const resolvedLocation = createMutableStore<
     RouterState<TRouteTree>["resolvedLocation"] | undefined
   >(undefined);
+
   const ids = createMutableStore<Array<string>>([]);
 
   // 1st order derived stores
@@ -113,10 +116,12 @@ export function createRouterStores<TRouteTree extends AnyRoute>(
 
   function getMatchStore(routeId: string): MatchStore {
     let matchStore = byRoute[routeId];
+
     if (!matchStore) {
       matchStore = createMutableStore<AnyRouteMatch | undefined>(undefined);
       byRoute[routeId] = matchStore;
     }
+
     return matchStore;
   }
 
@@ -147,18 +152,24 @@ export function createRouterStores<TRouteTree extends AnyRoute>(
   function setMatches(nextMatches: Array<AnyRouteMatch>) {
     const previousIds = ids.get();
     const len = nextMatches.length;
+
     if (previousIds.length === len) {
       let unchanged = true;
+
       for (let i = 0; i < len; i++) {
         const match = nextMatches[i]!;
+
         if (previousIds[i] !== match.routeId || byRoute[match.routeId]?.get() !== match) {
           unchanged = false;
           break;
         }
       }
+
       if (unchanged) return;
     }
+
     const nextIds = new Array<string>(len);
+
     for (let i = 0; i < len; i++) nextIds[i] = nextMatches[i]!.routeId;
 
     batch(() => {
@@ -176,6 +187,7 @@ export function createRouterStores<TRouteTree extends AnyRoute>(
 
       for (const nextMatch of nextMatches) {
         const matchStore = getMatchStore(nextMatch.routeId);
+
         if (matchStore.get() !== nextMatch) {
           matchStore.set(nextMatch);
         }

@@ -4,6 +4,7 @@ import { createMemoryHistory } from "../src/memory";
 describe("memory history compact canGoBack", () => {
   test("canGoBack is false at the oldest remaining entry after compaction", () => {
     const history = createMemoryHistory({ initialEntries: ["/0"], compact: true });
+
     for (let i = 1; i <= 2100; i++) {
       history.push(`/${i}`);
     }

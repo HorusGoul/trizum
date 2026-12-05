@@ -23,10 +23,13 @@ function buildTagsFromMatches(
   const resultMeta: Array<RouterManagedTag> = [];
   const metaByAttribute: Record<string, true> = {};
   let title: RouterManagedTag | undefined;
+
   for (let i = routeMeta.length - 1; i >= 0; i--) {
     const metas = routeMeta[i]!;
+
     for (let j = metas.length - 1; j >= 0; j--) {
       const m = metas[j];
+
       if (!m) continue;
 
       if (m.title) {
@@ -51,6 +54,7 @@ function buildTagsFromMatches(
         }
       } else {
         const attribute = m.name ?? m.property;
+
         if (attribute) {
           if (metaByAttribute[attribute]) {
             continue;
@@ -83,6 +87,7 @@ function buildTagsFromMatches(
       },
     });
   }
+
   resultMeta.reverse();
 
   const constructedLinks = collectMatchAssets(matches, "links", "link", { nonce });
@@ -138,6 +143,7 @@ function buildTagsFromMatches(
   tags.push(...manifestCssTags);
   appendUniqueUserTags(tags, styles);
   appendUniqueUserTags(tags, headScripts);
+
   return tags;
 }
 

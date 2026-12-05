@@ -131,7 +131,9 @@ export type RegisteredSsr<TRegister = Register> = TRegister extends {
 }
   ? TSsr
   : any;
+
 export type AnyRouter = RouterCore<any, any, any, any, any>;
+
 export type CreateRouterFn = <
   TRouteTree extends AnyRoute,
   TTrailingSlashOption extends TrailingSlashOption = "never",
@@ -153,6 +155,7 @@ export type CreateRouterFn = <
   TRouterHistory,
   TDehydrated
 >;
+
 export type InferRouterContext<TRouteTree extends AnyRoute> = TRouteTree["types"]["routerContext"];
 
 export type RouterContextOptions<TRouteTree extends AnyRoute> =
@@ -179,14 +182,18 @@ export interface MatchRoutesOpts {
 }
 
 export type SubscribeFn = (eventType: string, fn: ListenerFn) => () => void;
+
 export type PreloadRouteFn = (
   opts: NavigateOptions,
 ) => Promise<Array<PublicRouteMatch> | undefined>;
+
 export type MatchRouteFn = (location: ToOptions, opts?: MatchRouteOptions) => any;
+
 export type ParseLocationFn = (
   locationToParse: HistoryLocation,
   previousLocation?: ParsedLocation,
 ) => ParsedLocation;
+
 export type GetMatchRoutesFn = (
   pathname: string,
 ) => [
@@ -194,13 +201,17 @@ export type GetMatchRoutesFn = (
   rawParams: Record<string, string>,
   foundRoute: AnyRoute | undefined,
 ];
+
 export type EmitFn = (routerEvent: RouterEvent) => void;
+
 export type LoadFn = (opts?: {
   sync?: boolean;
   action?: { type: string };
   _signal?: AbortSignal;
 }) => Promise<void>;
+
 export type CommitLocationFn = (next: ParsedLocation & CommitLocationOptions) => Promise<void>;
+
 export interface MatchRoutesFn {
   (pathname: string, locationSearch?: any, opts?: MatchRoutesOpts): Array<PublicRouteMatch>;
   (next: ParsedLocation, opts?: MatchRoutesOpts): Array<PublicRouteMatch>;
@@ -210,6 +221,7 @@ export interface MatchRoutesFn {
     opts?: MatchRoutesOpts,
   ): Array<PublicRouteMatch>;
 }
+
 export type LoadRouteChunkFn = (route: AnyRoute) => Promise<Array<void>>;
 
 export type RouterConstructorOptions<
@@ -292,6 +304,7 @@ export interface RouterOptions<
 }
 
 export type { ParsedLocation } from "./location";
+
 export type RouteMatch = PublicRouteMatch & {
   rawParams?: Record<string, any>;
   meta?: any;
@@ -305,8 +318,11 @@ export type RouteMatch = PublicRouteMatch & {
   _strictParams?: Record<string, any>;
   _strictSearch?: Record<string, any>;
 };
+
 export type AnyRouteMatch = RouteMatch;
+
 export type MakeRouteMatch = RouteMatch;
+
 export type MakeRouteMatchUnion = RouteMatch;
 
 export interface RouterState<
@@ -366,6 +382,7 @@ export type NavigateOptions = {
 };
 
 export type ToOptions = NavigateOptions;
+
 export type MatchRouteOptions = {
   pending?: boolean;
   caseSensitive?: boolean;
@@ -374,6 +391,7 @@ export type MatchRouteOptions = {
 };
 
 export type BuildNextOptions = NavigateOptions & { from?: string };
+
 export type CommitLocationOptions = {
   replace?: boolean;
   ignoreBlocker?: boolean;
@@ -381,10 +399,13 @@ export type CommitLocationOptions = {
   hashScrollIntoView?: any;
   viewTransition?: boolean | { types?: string[] };
 };
+
 export type { NavigateFn, BuildLocationFn };
 
 export type RouterEvent = { type: string; [key: string]: any };
+
 export type RouterEvents = Record<string, RouterEvent>;
+
 export type RouterListener = (event: RouterEvent) => void;
 
 /** What every navigation lifecycle event reports about the move it belongs to. */
@@ -402,15 +423,18 @@ export type NavigationEvents = {
       | "onRendered"
   ]: { type: TType } & NavigationEventInfo;
 };
+
 export type ListenerFn = RouterListener;
 
 export const RESOLVED: Promise<void> = Promise.resolve();
 let clientLoadCached: ((router: any, opts?: any) => void | Promise<void>) | undefined;
+
 type WarmLoadFn = (
   router: any,
   location: ParsedLocation,
   id: number,
 ) => boolean | void | Promise<void>;
+
 let warmLoadCached: WarmLoadFn | undefined;
 
 /** Opt-in sync loader. Default clients DCE this; import `@trizum/router-core/warm` to install it. */
@@ -422,16 +446,20 @@ let clientPreloadCached: ((router: any, opts?: any) => Promise<any>) | undefined
 
 export function importLoadClient(router: any, opts?: any) {
   if (clientLoadCached) return clientLoadCached(router, opts);
+
   return import("./load-client").then(({ loadClientRoute }) => {
     clientLoadCached = loadClientRoute;
+
     return loadClientRoute(router, opts);
   });
 }
 
 function importPreloadClient(router: any, opts?: any) {
   if (clientPreloadCached) return clientPreloadCached(router, opts);
+
   return import("./load-client").then(({ preloadClientRoute }) => {
     clientPreloadCached = preloadClientRoute;
+
     return preloadClientRoute(router, opts);
   });
 }
@@ -454,6 +482,7 @@ type SlotRuntime = {
 };
 
 let slotRuntime: SlotRuntime | undefined;
+
 export function setSlotRuntime(runtime: SlotRuntime) {
   slotRuntime ??= runtime;
 }
@@ -465,6 +494,7 @@ export function isWarmLoadBlocked(router: AnyRouter): boolean {
 
 function lastMatch(matches: RouteMatch[] | undefined) {
   if (!matches?.length) return undefined;
+
   return slotRuntime?.l?.(matches) ?? matches[matches.length - 1];
 }
 
@@ -478,23 +508,30 @@ let lastSimpleParamKeys: string[] | null = null;
 function collectSimpleParamKeys(path: string): string[] | null {
   if (path === lastSimpleParamPath) return lastSimpleParamKeys;
   const keys: string[] = [];
+
   for (let i = 0; i < path.length; i++) {
     if (path.charCodeAt(i) !== 36) continue;
     let j = i + 1;
+
     if (j >= path.length || path.charCodeAt(j) === 47) return null;
+
     while (j < path.length && path.charCodeAt(j) !== 47) j++;
     const key = path.slice(i + 1, j);
+
     if (key === "*" || key === "_splat") return null;
     keys.push(key);
     i = j - 1;
   }
+
   lastSimpleParamPath = path;
   lastSimpleParamKeys = keys;
+
   return keys;
 }
 
 function isSimpleParamValue(value: unknown) {
   if (typeof value === "number") return Number.isFinite(value);
+
   return typeof value === "string" && value.length !== 0 && isUnreservedPathValue(value);
 }
 
@@ -508,51 +545,68 @@ function compileSimpleTo(path: string, keys: string[]): SimpleToApply {
     const idx = path.indexOf("$" + key);
     const pre = path.slice(0, idx);
     const post = path.slice(idx + key.length + 1);
+
     return (params) => pre + params[key] + post;
   }
+
   const parts: Array<string | { k: string }> = [];
   let last = 0;
+
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!;
     const idx = path.indexOf("$" + key, last);
+
     if (idx > last) parts.push(path.slice(last, idx));
     parts.push({ k: key });
     last = idx + key.length + 1;
   }
+
   if (last < path.length) parts.push(path.slice(last));
+
   return (params) => {
     let out = "";
+
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i]!;
       out += typeof part === "string" ? part : params[part.k];
     }
+
     return out;
   };
 }
 
 function interpolateSimpleTo(path: string, params: Record<string, any>, keys: string[]): string {
   let apply = simpleToApplyByPath.get(path);
+
   if (apply === undefined) {
     apply = compileSimpleTo(path, keys);
     simpleToApplyByPath.set(path, apply);
   }
+
   return apply(params);
 }
 
 function routeAllowsSimpleNav(route: AnyRoute | undefined): boolean {
   if (!route) return true;
   const cached = (route as { _simpleNav?: 0 | 1 })._simpleNav;
+
   if (cached === 1) return true;
+
   if (cached === 0) return false;
   let current: AnyRoute | undefined = route;
+
   while (current) {
     if (current.options?.params?.stringify || current.options?.stringifyParams) {
       (route as { _simpleNav?: 0 | 1 })._simpleNav = 0;
+
       return false;
     }
+
     current = current.parentRoute as AnyRoute | undefined;
   }
+
   (route as { _simpleNav?: 0 | 1 })._simpleNav = 1;
+
   return true;
 }
 
@@ -576,8 +630,10 @@ function syncPublishedMatches(
   syncTransitioning: boolean,
 ) {
   const current = state.get();
+
   if (!current) return;
   const isLoading = status === "pending";
+
   if (
     current.matches === nextMatches &&
     current.status === status &&
@@ -587,6 +643,7 @@ function syncPublishedMatches(
   ) {
     return;
   }
+
   state.set({
     ...current,
     matches: nextMatches,
@@ -601,6 +658,7 @@ function syncPublishedMatches(
 /** Write the settled idle state in one shot unless it is already current. */
 function syncIdleState(state: StateStore, nextLocation: ParsedLocation, nextMatches: any[]) {
   const current = state.get();
+
   if (
     !current ||
     current.status !== "idle" ||
@@ -646,13 +704,16 @@ export function runRouteLifecycle(
 ): void {
   for (const match of previous) {
     if (isCurrent?.() === false) return;
+
     if (!matches.some((candidate) => candidate.routeId === match.routeId)) {
       router.routesById[match.routeId]?.options.onLeave?.(match);
     }
   }
+
   for (const match of matches) {
     if (isCurrent?.() === false) return;
     const route = router.routesById[match.routeId];
+
     if (!route) continue;
     route.options[
       previous.some((candidate) => candidate.routeId === match.routeId) ? "onStay" : "onEnter"
@@ -748,8 +809,10 @@ export class RouterCore<
     const config = DEFAULT_STORE_CONFIG;
     const stores = createRouterStores(location, config);
     const setMatches = stores.setMatches.bind(stores);
+
     if (isServer ?? this.isServer) {
       this.batch = config.batch;
+
       const state = createStore<RouterState>({
         status: "pending",
         isLoading: true,
@@ -759,6 +822,7 @@ export class RouterCore<
         resolvedLocation: undefined,
         statusCode: 200,
       });
+
       const publishMatches = (nextMatches: any[]) => {
         setMatches(nextMatches);
         syncPublishedMatches(
@@ -770,6 +834,7 @@ export class RouterCore<
           true,
         );
       };
+
       return Object.assign(stores, {
         state,
         setMatches: publishMatches,
@@ -782,21 +847,28 @@ export class RouterCore<
         },
       });
     }
+
     let batchDepth = 0;
     let pendingNotify: (() => void) | undefined;
+
     const scheduleStateNotify = (notify: () => void) => {
       if (batchDepth === 0) {
         notify();
+
         return;
       }
+
       pendingNotify = notify;
     };
+
     this.batch = (fn) => {
       batchDepth++;
+
       try {
         fn();
       } finally {
         batchDepth--;
+
         if (batchDepth === 0 && pendingNotify) {
           const notify = pendingNotify;
           pendingNotify = undefined;
@@ -804,6 +876,7 @@ export class RouterCore<
         }
       }
     };
+
     const state = createStore<RouterState>(
       {
         status: "pending",
@@ -816,11 +889,13 @@ export class RouterCore<
       },
       scheduleStateNotify,
     );
+
     const locationStore = stores.location;
     const setLocation = locationStore.set.bind(locationStore);
     const setStatus = stores.status.set.bind(stores.status);
     const setResolved = stores.resolvedLocation.set.bind(stores.resolvedLocation);
     const matchRoute = createStore(0);
+
     const sameParsedLocation = (left: any, right: any) =>
       left === right ||
       (!!left &&
@@ -829,22 +904,29 @@ export class RouterCore<
         left.pathname === right.pathname &&
         left.searchStr === right.searchStr &&
         left.hash === right.hash);
+
     const bumpMatchRoute = () => matchRoute.set(matchRoute.get() + 1);
+
     const syncState = (patch: Record<string, unknown>) => {
       const current = state.get();
+
       if (!current) return;
+
       for (const key in patch) {
         if ((current as any)[key] !== (patch as any)[key]) {
           state.set({ ...current, ...patch } as any);
+
           return;
         }
       }
     };
+
     locationStore.set = ((next: any) => {
       const previous = locationStore.get();
       setLocation(next);
       const location = locationStore.get();
       syncState({ location });
+
       if (!sameParsedLocation(previous, location)) bumpMatchRoute();
     }) as typeof locationStore.set;
     stores.status.set = ((next: any) => {
@@ -856,6 +938,7 @@ export class RouterCore<
         isLoading: status === "pending",
         isTransitioning: status === "pending",
       });
+
       if (previous !== status) bumpMatchRoute();
     }) as typeof stores.status.set;
     stores.resolvedLocation.set = ((next: any) => {
@@ -863,8 +946,10 @@ export class RouterCore<
       setResolved(next);
       const resolvedLocation = stores.resolvedLocation.get();
       syncState({ resolvedLocation });
+
       if (!sameParsedLocation(previous, resolvedLocation)) bumpMatchRoute();
     }) as typeof stores.resolvedLocation.set;
+
     const publishMatches = (nextMatches: any[]) => {
       setMatches(nextMatches);
       syncPublishedMatches(
@@ -876,21 +961,25 @@ export class RouterCore<
         false,
       );
     };
+
     return Object.assign(stores, {
       state,
       matchRoute,
       setMatches: publishMatches,
       commitIdleNavigation: (nextLocation: ParsedLocation, nextMatches: any[]) => {
         let bump = false;
+
         if (stores.status.get() !== "idle") {
           setStatus("idle");
           bump = true;
         }
+
         const previous = locationStore.get();
         setLocation(nextLocation);
         setResolved(nextLocation);
         setMatches(nextMatches);
         syncIdleState(state, nextLocation, nextMatches);
+
         if (bump || !sameParsedLocation(previous, nextLocation)) bumpMatchRoute();
       },
     });
@@ -898,6 +987,7 @@ export class RouterCore<
   subscribers = new Set<ListenerFn>();
   async startTransition(fn: () => void, _expected?: any): Promise<boolean> {
     fn();
+
     // Presentation acknowledgement is the framework owner's job. Returning
     // true here would emit onRendered before RouterProvider mounts.
     return false;
@@ -953,9 +1043,11 @@ export class RouterCore<
     const status = this.stores?.status?.get?.() ?? bag.status ?? "pending";
     const matches = this.stores?.matches?.get?.() ?? bag.matches ?? [];
     const location = this.stores?.location?.get?.() ?? bag.location;
+
     const resolvedLocation = this.stores?.resolvedLocation
       ? this.stores.resolvedLocation.get()
       : bag.resolvedLocation;
+
     return {
       ...bag,
       status,
@@ -970,9 +1062,13 @@ export class RouterCore<
 
   set state(next: RouterState) {
     this.stores?.state?.set?.(next);
+
     if (next.status) this.stores?.status?.set?.(next.status);
+
     if (next.matches) this.stores?.setMatches?.(next.matches);
+
     if (next.location) this.stores?.location?.set?.(next.location);
+
     if (next.resolvedLocation !== undefined) {
       this.stores?.resolvedLocation?.set?.(next.resolvedLocation);
     }
@@ -987,7 +1083,9 @@ export class RouterCore<
     const wrapped: ListenerFn = (event) => {
       if (eventType === "*" || event.type === eventType) fn(event);
     };
+
     this.subscribers.add(wrapped);
+
     return () => {
       this.subscribers.delete(wrapped);
     };
@@ -1010,13 +1108,16 @@ export class RouterCore<
     const prevContext = this.options?.context;
     this.options = { ...this.options, ...newOptions } as any;
     const nextContext = this.options.context;
+
     // `RouterContextProvider` rebuilds `context` on every render, so identity
     // alone would drop warm matches that are still valid. Only a value change
     // makes cached matches and their loader data stale.
     if (prevTree && nextContext !== prevContext && !sameContext(prevContext, nextContext)) {
       this.clearContextCache();
     }
+
     this.isServer = this.options.isServer ?? typeof document === "undefined";
+
     if (
       this.options.protocolAllowlist &&
       this.options.protocolAllowlist !== DEFAULT_PROTOCOL_ALLOWLIST
@@ -1033,10 +1134,12 @@ export class RouterCore<
     }
 
     const prevHistory = this.history;
+
     if (!this.history || (this.options.history && this.options.history !== this.history)) {
       if (this.options.history) this.history = this.options.history as TRouterHistory;
       else if (!this.isServer) this.history = createBrowserHistory() as TRouterHistory;
     }
+
     if (this.history !== prevHistory) {
       this.unsubHistory?.();
       this.unsubHistory = undefined;
@@ -1054,11 +1157,14 @@ export class RouterCore<
     } else if (this.routeTree && (this.options.caseSensitive ?? false) !== prevCaseSensitive) {
       this.processRouteTree();
     }
+
     const notFoundRoute = this.options.notFoundRoute;
+
     if (notFoundRoute && this.routesById) {
       if (!notFoundRoute.id) notFoundRoute.init({ originalIndex: 999999 });
       this.routesById[notFoundRoute.id] = notFoundRoute;
     }
+
     if (this.options.routeMasks && this.processedTree) {
       processRouteMasks(this.options.routeMasks as any, this.processedTree);
     }
@@ -1067,15 +1173,18 @@ export class RouterCore<
     this._hasSearchMiddleware = !!this.processedTree?.hasSearchMiddleware;
 
     const nextBasepath = this.options.basepath;
+
     if (!nextBasepath || nextBasepath === "/") {
       this.basepath = "/";
       this.rewrite = this.options.rewrite;
     } else {
       const rewrites: Array<any> = [];
       const trimmed = trimPath(nextBasepath);
+
       if (trimmed && trimmed !== "/") {
         rewrites.push(rewriteBasepath({ basepath: nextBasepath }));
       }
+
       if (this.options.rewrite) rewrites.push(this.options.rewrite);
       this.rewrite =
         rewrites.length === 0
@@ -1088,8 +1197,10 @@ export class RouterCore<
 
     if (this.history) {
       this.latestLocation = this.parseLocation(this.history.location, this.latestLocation);
+
       if (!this.stores) {
         this.stores = this.createStores(this.latestLocation);
+
         if (!(isServer ?? this.isServer)) {
           if (this.options.scrollRestoration) {
             this._scrollReady = (async () => {
@@ -1103,6 +1214,7 @@ export class RouterCore<
       } else {
         this.stores.location.set(this.latestLocation);
       }
+
       if (!this.unsubHistory) {
         this.unsubHistory = this.history.subscribe(({ location, action }) => {
           if (this._committing > 0) return;
@@ -1119,6 +1231,7 @@ export class RouterCore<
     if (!this.routeTree) return this;
     this.processRouteTree();
     this._hasSearchWork = !!this.processedTree.hasSearchWork;
+
     return this;
   }
 
@@ -1133,6 +1246,7 @@ export class RouterCore<
     this.routesByPath = this.processedTree.routesByPath as any;
     this._hasSearchWork = !!this.processedTree.hasSearchWork;
     this._hasSearchMiddleware = !!this.processedTree.hasSearchMiddleware;
+
     if (runtime) {
       runtime.o[
         runtime.i(
@@ -1150,6 +1264,7 @@ export class RouterCore<
   parseLocation(locationToParse: HistoryLocation, previous?: ParsedLocation): ParsedLocation {
     const parseSearch = this.options.parseSearch ?? defaultParseSearch;
     const stringifySearch = this.options.stringifySearch ?? defaultStringifySearch;
+
     const location = parseHistoryLocation(
       this,
       locationToParse,
@@ -1157,7 +1272,9 @@ export class RouterCore<
       parseSearch,
       stringifySearch,
     );
+
     const { __tempLocation, __tempKey } = (location.state ?? {}) as any;
+
     if (__tempLocation && (!__tempKey || __tempKey === this.tempLocationKey)) {
       const parsedTempLocation = parseHistoryLocation(
         this,
@@ -1166,27 +1283,33 @@ export class RouterCore<
         parseSearch,
         stringifySearch,
       ) as any;
+
       parsedTempLocation.state.key = location.state.key;
       parsedTempLocation.state.__TSR_key = location.state.__TSR_key;
       delete parsedTempLocation.state.__tempLocation;
+
       return {
         ...parsedTempLocation,
         maskedLocation: location,
       };
     }
+
     return location;
   }
 
   private executeBuildLocation(opts: NavigateOptions = {}): ParsedLocation {
     const current =
       opts._fromLocation || this._pendingLocation || this.latestLocation || this.state?.location;
+
     let dest = slotRuntime?.d(this, opts, current) ?? opts;
+
     if (dest.href) {
       // Search-only ("?q=1") and hash-only ("#x") hrefs carry no pathname.
       // Resolve them against the current location so the route is kept and
       // only the specified part changes (mirrors navigateHrefFast).
       let href = dest.href as string;
       const href0 = href.charCodeAt(0);
+
       if (current && (href0 === 63 || href0 === 35)) {
         if (href0 === 35) {
           href = `${current.pathname}${current.searchStr}${href}`;
@@ -1194,14 +1317,17 @@ export class RouterCore<
           // A search-only href keeps the current hash unless it carries its own.
           const inheritedHash =
             href.indexOf("#") === -1 && current.hash ? `#${stripLeadingHash(current.hash)}` : "";
+
           href = `${current.pathname}${href}${inheritedHash}`;
         }
       }
+
       const parsed = parseHref(href, {} as any);
       // Keep relative pathnames (`./x`, `../y`, `z`) as `to` values so
       // resolvePath can join them to the current location. Wrapping them in
       // `new URL(pathname, origin)` would pin them at the origin root.
       let to = parsed.pathname;
+
       if (this.rewrite) {
         const rewritePath =
           to && to.charCodeAt(0) !== 47 && current
@@ -1211,8 +1337,10 @@ export class RouterCore<
                 trailingSlash: (this.options.trailingSlash as any) ?? "never",
               })
             : to || "/";
+
         to = executeRewriteInput(this.rewrite, new URL(rewritePath, this.origin)).pathname;
       }
+
       dest = {
         ...dest,
         to,
@@ -1220,35 +1348,44 @@ export class RouterCore<
         hash: stripLeadingHash(parsed.hash || ""),
       };
     }
+
     const matches = this.stores?.matches?.get?.()?.length
       ? this.stores.matches.get()
       : this.state?.matches?.length
         ? this.state.matches
         : this._committed;
+
     const currentMatch = lastMatch(matches);
     const { resolved, destRouteHint } = resolveBuildPath(this, dest, current, currentMatch);
     const nextSearch = resolveBuildSearch(this, dest, current, resolved);
+
     const searchStr = (this.options.stringifySearch ?? defaultStringifySearch)(
       nextSearch ?? EMPTY_OBJ,
     );
+
     const hash = resolveBuildHash(dest, current);
     const hashStr = hash ? `#${hash}` : "";
     const base = trimPath(this.basepath || "/");
     const prefix = base && base !== "/" ? `/${base}` : "";
     const href = `${prefix}${resolved}${searchStr}${hashStr}`;
+
     if (process.env.NODE_ENV !== "production") {
       if (dest.from) {
         const fromId = dest.from;
+
         const hasFrom = matches?.some(
           (match: RouteMatch) => match.routeId === fromId || match.route?.fullPath === fromId,
         );
+
         if (!hasFrom) console.warn(`Could not find match for from: ${fromId}`);
       }
+
       if (!dest.leaveParams && this.processedTree) {
         if (destRouteHint) warnBuildLocationMismatch(this, resolved, destRouteHint);
         else this.getMatchedRoutes(resolved);
       }
     }
+
     const location: ParsedLocation = {
       href,
       pathname: resolved,
@@ -1259,8 +1396,10 @@ export class RouterCore<
       publicHref: encodePathLikeUrl(href),
       external: false,
     };
+
     applyBuildMask(this, dest, location);
     applyBuildRewrite(this, location);
+
     return location;
   }
 
@@ -1282,13 +1421,16 @@ export class RouterCore<
 
     const previousCommitPromise = this._commitPromise;
     let settle!: () => void;
+
     const commitPromise = new Promise<void>((resolve) => {
       settle = resolve;
     }) as Promise<void> & { resolve: () => void };
+
     commitPromise.resolve = () => {
       settle();
       previousCommitPromise?.resolve();
     };
+
     this._commitPromise = commitPromise;
 
     if (isSameLocation) {
@@ -1298,7 +1440,9 @@ export class RouterCore<
         maskedLocation?: ParsedLocation;
         hashScrollIntoView?: any;
       };
+
       let nextHistory = restHistory;
+
       if (maskedLocation) {
         nextHistory = {
           ...maskedLocation,
@@ -1318,6 +1462,7 @@ export class RouterCore<
             },
           } as any,
         };
+
         if (nextHistory.unmaskOnReload ?? this.options.unmaskOnReload ?? false) {
           (nextHistory.state as any).__tempKey = this.tempLocationKey;
         }
@@ -1332,6 +1477,7 @@ export class RouterCore<
       this.shouldViewTransition = viewTransition;
       const historyAction = next.replace ? "REPLACE" : "PUSH";
       const intendedHref = nextHistory.publicHref || nextHistory.href;
+
       const commitResult = this.history[historyAction === "REPLACE" ? "replace" : "push"](
         intendedHref,
         nextHistory.state,
@@ -1345,11 +1491,15 @@ export class RouterCore<
           trimPathRight(this.history.location.href) === trimPathRight(intendedHref) ||
           trimPathRight(this.history.location.pathname + this.history.location.search) ===
             trimPathRight(intendedHref);
+
         if (!landed) {
           commitPromise.resolve();
+
           if (this._commitPromise === commitPromise) this._commitPromise = undefined;
+
           return;
         }
+
         if (!this.history.subscribers?.size) {
           this.load({ action: { type: historyAction } });
         }
@@ -1358,13 +1508,16 @@ export class RouterCore<
       if (commitResult != null && typeof (commitResult as Promise<void>).then === "function") {
         return (commitResult as Promise<void>).then(() => {
           afterHistoryCommit();
+
           return this._commitPromise;
         });
       }
+
       afterHistoryCommit();
     }
 
     this._scroll.next = resetScroll ?? true;
+
     return this._commitPromise;
   }
 
@@ -1376,12 +1529,15 @@ export class RouterCore<
     ...rest
   }: any = {}): Promise<void> {
     let hrefIsUrl = false;
+
     if (href) {
       const first = href.charCodeAt(0);
+
       if (first !== 47 && first !== 46 && first !== 63 && first !== 35) {
         hrefIsUrl = URL.canParse(`${href}`);
       }
     }
+
     if (
       href &&
       to === undefined &&
@@ -1400,11 +1556,13 @@ export class RouterCore<
       !rest._isRedirect
     ) {
       const href0 = href.charCodeAt(0);
+
       // Path-relative hrefs (`./x`, `../y`, `z`) must go through resolvePath.
       if (href0 === 47 || href0 === 63 || href0 === 35) {
         return this.navigateHrefFast(href, rest);
       }
     }
+
     if (
       typeof to === "string" &&
       to.charCodeAt(0) === 47 &&
@@ -1428,8 +1586,10 @@ export class RouterCore<
       !slotRuntime?.o.has(this)
     ) {
       const fast = this.tryNavigateToFast(to, rest);
+
       if (fast) return fast;
     }
+
     return this.executeNavigateSlow({
       to,
       reloadDocument: hrefIsUrl ? true : reloadDocument,
@@ -1454,16 +1614,22 @@ export class RouterCore<
         href = href ?? location.publicHref;
         publicHref = publicHref ?? location.publicHref;
       }
+
       const reloadHref = !hrefIsUrl && publicHref ? publicHref : href;
+
       if (isDangerousProtocol(reloadHref, this.protocolAllowlist)) {
         if (process.env.NODE_ENV !== "production") {
           console.warn(`Blocked navigation to dangerous protocol: ${reloadHref}`);
         }
+
         return;
       }
+
       if (typeof document !== "undefined") window.location.assign(reloadHref);
+
       return;
     }
+
     return this.buildAndCommitLocation({ to, href, publicHref, ...rest });
   }
 
@@ -1474,8 +1640,10 @@ export class RouterCore<
   back() {
     if (!this.history.canGoBack()) {
       const parent = this.getParent(this.history.location);
+
       if (parent !== undefined) return this.history.replace(parent);
     }
+
     return this.history.back();
   }
   forward() {
@@ -1490,30 +1658,40 @@ export class RouterCore<
     const committedMatches = this._committed.length ? this._committed : this.state.matches;
     const preloads = this._preloads;
     const invalidIds = new Set<string>();
+
     const consider = (match: RouteMatch | undefined) => {
       if (match && (!filter || filter(match as any))) invalidIds.add(match.id);
     };
+
     for (let i = 0; i < committedMatches.length; i++) consider(committedMatches[i]);
+
     for (const id in this._cache) consider(this._cache[id]);
+
     if (preloads) {
       for (const preloadMatches of preloads.values()) {
         for (let i = 0; i < preloadMatches.length; i++) consider(preloadMatches[i]);
       }
     }
+
     const txMatches = this._tx?.[3];
+
     if (txMatches) {
       for (let i = 0; i < txMatches.length; i++) consider(txMatches[i]);
     }
+
     const discardedPreloads: Array<AbortController> = [];
+
     for (const [controller, matches] of preloads ?? []) {
       if (matches.some((match) => invalidIds.has(match.id))) {
         preloads!.delete(controller);
         discardedPreloads.push(controller);
       }
     }
+
     const invalidateMatch = (d: RouteMatch) => {
       if (invalidIds.has(d.id)) {
         const route = this.routesById[d.routeId] as AnyRoute;
+
         const next = {
           ...d,
           invalid: true,
@@ -1522,29 +1700,38 @@ export class RouterCore<
             ? ({ status: "pending", error: undefined } as const)
             : undefined),
         };
+
         (d as RouteMatch & { _flight?: any })._flight = undefined;
+
         return next;
       }
+
       return d;
     };
 
     this._committed = committedMatches.map(invalidateMatch);
+
     for (const id in this._cache) {
       const match = this._cache[id]!;
+
       if (invalidIds.has(id)) {
         match.invalid = true;
+
         if (opts?.forcePending) match.status = "pending";
       }
     }
+
     for (const id of invalidIds) {
       if (this._flights) delete this._flights[id];
     }
+
     for (const controller of discardedPreloads) {
       controller.abort();
     }
 
     this.shouldViewTransition = false;
     this._matchesByPath?.clear();
+
     return this.load({ sync: opts?.sync });
   }
 
@@ -1556,8 +1743,10 @@ export class RouterCore<
   private clearContextCache() {
     this._matchesByPath?.clear();
     const cached = this._cache;
+
     for (const id in cached) {
       const match = cached[id]!;
+
       if (match.isFetching || match.status === "pending" || match._flight) continue;
       delete cached[id];
     }
@@ -1570,77 +1759,108 @@ export class RouterCore<
     const filter = opts?.filter;
     const discarded: Array<RouteMatch> = [];
     const discardedIds: Array<string> = [];
+
     for (const id in cached) {
       const match = cached[id]!;
+
       if (!filter || filter(match as any)) {
         discardedIds.push(id);
         discarded.push(match);
       }
     }
+
     const abort: Array<AbortController> = [];
+
     for (const [controller, matches] of preloads ?? []) {
       if (!filter || matches.some(filter as any)) {
         abort.push(controller);
         discarded.push(...matches);
       }
     }
+
     for (const id of discardedIds) delete cached[id];
+
     for (const controller of abort) preloads?.delete(controller);
+
     for (const match of discarded as Array<RouteMatch & { _flight?: any }>) {
       const flight = match._flight;
       match._flight = undefined;
+
       if (flight && !--(flight as any)[2]) {
         const flights = this._flights;
+
         if (flights && flights[match.id] === flight) delete flights[match.id];
         abort.push(flight[1]!);
       }
     }
+
     for (const controller of abort) controller.abort();
   }
 
   load(opts?: { sync?: boolean; _signal?: AbortSignal; action?: any }): Promise<void> {
     this.updateLatestLocation();
+
     if (!opts?.action && this.canSkipSettledLoad()) {
       this._commitPromise?.resolve();
       this._commitPromise = undefined;
+
       return RESOLVED;
     }
+
     return Promise.resolve(importLoadClient(this, opts)).then(() => undefined);
   }
 
   private canSkipSettledLoad(): boolean {
     if (this._handoff || this._tx || this._refreshNextLoad || this._forcePending) return false;
+
     if ((this as any).forceOnLatestPrefetch) return false;
+
     if (this.stores?.status?.get() !== "idle") return false;
     const resolved = this.stores.resolvedLocation.get();
+
     if (!resolved || resolved.href !== this.latestLocation.href) return false;
     const matches = this._committed.length ? this._committed : this.stores.matches.get();
+
     if (!matches?.length) return false;
+
     for (let i = 0; i < matches.length; i++) {
       const match = matches[i]!;
+
       if (match.status !== "success" || match.invalid || match.isFetching) return false;
       const shouldReload = this.routesById[match.routeId]?.options?.shouldReload;
+
       if (shouldReload === true || typeof shouldReload === "function") return false;
     }
+
     return true;
   }
 
   private tryNavigateToFast(to: string, rest: any): Promise<void> | undefined {
     if (this.history.hasBlockers !== undefined && this.history.hasBlockers()) return;
+
     if ((this.history.location.state as any)?.__tempLocation) return;
+
     if (to.indexOf("?") !== -1 || to.indexOf("#") !== -1 || to.indexOf("{") !== -1) return;
     let resolved = to;
+
     if (to.indexOf("$") !== -1) {
       const params = rest.params;
+
       if (params == null || typeof params !== "object" || Array.isArray(params)) return;
       const keys = collectSimpleParamKeys(to);
+
       if (!keys) return;
+
       for (let i = 0; i < keys.length; i++) {
         const key = keys[i]!;
+
         if (!Object.hasOwn(params, key)) return;
+
         if (!isSimpleParamValue(params[key])) return;
       }
+
       const byPath = this.routesByPath;
+
       if (
         !routeAllowsSimpleNav(
           (byPath?.[to] ??
@@ -1651,6 +1871,7 @@ export class RouterCore<
       ) {
         return;
       }
+
       resolved = this.pathParamsDecoder
         ? interpolatePath({
             path: to,
@@ -1661,7 +1882,9 @@ export class RouterCore<
     } else if (rest.params != null) {
       return;
     }
+
     const trailing = rest.trailingSlash ?? this.options.trailingSlash;
+
     if (trailing) {
       resolved = resolvePath({
         base: "/",
@@ -1669,8 +1892,10 @@ export class RouterCore<
         trailingSlash: trailing,
       });
     }
+
     this.shouldViewTransition = rest.viewTransition;
     this._scroll.next = rest.resetScroll ?? true;
+
     return this.navigateHrefFast(resolved, rest);
   }
 
@@ -1679,6 +1904,7 @@ export class RouterCore<
     let searchStr: string;
     let hash: string;
     let hrefFull: string | undefined;
+
     if (isSimpleHref(href)) {
       pathname = href;
       searchStr = "";
@@ -1686,30 +1912,39 @@ export class RouterCore<
       hrefFull = href;
     } else {
       const currentIndex = this.history.location.state?.__TSR_index;
+
       const parsed = parseHref(href, {
         __TSR_index: rest.replace ? currentIndex : (currentIndex ?? 0) + 1,
       });
+
       searchStr = parsed.search;
       hash = decodePath(stripLeadingHash(parsed.hash)).path;
       pathname = decodePath(parsed.pathname).path;
       const href0 = href.charCodeAt(0);
+
       if (!parsed.pathname && this.latestLocation && (href0 === 63 || href0 === 35)) {
         pathname = this.latestLocation.pathname;
+
         if (href0 === 35) searchStr = this.latestLocation.searchStr;
         else if (!hash) hash = stripLeadingHash(this.latestLocation.hash);
       }
     }
+
     const trailing = rest.trailingSlash ?? this.options.trailingSlash;
+
     if (trailing) {
       pathname = resolvePath({
         base: "/",
         to: pathname || "/",
         trailingSlash: trailing,
       });
+
       if (pathname !== href) hrefFull = undefined;
     }
+
     hrefFull ??= encodePathLikeUrl(pathname) + searchStr + (hash ? `#${hash}` : "");
     const state = resolveBuildState(rest, this.latestLocation);
+
     const location: ParsedLocation = {
       href: hrefFull,
       publicHref: hrefFull,
@@ -1720,11 +1955,13 @@ export class RouterCore<
       state,
       external: false,
     };
+
     if (rest._redirects) {
       (location as ParsedLocation & { _redirects?: number })._redirects = rest._redirects;
     }
 
     const prev = this.latestLocation;
+
     const same =
       prev &&
       prev.pathname === pathname &&
@@ -1739,6 +1976,7 @@ export class RouterCore<
       this._pendingLocation = location;
       const id = ++this.loadId;
       const loaded = this.runLoad(location, id);
+
       if (loaded instanceof Promise) {
         return loaded.then(
           () => this.finishHrefNav(location),
@@ -1748,17 +1986,22 @@ export class RouterCore<
           },
         );
       }
+
       this.finishHrefNav(location);
+
       return RESOLVED;
     }
 
     const history = this.history;
+
     const historyOpts = {
       ignoreBlocker: rest.ignoreBlocker,
       simple: searchStr === "" && hash === "" && pathname === hrefFull,
     };
+
     this._committing++;
     let pushed: void | Promise<void>;
+
     try {
       pushed = rest.replace
         ? history.replace(hrefFull, state, historyOpts)
@@ -1773,11 +2016,13 @@ export class RouterCore<
       this._committing--;
       // Blockers may deny the commit; never publish a destination we did not land on.
       const historyLocation = history.location;
+
       const landed =
         historyLocation.href === hrefFull ||
         (decodePath(historyLocation.pathname).path === pathname &&
           (historyLocation.search || "") === (searchStr || "") &&
           decodePath(stripLeadingHash(historyLocation.hash)).path === hash);
+
       if (!landed) return RESOLVED;
 
       location.state = historyLocation.state;
@@ -1786,6 +2031,7 @@ export class RouterCore<
 
       const id = ++this.loadId;
       const loaded = this.runLoad(location, id);
+
       if (loaded instanceof Promise) {
         return loaded.then(
           () => this.finishHrefNav(location),
@@ -1795,7 +2041,9 @@ export class RouterCore<
           },
         );
       }
+
       this.finishHrefNav(location);
+
       return RESOLVED;
     };
 
@@ -1805,6 +2053,7 @@ export class RouterCore<
         throw err;
       });
     }
+
     return afterCommit();
   }
 
@@ -1816,8 +2065,11 @@ export class RouterCore<
 
   private runLoad(location: ParsedLocation, id: number): void | Promise<void> {
     const warm = warmLoadCached?.(this, location, id);
+
     if (warm === true) return;
+
     if (warm) return warm;
+
     return importLoadClient(this);
   }
 
@@ -1827,12 +2079,16 @@ export class RouterCore<
    */
   getPresentation(pathname: string): RoutePresentation {
     const routes = this.getMatchedRoutes(pathname)[0] as Array<AnyRoute>;
+
     for (let index = routes.length - 1; index >= 0; index--) {
       const options = routes[index]!.options as StackRouteOption | undefined;
       const presentation = options?.presentation;
+
       if (presentation === undefined) continue;
+
       return typeof presentation === "function" ? presentation() : presentation;
     }
+
     return "screen";
   }
 
@@ -1845,18 +2101,24 @@ export class RouterCore<
       Array<AnyRoute>,
       Record<string, string>,
     ];
+
     for (let index = routes.length - 1; index >= 0; index--) {
       const option = (routes[index]!.options as StackRouteOption | undefined)?.parent;
+
       if (option === undefined) continue;
       const parseSearch = this.options.parseSearch ?? defaultParseSearch;
+
       const parent: RouteParent | undefined =
         typeof option === "function"
           ? option({ params, search: parseSearch(location.search ?? "") })
           : option;
+
       if (parent === undefined) return undefined;
       const href = typeof parent === "string" ? parent : this.buildLocation(parent as any).href;
+
       return href === location.pathname + (location.search ?? "") ? undefined : href;
     }
+
     return undefined;
   }
 
@@ -1864,6 +2126,7 @@ export class RouterCore<
     const path = trimPathRight(pathname || "/");
     const cache = this.processedTree.matchedRoutesCache;
     const cached = cache?.[path];
+
     if (cached) return cached as unknown as ReturnType<GetMatchRoutesFn>;
 
     const exact = findRouteMatchFromTree(
@@ -1871,7 +2134,9 @@ export class RouterCore<
       path,
       this.options.caseSensitive ?? false,
     );
+
     let result: ReturnType<GetMatchRoutesFn>;
+
     if (exact?.length) {
       const last = exact[exact.length - 1]!;
       const branch = buildRouteBranch(last.route as AnyRoute);
@@ -1887,6 +2152,7 @@ export class RouterCore<
         this.options.caseSensitive ?? false,
         true,
       );
+
       if (match?.length) {
         const last = match[match.length - 1]!;
         result = [
@@ -1898,7 +2164,9 @@ export class RouterCore<
         result = [[this.routesById[rootRouteId]!], Object.create(null), undefined];
       }
     }
+
     if (cache) cache[path] = result as unknown as (typeof cache)[string];
+
     return result;
   }
 
@@ -1913,6 +2181,7 @@ export class RouterCore<
     } else if (locationHeader) {
       try {
         const url = new URL(locationHeader);
+
         if (this.origin && url.origin === this.origin) {
           const href = url.pathname + url.search + url.hash;
           redirect.options.href = href;
@@ -1946,20 +2215,25 @@ export class RouterCore<
     const dest = maybeOpts === undefined ? opts : { ...opts, ...maybeOpts };
     const options = maybeOpts ?? (opts as MatchRouteOptions);
     const isPending = this.stores?.status?.get?.() === "pending";
+
     if (options.pending && !isPending) return false;
     const pending = options.pending ?? !isPending;
+
     const baseLocation = pending
       ? this.latestLocation
       : (this.stores?.resolvedLocation?.get?.() ??
         this.stores?.location?.get?.() ??
         this.latestLocation);
+
     if (!dest.to) return !!(this.state?.matches?.length || this.stores?.matches?.get?.()?.length);
+
     const next = this.buildLocation({
       ...dest,
       params: dest.params || {},
       leaveParams: true,
       _fromLocation: dest._fromLocation || baseLocation,
     });
+
     const match = findSingleMatch(
       next.pathname,
       options.caseSensitive ?? dest.caseSensitive ?? this.options.caseSensitive ?? false,
@@ -1967,16 +2241,20 @@ export class RouterCore<
       baseLocation?.pathname ?? "",
       this.processedTree,
     );
+
     if (!match) return false;
+
     if (dest.params && !deepEqual(match.rawParams, dest.params, { partial: true })) {
       return false;
     }
+
     if (
       (options.includeSearch ?? dest.includeSearch ?? true) &&
       !deepEqual(baseLocation?.search ?? EMPTY_OBJ, next.search, { partial: true })
     ) {
       return false;
     }
+
     return match.rawParams;
   }
 
@@ -2010,8 +2288,11 @@ export class RouterCore<
             opts,
           )
         : this.matchRoutesInternal(pathnameOrNext, locationSearchOrOpts);
+
     const runtime = slotRuntime;
+
     if (!runtime?.o.has(this)) return matches;
+
     return runtime.m(
       this,
       typeof pathnameOrNext === "string"
@@ -2023,6 +2304,7 @@ export class RouterCore<
 
   private matchRoutesInternal(next: ParsedLocation, opts?: any): RouteMatch[] {
     const templateCache = this.processedTree.matchedTemplateCache;
+
     if (
       templateCache &&
       !this._hasSearchWork &&
@@ -2032,6 +2314,7 @@ export class RouterCore<
       !opts?._controller
     ) {
       const cached = templateCache[next.pathname];
+
       if (cached) return cloneCachedMatches(cached);
     }
 
@@ -2062,14 +2345,18 @@ export class RouterCore<
       const parentSearch = parentMatch?.search ?? next.search;
       const parentStrictSearch = parentMatch?._strictSearch;
       let preMatchSearch = parentSearch;
+
       let strictMatchSearch: Record<string, any> = parentStrictSearch
         ? { ...parentStrictSearch }
         : {};
+
       let searchError: any;
+
       if (route.options?.validateSearch) {
         try {
           const strictSearch =
             validateSearch(route.options.validateSearch, { ...parentSearch }) ?? undefined;
+
           preMatchSearch = { ...parentSearch, ...strictSearch };
           strictMatchSearch = { ...parentStrictSearch, ...strictSearch };
         } catch (err: any) {
@@ -2077,6 +2364,7 @@ export class RouterCore<
             err instanceof SearchParamError
               ? err
               : new SearchParamError(err?.message ?? String(err), { cause: err });
+
           if (opts?.throwOnError) throw searchParamError;
           preMatchSearch = parentSearch;
           strictMatchSearch = {};
@@ -2086,6 +2374,7 @@ export class RouterCore<
 
       let loaderDeps: any = "";
       let loaderDepsHash = "";
+
       if (route.options?.loaderDeps) {
         try {
           loaderDeps = route.options.loaderDeps({ search: preMatchSearch }) ?? "";
@@ -2098,21 +2387,25 @@ export class RouterCore<
 
       let interpolatedPath = route.fullPath;
       let usedParams: Record<string, unknown> | undefined;
+
       if (route.fullPath && route.fullPath.indexOf("$") !== -1) {
         const interpolated = interpolatePath({
           path: route.fullPath,
           params: rawParams,
           decoder: this.pathParamsDecoder,
         });
+
         interpolatedPath = interpolated.interpolatedPath;
         usedParams = interpolated.usedParams;
       }
 
       const matchId = route.id + interpolatedPath + loaderDepsHash;
+
       const previousMatch =
         committed[index]?.routeId === route.id
           ? committed[index]
           : committed.find((candidate) => candidate.routeId === route.id);
+
       const existingMatch =
         !reuseCachedMatches || (process.env.NODE_ENV !== "production" && opts?._rematerialize)
           ? undefined
@@ -2120,6 +2413,7 @@ export class RouterCore<
 
       strictParams = existingMatch?._strictParams ?? Object.assign(usedParams ?? {}, strictParams);
       let paramsError: unknown;
+
       if (!existingMatch) {
         try {
           extractStrictParams(route, strictParams ?? {});
@@ -2128,6 +2422,7 @@ export class RouterCore<
             isNotFound(err) || isRedirect(err)
               ? err
               : new PathParamError(err.message, { cause: err });
+
           if (opts?.throwOnError) throw paramsError;
         }
       }
@@ -2135,6 +2430,7 @@ export class RouterCore<
       const cause = previousMatch ? "stay" : "enter";
       const needsLoad = routeNeedsLoad(route);
       let match: RouteMatch;
+
       if (existingMatch) {
         match = {
           ...existingMatch,
@@ -2180,6 +2476,7 @@ export class RouterCore<
           ssr: (isServer ?? this.isServer) ? undefined : route.options?.ssr,
         } as RouteMatch;
       }
+
       match._notFound = notFoundRouteId === route.id;
       matches[index] = match;
     }
@@ -2188,6 +2485,7 @@ export class RouterCore<
       const match = matches[index]!;
       match.params =
         match.cause === "stay" ? nullReplaceEqualDeep(match.params, strictParams) : strictParams!;
+
       if (opts?._controller) match.context = {};
     }
 
@@ -2200,6 +2498,7 @@ export class RouterCore<
       !opts?._controller
     ) {
       const snapshot = new Array(matches.length);
+
       for (let i = 0; i < matches.length; i++) snapshot[i] = omitUserMatchFields(matches[i]!);
       templateCache[next.pathname] = snapshot;
     }
@@ -2214,11 +2513,15 @@ export class RouterCore<
    */
   dispose() {
     this._detachHistory();
+
     for (const match of this.state.matches) match.abortController?.abort();
+
     for (const match of this.state.pendingMatches ?? []) match.abortController?.abort();
+
     for (const controller of this._preloads?.keys() ?? []) controller.abort();
     // The navigation in flight and the loaders it shares, before their references go.
     this._tx?.[0 /* controller */]?.abort();
+
     for (const flight of Object.values(this._flights ?? {})) flight?.[1 /* controller */]?.abort();
     // Whoever awaits a navigation of this router must not wait forever.
     this._commitPromise?.resolve();
@@ -2253,11 +2556,14 @@ export class RouterCore<
   }: NavigateOptions & CommitLocationOptions & { _redirects?: number; href?: string } = {}) {
     if (href) {
       const currentIndex = this.history.location.state?.__TSR_index;
+
       const parsed = parseHref(href, {
         __TSR_index: replace ? currentIndex : (currentIndex ?? 0) + 1,
       });
+
       if (this.rewrite) {
         const path = parsed.pathname;
+
         const rewritePath =
           path && path.charCodeAt(0) !== 47
             ? resolvePath({
@@ -2266,10 +2572,12 @@ export class RouterCore<
                 trailingSlash: (this.options.trailingSlash as any) ?? "never",
               })
             : path || "/";
+
         rest.to = executeRewriteInput(this.rewrite, new URL(rewritePath, this.origin)).pathname;
       } else {
         rest.to = parsed.pathname;
       }
+
       rest.search = (this.options.parseSearch ?? defaultParseSearch)(parsed.search);
       rest.hash = stripLeadingHash(parsed.hash || "");
     }
@@ -2278,9 +2586,11 @@ export class RouterCore<
       ...(rest as any),
       _includeValidateSearch: this._hasSearchWork || !!rest._includeValidateSearch,
     }) as ParsedLocation & { _redirects?: number };
+
     if (_redirects) location._redirects = _redirects;
 
     this._pendingLocation = location;
+
     const commitPromise = this.commitLocation({
       ...location,
       viewTransition,
@@ -2289,9 +2599,11 @@ export class RouterCore<
       hashScrollIntoView,
       ignoreBlocker,
     });
+
     queueMicrotask(() => {
       if (this._pendingLocation === location) this._pendingLocation = undefined;
     });
+
     return commitPromise;
   }
 }
@@ -2318,12 +2630,14 @@ function resolveBuildPath(
     : currentMatch
       ? router.routesById[currentMatch.routeId]
       : undefined;
+
   const fromPath =
     dest.unsafeRelative === "path"
       ? (current?.pathname ?? "/")
       : (fromRoute?.fullPath ?? dest.from ?? current?.pathname ?? "/");
 
   let to = dest.to;
+
   if (to === undefined || to === ".") {
     // `params: false` is a real spec (clear inherited params) and must still
     // rebuild from the route template. Only a missing spec keeps the pathname.
@@ -2334,34 +2648,42 @@ function resolveBuildPath(
           ? fromPath
           : (current?.pathname ?? fromPath);
   }
+
   if (typeof to !== "string") to = current?.pathname ?? "/";
 
   const currentParams = Object.assign(Object.create(null), currentMatch?.params ?? EMPTY_OBJ);
+
   if (current?.pathname && router.processedTree) {
     const found = findRouteMatch(
       router.processedTree,
       current.pathname,
       router.options.caseSensitive ?? false,
     );
+
     const foundParams = found?.[found.length - 1]?.params;
+
     if (foundParams) {
       for (const key in foundParams) {
         if (currentParams[key] == null) currentParams[key] = foundParams[key];
       }
     }
   }
+
   const nextParams = resolveNextParams(dest.params, currentParams);
 
   const destRouteHint =
     typeof to === "string" ? router.routesByPath?.[trimPathRight(to)] : undefined;
+
   const stringifyRoutes = destRouteHint
     ? buildRouteBranch(destRouteHint as AnyRoute)
     : currentMatch
       ? buildRouteBranch(router.routesById[currentMatch.routeId] as AnyRoute)
       : [];
+
   if (stringifyRoutes.length && nextParams) {
     for (const route of stringifyRoutes) {
       const fn = route.options?.params?.stringify ?? route.options?.stringifyParams;
+
       if (fn) {
         try {
           Object.assign(nextParams, fn(nextParams));
@@ -2373,6 +2695,7 @@ function resolveBuildPath(
   }
 
   let interpolated = to;
+
   if (!dest.leaveParams && typeof to === "string" && to.includes("$")) {
     interpolated = interpolatePath({
       path: to,
@@ -2381,6 +2704,7 @@ function resolveBuildPath(
     }).interpolatedPath;
   } else if (dest.params && !dest.to && !dest.leaveParams) {
     const template = currentMatch ? router.routesById[currentMatch.routeId]?.fullPath : undefined;
+
     if (template) {
       interpolated = interpolatePath({
         path: template,
@@ -2391,11 +2715,13 @@ function resolveBuildPath(
   }
 
   const interpolatedInput = interpolated;
+
   let resolved = resolvePath({
     base: fromPath || "/",
     to: interpolated || "/",
     trailingSlash: (router.options.trailingSlash as any) ?? "never",
   });
+
   if (resolved !== interpolatedInput && resolved.includes("$")) {
     resolved = interpolatePath({
       path: resolved,
@@ -2403,6 +2729,7 @@ function resolveBuildPath(
       decoder: router.pathParamsDecoder,
     }).interpolatedPath;
   }
+
   return { resolved, destRouteHint };
 }
 
@@ -2414,12 +2741,15 @@ function resolveBuildSearch(
 ) {
   const currentSearch = { ...(current?.search ?? EMPTY_OBJ) };
   const destRoute = router.routesByPath?.[trimPathRight(resolved)] as AnyRoute | undefined;
+
   const destRoutes = destRoute
     ? buildRouteBranch(destRoute)
     : router._hasSearchWork && router.processedTree
       ? (router.getMatchedRoutes(resolved)[0] as AnyRoute[])
       : [];
+
   const fromLocation = dest._fromLocation as ParsedLocation | undefined;
+
   const fromRoutes =
     fromLocation?.pathname && router.processedTree
       ? (router.getMatchedRoutes(fromLocation.pathname)[0] as AnyRoute[])
@@ -2428,6 +2758,7 @@ function resolveBuildSearch(
             .map((match: RouteMatch) => router.routesById[match.routeId])
             .filter(Boolean)
         : destRoutes;
+
   for (const route of fromRoutes as AnyRoute[]) {
     try {
       Object.assign(currentSearch, validateSearch(route.options?.validateSearch, currentSearch));
@@ -2435,7 +2766,9 @@ function resolveBuildSearch(
       // ignore, matchRoutes reports the error
     }
   }
+
   let nextSearch: Record<string, any>;
+
   if (destRoutes.length > 0) {
     nextSearch = applySearchMiddleware(
       currentSearch,
@@ -2454,8 +2787,10 @@ function resolveBuildSearch(
   if (dest._includeValidateSearch && router.options.search?.strict) {
     const validatedSearch: Record<string, any> = {};
     const routes = destRoutes.length ? destRoutes : (fromRoutes as AnyRoute[]);
+
     for (const route of routes) {
       if (!route.options?.validateSearch) continue;
+
       try {
         Object.assign(
           validatedSearch,
@@ -2468,17 +2803,22 @@ function resolveBuildSearch(
         // matchRoutes reports the error
       }
     }
+
     nextSearch = validatedSearch;
   }
+
   return slotRuntime?.a(router, dest, currentSearch, nextSearch) ?? nextSearch;
 }
 
 function resolveBuildHash(dest: any, current: ParsedLocation | undefined) {
   const currentHash = stripLeadingHash(current?.hash ?? "");
   const hash = dest.hash;
+
   if (hash === true) return currentHash;
+
   if (hash === undefined) return dest.to ? "" : currentHash;
   const result = typeof hash === "function" ? (hash(currentHash) ?? "") : hash;
+
   return stripLeadingHash(typeof result === "string" ? result : String(result));
 }
 
@@ -2491,15 +2831,18 @@ function resolveBuildState(dest: any, current: ParsedLocation | undefined) {
           ? dest.state(current?.state ?? {})
           : dest.state
         : {};
+
   return nextState ?? {};
 }
 
 function warnBuildLocationMismatch(router: any, resolved: string, destRouteHint: AnyRoute) {
   try {
     const foundRoute = router.getMatchedRoutes(resolved)[2];
+
     if (foundRoute && foundRoute.id !== destRouteHint.id) {
       const destPath = trimPathRight(destRouteHint.fullPath || destRouteHint.path || "");
       const foundPath = trimPathRight(foundRoute.fullPath || foundRoute.path || "");
+
       if (destPath === foundPath) return;
       console.warn(
         `Generated path "${resolved}" for route "${destRouteHint.id}" matched route "${foundRoute.id}" instead. This can happen when multiple route templates resolve to the same URL. Use the route template that matches the intended route, or adjust params.stringify if it changed the target path.`,
@@ -2516,10 +2859,13 @@ function applyBuildMask(router: any, dest: any, location: ParsedLocation) {
       from: dest.from,
       ...dest.mask,
     });
+
     return;
   }
+
   if (!router.options.routeMasks?.length || !router.processedTree) return;
   const match = findFlatMatch(location.pathname, router.processedTree);
+
   if (!match) return;
   const params = Object.assign(Object.create(null), match.rawParams);
   const { from: _from, params: maskParams, ...maskProps } = match.route;
@@ -2532,6 +2878,7 @@ function applyBuildMask(router: any, dest: any, location: ParsedLocation) {
 
 function setupWindowScroll(router: AnyRouter) {
   const scroll = router._scroll;
+
   if (scroll.reset) return;
   scroll.reset = true;
 
@@ -2550,12 +2897,15 @@ function setupWindowScroll(router: AnyRouter) {
       const scrollOptions = { top: 0, left: 0, behavior };
       scrollTo(scrollOptions);
       const selectors = router.options.scrollToTopSelectors;
+
       if (selectors) {
         for (const selector of selectors) {
           if (selector === "window") continue;
+
           try {
             const element =
               typeof selector === "function" ? selector() : document.querySelector(selector);
+
             element?.scrollTo(scrollOptions);
           } catch {
             // Invalid selector.
@@ -2572,12 +2922,15 @@ function setupWindowScroll(router: AnyRouter) {
 
 function applyBuildRewrite(router: any, location: ParsedLocation) {
   if (!router.rewrite) return;
+
   const url = new URL(
     `${location.pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ""}`,
     router.origin,
   );
+
   const rewrittenUrl = executeRewriteOutput(router.rewrite, url);
   location.href = url.href.replace(url.origin, "");
+
   if (rewrittenUrl.origin !== router.origin) {
     location.publicHref = rewrittenUrl.href;
     location.external = true;
@@ -2606,6 +2959,7 @@ function omitUserMatchFields(match: RouteMatch): RouteMatch {
 function cloneCachedMatches(cached: RouteMatch[]): RouteMatch[] {
   const now = Date.now();
   const out = new Array(cached.length);
+
   for (let i = 0; i < cached.length; i++) {
     const match = omitUserMatchFields(cached[i]!);
     out[i] = {
@@ -2617,15 +2971,18 @@ function cloneCachedMatches(cached: RouteMatch[]): RouteMatch[] {
       isFetching: false,
     };
   }
+
   return out;
 }
 
 function isPlainAsciiPath(path: string) {
   for (let i = 0; i < path.length; i++) {
     const c = path.charCodeAt(i);
+
     // Reject control/space/DEL/non-ASCII, plus '%' and '\\' so we can skip decode/encode.
     if (c <= 0x20 || c === 0x7f || c > 0x7f || c === 37 || c === 92) return false;
   }
+
   return true;
 }
 
@@ -2635,15 +2992,19 @@ function stripLeadingHash(hash: string) {
 
 function isSimpleHref(href: string) {
   const len = href.length;
+
   if (len === 0 || href.charCodeAt(0) !== 47 || (len > 1 && href.charCodeAt(1) === 47)) {
     return false;
   }
+
   for (let i = 1; i < len; i++) {
     const c = href.charCodeAt(i);
+
     if (c <= 0x20 || c >= 0x7f || c === 37 || c === 92 || c === 63 || c === 35) {
       return false;
     }
   }
+
   return true;
 }
 
@@ -2658,8 +3019,10 @@ function parseHistoryLocation(
     const hash = location.hash;
     const hashValue = stripLeadingHash(hash);
     const pathname = location.pathname;
+
     if (!location.search && parseSearch === defaultParseSearch) {
       const href = hash ? pathname + hash : pathname;
+
       return {
         href,
         publicHref: href,
@@ -2671,8 +3034,10 @@ function parseHistoryLocation(
         state: previous ? replaceEqualDeep(previous.state, location.state) : location.state,
       };
     }
+
     const parsedSearch = parseSearch(location.search);
     const searchStr = stringifySearch(parsedSearch);
+
     return {
       href: pathname + searchStr + hash,
       publicHref: pathname + searchStr + hash,
@@ -2684,6 +3049,7 @@ function parseHistoryLocation(
       state: previous ? replaceEqualDeep(previous.state, location.state) : location.state,
     };
   }
+
   const fullUrl = new URL(location.href, router.origin);
   const url = executeRewriteInput(router.rewrite, fullUrl);
   const parsedSearch = parseSearch(url.search);
@@ -2691,6 +3057,7 @@ function parseHistoryLocation(
   const pathname = decodePath(url.pathname).path;
   const hashValue = decodePath(stripLeadingHash(url.hash)).path;
   const href = encodePathLikeUrl(pathname) + searchStr + (hashValue ? `#${hashValue}` : "");
+
   return {
     href,
     publicHref: router.rewrite ? location.href : href,
@@ -2712,17 +3079,23 @@ const CONTEXT_COMPARE_MAX_DEPTH = 4;
  */
 function sameContext(prev: any, next: any, depth = 0): boolean {
   if (prev === next) return true;
+
   if (depth === CONTEXT_COMPARE_MAX_DEPTH) return false;
+
   if (!isPlainObject(prev) || !isPlainObject(next)) return false;
   let keys = 0;
+
   for (const key in next) {
     if (!hasOwn.call(next, key)) continue;
     keys++;
+
     if (!hasOwn.call(prev, key) || !sameContext(prev[key], next[key], depth + 1)) return false;
   }
+
   for (const key in prev) {
     if (hasOwn.call(prev, key)) keys--;
   }
+
   return keys === 0;
 }
 
@@ -2748,19 +3121,30 @@ export type ControllablePromise<T = any> = Promise<T> & {
   resolve: (value: T) => void;
   reject: (value?: any) => void;
 };
+
 export type InjectedHtmlEntry = Promise<string>;
+
 export type DefaultRemountDepsFn<T = any> = (opts: any) => any;
+
 export type SSROption = boolean | "data-only";
+
 export type AnyRouterWithContext<T = any> = AnyRouter;
+
 export type LocationRewrite = {
   input?: LocationRewriteFunction;
   output?: LocationRewriteFunction;
 };
+
 export type LocationRewriteFunction = ({ url }: { url: URL }) => undefined | string | URL;
+
 export type UpdateFn = any;
+
 export type StartTransitionFn = (fn: () => void) => any;
+
 export type ViewTransitionOptions = any;
+
 export type Constrain<T, C> = T extends C ? T : C;
+
 export type RegisteredConfigType<TRegister, TKey> = TRegister extends {
   config: infer TConfig;
 }

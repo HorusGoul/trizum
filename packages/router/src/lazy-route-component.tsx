@@ -26,7 +26,9 @@ export function lazyRouteComponent<T extends Record<string, any>, TKey extends k
             loadPromise = undefined;
             (lazyComp as any).preload = undefined;
           }
+
           comp = res[exportName ?? "default"];
+
           return undefined;
         })
         .catch((err) => {
@@ -40,6 +42,7 @@ export function lazyRouteComponent<T extends Record<string, any>, TKey extends k
 
     return loadPromise;
   };
+
   const lazyComp = function Lazy(props: any) {
     if (error) {
       // A missing module can mean that a newer deployment replaced the URL.
@@ -51,6 +54,7 @@ export function lazyRouteComponent<T extends Record<string, any>, TKey extends k
         typeof sessionStorage !== "undefined"
       ) {
         const storageKey = `tanstack_router_reload:${error.message}`;
+
         if (!sessionStorage.getItem(storageKey)) {
           sessionStorage.setItem(storageKey, "1");
           window.location.reload();
@@ -58,6 +62,7 @@ export function lazyRouteComponent<T extends Record<string, any>, TKey extends k
           throw new Promise(() => {});
         }
       }
+
       throw error;
     }
 

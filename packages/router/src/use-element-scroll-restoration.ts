@@ -18,6 +18,7 @@ export function useElementScrollRestoration(
   });
 
   if (!opts?.id && !opts?.getElement) return undefined;
+
   return getElementScrollRestorationEntry(router, {
     id: opts.id,
     getElement: opts.getElement,

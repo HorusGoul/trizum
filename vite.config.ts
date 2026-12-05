@@ -95,7 +95,6 @@ const routerForkPendingRules = {
   "anti-slop/no-unknown-parameters": "off",
   "anti-slop/no-unknown-returns": "off",
   "anti-slop/no-unsafe-dictionary-type": "off",
-  "anti-slop/require-readable-spacing": "off",
   "anti-slop/require-safety-comment-for-type-assertion": "off",
   "no-console": "off",
   "react/exhaustive-deps": "off",
@@ -106,7 +105,6 @@ const routerForkPendingRules = {
   "typescript/no-floating-promises": "off",
   "typescript/no-redundant-type-constituents": "off",
   "typescript/no-this-alias": "off",
-  "typescript/no-useless-empty-export": "off",
   "typescript/unbound-method": "off",
   "vitest/require-mock-type-parameters": "off",
 } as const;

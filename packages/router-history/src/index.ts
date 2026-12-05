@@ -14,7 +14,11 @@ export type {
 } from "./types";
 
 export { createHistory } from "./create";
+
 export { createBrowserHistory } from "./browser";
+
 export { createHashHistory } from "./hash";
+
 export { createMemoryHistory } from "./memory";
+
 export { parseHref } from "./parse";

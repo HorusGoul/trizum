@@ -13,6 +13,7 @@ test("accepts an explicit router without a provider", () => {
       router,
       select: (state) => state.location.pathname,
     });
+
     return <span>{pathname}</span>;
   }
 

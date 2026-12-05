@@ -26,6 +26,7 @@ describe("segment-tree deep optional bitmask", () => {
 
   it("matches pathless route groups and slot layouts with param parsers in segment tree", () => {
     const root = createRootRoute();
+
     const auth = createRoute({
       getParentRoute: () => root,
       id: "(auth)",
@@ -33,10 +34,12 @@ describe("segment-tree deep optional bitmask", () => {
         parse: (params: any) => params,
       },
     });
+
     const login = createRoute({
       getParentRoute: () => auth,
       path: "/login",
     });
+
     root.addChildren([auth.addChildren([login])]);
     const { processedTree } = processRouteTree(root as any);
     const match = findRouteMatch("/login", processedTree);

@@ -15,6 +15,7 @@ export function renderRouteNotFound(router: AnyRouter, route: AnyRoute, data: an
   if (!route.options.notFoundComponent) {
     if (router.options.defaultNotFoundComponent) {
       const notFoundElement = <router.options.defaultNotFoundComponent {...data} />;
+
       return process.env.NODE_ENV !== "production"
         ? wrapInNonRouteComponentContext(notFoundElement, "notFoundComponent")
         : notFoundElement;
@@ -30,6 +31,7 @@ export function renderRouteNotFound(router: AnyRouter, route: AnyRoute, data: an
   }
 
   const notFoundElement = <route.options.notFoundComponent {...data} />;
+
   return process.env.NODE_ENV !== "production"
     ? wrapInNonRouteComponentContext(notFoundElement, "notFoundComponent")
     : notFoundElement;

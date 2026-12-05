@@ -11,17 +11,20 @@ const slotOutlets = new Map<string, typeof Outlet>();
 
 function slotOutlet(name: string) {
   let SlotOutlet = slotOutlets.get(name);
+
   if (!SlotOutlet) {
     SlotOutlet = ((props?: React.ComponentProps<typeof Outlet>) => (
       <Outlet slot={name} {...props} />
     )) as typeof Outlet;
     slotOutlets.set(name, SlotOutlet);
   }
+
   return SlotOutlet;
 }
 
 export function createSlotRoute(options: any = {}) {
   attachSlots();
+
   return markSlotRoute(
     createRoute({
       ...options,
@@ -41,10 +44,13 @@ export function Slots({
   attachSlots();
   const router = useRouter();
   const routeId = useContext(matchContext) as string;
+
   const matches = useRouterState({
     select: (state) => state.matches as AnyRouteMatch[],
   });
+
   const route = router.routesById[routeId];
+
   return children(
     listParentSlots(route as any, matches).map((slot) =>
       Object.assign(slot, { Outlet: slotOutlet(slot.name) }),
@@ -59,18 +65,25 @@ function resolveSlotOutlet(
   props?: { slot?: string; fallback?: React.ReactNode },
 ) {
   const slot = props?.slot;
+
   if (slot) {
     for (let i = 0; i < matches.length; i++) {
       const item = matches[i]!;
+
       if (item.slot === slot && item.slotParentId === routeId) return { id: item.routeId };
     }
+
     return { e: props?.fallback ?? null };
   }
+
   const parentSlot = matches[parentIndex]?.slot;
+
   for (let i = parentIndex + 1; i < matches.length; i++) {
     const item = matches[i]!;
+
     if (parentSlot ? item.slot === parentSlot : !item.slot) return { id: item.routeId };
   }
+
   return {};
 }
 

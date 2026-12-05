@@ -28,6 +28,7 @@ export class CatchNotFound extends Component<
     if (this.state.error) {
       return this.props.fallback?.(this.state.error) ?? <DefaultGlobalNotFound />;
     }
+
     return this.props.children;
   }
 }

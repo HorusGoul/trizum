@@ -7,17 +7,21 @@ function setup(initialEntry: string) {
   const root = createRootRoute({
     validateSearch: (search: Record<string, unknown>) => search,
   } as any);
+
   const posts = createRoute({
     getParentRoute: () => root,
     path: "/posts",
     loader: () => "posts",
   });
+
   const about = createRoute({
     getParentRoute: () => root,
     path: "/about",
     loader: () => "about",
   });
+
   root.addChildren([posts, about] as any);
+
   return createRouter({
     routeTree: root as any,
     history: createMemoryHistory({ initialEntries: [initialEntry] }),

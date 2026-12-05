@@ -5,11 +5,14 @@ import { createRouter } from "../src/router";
 
 test("updating caseSensitive rebuilds the matcher", () => {
   const root = createRootRoute();
+
   const users = createRoute({
     getParentRoute: () => root,
     path: "/Users/$id",
   });
+
   root.addChildren([users]);
+
   const router = createRouter({
     routeTree: root,
     history: createMemoryHistory(),

@@ -36,6 +36,7 @@ export function useMatchRoute<TRouter extends AnyRouter = RegisteredRouter>(): <
 ) => false | Expand<ResolveRoute<TRouter, TFrom, TTo>["types"]["allParams"]> {
   const router = useRouter();
   const revision = useStore((router.stores as any).matchRoute ?? router.stores.state);
+
   return useCallback(
     function matchCurrentRoute(opts: any = {}) {
       return router.matchRoute(opts);
@@ -65,8 +66,10 @@ export function MatchRoute<
 >(props: MakeMatchRouteOptions<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>): any {
   const matchRoute = useMatchRoute();
   const params = matchRoute(props as any) as boolean;
+
   if (typeof props.children === "function") {
     return (props.children as any)(params);
   }
+
   return params ? props.children : null;
 }

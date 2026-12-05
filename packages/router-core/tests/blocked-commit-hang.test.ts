@@ -12,16 +12,20 @@ describe("blocked commitLocation settles", () => {
     const posts = createRoute({ getParentRoute: () => root, path: "/posts" });
     root.addChildren([about, posts] as any);
     const history = createMemoryHistory({ initialEntries: ["/about"] });
+
     const router = createRouter({
       routeTree: root as any,
       history,
       isServer: true,
     });
+
     await router.load();
+
     // Match app usage: history subscribers drive loads after successful commits.
     const unsub = history.subscribe(() => {
       void router.load();
     });
+
     history.block({ blockerFn: () => true });
 
     const result = await Promise.race([

@@ -108,41 +108,51 @@ const DEST_KEYS = [
 
 function destFromLinkProps(props: Record<string, unknown>): Record<string, unknown> {
   const dest: Record<string, unknown> = {};
+
   for (const key of DEST_KEYS) {
     const value = props[key];
+
     if (value !== undefined) dest[key] = value;
   }
+
   // A real `to` must win over leftover/placeholder `href` (`#`, Next wrappers).
   // `buildLocation({ href })` otherwise replaces `to` with the href pathname.
   if (dest.to != null && dest.href != null) {
     delete dest.href;
   }
+
   return dest;
 }
 
 function omitInternalKeys(props: Record<string, unknown>) {
   const out: Record<string, unknown> = { ...props };
+
   for (const key of INTERNAL_LINK_KEYS) {
     delete out[key];
   }
+
   return out;
 }
 
 function isSafeInternal(to: unknown) {
   if (typeof to !== "string") return false;
   const zero = to.charCodeAt(0);
+
   if (zero === 47) return to.charCodeAt(1) !== 47;
+
   return zero === 46;
 }
 
 function useValueStable<T>(value: T): T {
   const ref = useRef(value);
+
   // `ignoreUndefined: false` is required: an explicit `undefined` clears an
   // inherited param or search key, so `{}` and `{ category: undefined }` build
   // different locations and must not be treated as equal here.
   if (!deepEqual(ref.current, value, { ignoreUndefined: false })) {
     ref.current = value;
   }
+
   return ref.current;
 }
 
@@ -152,9 +162,11 @@ function compareLinkState(a: LinkState, b: LinkState) {
 
 function blockDangerousLink(href: string, protocolAllowlist: AnyRouter["protocolAllowlist"]) {
   if (!isDangerousProtocol(href, protocolAllowlist)) return false;
+
   if (process.env.NODE_ENV !== "production") {
     console.warn(`Blocked Link with dangerous protocol: ${href}`);
   }
+
   return true;
 }
 
@@ -166,10 +178,13 @@ function resolveExternalLink(
   if (hrefOption?.external) {
     return blockDangerousLink(hrefOption.href, protocolAllowlist) ? undefined : hrefOption.href;
   }
+
   if (isSafeInternal(to) || typeof to !== "string" || to.indexOf(":") === -1) {
     return undefined;
   }
+
   if (!URL.canParse(to) || blockDangerousLink(to, protocolAllowlist)) return undefined;
+
   return to;
 }
 
@@ -182,15 +197,18 @@ function resolveIsActive(
   isExternal: boolean,
 ): boolean {
   if (isExternal) return false;
+
   if (activeOptions?.exact) {
     if (!exactPathTest(location.pathname, next.pathname, basepath)) return false;
   } else {
     const currentPathSplit = removeTrailingSlash(location.pathname, basepath);
     const nextPathSplit = removeTrailingSlash(next.pathname, basepath);
+
     const pathIsFuzzyEqual =
       currentPathSplit.startsWith(nextPathSplit) &&
       (currentPathSplit.length === nextPathSplit.length ||
         currentPathSplit[nextPathSplit.length] === "/");
+
     if (!pathIsFuzzyEqual) return false;
   }
 
@@ -199,12 +217,14 @@ function resolveIsActive(
       partial: !activeOptions?.exact,
       ignoreUndefined: !activeOptions?.explicitUndefined,
     });
+
     if (!searchTest) return false;
   }
 
   if (activeOptions?.includeHash) {
     return isHydrated && location.hash === next.hash;
   }
+
   return true;
 }
 
@@ -215,9 +235,11 @@ function getHrefOption(
   disabled: boolean | undefined,
 ) {
   if (disabled) return undefined;
+
   if (external) {
     return { href: publicHref ?? "", external: true as const };
   }
+
   return {
     href: history.createHref(publicHref ?? "") || "/",
     external: false as const,
@@ -227,6 +249,7 @@ function getHrefOption(
 type LinkState = [href: string | undefined, externalLink: string | undefined, isActive: boolean];
 
 const timeoutMap = new WeakMap<object, ReturnType<typeof setTimeout>>();
+
 const cancelPreload = (eventTarget: object) => {
   clearTimeout(timeoutMap.get(eventTarget));
   timeoutMap.delete(eventTarget);
@@ -235,6 +258,7 @@ const cancelPreload = (eventTarget: object) => {
 const composeHandlers = (handlers: Array<undefined | EventHandler<any>>) => (e: SyntheticEvent) => {
   for (const handler of handlers) {
     if (!handler) continue;
+
     if (e.defaultPrevented) return;
     handler(e);
   }
@@ -292,6 +316,7 @@ function useLinkPropsImpl(
   const stableSearch = useValueStable(options.search);
   const stableParams = useValueStable(options.params);
   const stableActiveOptions = useValueStable(activeOptions);
+
   const _options = useMemo(
     () => destFromLinkProps(options as Record<string, unknown>),
     // Destination identity is pinned to these fields so inline params/search
@@ -325,6 +350,7 @@ function useLinkPropsImpl(
   const selectLinkState = useCallback(
     (state: { location: ParsedLocation }): LinkState => {
       const location = state.location;
+
       const next = router.buildLocation({
         _fromLocation: location,
         ..._options,
@@ -389,7 +415,9 @@ function useLinkPropsImpl(
     options.reloadDocument || externalLink || disabled
       ? false
       : (userPreload ?? router.options.defaultPreload);
+
   const preloadDelay = userPreloadDelay ?? router.options.defaultPreloadDelay ?? 0;
+
   const preloadProximity =
     preload === "intent"
       ? (userPreloadIntentProximity ?? router.options.defaultPreloadIntentProximity ?? 0)
@@ -406,6 +434,7 @@ function useLinkPropsImpl(
     (e?: MouseEvent | FocusEvent | IntersectionObserverEntry) => {
       if (!e) {
         cancelPreload(innerRef);
+
         return;
       }
 
@@ -413,11 +442,13 @@ function useLinkPropsImpl(
         if ((e as IntersectionObserverEntry).isIntersecting === false) {
           cancelPreload(innerRef);
         }
+
         return;
       }
 
       if (!preloadDelay) {
         doPreload();
+
         return;
       }
 
@@ -439,6 +470,7 @@ function useLinkPropsImpl(
 
   useEffect(() => {
     if (hasRenderFetched.current) return;
+
     if (preload === "render") {
       doPreload();
       hasRenderFetched.current = true;
@@ -448,6 +480,7 @@ function useLinkPropsImpl(
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (disabled) {
       e.preventDefault();
+
       return;
     }
 
@@ -502,6 +535,7 @@ function useLinkPropsImpl(
       cancelPreload(innerRef);
     }
   };
+
   // With a proximity radius, pointer cancellation belongs to the radius exit:
   // leaving the element while still within range must keep the preload. Blur
   // has no radius, so tabbing away always clears a focus-scheduled preload.
@@ -545,8 +579,10 @@ export const Link = forwardRef<Element, any>(function LinkImpl(props, ref) {
     const { disabled: _, ...anchorProps } = linkProps as ComponentPropsWithRef<"a"> & {
       disabled?: boolean;
     };
+
     return createElement("a", anchorProps, children);
   }
+
   return createElement(_asChild, linkProps, children);
 }) as unknown as import("./link-types").LinkComponent<"a">;
 

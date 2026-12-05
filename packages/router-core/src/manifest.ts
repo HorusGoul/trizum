@@ -1,4 +1,5 @@
 export type AssetCrossOrigin = "anonymous" | "use-credentials";
+
 export type ScriptFormat = "module" | "iife";
 
 export const DEV_STYLES_ATTR = "data-tanstack-router-dev-styles";
@@ -136,15 +137,19 @@ export function appendUniqueUserTags(
 
   if (tags.length === 1) {
     target.push(tags[0]!);
+
     return;
   }
 
   const seen = new Set<string>();
+
   for (const tag of tags) {
     const key = JSON.stringify(tag);
+
     if (seen.has(key)) {
       continue;
     }
+
     seen.add(key);
     target.push(tag);
   }

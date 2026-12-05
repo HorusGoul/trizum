@@ -24,24 +24,32 @@ export function runBlockerChain(
 ): void | Promise<void> {
   const step = (start: number): void | Promise<void> => {
     if (isStale()) return;
+
     for (let i = start; i < blockers.length; i++) {
       const result = blockers[i]!.blockerFn(blockerArgs);
+
       if (result != null && typeof (result as Promise<unknown>).then === "function") {
         return (result as Promise<unknown>).then((isBlocked) => {
           if (isBlocked) {
             onBlocked?.();
+
             return;
           }
+
           return step(i + 1);
         });
       }
+
       if (result) {
         onBlocked?.();
+
         return;
       }
     }
+
     task();
   };
+
   return step(0);
 }
 
@@ -70,6 +78,7 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
   const notify = (action: SubscriberHistoryAction) => {
     const previousIndex = location.state[STATE_INDEX];
     location = opts.getLocation();
+
     // A pop takes ownership only once it has actually landed. opts.back, opts.go,
     // and opts.forward can return before the pop is applied, and a popstate
     // blocker may still reject it, so claiming ownership at call time would retire
@@ -86,8 +95,10 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
     ) {
       committedNavigationId = ++navigationId;
     }
+
     if (subscribers.size === 0) return;
     const args: SubscriberArgs = { location, action };
+
     for (const subscriber of subscribers) subscriber(args);
   };
 
@@ -98,8 +109,10 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
 
   const shouldRunBlockers = (navigateOpts?: NavigateOptions) => {
     if (navigateOpts?.ignoreBlocker === true) return false;
+
     if (typeof document === "undefined") return false;
     const blockers = opts.getBlockers?.();
+
     return blockers != null && blockers.length > 0;
   };
 
@@ -114,12 +127,14 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
   ): void | Promise<void> => {
     const owner = ++navigationId;
     const delta = type === "PUSH" ? 1 : 0;
+
     const commit = () => {
       committedNavigationId = owner;
       const nextState = assignKeyAndIndex(location.state[STATE_INDEX] + delta, state);
       (type === "PUSH" ? opts.pushState : opts.replaceState)(path, nextState);
       notify(type === "PUSH" ? PUSH_ACTION : REPLACE_ACTION);
     };
+
     if (shouldRunBlockers(navigateOpts)) {
       return runBlockerChain(
         opts.getBlockers!(),
@@ -136,6 +151,7 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
         commit,
       );
     }
+
     commit();
   };
 
@@ -149,6 +165,7 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
     subscribers,
     subscribe: (cb) => {
       subscribers.add(cb);
+
       return () => {
         subscribers.delete(cb);
       };
@@ -171,8 +188,10 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
     createHref: (str) => opts.createHref(str),
     block: (blocker) => {
       if (!opts.setBlockers) return () => {};
+
       const blockers = opts.getBlockers?.() ?? [];
       opts.setBlockers([...blockers, blocker]);
+
       return () => {
         const next = opts.getBlockers?.() ?? [];
         opts.setBlockers?.(next.filter((b) => b !== blocker));

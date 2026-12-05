@@ -14,5 +14,6 @@ export function wrapInNonRouteComponentContext(
   component: NonRouteComponent,
 ): React.ReactElement {
   const Context = nonRouteComponentContext!;
+
   return <Context.Provider value={component}>{element}</Context.Provider>;
 }

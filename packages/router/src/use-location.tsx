@@ -26,6 +26,7 @@ export function useLocation<
     StructuralSharingOption<TRouter, TSelected, TStructuralSharing>,
 ): UseLocationResult<TRouter, TSelected> {
   const router = useRouter({ warn: false });
+
   return useRouterState({
     select: (s) => (opts?.select ? opts.select(s.location) : s.location),
     structuralSharing: opts?.structuralSharing ?? router.options.defaultStructuralSharing,

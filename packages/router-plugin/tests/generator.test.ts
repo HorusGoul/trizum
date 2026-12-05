@@ -102,6 +102,7 @@ describe("scanRoutes", () => {
     write(dir, "posts/$postId-component.tsx", "export const component = () => null\n");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -136,6 +137,7 @@ describe("scanRoutes", () => {
     write(dir, "i/spaces/$spaceId/_space/index.tsx");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -163,6 +165,7 @@ describe("scanRoutes", () => {
     write(dir, "files/script[.]js.tsx");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -192,6 +195,7 @@ describe("scanRoutes", () => {
     write(dir, "@modal.users.$id.tsx");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -219,6 +223,7 @@ describe("scanRoutes", () => {
     write(dir, "(app)/(dashboard)/settings.tsx");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -240,6 +245,7 @@ describe("scanRoutes", () => {
     write(dir, "dashboard/(viewer)/stats.tsx");
 
     const scanned = scanRoutes({ routesDirectory: dir });
+
     const byKey = Object.fromEntries(
       scanned.filter((route) => !route.isRoot).map((route) => [route.key, route]),
     );
@@ -301,6 +307,7 @@ describe("scanRoutes", () => {
       routesDirectory: dir,
       routeFileIgnorePattern: "\\.test\\.|\\.e2e\\.|__generated__",
     });
+
     const fileIds = scanned
       .filter((route) => !route.isRoot)
       .map((route) => route.fileId)
@@ -348,6 +355,7 @@ describe("generateRouteTree", () => {
     write(routes, "settings.tsx");
     write(routes, "page-0.tsx");
     const generated = join(dir, "routeTree.gen.ts");
+
     const result = generateRouteTree({
       routesDirectory: routes,
       generatedRouteTree: generated,
@@ -422,10 +430,12 @@ describe("generateRouteTree", () => {
     write(routes, "__root.tsx");
     write(routes, "index.tsx");
     const generated = join(dir, "routeTree.gen.ts");
+
     const first = generateRouteTree({
       routesDirectory: routes,
       generatedRouteTree: generated,
     });
+
     const runtimeBefore = statSync(first.runtimePath);
     generateRouteTree({
       routesDirectory: routes,

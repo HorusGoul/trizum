@@ -3,6 +3,7 @@ import { wrapInNonRouteComponentContext } from "./non-route-component-context";
 
 export function ErrorComponent({ error }: { error: unknown; reset?: () => void; info?: any }) {
   const message = Error.isError(error) ? error.message : String(error);
+
   return (
     <div style={{ padding: 8, color: "red" }} data-error>
       <div>Something went wrong!</div>
@@ -31,9 +32,11 @@ export class CatchBoundary extends Component<
     state: { error: Error | null; info?: ErrorInfo; resetKey?: unknown },
   ) {
     const resetKey = props.getResetKey?.();
+
     if (state.resetKey !== resetKey) {
       return { error: null, info: undefined, resetKey };
     }
+
     return null;
   }
 
@@ -45,6 +48,7 @@ export class CatchBoundary extends Component<
   render() {
     if (this.state.error) {
       const Comp = this.props.errorComponent ?? ErrorComponent;
+
       const errorElement = (
         <Comp
           error={this.state.error}
@@ -52,10 +56,12 @@ export class CatchBoundary extends Component<
           reset={() => this.setState({ error: null })}
         />
       );
+
       return process.env.NODE_ENV !== "production"
         ? wrapInNonRouteComponentContext(errorElement, "errorComponent")
         : errorElement;
     }
+
     return this.props.children;
   }
 }

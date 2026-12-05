@@ -12,10 +12,13 @@ function blockPushUntilReleased(history: RouterHistory, popResult: boolean | "ne
           release = resolve;
         });
       }
+
       if (popResult === "never") throw new Error("unexpected pop blocker call");
+
       return popResult;
     },
   });
+
   return {
     release: (isBlocked: boolean) => release(isBlocked),
   };
@@ -24,11 +27,13 @@ function blockPushUntilReleased(history: RouterHistory, popResult: boolean | "ne
 function createBrowserHistoryHarness() {
   const location = { pathname: "/", search: "", hash: "" };
   const listeners: Record<string, (e?: any) => any> = {};
+
   const nativeHistory: any = {
     state: { __TSR_index: 0, __TSR_key: "0" },
     length: 1,
     pushState: vi.fn((state: any, _title: string, href?: string) => {
       nativeHistory.state = state;
+
       if (href) location.pathname = new URL(href, "http://localhost").pathname;
     }),
     replaceState: vi.fn(),
@@ -36,6 +41,7 @@ function createBrowserHistoryHarness() {
     forward: vi.fn(),
     go: vi.fn(),
   };
+
   const win = {
     location,
     history: nativeHistory,
@@ -44,7 +50,9 @@ function createBrowserHistoryHarness() {
     }),
     removeEventListener: vi.fn(),
   };
+
   const history = createBrowserHistory({ window: win });
+
   return { history, nativeHistory, location, listeners };
 }
 

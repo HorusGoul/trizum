@@ -22,6 +22,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
 
   useLayoutEffect(() => {
     const previousTransition = router.startTransition;
+
     const transition = (fn: () => void, expected?: any) =>
       new Promise<boolean>((resolve) => {
         settleOwner(acknowledgement, false);
@@ -29,13 +30,16 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
         t?.(router);
         reactStartTransition(fn);
       });
+
     router.startTransition = transition;
     router._attachHistory?.();
+
     if (mountedFor.current !== router) {
       mountedFor.current = router;
 
       router.updateLatestLocation?.();
       const location = router.latestLocation;
+
       if (location) {
         const nextLocation = router.buildLocation({
           to: location.pathname,
@@ -58,6 +62,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
         } else {
           const resolvedLocation =
             router.stores.resolvedLocation?.get?.() ?? router.state.resolvedLocation;
+
           if (
             resolvedLocation?.href === location.href &&
             resolvedLocation.state?.__TSR_key === location.state?.__TSR_key
@@ -81,14 +86,18 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
 
     return () => {
       const session = router._pending;
+
       if (session) {
         clearTimeout(session[3 /* revealTimer */]);
         router._pending = undefined;
       }
+
       settleOwner(acknowledgement, false);
+
       if (router.startTransition === transition) {
         router.startTransition = previousTransition;
       }
+
       router._detachHistory?.();
       mountedFor.current = undefined;
     };

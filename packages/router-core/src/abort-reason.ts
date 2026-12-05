@@ -19,6 +19,7 @@
 function capturePlatformAbortReason() {
   const captured = new AbortController();
   captured.abort();
+
   return captured.signal.reason;
 }
 

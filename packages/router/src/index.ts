@@ -152,6 +152,7 @@ export type {
   RoutePresentation,
   StackRouteOption,
 } from "@trizum/router-core";
+
 export type { FileRoutesByPath } from "./augmentation";
 
 export {
@@ -170,10 +171,13 @@ export type {
 } from "./history";
 
 export { useAwaited, Await } from "./awaited";
+
 export type { AwaitOptions } from "./awaited";
 
 export { CatchBoundary, ErrorComponent } from "./catch-boundary";
+
 export { ClientOnly, useHydrated } from "./client-only";
+
 export { reactUse, useLayoutEffect } from "./utils";
 
 export {
@@ -188,6 +192,7 @@ export {
 export { lazyRouteComponent } from "./lazy-route-component";
 
 export { useLinkProps, createLink, Link, linkOptions } from "./link";
+
 export type {
   InferDescendantToPaths,
   RelativeToPath,
@@ -260,6 +265,7 @@ export type {
   MatchRouteOptions,
   CreateLazyFileRoute,
 } from "@trizum/router-core";
+
 export type {
   UseLinkPropsOptions,
   ActiveLinkOptions,
@@ -271,13 +277,17 @@ export type {
 } from "./link-types";
 
 export { Matches, useMatches, useParentMatches, useChildMatches } from "./matches";
+
 export { useMatchRoute, MatchRoute } from "./match-route";
+
 export type { UseMatchRouteOptions, MakeMatchRouteOptions } from "./match-route";
 
 export { Match, MatchInner, Outlet, renderPending } from "./match";
 
 export { useMatch } from "./use-match";
+
 export { useLoaderDeps } from "./use-loader-deps";
+
 export { useLoaderData } from "./use-loader-data";
 
 export {
@@ -292,7 +302,9 @@ export {
   createRouteMask,
   NotFoundRoute,
 } from "./route";
+
 export { createSlotRoute, Slots } from "./slots";
+
 export type {
   AnyRootRoute,
   AsyncRouteComponent,
@@ -306,24 +318,34 @@ export type {
 export { createRouter, Router } from "./router";
 
 export { RouterProvider, RouterContextProvider } from "./router-provider";
+
 export type { RouterProps } from "./router-provider";
 
 export { ScrollRestoration } from "./scroll-restoration";
+
 export {
   useElementScrollRestoration,
   type UseElementScrollRestorationOptions,
 } from "./use-element-scroll-restoration";
 
 export type { UseBlockerOpts, ShouldBlockFn } from "./use-blocker";
+
 export { useBlocker, Block } from "./use-blocker";
 
 export { useNavigate, Navigate } from "./use-navigate";
+
 export { useParams } from "./use-params";
+
 export { useSearch } from "./use-search";
+
 export { useRouteContext } from "./use-route-context";
+
 export { useRouter } from "./use-router";
+
 export { useRouterState } from "./use-router-state";
+
 export { useLocation } from "./use-location";
+
 export { useCanGoBack } from "./use-can-go-back";
 
 export { CatchNotFound, DefaultGlobalNotFound } from "./not-found";
@@ -337,5 +359,7 @@ export type {
 } from "./type-primitives";
 
 export { Asset } from "./asset";
+
 export { HeadContent } from "./head-content";
+
 export { useTags } from "./head-content-utils";

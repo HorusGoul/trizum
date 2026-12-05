@@ -5,5 +5,3 @@ declare global {
     __TSR_ROUTER__?: AnyRouter;
   }
 }
-
-export {};

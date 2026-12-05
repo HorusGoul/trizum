@@ -21,6 +21,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
   let blockers: Array<NavigationBlocker> = [];
 
   const createHref = opts?.createHref ?? ((path: string) => path);
+
   const parseLocation =
     opts?.parseLocation ??
     (() =>
@@ -33,6 +34,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
     const existing = win.history.state;
     const hasIndex = existing != null && Number.isFinite(existing[STATE_INDEX]);
     const hasKey = !!(existing?.__TSR_key || existing?.key);
+
     if (!hasIndex || !hasKey) {
       const addedKey = existing?.__TSR_key ?? existing?.key ?? createRandomKey();
       win.history.replaceState(
@@ -71,9 +73,11 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
   const queueHistoryAction = (isPush: boolean, destHref: string, state: any) => {
     const href = createHref(destHref);
     const hasPendingAction = !!next;
+
     if (!hasPendingAction) rollbackLocation = currentLocation;
     currentLocation = parseHref(destHref, state);
     next = [href, state, next?.[2] || isPush];
+
     if (!hasPendingAction) queueMicrotask(() => flush());
   };
 
@@ -103,14 +107,17 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
       win.history.go(-delta);
     } else {
       currentLocation = nextLocation;
+
       if (notifyAction) history.notify(notifyAction);
     }
   };
 
   const onPushPopEvent = async () => {
     const popId = ++latestPopId;
+
     if (ignoreNextPop) {
       ignoreNextPop = false;
+
       return;
     }
 
@@ -122,6 +129,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
     nextPopIsGo = false;
 
     const action = isGo ? "GO" : isBack ? "BACK" : "FORWARD";
+
     const notify: SubscriberHistoryAction = isGo
       ? { type: "GO", index: delta }
       : { type: isBack ? "BACK" : "FORWARD" };
@@ -130,9 +138,11 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
       skipBlockerNextPop = false;
     } else {
       const currentBlockers = blockers;
+
       if (typeof document !== "undefined" && currentBlockers.length) {
         for (const blocker of currentBlockers) {
           let isBlocked;
+
           try {
             isBlocked = await blocker.blockerFn({
               currentLocation,
@@ -144,9 +154,12 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
             rollbackPop(delta, nextLocation, notify);
             throw error;
           }
+
           if (popId !== latestPopId) return;
+
           if (isBlocked) {
             rollbackPop(delta, nextLocation);
+
             return;
           }
         }
@@ -161,6 +174,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
     if (ignoreNextBeforeUnload) {
       ignoreNextBeforeUnload = false;
+
       return;
     }
 
@@ -168,10 +182,13 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
       typeof document !== "undefined" &&
       blockers.some(({ enableBeforeUnload }) => {
         const enabled = enableBeforeUnload ?? true;
+
         return enabled === true || (typeof enabled === "function" && enabled() === true);
       });
+
     if (!shouldBlock) return;
     e.preventDefault();
+
     return (e.returnValue = "");
   };
 
@@ -184,6 +201,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
     replaceState: (href, state) => queueHistoryAction(false, href, state),
     back: (ignoreBlocker) => {
       prepareTraversal(ignoreBlocker, false);
+
       return win.history.back();
     },
     forward: (ignoreBlocker) => {
@@ -198,17 +216,21 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
     flush,
     destroy: () => {
       alive = false;
+
       if (rollbackLocation) currentLocation = rollbackLocation;
       next = undefined;
       rollbackLocation = undefined;
+
       // Only unwrap if this instance still owns the hooks. A newer history on the
       // same window may have wrapped us; restoring would disconnect that instance.
       if (win.history.pushState === pushStateWrapper) {
         win.history.pushState = originalPushState;
       }
+
       if (win.history.replaceState === replaceStateWrapper) {
         win.history.replaceState = originalReplaceState;
       }
+
       win.removeEventListener(BEFORE_UNLOAD, onBeforeUnload, { capture: true });
       win.removeEventListener(POP_STATE, onPushPopEvent);
     },
@@ -231,6 +253,7 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
   const createStateWrapper = (original: any, indexDelta: 0 | 1, type: "PUSH" | "REPLACE") =>
     function stateWrapper(...args: Array<any>) {
       if (next && !history._ignoreSubscribers) flush();
+
       if (!history._ignoreSubscribers && !Number.isFinite(args[0]?.[STATE_INDEX])) {
         const currentIndex = currentLocation.state[STATE_INDEX];
         args[0] = assignKeyAndIndex(
@@ -238,8 +261,11 @@ export const createBrowserHistory = /*#__PURE__*/ function createBrowserHistory(
           args[0],
         );
       }
+
       const res = original.apply(win.history, args as any);
+
       if (alive && !history._ignoreSubscribers) onPushPop(type);
+
       return res;
     };
 

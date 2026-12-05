@@ -38,6 +38,7 @@ export function rememberHotMatch(
   hotTree = tree;
   hotPath = pathname;
   hotMatch = result;
+
   return result;
 }
 
@@ -57,5 +58,6 @@ export function findRouteMatch(
   flag?: boolean,
 ): FindRouteMatchResult {
   if (pathnameOrTree === hotPath && treeOrPathname === hotTree) return hotMatch!;
+
   return lookup(treeOrPathname, pathnameOrTree, flag);
 }

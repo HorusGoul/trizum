@@ -35,6 +35,7 @@ import type { AnyRedirect } from "./redirect";
 import type { AnyRouter } from "./router";
 
 export { getRoute, navigateFrom };
+
 export { cacheLoaderMatch, projectLane, transferMatchResources, waitFor } from "./load-match";
 
 declare const lanePhase: unique symbol;
@@ -58,8 +59,11 @@ type Lane<TPhase extends LanePhase> = [
 ] & { readonly [lanePhase]?: TPhase };
 
 type MatchedLane = Lane<"matched">;
+
 type ContextualizedLane = Lane<"contextualized">;
+
 type ReducedLane = Lane<"reduced">;
+
 type ProjectedLane = Lane<"projected">;
 
 // Local numeric literals (matching `load-shared`) so the JIT mid-tier folds
@@ -67,6 +71,7 @@ type ProjectedLane = Lane<"projected">;
 const SUCCESS = 0;
 const ERROR = 1;
 const NOT_FOUND = 2;
+
 // Control outcomes stay contiguous so the hot path can test them together.
 const REDIRECTED = 3;
 const CANCELED = 4;
@@ -162,26 +167,33 @@ function normalize(value: unknown, rejected: boolean, routeId?: string): LoaderO
   if (isRedirect(value)) {
     return [REDIRECTED, value];
   }
+
   if (isNotFound(value)) {
     value.routeId ||= routeId;
+
     return [NOT_FOUND, value];
   }
+
   if (rejected && typeof (value as any)?.then === "function") {
     value = new Error("A Promise was thrown", { cause: value });
   }
+
   return rejected ? [ERROR, value] : [SUCCESS, value];
 }
 
 function normalizeError(route: AnyRoute, cause: unknown): LoaderOutcome {
   let outcome = normalize(cause, true, route.id);
+
   if (outcome[0 /* kind */] !== ERROR) {
     return outcome;
   }
+
   try {
     route.options.onError?.(outcome[1 /* error */]);
   } catch (onErrorCause) {
     outcome = normalize(onErrorCause, true, route.id);
   }
+
   return outcome;
 }
 
@@ -194,8 +206,10 @@ function normalizeLaneError(
 ): LoaderOutcome {
   if (options[0 /* controller */].signal.aborted || !options[2 /* isCurrent */]()) {
     options[0 /* controller */].abort(ABORT_REASON);
+
     return [CANCELED];
   }
+
   return materializeRedirect(router, lane, route, normalizeError(route, cause), options);
 }
 
@@ -209,16 +223,20 @@ function materializeRedirect(
 ): LoaderOutcome {
   while (outcome[0 /* kind */] === REDIRECTED) {
     const redirect = outcome[1 /* redirect */];
+
     if (
       redirect.options.reloadDocument ? options[4 /* preload */] : options[1 /* redirects */] >= 20
     ) {
       return outcome;
     }
+
     try {
       if (redirect.options.href && redirect.options.reloadDocument) {
         router.resolveRedirect(redirect);
+
         return outcome;
       }
+
       return [
         REDIRECTED,
         redirect,
@@ -233,13 +251,16 @@ function materializeRedirect(
       failed = true;
     }
   }
+
   return outcome;
 }
 
 /** Load deferred route options for generated stubs. Component-only `.lazy()` is unchanged. */
 export function ensureRouteOptions(route: AnyRoute, signal?: AbortSignal): void | Promise<void> {
   const loading = pendingRouteOptions(route);
+
   if (!loading) return;
+
   return signal ? waitFor(loading, signal) : loading;
 }
 
@@ -254,14 +275,18 @@ async function contextualize(
   const [location, matches] = lane;
   const signal = options[0 /* controller */].signal;
   const preload = !!options[4 /* preload */];
+
   for (let index = options[7 /* resolvedPrefix */] ?? 0; index < end; index++) {
     const match = matches[index]!;
     const route = getRoute(router, match);
+
     try {
       const pendingOptions = ensureRouteOptions(route, signal);
+
       if (pendingOptions) await pendingOptions;
     } catch (cause) {
       releaseFlight(router, match);
+
       return [index, normalizeLaneError(router, lane, route, cause, options)];
     }
 
@@ -269,6 +294,7 @@ async function contextualize(
     // Contextualization is serial, so the previous match already contains the
     // complete parent context for this route.
     const parentContext = matchParentContext(matches, index, match) ?? router.options.context ?? {};
+
     const common = {
       params: match.params,
       location,
@@ -280,9 +306,12 @@ async function contextualize(
       matches,
       routeId: route.id,
     };
+
     let context;
+
     try {
       let routeContext = match._ctx;
+
       if (!routeContext && route.options.context) {
         routeContext = match._ctx =
           route.options.context({
@@ -291,6 +320,7 @@ async function contextualize(
             context: parentContext,
           } satisfies RouteContextOptions<any, any, any, any, any>) || {};
       }
+
       context = {
         ...parentContext,
         ...routeContext,
@@ -298,18 +328,26 @@ async function contextualize(
       match.context = context;
     } catch (cause) {
       releaseFlight(router, match);
+
       return [index, normalizeLaneError(router, lane, route, cause, options)];
     }
+
     if (signal.aborted || !options[2 /* isCurrent */]()) {
       options[0 /* controller */].abort(ABORT_REASON);
+
       return [index, [CANCELED]];
     }
+
     const validationError = match.paramsError ?? match.searchError;
+
     if (validationError !== undefined) {
       releaseFlight(router, match);
+
       return [index, normalizeLaneError(router, lane, route, validationError, options)];
     }
+
     const beforeLoad = route.options.beforeLoad;
+
     if (!beforeLoad) {
       continue;
     }
@@ -323,17 +361,22 @@ async function contextualize(
       };
 
     const previousStatus = match.status;
+
     if (index >= retainedEnd) {
       match.status = "pending";
       options[8 /* onReady */]?.();
     }
+
     try {
       setFetching(router, match, "beforeLoad", options[0 /* controller */]);
       const result = await waitFor(beforeLoad(beforeLoadContext), signal);
+
       if (!options[2 /* isCurrent */]()) {
         options[0 /* controller */].abort(ABORT_REASON);
+
         return [index, [CANCELED]];
       }
+
       const outcome = materializeRedirect(
         router,
         lane,
@@ -341,33 +384,40 @@ async function contextualize(
         normalize(result, false, route.id),
         options,
       );
+
       if (outcome[0 /* kind */] !== SUCCESS) {
         releaseFlight(router, match);
+
         return [index, outcome];
       }
+
       match.context = {
         ...context,
         ...result,
       };
     } catch (cause) {
       releaseFlight(router, match);
+
       return [index, normalizeLaneError(router, lane, route, cause, options)];
     } finally {
       if (match.status === "pending") {
         match.status = previousStatus;
       }
+
       setFetching(router, match, false, options[0 /* controller */]);
     }
   }
 
   // Let a synchronous lane claim predecessor flights before this frame yields.
   planSuccessfulLane();
+
   return;
 }
 
 function acquireMatchResources(matches: Array<AnyRouteMatch>): void {
   for (const match of matches as Array<WorkMatch>) {
     const flight = match._flight;
+
     if (flight) {
       flight[2 /* leases */]++;
     }
@@ -381,14 +431,18 @@ function setFetching(
   owner?: AbortController,
 ): void {
   match.isFetching = value;
+
   if (owner && router._tx?.[0 /* controller */] !== owner) {
     return;
   }
+
   const store = router.stores.byRoute[match.routeId];
   const presented = store?.get();
+
   if (presented?.id === match.id) {
     store!.set({ ...presented, isFetching: value });
     const bag = router.stores.state?.get?.();
+
     if (bag) {
       router.stores.state.set({
         ...bag,
@@ -408,6 +462,7 @@ function getLoaderContext(
   preload: boolean,
 ): LoaderFnContext {
   const location = lane[0 /* location */];
+
   return {
     params: match.params,
     location,
@@ -435,15 +490,18 @@ async function loadResource(
 ): Promise<LoaderOutcome> {
   const preload = !!options[4 /* preload */];
   const signal = owner.signal;
+
   if (signal.aborted) {
     return [CANCELED];
   }
+
   if (!loader) {
     return [SUCCESS, undefined];
   }
 
   let flight = match._flight;
   setFetching(router, match, "loader", owner);
+
   try {
     if (!flight) {
       const controller = new AbortController();
@@ -462,12 +520,15 @@ async function loadResource(
             // The registry controls discovery; leases keep current consumers
             // sharing the same terminal outcome.
             const flights = router._flights;
+
             if (result[0 /* kind */] !== SUCCESS && flights && flights[match.id] === flight) {
               delete flights[match.id];
+
               if (!flight![2 /* leases */]) {
                 controller.abort(ABORT_REASON);
               }
             }
+
             return result[0 /* kind */] === ERROR && flight![2 /* leases */]
               ? normalizeError(route, result[1 /* error */])
               : result;
@@ -477,8 +538,10 @@ async function loadResource(
       ];
       (router._flights ??= Object.create(null))[match.id] = flight;
     }
+
     match._flight = flight;
     match.abortController = flight[1 /* controller */];
+
     return materializeRedirect(
       router,
       lane,
@@ -490,7 +553,9 @@ async function loadResource(
     if (cause !== signal) {
       throw cause;
     }
+
     releaseFlight(router, match);
+
     return [CANCELED];
   } finally {
     setFetching(router, match, false, owner);
@@ -527,6 +592,7 @@ function getParentSnapshot(match: WorkMatch, outcome: LoaderOutcome): WorkMatch 
       _flight: undefined,
     };
   }
+
   return match;
 }
 
@@ -546,9 +612,11 @@ function createLoaderTask(
   let configured;
   let reload = false;
   let reloadFailure: LoaderOutcome | undefined;
+
   try {
     if (match.status === "success") {
       configured = route.options.shouldReload;
+
       if (typeof configured === "function") {
         configured = configured(
           getLoaderContext(
@@ -562,11 +630,13 @@ function createLoaderTask(
           ),
         );
       }
+
       if (!options[2 /* isCurrent */]()) {
         options[0 /* controller */].abort(ABORT_REASON);
         reloadFailure = [CANCELED];
       }
     }
+
     if (!reloadFailure) {
       if (match.status !== "success") {
         reload = true;
@@ -575,6 +645,7 @@ function createLoaderTask(
           options[4 /* preload */] || match.preload
             ? (route.options.preloadStaleTime ?? router.options.defaultPreloadStaleTime ?? 30_000)
             : (route.options.staleTime ?? router.options.defaultStaleTime ?? 0);
+
         reload = !!(
           match.invalid ||
           configured ||
@@ -593,14 +664,17 @@ function createLoaderTask(
     releaseFlight(router, match);
     reloadFailure = normalizeLaneError(router, lane, route, cause, options);
   }
+
   const routeLoader = route.options.loader;
   const loader = resolveRouteLoader(routeLoader);
+
   let donor =
     (!preload || route.options.preload !== false) &&
     routeLoader &&
     !(process.env.NODE_ENV !== "production" && router._tx?.[6 /* refresh */])
       ? router._flights?.[match.id]
       : undefined;
+
   if (donor === match._flight || reloadFailure) {
     donor = undefined;
   } else if (donor && !reload && !preload && configured === undefined) {
@@ -610,6 +684,7 @@ function createLoaderTask(
   } else if (!reload) {
     donor = undefined;
   }
+
   const background = !!(
     routeLoader &&
     reload &&
@@ -619,31 +694,39 @@ function createLoaderTask(
     ((typeof routeLoader === "function" ? undefined : routeLoader?.staleReloadMode) ??
       router.options.defaultStaleReloadMode) !== "blocking"
   );
+
   const loaded = reload && (!preload || route.options.preload !== false);
   const blocking = loaded && !background && (match.status !== "success" || !!routeLoader);
   const onReady = index >= retainedEnd ? options[8 /* onReady */] : undefined;
   const onLazyReady = route.lazyFn && route._lazy !== true ? onReady : undefined;
+
   if (loaded && !routeLoader) {
     match.invalid = false;
     match.updatedAt = Date.now();
   }
+
   if (donor) {
     donor[2 /* leases */]++;
   }
+
   if (blocking) {
     const acceptedFlight = match._flight;
     match._flight = donor;
     releaseOwnedFlight(router, match, acceptedFlight)?.abort(ABORT_REASON);
+
     // A mounted success remains renderable while its loader revalidates. Every
     // non-retained blocking generation presents pending state.
     if (index >= retainedEnd) {
       match.status = "pending";
     }
+
     onReady?.();
   }
+
   if (!loaded) {
     match.isFetching = false;
   }
+
   const rawOutcome = reloadFailure
     ? Promise.resolve(reloadFailure)
     : !blocking
@@ -658,15 +741,18 @@ function createLoaderTask(
           options,
           options[0 /* controller */],
         );
+
   const outcome = rawOutcome.then((result) => {
     if (blocking) {
       settleInto(match, result, preload);
+
       if (result[0 /* kind */] === SUCCESS) {
         // A settled generation can outlive its lane without keeping unresolved
         // navigation work alive.
         if (routeLoader && !options[0 /* controller */].signal.aborted) {
           cacheLoaderMatch(router, match, plannedCacheMatch);
         }
+
         // A route is renderable only after both its data and normal component
         // chunk are ready. Its loader data is already available to descendants.
         if (index >= retainedEnd) {
@@ -674,6 +760,7 @@ function createLoaderTask(
         }
       }
     }
+
     return result;
   });
 
@@ -684,6 +771,7 @@ function createLoaderTask(
     () => undefined,
     (cause): IndexedOutcome => [index, normalizeLaneError(router, lane, route, cause, options)],
   );
+
   const chunkFailure = rawChunkFailure.then((failure) =>
     outcome.then((result) => {
       if (
@@ -696,21 +784,27 @@ function createLoaderTask(
         match.status = "success";
         onReady?.();
       }
+
       return failure;
     }),
   );
+
   tasks.push([index, outcome, chunkFailure]);
+
   if (!background) {
     return outcome.then((result) => getParentSnapshot(match, result));
   }
+
   const candidate: WorkMatch = {
     ...match,
     status: "pending",
     preload: false,
     _flight: donor,
   };
+
   match.invalid = false;
   match.isFetching = "loader";
+
   const backgroundOutcome = loadResource(
     router,
     lane,
@@ -723,9 +817,12 @@ function createLoaderTask(
   ).then((result) => {
     match.isFetching = false;
     settleInto(candidate, result, false);
+
     return result;
   });
+
   (lane[2 /* background */] ??= []).push([index, backgroundOutcome, chunkFailure, candidate]);
+
   return backgroundOutcome.then((result) => getParentSnapshot(candidate, result));
 }
 
@@ -775,12 +872,15 @@ async function settleTasks(
       tasks.map((task) =>
         task[1 /* outcome */].then(async (outcome) => {
           const taskIndex = task[0 /* index */];
+
           if (gate && taskIndex >= (await gate)) {
             return undefined;
           }
+
           if (outcome[0 /* kind */] >= REDIRECTED) {
             throw [taskIndex, outcome] as IndexedOutcome;
           }
+
           if (!loaderFailure && outcome[0 /* kind */] !== SUCCESS) {
             loaderFailure = [taskIndex, outcome];
             // Every started descendant must settle before an ordinary failure
@@ -793,11 +893,13 @@ async function settleTasks(
                     if (nextOutcome[0 /* kind */] === REDIRECTED) {
                       throw [nextTask[0 /* index */], nextOutcome] as IndexedOutcome;
                     }
+
                     return undefined;
                   }),
                 ),
             );
           }
+
           return undefined;
         }),
       ),
@@ -805,6 +907,7 @@ async function settleTasks(
   } catch (cause) {
     return cause as IndexedOutcome;
   }
+
   return serialFailure ?? loaderFailure;
 }
 
@@ -821,21 +924,26 @@ async function reduceLane(
   let failure = await settlement;
   let redirectLimitExceeded = false;
   const plannedBoundary = matches.findIndex((match) => match._notFound);
+
   const boundaryOf = (found: IndexedOutcome) =>
     found[1 /* outcome */][0 /* kind */] === NOT_FOUND
       ? getNotFoundBoundary(router, matches, found, controller.signal)
       : found[0 /* index */];
+
   let readinessEnd = plannedBoundary < 0 ? matches.length : plannedBoundary;
 
   if ((failure?.[1 /* outcome */][0 /* kind */] ?? 0) >= REDIRECTED) {
     readinessEnd = 0;
   } else if (failure) {
     readinessEnd = failure[2 /* boundary */] ??= await boundaryOf(failure);
+
     for (const task of tasks) {
       if (task[0 /* index */] >= readinessEnd) {
         break;
       }
+
       const outcome = await task[1 /* outcome */];
+
       // Presence means a loader previously succeeded, even with `undefined`.
       if (
         outcome[0 /* kind */] !== SUCCESS &&
@@ -853,24 +961,30 @@ async function reduceLane(
     if (task[0 /* index */] >= readinessEnd) {
       break;
     }
+
     const chunkFailure = await task[2 /* chunkFailure */];
+
     if (!chunkFailure) {
       continue;
     }
+
     failure = chunkFailure;
     break;
   }
 
   if ((failure?.[1 /* outcome */][0 /* kind */] ?? 0) >= REDIRECTED) {
     const outcome = failure![1 /* outcome */];
+
     if (
       outcome[0 /* kind */] !== REDIRECTED ||
       outcome[1 /* redirect */].options.reloadDocument ||
       outcome[2 /* location */]
     ) {
       discardBackground(router, lane);
+
       return outcome as ControlOutcome;
     }
+
     redirectLimitExceeded = true;
     failure = [0, [ERROR, new Error("Too many redirects")]];
   }
@@ -878,18 +992,22 @@ async function reduceLane(
   const boundary = failure
     ? (failure[2 /* boundary */] ?? (await boundaryOf(failure)))
     : plannedBoundary;
+
   if (boundary >= 0) {
     const outcome = failure?.[1 /* outcome */];
     const kind = outcome?.[0 /* kind */];
     const match = matches[boundary]!;
     const cause = outcome?.[1 /* error or redirect */];
+
     const install = () => {
       if (outcome) {
         match._notFound = undefined;
+
         if (kind === ERROR) {
           match.status = "error";
         } else {
           (cause as NotFoundError).routeId = match.routeId;
+
           if (match.routeId === router.routeTree.id) {
             match.status = "success";
             match._notFound = true;
@@ -897,15 +1015,20 @@ async function reduceLane(
             match.status = "notFound";
           }
         }
+
         match.error = cause;
         match.isFetching = false;
       }
     };
+
     install();
+
     if (!outcome) {
       onReady?.();
     }
+
     const route = getRoute(router, match);
+
     try {
       await waitFor<unknown>(
         outcome
@@ -918,9 +1041,11 @@ async function reduceLane(
     } catch (cause) {
       if (cause === controller.signal && controller.signal.aborted) {
         discardBackground(router, lane);
+
         return [CANCELED];
       }
     }
+
     if (!outcome) {
       match.status = "success";
     } else if (redirectLimitExceeded) {
@@ -948,6 +1073,7 @@ async function executeClientLane(
   const matched = [location, matches as Array<WorkMatch>] as MatchedLane;
   const presented = router.stores.matches.get();
   let plannedBoundary = matches.findIndex((match) => match._notFound);
+
   if (router.options.notFoundMode !== "root" && plannedBoundary >= 0) {
     const boundary = await getNotFoundBoundary(
       router,
@@ -956,18 +1082,23 @@ async function executeClientLane(
       options[0 /* controller */].signal,
       plannedBoundary,
     );
+
     if (boundary !== plannedBoundary) {
       matches[plannedBoundary]!._notFound = undefined;
       matches[boundary]!._notFound = true;
     }
+
     plannedBoundary = boundary;
   }
+
   let end = plannedBoundary < 0 ? matches.length : plannedBoundary + 1;
   let retainedEnd = 0;
+
   while (retainedEnd < end && retainedEnd !== plannedBoundary) {
     const match = matches[retainedEnd]!;
     const committed = options[3 /* base */][retainedEnd];
     const visible = presented[retainedEnd];
+
     if (
       committed?.id !== match.id ||
       committed.status !== "success" ||
@@ -979,16 +1110,20 @@ async function executeClientLane(
     ) {
       break;
     }
+
     retainedEnd++;
   }
+
   const tasks: Array<LoaderTask> = [];
   const start = options[7 /* resolvedPrefix */] ?? 0;
   let semanticParent = start ? Promise.resolve(matched[1 /* matches */][start - 1]!) : undefined;
+
   const planSuccessfulLane = () => {
     for (let index = start; index < end; index++) {
       if (options[0 /* controller */].signal.aborted) {
         break;
       }
+
       semanticParent = createLoaderTask(
         router,
         matched as ContextualizedLane,
@@ -1000,6 +1135,7 @@ async function executeClientLane(
       );
     }
   };
+
   // From here on `matched` is contextualized: `contextualize` communicates
   // through mutation plus a failure return, so the phase brand is asserted at
   // the two use sites below rather than granted by a (byte-costing) return.
@@ -1011,9 +1147,11 @@ async function executeClientLane(
     planSuccessfulLane,
     retainedEnd,
   );
+
   if (failure) {
     options[5 /* sync */] = true;
     end = failure[0 /* index */];
+
     if (failure[1 /* outcome */][0 /* kind */] === NOT_FOUND) {
       failure[2 /* boundary */] = await getNotFoundBoundary(
         router,
@@ -1025,25 +1163,32 @@ async function executeClientLane(
     } else if (failure[1 /* outcome */][0 /* kind */] >= REDIRECTED) {
       end = 0;
     }
+
     planSuccessfulLane();
   }
+
   if (options[2 /* isCurrent */]() && !options[4 /* preload */]) {
     const abort: Array<AbortController> = [];
     const flights = router._flights;
+
     if (flights) {
       for (const id in flights) {
         const flight = flights[id]!;
+
         if (!flight[2 /* leases */]) {
           delete flights[id];
           abort.push(flight[1 /* controller */]);
         }
       }
     }
+
     for (const controller of abort) {
       controller.abort(ABORT_REASON);
     }
   }
+
   let reduced: ReducedLane | ControlOutcome;
+
   try {
     const reduction = reduceLane(
       router,
@@ -1054,6 +1199,7 @@ async function executeClientLane(
       settleTasks(tasks, failure, matched[2 /* background */]),
       options[8 /* onReady */],
     );
+
     if (matched[2 /* background */]?.length) {
       matched[3 /* backgroundSettlement */] = settleTasks(
         matched[2 /* background */],
@@ -1066,14 +1212,17 @@ async function executeClientLane(
         ),
       );
     }
+
     reduced = await reduction;
   } catch (cause) {
     discardBackground(router, matched);
     throw cause;
   }
+
   if (isControl(reduced)) {
     return reduced;
   }
+
   return projectLane(
     router,
     reduced,
@@ -1094,24 +1243,32 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
   if (router._tx !== tx) {
     return;
   }
+
   const matches = tx[3 /* matches */];
   const presented = router.stores.matches.get();
   let session = router._pending;
+
   for (let index = 0; index < matches.length; index++) {
     const match = matches[index]!;
     const success = match.status === "success" && !match._notFound;
+
     const presentedPending =
       presented[index]?.id === match.id && presented[index]?.status === "pending";
+
     if (success && !presentedPending) {
       continue;
     }
+
     const route = getRoute(router, match as WorkMatch);
+
     const delay =
       (success && presentedPending) || match.invalid
         ? 0
         : (route.options.pendingMs ?? router.options.defaultPendingMs);
+
     const component =
       route.options.pendingComponent ?? (router.options as any).defaultPendingComponent;
+
     if (!component || typeof delay !== "number" || delay === Infinity) {
       // A pending-ineligible boundary (no fallback, or infinite delay) owns
       // presentation here. Retire any deeper pendingMinMs so a successor can
@@ -1123,14 +1280,18 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
         session[3 /* revealTimer */] = undefined;
         session[0 /* generation */] = tx;
         session[2 /* deadline */] = 0;
+
         if (session[1 /* boundaryId */] === match.id) {
           session[4 /* ack */] = true;
         }
       }
+
       return;
     }
+
     const min = route.options.pendingMinMs ?? router.options.defaultPendingMinMs ?? 0;
     let tookOver = false;
+
     if (session?.[1 /* boundaryId */] === match.id) {
       tookOver = session[0 /* generation */] !== tx;
       session[0 /* generation */] = tx;
@@ -1138,6 +1299,7 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
       clearTimeout(session?.[3 /* revealTimer */]);
       router._pending = session = undefined;
     }
+
     if (!session) {
       // Hydration and redirects can preserve pending presentation without a session.
       // Do not delay it again; conservatively start pendingMinMs from now.
@@ -1150,24 +1312,33 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
         component,
       ];
     }
+
     if (session[4 /* ack */] && !tookOver && session[5 /* component */] === component) {
       return;
     }
+
     session[5 /* component */] = component;
+
     if (!session[4 /* ack */]) {
       clearTimeout(session[3 /* revealTimer */]);
       const remaining = session[2 /* deadline */] - Date.now();
+
       if (remaining > 0) {
         session[3 /* revealTimer */] = setTimeout(() => offerPending(router, tx), remaining);
+
         return;
       }
+
       session[2 /* deadline */] = 0;
     }
+
     const offered = matches.map((candidate) => ({
       ...candidate,
       _flight: undefined,
     }));
+
     offered[index]!.status = "pending";
+
     const ack = (session[4 /* ack */] = router
       .startTransition(() => router.stores.setMatches(offered), offered)
       .then((rendered) => {
@@ -1179,8 +1350,10 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
         ) {
           session![2 /* deadline */] = Date.now() + min;
         }
+
         return rendered;
       }));
+
     return;
   }
 }
@@ -1191,6 +1364,7 @@ function offerPending(router: CoordinatorRouter, tx: LoadTransaction): void {
  */
 function finishPending(router: CoordinatorRouter, tx: LoadTransaction): void {
   const session = router._pending;
+
   if (
     router._tx === tx ||
     !router._tx?.[3 /* matches */].some(
@@ -1204,13 +1378,16 @@ function finishPending(router: CoordinatorRouter, tx: LoadTransaction): void {
 
 async function awaitPendingMinimum(router: CoordinatorRouter, tx: LoadTransaction): Promise<void> {
   const session = router._pending;
+
   if (!session) {
     return;
   }
+
   clearTimeout(session[3 /* revealTimer */]);
   // Only an acknowledged fallback owns a minimum. An in-flight ack means the
   // offer has not painted, so a terminal successor must not wait for it.
   const remaining = session[2 /* deadline */] - Date.now();
+
   if (
     !session[4 /* ack */] ||
     remaining <= 0 ||
@@ -1220,7 +1397,9 @@ async function awaitPendingMinimum(router: CoordinatorRouter, tx: LoadTransactio
   ) {
     return;
   }
+
   let timer: ReturnType<typeof setTimeout> | undefined;
+
   try {
     await waitFor(
       new Promise<void>((resolve) => {
@@ -1229,6 +1408,7 @@ async function awaitPendingMinimum(router: CoordinatorRouter, tx: LoadTransactio
       tx[0 /* controller */].signal,
     );
   } catch {}
+
   clearTimeout(timer);
 }
 
@@ -1250,15 +1430,19 @@ function commitMatches(
 ): void {
   const previous = router._committed;
   const previousCached = router._cache;
+
   for (const match of matches) {
     match.preload = false;
+
     if (resolvedPrefix) {
       match._assetEnd = undefined;
     }
   }
+
   const cut = _getRenderedMatches(matches).length;
   const cached: Record<string, AnyRouteMatch> = Object.create(null);
   const now = Date.now();
+
   for (const match of [...previous, ...objectValues(previousCached)]) {
     // Rendered-prefix ids and settled successes anywhere in the lane are
     // authoritative: retaining an older same-id generation would shadow them
@@ -1273,8 +1457,10 @@ function commitMatches(
     ) {
       continue;
     }
+
     const work = match as WorkMatch;
     const route = getRoute(router, work);
+
     if (
       !route.options.loader ||
       now - match.updatedAt >=
@@ -1284,6 +1470,7 @@ function commitMatches(
     ) {
       continue;
     }
+
     cached[match.id] =
       previousCached[match.id] === match
         ? match
@@ -1294,6 +1481,7 @@ function commitMatches(
             context: {},
           } as WorkMatch);
   }
+
   // The lane becomes committed before publication can synchronously reenter.
   tx[3 /* matches */] = [];
   router._cache = cached;
@@ -1303,12 +1491,15 @@ function commitMatches(
     [...objectValues(previousCached), ...previous],
     [...matches, ...objectValues(cached)],
   );
+
   if (process.env.NODE_ENV !== "production") {
     const handoff = tx[6 /* refresh */]?.[0 /* handoff */];
+
     if (handoff && router._handoff === handoff) {
       handoff[1 /* finish */]();
     }
   }
+
   runRouteLifecycle(router, previous, matches, () => router._tx === tx);
 }
 
@@ -1317,11 +1508,14 @@ export async function awaitCurrent(
   owner?: LoadTransaction,
 ): Promise<void> {
   let current = router._tx;
+
   while (current && current !== owner) {
     await current[5 /* done */];
+
     if (router._tx === current) {
       return;
     }
+
     current = router._tx;
   }
 }
@@ -1333,14 +1527,17 @@ async function followRedirect(
 ): Promise<void> {
   const redirect = outcome[1 /* redirect */];
   const location = outcome[2 /* location */];
+
   if (!location) {
     await router.navigate({
       ...redirect.options,
       replace: true,
       ignoreBlocker: true,
     } as any);
+
     return;
   }
+
   if (redirect.options.reloadDocument) {
     await router.navigate({
       href: location.publicHref,
@@ -1348,10 +1545,13 @@ async function followRedirect(
       replace: true,
       ignoreBlocker: true,
     } as any);
+
     return;
   }
+
   (location as ParsedLocation & { _redirects?: number })._redirects = tx[1 /* redirects */] + 1;
   router._pendingLocation = location;
+
   const committed = router.commitLocation({
     ...location,
     viewTransition: redirect.options.viewTransition,
@@ -1360,6 +1560,7 @@ async function followRedirect(
     hashScrollIntoView: redirect.options.hashScrollIntoView,
     ignoreBlocker: true,
   });
+
   queueMicrotask(() => {
     if (router._pendingLocation === location) {
       router._pendingLocation = undefined;
@@ -1373,13 +1574,16 @@ function restoreCommitted(router: CoordinatorRouter, tx: LoadTransaction): void 
   tx[0 /* controller */].abort(ABORT_REASON);
   transferMatchResources(router, tx[3 /* matches */]);
   tx[3 /* matches */] = [];
+
   if (router._tx !== tx) {
     return;
   }
+
   router.batch(() => {
     router.stores.status.set("idle");
     router.stores.setMatches(router._committed);
   });
+
   if (router._tx === tx) {
     router._commitPromise?.resolve();
     router._commitPromise = undefined;
@@ -1395,14 +1599,17 @@ async function runBackground(
 ): Promise<void> {
   const next = base.map((match) => ({ ...match }));
   acquireMatchResources(next);
+
   for (const task of tasks) {
     releaseFlight(router, next[task[0 /* index */]]!);
     next[task[0 /* index */]] = task[3 /* candidate */];
   }
+
   // Phase jump: the clones inherit beforeLoad context from the committed
   // foreground lane, which already ran `contextualize` for these matches.
   const lane = [tx[2 /* location */], next] as ContextualizedLane;
   let reduced: ReducedLane | ControlOutcome;
+
   try {
     reduced = await reduceLane(
       router,
@@ -1416,25 +1623,34 @@ async function runBackground(
     transferMatchResources(router, next);
     throw cause;
   }
+
   if (isControl(reduced)) {
     transferMatchResources(router, next);
+
     if (reduced[0 /* kind */] === REDIRECTED && router._tx === tx && router._committed === base) {
       await followRedirect(router, tx, reduced);
     }
+
     return;
   }
+
   const projected = await projectLane(router, reduced, tx[0 /* controller */].signal);
+
   if (router._tx !== tx || router._committed !== base) {
     transferMatchResources(router, projected[1 /* matches */]);
+
     return;
   }
+
   for (const match of projected[1 /* matches */] as Array<WorkMatch>) {
     const cached = router._cache[match.id] as WorkMatch | undefined;
+
     if (cached?._flight && cached._flight === match._flight) {
       delete router._cache[match.id];
       releaseFlight(router, cached);
     }
   }
+
   publishMatches(router, projected[1 /* matches */]);
   transferMatchResources(router, base, projected[1 /* matches */]);
 }
@@ -1458,6 +1674,7 @@ async function runClientTransaction(
     resolvedPrefix,
     onReady,
   ];
+
   const result = await executeClientLane(
     router,
     tx[2 /* location */],
@@ -1467,34 +1684,47 @@ async function runClientTransaction(
 
   if (isControl(result)) {
     const follow = result[0 /* kind */] === REDIRECTED && router._tx === tx;
+
     if (!follow || result[1 /* redirect */].options.reloadDocument) {
       finishPending(router, tx);
     }
+
     transferMatchResources(router, tx[3 /* matches */]);
     tx[3 /* matches */] = [];
+
     if (!follow) {
       return;
     }
+
     if (router._tx !== tx) {
       finishPending(router, tx);
+
       return;
     }
+
     if (process.env.NODE_ENV !== "production" && tx[6 /* refresh */]) {
       router._refreshNextLoad = true;
     }
+
     await followRedirect(router, tx, result);
+
     return;
   }
+
   const abandoned = () => {
     if (router._tx === tx) {
       return false;
     }
+
     finishPending(router, tx);
     discardLane(router, result);
+
     return true;
   };
+
   if (abandoned()) return;
   await awaitPendingMinimum(router, tx);
+
   if (abandoned()) return;
   const toLocation = tx[2 /* location */];
   const changeInfo = getLocationChangeInfo(toLocation, router.stores.resolvedLocation.get());
@@ -1502,26 +1732,36 @@ async function runClientTransaction(
   await router.startViewTransition(async () => {
     if (abandoned()) return;
     await awaitPendingMinimum(router, tx);
+
     if (abandoned()) return;
+
     const commit = () => {
       finishPending(router, tx);
       commitMatches(router, tx, result[1 /* matches */], resolvedPrefix);
+
       if (router._tx !== tx) {
         return;
       }
+
       router.emit({ type: "onLoad", ...changeInfo });
+
       if (router._tx === tx) {
         router.emit({ type: "onBeforeRouteMount", ...changeInfo });
       }
     };
+
     const rendered = await router.startTransition(commit, result[1 /* matches */]);
+
     if (process.env.NODE_ENV !== "production" && tx[6 /* refresh */]) {
       tx[6 /* refresh */] = undefined;
     }
+
     if (router._tx !== tx) {
       discardBackground(router, result);
+
       return;
     }
+
     if (background?.length) {
       // Publish refreshes only after the foreground render acknowledgement.
       // Otherwise a fast refresh can replace the acknowledged generation
@@ -1534,19 +1774,24 @@ async function runClientTransaction(
         result[3 /* backgroundSettlement */]!,
       ).catch(console.error);
     }
+
     router.batch(() => {
       router.stores.resolvedLocation.set(toLocation);
       router.stores.status.set("idle");
+
       if (router._tx === tx) {
         router.emit({ type: "onResolved", ...changeInfo });
       }
+
       if (rendered && router._tx === tx) {
         router.emit({ type: "onRendered", ...changeInfo });
       }
     });
+
     if (router._tx !== tx) {
       return;
     }
+
     router._commitPromise?.resolve();
     router._commitPromise = undefined;
   });
@@ -1565,70 +1810,92 @@ export async function loadClientRoute(
   ) {
     const resolved = router.stores.resolvedLocation.get();
     const location = router.latestLocation;
+
     if (resolved && location && resolved.href === location.href) {
       const matches = router.stores.matches.get();
+
       if (matches?.length) {
         let ready = true;
+
         for (let i = 0; i < matches.length; i++) {
           const match = matches[i]!;
+
           if (match.status !== "success" || match.invalid || match.isFetching) {
             ready = false;
             break;
           }
+
           const shouldReload = router.routesById[match.routeId]?.options?.shouldReload;
+
           if (shouldReload === true || typeof shouldReload === "function") {
             ready = false;
             break;
           }
         }
+
         if (ready) {
           router._commitPromise?.resolve();
           router._commitPromise = undefined;
+
           return;
         }
       }
     }
   }
+
   let rematerialize = false;
+
   if (process.env.NODE_ENV !== "production") {
     rematerialize = !!router._refreshNextLoad || !!router._tx?.[6 /* refresh */];
   }
+
   const previousOwner = router._tx;
   const resolvedLocation = router.stores.resolvedLocation.get();
   const previousLocation = resolvedLocation ?? router.stores.location.get();
   const location = router.latestLocation;
+
   const pendingLocation = router._pendingLocation as
     | (ParsedLocation & { _redirects?: number })
     | undefined;
+
   const redirects = pendingLocation?.href === location.href ? (pendingLocation._redirects ?? 0) : 0;
   const handoff = router._handoff;
   const hydrationController = rematerialize ? undefined : handoff?.[0 /* claim */]();
   const preflight = new AbortController();
   const previousPreflight = router._preflight;
   router._preflight = preflight;
+
   if (!rematerialize && !hydrationController) {
     handoff?.[1 /* finish */]();
   }
+
   previousPreflight?.abort(ABORT_REASON);
+
   // The preflight controller is not exposed to route hooks. Every replacement
   // aborts its predecessor, so a live signal is the sole authority here.
   if (preflight.signal.aborted) {
     await awaitCurrent(router, previousOwner);
+
     return;
   }
 
   const changeInfo = getLocationChangeInfo(location, resolvedLocation);
   router.emit({ type: "onBeforeNavigate", ...changeInfo });
+
   if (!preflight.signal.aborted) {
     router.emit({ type: "onBeforeLoad", ...changeInfo });
   }
+
   if (preflight.signal.aborted) {
     await awaitCurrent(router, previousOwner);
+
     return;
   }
+
   const sameHref = previousLocation.href === location.href;
   let matches: Array<AnyRouteMatch>;
   let controller = preflight;
+
   try {
     matches =
       process.env.NODE_ENV !== "production" && rematerialize
@@ -1640,34 +1907,44 @@ export async function loadClientRoute(
     acquireMatchResources(matches);
   } catch (cause) {
     preflight.abort(ABORT_REASON);
+
     if (!isRedirect(cause)) {
       if (process.env.NODE_ENV !== "production" && rematerialize) {
         router._refreshNextLoad = undefined;
       }
+
       await awaitCurrent(router);
       router._commitPromise?.resolve();
       router._commitPromise = undefined;
+
       return;
     }
+
     await router.navigate({
       ...cause.options,
       replace: true,
       ignoreBlocker: true,
     });
     await awaitCurrent(router, previousOwner);
+
     return;
   }
+
   const resolvedPrefix = hydrationController ? handoff![1 /* finish */](matches) : undefined;
+
   if (resolvedPrefix) {
     controller = hydrationController!;
   } else {
     hydrationController?.abort(ABORT_REASON);
   }
+
   if (preflight.signal.aborted) {
     transferMatchResources(router, matches);
     await awaitCurrent(router, previousOwner);
+
     return;
   }
+
   router._preflight = undefined;
 
   const tx: LoadTransaction = [
@@ -1693,38 +1970,48 @@ export async function loadClientRoute(
         }
       }),
   ];
+
   if (process.env.NODE_ENV !== "production" && rematerialize) {
     tx[6 /* refresh */] = [handoff];
     router._refreshNextLoad = undefined;
   }
+
   router._tx = tx;
+
   if (previousOwner) {
     for (const match of router.stores.matches.get() as Array<WorkMatch>) {
       if (router._tx !== tx) {
         break;
       }
+
       if (match.isFetching) {
         setFetching(router, match, false);
       }
     }
+
     previousOwner[0 /* controller */].abort(ABORT_REASON);
     transferMatchResources(router, previousOwner[3 /* matches */], tx[3 /* matches */], true);
   }
+
   if (router._tx !== tx) {
     transferMatchResources(router, tx[3 /* matches */]);
     tx[3 /* matches */] = [];
     await awaitCurrent(router, tx);
+
     return;
   }
+
   router.batch(() => {
     router.stores.status.set("pending");
     router.stores.location.set(location);
   });
+
   // Cold loads have no committed UI to retain, but provisional not-found
   // matches must wait for lazy routes to place the final boundary.
   if (resolvedPrefix || (!router._committed.length && !matches.some((match) => match._notFound))) {
     offerPending(router, tx);
   }
+
   try {
     await tx[5 /* done */];
   } finally {
@@ -1744,10 +2031,12 @@ export async function preloadClientRoute(
   ) {
     return;
   }
+
   const location = builtLocation ?? opts._builtLocation ?? router.buildLocation(opts);
   const base = router._committed;
   const controller = new AbortController();
   let matches: Array<AnyRouteMatch>;
+
   try {
     matches = router.matchRoutes(location, {
       _controller: controller,
@@ -1755,15 +2044,20 @@ export async function preloadClientRoute(
     acquireMatchResources(matches);
   } catch (cause) {
     controller.abort(ABORT_REASON);
+
     if (!isNotFound(cause)) {
       console.error(cause);
     }
+
     return;
   }
+
   (router._preloads ??= new Map()).set(controller, matches);
   let active: boolean;
+
   try {
     let result: LaneResult;
+
     try {
       result = await executeClientLane(router, location, matches, [
         controller,
@@ -1779,9 +2073,11 @@ export async function preloadClientRoute(
       transferMatchResources(router, matches);
       controller.abort(ABORT_REASON);
     }
+
     if (!isControl(result)) {
       return result[1 /* matches */];
     }
+
     if (
       active &&
       result[0 /* kind */] === REDIRECTED &&
@@ -1799,5 +2095,6 @@ export async function preloadClientRoute(
       console.error(cause);
     }
   }
+
   return;
 }

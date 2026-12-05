@@ -27,6 +27,7 @@ export function RouterContextProvider<
   if (router.options.Wrap) {
     return <router.options.Wrap>{provider}</router.options.Wrap>;
   }
+
   return provider;
 }
 

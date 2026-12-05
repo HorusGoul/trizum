@@ -26,20 +26,25 @@ export function useRouterState<
   const contextRouter = useRouter<TRouter>({
     warn: opts?.router === undefined,
   });
+
   const router = opts?.router || contextRouter;
   const sharing = opts?.structuralSharing ?? false;
   const userSelect = (opts?.select as any) ?? identitySelect;
   const sharedRef = useRef<any>(undefined);
+
   const select = useCallback(
     (state: any) => {
       const next = userSelect(state);
+
       if (!sharing) return next;
       const shared = replaceEqualDeep(sharedRef.current, next);
       sharedRef.current = shared;
+
       return shared;
     },
     [userSelect, sharing],
   );
+
   return useStore(router.stores.state, select) as UseRouterStateResult<TRouter, TSelected>;
 }
 

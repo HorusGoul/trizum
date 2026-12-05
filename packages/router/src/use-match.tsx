@@ -85,12 +85,15 @@ export function useMatch<
     select: (state) => {
       const matches = state.matches;
       const match = from ? findMatchFrom(router, matches, from) : matches[matches.length - 1];
+
       if (!match) {
         if (opts?.shouldThrow === false || opts?.strict === false) {
           return undefined as any;
         }
+
         throw new Error(`Invariant failed: Could not find an active match from "${String(from)}"`);
       }
+
       return opts?.select ? opts.select(match as any) : (match as any);
     },
   }) as any;
@@ -102,14 +105,17 @@ function findMatchFrom(
   from: string,
 ) {
   const byId = matches.find((match) => match.routeId === from);
+
   if (byId) return byId;
 
   const target =
     router.routesById?.[from] ??
     router.routesByPath?.[from] ??
     router.routesByPath?.[trimPathRight(from)];
+
   if (target?.id) {
     const resolved = matches.find((match) => match.routeId === target.id);
+
     if (resolved) return resolved;
   }
 
@@ -119,7 +125,9 @@ function findMatchFrom(
   if (from === "/") {
     for (let i = matches.length - 1; i >= 0; i--) {
       const route = router.routesById?.[matches[i]!.routeId];
+
       if (!route || route.isRoot || route.id === "__root__") continue;
+
       if (route.path === "/" || route.options?.path === "/") return matches[i];
     }
   }

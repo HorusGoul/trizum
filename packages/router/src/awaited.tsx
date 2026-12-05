@@ -12,6 +12,7 @@ export function Await<T>({
   children: (data: T) => ReactNode;
 }) {
   const data = use(promise);
+
   return children(data);
 }
 

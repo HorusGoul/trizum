@@ -9,6 +9,7 @@ function fileRoute(id: string, path: string | undefined, parent: () => any) {
       ? { id, getParentRoute: parent }
       : { id, path, getParentRoute: parent }) as any,
   );
+
   return route;
 }
 
@@ -25,20 +26,24 @@ function tree() {
     posts.addChildren([post]),
     layoutParent.addChildren([layout.addChildren([user])]),
   ]);
+
   return processRouteTree(root as any);
 }
 
 describe("matcher", () => {
   it("requires affixed parameters to consume a value", () => {
     const root = createRootRoute();
+
     const normal = createRoute({
       getParentRoute: () => root,
       path: "/pre{$id}suf",
     });
+
     const overlapping = createRoute({
       getParentRoute: () => root,
       path: "/ab{$id}bc",
     });
+
     root.addChildren([normal, overlapping]);
     const tree = processRouteTree(root as any);
 
@@ -50,14 +55,17 @@ describe("matcher", () => {
 
   it("prefers earlier static segments between optional routes", () => {
     const root = createRootRoute();
+
     const lateStatic = createRoute({
       getParentRoute: () => root,
       path: "/{-$a}/b",
     });
+
     const earlyStatic = createRoute({
       getParentRoute: () => root,
       path: "/a/{-$b}",
     });
+
     root.addChildren([lateStatic, earlyStatic]);
 
     const match = findRouteMatch(processRouteTree(root as any), "/a/b");
@@ -67,11 +75,13 @@ describe("matcher", () => {
 
   it("honors route-level case sensitivity for wildcard affixes", () => {
     const root = createRootRoute();
+
     const wildcard = createRoute({
       getParentRoute: () => root,
       path: "/Pre{$}Suf",
       caseSensitive: true,
     });
+
     root.addChildren([wildcard]);
     const tree = processRouteTree(root as any);
 
@@ -82,13 +92,16 @@ describe("matcher", () => {
   it("keeps wildcard affixes and case sensitivity when descendants reuse the segment", () => {
     const probe = (descendants: (wildcard: any) => Array<any>) => {
       const root = createRootRoute();
+
       const wildcard = createRoute({
         getParentRoute: () => root,
         path: "/Pre{$}Suf",
         caseSensitive: true,
       });
+
       root.addChildren([wildcard.addChildren(descendants(wildcard))]);
       const tree = processRouteTree(root as any);
+
       return {
         splat: findRouteMatch(tree, "/PreXSuf")?.at(-1)?.params._splat,
         wrongCase: findRouteMatch(tree, "/preXSuf"),
@@ -105,14 +118,17 @@ describe("matcher", () => {
 
   it("keeps sibling wildcard affix patterns distinct", () => {
     const root = createRootRoute();
+
     const foo = createRoute({
       getParentRoute: () => root,
       path: "/a/foo{$}bar",
     });
+
     const baz = createRoute({
       getParentRoute: () => root,
       path: "/a/baz{$}qux",
     });
+
     root.addChildren([foo, baz]);
     const tree = processRouteTree(root as any);
 
@@ -165,10 +181,12 @@ describe("matcher", () => {
 
   it("rejects malformed percent encoding in dynamic segments", () => {
     const root = createRootRoute();
+
     const dynamic = createRoute({
       getParentRoute: () => root,
       path: "/$id",
     });
+
     root.addChildren([dynamic]);
     const tree = processRouteTree(root as any);
 
@@ -178,10 +196,12 @@ describe("matcher", () => {
 
   it("still matches a static path that contains a literal percent", () => {
     const root = createRootRoute();
+
     const sale = createRoute({
       getParentRoute: () => root,
       path: "/100%off",
     });
+
     root.addChildren([sale]);
     const tree = processRouteTree(root as any);
 
@@ -190,14 +210,17 @@ describe("matcher", () => {
 
   it("prefers required parameters over optional affixed parameters", () => {
     const root = createRootRoute();
+
     const required = createRoute({
       getParentRoute: () => root,
       path: "/$value",
     });
+
     const optional = createRoute({
       getParentRoute: () => root,
       path: "/pre{-$value}suf",
     });
+
     root.addChildren([required, optional]);
 
     const matches = findRouteMatch(processRouteTree(root as any), "/preXsuf");
@@ -207,16 +230,19 @@ describe("matcher", () => {
 
   it("honors caseSensitive on individual static routes", () => {
     const root = createRootRoute();
+
     const strict = createRoute({
       getParentRoute: () => root,
       path: "/Exact",
       caseSensitive: true,
     });
+
     const loose = createRoute({
       getParentRoute: () => root,
       path: "/loose",
       caseSensitive: false,
     });
+
     root.addChildren([strict, loose]);
     const tree = processRouteTree(root as any);
 
@@ -227,16 +253,19 @@ describe("matcher", () => {
 
   it("prefers an exact sensitive route over an insensitive sibling", () => {
     const root = createRootRoute();
+
     const strict = createRoute({
       getParentRoute: () => root,
       path: "/FOO",
       caseSensitive: true,
     });
+
     const loose = createRoute({
       getParentRoute: () => root,
       path: "/foo",
       caseSensitive: false,
     });
+
     root.addChildren([strict, loose]);
     const tree = processRouteTree(root as any);
 
@@ -264,26 +293,31 @@ describe("matcher", () => {
 
   it("keeps sensitive and insensitive siblings out of each other match chain", () => {
     const root = createRootRoute();
+
     const strict = createRoute({
       getParentRoute: () => root,
       path: "/FOO",
       caseSensitive: true,
     });
+
     const strictChild = createRoute({
       getParentRoute: () => strict,
       path: "/bar",
       caseSensitive: true,
     });
+
     const loose = createRoute({
       getParentRoute: () => root,
       path: "/foo",
       caseSensitive: false,
     });
+
     const looseChild = createRoute({
       getParentRoute: () => loose,
       path: "/baz",
       caseSensitive: false,
     });
+
     strict.addChildren([strictChild]);
     loose.addChildren([looseChild]);
     root.addChildren([strict, loose]);
@@ -310,16 +344,19 @@ describe("matcher", () => {
   it("lets a route opt out of a case sensitive tree default", () => {
     const root = createRootRoute();
     const strict = createRoute({ getParentRoute: () => root, path: "/Strict" });
+
     const loose = createRoute({
       getParentRoute: () => root,
       path: "/loose",
       caseSensitive: false,
     });
+
     const looseChild = createRoute({
       getParentRoute: () => loose,
       path: "/Deep",
       caseSensitive: false,
     });
+
     loose.addChildren([looseChild]);
     root.addChildren([strict, loose]);
     const tree = processRouteTree(root as any, true);
@@ -332,11 +369,13 @@ describe("matcher", () => {
 
   it("honors route-level case sensitivity for dynamic affixes", () => {
     const root = createRootRoute();
+
     const dynamic = createRoute({
       getParentRoute: () => root,
       path: "/pre{$id}suf",
       caseSensitive: true,
     });
+
     root.addChildren([dynamic]);
     const tree = processRouteTree(root as any);
 
@@ -346,11 +385,13 @@ describe("matcher", () => {
 
   it("keeps a case-sensitive dynamic parent in the match chain of its children", () => {
     const root = createRootRoute();
+
     const parent = createRoute({
       getParentRoute: () => root,
       path: "/pre{$id}suf",
       caseSensitive: true,
     });
+
     const index = createRoute({ getParentRoute: () => parent, path: "/" });
     const child = createRoute({ getParentRoute: () => parent, path: "/edit" });
     const layout = createRoute({ getParentRoute: () => parent, id: "_layout" });
@@ -379,11 +420,13 @@ describe("matcher", () => {
 
   it("does not let children widen a case-sensitive dynamic parent", () => {
     const root = createRootRoute();
+
     const parent = createRoute({
       getParentRoute: () => root,
       path: "/pre{$id}suf",
       caseSensitive: true,
     });
+
     const child = createRoute({ getParentRoute: () => parent, path: "/edit" });
     root.addChildren([parent.addChildren([child])]);
     const tree = processRouteTree(root as any);
@@ -394,11 +437,13 @@ describe("matcher", () => {
 
   it("keeps a case-sensitive optional dynamic parent in the match chain of its children", () => {
     const root = createRootRoute();
+
     const parent = createRoute({
       getParentRoute: () => root,
       path: "/pre{-$id}suf",
       caseSensitive: true,
     });
+
     const child = createRoute({ getParentRoute: () => parent, path: "/edit" });
     root.addChildren([parent.addChildren([child])]);
     const tree = processRouteTree(root as any);
@@ -414,11 +459,13 @@ describe("matcher", () => {
   it("keeps a case-insensitive dynamic parent usable by a case-sensitive child", () => {
     const root = createRootRoute();
     const parent = createRoute({ getParentRoute: () => root, path: "/pre{$id}suf" });
+
     const child = createRoute({
       getParentRoute: () => parent,
       path: "/pre{$sub}suf",
       caseSensitive: true,
     });
+
     root.addChildren([parent.addChildren([child])]);
     const tree = processRouteTree(root as any);
 
@@ -434,14 +481,17 @@ describe("matcher", () => {
 
   it("does not include optional sibling routes in the selected chain", () => {
     const root = createRootRoute();
+
     const single = createRoute({
       getParentRoute: () => root,
       path: "/{-$id}",
     });
+
     const pair = createRoute({
       getParentRoute: () => root,
       path: "/{-$a}/{-$b}",
     });
+
     root.addChildren([single, pair]);
 
     const matches = findRouteMatch(processRouteTree(root as any), "/");
@@ -561,16 +611,19 @@ describe("matcher", () => {
 
   it("does not prefer a static sibling over an optional route that can skip", () => {
     const root = createRootRoute();
+
     const localized = createRoute({
       getParentRoute: () => root,
       path: "/{-$lang}/home",
       params: {
         parse: (params: { lang?: string }) => {
           if (params.lang && params.lang !== "en") return false;
+
           return params;
         },
       },
     });
+
     const home = createRoute({ getParentRoute: () => root, path: "/home" });
     root.addChildren([localized, home]);
     const processed = processRouteTree(root as any);

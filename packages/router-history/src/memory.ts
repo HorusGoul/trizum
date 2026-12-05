@@ -14,19 +14,25 @@ function simpleLocation(path: string, state: ParsedHistoryState): HistoryLocatio
 function locationFromPath(path: string, state: ParsedHistoryState | undefined): HistoryLocation {
   if (state == null) return parseHref(path, state);
   const len = path.length;
+
   if (len !== 0 && path.charCodeAt(0) === 47 && (len === 1 || path.charCodeAt(1) !== 47)) {
     let simple = true;
+
     for (let i = 1; i < len; i++) {
       const code = path.charCodeAt(i);
+
       if (code <= 0x1f || code === 0x7f || code === 63 || code === 35) {
         simple = false;
         break;
       }
     }
+
     if (simple) return simpleLocation(path, state);
   }
+
   return parseHref(path, state);
 }
+
 import type {
   BlockerFnArgs,
   HistoryLocation,
@@ -58,6 +64,7 @@ class MemoryHistory implements RouterHistory {
   ) {
     this.compactEnabled = opts.compact === true;
     const src = opts.initialEntries;
+
     if (src.length === 1 && opts.initialIndex == null) {
       const href = src[0]!;
       const state = assignKeyAndIndex(0, undefined);
@@ -65,17 +72,21 @@ class MemoryHistory implements RouterHistory {
       this.states = [state];
       this.index = 0;
       this.location = locationFromPath(href, state);
+
       return;
     }
+
     this.entries = src.slice();
     this.index =
       opts.initialIndex != null
         ? Math.min(Math.max(opts.initialIndex, 0), this.entries.length - 1)
         : this.entries.length - 1;
     this.states = new Array<ParsedHistoryState>(this.entries.length);
+
     for (let i = 0; i < this.entries.length; i++) {
       this.states[i] = assignKeyAndIndex(i, undefined);
     }
+
     this.location = locationFromPath(this.entries[this.index]!, this.states[this.index]);
   }
 
@@ -86,15 +97,18 @@ class MemoryHistory implements RouterHistory {
   private compactIfNeeded() {
     if (!this.compactEnabled) return;
     const { entries, states, index } = this;
+
     if (index !== entries.length - 1 || entries.length < MEMORY_HISTORY_COMPACT_AT) {
       return;
     }
+
     const drop = entries.length - MEMORY_HISTORY_KEEP;
     entries.copyWithin(0, drop);
     entries.length = MEMORY_HISTORY_KEEP;
     states.copyWithin(0, drop);
     states.length = MEMORY_HISTORY_KEEP;
     this.index = MEMORY_HISTORY_KEEP - 1;
+
     for (let i = 0; i < states.length; i++) {
       states[i]![STATE_INDEX] = i;
     }
@@ -107,6 +121,7 @@ class MemoryHistory implements RouterHistory {
   subscribe(cb: (opts: SubscriberArgs) => void) {
     const subscribers = (this._subscribers ??= new Set());
     subscribers.add(cb);
+
     return () => {
       subscribers.delete(cb);
     };
@@ -114,10 +129,12 @@ class MemoryHistory implements RouterHistory {
 
   private commitPush(path: string, state: ParsedHistoryState, simple?: boolean) {
     const { entries, states } = this;
+
     if (this.index < entries.length - 1) {
       entries.length = this.index + 1;
       states.length = this.index + 1;
     }
+
     states.push(state);
     entries.push(path);
     this.index = entries.length - 1;
@@ -145,6 +162,7 @@ class MemoryHistory implements RouterHistory {
       nextLocation: locationFromPath(path, state),
       action: type,
     };
+
     return runBlockerChain(
       this.blockers!,
       blockerArgs,
@@ -157,6 +175,7 @@ class MemoryHistory implements RouterHistory {
   push(path: string, state?: any, navigateOpts?: NavigateOptions) {
     const navigationId = ++this.navigationId;
     const blockers = this.blockers;
+
     if (
       blockers &&
       blockers.length &&
@@ -177,6 +196,7 @@ class MemoryHistory implements RouterHistory {
         navigationId,
       );
     }
+
     this.committedNavigationId = navigationId;
     this.commitPush(
       path,
@@ -188,6 +208,7 @@ class MemoryHistory implements RouterHistory {
   replace(path: string, state?: any, navigateOpts?: NavigateOptions) {
     const navigationId = ++this.navigationId;
     const blockers = this.blockers;
+
     if (
       blockers &&
       blockers.length &&
@@ -206,6 +227,7 @@ class MemoryHistory implements RouterHistory {
         navigationId,
       );
     }
+
     this.committedNavigationId = navigationId;
     this.commitReplace(
       path,
@@ -217,6 +239,7 @@ class MemoryHistory implements RouterHistory {
   go(n: number) {
     const next = this.index + n;
     const target = next < 0 ? 0 : next >= this.entries.length ? this.entries.length - 1 : next;
+
     // A pop that lands on the current entry never commits a navigation, so it must
     // not retire an in-flight blocked push.
     if (target !== this.index) this.committedNavigationId = ++this.navigationId;
@@ -231,6 +254,7 @@ class MemoryHistory implements RouterHistory {
       this.index -= 1;
       this.location = locationFromPath(this.entries[this.index]!, this.states[this.index]);
     }
+
     this.notify(BACK_ACTION);
   }
 
@@ -240,6 +264,7 @@ class MemoryHistory implements RouterHistory {
       this.index += 1;
       this.location = locationFromPath(this.entries[this.index]!, this.states[this.index]);
     }
+
     this.notify(FORWARD_ACTION);
   }
 
@@ -254,6 +279,7 @@ class MemoryHistory implements RouterHistory {
   block(blocker: NavigationBlocker) {
     const blockers = (this.blockers ??= []);
     blockers.push(blocker);
+
     return () => {
       this.blockers = this.blockers?.filter((candidate) => candidate !== blocker);
     };
@@ -269,8 +295,10 @@ class MemoryHistory implements RouterHistory {
 
   notify(action: SubscriberHistoryAction) {
     const subscribers = this._subscribers;
+
     if (!subscribers || subscribers.size === 0) return;
     const args: SubscriberArgs = { location: this.location, action };
+
     for (const subscriber of subscribers) subscriber(args);
   }
 }

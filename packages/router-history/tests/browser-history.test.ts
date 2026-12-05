@@ -7,17 +7,24 @@ function createBrowserHistoryHarness() {
     search: "",
     hash: "",
   };
+
   let nativeState: any = { __TSR_index: 0, __TSR_key: "0" };
+
   const pushState = vi.fn((state: any, _title: string, href?: string) => {
     nativeState = state;
+
     if (href) location.pathname = new URL(href, "http://localhost").pathname;
   });
+
   const replaceState = vi.fn((state: any, _title: string, href?: string) => {
     nativeState = state;
+
     if (href) location.pathname = new URL(href, "http://localhost").pathname;
   });
+
   const go = vi.fn();
   const listeners: Record<string, (e?: any) => any> = {};
+
   const nativeHistory = {
     get state() {
       return nativeState;
@@ -32,6 +39,7 @@ function createBrowserHistoryHarness() {
     forward: vi.fn(),
     go,
   };
+
   const win = {
     location,
     history: nativeHistory,
@@ -40,6 +48,7 @@ function createBrowserHistoryHarness() {
     }),
     removeEventListener: vi.fn(),
   };
+
   const history = createBrowserHistory({ window: win });
 
   return {
@@ -132,6 +141,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
   test("normal back navigation does not suppress beforeunload blockers", () => {
     const { history, listeners } = createBrowserHistoryHarness();
     history.block({ blockerFn: () => false });
+
     const event = {
       preventDefault: vi.fn(),
       returnValue: undefined,
@@ -148,6 +158,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
   test("go can bypass beforeunload blockers", () => {
     const { history, listeners } = createBrowserHistoryHarness();
     history.block({ blockerFn: () => false });
+
     const event = {
       preventDefault: vi.fn(),
       returnValue: undefined,
