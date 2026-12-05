@@ -183,6 +183,7 @@ export async function projectLane(
           break;
         }
 
+        // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
         console.error(cause);
       }
     }

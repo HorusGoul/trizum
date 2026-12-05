@@ -1772,6 +1772,7 @@ async function runClientTransaction(
         result[1 /* matches */],
         background,
         result[3 /* backgroundSettlement */]!,
+        // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
       ).catch(console.error);
     }
 
@@ -2046,6 +2047,7 @@ export async function preloadClientRoute(
     controller.abort(ABORT_REASON);
 
     if (!isNotFound(cause)) {
+      // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
       console.error(cause);
     }
 
@@ -2092,6 +2094,7 @@ export async function preloadClientRoute(
     }
   } catch (cause) {
     if (!isNotFound(cause)) {
+      // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
       console.error(cause);
     }
   }

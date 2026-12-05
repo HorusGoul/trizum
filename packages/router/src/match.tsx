@@ -111,6 +111,7 @@ function MatchView({
               }
 
               if (process.env.NODE_ENV !== "production") {
+                // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
                 console.warn(`Warning: Error in route match: ${match.id}`);
               }
 
@@ -235,6 +236,7 @@ export const Outlet = memo(function OutletImpl(props?: { slot?: string; fallback
     const nonRouteComponent = useContext(nonRouteComponentContext!);
 
     if (nonRouteComponent) {
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
       console.warn(
         `Warning: An <Outlet /> was rendered inside a ${nonRouteComponent}. <Outlet /> should only be rendered inside a route component.`,
       );

@@ -190,6 +190,7 @@ export class FileRoute<
   > => {
     if (process.env.NODE_ENV !== "production") {
       if (!this.silent) {
+        // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
         console.warn(
           "Warning: FileRoute is deprecated and will be removed in the next major version. Use the createFileRoute(path)(options) function instead.",
         );
@@ -228,6 +229,7 @@ export function FileRouteLoader<
   >,
 ) => TLoaderFn {
   if (process.env.NODE_ENV !== "production") {
+    // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
     console.warn(
       `Warning: FileRouteLoader is deprecated and will be removed in the next major version. Please place the loader function in the main route file, inside the \`createFileRoute('/path/to/file')(options)\` options`,
     );

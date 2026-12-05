@@ -1,3 +1,5 @@
+/* oxlint-disable no-console -- Command-line script: the console is its output. */
+
 import { spawnSync } from "node:child_process";
 import { globSync } from "node:fs";
 

@@ -35,7 +35,11 @@ import {
 } from "./rewrite";
 import { rootRouteId } from "./root";
 import type { ParsedLocation } from "./location";
-import type { AnyRouteMatch as PublicRouteMatch } from "./matches";
+import type { FullSearchSchema } from "./route-info";
+import type {
+  AnyRouteMatch as PublicRouteMatch,
+  MakeRouteMatchUnion as PublicRouteMatchUnion,
+} from "./matches";
 import type {
   AnyContext as RouteAnyContext,
   AnyRoute,
@@ -168,13 +172,13 @@ export type RouterContextOptions<TRouteTree extends AnyRoute> =
       };
 
 export type InvalidateFn<TRouter extends AnyRouter> = (opts?: {
-  filter?: (d: import("./matches").MakeRouteMatchUnion<TRouter>) => boolean;
+  filter?: (d: PublicRouteMatchUnion<TRouter>) => boolean;
   sync?: boolean;
   forcePending?: boolean;
 }) => Promise<void>;
 
 export type ClearCacheFn<TRouter extends AnyRouter> = (opts?: {
-  filter?: (d: import("./matches").MakeRouteMatchUnion<TRouter>) => boolean;
+  filter?: (d: PublicRouteMatchUnion<TRouter>) => boolean;
 }) => void;
 
 export interface MatchRoutesOpts {
@@ -327,19 +331,15 @@ export type MakeRouteMatchUnion = RouteMatch;
 
 export interface RouterState<
   in out TRouteTree extends AnyRoute = AnyRoute,
-  in out TRouteMatch = import("./matches").MakeRouteMatchUnion,
+  in out TRouteMatch = PublicRouteMatchUnion,
 > {
   status: "pending" | "idle";
   isLoading: boolean;
   isTransitioning: boolean;
   matches: Array<TRouteMatch>;
   pendingMatches?: Array<TRouteMatch>;
-  location: import("./location").ParsedLocation<
-    import("./route-info").FullSearchSchema<TRouteTree>
-  >;
-  resolvedLocation?: import("./location").ParsedLocation<
-    import("./route-info").FullSearchSchema<TRouteTree>
-  >;
+  location: ParsedLocation<FullSearchSchema<TRouteTree>>;
+  resolvedLocation?: ParsedLocation<FullSearchSchema<TRouteTree>>;
   statusCode: number;
   redirect?: AnyRedirect;
 }
@@ -1097,6 +1097,7 @@ export class RouterCore<
       try {
         fn(event);
       } catch (err) {
+        // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
         console.error(err);
       }
     });
@@ -1377,6 +1378,7 @@ export class RouterCore<
           (match: RouteMatch) => match.routeId === fromId || match.route?.fullPath === fromId,
         );
 
+        // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
         if (!hasFrom) console.warn(`Could not find match for from: ${fromId}`);
       }
 
@@ -1619,6 +1621,7 @@ export class RouterCore<
 
       if (isDangerousProtocol(reloadHref, this.protocolAllowlist)) {
         if (process.env.NODE_ENV !== "production") {
+          // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
           console.warn(`Blocked navigation to dangerous protocol: ${reloadHref}`);
         }
 
@@ -2844,6 +2847,7 @@ function warnBuildLocationMismatch(router: any, resolved: string, destRouteHint:
       const foundPath = trimPathRight(foundRoute.fullPath || foundRoute.path || "");
 
       if (destPath === foundPath) return;
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
       console.warn(
         `Generated path "${resolved}" for route "${destRouteHint.id}" matched route "${foundRoute.id}" instead. This can happen when multiple route templates resolve to the same URL. Use the route template that matches the intended route, or adjust params.stringify if it changed the target path.`,
       );

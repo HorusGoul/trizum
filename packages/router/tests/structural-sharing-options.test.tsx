@@ -3,13 +3,14 @@ import { useMatch } from "../src/use-match";
 import { useMatches } from "../src/matches";
 import { useLoaderDeps } from "../src/use-loader-deps";
 import { useRouterState } from "../src/use-router-state";
+import type * as React from "react";
 
 vi.mock("../src/use-router", () => ({
   useRouter: () => ({}),
 }));
 
 vi.mock("react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("react")>()),
+  ...(await importOriginal<typeof React>()),
   useContext: () => undefined,
 }));
 

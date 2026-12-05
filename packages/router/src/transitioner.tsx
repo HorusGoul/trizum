@@ -78,6 +78,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
               }
             });
           } else if (!router._tx) {
+            // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
             router.load().catch(console.error);
           }
         }

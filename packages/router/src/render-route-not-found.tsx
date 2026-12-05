@@ -22,6 +22,7 @@ export function renderRouteNotFound(router: AnyRouter, route: AnyRoute, data: an
     }
 
     if (process.env.NODE_ENV !== "production") {
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
       console.warn(
         `Warning: A notFoundError was encountered on the route with ID "${route.id}", but a notFoundComponent option was not configured, nor was a router level defaultNotFoundComponent configured. Consider configuring at least one of these to avoid TanStack Router's overly generic defaultNotFoundComponent (<p>Not Found</p>)`,
       );

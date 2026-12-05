@@ -44,6 +44,7 @@ export function persistScrollRestorationCache() {
     safeSessionStorage?.setItem(storageKey, JSON.stringify(scrollRestorationCache));
   } catch {
     if (process.env.NODE_ENV !== "production") {
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
       console.warn("[ts-router] Could not persist scroll restoration state to sessionStorage.");
     }
   }

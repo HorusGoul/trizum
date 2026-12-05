@@ -26,6 +26,12 @@ import { useIntersectionObserver, useProximityPreload, useForwardedRef } from ".
 import { useRouter } from "./use-router";
 import { useStore } from "./use-store";
 import type {
+  createLink as CreateLinkDeclaration,
+  LinkComponent,
+  linkOptions as LinkOptionsDeclaration,
+  useLinkProps as UseLinkPropsDeclaration,
+} from "./link-types";
+import type {
   ActiveOptions,
   AnyRouter,
   NavigateOptions,
@@ -164,6 +170,7 @@ function blockDangerousLink(href: string, protocolAllowlist: AnyRouter["protocol
   if (!isDangerousProtocol(href, protocolAllowlist)) return false;
 
   if (process.env.NODE_ENV !== "production") {
+    // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
     console.warn(`Blocked Link with dangerous protocol: ${href}`);
   }
 
@@ -425,7 +432,9 @@ function useLinkPropsImpl(
 
   const doPreload = useCallback(() => {
     router.preloadRoute(_options as NavigateOptions).catch((err) => {
+      // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
       console.warn(err);
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
       console.warn(preloadWarning);
     });
   }, [router, _options]);
@@ -562,7 +571,7 @@ function useLinkPropsImpl(
   } as ComponentPropsWithRef<"a">;
 }
 
-export const useLinkProps = useLinkPropsImpl as typeof import("./link-types").useLinkProps;
+export const useLinkProps = useLinkPropsImpl as typeof UseLinkPropsDeclaration;
 
 export const Link = forwardRef<Element, any>(function LinkImpl(props, ref) {
   const { _asChild, ...rest } = props;
@@ -584,16 +593,15 @@ export const Link = forwardRef<Element, any>(function LinkImpl(props, ref) {
   }
 
   return createElement(_asChild, linkProps, children);
-}) as unknown as import("./link-types").LinkComponent<"a">;
+}) as unknown as LinkComponent<"a">;
 
 export const createLink = /*#__PURE__*/ ((Comp: any) => {
   return forwardRef(function CreatedLink(props: any, ref) {
     return createElement(Link as any, { ...props, _asChild: Comp, ref });
   });
-}) as typeof import("./link-types").createLink;
+}) as typeof CreateLinkDeclaration;
 
-export const linkOptions = /*#__PURE__*/ ((opts: any) =>
-  opts) as typeof import("./link-types").linkOptions;
+export const linkOptions = /*#__PURE__*/ ((opts: any) => opts) as typeof LinkOptionsDeclaration;
 
 export type {
   UseLinkPropsOptions,

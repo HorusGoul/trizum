@@ -2,6 +2,7 @@
  * Emit published JS + .d.ts for each public package.
  * Workspace tests keep resolving TypeScript via aliases.
  */
+/* oxlint-disable no-console -- Command-line script: the console is its output. */
 import { readdir, rm } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { readFileSync } from "node:fs";

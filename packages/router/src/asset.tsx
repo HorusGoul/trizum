@@ -189,6 +189,7 @@ function Script({
     typeof children === "string" &&
     children.trim().length
   ) {
+    // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
     console.warn(
       "[TanStack Router] <Script> received both `src` and `children`. The `children` content will be ignored. Remove `children` or remove `src`.",
     );
