@@ -122,7 +122,8 @@ actions and a link form for navigation.
 Press feedback has two parts. The scale follows the finger: it always plays,
 even on a quick tap, and springs back on release. The tint follows the state:
 it also stays on while a button holds its menu or popover open. Reduced motion
-keeps the tint and drops the scale.
+keeps the tint and drops the scale. On a row, only the content scales: the tint
+keeps covering the whole row, so it never pulls away from the surface's edges.
 
 | Appearance                         | Action                 | Navigation   |
 | ---------------------------------- | ---------------------- | ------------ |
