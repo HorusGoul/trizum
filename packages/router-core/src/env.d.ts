@@ -1,11 +1,11 @@
-export {}
+export {};
 
 declare global {
   interface ImportMetaEnv {
-    SSR: boolean
+    SSR: boolean;
   }
 
   interface ImportMeta {
-    readonly env: ImportMetaEnv
+    readonly env: ImportMetaEnv;
   }
 }

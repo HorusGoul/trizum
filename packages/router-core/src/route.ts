@@ -1,24 +1,24 @@
-import { invariant } from './utils'
-import { joinPaths, trimPathLeft, trimPathRight } from './path'
-import { notFound } from './not-found'
-import { redirect } from './redirect'
-import { rootRouteId } from './root'
-import type { LazyRoute } from './file-route'
-import type { NotFoundOptions } from './not-found'
-import type { RedirectFnRoute } from './redirect'
-import type { NavigateOptions, ParsePathParams } from './link'
-import type { ParsedLocation } from './location'
+import { invariant } from "./utils";
+import { joinPaths, trimPathLeft, trimPathRight } from "./path";
+import { notFound } from "./not-found";
+import { redirect } from "./redirect";
+import { rootRouteId } from "./root";
+import type { LazyRoute } from "./file-route";
+import type { NotFoundOptions } from "./not-found";
+import type { RedirectFnRoute } from "./redirect";
+import type { NavigateOptions, ParsePathParams } from "./link";
+import type { ParsedLocation } from "./location";
 import type {
   AnyRouteMatch,
   MakePreValidationErrorHandlingRouteMatchUnion,
   MakeRouteMatchFromRoute,
   MakeRouteMatchUnion,
   RouteMatch,
-} from './matches'
-import type { RootRouteId } from './root'
-import type { ParseRoute, RouteById, RouteIds, RoutePaths } from './route-info'
-import type { AnyRouter, Register, RegisteredRouter, SSROption } from './router'
-import type { BuildLocationFn, NavigateFn } from './router-provider'
+} from "./matches";
+import type { RootRouteId } from "./root";
+import type { ParseRoute, RouteById, RouteIds, RoutePaths } from "./route-info";
+import type { AnyRouter, Register, RegisteredRouter, SSROption } from "./router";
+import type { BuildLocationFn, NavigateFn } from "./router-provider";
 import type {
   Assign,
   Awaitable,
@@ -28,7 +28,7 @@ import type {
   LooseAsyncReturnType,
   LooseReturnType,
   NoInfer,
-} from './utils'
+} from "./utils";
 import type {
   AnySchema,
   AnyStandardSchemaValidator,
@@ -42,54 +42,54 @@ import type {
   ValidatorAdapter,
   ValidatorFn,
   ValidatorObj,
-} from './validators'
-import type { ValidateSerializableLifecycleResult } from './ssr/serializer/transformer-types'
+} from "./validators";
+import type { ValidateSerializableLifecycleResult } from "./ssr/serializer/transformer-types";
 
-export type AnyPathParams = {}
+export type AnyPathParams = {};
 
 export type SearchSchemaInput = {
-  __TSearchSchemaInput__: 'TSearchSchemaInput'
-}
+  __TSearchSchemaInput__: "TSearchSchemaInput";
+};
 
-export type AnyContext = {}
+export type AnyContext = {};
 
 export interface RouteContext {}
 
-export type PreloadableObj = { preload?: () => Promise<void> | undefined }
+export type PreloadableObj = { preload?: () => Promise<void> | undefined };
 
 export type RoutePathOptions<TCustomId, TPath> =
   | {
-      path: TPath
+      path: TPath;
     }
   | {
-      id: TCustomId
-    }
+      id: TCustomId;
+    };
 
 export interface StaticDataRouteOption {}
 
 export type RoutePathOptionsIntersection<TCustomId, TPath> = {
-  path: TPath
-  id: TCustomId
-}
+  path: TPath;
+  id: TCustomId;
+};
 
-export type SearchFilter<TInput, TResult = TInput> = (prev: TInput) => TResult
+export type SearchFilter<TInput, TResult = TInput> = (prev: TInput) => TResult;
 
 export type SearchMiddlewareMeta = {
-  removed?: Map<string, unknown>
-  removedAny?: Set<string>
-  defaulted?: Map<string, unknown>
-  explicit?: unknown
-}
+  removed?: Map<string, unknown>;
+  removedAny?: Set<string>;
+  defaulted?: Map<string, unknown>;
+  explicit?: unknown;
+};
 
 export type SearchMiddlewareContext<TSearchSchema> = {
-  search: TSearchSchema
-  next: (newSearch: TSearchSchema) => TSearchSchema
-  meta?: SearchMiddlewareMeta
-}
+  search: TSearchSchema;
+  next: (newSearch: TSearchSchema) => TSearchSchema;
+  meta?: SearchMiddlewareMeta;
+};
 
 export type SearchMiddleware<TSearchSchema> = (
   ctx: SearchMiddlewareContext<TSearchSchema>,
-) => TSearchSchema
+) => TSearchSchema;
 
 export type ResolveId<
   TParentRoute,
@@ -97,41 +97,41 @@ export type ResolveId<
   TPath extends string,
 > = TParentRoute extends { id: infer TParentId extends string }
   ? RoutePrefix<TParentId, string extends TCustomId ? TPath : TCustomId>
-  : RootRouteId
+  : RootRouteId;
 
 export type InferFullSearchSchema<TRoute> = TRoute extends {
   types: {
-    fullSearchSchema: infer TFullSearchSchema
-  }
+    fullSearchSchema: infer TFullSearchSchema;
+  };
 }
   ? TFullSearchSchema
-  : {}
+  : {};
 
 export type InferFullSearchSchemaInput<TRoute> = TRoute extends {
   types: {
-    fullSearchSchemaInput: infer TFullSearchSchemaInput
-  }
+    fullSearchSchemaInput: infer TFullSearchSchemaInput;
+  };
 }
   ? TFullSearchSchemaInput
-  : {}
+  : {};
 
 export type InferAllParams<TRoute> = TRoute extends {
   types: {
-    allParams: infer TAllParams
-  }
+    allParams: infer TAllParams;
+  };
 }
   ? TAllParams
-  : {}
+  : {};
 
 export type InferAllContext<TRoute> = unknown extends TRoute
   ? TRoute
   : TRoute extends {
         types: {
-          allContext: infer TAllContext
-        }
+          allContext: infer TAllContext;
+        };
       }
     ? TAllContext
-    : {}
+    : {};
 
 export type ResolveSearchSchemaFnInput<TSearchValidator> = TSearchValidator extends (
   input: infer TSearchSchemaInput,
@@ -139,92 +139,92 @@ export type ResolveSearchSchemaFnInput<TSearchValidator> = TSearchValidator exte
   ? TSearchSchemaInput extends SearchSchemaInput
     ? Omit<TSearchSchemaInput, keyof SearchSchemaInput>
     : ResolveSearchSchemaFn<TSearchValidator>
-  : AnySchema
+  : AnySchema;
 
 export type ResolveSearchSchemaInput<TSearchValidator> =
   TSearchValidator extends AnyStandardSchemaValidator
-    ? NonNullable<TSearchValidator['~standard']['types']>['input']
+    ? NonNullable<TSearchValidator["~standard"]["types"]>["input"]
     : TSearchValidator extends AnyValidatorAdapter
-      ? TSearchValidator['types']['input']
+      ? TSearchValidator["types"]["input"]
       : TSearchValidator extends AnyValidatorObj
-        ? ResolveSearchSchemaFnInput<TSearchValidator['parse']>
-        : ResolveSearchSchemaFnInput<TSearchValidator>
+        ? ResolveSearchSchemaFnInput<TSearchValidator["parse"]>
+        : ResolveSearchSchemaFnInput<TSearchValidator>;
 
 export type ResolveSearchSchemaFn<TSearchValidator> = TSearchValidator extends (
   ...args: any
 ) => infer TSearchSchema
   ? TSearchSchema
-  : AnySchema
+  : AnySchema;
 
 export type ResolveSearchSchema<TSearchValidator> = unknown extends TSearchValidator
   ? TSearchValidator
   : TSearchValidator extends AnyStandardSchemaValidator
-    ? NonNullable<TSearchValidator['~standard']['types']>['output']
+    ? NonNullable<TSearchValidator["~standard"]["types"]>["output"]
     : TSearchValidator extends AnyValidatorAdapter
-      ? TSearchValidator['types']['output']
+      ? TSearchValidator["types"]["output"]
       : TSearchValidator extends AnyValidatorObj
-        ? ResolveSearchSchemaFn<TSearchValidator['parse']>
-        : ResolveSearchSchemaFn<TSearchValidator>
+        ? ResolveSearchSchemaFn<TSearchValidator["parse"]>
+        : ResolveSearchSchemaFn<TSearchValidator>;
 
 export type ResolveRequiredParams<TPath extends string, T> = {
-  [K in ParsePathParams<TPath>['required']]: T
-}
+  [K in ParsePathParams<TPath>["required"]]: T;
+};
 
 export type ResolveOptionalParams<TPath extends string, T> = {
-  [K in ParsePathParams<TPath>['optional']]?: T | undefined
-}
+  [K in ParsePathParams<TPath>["optional"]]?: T | undefined;
+};
 
 export type ResolveParams<TPath extends string, T = string> = ResolveRequiredParams<TPath, T> &
-  ResolveOptionalParams<TPath, T>
+  ResolveOptionalParams<TPath, T>;
 
 export type ParseParamsFn<in out TPath extends string, in out TParams> = (
   rawParams: Expand<ResolveParams<TPath>>,
-) => TParams | false
+) => TParams | false;
 
 type ValidateParsedParams<TPath extends string, TParams> = [TParams] extends [
   ResolveParams<TPath, any>,
 ]
   ? unknown
-  : never
+  : never;
 
 export type StringifyParamsFn<in out TPath extends string, in out TParams> = (
   params: TParams,
-) => ResolveParams<TPath>
+) => ResolveParams<TPath>;
 
 export type ParamsOptions<in out TPath extends string, in out TParams> = {
   params?: {
-    parse?: ParseParamsFn<TPath, TParams> & ValidateParsedParams<TPath, TParams>
+    parse?: ParseParamsFn<TPath, TParams> & ValidateParsedParams<TPath, TParams>;
     /**
      * When multiple route candidates use `params.parse` during matching,
      * higher priorities are tried first.
      *
      * @default 0
      */
-    priority?: number
-    stringify?: StringifyParamsFn<TPath, TParams>
-  }
+    priority?: number;
+    stringify?: StringifyParamsFn<TPath, TParams>;
+  };
 
   /**
   @deprecated Use params.parse instead
   */
-  parseParams?: ParseParamsFn<TPath, TParams> & ValidateParsedParams<TPath, TParams>
+  parseParams?: ParseParamsFn<TPath, TParams> & ValidateParsedParams<TPath, TParams>;
 
   /**
   @deprecated Use params.stringify instead
   */
-  stringifyParams?: StringifyParamsFn<TPath, TParams>
-}
+  stringifyParams?: StringifyParamsFn<TPath, TParams>;
+};
 
 interface RequiredStaticDataRouteOption {
-  staticData: StaticDataRouteOption
+  staticData: StaticDataRouteOption;
 }
 
 interface OptionalStaticDataRouteOption {
-  staticData?: StaticDataRouteOption
+  staticData?: StaticDataRouteOption;
 }
 
 /** How a stack of screens shows a route: as a screen of its own, or as a modal over the screen below. */
-export type RoutePresentation = 'screen' | 'modal'
+export type RoutePresentation = "screen" | "modal";
 
 /** Route options read by a host that renders a stack of screens. A lone router ignores them. */
 export interface StackRouteOption {
@@ -233,111 +233,114 @@ export interface StackRouteOption {
    * route that is a dialog in one state and a page in another. Defaults to `'screen'`, and a
    * child route inherits it from the nearest parent that sets it.
    */
-  presentation?: RoutePresentation | (() => RoutePresentation)
+  presentation?: RoutePresentation | (() => RoutePresentation);
   /**
    * The screen Back leads to when there is no history behind this one, as after a deep link,
    * a reload or a launch straight into it. A stack mounts it underneath, so a back gesture
    * can reveal it. A child route inherits it from the nearest parent that sets it; a route
    * without one is a root, where Back leaves the app.
    */
-  parent?: RouteParent | ((context: RouteParentContext) => RouteParent | undefined)
+  parent?: RouteParent | ((context: RouteParentContext) => RouteParent | undefined);
 }
 
 /** A route's logical parent: an href, or a destination the router builds one from. */
 export type RouteParent =
   | string
-  | { to: string; params?: Record<string, string>; search?: Record<string, unknown> }
+  | { to: string; params?: Record<string, string>; search?: Record<string, unknown> };
 
 export interface RouteParentContext {
   /** The path params of the location whose parent is asked for. */
-  params: Record<string, string>
+  params: Record<string, string>;
   /** Its parsed search, before any route validated it. */
-  search: Record<string, unknown>
+  search: Record<string, unknown>;
 }
 
 export type UpdatableStaticRouteOption = ({} extends StaticDataRouteOption
   ? OptionalStaticDataRouteOption
   : RequiredStaticDataRouteOption) &
-  StackRouteOption
+  StackRouteOption;
 
 export type MetaDescriptor =
-  | { charSet: 'utf-8' }
+  | { charSet: "utf-8" }
   | { title: string }
   | { name: string; content: string }
   | { property: string; content: string }
   | { httpEquiv: string; content: string }
-  | { 'script:ld+json': LdJsonObject }
-  | { tagName: 'meta' | 'link'; [name: string]: string }
-  | Record<string, unknown>
+  | { "script:ld+json": LdJsonObject }
+  | { tagName: "meta" | "link"; [name: string]: string }
+  | Record<string, unknown>;
 
 type LdJsonObject = { [Key in string]: LdJsonValue } & {
-  [Key in string]?: LdJsonValue | undefined
-}
-type LdJsonArray = Array<LdJsonValue> | ReadonlyArray<LdJsonValue>
-type LdJsonPrimitive = string | number | boolean | null
-type LdJsonValue = LdJsonPrimitive | LdJsonObject | LdJsonArray
+  [Key in string]?: LdJsonValue | undefined;
+};
 
-export type RouteLinkEntry = {}
+type LdJsonArray = Array<LdJsonValue> | ReadonlyArray<LdJsonValue>;
+
+type LdJsonPrimitive = string | number | boolean | null;
+
+type LdJsonValue = LdJsonPrimitive | LdJsonObject | LdJsonArray;
+
+export type RouteLinkEntry = {};
 
 export type SearchValidator<TInput, TOutput> =
   | ValidatorObj<TInput, TOutput>
   | ValidatorFn<TInput, TOutput>
   | ValidatorAdapter<TInput, TOutput>
   | StandardSchemaValidator<TInput, TOutput>
-  | undefined
+  | undefined;
 
-export type AnySearchValidator = SearchValidator<any, any>
+export type AnySearchValidator = SearchValidator<any, any>;
 
-export type DefaultSearchValidator = SearchValidator<Record<string, unknown>, AnySchema>
+export type DefaultSearchValidator = SearchValidator<Record<string, unknown>, AnySchema>;
 
 export type RoutePrefix<TPrefix extends string, TPath extends string> = string extends TPath
   ? RootRouteId
   : TPath extends string
     ? TPrefix extends RootRouteId
-      ? TPath extends '/'
-        ? '/'
+      ? TPath extends "/"
+        ? "/"
         : `/${TrimPath<TPath>}`
-      : `${TPrefix}/${TPath}` extends '/'
-        ? '/'
+      : `${TPrefix}/${TPath}` extends "/"
+        ? "/"
         : `/${TrimPathLeft<`${TrimPathRight<TPrefix>}/${TrimPath<TPath>}`>}`
-    : never
+    : never;
 
-export type TrimPath<T extends string> = '' extends T ? '' : TrimPathRight<TrimPathLeft<T>>
+export type TrimPath<T extends string> = "" extends T ? "" : TrimPathRight<TrimPathLeft<T>>;
 
 export type TrimPathLeft<T extends string> = T extends `${RootRouteId}/${infer U}`
   ? TrimPathLeft<U>
   : T extends `/${infer U}`
     ? TrimPathLeft<U>
-    : T
+    : T;
 
-export type TrimPathRight<T extends string> = T extends '/'
-  ? '/'
+export type TrimPathRight<T extends string> = T extends "/"
+  ? "/"
   : T extends `${infer U}/`
     ? TrimPathRight<U>
-    : T
+    : T;
 
 export type ContextReturnType<TContextFn> = unknown extends TContextFn
   ? TContextFn
   : LooseReturnType<TContextFn> extends never
     ? AnyContext
-    : LooseReturnType<TContextFn>
+    : LooseReturnType<TContextFn>;
 
 export type ContextAsyncReturnType<TContextFn> = unknown extends TContextFn
   ? TContextFn
   : LooseAsyncReturnType<TContextFn> extends never
     ? AnyContext
-    : LooseAsyncReturnType<TContextFn>
+    : LooseAsyncReturnType<TContextFn>;
 
 export type ResolveRouteContext<TRouteContextFn, TBeforeLoadFn> = Assign<
   ContextReturnType<TRouteContextFn>,
   ContextAsyncReturnType<TBeforeLoadFn>
->
+>;
 
 export type ResolveRouteLoaderFn<TLoaderFn> = TLoaderFn extends {
-  handler: infer THandler
+  handler: infer THandler;
 }
   ? THandler
-  : TLoaderFn
+  : TLoaderFn;
 
 export type RouteLoaderObject<
   TRegister,
@@ -362,22 +365,22 @@ export type RouteLoaderObject<
     TBeforeLoadFn,
     TServerMiddlewares,
     THandlers
-  >
-  staleReloadMode?: LoaderStaleReloadMode
-}
+  >;
+  staleReloadMode?: LoaderStaleReloadMode;
+};
 
 export type ResolveLoaderData<TLoaderFn> = unknown extends TLoaderFn
   ? TLoaderFn
   : LooseAsyncReturnType<ResolveRouteLoaderFn<TLoaderFn>> extends never
     ? undefined
-    : LooseAsyncReturnType<ResolveRouteLoaderFn<TLoaderFn>>
+    : LooseAsyncReturnType<ResolveRouteLoaderFn<TLoaderFn>>;
 
 export type ResolveFullSearchSchema<
   TParentRoute extends AnyRoute,
   TSearchValidator,
 > = unknown extends TParentRoute
   ? ResolveValidatorOutput<TSearchValidator>
-  : IntersectAssign<InferFullSearchSchema<TParentRoute>, ResolveValidatorOutput<TSearchValidator>>
+  : IntersectAssign<InferFullSearchSchema<TParentRoute>, ResolveValidatorOutput<TSearchValidator>>;
 
 export type ResolveFullSearchSchemaInput<
   TParentRoute extends AnyRoute,
@@ -385,25 +388,25 @@ export type ResolveFullSearchSchemaInput<
 > = IntersectAssign<
   InferFullSearchSchemaInput<TParentRoute>,
   ResolveSearchValidatorInput<TSearchValidator>
->
+>;
 
 export type ResolveAllParamsFromParent<TParentRoute extends AnyRoute, TParams> = Assign<
   InferAllParams<TParentRoute>,
   TParams
->
+>;
 
 export type RouteContextParameter<
   TParentRoute extends AnyRoute,
   TRouterContext,
 > = unknown extends TParentRoute
   ? TRouterContext
-  : Assign<TRouterContext, InferAllContext<TParentRoute>>
+  : Assign<TRouterContext, InferAllContext<TParentRoute>>;
 
 export type BeforeLoadContextParameter<
   TParentRoute extends AnyRoute,
   TRouterContext,
   TRouteContextFn,
-> = Assign<RouteContextParameter<TParentRoute, TRouterContext>, ContextReturnType<TRouteContextFn>>
+> = Assign<RouteContextParameter<TParentRoute, TRouterContext>, ContextReturnType<TRouteContextFn>>;
 
 export type ResolveAllContext<
   TParentRoute extends AnyRoute,
@@ -413,12 +416,13 @@ export type ResolveAllContext<
 > = Assign<
   BeforeLoadContextParameter<TParentRoute, TRouterContext, TRouteContextFn>,
   ContextAsyncReturnType<TBeforeLoadFn>
->
+>;
+
 export interface FullSearchSchemaOption<
   in out TParentRoute extends AnyRoute,
   in out TSearchValidator,
 > {
-  search: Expand<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>
+  search: Expand<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>;
 }
 
 export interface RemountDepsOptions<
@@ -427,25 +431,25 @@ export interface RemountDepsOptions<
   in out TAllParams,
   in out TLoaderDeps,
 > {
-  routeId: TRouteId
-  search: TFullSearchSchema
-  params: TAllParams
-  loaderDeps: TLoaderDeps
+  routeId: TRouteId;
+  search: TFullSearchSchema;
+  params: TAllParams;
+  loaderDeps: TLoaderDeps;
 }
 
 export type MakeRemountDepsOptionsUnion<
-  TRouteTree extends AnyRoute = RegisteredRouter['routeTree'],
+  TRouteTree extends AnyRoute = RegisteredRouter["routeTree"],
 > =
   ParseRoute<TRouteTree> extends infer TRoute extends AnyRoute
     ? TRoute extends any
       ? RemountDepsOptions<
-          TRoute['id'],
-          TRoute['types']['fullSearchSchema'],
-          TRoute['types']['allParams'],
-          TRoute['types']['loaderDeps']
+          TRoute["id"],
+          TRoute["types"]["fullSearchSchema"],
+          TRoute["types"]["allParams"],
+          TRoute["types"]["loaderDeps"]
         >
       : never
-    : never
+    : never;
 
 export interface RouteTypes<
   in out TRegister,
@@ -467,56 +471,56 @@ export interface RouteTypes<
   in out TServerMiddlewares,
   in out THandlers,
 > {
-  parentRoute: TParentRoute
-  path: TPath
-  to: TrimPathRight<TFullPath>
-  fullPath: TFullPath
-  customId: TCustomId
-  id: TId
-  searchSchema: ResolveValidatorOutput<TSearchValidator>
-  searchSchemaInput: ResolveSearchValidatorInput<TSearchValidator>
-  searchValidator: TSearchValidator
-  fullSearchSchema: ResolveFullSearchSchema<TParentRoute, TSearchValidator>
-  fullSearchSchemaInput: ResolveFullSearchSchemaInput<TParentRoute, TSearchValidator>
-  params: TParams
-  allParams: ResolveAllParamsFromParent<TParentRoute, TParams>
-  routerContext: TRouterContext
-  routeContext: ResolveRouteContext<TRouteContextFn, TBeforeLoadFn>
-  routeContextFn: TRouteContextFn
-  beforeLoadFn: TBeforeLoadFn
-  allContext: ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>
-  children: TChildren
-  loaderData: ResolveLoaderData<TLoaderFn>
-  loaderDeps: TLoaderDeps
-  fileRouteTypes: TFileRouteTypes
-  ssr: ResolveSSR<TSSR>
-  allSsr: ResolveAllSSR<TParentRoute, TSSR>
+  parentRoute: TParentRoute;
+  path: TPath;
+  to: TrimPathRight<TFullPath>;
+  fullPath: TFullPath;
+  customId: TCustomId;
+  id: TId;
+  searchSchema: ResolveValidatorOutput<TSearchValidator>;
+  searchSchemaInput: ResolveSearchValidatorInput<TSearchValidator>;
+  searchValidator: TSearchValidator;
+  fullSearchSchema: ResolveFullSearchSchema<TParentRoute, TSearchValidator>;
+  fullSearchSchemaInput: ResolveFullSearchSchemaInput<TParentRoute, TSearchValidator>;
+  params: TParams;
+  allParams: ResolveAllParamsFromParent<TParentRoute, TParams>;
+  routerContext: TRouterContext;
+  routeContext: ResolveRouteContext<TRouteContextFn, TBeforeLoadFn>;
+  routeContextFn: TRouteContextFn;
+  beforeLoadFn: TBeforeLoadFn;
+  allContext: ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>;
+  children: TChildren;
+  loaderData: ResolveLoaderData<TLoaderFn>;
+  loaderDeps: TLoaderDeps;
+  fileRouteTypes: TFileRouteTypes;
+  ssr: ResolveSSR<TSSR>;
+  allSsr: ResolveAllSSR<TParentRoute, TSSR>;
 }
 
 export type ResolveSSR<TSSR> = TSSR extends (...args: ReadonlyArray<any>) => any
   ? LooseReturnType<TSSR>
-  : TSSR
+  : TSSR;
 
 export type ResolveAllSSR<TParentRoute extends AnyRoute, TSSR> = unknown extends TParentRoute
   ? ResolveSSR<TSSR>
   : unknown extends TSSR
-    ? TParentRoute['types']['allSsr']
-    : ResolveSSR<TSSR>
+    ? TParentRoute["types"]["allSsr"]
+    : ResolveSSR<TSSR>;
 
 export type ResolveFullPath<
   TParentRoute extends AnyRoute,
   TPath extends string,
-  TPrefixed = RoutePrefix<TParentRoute['fullPath'], TPath>,
-> = TPrefixed extends RootRouteId ? '/' : TPrefixed
+  TPrefixed = RoutePrefix<TParentRoute["fullPath"], TPath>,
+> = TPrefixed extends RootRouteId ? "/" : TPrefixed;
 
 export interface RouteExtensions<in out TId, in out TFullPath> {
-  id: TId
-  fullPath: TFullPath
+  id: TId;
+  fullPath: TFullPath;
 }
 
 export type RouteLazyFn<TRoute extends AnyRoute> = (
   lazyFn: () => Promise<LazyRoute<TRoute>>,
-) => TRoute
+) => TRoute;
 
 export type RouteAddChildrenFn<
   in out TRegister,
@@ -557,7 +561,7 @@ export type RouteAddChildrenFn<
   TSSR,
   TServerMiddlewares,
   THandlers
->
+>;
 
 export type RouteAddFileChildrenFn<
   in out TRegister,
@@ -598,7 +602,7 @@ export type RouteAddFileChildrenFn<
   TSSR,
   TServerMiddlewares,
   THandlers
->
+>;
 
 export type RouteAddFileTypesFn<
   TRegister,
@@ -637,7 +641,7 @@ export type RouteAddFileTypesFn<
   TSSR,
   TServerMiddlewares,
   THandlers
->
+>;
 
 export interface Route<
   in out TRegister,
@@ -659,9 +663,9 @@ export interface Route<
   in out TServerMiddlewares,
   in out THandlers,
 > extends RouteExtensions<TId, TFullPath> {
-  path: TPath
-  parentRoute: TParentRoute
-  children?: TChildren
+  path: TPath;
+  parentRoute: TParentRoute;
+  children?: TChildren;
   types: RouteTypes<
     TRegister,
     TParentRoute,
@@ -681,7 +685,7 @@ export interface Route<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
   options: RouteOptions<
     TRegister,
     TParentRoute,
@@ -699,8 +703,8 @@ export interface Route<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
-  isRoot: TParentRoute extends AnyRoute ? true : false
+  >;
+  isRoot: TParentRoute extends AnyRoute ? true : false;
   lazyFn?: () => Promise<
     LazyRoute<
       Route<
@@ -724,22 +728,22 @@ export interface Route<
         THandlers
       >
     >
-  >
+  >;
   /** @internal */
-  _lazy?: Promise<void> | true
+  _lazy?: Promise<void> | true;
   /** @internal Cached warm-load eligibility; 1 = safe, 0 = must use full load. */
-  _warmLoad?: 0 | 1
+  _warmLoad?: 0 | 1;
   /** @internal Generated route stubs load options through `.lazy()`. */
-  _lazyOptions?: boolean
+  _lazyOptions?: boolean;
   /** @internal Parallel-route slot name when this route belongs to a slot tree. */
-  _slotName?: string
+  _slotName?: string;
   /** @internal True when this route is the root of a named slot tree. */
-  _slotRoot?: boolean
+  _slotRoot?: boolean;
   /** @internal Named slot roots attached to this route. */
-  _slots?: Record<string, AnyRoute>
-  rank: number
-  to: TrimPathRight<TFullPath>
-  init: (opts: { originalIndex: number }) => void
+  _slots?: Record<string, AnyRoute>;
+  rank: number;
+  to: TrimPathRight<TFullPath>;
+  init: (opts: { originalIndex: number }) => void;
   update: (
     options: UpdatableRouteOptions<
       TParentRoute,
@@ -753,7 +757,7 @@ export interface Route<
       TRouteContextFn,
       TBeforeLoadFn
     >,
-  ) => this
+  ) => this;
   lazy: RouteLazyFn<
     Route<
       TRegister,
@@ -775,7 +779,7 @@ export interface Route<
       TServerMiddlewares,
       THandlers
     >
-  >
+  >;
   addChildren: RouteAddChildrenFn<
     TRegister,
     TParentRoute,
@@ -794,7 +798,7 @@ export interface Route<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
   _addFileChildren: RouteAddFileChildrenFn<
     TRegister,
     TParentRoute,
@@ -813,7 +817,7 @@ export interface Route<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
   _addFileTypes: RouteAddFileTypesFn<
     TRegister,
     TParentRoute,
@@ -832,7 +836,7 @@ export interface Route<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
   /**
    * Create a redirect with `from` automatically set to this route's path.
    * Enables relative redirects like `Route.redirect({ to: './overview' })`.
@@ -840,7 +844,7 @@ export interface Route<
    * @returns A redirect Response that can be thrown from loaders/beforeLoad
    * @link https://tanstack.com/router/latest/docs/framework/react/api/router/redirectFunction
    */
-  redirect: RedirectFnRoute<TFullPath>
+  redirect: RedirectFnRoute<TFullPath>;
 }
 
 export type AnyRoute = Route<
@@ -862,11 +866,11 @@ export type AnyRoute = Route<
   any,
   any,
   any
->
+>;
 
 export type AnyRouteWithContext<TContext> = AnyRoute & {
-  types: { allContext: TContext }
-}
+  types: { allContext: TContext };
+};
 
 export type RouteOptions<
   TRegister,
@@ -913,7 +917,7 @@ export type RouteOptions<
     NoInfer<TRouterContext>,
     NoInfer<TRouteContextFn>,
     NoInfer<TBeforeLoadFn>
-  >
+  >;
 
 export type RouteContextFn<
   in out TParentRoute extends AnyRoute,
@@ -923,7 +927,7 @@ export type RouteContextFn<
   in out TRouteId,
 > = (
   ctx: RouteContextOptions<TParentRoute, TSearchValidator, TParams, TRouterContext, TRouteId>,
-) => any
+) => any;
 
 export type FileBaseRouteOptions<
   TRegister,
@@ -958,7 +962,7 @@ export type FileBaseRouteOptions<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
 
 export interface FilebaseRouteOptionsInterface<
   TRegister,
@@ -977,13 +981,13 @@ export interface FilebaseRouteOptionsInterface<
   TServerMiddlewares = unknown,
   THandlers = undefined,
 > {
-  validateSearch?: Constrain<TSearchValidator, AnyValidator, DefaultValidator>
+  validateSearch?: Constrain<TSearchValidator, AnyValidator, DefaultValidator>;
   /**
    * When set on a slot root, controls whether the slot renders by default.
    */
   enabled?:
     | boolean
-    | ((opts: { context: any; location: ParsedLocation; params: any; search: any }) => boolean)
+    | ((opts: { context: any; location: ParsedLocation; params: any; search: any }) => boolean);
 
   shouldReload?:
     | boolean
@@ -1000,12 +1004,12 @@ export interface FilebaseRouteOptionsInterface<
           TServerMiddlewares,
           THandlers
         >,
-      ) => any)
+      ) => any);
 
   context?: Constrain<
     TRouteContextFn,
     (ctx: RouteContextOptions<TParentRoute, TParams, TRouterContext, TLoaderDeps, TId>) => any
-  >
+  >;
 
   ssr?: Constrain<
     TSSR,
@@ -1014,7 +1018,7 @@ export interface FilebaseRouteOptionsInterface<
     | ((
         ctx: SsrContextOptions<TParentRoute, TSearchValidator, TParams>,
       ) => Awaitable<undefined | SSROption>)
-  >
+  >;
 
   // This async function is called before a route is loaded.
   // If an error is thrown here, the route's loader will not be called.
@@ -1035,9 +1039,9 @@ export interface FilebaseRouteOptionsInterface<
         THandlers
       >,
     ) => ValidateSerializableLifecycleResult<TRegister, TParentRoute, TSSR, TBeforeLoadFn>
-  >
+  >;
 
-  loaderDeps?: (opts: FullSearchSchemaOption<TParentRoute, TSearchValidator>) => TLoaderDeps
+  loaderDeps?: (opts: FullSearchSchemaOption<TParentRoute, TSearchValidator>) => TLoaderDeps;
 
   remountDeps?: Constrain<
     TRemountDepsFn,
@@ -1049,7 +1053,7 @@ export interface FilebaseRouteOptionsInterface<
         TLoaderDeps
       >,
     ) => any
-  >
+  >;
 
   loader?: Constrain<
     TLoaderFn,
@@ -1077,7 +1081,7 @@ export interface FilebaseRouteOptionsInterface<
         TServerMiddlewares,
         THandlers
       >
-  >
+  >;
 }
 
 export type BaseRouteOptions<
@@ -1114,26 +1118,26 @@ export type BaseRouteOptions<
     TServerMiddlewares,
     THandlers
   > & {
-    getParentRoute: () => TParentRoute
-  }
+    getParentRoute: () => TParentRoute;
+  };
 
 export interface ContextOptions<
   in out TParentRoute extends AnyRoute,
   in out TParams,
   in out TRouteId,
 > {
-  abortController: AbortController
-  preload: boolean
-  params: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>
-  location: ParsedLocation
+  abortController: AbortController;
+  preload: boolean;
+  params: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>;
+  location: ParsedLocation;
   /**
    * @deprecated Use `throw redirect({ to: '/somewhere' })` instead
    **/
-  navigate: NavigateFn
-  buildLocation: BuildLocationFn
-  cause: 'preload' | 'enter' | 'stay'
-  matches: Array<MakeRouteMatchUnion>
-  routeId: TRouteId
+  navigate: NavigateFn;
+  buildLocation: BuildLocationFn;
+  cause: "preload" | "enter" | "stay";
+  matches: Array<MakeRouteMatchUnion>;
+  routeId: TRouteId;
 }
 
 export interface RouteContextOptions<
@@ -1143,8 +1147,8 @@ export interface RouteContextOptions<
   in out TLoaderDeps,
   in out TRouteId,
 > extends ContextOptions<TParentRoute, TParams, TRouteId> {
-  deps: TLoaderDeps
-  context: Expand<RouteContextParameter<TParentRoute, TRouterContext>>
+  deps: TLoaderDeps;
+  context: Expand<RouteContextParameter<TParentRoute, TRouterContext>>;
 }
 
 export interface SsrContextOptions<
@@ -1154,18 +1158,18 @@ export interface SsrContextOptions<
 > {
   params:
     | {
-        status: 'success'
-        value: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>
+        status: "success";
+        value: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>;
       }
-    | { status: 'error'; error: unknown }
+    | { status: "error"; error: unknown };
   search:
     | {
-        status: 'success'
-        value: Expand<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>
+        status: "success";
+        value: Expand<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>;
       }
-    | { status: 'error'; error: unknown }
-  location: ParsedLocation
-  matches: Array<MakePreValidationErrorHandlingRouteMatchUnion>
+    | { status: "error"; error: unknown };
+  location: ParsedLocation;
+  matches: Array<MakePreValidationErrorHandlingRouteMatchUnion>;
 }
 
 export interface BeforeLoadContextOptions<
@@ -1182,7 +1186,7 @@ export interface BeforeLoadContextOptions<
   extends
     ContextOptions<TParentRoute, TParams, TRouteId>,
     FullSearchSchemaOption<TParentRoute, TSearchValidator> {
-  context: Expand<BeforeLoadContextParameter<TParentRoute, TRouterContext, TRouteContextFn>>
+  context: Expand<BeforeLoadContextParameter<TParentRoute, TRouterContext, TRouteContextFn>>;
 }
 
 type AssetFnContextOptions<
@@ -1198,8 +1202,8 @@ type AssetFnContextOptions<
   in out TLoaderDeps,
 > = {
   ssr?: {
-    nonce?: string
-  }
+    nonce?: string;
+  };
   matches: Array<
     RouteMatch<
       TRouteId,
@@ -1210,7 +1214,7 @@ type AssetFnContextOptions<
       ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>,
       TLoaderDeps
     >
-  >
+  >;
   match: RouteMatch<
     TRouteId,
     TFullPath,
@@ -1219,16 +1223,16 @@ type AssetFnContextOptions<
     ResolveLoaderData<TLoaderFn>,
     ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>,
     TLoaderDeps
-  >
-  params: ResolveAllParamsFromParent<TParentRoute, TParams>
-  loaderData?: ResolveLoaderData<TLoaderFn>
-}
+  >;
+  params: ResolveAllParamsFromParent<TParentRoute, TParams>;
+  loaderData?: ResolveLoaderData<TLoaderFn>;
+};
 
 export interface DefaultUpdatableRouteOptionsExtensions {
-  component?: unknown
-  errorComponent?: unknown
-  notFoundComponent?: unknown
-  pendingComponent?: unknown
+  component?: unknown;
+  errorComponent?: unknown;
+  notFoundComponent?: unknown;
+  pendingComponent?: unknown;
 }
 
 export interface UpdatableRouteOptionsExtensions extends DefaultUpdatableRouteOptionsExtensions {}
@@ -1251,33 +1255,33 @@ export interface UpdatableRouteOptions<
    *
    * @default false
    */
-  caseSensitive?: boolean
+  caseSensitive?: boolean;
   /**
    * If true, this route will be forcefully wrapped in a suspense boundary
    */
-  wrapInSuspense?: boolean
+  wrapInSuspense?: boolean;
   // The content to be rendered when the route is matched. If no component is provided, defaults to `<Outlet />`
 
-  pendingMs?: number
-  pendingMinMs?: number
-  staleTime?: number
-  gcTime?: number
-  preload?: boolean
-  preloadStaleTime?: number
-  preloadGcTime?: number
+  pendingMs?: number;
+  pendingMinMs?: number;
+  staleTime?: number;
+  gcTime?: number;
+  preload?: boolean;
+  preloadStaleTime?: number;
+  preloadGcTime?: number;
   search?: {
-    middlewares?: Array<SearchMiddleware<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>
-  }
+    middlewares?: Array<SearchMiddleware<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>;
+  };
   /**
   @deprecated Use search.middlewares instead
   */
-  preSearchFilters?: Array<SearchFilter<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>
+  preSearchFilters?: Array<SearchFilter<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>;
   /**
   @deprecated Use search.middlewares instead
   */
-  postSearchFilters?: Array<SearchFilter<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>
-  onCatch?: (error: Error) => void
-  onError?: (err: any) => void
+  postSearchFilters?: Array<SearchFilter<ResolveFullSearchSchema<TParentRoute, TSearchValidator>>>;
+  onCatch?: (error: Error) => void;
+  onError?: (err: any) => void;
   // These functions are called as route matches are loaded, stick around and leave the active
   // matches
   onEnter?: (
@@ -1290,7 +1294,7 @@ export interface UpdatableRouteOptions<
       ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>,
       TLoaderDeps
     >,
-  ) => void
+  ) => void;
   onStay?: (
     match: RouteMatch<
       TRouteId,
@@ -1301,7 +1305,7 @@ export interface UpdatableRouteOptions<
       ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>,
       TLoaderDeps
     >,
-  ) => void
+  ) => void;
   onLeave?: (
     match: RouteMatch<
       TRouteId,
@@ -1312,7 +1316,7 @@ export interface UpdatableRouteOptions<
       ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>,
       TLoaderDeps
     >,
-  ) => void
+  ) => void;
   headers?: (
     ctx: AssetFnContextOptions<
       TRouteId,
@@ -1326,7 +1330,7 @@ export interface UpdatableRouteOptions<
       TBeforeLoadFn,
       TLoaderDeps
     >,
-  ) => Awaitable<Record<string, string> | undefined>
+  ) => Awaitable<Record<string, string> | undefined>;
   head?: (
     ctx: AssetFnContextOptions<
       TRouteId,
@@ -1341,11 +1345,11 @@ export interface UpdatableRouteOptions<
       TLoaderDeps
     >,
   ) => Awaitable<{
-    links?: AnyRouteMatch['links']
-    scripts?: AnyRouteMatch['headScripts']
-    meta?: AnyRouteMatch['meta']
-    styles?: AnyRouteMatch['styles']
-  }>
+    links?: AnyRouteMatch["links"];
+    scripts?: AnyRouteMatch["headScripts"];
+    meta?: AnyRouteMatch["meta"];
+    styles?: AnyRouteMatch["styles"];
+  }>;
   scripts?: (
     ctx: AssetFnContextOptions<
       TRouteId,
@@ -1359,10 +1363,10 @@ export interface UpdatableRouteOptions<
       TBeforeLoadFn,
       TLoaderDeps
     >,
-  ) => Awaitable<AnyRouteMatch['scripts']>
+  ) => Awaitable<AnyRouteMatch["scripts"]>;
   codeSplitGroupings?: Array<
-    Array<'loader' | 'component' | 'pendingComponent' | 'notFoundComponent' | 'errorComponent'>
-  >
+    Array<"loader" | "component" | "pendingComponent" | "notFoundComponent" | "errorComponent">
+  >;
 }
 
 export type RouteLoaderFn<
@@ -1389,9 +1393,9 @@ export type RouteLoaderFn<
     TServerMiddlewares,
     THandlers
   >,
-) => any
+) => any;
 
-export type LoaderStaleReloadMode = 'background' | 'blocking'
+export type LoaderStaleReloadMode = "background" | "blocking";
 
 export type RouteLoaderEntry<
   TRegister,
@@ -1428,7 +1432,7 @@ export type RouteLoaderEntry<
       TBeforeLoadFn,
       TServerMiddlewares,
       THandlers
-    >
+    >;
 
 export interface LoaderFnContext<
   in out TRegister = unknown,
@@ -1442,26 +1446,26 @@ export interface LoaderFnContext<
   in out TServerMiddlewares = unknown,
   in out THandlers = undefined,
 > {
-  abortController: AbortController
-  preload: boolean
-  params: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>
-  deps: TLoaderDeps
-  context: Expand<ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>>
-  location: ParsedLocation // Do not supply search schema here so as to demotivate people from trying to shortcut loaderDeps
+  abortController: AbortController;
+  preload: boolean;
+  params: Expand<ResolveAllParamsFromParent<TParentRoute, TParams>>;
+  deps: TLoaderDeps;
+  context: Expand<ResolveAllContext<TParentRoute, TRouterContext, TRouteContextFn, TBeforeLoadFn>>;
+  location: ParsedLocation; // Do not supply search schema here so as to demotivate people from trying to shortcut loaderDeps
   /**
    * @deprecated Use `throw redirect({ to: '/somewhere' })` instead
    **/
-  navigate: (opts: NavigateOptions<AnyRouter>) => Promise<void> | void
+  navigate: (opts: NavigateOptions<AnyRouter>) => Promise<void> | void;
   // root route does not have a parent match
   parentMatchPromise: TId extends RootRouteId
     ? never
-    : Promise<MakeRouteMatchFromRoute<TParentRoute>>
-  cause: 'preload' | 'enter' | 'stay'
-  route: AnyRoute
+    : Promise<MakeRouteMatchFromRoute<TParentRoute>>;
+  cause: "preload" | "enter" | "stay";
+  route: AnyRoute;
 }
 
 export interface DefaultRootRouteOptionsExtensions {
-  shellComponent?: unknown
+  shellComponent?: unknown;
 }
 
 export interface RootRouteOptionsExtensions extends DefaultRootRouteOptionsExtensions {}
@@ -1485,8 +1489,8 @@ export interface RootRouteOptions<
         any, // TParentRoute
         RootRouteId, // TId
         RootRouteId, // TCustomId
-        '', // TFullPath
-        '', // TPath
+        "", // TFullPath
+        "", // TPath
         TSearchValidator,
         {}, // TParams
         TLoaderDeps,
@@ -1498,75 +1502,75 @@ export interface RootRouteOptions<
         TServerMiddlewares,
         THandlers
       >,
-      | 'path'
-      | 'id'
-      | 'getParentRoute'
-      | 'caseSensitive'
-      | 'parseParams'
-      | 'stringifyParams'
-      | 'params'
+      | "path"
+      | "id"
+      | "getParentRoute"
+      | "caseSensitive"
+      | "parseParams"
+      | "stringifyParams"
+      | "params"
     >,
     RootRouteOptionsExtensions {}
 
 export type RouteConstraints = {
-  TParentRoute: AnyRoute
-  TPath: string
-  TFullPath: string
-  TCustomId: string
-  TId: string
-  TSearchSchema: AnySchema
-  TFullSearchSchema: AnySchema
-  TParams: Record<string, any>
-  TAllParams: Record<string, any>
-  TParentContext: AnyContext
-  TRouteContext: RouteContext
-  TAllContext: AnyContext
-  TRouterContext: AnyContext
-  TChildren: unknown
-  TRouteTree: AnyRoute
-}
+  TParentRoute: AnyRoute;
+  TPath: string;
+  TFullPath: string;
+  TCustomId: string;
+  TId: string;
+  TSearchSchema: AnySchema;
+  TFullSearchSchema: AnySchema;
+  TParams: Record<string, any>;
+  TAllParams: Record<string, any>;
+  TParentContext: AnyContext;
+  TRouteContext: RouteContext;
+  TAllContext: AnyContext;
+  TRouterContext: AnyContext;
+  TChildren: unknown;
+  TRouteTree: AnyRoute;
+};
 
 export type RouteTypesById<TRouter extends AnyRouter, TId> = RouteById<
-  TRouter['routeTree'],
+  TRouter["routeTree"],
   TId
->['types']
+>["types"];
 
 export type RouteMask<TRouteTree extends AnyRoute> = {
-  routeTree: TRouteTree
-  from: RoutePaths<TRouteTree>
-  to?: any
-  params?: any
-  search?: any
-  hash?: any
-  state?: any
-  unmaskOnReload?: boolean
-}
+  routeTree: TRouteTree;
+  from: RoutePaths<TRouteTree>;
+  to?: any;
+  params?: any;
+  search?: any;
+  hash?: any;
+  state?: any;
+  unmaskOnReload?: boolean;
+};
 
 /**
  * @deprecated Use `ErrorComponentProps` instead.
  */
 export type ErrorRouteProps = {
-  error: unknown
-  info?: { componentStack: string }
-  reset: () => void
-}
+  error: unknown;
+  info?: { componentStack: string };
+  reset: () => void;
+};
 
 export type ErrorComponentProps<TError = Error> = {
-  error: TError
-  info?: { componentStack: string }
-  reset: () => void
-}
+  error: TError;
+  info?: { componentStack: string };
+  reset: () => void;
+};
 
 export type NotFoundRouteProps = {
-  data?: unknown
-  isNotFound: boolean
-  routeId: RouteIds<RegisteredRouter['routeTree']>
-}
+  data?: unknown;
+  isNotFound: boolean;
+  routeId: RouteIds<RegisteredRouter["routeTree"]>;
+};
 
 export class BaseRoute<
   in out TRegister = Register,
   in out TParentRoute extends AnyRoute = AnyRoute,
-  in out TPath extends string = '/',
+  in out TPath extends string = "/",
   in out TFullPath extends string = ResolveFullPath<TParentRoute, TPath>,
   in out TCustomId extends string = string,
   in out TId extends string = ResolveId<TParentRoute, TCustomId, TPath>,
@@ -1583,7 +1587,7 @@ export class BaseRoute<
   in out TServerMiddlewares = unknown,
   in out THandlers = undefined,
 > {
-  isRoot: TParentRoute extends AnyRoute ? true : false
+  isRoot: TParentRoute extends AnyRoute ? true : false;
   options: RouteOptions<
     TRegister,
     TParentRoute,
@@ -1601,36 +1605,36 @@ export class BaseRoute<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
 
   // The following properties are set up in this.init()
-  parentRoute!: TParentRoute
-  private _id!: TId
-  private _path!: TPath
-  private _fullPath!: TFullPath
-  private _to!: TrimPathRight<TFullPath>
+  parentRoute!: TParentRoute;
+  private _id!: TId;
+  private _path!: TPath;
+  private _fullPath!: TFullPath;
+  private _to!: TrimPathRight<TFullPath>;
 
   public get to() {
-    return this._to
+    return this._to;
   }
 
   public get id() {
-    return this._id
+    return this._id;
   }
 
   public get path() {
-    return this._path
+    return this._path;
   }
 
   public get fullPath() {
-    return this._fullPath
+    return this._fullPath;
   }
 
   // Optional
-  children?: TChildren
-  _treeGen = 0
-  originalIndex?: number
-  rank!: number
+  children?: TChildren;
+  _treeGen = 0;
+  originalIndex?: number;
+  rank!: number;
   lazyFn?: () => Promise<
     LazyRoute<
       Route<
@@ -1654,13 +1658,13 @@ export class BaseRoute<
         THandlers
       >
     >
-  >
+  >;
   /** @internal */
-  _lazy?: Promise<void> | true
+  _lazy?: Promise<void> | true;
   /** @internal Cached warm-load eligibility; 1 = safe, 0 = must use full load. */
-  _warmLoad?: 0 | 1
+  _warmLoad?: 0 | 1;
   /** @internal Generated route stubs load options through `.lazy()`. */
-  _lazyOptions?: boolean
+  _lazyOptions?: boolean;
   constructor(
     options?: RouteOptions<
       TRegister,
@@ -1681,11 +1685,11 @@ export class BaseRoute<
       THandlers
     >,
   ) {
-    this.options = (options as any) || {}
-    this.isRoot = !options?.getParentRoute as any
+    this.options = (options as any) || {};
+    this.isRoot = !options?.getParentRoute as any;
 
     if ((options as any)?.id && (options as any)?.path) {
-      throw new Error(`Route cannot have both an 'id' and a 'path' option.`)
+      throw new Error(`Route cannot have both an 'id' and a 'path' option.`);
     }
   }
 
@@ -1708,10 +1712,10 @@ export class BaseRoute<
     TSSR,
     TServerMiddlewares,
     THandlers
-  >
+  >;
 
   init = (opts: { originalIndex: number }): void => {
-    this.originalIndex = opts.originalIndex
+    this.originalIndex = opts.originalIndex;
 
     const options = this.options as
       | (RouteOptions<
@@ -1732,53 +1736,53 @@ export class BaseRoute<
           TServerMiddlewares
         > &
           RoutePathOptionsIntersection<TCustomId, TPath>)
-      | undefined
+      | undefined;
 
-    const isRoot = !options?.path && !options?.id
+    const isRoot = !options?.path && !options?.id;
 
-    this.parentRoute = this.options.getParentRoute?.()
+    this.parentRoute = this.options.getParentRoute?.();
 
     if (isRoot) {
-      this._path = rootRouteId as TPath
+      this._path = rootRouteId as TPath;
     } else if (!this.parentRoute) {
-      if (process.env.NODE_ENV !== 'production') {
+      if (process.env.NODE_ENV !== "production") {
         throw new Error(
           `Invariant failed: Child Route instances must pass a 'getParentRoute: () => ParentRoute' option that returns a Route instance.`,
-        )
+        );
       }
 
-      invariant()
+      invariant();
     }
 
-    let path: undefined | string = isRoot ? rootRouteId : options?.path
+    let path: undefined | string = isRoot ? rootRouteId : options?.path;
 
     // If the path is anything other than an index path, trim it up
-    if (path && path !== '/') {
-      path = trimPathLeft(path)
+    if (path && path !== "/") {
+      path = trimPathLeft(path);
     }
 
-    const customId = options?.id || path
+    const customId = options?.id || path;
 
     // Strip the parentId prefix from the first level of children
     let id = isRoot
       ? rootRouteId
-      : joinPaths([this.parentRoute.id === rootRouteId ? '' : this.parentRoute.id, customId])
+      : joinPaths([this.parentRoute.id === rootRouteId ? "" : this.parentRoute.id, customId]);
 
     if (path === rootRouteId) {
-      path = '/'
+      path = "/";
     }
 
     if (id !== rootRouteId) {
-      id = joinPaths(['/', id])
+      id = joinPaths(["/", id]);
     }
 
-    const fullPath = id === rootRouteId ? '/' : joinPaths([this.parentRoute.fullPath, path])
+    const fullPath = id === rootRouteId ? "/" : joinPaths([this.parentRoute.fullPath, path]);
 
-    this._path = path as TPath
-    this._id = id as TId
-    this._fullPath = fullPath as TFullPath
-    this._to = trimPathRight(fullPath) as TrimPathRight<TFullPath>
-  }
+    this._path = path as TPath;
+    this._id = id as TId;
+    this._fullPath = fullPath as TFullPath;
+    this._to = trimPathRight(fullPath) as TrimPathRight<TFullPath>;
+  };
 
   addChildren: RouteAddChildrenFn<
     TRegister,
@@ -1799,8 +1803,8 @@ export class BaseRoute<
     TServerMiddlewares,
     THandlers
   > = (children) => {
-    return this._addFileChildren(children) as any
-  }
+    return this._addFileChildren(children) as any;
+  };
 
   _addFileChildren: RouteAddFileChildrenFn<
     TRegister,
@@ -1822,21 +1826,24 @@ export class BaseRoute<
     THandlers
   > = (children) => {
     if (Array.isArray(children)) {
-      this.children = children as TChildren
+      this.children = children as TChildren;
     }
 
-    if (typeof children === 'object' && children !== null) {
-      this.children = Object.values(children) as TChildren
+    if (typeof children === "object" && children !== null) {
+      this.children = Object.values(children) as TChildren;
     }
 
-    let route: any = this
+    this._treeGen++;
+
+    let route: any = this.parentRoute;
+
     while (route) {
-      route._treeGen++
-      route = route.parentRoute
+      route._treeGen++;
+      route = route.parentRoute;
     }
 
-    return this as any
-  }
+    return this as any;
+  };
 
   _addFileTypes: RouteAddFileTypesFn<
     TRegister,
@@ -1857,8 +1864,8 @@ export class BaseRoute<
     TServerMiddlewares,
     THandlers
   > = () => {
-    return this as any
-  }
+    return this as any;
+  };
 
   updateLoader = <TNewLoaderFn>(options: {
     loader: Constrain<
@@ -1873,9 +1880,10 @@ export class BaseRoute<
         TRouteContextFn,
         TBeforeLoadFn
       >
-    >
+    >;
   }) => {
-    Object.assign(this.options, options)
+    Object.assign(this.options, options);
+
     return this as unknown as BaseRoute<
       TRegister,
       TParentRoute,
@@ -1895,8 +1903,8 @@ export class BaseRoute<
       TSSR,
       TServerMiddlewares,
       THandlers
-    >
-  }
+    >;
+  };
 
   update = (
     options: UpdatableRouteOptions<
@@ -1912,10 +1920,11 @@ export class BaseRoute<
       TBeforeLoadFn
     >,
   ): this => {
-    Object.assign(this.options, options)
-    this._warmLoad = undefined
-    return this
-  }
+    Object.assign(this.options, options);
+    this._warmLoad = undefined;
+
+    return this;
+  };
 
   lazy: RouteLazyFn<
     Route<
@@ -1939,9 +1948,10 @@ export class BaseRoute<
       THandlers
     >
   > = (lazyFn) => {
-    this.lazyFn = lazyFn
-    return this as any
-  }
+    this.lazyFn = lazyFn;
+
+    return this as any;
+  };
 
   /**
    * Create a redirect with `from` automatically set to this route's fullPath.
@@ -1950,19 +1960,20 @@ export class BaseRoute<
    * @returns A redirect Response that can be thrown from loaders/beforeLoad
    * @link https://tanstack.com/router/latest/docs/framework/react/api/router/redirectFunction
    */
-  redirect: RedirectFnRoute<TFullPath> = (opts) => redirect({ from: this.fullPath, ...opts } as any)
+  redirect: RedirectFnRoute<TFullPath> = (opts) =>
+    redirect({ from: this.fullPath, ...opts } as any);
 }
 
 export class BaseRouteApi<TId, TRouter extends AnyRouter = RegisteredRouter> {
-  id: TId
+  id: TId;
 
   constructor({ id }: { id: TId }) {
-    this.id = id
+    this.id = id;
   }
 
   notFound = (opts?: NotFoundOptions) => {
-    return notFound({ routeId: this.id as string, ...opts })
-  }
+    return notFound({ routeId: this.id as string, ...opts });
+  };
 
   /**
    * Create a redirect with `from` automatically set to this route's path.
@@ -1971,8 +1982,8 @@ export class BaseRouteApi<TId, TRouter extends AnyRouter = RegisteredRouter> {
    * @returns A redirect Response that can be thrown from loaders/beforeLoad
    * @link https://tanstack.com/router/latest/docs/framework/react/api/router/redirectFunction
    */
-  redirect: RedirectFnRoute<RouteTypesById<TRouter, TId>['fullPath']> = (opts) =>
-    redirect({ from: this.id as string, ...opts } as any)
+  redirect: RedirectFnRoute<RouteTypesById<TRouter, TId>["fullPath"]> = (opts) =>
+    redirect({ from: this.id as string, ...opts } as any);
 }
 
 export interface RootRoute<
@@ -1991,8 +2002,8 @@ export interface RootRoute<
 > extends Route<
   TRegister,
   any, // TParentRoute
-  '/', // TPath
-  '/', // TFullPath
+  "/", // TPath
+  "/", // TFullPath
   string, // TCustomId
   RootRouteId, // TId
   TSearchValidator, // TSearchValidator
@@ -2025,8 +2036,8 @@ export class BaseRootRoute<
 > extends BaseRoute<
   TRegister,
   any, // TParentRoute
-  '/', // TPath
-  '/', // TFullPath
+  "/", // TPath
+  "/", // TFullPath
   string, // TCustomId
   RootRouteId, // TId
   TSearchValidator, // TSearchValidator
@@ -2056,25 +2067,25 @@ export class BaseRootRoute<
       THandlers
     >,
   ) {
-    super(options as any)
+    super(options as any);
   }
 }
 
-export const createRoute = /*#__PURE__*/ (options: any = {}) => new BaseRoute(options as any)
+export const createRoute = /*#__PURE__*/ (options: any = {}) => new BaseRoute(options as any);
 
 export const createRootRoute = /*#__PURE__*/ (options: any = {}) =>
-  new BaseRootRoute(options as any)
+  new BaseRootRoute(options as any);
 
 export const createRootRouteWithContext = /*#__PURE__*/ <TContext = any>() => {
-  return (options: any = {}) => new BaseRootRoute(options as any)
-}
+  return (options: any = {}) => new BaseRootRoute(options as any);
+};
 
-export const rootRouteWithContext = createRootRouteWithContext
+export const rootRouteWithContext = createRootRouteWithContext;
 
-export const createRouteMask = /*#__PURE__*/ (opts: any) => opts
+export const createRouteMask = /*#__PURE__*/ (opts: any) => opts;
 
 export class NotFoundRoute extends BaseRoute {
   constructor(options: any = {}) {
-    super({ ...options, id: options.id ?? 'not-found' } as any)
+    super({ ...options, id: options.id ?? "not-found" } as any);
   }
 }

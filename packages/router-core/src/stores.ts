@@ -1,50 +1,51 @@
-import { arraysEqual, functionalUpdate } from './utils'
+import { arraysEqual, functionalUpdate } from "./utils";
 
-import type { AnyRoute } from './route'
-import type { RouterState } from './router'
-import type { FullSearchSchema } from './route-info'
-import type { ParsedLocation } from './location'
-import type { AnyRouteMatch } from './matches'
+import type { AnyRoute } from "./route";
+import type { RouterState } from "./router";
+import type { FullSearchSchema } from "./route-info";
+import type { ParsedLocation } from "./location";
+import type { AnyRouteMatch } from "./matches";
 
 export interface RouterReadableStore<TValue> {
-  get: () => TValue
+  get: () => TValue;
 }
 
 export interface RouterWritableStore<TValue> extends RouterReadableStore<TValue> {
-  set: ((updater: (prev: TValue) => TValue) => void) & ((value: TValue) => void)
+  set: ((updater: (prev: TValue) => TValue) => void) & ((value: TValue) => void);
 }
 
-export type RouterBatchFn = (fn: () => void) => void
+export type RouterBatchFn = (fn: () => void) => void;
 
-export type MutableStoreFactory = <TValue>(initialValue: TValue) => RouterWritableStore<TValue>
+export type MutableStoreFactory = <TValue>(initialValue: TValue) => RouterWritableStore<TValue>;
 
-export type ReadonlyStoreFactory = <TValue>(read: () => TValue) => RouterReadableStore<TValue>
+export type ReadonlyStoreFactory = <TValue>(read: () => TValue) => RouterReadableStore<TValue>;
 
-export type GetStoreConfig = (opts: { isServer?: boolean }) => StoreConfig
+export type GetStoreConfig = (opts: { isServer?: boolean }) => StoreConfig;
 
 export type StoreConfig = {
-  createMutableStore: MutableStoreFactory
-  createReadonlyStore: ReadonlyStoreFactory
-  batch: RouterBatchFn
-}
+  createMutableStore: MutableStoreFactory;
+  createReadonlyStore: ReadonlyStoreFactory;
+  batch: RouterBatchFn;
+};
 
-type MatchStore = RouterWritableStore<AnyRouteMatch | undefined>
-type ReadableStore<TValue> = RouterReadableStore<TValue>
+type MatchStore = RouterWritableStore<AnyRouteMatch | undefined>;
+
+type ReadableStore<TValue> = RouterReadableStore<TValue>;
 
 /** SSR non-reactive createMutableStore */
 export function createNonReactiveMutableStore<TValue>(
   initialValue: TValue,
 ): RouterWritableStore<TValue> {
-  let value = initialValue
+  let value = initialValue;
 
   return {
     get() {
-      return value
+      return value;
     },
     set(nextOrUpdater: TValue | ((prev: TValue) => TValue)) {
-      value = functionalUpdate(nextOrUpdater, value)
+      value = functionalUpdate(nextOrUpdater, value);
     },
-  }
+  };
 }
 
 /** SSR non-reactive createReadonlyStore */
@@ -53,71 +54,75 @@ export function createNonReactiveReadonlyStore<TValue>(
 ): RouterReadableStore<TValue> {
   return {
     get() {
-      return read()
+      return read();
     },
-  }
+  };
 }
 
 export interface RouterStores<in out TRouteTree extends AnyRoute> {
-  status: RouterWritableStore<RouterState<TRouteTree>['status']>
-  location: RouterWritableStore<ParsedLocation<FullSearchSchema<TRouteTree>>>
-  resolvedLocation: RouterWritableStore<ParsedLocation<FullSearchSchema<TRouteTree>> | undefined>
-  ids: RouterWritableStore<Array<string>>
-  matches: ReadableStore<Array<AnyRouteMatch>>
-  __store: RouterReadableStore<RouterState<TRouteTree>>
+  status: RouterWritableStore<RouterState<TRouteTree>["status"]>;
+  location: RouterWritableStore<ParsedLocation<FullSearchSchema<TRouteTree>>>;
+  resolvedLocation: RouterWritableStore<ParsedLocation<FullSearchSchema<TRouteTree>> | undefined>;
+  ids: RouterWritableStore<Array<string>>;
+  matches: ReadableStore<Array<AnyRouteMatch>>;
+  __store: RouterReadableStore<RouterState<TRouteTree>>;
 
-  byRoute: Record<string, MatchStore>
+  byRoute: Record<string, MatchStore>;
 
   /**
    * Get the stable atom for a route's presented match. The atom remains in the
    * pool when the route leaves and contains `undefined` until it re-enters.
    */
-  getMatchStore: (routeId: string) => RouterReadableStore<AnyRouteMatch | undefined>
+  getMatchStore: (routeId: string) => RouterReadableStore<AnyRouteMatch | undefined>;
 
-  setMatches: (nextMatches: Array<AnyRouteMatch>) => void
+  setMatches: (nextMatches: Array<AnyRouteMatch>) => void;
 
   /** Client/server store bag may attach a single-write idle commit. */
-  commitIdleNavigation?: (location: ParsedLocation, matches: Array<AnyRouteMatch>) => void
+  commitIdleNavigation?: (location: ParsedLocation, matches: Array<AnyRouteMatch>) => void;
 }
 
 export function createRouterStores<TRouteTree extends AnyRoute>(
-  initialLocation: RouterState<TRouteTree>['location'],
+  initialLocation: RouterState<TRouteTree>["location"],
   config: StoreConfig,
 ): RouterStores<TRouteTree> {
-  const { createMutableStore, createReadonlyStore, batch } = config
+  const { createMutableStore, createReadonlyStore, batch } = config;
 
   // non reactive utilities
-  const byRoute: Record<string, MatchStore> = Object.create(null)
+  const byRoute: Record<string, MatchStore> = Object.create(null);
 
   // atoms
-  const status = createMutableStore<RouterState<TRouteTree>['status']>('idle')
-  const location = createMutableStore(initialLocation)
+  const status = createMutableStore<RouterState<TRouteTree>["status"]>("idle");
+  const location = createMutableStore(initialLocation);
+
   const resolvedLocation = createMutableStore<
-    RouterState<TRouteTree>['resolvedLocation'] | undefined
-  >(undefined)
-  const ids = createMutableStore<Array<string>>([])
+    RouterState<TRouteTree>["resolvedLocation"] | undefined
+  >(undefined);
+
+  const ids = createMutableStore<Array<string>>([]);
 
   // 1st order derived stores
-  const matches = createReadonlyStore(() => ids.get().map((id) => byRoute[id]!.get()!))
+  const matches = createReadonlyStore(() => ids.get().map((id) => byRoute[id]!.get()!));
 
   // compatibility "big" state store
   const __store = createReadonlyStore(() => ({
     status: status.get(),
-    isLoading: status.get() === 'pending',
-    isTransitioning: status.get() === 'pending',
+    isLoading: status.get() === "pending",
+    isTransitioning: status.get() === "pending",
     matches: matches.get(),
     location: location.get(),
     resolvedLocation: resolvedLocation.get(),
     statusCode: 200,
-  }))
+  }));
 
   function getMatchStore(routeId: string): MatchStore {
-    let matchStore = byRoute[routeId]
+    let matchStore = byRoute[routeId];
+
     if (!matchStore) {
-      matchStore = createMutableStore<AnyRouteMatch | undefined>(undefined)
-      byRoute[routeId] = matchStore
+      matchStore = createMutableStore<AnyRouteMatch | undefined>(undefined);
+      byRoute[routeId] = matchStore;
     }
-    return matchStore
+
+    return matchStore;
   }
 
   const store = {
@@ -141,47 +146,54 @@ export function createRouterStores<TRouteTree extends AnyRoute>(
 
     // methods
     setMatches,
-  }
+  };
 
   // setters to update non-reactive utilities in sync with the reactive stores
   function setMatches(nextMatches: Array<AnyRouteMatch>) {
-    const previousIds = ids.get()
-    const len = nextMatches.length
+    const previousIds = ids.get();
+    const len = nextMatches.length;
+
     if (previousIds.length === len) {
-      let unchanged = true
+      let unchanged = true;
+
       for (let i = 0; i < len; i++) {
-        const match = nextMatches[i]!
+        const match = nextMatches[i]!;
+
         if (previousIds[i] !== match.routeId || byRoute[match.routeId]?.get() !== match) {
-          unchanged = false
-          break
+          unchanged = false;
+          break;
         }
       }
-      if (unchanged) return
+
+      if (unchanged) return;
     }
-    const nextIds = new Array<string>(len)
-    for (let i = 0; i < len; i++) nextIds[i] = nextMatches[i]!.routeId
+
+    const nextIds = new Array<string>(len);
+
+    for (let i = 0; i < len; i++) nextIds[i] = nextMatches[i]!.routeId;
 
     batch(() => {
       // Publish lane membership first so framework trees reconcile departures
       // before observers of a leaving route receive its tombstone.
       if (!arraysEqual(previousIds, nextIds)) {
-        ids.set(nextIds)
+        ids.set(nextIds);
       }
 
       for (const id of previousIds) {
         if (!nextIds.includes(id)) {
-          byRoute[id]!.set(() => undefined)
+          byRoute[id]!.set(() => undefined);
         }
       }
 
       for (const nextMatch of nextMatches) {
-        const matchStore = getMatchStore(nextMatch.routeId)
+        const matchStore = getMatchStore(nextMatch.routeId);
+
         if (matchStore.get() !== nextMatch) {
-          matchStore.set(nextMatch)
+          matchStore.set(nextMatch);
         }
       }
-    })
+    });
   }
 
-  return store
+  return store;
 }

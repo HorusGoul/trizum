@@ -1,129 +1,131 @@
-import { describe, expectTypeOf, test } from 'vitest'
-import { createRootRoute, createRoute, createRouter, getRouteApi } from '@tanstack/react-router'
-import type { MakeRouteMatch, UseNavigateResult } from '@tanstack/react-router'
-import type { LinkComponentRoute } from '@tanstack/react-router'
+import { describe, expectTypeOf, test } from "vitest";
+import { createRootRoute, createRoute, createRouter, getRouteApi } from "@tanstack/react-router";
+import type { MakeRouteMatch, UseNavigateResult } from "@tanstack/react-router";
+import type { LinkComponentRoute } from "@tanstack/react-router";
 
-const rootRoute = createRootRoute()
+const rootRoute = createRootRoute();
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
-})
+  path: "/",
+});
 
 const invoicesRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: 'invoices',
-})
+  path: "invoices",
+});
 
 const invoicesIndexRoute = createRoute({
   getParentRoute: () => invoicesRoute,
-  path: '/',
-})
+  path: "/",
+});
 
 const invoiceRoute = createRoute({
   getParentRoute: () => invoicesRoute,
-  path: '$invoiceId',
+  path: "$invoiceId",
   validateSearch: () => ({ page: 0 }),
   beforeLoad: () => ({ beforeLoadContext: 0 }),
   loaderDeps: () => ({ dep: 0 }),
   loader: () => ({ data: 0 }),
-})
+});
 
 const routeTree = rootRoute.addChildren([
   invoicesRoute.addChildren([invoicesIndexRoute, invoiceRoute]),
   indexRoute,
-])
+]);
 
 const defaultRouter = createRouter({
   routeTree,
-})
+});
 
-type DefaultRouter = typeof defaultRouter
+type DefaultRouter = typeof defaultRouter;
 
-type ExtractDefaultFrom<T> = T extends UseNavigateResult<infer DefaultFrom> ? DefaultFrom : never
+type ExtractDefaultFrom<T> = T extends UseNavigateResult<infer DefaultFrom> ? DefaultFrom : never;
 
-describe('getRouteApi', () => {
-  const invoiceRouteApi = getRouteApi<'/invoices/$invoiceId', DefaultRouter>('/invoices/$invoiceId')
-  describe('useNavigate', () => {
-    test('has a static `from`', () => {
-      const navigate = invoiceRouteApi.useNavigate()
-      navigate
-      expectTypeOf<ExtractDefaultFrom<typeof navigate>>().toEqualTypeOf<'/invoices/$invoiceId'>()
-    })
-  })
-  test('useParams', () => {
+describe("getRouteApi", () => {
+  const invoiceRouteApi = getRouteApi<"/invoices/$invoiceId", DefaultRouter>(
+    "/invoices/$invoiceId",
+  );
+  describe("useNavigate", () => {
+    test("has a static `from`", () => {
+      const navigate = invoiceRouteApi.useNavigate();
+      navigate;
+      expectTypeOf<ExtractDefaultFrom<typeof navigate>>().toEqualTypeOf<"/invoices/$invoiceId">();
+    });
+  });
+  test("useParams", () => {
     expectTypeOf(invoiceRouteApi.useParams<DefaultRouter>()).toEqualTypeOf<{
-      invoiceId: string
-    }>()
-  })
-  test('useContext', () => {
+      invoiceId: string;
+    }>();
+  });
+  test("useContext", () => {
     expectTypeOf(invoiceRouteApi.useRouteContext<DefaultRouter>()).toEqualTypeOf<{
-      beforeLoadContext: number
-    }>()
-  })
-  test('useSearch', () => {
+      beforeLoadContext: number;
+    }>();
+  });
+  test("useSearch", () => {
     expectTypeOf(invoiceRouteApi.useSearch<DefaultRouter>()).toEqualTypeOf<{
-      page: number
-    }>()
-  })
-  test('useLoaderData', () => {
+      page: number;
+    }>();
+  });
+  test("useLoaderData", () => {
     expectTypeOf(invoiceRouteApi.useLoaderData<DefaultRouter>()).toEqualTypeOf<{
-      data: number
-    }>()
-  })
-  test('useLoaderDeps', () => {
+      data: number;
+    }>();
+  });
+  test("useLoaderDeps", () => {
     expectTypeOf(invoiceRouteApi.useLoaderDeps<DefaultRouter>()).toEqualTypeOf<{
-      dep: number
-    }>()
-  })
-  test('useMatch', () => {
+      dep: number;
+    }>();
+  });
+  test("useMatch", () => {
     expectTypeOf(invoiceRouteApi.useMatch<DefaultRouter>()).toEqualTypeOf<
-      MakeRouteMatch<typeof routeTree, '/invoices/$invoiceId'>
-    >()
-  })
-  test('Link', () => {
-    const Link = invoiceRouteApi.Link
-    expectTypeOf(Link).toEqualTypeOf<LinkComponentRoute<'/invoices/$invoiceId'>>()
-  })
-})
+      MakeRouteMatch<typeof routeTree, "/invoices/$invoiceId">
+    >();
+  });
+  test("Link", () => {
+    const Link = invoiceRouteApi.Link;
+    expectTypeOf(Link).toEqualTypeOf<LinkComponentRoute<"/invoices/$invoiceId">>();
+  });
+});
 
-describe('createRoute', () => {
-  describe('useNavigate', () => {
-    test('has a static `from`', () => {
-      const navigate = invoiceRoute.useNavigate()
-      expectTypeOf<ExtractDefaultFrom<typeof navigate>>().toEqualTypeOf<'/invoices/$invoiceId'>()
-    })
-  })
-})
+describe("createRoute", () => {
+  describe("useNavigate", () => {
+    test("has a static `from`", () => {
+      const navigate = invoiceRoute.useNavigate();
+      expectTypeOf<ExtractDefaultFrom<typeof navigate>>().toEqualTypeOf<"/invoices/$invoiceId">();
+    });
+  });
+});
 
-describe('fullPath type correctness', () => {
+describe("fullPath type correctness", () => {
   // Create a layout route (pathless route)
   const layoutRoute = createRoute({
     getParentRoute: () => rootRoute,
-    id: '_layout',
-  })
+    id: "_layout",
+  });
 
   const layoutChildRoute = createRoute({
     getParentRoute: () => layoutRoute,
-    path: 'dashboard',
-  })
+    path: "dashboard",
+  });
 
   const routeTreeWithLayout = rootRoute.addChildren([
     layoutRoute.addChildren([layoutChildRoute]),
     indexRoute,
-  ])
+  ]);
 
-  test('index route fullPath should have trailing slash to match runtime', () => {
+  test("index route fullPath should have trailing slash to match runtime", () => {
     // At runtime, Route.fullPath returns '/invoices/' for an index route
     // The type should match this behavior
-    const fullPath = invoicesIndexRoute.fullPath
-    expectTypeOf(fullPath).toEqualTypeOf<'/invoices/'>()
-  })
+    const fullPath = invoicesIndexRoute.fullPath;
+    expectTypeOf(fullPath).toEqualTypeOf<"/invoices/">();
+  });
 
   test('layout route fullPath should be "/" not empty string', () => {
     // At runtime, a pathless layout route has fullPath of '/'
     // The type should be '/' not ''
-    const fullPath = layoutRoute.fullPath
-    expectTypeOf(fullPath).toEqualTypeOf<'/'>()
-  })
-})
+    const fullPath = layoutRoute.fullPath;
+    expectTypeOf(fullPath).toEqualTypeOf<"/">();
+  });
+});

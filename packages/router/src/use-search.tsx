@@ -1,5 +1,5 @@
-import { useMatch } from './use-match'
-import type { StructuralSharingOption, ValidateSelected } from './structural-sharing'
+import { useMatch } from "./use-match";
+import type { StructuralSharingOption, ValidateSelected } from "./structural-sharing";
 import type {
   AnyRouter,
   ResolveUseSearch,
@@ -8,7 +8,7 @@ import type {
   ThrowOrOptional,
   UseSearchResult,
   RegisteredRouter,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export interface UseSearchBaseOptions<
   TRouter extends AnyRouter,
@@ -20,8 +20,8 @@ export interface UseSearchBaseOptions<
 > {
   select?: (
     state: ResolveUseSearch<TRouter, TFrom, TStrict>,
-  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>
-  shouldThrow?: TThrow
+  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>;
+  shouldThrow?: TThrow;
 }
 
 export type UseSearchOptions<
@@ -33,7 +33,7 @@ export type UseSearchOptions<
   TStructuralSharing,
 > = StrictOrFrom<TRouter, TFrom, TStrict> &
   UseSearchBaseOptions<TRouter, TFrom, TStrict, TThrow, TSelected, TStructuralSharing> &
-  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>
+  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>;
 
 export type UseSearchRoute<out TFrom> = <
   TRouter extends AnyRouter = RegisteredRouter,
@@ -49,7 +49,7 @@ export type UseSearchRoute<out TFrom> = <
     TStructuralSharing
   > &
     StructuralSharingOption<TRouter, TSelected, TStructuralSharing>,
-) => UseSearchResult<TRouter, TFrom, true, TSelected>
+) => UseSearchResult<TRouter, TFrom, true, TSelected>;
 
 export function useSearch<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -74,7 +74,7 @@ export function useSearch<
     shouldThrow: opts?.shouldThrow,
     structuralSharing: opts?.structuralSharing,
     select: (match: any) => {
-      return opts?.select ? opts.select(match.search) : match.search
+      return opts?.select ? opts.select(match.search) : match.search;
     },
-  }) as any
+  }) as any;
 }

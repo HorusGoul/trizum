@@ -11,10 +11,14 @@ export type {
   RouterHistory,
   SubscriberArgs,
   SubscriberHistoryAction,
-} from './types'
+} from "./types";
 
-export { createHistory } from './create'
-export { createBrowserHistory } from './browser'
-export { createHashHistory } from './hash'
-export { createMemoryHistory } from './memory'
-export { parseHref } from './parse'
+export { createHistory } from "./create";
+
+export { createBrowserHistory } from "./browser";
+
+export { createHashHistory } from "./hash";
+
+export { createMemoryHistory } from "./memory";
+
+export { parseHref } from "./parse";

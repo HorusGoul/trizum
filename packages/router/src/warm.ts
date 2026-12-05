@@ -1,1 +1,1 @@
-import '@trizum/router-core/warm'
+import "@trizum/router-core/warm";

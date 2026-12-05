@@ -1,18 +1,20 @@
-import { use, type ReactNode } from 'react'
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
+import { use, type ReactNode } from "react";
 
 export function useAwaited<T>({ promise }: { promise: Promise<T> }): [T] {
-  return [use(promise)]
+  return [use(promise)];
 }
 
 export function Await<T>({
   promise,
   children,
 }: {
-  promise: Promise<T>
-  children: (data: T) => ReactNode
+  promise: Promise<T>;
+  children: (data: T) => ReactNode;
 }) {
-  const data = use(promise)
-  return children(data)
+  const data = use(promise);
+
+  return children(data);
 }
 
-export type AwaitOptions<T = any> = { promise: Promise<T> }
+export type AwaitOptions<T = any> = { promise: Promise<T> };

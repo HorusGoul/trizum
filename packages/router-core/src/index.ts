@@ -1,9 +1,13 @@
-export * from './global'
+export * from "./global";
 
-export { TSR_DEFERRED_PROMISE, defer } from './defer'
-export type { DeferredPromiseState, DeferredPromise } from './defer'
-export { invariant, isModuleNotFoundError } from './utils'
-export { preloadWarning } from './link'
+export { TSR_DEFERRED_PROMISE, defer } from "./defer";
+
+export type { DeferredPromiseState, DeferredPromise } from "./defer";
+
+export { invariant, isModuleNotFoundError } from "./utils";
+
+export { preloadWarning } from "./link";
+
 export type {
   IsRequiredParams,
   AddTrailingSlash,
@@ -37,7 +41,7 @@ export type {
   MaskOptions,
   ToSubOptionsProps,
   RequiredToOptions,
-} from './link'
+} from "./link";
 
 export type {
   RouteToPath,
@@ -55,7 +59,7 @@ export type {
   RoutesByPath,
   AllLoaderData,
   RouteByPath,
-} from './route-info'
+} from "./route-info";
 
 export type {
   InferFileRouteTypes,
@@ -65,9 +69,10 @@ export type {
   LazyRoute,
   LazyRouteOptions,
   CreateLazyFileRoute,
-} from './file-route'
+} from "./file-route";
 
-export type { ParsedLocation } from './location'
+export type { ParsedLocation } from "./location";
+
 export type {
   Manifest,
   ServerManifest,
@@ -90,7 +95,8 @@ export type {
   AssetCrossOriginConfig,
   ManifestAssetLink,
   ScriptFormat,
-} from './manifest'
+} from "./manifest";
+
 export {
   DEV_STYLES_ATTR,
   appendUniqueUserTags,
@@ -101,16 +107,21 @@ export {
   getStylesheetHref,
   resolveManifestAssetLink,
   resolveManifestCssLink,
-} from './manifest'
-export { isMatch } from './matches'
+} from "./manifest";
+
+export { isMatch } from "./matches";
+
 export {
   _getAssetMatches,
   _getRenderedMatches,
   loadRouteChunk,
   replaceRouteChunk,
-} from './load-chunk'
-export { loadClientRoute, preloadClientRoute } from './load-client'
-export { refreshClientRoute } from './load-hmr'
+} from "./load-chunk";
+
+export { loadClientRoute, preloadClientRoute } from "./load-client";
+
+export { refreshClientRoute } from "./load-hmr";
+
 export type {
   AnyMatchAndValue,
   FindValueByIndex,
@@ -129,7 +140,8 @@ export type {
   MakeRouteMatchFromRoute,
   MatchRouteOptions,
   RouteMatchExtensions,
-} from './matches'
+} from "./matches";
+
 export {
   joinPaths,
   cleanPath,
@@ -141,10 +153,13 @@ export {
   resolvePath,
   interpolatePath,
   compileDecodeCharMap,
-} from './path'
-export { encode, decode } from './qss'
-export { rootRouteId } from './root'
-export type { RootRouteId } from './root'
+} from "./path";
+
+export { encode, decode } from "./qss";
+
+export { rootRouteId } from "./root";
+
+export type { RootRouteId } from "./root";
 
 export {
   BaseRoute,
@@ -156,7 +171,8 @@ export {
   rootRouteWithContext,
   createRouteMask,
   NotFoundRoute,
-} from './route'
+} from "./route";
+
 export type {
   AnyPathParams,
   SearchSchemaInput,
@@ -245,17 +261,22 @@ export type {
   RootRoute,
   FilebaseRouteOptionsInterface,
   LoaderStaleReloadMode,
-} from './route'
-export { createStore } from './store'
-export type { Store } from './store'
-export { createNonReactiveMutableStore, createNonReactiveReadonlyStore } from './stores'
+} from "./route";
+
+export { createStore } from "./store";
+
+export type { Store } from "./store";
+
+export { createNonReactiveMutableStore, createNonReactiveReadonlyStore } from "./stores";
+
 export type {
   RouterBatchFn,
   RouterReadableStore,
   GetStoreConfig,
   RouterStores,
   RouterWritableStore,
-} from './stores'
+} from "./stores";
+
 export {
   RouterCore,
   createRouter,
@@ -265,7 +286,8 @@ export {
   getLocationChangeInfo,
   runRouteLifecycle,
   setWarmLoad,
-} from './router'
+} from "./router";
+
 export type {
   ViewTransitionOptions,
   TrailingSlashOption,
@@ -307,28 +329,29 @@ export type {
   MatchRoutesFn,
   StartTransitionFn,
   LoadRouteChunkFn,
-} from './router'
+} from "./router";
 
-export * from './config'
+export * from "./config";
 
 export type {
   MatchLocation,
   CommitLocationOptions,
   NavigateFn,
   BuildLocationFn,
-} from './router-provider'
+} from "./router-provider";
 
-export { retainSearchParams, stripSearchParams } from './search-middleware'
+export { retainSearchParams, stripSearchParams } from "./search-middleware";
 
 export {
   defaultParseSearch,
   defaultStringifySearch,
   parseSearchWith,
   stringifySearchWith,
-} from './search-params'
-export type { SearchSerializer, SearchParser } from './search-params'
+} from "./search-params";
 
-export type { OptionalStructuralSharing } from './structural-sharing'
+export type { SearchSerializer, SearchParser } from "./search-params";
+
+export type { OptionalStructuralSharing } from "./structural-sharing";
 
 export {
   functionalUpdate,
@@ -349,7 +372,8 @@ export {
   last,
   arraysEqual,
   nullReplaceEqualDeep,
-} from './utils'
+} from "./utils";
+
 export type {
   NoInfer,
   IsAny,
@@ -386,7 +410,7 @@ export type {
   LooseReturnType,
   LooseAsyncReturnType,
   Awaitable,
-} from './utils'
+} from "./utils";
 
 export type {
   StandardSchemaValidatorProps,
@@ -414,23 +438,23 @@ export type {
   ResolveValidatorInput,
   ResolveValidatorOutputFn,
   ResolveValidatorOutput,
-} from './validators'
+} from "./validators";
 
 export type {
   UseRouteContextBaseOptions,
   UseRouteContextOptions,
   UseRouteContextResult,
-} from './use-route-context'
+} from "./use-route-context";
 
-export type { UseSearchResult, ResolveUseSearch } from './use-search'
+export type { UseSearchResult, ResolveUseSearch } from "./use-search";
 
-export type { UseParamsResult, ResolveUseParams } from './use-params'
+export type { UseParamsResult, ResolveUseParams } from "./use-params";
 
-export type { UseNavigateResult } from './use-navigate'
+export type { UseNavigateResult } from "./use-navigate";
 
-export type { UseLoaderDepsResult, ResolveUseLoaderDeps } from './use-loader-deps'
+export type { UseLoaderDepsResult, ResolveUseLoaderDeps } from "./use-loader-deps";
 
-export type { UseLoaderDataResult, ResolveUseLoaderData } from './use-loader-data'
+export type { UseLoaderDataResult, ResolveUseLoaderData } from "./use-loader-data";
 
 export type {
   Redirect,
@@ -439,21 +463,23 @@ export type {
   RedirectFnRoute,
   ResolvedRedirect,
   AnyRedirect,
-} from './redirect'
+} from "./redirect";
 
-export { redirect, isRedirect, isResolvedRedirect, parseRedirect } from './redirect'
+export { redirect, isRedirect, isResolvedRedirect, parseRedirect } from "./redirect";
 
-export type { NotFoundError, NotFoundOptions } from './not-found'
-export { isNotFound, notFound } from './not-found'
+export type { NotFoundError, NotFoundOptions } from "./not-found";
+
+export { isNotFound, notFound } from "./not-found";
 
 export {
   defaultGetScrollRestorationKey,
   getElementScrollRestorationEntry,
   storageKey,
-} from './scroll-restoration-cache'
-export { setupScrollRestoration } from './scroll-restoration'
+} from "./scroll-restoration-cache";
 
-export type { ScrollRestorationOptions, ScrollRestorationEntry } from './scroll-restoration-cache'
+export { setupScrollRestoration } from "./scroll-restoration";
+
+export type { ScrollRestorationOptions, ScrollRestorationEntry } from "./scroll-restoration-cache";
 
 export type {
   ValidateFromPath,
@@ -474,10 +500,12 @@ export type {
   InferSelected,
   ValidateUseSearchResult,
   ValidateUseParamsResult,
-} from './type-primitives'
+} from "./type-primitives";
 
-export { composeRewrites } from './rewrite'
-export type { LocationRewrite, LocationRewriteFunction } from './router'
+export { composeRewrites } from "./rewrite";
+
+export type { LocationRewrite, LocationRewriteFunction } from "./router";
+
 export type {
   AnySerializationAdapter,
   SerializationAdapter,
@@ -491,8 +519,9 @@ export type {
   TsrSerializable,
   SerializationError,
   DefaultSerializable,
-} from './ssr/serializer/transformer-types'
-export { createSerializationAdapter } from './ssr/serializer/transformer-types'
+} from "./ssr/serializer/transformer-types";
+
+export { createSerializationAdapter } from "./ssr/serializer/transformer-types";
 
 export {
   processRouteTree,
@@ -506,17 +535,24 @@ export {
   SEGMENT_TYPE_PARAM,
   SEGMENT_TYPE_WILDCARD,
   SEGMENT_TYPE_OPTIONAL_PARAM,
-} from './match'
-export type { ProcessedTree, RouteMatchResult, SegmentKind } from './match'
-export { isServer } from './is-server'
-export { createSlotRoute, listParentSlots, markSlotRoute } from './slots'
-export type { SlotNavigateDest, SlotNavigateTo, SlotRenderInfo } from './slots'
+} from "./match";
+
+export type { ProcessedTree, RouteMatchResult, SegmentKind } from "./match";
+
+export { isServer } from "./is-server";
+
+export { createSlotRoute, listParentSlots, markSlotRoute } from "./slots";
+
+export type { SlotNavigateDest, SlotNavigateTo, SlotRenderInfo } from "./slots";
+
 export {
   createFileRoute,
   createLazyFileRoute,
   createLazyRoute,
   FileRoute,
   FileRouteLoader,
-} from './file-route'
-export { lazyFn, SearchParamError, PathParamError } from './misc'
-export { rewriteBasepath, executeRewriteInput, executeRewriteOutput } from './rewrite'
+} from "./file-route";
+
+export { lazyFn, SearchParamError, PathParamError } from "./misc";
+
+export { rewriteBasepath, executeRewriteInput, executeRewriteOutput } from "./rewrite";

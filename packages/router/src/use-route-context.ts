@@ -1,18 +1,18 @@
-import { useMatch } from './use-match'
+import { useMatch } from "./use-match";
 import type {
   AnyRouter,
   UseRouteContextBaseOptions,
   UseRouteContextOptions,
   UseRouteContextResult,
   RegisteredRouter,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export type UseRouteContextRoute<out TFrom> = <
   TRouter extends AnyRouter = RegisteredRouter,
   TSelected = unknown,
 >(
   opts?: UseRouteContextBaseOptions<TRouter, TFrom, true, TSelected>,
-) => UseRouteContextResult<TRouter, TFrom, true, TSelected>
+) => UseRouteContextResult<TRouter, TFrom, true, TSelected>;
 
 export function useRouteContext<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -25,5 +25,5 @@ export function useRouteContext<
   return useMatch({
     ...(opts as any),
     select: (match: any) => (opts?.select ? opts.select(match.context) : match.context),
-  }) as UseRouteContextResult<TRouter, TFrom, TStrict, TSelected>
+  }) as UseRouteContextResult<TRouter, TFrom, TStrict, TSelected>;
 }

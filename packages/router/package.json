@@ -44,10 +44,6 @@
     "@trizum/router-core": "workspace:*",
     "@trizum/router-history": "workspace:*"
   },
-  "peerDependencies": {
-    "react": ">=19.2.0",
-    "react-dom": ">=19.2.0"
-  },
   "devDependencies": {
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "7.0.1",
@@ -56,5 +52,9 @@
     "@types/react-dom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0"
   }
 }

@@ -1,47 +1,48 @@
-import type { NavigateOptions, ToOptions } from './link'
-import type { ParsedLocation } from './location'
-import type { RoutePaths } from './route-info'
-import type { RegisteredRouter, ViewTransitionOptions } from './router'
+import type { NavigateOptions, ToOptions } from "./link";
+import type { ParsedLocation } from "./location";
+import type { RoutePaths } from "./route-info";
+import type { RegisteredRouter, ViewTransitionOptions } from "./router";
 
 export interface MatchLocation {
-  to?: string | number | null
-  fuzzy?: boolean
-  caseSensitive?: boolean
-  from?: string
+  to?: string | number | null;
+  fuzzy?: boolean;
+  caseSensitive?: boolean;
+  from?: string;
 }
 
 export interface CommitLocationOptions {
-  replace?: boolean
-  resetScroll?: boolean
-  hashScrollIntoView?: boolean | ScrollIntoViewOptions
-  viewTransition?: boolean | ViewTransitionOptions
+  replace?: boolean;
+  resetScroll?: boolean;
+  hashScrollIntoView?: boolean | ScrollIntoViewOptions;
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- ViewTransitionOptions is `any` until it is typed; the union documents what callers pass.
+  viewTransition?: boolean | ViewTransitionOptions;
   /**
    * @deprecated All navigations use transitions under the hood now
    **/
-  startTransition?: boolean
-  ignoreBlocker?: boolean
+  startTransition?: boolean;
+  ignoreBlocker?: boolean;
 }
 
 export type NavigateFn = <
   TRouter extends RegisteredRouter,
   TTo extends string | undefined,
-  TFrom extends RoutePaths<TRouter['routeTree']> | string = string,
-  TMaskFrom extends RoutePaths<TRouter['routeTree']> | string = TFrom,
-  TMaskTo extends string = '',
+  TFrom extends RoutePaths<TRouter["routeTree"]> | string = string,
+  TMaskFrom extends RoutePaths<TRouter["routeTree"]> | string = TFrom,
+  TMaskTo extends string = "",
 >(
   opts: NavigateOptions<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>,
-) => Promise<void>
+) => Promise<void>;
 
 export type BuildLocationFn = <
   TRouter extends RegisteredRouter,
   TTo extends string | undefined,
-  TFrom extends RoutePaths<TRouter['routeTree']> | string = string,
-  TMaskFrom extends RoutePaths<TRouter['routeTree']> | string = TFrom,
-  TMaskTo extends string = '',
+  TFrom extends RoutePaths<TRouter["routeTree"]> | string = string,
+  TMaskFrom extends RoutePaths<TRouter["routeTree"]> | string = TFrom,
+  TMaskTo extends string = "",
 >(
   opts: ToOptions<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {
-    leaveParams?: boolean
-    _includeValidateSearch?: boolean
-    _isNavigate?: boolean
+    leaveParams?: boolean;
+    _includeValidateSearch?: boolean;
+    _isNavigate?: boolean;
   },
-) => ParsedLocation
+) => ParsedLocation;

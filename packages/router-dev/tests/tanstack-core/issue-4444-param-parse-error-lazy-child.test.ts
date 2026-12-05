@@ -1,7 +1,7 @@
-import { describe, expect, test, vi } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute, PathParamError } from '@tanstack/router-core'
-import { createTestRouter } from './router-test-utils'
+import { describe, expect, test, vi } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute, PathParamError } from "@tanstack/router-core";
+import { createTestRouter } from "./router-test-utils";
 
 /**
  * Issue #4444: when a route's params.parse throws and one of its children is
@@ -14,27 +14,27 @@ import { createTestRouter } from './router-test-utils'
  * boundary are trimmed out of the lane with their load promises settled, and
  * router.load() resolves with no match left pending.
  */
-describe('issue #4444: param parse error on a route with a lazy child', () => {
-  test('load settles, commits the error boundary, and leaves no match stuck pending', async () => {
-    const rootRoute = new BaseRootRoute({})
+describe("issue #4444: param parse error on a route with a lazy child", () => {
+  test("load settles, commits the error boundary, and leaves no match stuck pending", async () => {
+    const rootRoute = new BaseRootRoute({});
     const langRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/lang/$lang',
+      path: "/lang/$lang",
       params: {
         parse: ({ lang }: { lang: string }) => {
-          if (lang !== 'en') {
-            throw new Error(`Unsupported language: ${lang}`)
+          if (lang !== "en") {
+            throw new Error(`Unsupported language: ${lang}`);
           }
-          return { lang }
+          return { lang };
         },
         stringify: ({ lang }: { lang: string }) => ({ lang }),
       },
       errorComponent: () => null,
-    })
+    });
     const lazyChildRoute = new BaseRoute({
       getParentRoute: () => langRoute,
-      path: '/lazy',
-    })
+      path: "/lazy",
+    });
     const lazyFn = vi.fn(() =>
       Promise.resolve({
         options: {
@@ -42,29 +42,29 @@ describe('issue #4444: param parse error on a route with a lazy child', () => {
           component: () => null,
         },
       }),
-    )
-    lazyChildRoute.lazy(lazyFn)
+    );
+    lazyChildRoute.lazy(lazyFn);
 
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([langRoute.addChildren([lazyChildRoute])]),
-      history: createMemoryHistory({ initialEntries: ['/lang/es/lazy'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/lang/es/lazy"] }),
+    });
 
     // The reported bug: this load never reached a settled render state.
-    await router.load()
-    expect(router.state.status).toBe('idle')
+    await router.load();
+    expect(router.state.status).toBe("idle");
 
     // The failing route commits the parse error for its error boundary…
-    const langMatch = router.state.matches.find((match) => match.routeId === langRoute.id)
-    expect(langMatch?.status).toBe('error')
-    expect(langMatch?.error).toBeInstanceOf(PathParamError)
+    const langMatch = router.state.matches.find((match) => match.routeId === langRoute.id);
+    expect(langMatch?.status).toBe("error");
+    expect(langMatch?.error).toBeInstanceOf(PathParamError);
 
     // …while the structurally matched lazy child remains unresolved and hidden
     // below that boundary without starting its chunk.
     expect(router.state.matches.find((match) => match.routeId === lazyChildRoute.id)).toMatchObject(
-      { status: 'pending', isFetching: false },
-    )
-    expect(lazyFn).not.toHaveBeenCalled()
-    expect(router.state.isLoading).toBe(false)
-  })
-})
+      { status: "pending", isFetching: false },
+    );
+    expect(lazyFn).not.toHaveBeenCalled();
+    expect(router.state.isLoading).toBe(false);
+  });
+});

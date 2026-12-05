@@ -1,19 +1,20 @@
-import { useSyncExternalStore, type ReactNode } from 'react'
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
+import { useSyncExternalStore, type ReactNode } from "react";
 
-const subscribe = () => () => {}
-const getClientSnapshot = () => true
-const getServerSnapshot = () => false
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function useHydrated() {
-  return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot)
+  return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 }
 
 export function ClientOnly({
   children,
   fallback = null,
 }: {
-  children: ReactNode
-  fallback?: ReactNode
+  children: ReactNode;
+  fallback?: ReactNode;
 }) {
-  return useHydrated() ? children : fallback
+  return useHydrated() ? children : fallback;
 }

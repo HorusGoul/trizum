@@ -19,7 +19,12 @@ export default defineConfig({
             "scripts/build-packages.ts",
             "tsconfig.build.json",
           ],
-          output: ["../router/dist/**", "../router-core/dist/**", "../router-history/dist/**", "../router-plugin/dist/**"],
+          output: [
+            "../router/dist/**",
+            "../router-core/dist/**",
+            "../router-history/dist/**",
+            "../router-plugin/dist/**",
+          ],
         },
       },
       test: {

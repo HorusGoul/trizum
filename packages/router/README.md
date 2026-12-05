@@ -8,13 +8,13 @@ its own.
 
 ## Packages
 
-| Package | Directory | What it is |
-| --- | --- | --- |
-| `@trizum/router` | this directory | React bindings: `RouterProvider`, `Link`, hooks |
-| `@trizum/router-core` | [`packages/router-core`](../router-core) | Matcher, navigation, loaders, search params |
-| `@trizum/router-history` | [`packages/router-history`](../router-history) | Browser, hash and memory history |
-| `@trizum/router-plugin` | [`packages/router-plugin`](../router-plugin) | Route tree generator and Vite plugin |
-| `@trizum/router-dev` | [`packages/router-dev`](../router-dev) | Build script, test setup and the TanStack conformance suite |
+| Package                  | Directory                                      | What it is                                                  |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------- |
+| `@trizum/router`         | this directory                                 | React bindings: `RouterProvider`, `Link`, hooks             |
+| `@trizum/router-core`    | [`packages/router-core`](../router-core)       | Matcher, navigation, loaders, search params                 |
+| `@trizum/router-history` | [`packages/router-history`](../router-history) | Browser, hash and memory history                            |
+| `@trizum/router-plugin`  | [`packages/router-plugin`](../router-plugin)   | Route tree generator and Vite plugin                        |
+| `@trizum/router-dev`     | [`packages/router-dev`](../router-dev)         | Build script, test setup and the TanStack conformance suite |
 
 ## The stack
 
@@ -37,12 +37,12 @@ its own.
 
 Run these from [`packages/router-dev`](../router-dev), which builds and tests all four packages.
 
-| Task | Command |
-| --- | --- |
-| Build all four packages | `vp run build` |
-| The fork's own tests | `vp run test` |
+| Task                       | Command                |
+| -------------------------- | ---------------------- |
+| Build all four packages    | `vp run build`         |
+| The fork's own tests       | `vp run test`          |
 | TanStack conformance tests | `vp run test:tanstack` |
-| Type tests | `vp run test:types` |
+| Type tests                 | `vp run test:types`    |
 
 After rebuilding, run `vp install` from the repository root before starting the PWA: pnpm copies
 workspace packages into `node_modules`, so consumers otherwise keep the previous build.
@@ -51,8 +51,10 @@ The conformance tests are TanStack Router's own tests, run against this implemen
 safety net for any change to the navigation core, and they are not part of the repository's
 `vp run test`.
 
-These five packages are excluded from the repository's lint and format checks for now: they keep
-upstream's formatting.
+These five packages follow the repository's formatting and lint rules, with two gaps left to close:
+lint skips the conformance tests, which do not type-check against this implementation yet, and the
+rules in `routerForkPendingRules` in the root `vite.config.ts` are off for the fork until its
+findings are fixed.
 
 ## What differs from upstream
 

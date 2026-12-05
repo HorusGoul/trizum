@@ -1,5 +1,5 @@
-import { useMatch } from './use-match'
-import type { StructuralSharingOption, ValidateSelected } from './structural-sharing'
+import { useMatch } from "./use-match";
+import type { StructuralSharingOption, ValidateSelected } from "./structural-sharing";
 import type {
   AnyRouter,
   ResolveUseParams,
@@ -8,7 +8,7 @@ import type {
   ThrowOrOptional,
   UseParamsResult,
   RegisteredRouter,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export interface UseParamsBaseOptions<
   TRouter extends AnyRouter,
@@ -20,8 +20,8 @@ export interface UseParamsBaseOptions<
 > {
   select?: (
     params: ResolveUseParams<TRouter, TFrom, TStrict>,
-  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>
-  shouldThrow?: TThrow
+  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>;
+  shouldThrow?: TThrow;
 }
 
 export type UseParamsOptions<
@@ -33,7 +33,7 @@ export type UseParamsOptions<
   TStructuralSharing,
 > = StrictOrFrom<TRouter, TFrom, TStrict> &
   UseParamsBaseOptions<TRouter, TFrom, TStrict, TThrow, TSelected, TStructuralSharing> &
-  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>
+  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>;
 
 export type UseParamsRoute<out TFrom> = <
   TRouter extends AnyRouter = RegisteredRouter,
@@ -49,7 +49,7 @@ export type UseParamsRoute<out TFrom> = <
     TStructuralSharing
   > &
     StructuralSharingOption<TRouter, TSelected, TStructuralSharing>,
-) => UseParamsResult<TRouter, TFrom, true, TSelected>
+) => UseParamsResult<TRouter, TFrom, true, TSelected>;
 
 export function useParams<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -74,8 +74,9 @@ export function useParams<
     structuralSharing: opts?.structuralSharing,
     strict: opts?.strict,
     select: (match: any) => {
-      const params = opts?.strict === false ? match.params : (match._strictParams ?? match.params)
-      return opts?.select ? opts.select(params) : params
+      const params = opts?.strict === false ? match.params : (match._strictParams ?? match.params);
+
+      return opts?.select ? opts.select(params) : params;
     },
-  }) as any
+  }) as any;
 }

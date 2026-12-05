@@ -1,5 +1,5 @@
-import type { ParsedHistoryState } from '@trizum/router-history'
-import type { AnySchema } from './validators'
+import type { ParsedHistoryState } from "@trizum/router-history";
+import type { AnySchema } from "./validators";
 
 export interface ParsedLocation<TSearchObj extends AnySchema = {}> {
   /**
@@ -7,45 +7,45 @@ export interface ParsedLocation<TSearchObj extends AnySchema = {}> {
    * Does not include the origin. Is the equivalent of calling
    * `url.replace(url.origin, '')`
    */
-  href: string
+  href: string;
   /**
    * @description The pathname of the location, including the leading slash.
    */
-  pathname: string
+  pathname: string;
   /**
    * The parsed search parameters of the location in object form.
    */
-  search: TSearchObj
+  search: TSearchObj;
   /**
    * The search string of the location, including the leading question mark.
    */
-  searchStr: string
+  searchStr: string;
   /**
    * The in-memory state of the location as it *may* exist in the browser's history.
    */
-  state: ParsedHistoryState
+  state: ParsedHistoryState;
   /**
    * The hash of the location, excluding the leading hash character.
    * (e.g., '123' instead of '#123')
    */
-  hash: string
+  hash: string;
   /**
    * The masked location of the location.
    */
-  maskedLocation?: ParsedLocation<TSearchObj>
+  maskedLocation?: ParsedLocation<TSearchObj>;
   /**
    * Whether to unmask the location on reload.
    */
-  unmaskOnReload?: boolean
+  unmaskOnReload?: boolean;
   /**
    * @private
    * @description The public href of the location.
    * If a rewrite is applied, the `href` property will be the rewritten URL.
    */
-  publicHref?: string
+  publicHref?: string;
   /**
    * @private
    * @description Whether the publicHref is external (different origin from rewrite).
    */
-  external?: boolean
+  external?: boolean;
 }
