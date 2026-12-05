@@ -11,6 +11,28 @@ commands.
 - Use Automerge for persisted or shared collaborative state; use normal React
   state for local UI state.
 
+## Screens and Back navigation
+
+The app navigates as a stack of screens, built into [`@trizum/router`](../../packages/router/README.md#the-stack).
+Each screen has its own router, and the screen below stays mounted and hidden, with its state and
+scroll. In the native apps [`@trizum/stack-motion`](../../packages/stack-motion/README.md) animates
+the stack and follows the back gesture; in a browser screens swap at once.
+
+- Every route except the home screen declares a `parent`: the screen Back leads to when no history
+  is behind it, as after a deep link or a launch straight into it. Use `parentAt` or the helpers in
+  [`routeParents.ts`](../../packages/pwa/src/lib/routeParents.ts), which check the path exists.
+- Go back with `router.back()`, `useBackNavigation()` or `BackButton`. Do not add a per-screen
+  fallback destination: the route's `parent` is the fallback.
+- Anything a screen shares with every other screen (ads, recovery dialog, page tracking) belongs in
+  [`StackAppShell`](../../packages/pwa/src/stack/StackAppShell.tsx), not in the root route, which
+  mounts once per screen.
+- A screen is not unmounted when another opens over it. Do not rely on unmount to stop work that
+  should stop when the user leaves.
+- An overlay kept in the URL of its screen (calculator, gallery, scanner) keeps the same pathname,
+  so it stays inside the screen. Register it with `useBackTarget` so a back gesture closes it first.
+- `VITE_STACK_MOTION=true` on the dev server animates the stack in a desktop browser and shows the
+  stack debug panel.
+
 ## Sheets and Back navigation
 
 Use `ModalSheet` from `@trizum/ui/ModalSheet` for local modal sheets, with

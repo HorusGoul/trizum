@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createBrowserHistory, type RouterHistory } from "@tanstack/react-router";
+import { createBrowserHistory, type RouterHistory } from "@trizum/router";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { createSheetNavigation } from "./sheetNavigation";
 

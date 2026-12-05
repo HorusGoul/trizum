@@ -1,5 +1,6 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { lazy, Suspense, useState } from "react";
 import { PremiumCodeRedemption } from "#src/components/PremiumCodeRedemption.tsx";
 import { BackButton } from "#src/components/BackButton.tsx";
@@ -18,6 +19,7 @@ const CloudSyncSettingsView = lazy(() =>
 );
 
 export const Route = createFileRoute("/redeem")({
+  parent: parentAt("/settings"),
   component: RedeemCode,
   validateSearch: parseRedemptionSearch,
 });
@@ -45,7 +47,7 @@ function RedemptionPage({ initialCode }: { initialCode: string }) {
     <div className="pb-safe flex min-h-full flex-col">
       <meta name="robots" content="noindex, nofollow" />
       <header className="mt-safe mx-auto flex h-16 w-full max-w-[480px] items-center gap-2 px-2">
-        <BackButton fallbackOptions={{ to: "/settings" }} />
+        <BackButton />
         <h1 className="text-lg font-bold tracking-tight">
           <Trans>Redeem code</Trans>
         </h1>

@@ -31,6 +31,19 @@ const ignorePatterns = [
   ".windsurf/**",
   ".vite-hooks/**",
   "tools/oxlint/anti-slop/**",
+  // The router fork (five packages) keeps upstream's formatting and lint rules, so it stays
+  // comparable with upstream. The stack of screens is trizum's own code and follows ours.
+  "packages/router/*",
+  "!packages/router/src",
+  "packages/router/src/*",
+  "!packages/router/src/stack",
+  "!packages/router/tests",
+  "packages/router/tests/*",
+  "!packages/router/tests/stack",
+  "packages/router-core/**",
+  "packages/router-dev/**",
+  "packages/router-history/**",
+  "packages/router-plugin/**",
   "**/dist/**",
   "**/storybook-static/**",
   "**/visual-results/**",
@@ -164,6 +177,13 @@ const toolingConfig = {
       },
     },
     overrides: [
+      {
+        // The router fork's tests, these included, run under its own vitest setup.
+        files: ["packages/router/tests/**/*.{ts,tsx}"],
+        rules: {
+          "vite-plus/prefer-vite-plus-imports": "off",
+        },
+      },
       {
         files: ["packages/pwa/src/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
         rules: reactDoctorConfig.rules,

@@ -24,7 +24,10 @@ export class ExpenseDetailPage {
   async expectLoaded(partyId: string, title: string, amountText: string) {
     await expect(this.page).toHaveURL(new RegExp(`/party/${partyId}/expense/[^/?#]+(?:\\?.*)?$`));
     await expect(this.heading(title)).toBeVisible();
-    await expect(this.page.getByText(amountText, { exact: false })).toBeVisible();
+    // The expense log stays mounted, hidden, under this screen and shows the same amount.
+    await expect(
+      this.page.getByText(amountText, { exact: false }).filter({ visible: true }),
+    ).toBeVisible();
   }
 
   async goBack() {

@@ -5,6 +5,8 @@ import { QRCodeScanner, type ScanResult, type ValidationResult } from "./QRCodeS
 import { IconButton } from "@trizum/ui/IconButton";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
+import { useRef } from "react";
+import { useFadeOutBackGesture } from "@trizum/stack-motion";
 
 export interface RouteQRScannerProps {
   /** Whether the scanner is open */
@@ -25,6 +27,11 @@ export interface RouteQRScannerProps {
  * Renders as a fullscreen modal overlay with camera viewfinder.
  */
 export function RouteQRScanner({ isOpen, onScan, onClose, validate }: RouteQRScannerProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  // A back gesture fades the scanner before it commits to closing it.
+  useFadeOutBackGesture(isOpen, overlayRef, onClose);
+
   function handleResult(result: ScanResult) {
     if (result.type === "cancelled") {
       onClose();
@@ -45,6 +52,7 @@ export function RouteQRScanner({ isOpen, onScan, onClose, validate }: RouteQRSca
 
   return (
     <ModalOverlay
+      ref={overlayRef}
       isOpen={isOpen}
       isDismissable
       onOpenChange={(open) => {

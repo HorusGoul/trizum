@@ -92,7 +92,6 @@ interface ExpenseEditorProps {
   defaultValues: ExpenseEditorFormValues;
   ref?: React.RefObject<ExpenseEditorRef | null>;
   autoFocus?: boolean;
-  goBackFallbackOptions: React.ComponentProps<typeof BackButton>["fallbackOptions"];
   /** Optional callback to view a photo at a given index (for route-based gallery) */
   onViewPhoto?: (index: number) => void;
   activeCalculatorId?: string;
@@ -116,7 +115,6 @@ export function ExpenseEditor({
   onChange,
   ref,
   autoFocus = true,
-  goBackFallbackOptions,
   onViewPhoto,
   activeCalculatorId,
   onOpenCalculator,
@@ -310,7 +308,6 @@ export function ExpenseEditor({
       <ExpenseEditorHeader
         autoOpenCalculator={autoOpenCalculator}
         formId={formId}
-        goBackFallbackOptions={goBackFallbackOptions}
         onToggleAutoOpenCalculator={() => {
           setAutoOpenCalculator(!autoOpenCalculator);
           trackEvent(
@@ -400,21 +397,19 @@ export function ExpenseEditor({
 function ExpenseEditorHeader({
   autoOpenCalculator,
   formId,
-  goBackFallbackOptions,
   onToggleAutoOpenCalculator,
   submitButton,
   title,
 }: {
   autoOpenCalculator: boolean;
   formId: string;
-  goBackFallbackOptions: React.ComponentProps<typeof BackButton>["fallbackOptions"];
   onToggleAutoOpenCalculator: () => void;
   submitButton: React.ReactNode;
   title: string;
 }) {
   return (
     <div className="mt-safe container flex h-16 items-center px-2">
-      <BackButton fallbackOptions={goBackFallbackOptions} />
+      <BackButton />
       <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>
       <div className="flex-1" />
       <MenuTrigger>

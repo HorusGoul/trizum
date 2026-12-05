@@ -2,7 +2,7 @@ import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@trizum/router";
 import type { Party } from "#src/models/party.js";
 import type { PartyList } from "#src/models/partyList.js";
 import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
@@ -24,6 +24,7 @@ import { NoActivePartiesCard } from "#src/routes/index/-components/NoActiveParti
 import { HomeBanner } from "#src/routes/index/-components/HomeBanner.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { getAuthSessionStatus } from "#src/lib/authSessionStatus.ts";
+import { useStackPresentation } from "@trizum/router/stack";
 
 interface HomeSearch {
   premium?: boolean;
@@ -42,10 +43,15 @@ function Home() {
   const { update, isUpdateAvailable, isUpdating, checkForUpdate } = use(UpdateContext);
   const session = useAppSession();
   const location = useLocation();
+  const stackPresentation = useStackPresentation();
 
   const showPartyHub = activeCount > 0 || archivedCount > 0;
   const hasCloudSyncChild = location.pathname === "/settings/cloud-sync";
   const sessionStatus = getAuthSessionStatus(session);
+
+  // As a modal stack entry, the home screen is the entry underneath,
+  // so this layout must not render it a second time.
+  if (stackPresentation === "modal") return <Outlet />;
 
   return (
     <>

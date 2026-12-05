@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defaultParseSearch, defaultStringifySearch } from "@tanstack/react-router";
+import { defaultParseSearch, defaultStringifySearch } from "@trizum/router";
 
 export type AppSearchValue =
   | string

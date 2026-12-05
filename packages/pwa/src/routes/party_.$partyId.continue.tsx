@@ -1,5 +1,6 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -25,6 +26,7 @@ const qrOptions = {
 };
 
 export const Route = createFileRoute("/party_/$partyId/continue")({
+  parent: parentAt("/"),
   component: AiInvite,
   pendingComponent: PartyPendingComponent,
   validateSearch: parseAiInviteSearch,

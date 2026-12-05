@@ -1,4 +1,4 @@
-import type { ParsedLocation, RouterHistory, ToOptions } from "@tanstack/react-router";
+import type { ParsedLocation, RouterHistory, ToOptions } from "@trizum/router";
 
 type NavigateWithReplace<TOptions> = (options: TOptions & { replace?: boolean }) => void;
 
@@ -69,14 +69,4 @@ export function closeRouteState(
   }
 
   replaceFallback();
-}
-
-export function shouldNavigateToPartyListOnNativeBack({
-  canGoBack,
-  pathname,
-}: {
-  canGoBack: boolean;
-  pathname: string;
-}) {
-  return !canGoBack && (pathname === "/party" || pathname.startsWith("/party/"));
 }

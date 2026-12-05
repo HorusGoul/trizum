@@ -91,8 +91,6 @@ catalog:
   "@revenuecat/purchases-capacitor": 13.7.6
   "@revenuecat/purchases-capacitor-ui": 13.7.6
   "@tanstack/react-form": 1.33.5
-  "@tanstack/react-router": 1.170.46
-  "@tanstack/router-plugin": 1.168.48
   "@tailwindcss/vite": 4.3.3
   "@types/culori": 4.0.1
   "@types/node": 26.6.5

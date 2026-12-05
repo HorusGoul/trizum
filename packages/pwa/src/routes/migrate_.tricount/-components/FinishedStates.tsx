@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@trizum/router";
 import { appWorker } from "#src/lib/appWorker/client.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
