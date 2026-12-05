@@ -4384,7 +4384,7 @@ msgstr "Dólar de Trinidad y Tobago"
 
 #: src/routes/party_.$partyId.pay/route.tsx:58
 msgid "trizum balance for {partyName}"
-msgstr ""
+msgstr "Balance de trizum de {partyName}"
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965
