@@ -51,8 +51,10 @@ The conformance tests are TanStack Router's own tests, run against this implemen
 safety net for any change to the navigation core, and they are not part of the repository's
 `vp run test`.
 
-These five packages are excluded from the repository's lint and format checks for now: they keep
-upstream's formatting.
+These five packages follow the repository's formatting and lint rules, with two gaps left to close:
+lint skips the conformance tests, which do not type-check against this implementation yet, and the
+rules in `routerForkPendingRules` in the root `vite.config.ts` are off for the fork until its
+findings are fixed.
 
 ## What differs from upstream
 
