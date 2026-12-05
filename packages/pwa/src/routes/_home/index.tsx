@@ -8,6 +8,7 @@ import { createFileRoute, redirect } from "@trizum/router";
 let hasDecidedLaunchScreen = window.location.pathname !== "/";
 
 export const Route = createFileRoute("/_home/")({
+  presentation: "list",
   beforeLoad: async ({ context, search }) => {
     if (hasDecidedLaunchScreen) {
       return;

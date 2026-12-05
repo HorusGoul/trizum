@@ -48,6 +48,12 @@ export interface StackSnapshot<Router extends AnyRouter = AnyRouter> {
    * the modal is closed.
    */
   kept: StackEntry<Router> | undefined;
+  /**
+   * The screens shown beside `base`, leftmost first, when the stack has more than one column.
+   * Each is the screen the next one was opened from, and stays usable: a link in one opens
+   * its target in place of whatever is to its right.
+   */
+  panes: StackEntry<Router>[];
   /** The entry that was on top before a pop, kept until its exit finishes. */
   leaving: StackEntry<Router> | undefined;
   transition: "push" | "pop" | undefined;
@@ -126,6 +132,10 @@ export function createStack<Router extends AnyRouter>({
   let syncingRetargetedUrl = false;
   /** The location wanted of the screen below while a replace by it is turned into a pop. */
   let returningToBelow: string | undefined;
+  /** How many screens the host can show side by side. */
+  let columns = 1;
+  /** What a pane asked to open, once the screens above the one beside it have been popped. */
+  let openingFromPane: { index: number; path: string; state: ParsedHistoryState } | undefined;
   let snapshot: StackSnapshot<Router>;
 
   function note(message: string) {
@@ -213,12 +223,42 @@ export function createStack<Router extends AnyRouter>({
       publish(snapshot.top, snapshot.leaving, snapshot.transition);
     };
 
+    // A pane is on screen and usable. What it opens takes the place of everything to its
+    // right: tapping another expense in the list swaps the open expense, it does not stack.
+    const openFromPane = (path: string, state: ParsedHistoryState) => {
+      const { top } = snapshot;
+      const index = entry.currentIndex + 1;
+
+      note(`pane #${entry.id} opens ${path} in place of what is beside it`);
+
+      if (top.currentIndex === index) {
+        realHistory.replace(path, state);
+
+        return;
+      }
+
+      openingFromPane = { index, path, state };
+      skipNextPopTransition = true;
+      realHistory.go(index - top.currentIndex);
+    };
+
+    const isPane = () => snapshot.panes.includes(entry);
+
+    /** Back on a pane leaves that pane's screen, and with it everything opened from it. */
+    const leavePane = () => {
+      if (!isPane() || entry.index < 1) return;
+
+      realHistory.go(entry.index - 1 - snapshot.top.currentIndex);
+    };
+
     entry.history = createHistory({
       getLocation: () => entry.location,
       getLength: () => realHistory.length,
       pushState: (path, state: ParsedHistoryState) => {
         if (snapshot.top !== entry) {
-          retarget("push", path, state);
+          if (isPane() && !isSameScreen(entry.location, toLocation({ href: path, state }))) {
+            openFromPane(path, state);
+          } else retarget("push", path, state);
 
           return;
         }
@@ -238,7 +278,11 @@ export function createStack<Router extends AnyRouter>({
       // may still finish something and ask to go back: that must not pop the screen the user
       // is looking at now.
       go: (delta) => {
-        if (snapshot.top !== entry) return;
+        if (snapshot.top !== entry) {
+          if (delta === -1) leavePane();
+
+          return;
+        }
 
         // One step back is the stack's to take: it may lead onto a parent with no history entry.
         if (delta === -1) back();
@@ -246,6 +290,7 @@ export function createStack<Router extends AnyRouter>({
       },
       back: () => {
         if (snapshot.top === entry) back();
+        else leavePane();
       },
       forward: () => {
         if (snapshot.top === entry) realHistory.forward();
@@ -293,7 +338,9 @@ export function createStack<Router extends AnyRouter>({
   function warmUp(entry: StackEntry<Router>) {
     // Loaded before it is rendered, so the screen is ready by the time it is peeked.
     void entry.router.load().then(() => {
-      if (snapshot.below !== entry && snapshot.kept !== entry) return;
+      if (snapshot.below !== entry && snapshot.kept !== entry && !snapshot.panes.includes(entry)) {
+        return;
+      }
 
       warmed++;
       snapshot = { ...snapshot, warmed };
@@ -357,9 +404,24 @@ export function createStack<Router extends AnyRouter>({
     const base = top.presentation === "modal" && below ? below : top;
     const kept = base === top ? undefined : entryBelow(base);
 
-    // Only the top entry, the one below, and the screen under a modal's base stay alive.
+    // A `detail` screen is shown beside the screen it was opened from, as far as there are
+    // columns for it: an expense beside its party, and that party beside the party list.
+    const panes: StackEntry<Router>[] = [];
+
+    for (let shown = base; panes.length < columns - 1 && shown.presentation === "detail";) {
+      const beside = entryBelow(shown);
+
+      if (!beside) break;
+
+      panes.unshift(beside);
+      shown = beside;
+    }
+
+    // Only the top entry, the one below, the screen under a modal's base and the panes stay alive.
     for (const entry of entries) {
-      if (entry !== top && entry !== below && entry !== kept) entries.delete(entry);
+      if (entry !== top && entry !== below && entry !== kept && !panes.includes(entry)) {
+        entries.delete(entry);
+      }
     }
 
     known[top.currentIndex] = {
@@ -370,11 +432,24 @@ export function createStack<Router extends AnyRouter>({
     };
     persist();
 
-    snapshot = { top, below, base, kept, leaving, transition, warmed, moves, log: [...log] };
+    snapshot = {
+      top,
+      below,
+      base,
+      kept,
+      panes,
+      leaving,
+      transition,
+      warmed,
+      moves,
+      log: [...log],
+    };
     listeners.forEach((listener) => listener());
 
     for (const entry of undisposed) {
       if (entry === top || entry === below || entry === kept || entry === leaving) continue;
+
+      if (panes.includes(entry)) continue;
 
       undisposed.delete(entry);
       // After React has unmounted the screen, which the listeners above only scheduled.
@@ -429,7 +504,19 @@ export function createStack<Router extends AnyRouter>({
 
   publish(makeEntry(start, known[startIndex]?.base), undefined, undefined);
 
-  const unsubscribe = realHistory.subscribe(({ location, action }) => {
+  const unsubscribe = realHistory.subscribe((event) => {
+    const opening = openingFromPane;
+
+    openingFromPane = undefined;
+    answer(event);
+
+    // The screens above the pane's neighbour are gone; now that neighbour becomes what was asked for.
+    if (opening && event.location.state.__TSR_index === opening.index) {
+      realHistory.replace(opening.path, opening.state);
+    }
+  });
+
+  function answer({ location, action }: Parameters<Parameters<RouterHistory["subscribe"]>[0]>[0]) {
     const previousTop = snapshot.top;
     const index = location.state.__TSR_index;
     const current = previousTop.currentIndex;
@@ -559,7 +646,7 @@ export function createStack<Router extends AnyRouter>({
       realHistory.replace(entry.location.href, entry.location.state);
       syncingRetargetedUrl = false;
     }
-  });
+  }
 
   function back() {
     const { top, below } = snapshot;
@@ -604,8 +691,16 @@ export function createStack<Router extends AnyRouter>({
 
       publish(snapshot.top, undefined, undefined);
     },
-    saveScroll: (scrollY: number) => {
-      snapshot.base.scrollY = scrollY;
+    /** Remembers how far a screen is scrolled: the one that owns the window, or a pane. */
+    saveScroll: (scrollY: number, entry: StackEntry<Router> = snapshot.base) => {
+      entry.scrollY = scrollY;
+    },
+    /** How many screens the host can show side by side. One is a plain stack. */
+    setColumns: (next: number) => {
+      if (next === columns) return;
+
+      columns = next;
+      publish(snapshot.top, snapshot.leaving, snapshot.transition);
     },
     destroy: unsubscribe,
   };

@@ -33,6 +33,7 @@ interface PartyByIdSearchParams extends AiInviteSearch {
 
 export const Route = createFileRoute("/party/$partyId")({
   parent: parentAt("/"),
+  presentation: "detail",
   component: PartyById,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search: AppSearch): PartyByIdSearchParams => {
