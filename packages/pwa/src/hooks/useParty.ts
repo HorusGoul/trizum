@@ -16,7 +16,7 @@ import type {
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import type { DocHandle, Repo, DocumentId } from "@automerge/automerge-repo/slim";
 import { deleteAt, insertAt, isValidDocumentId } from "@automerge/automerge-repo/slim";
-import { useParams } from "@tanstack/react-router";
+import { useParams } from "@trizum/router";
 import { getLogger } from "#src/lib/log.ts";
 import { createDebtTransferExpenses } from "#src/lib/debtTransfer.ts";
 import { appWorker } from "#src/lib/appWorker/client.ts";

@@ -6,6 +6,7 @@ import {
   useDialog,
   useModal,
   useOverlay,
+  useUNSAFE_PortalContext,
 } from "react-aria";
 import {
   Button as AriaButton,
@@ -31,8 +32,9 @@ import { sheetTweenConfig } from "./sheetMotion.js";
 import { SheetSurface } from "./SheetSurface.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { Checkbox } from "./Checkbox.js";
-import { ModalSheetNavigationContext } from "./modalSheetNavigation.js";
+import { ModalSheetNavigationContext, type ModalSheetBackGesture } from "./modalSheetNavigation.js";
 import { rowClassName } from "./Row.styles.js";
+import { useSheetBackGesture, type SheetPosition } from "./sheetBackGesture.js";
 import { cn, type ClassName } from "./utils.js";
 
 interface ModalSheetContextValue {
@@ -75,18 +77,27 @@ export function ModalSheet({
     onOpenChange?.(false);
   };
 
+  const sheet = useRef<SheetPosition>(null);
+  // Mount where the surrounding overlays mount (a screen's own layer), not always <body>.
+  const { getContainer } = useUNSAFE_PortalContext();
+
+  // A back gesture drags the sheet down before it commits. A locked sheet only gives a little.
+  const backGesture = useSheetBackGesture(sheet, isDismissable ? 1 : 0.06);
+
   return (
     <>
       <SheetBackNavigation
         isOpen={isOpen}
         isDismissable={isDismissable}
         onOpenChange={onOpenChange}
+        backGesture={backGesture}
       />
       <Sheet
         disableDismiss={disableDismiss ?? !isDismissable}
         detent={detent}
         isOpen={isOpen}
         onClose={close}
+        mountPoint={getContainer?.() ?? undefined}
         style={{ zIndex: 50 }}
         unstyled
         tweenConfig={sheetTweenConfig}
@@ -94,6 +105,11 @@ export function ModalSheet({
       >
         <OverlayProvider>
           <FocusScope contain restoreFocus>
+            <SheetPositionBridge
+              onPosition={(position) => {
+                sheet.current = position;
+              }}
+            />
             <AccessibleSheetContainer
               ariaLabel={ariaLabel}
               className={className}
@@ -119,28 +135,56 @@ export function ModalSheet({
   );
 }
 
+/** Hands the sheet's own position out of its tree, so a back gesture can drag it. */
+function SheetPositionBridge({
+  onPosition,
+}: {
+  onPosition: (position: SheetPosition | null) => void;
+}) {
+  const { y, height } = Sheet.useContext();
+
+  useEffect(() => {
+    onPosition({ y, height });
+
+    return () => onPosition(null);
+  }, [onPosition, y, height]);
+
+  return null;
+}
+
 // This sibling registers before the portal subtree, including initially open nested sheets.
 function SheetBackNavigation({
   isOpen,
   isDismissable,
   onOpenChange,
-}: Pick<ModalSheetProps, "isOpen" | "onOpenChange"> & { isDismissable: boolean }) {
+  backGesture,
+}: Pick<ModalSheetProps, "isOpen" | "onOpenChange"> & {
+  isDismissable: boolean;
+  backGesture: ModalSheetBackGesture;
+}) {
   const navigation = use(ModalSheetNavigationContext);
-  const current = useRef({ isDismissable, onOpenChange });
+  const current = useRef({ isDismissable, onOpenChange, backGesture });
 
   useEffect(() => {
-    current.current = { isDismissable, onOpenChange };
-  }, [isDismissable, onOpenChange]);
+    current.current = { isDismissable, onOpenChange, backGesture };
+  }, [isDismissable, onOpenChange, backGesture]);
 
   useEffect(() => {
     if (!isOpen || !navigation) return;
 
-    return navigation.register(() => {
-      if (!current.current.isDismissable || !current.current.onOpenChange) return false;
-      current.current.onOpenChange(false);
+    return navigation.register(
+      () => {
+        if (!current.current.isDismissable || !current.current.onOpenChange) return false;
+        current.current.onOpenChange(false);
 
-      return true;
-    });
+        return true;
+      },
+      {
+        begin: () => current.current.backGesture.begin?.(),
+        update: (progress) => current.current.backGesture.update(progress),
+        cancel: (velocity) => current.current.backGesture.cancel(velocity),
+      },
+    );
   }, [isOpen, navigation]);
 
   return null;

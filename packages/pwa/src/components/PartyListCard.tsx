@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@trizum/router";
 import {
   mergeProps,
   useFocusRing,

@@ -82,6 +82,16 @@ export function useAppSession() {
   };
 }
 
+/**
+ * Whether the account check has finished and found nobody signed in. False while it is
+ * still pending or could not be made.
+ */
+export function isKnownSignedOut() {
+  const remembered = rememberedSession.getSnapshot();
+
+  return !remembered.user && remembered.isResolved && !remembered.error;
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("offline", rememberedSession.connectivityChanged);
   window.addEventListener("storage", (event) => {

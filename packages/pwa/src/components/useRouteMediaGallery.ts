@@ -1,6 +1,6 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { closeRouteState, navigateWithoutDuplicateEntry } from "#src/lib/navigationHistory.ts";
-import type { ParsedLocation, RouterHistory } from "@tanstack/react-router";
+import type { ParsedLocation, RouterHistory } from "@trizum/router";
 
 export interface UseRouteMediaGalleryOptions {
   /** Current media index from route search params */

@@ -25,7 +25,7 @@ export function TransferDebtLayout({
               onPress={onBackPress}
             />
           ) : (
-            <BackButton fallbackOptions={{ to: "/party/$partyId" }} />
+            <BackButton />
           )
         ) : (
           <div className="h-10 w-10 shrink-0" />

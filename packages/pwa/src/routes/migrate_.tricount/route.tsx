@@ -1,6 +1,7 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { useState } from "react";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { createPartyFromMigrationData } from "#src/models/migration.ts";
@@ -13,6 +14,7 @@ import { InProgressState } from "./-components/InProgressState.js";
 import type { MigrateParams } from "./-components/types.js";
 
 export const Route = createFileRoute("/migrate_/tricount")({
+  parent: parentAt("/"),
   component: RouteComponent,
 });
 

@@ -1,7 +1,8 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { BackButton } from "#src/components/BackButton.js";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 
 async function fetchLicenses(): Promise<string> {
   const response = await fetch("/THIRD-PARTY-LICENSES.txt");
@@ -14,6 +15,7 @@ async function fetchLicenses(): Promise<string> {
 }
 
 export const Route = createFileRoute("/about_/third-party-licenses")({
+  parent: parentAt("/about"),
   component: ThirdPartyLicenses,
   loader: async () => {
     const content = await fetchLicenses();
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/about_/third-party-licenses")({
   pendingComponent: () => (
     <div className="flex min-h-full flex-col">
       <div className="container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/about" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Third-Party Licenses</Trans>
@@ -40,7 +42,7 @@ export const Route = createFileRoute("/about_/third-party-licenses")({
   errorComponent: ({ error }) => (
     <div className="flex min-h-full flex-col">
       <div className="container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/about" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Third-Party Licenses</Trans>
@@ -67,7 +69,7 @@ function ThirdPartyLicenses() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/about" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Third-Party Licenses</Trans>

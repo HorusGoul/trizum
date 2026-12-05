@@ -156,7 +156,7 @@ For translation guidelines, see [`packages/pwa/locale/AGENTS.md`](./packages/pwa
 | ----------------- | ------------------------------------------------------------------ |
 | `packages/ui/`    | Shared design system (components, themes, localization, Storybook) |
 | `src/components/` | Application-specific components                                    |
-| `src/routes/`     | Route/page components (TanStack Router)                            |
+| `src/routes/`     | Route/page components (`@trizum/router`)                           |
 | `src/hooks/`      | Custom React hooks                                                 |
 | `src/lib/`        | Utility functions and helpers                                      |
 | `src/models/`     | Automerge document types and schemas                               |

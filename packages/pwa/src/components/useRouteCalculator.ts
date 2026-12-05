@@ -1,6 +1,6 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { shouldReplaceNavigation } from "#src/lib/navigationHistory.ts";
-import type { ParsedLocation, RouterHistory } from "@tanstack/react-router";
+import type { ParsedLocation, RouterHistory } from "@trizum/router";
 
 const CALCULATOR_HISTORY_STATE_KEY = "__trizum_calculator";
 

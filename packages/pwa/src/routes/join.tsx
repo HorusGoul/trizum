@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -10,7 +11,7 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { useId } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +20,7 @@ interface JoinSearchParams {
 }
 
 export const Route = createFileRoute("/join")({
+  parent: parentAt("/"),
   component: Join,
   validateSearch: (search: AppSearch): JoinSearchParams => ({
     scanning: search.scanning === true || search.scanning === "true",
@@ -115,7 +117,7 @@ function Join() {
     <>
       <div className="flex min-h-full flex-col">
         <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton fallbackOptions={{ to: "/" }} />
+          <BackButton />
           <h1 className="max-h-12 truncate px-4 text-xl font-medium">
             <Trans>Join a trizum</Trans>
           </h1>

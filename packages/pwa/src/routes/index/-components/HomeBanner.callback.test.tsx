@@ -16,7 +16,7 @@ import {
   Outlet,
   RouterProvider,
   useSearch,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { PremiumContextProvider } from "#src/lib/premium/PremiumContext.ts";
 import { CloudSyncSettingsView } from "#src/components/CloudSyncSettingsView.tsx";

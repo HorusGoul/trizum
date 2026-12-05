@@ -1,8 +1,9 @@
+import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { Suspense, useId } from "react";
 import { toast } from "sonner";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
@@ -18,6 +19,7 @@ import type {
 } from "./-components/types.js";
 
 export const Route = createFileRoute("/party_/$partyId/settings/participants")({
+  parent: partySettingsParent,
   component: PartyParticipantSettings,
 });
 
@@ -25,10 +27,7 @@ function PartyParticipantSettings() {
   const { partyId } = Route.useParams();
   const { party, updateParticipants } = useParty(partyId);
 
-  const returnToSettings = useBackNavigation({
-    to: "/party/$partyId/settings",
-    params: { partyId },
-  });
+  const returnToSettings = useBackNavigation();
 
   const formId = useId();
 
@@ -80,10 +79,6 @@ function PartyParticipantSettings() {
     <div className="flex min-h-full flex-col">
       <PartySettingsHeader
         title={<Trans>Participants</Trans>}
-        fallbackOptions={{
-          to: "/party/$partyId/settings",
-          params: { partyId },
-        }}
         submitButton={
           <form.Subscribe
             selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}

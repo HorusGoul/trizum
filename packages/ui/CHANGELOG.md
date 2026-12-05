@@ -1,5 +1,11 @@
 # @trizum/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- [#679](https://github.com/HorusGoul/trizum/pull/679) [`1bb423c`](https://github.com/HorusGoul/trizum/commit/1bb423cbd7d8e756666a1dcedc500be23d7df49a) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Redesign the app with a monochrome look: black, white, and neutral surfaces with the accent color reserved for primary actions and details, borderless elevated surfaces, and rounder shapes.
+
 ## 0.2.0
 
 ### Minor Changes

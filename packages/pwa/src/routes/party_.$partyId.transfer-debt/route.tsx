@@ -1,8 +1,9 @@
+import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@trizum/router";
 import { AnimatePresence, LazyMotion, domAnimation, m } from "motion/react";
 import { useReducer } from "react";
 import { toast } from "sonner";
@@ -223,6 +224,7 @@ function getDestinationPartyOptions(
 }
 
 export const Route = createFileRoute("/party_/$partyId/transfer-debt")({
+  parent: partyBalancesParent,
   component: RouteComponent,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): TransferDebtSearchParams => {

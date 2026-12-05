@@ -471,8 +471,11 @@ test.describe("Expense templates", () => {
     await expect(dialog.getByText("Default", { exact: true })).toHaveCount(0);
 
     const [sheetBox, sheetRootBox] = await Promise.all([
-      page.locator(".react-modal-sheet-container").boundingBox(),
-      page.locator(".react-modal-sheet-root").boundingBox(),
+      // Other sheets stay mounted while closed, so match the open one.
+      page
+        .locator('.react-modal-sheet-root[data-sheet-state="open"] .react-modal-sheet-container')
+        .boundingBox(),
+      page.locator('.react-modal-sheet-root[data-sheet-state="open"]').boundingBox(),
     ]);
 
     expect(sheetBox).not.toBeNull();

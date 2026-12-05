@@ -1,6 +1,6 @@
-import type { RouterHistory } from "@tanstack/react-router";
+import type { RouterHistory } from "@trizum/router";
 import { z } from "zod";
-import type { ModalSheetNavigation } from "@trizum/ui/modalSheetNavigation";
+import type { ModalSheetBackGesture, ModalSheetNavigation } from "@trizum/ui/modalSheetNavigation";
 
 const guardStateKey = "__trizumSheetGuard";
 
@@ -13,7 +13,8 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
     .data?.[guardStateKey];
 
   const history = createHistory();
-  const sheets: { dismiss: () => boolean }[] = [];
+  const sheets: { dismiss: () => boolean; gesture?: ModalSheetBackGesture }[] = [];
+  const sheetListeners = new Set<() => void>();
   let unblock: (() => void) | undefined;
 
   let guard:
@@ -72,6 +73,8 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
 
     if (index !== -1) sheets.splice(index, 1);
 
+    sheetListeners.forEach((listener) => listener());
+
     if (sheets.length === 0) {
       unblock?.();
       unblock = undefined;
@@ -122,9 +125,37 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
     if (action.type === "PUSH" || action.type === "REPLACE") armGuard();
   });
 
-  const register: ModalSheetNavigation["register"] = (requestDismiss) => {
-    const sheet = { dismiss: requestDismiss };
+  /**
+   * Starts a back gesture on the top open sheet, if there is one. The sheet
+   * follows `update`; `end(true)` asks it to close and settles it back open when
+   * it refuses.
+   */
+  function beginBackGesture() {
+    const sheet = sheets.at(-1);
+
+    if (!sheet) return undefined;
+
+    sheet.gesture?.begin?.();
+
+    return {
+      update: (progress: number) => sheet.gesture?.update(progress),
+      end: (commit: boolean, velocity = 0) => {
+        if (!commit || !sheets.includes(sheet)) {
+          sheet.gesture?.cancel(velocity);
+
+          return;
+        }
+
+        if (sheet.dismiss()) unregister(sheet);
+        else sheet.gesture?.cancel(velocity);
+      },
+    };
+  }
+
+  const register: ModalSheetNavigation["register"] = (requestDismiss, gesture) => {
+    const sheet = { dismiss: requestDismiss, gesture };
     sheets.push(sheet);
+    sheetListeners.forEach((listener) => listener());
     unblock ??= history.block({
       enableBeforeUnload: false,
       blockerFn: async ({ action, currentLocation, nextLocation }) => {
@@ -165,5 +196,22 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
   // A reload removes the sheet but preserves its native history entry.
   if (restoredOwner) void releaseGuard();
 
-  return { history, register, handleBack, destroy };
+  /** Whether a sheet is open, and a way to hear when that changes. */
+  const hasOpenSheets = () => sheets.length > 0;
+
+  const onSheetsChange = (listener: () => void) => {
+    sheetListeners.add(listener);
+
+    return () => sheetListeners.delete(listener);
+  };
+
+  return {
+    history,
+    register,
+    handleBack,
+    beginBackGesture,
+    hasOpenSheets,
+    onSheetsChange,
+    destroy,
+  };
 }
