@@ -97,7 +97,13 @@ it.each<ComponentProps<typeof PaymentMethodItem> & { handle: string }>([
     expect(link.href).toBe(details);
     expect(link.textContent).toContain(handle);
     expect(link.textContent).not.toContain("https://");
-    expect(container.querySelector("button")).toBeNull();
+
+    // The row itself is the link; the only button is the one that opens its actions.
+    const buttonLabels = [...container.querySelectorAll("button")].map((button) =>
+      button.getAttribute("aria-label"),
+    );
+
+    expect(buttonLabels).toEqual([expect.stringMatching(/ actions$/)]);
     await act(async () =>
       link.dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true })),
     );

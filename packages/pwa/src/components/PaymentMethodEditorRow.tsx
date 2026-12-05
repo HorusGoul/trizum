@@ -1,21 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
-import {
-  ModalSheet,
-  ModalSheetAction,
-  ModalSheetActions,
-  ModalSheetContent,
-  ModalSheetHeader,
-  ModalSheetSection,
-  ModalSheetTitle,
-} from "@trizum/ui/ModalSheet";
+import { ItemActions, ItemActionsSpace, type ItemAction } from "@trizum/ui/ItemActions";
+import { RowButton } from "@trizum/ui/RowButton";
 import { Input, TextArea, TextField } from "@trizum/ui/fields/TextField";
-import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { mergeProps, useButton, useLongPress } from "react-aria";
-import { MenuTrigger, Text } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
+import { Text } from "react-aria-components";
 import { useCopyPaymentDetails } from "#src/hooks/useCopyPaymentDetails.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import {
@@ -27,7 +15,6 @@ import {
 } from "#src/lib/paymentMethods.ts";
 import type { PaymentMethodType } from "#src/models/paymentMethod.ts";
 import { PaymentMethodIcon } from "./PaymentMethodIcon.tsx";
-import { PaymentMethodPopoverContent } from "./PaymentMethodPopoverContent.tsx";
 
 export function PaymentMethodEditorRow({
   type,
@@ -41,31 +28,19 @@ export function PaymentMethodEditorRow({
   onRemove: () => void;
 }) {
   const { t } = useLingui();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(!details);
   const editAfterClose = useRef(false);
-  const actionRef = useRef<HTMLButtonElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const detailsId = useId();
   const hintId = useId();
   const errorId = useId();
-
-  const { buttonProps } = useButton(
-    { onPress: () => (details.trim() ? setIsOpen(true) : setIsEditing(true)) },
-    actionRef,
-  );
 
   const methodName = t(paymentMethodLabels[type]);
   const editLabel = t({ message: `Edit ${methodName}` });
   const href = getPaymentLink(type, details);
   const copyDetails = useCopyPaymentDetails(details);
   const error = isEditing ? null : validatePaymentMethod(type, details);
-
-  const { longPressProps } = useLongPress({
-    accessibilityDescription: t`Hold for payment method actions`,
-    onLongPress: () => setIsOpen(true),
-  });
 
   const fieldClassName =
     "min-h-12 w-full border-0 bg-transparent px-0 py-3 text-base font-medium shadow-none outline-none placeholder:font-normal placeholder:italic placeholder:text-neutral-400 dark:bg-transparent dark:placeholder:text-neutral-500 data-[focused]:ring-0 data-[focused]:ring-offset-0";
@@ -88,29 +63,67 @@ export function PaymentMethodEditorRow({
     }
   }, [isEditing]);
 
-  function editDetails() {
-    editAfterClose.current = true;
-    setIsOpen(false);
-  }
-
   function finishClosingActions() {
+    // Focus can only move into the field once the menu or sheet has let go of it.
     if (editAfterClose.current) {
       editAfterClose.current = false;
       setIsEditing(true);
     }
   }
 
-  function previewLink() {
-    if (!href) return;
-    trackEvent("payment_link_requested");
-    window.open(href, "_blank", "noopener,noreferrer");
-    setIsOpen(false);
-  }
+  const actions: ItemAction[] = [
+    {
+      key: "edit",
+      icon: "lucide.pencil",
+      label: t`Edit`,
+      onAction: () => {
+        editAfterClose.current = true;
+      },
+    },
+    ...(href
+      ? [
+          {
+            key: "preview",
+            icon: "lucide.arrow-up-right" as const,
+            label: t`Preview payment link`,
+            onAction: () => {
+              trackEvent("payment_link_requested");
+              window.open(href, "_blank", "noopener,noreferrer");
+            },
+          },
+        ]
+      : []),
+    {
+      key: "copy",
+      icon: "lucide.copy",
+      label: t`Copy details`,
+      isDisabled: !details.trim(),
+      onAction: () => void copyDetails(),
+    },
+    {
+      key: "remove",
+      icon: "lucide.trash-2",
+      label: t`Remove payment method`,
+      tone: "danger",
+      onAction: onRemove,
+    },
+  ];
 
   return (
-    <div className="group focus-within:ring-accent-500 dark:focus-within:ring-accent-400 relative first:rounded-t-3xl last:rounded-b-3xl focus-within:z-10 focus-within:ring-2 focus-within:ring-inset">
+    <ItemActions
+      actions={actions}
+      label={t({ message: `More ${methodName} actions` })}
+      title={methodName}
+      longPressDescription={t`Hold for payment method actions`}
+      placement="row-start"
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      onCloseEnd={finishClosingActions}
+      // The ring marks the field being edited; a row that is only pressed draws its own, for keyboard focus.
+      className="has-[input:focus,textarea:focus]:ring-accent-500 dark:has-[input:focus,textarea:focus]:ring-accent-400 first:rounded-t-3xl last:rounded-b-3xl has-[input:focus,textarea:focus]:z-10 has-[input:focus,textarea:focus]:ring-2 has-[input:focus,textarea:focus]:ring-inset"
+    >
       {isEditing ? (
-        <div className="flex items-start gap-3 px-4 md:pr-17">
+        <ItemActionsSpace className="flex items-start gap-3 px-4">
           {serviceLabel}
           <TextField
             ref={fieldRef}
@@ -144,21 +157,13 @@ export function PaymentMethodEditorRow({
               {t(paymentMethodDescriptions[type])}
             </Text>
           </TextField>
-        </div>
+        </ItemActionsSpace>
       ) : (
-        <button
-          {...mergeProps(buttonProps, longPressProps)}
-          ref={actionRef}
+        <RowButton
+          onPress={() => (details.trim() ? setIsOpen(true) : setIsEditing(true))}
           aria-label={details.trim() ? t({ message: `${methodName} actions` }) : editLabel}
-          aria-describedby={[
-            detailsId,
-            hintId,
-            error ? errorId : null,
-            longPressProps["aria-describedby"],
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          className="flex w-full cursor-pointer touch-pan-y items-start gap-3 px-4 text-left outline-hidden select-none [-webkit-touch-callout:none] md:pr-17"
+          aria-describedby={[detailsId, hintId, error ? errorId : null].filter(Boolean).join(" ")}
+          className="flex touch-pan-y items-start gap-3 rounded-[inherit] px-4 select-none [-webkit-touch-callout:none]"
         >
           {serviceLabel}
           <span className="min-w-0 flex-1">
@@ -177,78 +182,8 @@ export function PaymentMethodEditorRow({
               </span>
             ) : null}
           </span>
-        </button>
+        </RowButton>
       )}
-      {isDesktop ? (
-        <MenuTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-          <IconButton
-            icon="lucide.ellipsis"
-            aria-label={t({ message: `More ${methodName} actions` })}
-            className="absolute top-0.5 right-3 size-11 text-neutral-600 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 dark:text-neutral-400"
-          />
-          <Popover placement="bottom end">
-            <PaymentMethodPopoverContent onClose={finishClosingActions}>
-              <Menu aria-label={t({ message: `${methodName} actions` })}>
-                <MenuItem onAction={editDetails}>
-                  <Trans>Edit</Trans>
-                </MenuItem>
-                {href ? (
-                  <MenuItem onAction={previewLink}>
-                    <Trans>Preview payment link</Trans>
-                  </MenuItem>
-                ) : null}
-                <MenuItem isDisabled={!details.trim()} menuAction={copyDetails}>
-                  <Trans>Copy details</Trans>
-                </MenuItem>
-                <MenuItem className="text-rose-700 dark:text-rose-300" onAction={onRemove}>
-                  <Trans>Remove payment method</Trans>
-                </MenuItem>
-              </Menu>
-            </PaymentMethodPopoverContent>
-          </Popover>
-        </MenuTrigger>
-      ) : null}
-      {!isDesktop ? (
-        <ModalSheet isOpen={isOpen} onOpenChange={setIsOpen} onCloseEnd={finishClosingActions}>
-          <ModalSheetHeader>
-            <ModalSheetSection>
-              <ModalSheetTitle>{methodName}</ModalSheetTitle>
-            </ModalSheetSection>
-          </ModalSheetHeader>
-          <ModalSheetContent>
-            <ModalSheetActions>
-              <ModalSheetAction icon="lucide.pencil" onPress={editDetails}>
-                <Trans>Edit</Trans>
-              </ModalSheetAction>
-              {href ? (
-                <ModalSheetAction icon="lucide.arrow-up-right" onPress={previewLink}>
-                  <Trans>Preview payment link</Trans>
-                </ModalSheetAction>
-              ) : null}
-              <ModalSheetAction
-                icon="lucide.copy"
-                isDisabled={!details.trim()}
-                onPress={() => {
-                  void copyDetails();
-                  setIsOpen(false);
-                }}
-              >
-                <Trans>Copy details</Trans>
-              </ModalSheetAction>
-              <ModalSheetAction
-                icon="lucide.trash-2"
-                tone="danger"
-                onPress={() => {
-                  setIsOpen(false);
-                  onRemove();
-                }}
-              >
-                <Trans>Remove payment method</Trans>
-              </ModalSheetAction>
-            </ModalSheetActions>
-          </ModalSheetContent>
-        </ModalSheet>
-      ) : null}
-    </div>
+    </ItemActions>
   );
 }

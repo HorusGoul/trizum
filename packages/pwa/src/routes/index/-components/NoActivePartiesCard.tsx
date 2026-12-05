@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Link } from "react-aria-components";
+import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { Icon } from "@trizum/ui/Icon";
 import { cn } from "@trizum/ui/utils";
 
@@ -22,20 +22,13 @@ export function NoActivePartiesCard() {
         </p>
       </div>
 
-      <Link
+      <ButtonLink
         href={{ to: "/archived" }}
-        className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-          cn(
-            defaultClassName,
-            "inline-flex items-center justify-center rounded-full bg-neutral-950/5 px-4 py-2.5 text-sm font-semibold text-neutral-950 outline-hidden transition-all duration-200 ease-in-out dark:bg-white/10 dark:text-neutral-50",
-            isHovered && "bg-neutral-950/10 dark:bg-white/15",
-            isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-            isPressed && "scale-95 bg-neutral-950/10 dark:bg-white/15",
-          )
-        }
+        color="neutral"
+        className="inline-flex w-auto px-4 text-sm font-semibold"
       >
         <Trans>Open archived parties</Trans>
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

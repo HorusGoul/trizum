@@ -3,7 +3,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useEffectEvent } from "react";
 import { useLocation, useNavigate, useSearch } from "@trizum/router";
-import { Button } from "react-aria-components";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
 import { usePremiumDialogs } from "#src/hooks/usePremiumDialogs.ts";
 import { useAppSession } from "#src/lib/auth-client.ts";
@@ -12,6 +11,7 @@ import { usePremium } from "#src/lib/premium/PremiumContext.ts";
 import { getRevenueCatPlatform } from "#src/lib/premium/revenueCatConfig.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
+import { RowButton } from "@trizum/ui/RowButton";
 import { ProfileSetupCard } from "./ProfileSetupCard.tsx";
 
 export function HomeBanner({ isVisible }: { isVisible: boolean }) {
@@ -62,10 +62,10 @@ export function HomeBanner({ isVisible }: { isVisible: boolean }) {
             <ProfileSetupCard />
           ) : (
             <div className="surface flex items-start rounded-3xl">
-              <Button
+              <RowButton
                 onPress={openPremium}
                 isDisabled={dialogs.dialog.kind !== "closed"}
-                className="focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-w-0 flex-1 cursor-pointer items-start gap-4 rounded-3xl p-4 text-start text-neutral-950 outline-hidden hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-inset dark:text-neutral-50 dark:hover:bg-neutral-800/50"
+                className="flex w-auto min-w-0 flex-1 items-start gap-4 rounded-3xl p-4 text-neutral-950 dark:text-neutral-50"
               >
                 <div className="-mt-0.5 flex h-8 w-8 shrink-0 justify-center">
                   <Icon icon="lucide.sparkles" className="text-accent-600 dark:text-accent-400" />
@@ -78,7 +78,7 @@ export function HomeBanner({ isVisible }: { isVisible: boolean }) {
                     <Trans>Explore Premium</Trans>
                   </span>
                 </span>
-              </Button>
+              </RowButton>
               <IconButton
                 icon="lucide.x"
                 aria-label={t`Dismiss Premium banner`}

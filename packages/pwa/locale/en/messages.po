@@ -20,12 +20,12 @@ msgstr ""
 msgid "(me)"
 msgstr "(me)"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:192
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:193
 msgid "[DEV] Create expenses"
 msgstr "[DEV] Create expenses"
 
 #. placeholder {0}: trial.duration
-#: src/components/PremiumPaywall.tsx:405
+#: src/components/PremiumPaywall.tsx:408
 msgid "{0, plural, one {# day free} other {# days free}}"
 msgstr "{0, plural, one {# day free} other {# days free}}"
 
@@ -35,23 +35,23 @@ msgid "{0, plural, one {# issue must be resolved before saving.} other {# issues
 msgstr "{0, plural, one {# issue must be resolved before saving.} other {# issues must be resolved before saving.}}"
 
 #. placeholder {0}: trial.duration
-#: src/components/PremiumPaywall.tsx:409
+#: src/components/PremiumPaywall.tsx:412
 msgid "{0, plural, one {# month free} other {# months free}}"
 msgstr "{0, plural, one {# month free} other {# months free}}"
 
 #. placeholder {0}: trial.duration
-#: src/components/PremiumPaywall.tsx:407
+#: src/components/PremiumPaywall.tsx:410
 msgid "{0, plural, one {# week free} other {# weeks free}}"
 msgstr "{0, plural, one {# week free} other {# weeks free}}"
 
 #. placeholder {0}: trial.duration
-#: src/components/PremiumPaywall.tsx:411
+#: src/components/PremiumPaywall.tsx:414
 msgid "{0, plural, one {# year free} other {# years free}}"
 msgstr "{0, plural, one {# year free} other {# years free}}"
 
 #. placeholder {0}: preview.remainingCount
-#: src/components/PartyListCard.tsx:334
-#: src/routes/party_.$partyId.transfer-debt/-components/DestinationPartyCard.tsx:80
+#: src/components/PartyListCard.tsx:158
+#: src/routes/party_.$partyId.transfer-debt/-components/DestinationPartyCard.tsx:74
 msgid "{0, plural, one {and # other} other {and # others}}"
 msgstr "{0, plural, one {and # other} other {and # others}}"
 
@@ -76,11 +76,11 @@ msgstr "{archivedParticipantCount, plural, one {# archived} other {# archived}}"
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archived"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:159
+#: src/components/ExpenseEditorValidationStatus.tsx:138
 msgid "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
 msgstr "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:156
+#: src/components/ExpenseEditorValidationStatus.tsx:135
 msgid "{issueCount, plural, one {# warning} other {# warnings}}"
 msgstr "{issueCount, plural, one {# warning} other {# warnings}}"
 
@@ -88,8 +88,8 @@ msgstr "{issueCount, plural, one {# warning} other {# warnings}}"
 msgid "{message}"
 msgstr "{message}"
 
-#: src/components/PaymentMethodEditorRow.tsx:152
-#: src/components/PaymentMethodEditorRow.tsx:191
+#: src/components/PaymentMethodEditorRow.tsx:164
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:107
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
@@ -105,15 +105,15 @@ msgstr "{name}"
 msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} per 1 {currency}"
 
-#: src/components/PremiumPaywall.tsx:440
+#: src/components/PremiumPaywall.tsx:443
 msgid "{price} is charged automatically until canceled."
 msgstr "{price} is charged automatically until canceled."
 
-#: src/components/PremiumPaywall.tsx:396
+#: src/components/PremiumPaywall.tsx:399
 msgid "{pricePerMonth} per month"
 msgstr "{pricePerMonth} per month"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:237
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:239
 msgid "{templateCount} of {MAX_EXPENSE_TEMPLATES} custom templates"
 msgstr "{templateCount} of {MAX_EXPENSE_TEMPLATES} custom templates"
 
@@ -141,7 +141,7 @@ msgstr "@username or Venmo link"
 msgid "© {0} trizum"
 msgstr "© {0} trizum"
 
-#: src/routes/about/route.tsx:157
+#: src/routes/about/route.tsx:153
 msgid "© {currentYear} trizum"
 msgstr "© {currentYear} trizum"
 
@@ -332,14 +332,14 @@ msgstr "Ad-free for you"
 msgid "ADB Unit of Account"
 msgstr "ADB Unit of Account"
 
-#: src/components/CalculatorToolbar.tsx:1638
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:250
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:259
+#: src/components/CalculatorToolbar.tsx:1648
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:256
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:266
 msgid "Add"
 msgstr "Add"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:120
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:133
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:121
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:134
 msgid "Add an expense"
 msgstr "Add an expense"
 
@@ -347,11 +347,11 @@ msgstr "Add an expense"
 msgid "Add Apple as a sign-in method"
 msgstr "Add Apple as a sign-in method"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:150
+#: src/components/ExpenseEditorValidationStatus.tsx:129
 msgid "Add expense details to get started"
 msgstr "Add expense details to get started"
 
-#: src/components/PartyStatsView.tsx:853
+#: src/components/PartyStatsView.tsx:850
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Add expenses to this party to unlock totals, rankings, and individual spend."
 
@@ -382,7 +382,7 @@ msgstr "Add payment method"
 msgid "Add the ways people can pay you. These details are shared with everyone in your groups."
 msgstr "Add the ways people can pay you. These details are shared with everyone in your groups."
 
-#: src/routes/index/-components/ProfileSetupCard.tsx:28
+#: src/routes/index/-components/ProfileSetupCard.tsx:16
 msgid "Add your name so others know who you are and how to pay you"
 msgstr "Add your name so others know who you are and how to pay you"
 
@@ -406,11 +406,11 @@ msgstr "Advanced"
 msgid "Afghan Afghani"
 msgstr "Afghan Afghani"
 
-#: src/routes/party_.$partyId.continue.tsx:121
+#: src/routes/party_.$partyId.continue.tsx:126
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "After installing, reopen this invite to join your group. No account is needed."
 
-#: src/components/PremiumPaywall.tsx:433
+#: src/components/PremiumPaywall.tsx:436
 msgid "After the free trial, {price} is charged automatically until canceled."
 msgstr "After the free trial, {price} is charged automatically until canceled."
 
@@ -430,7 +430,7 @@ msgstr "Align QR code here"
 msgid "All active participants, including people added in the future."
 msgstr "All active participants, including people added in the future."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:154
+#: src/components/ExpenseEditorValidationStatus.tsx:133
 msgid "All expense checks passed"
 msgstr "All expense checks passed"
 
@@ -442,7 +442,7 @@ msgstr "All time"
 msgid "Already have trizum? Open your group"
 msgstr "Already have trizum? Open your group"
 
-#: src/components/PremiumRedemptionHelp.tsx:143
+#: src/components/PremiumRedemptionHelp.tsx:132
 msgid "Already redeemed?"
 msgstr "Already redeemed?"
 
@@ -452,10 +452,10 @@ msgstr "Already redeemed?"
 msgid "Always include everyone"
 msgstr "Always include everyone"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:138
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:142
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:153
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:147
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:140
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:144
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:155
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:148
 msgid "Always use default template"
 msgstr "Always use default template"
 
@@ -468,7 +468,7 @@ msgstr "Amount"
 msgid "Amount for {0}"
 msgstr "Amount for {0}"
 
-#: src/components/ExpenseEditor.tsx:855
+#: src/components/ExpenseEditor.tsx:857
 msgid "Amount for {participantName}"
 msgstr "Amount for {participantName}"
 
@@ -488,11 +488,11 @@ msgstr "and its"
 msgid "Angolan Kwanza"
 msgstr "Angolan Kwanza"
 
-#: src/components/PremiumPaywall.tsx:378
+#: src/components/PremiumPaywall.tsx:381
 msgid "Annual"
 msgstr "Annual"
 
-#: src/components/PremiumCodeRedemption.tsx:138
+#: src/components/PremiumCodeRedemption.tsx:135
 msgid "App Store"
 msgstr "App Store"
 
@@ -520,7 +520,7 @@ msgstr "Archive"
 msgid "Archive a party from the home screen when you want to clear some space without losing it."
 msgstr "Archive a party from the home screen when you want to clear some space without losing it."
 
-#: src/components/PartyPendingComponent.tsx:15
+#: src/components/PartyPendingComponent.tsx:16
 msgid "Archive participants who left to keep balances clean."
 msgstr "Archive participants who left to keep balances clean."
 
@@ -528,7 +528,7 @@ msgstr "Archive participants who left to keep balances clean."
 msgid "Archive party"
 msgstr "Archive party"
 
-#: src/components/PartyListCard.tsx:133
+#: src/components/PartyListCard.tsx:55
 msgid "Archived"
 msgstr "Archived"
 
@@ -573,11 +573,11 @@ msgstr "At least one participant is required"
 msgid "Attach photos of receipts to your expenses"
 msgstr "Attach photos of receipts to your expenses"
 
-#: src/components/CalculatorToolbar.tsx:1257
+#: src/components/CalculatorToolbar.tsx:1258
 msgid "Attachment preview"
 msgstr "Attachment preview"
 
-#: src/components/CalculatorToolbar.tsx:1226
+#: src/components/CalculatorToolbar.tsx:1227
 #: src/routes/party_.$partyId.expense.$expenseId/-components/Photos.tsx:26
 msgid "Attachments"
 msgstr "Attachments"
@@ -597,7 +597,7 @@ msgstr "Authentication error"
 msgid "Authentication failed"
 msgstr "Authentication failed"
 
-#: src/components/ExpenseEditor.tsx:421
+#: src/components/ExpenseEditor.tsx:423
 #: src/routes/settings.tsx:260
 msgid "Auto-open calculator"
 msgstr "Auto-open calculator"
@@ -610,11 +610,11 @@ msgstr "Automatically open the calculator when focusing amount fields"
 msgid "Automatically open the last visited party when you open the app"
 msgstr "Automatically open the last visited party when you open the app"
 
-#: src/components/AvatarPicker.tsx:106
+#: src/components/AvatarPicker.tsx:108
 msgid "Avatar removed"
 msgstr "Avatar removed"
 
-#: src/components/AvatarPicker.tsx:77
+#: src/components/AvatarPicker.tsx:79
 msgid "Avatar updated successfully"
 msgstr "Avatar updated successfully"
 
@@ -622,7 +622,7 @@ msgstr "Avatar updated successfully"
 msgid "Azerbaijani Manat"
 msgstr "Azerbaijani Manat"
 
-#: src/routes/archived.tsx:113
+#: src/routes/archived.tsx:106
 msgid "Back to home"
 msgstr "Back to home"
 
@@ -634,7 +634,7 @@ msgstr "Back to settings"
 msgid "Back to sign in"
 msgstr "Back to sign in"
 
-#: src/components/CalculatorToolbar.tsx:1663
+#: src/components/CalculatorToolbar.tsx:1676
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -695,8 +695,8 @@ msgstr "Biggest spenders"
 msgid "Bizum"
 msgstr "Bizum"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:76
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:207
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:78
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:208
 msgid "Blank"
 msgstr "Blank"
 
@@ -765,7 +765,7 @@ msgstr "Business Data Responsibility information"
 msgid "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 msgstr "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 
-#: src/components/CalculatorToolbar.tsx:1671
+#: src/components/CalculatorToolbar.tsx:1685
 msgid "Calculate result"
 msgstr "Calculate result"
 
@@ -773,12 +773,12 @@ msgstr "Calculate result"
 msgid "Calculated from the original amount and exchange rate"
 msgstr "Calculated from the original amount and exchange rate"
 
-#: src/components/CalculatorToolbar.tsx:1092
-#: src/components/CalculatorToolbar.tsx:1112
+#: src/components/CalculatorToolbar.tsx:1093
+#: src/components/CalculatorToolbar.tsx:1113
 msgid "Calculator"
 msgstr "Calculator"
 
-#: src/components/CalculatorToolbar.tsx:1499
+#: src/components/CalculatorToolbar.tsx:1500
 msgid "Calculator expression"
 msgstr "Calculator expression"
 
@@ -806,8 +806,8 @@ msgstr "Can't add an expense to a party that doesn't exist"
 msgid "Canadian Dollar"
 msgstr "Canadian Dollar"
 
-#: src/components/CloudSyncDialogs.tsx:479
-#: src/components/CloudSyncDialogs.tsx:651
+#: src/components/CloudSyncDialogs.tsx:476
+#: src/components/CloudSyncDialogs.tsx:643
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:235
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
@@ -936,7 +936,7 @@ msgstr "Choose the currency for expenses in this party"
 msgid "Choose who receives it"
 msgstr "Choose who receives it"
 
-#: src/components/CalculatorToolbar.tsx:1554
+#: src/components/CalculatorToolbar.tsx:1555
 msgid "Clear all"
 msgstr "Clear all"
 
@@ -944,7 +944,7 @@ msgstr "Clear all"
 msgid "Clear expression"
 msgstr "Clear expression"
 
-#: src/components/EmojiPicker.tsx:200
+#: src/components/EmojiPicker.tsx:196
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -952,7 +952,7 @@ msgstr "Clear search"
 msgid "Close"
 msgstr "Close"
 
-#: src/components/CalculatorToolbar.tsx:1245
+#: src/components/CalculatorToolbar.tsx:1246
 msgid "Close attachment preview"
 msgstr "Close attachment preview"
 
@@ -960,7 +960,7 @@ msgstr "Close attachment preview"
 msgid "Close calculator"
 msgstr "Close calculator"
 
-#: src/components/CalculatorToolbar.tsx:1570
+#: src/components/CalculatorToolbar.tsx:1573
 msgid "Close parenthesis"
 msgstr "Close parenthesis"
 
@@ -981,7 +981,7 @@ msgstr "Cloud settings applied"
 msgid "Cloud settings saved"
 msgstr "Cloud settings saved"
 
-#: src/components/PremiumCodeRedemption.tsx:61
+#: src/components/PremiumCodeRedemption.tsx:58
 msgid "Code copied."
 msgstr "Code copied."
 
@@ -989,11 +989,11 @@ msgstr "Code copied."
 msgid "Code for testing"
 msgstr "Code for testing"
 
-#: src/components/PremiumRedemptionHelp.tsx:122
+#: src/components/PremiumRedemptionHelp.tsx:111
 msgid "Code not working in Google Play?"
 msgstr "Code not working in Google Play?"
 
-#: src/components/PremiumCodeRedemption.tsx:52
+#: src/components/PremiumCodeRedemption.tsx:49
 msgid "Code redemption could not be opened. Please try again."
 msgstr "Code redemption could not be opened. Please try again."
 
@@ -1017,11 +1017,11 @@ msgstr "Comorian Franc"
 msgid "Compare how much everyone has paid across different timeframes. Settlement transfers are excluded from these totals."
 msgstr "Compare how much everyone has paid across different timeframes. Settlement transfers are excluded from these totals."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:152
+#: src/components/ExpenseEditorValidationStatus.tsx:131
 msgid "Complete the required details"
 msgstr "Complete the required details"
 
-#: src/routes/index/-components/ProfileSetupCard.tsx:25
+#: src/routes/index/-components/ProfileSetupCard.tsx:13
 msgid "Complete your profile"
 msgstr "Complete your profile"
 
@@ -1043,7 +1043,7 @@ msgstr "Confirm action"
 msgid "Confirm transfer"
 msgstr "Confirm transfer"
 
-#: src/components/CloudSyncDialogs.tsx:626
+#: src/components/CloudSyncDialogs.tsx:623
 msgid "Confirmation"
 msgstr "Confirmation"
 
@@ -1060,15 +1060,15 @@ msgstr "Congolese Franc"
 msgid "Connect"
 msgstr "Connect"
 
-#: src/components/CloudSyncDialogs.tsx:510
+#: src/components/CloudSyncDialogs.tsx:507
 msgid "Connect Apple"
 msgstr "Connect Apple"
 
-#: src/components/CloudSyncDialogs.tsx:517
+#: src/components/CloudSyncDialogs.tsx:514
 msgid "Connect Apple?"
 msgstr "Connect Apple?"
 
-#: src/components/CloudSyncDialogs.tsx:521
+#: src/components/CloudSyncDialogs.tsx:518
 msgid "Connect Google"
 msgstr "Connect Google"
 
@@ -1076,7 +1076,7 @@ msgstr "Connect Google"
 msgid "Connect Google, Apple, or a password to the same account."
 msgstr "Connect Google, Apple, or a password to the same account."
 
-#: src/components/CloudSyncDialogs.tsx:528
+#: src/components/CloudSyncDialogs.tsx:525
 msgid "Connect Google?"
 msgstr "Connect Google?"
 
@@ -1106,7 +1106,7 @@ msgstr "Connections"
 msgid "Contact Us"
 msgstr "Contact Us"
 
-#: src/routes/party_.$partyId.continue.tsx:152
+#: src/routes/party_.$partyId.continue.tsx:157
 msgid "Continue on the web"
 msgstr "Continue on the web"
 
@@ -1118,11 +1118,11 @@ msgstr "Continue with Apple"
 msgid "Continue with Google"
 msgstr "Continue with Google"
 
-#: src/components/PremiumPaywall.tsx:241
+#: src/components/PremiumPaywall.tsx:242
 msgid "Continue with Premium"
 msgstr "Continue with Premium"
 
-#: src/routes/about/route.tsx:128
+#: src/routes/about/route.tsx:125
 msgid "Contributors"
 msgstr "Contributors"
 
@@ -1130,20 +1130,20 @@ msgstr "Contributors"
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:165
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:143
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
-#: src/components/PremiumCodeRedemption.tsx:91
+#: src/components/PremiumCodeRedemption.tsx:88
 msgid "Copy code"
 msgstr "Copy code"
 
-#: src/components/PaymentMethodEditorRow.tsx:201
-#: src/components/PaymentMethodEditorRow.tsx:236
+#: src/components/PaymentMethodEditorRow.tsx:99
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:81
 msgid "Copy details"
 msgstr "Copy details"
 
-#: src/routes/party_.$partyId.continue.tsx:168
+#: src/routes/party_.$partyId.continue.tsx:173
 msgid "Copy invite link"
 msgstr "Copy invite link"
 
@@ -1155,11 +1155,11 @@ msgstr "Copy party link"
 msgid "Copy the phone number and pay through Bizum using your bank app."
 msgstr "Copy the phone number and pay through Bizum using your bank app."
 
-#: src/components/PremiumRedemptionHelp.tsx:53
+#: src/components/PremiumRedemptionHelp.tsx:50
 msgid "Copy your code, then open <0>App Store</0>."
 msgstr "Copy your code, then open <0>App Store</0>."
 
-#: src/components/PremiumRedemptionHelp.tsx:67
+#: src/components/PremiumRedemptionHelp.tsx:64
 msgid "Copy your code, then open <0>Google Play</0>."
 msgstr "Copy your code, then open <0>Google Play</0>."
 
@@ -1191,7 +1191,7 @@ msgstr "Could not connect sign-in method"
 msgid "Could not copy payment details. You can select and copy them manually."
 msgstr "Could not copy payment details. You can select and copy them manually."
 
-#: src/components/PremiumCodeRedemption.tsx:63
+#: src/components/PremiumCodeRedemption.tsx:60
 msgid "Could not copy the code. Select and copy it from the field above."
 msgstr "Could not copy the code. Select and copy it from the field above."
 
@@ -1263,7 +1263,7 @@ msgstr "Couldn't connect sign-in method"
 msgid "Couldn't import this tricount"
 msgstr "Couldn't import this tricount"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:215
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:217
 msgid "Create a custom template to enable this setting."
 msgstr "Create a custom template to enable this setting."
 
@@ -1284,7 +1284,7 @@ msgstr "Create a party in seconds, track who paid, and settle up without the awk
 msgid "Create account"
 msgstr "Create account"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:274
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:281
 msgid "Create one to prefill common expense details and splits."
 msgstr "Create one to prefill common expense details and splits."
 
@@ -1296,7 +1296,7 @@ msgstr "Created with ❤️ by the open source community. Special thanks to all 
 msgid "Creditor"
 msgstr "Creditor"
 
-#: src/routes/about/route.tsx:139
+#: src/routes/about/route.tsx:136
 msgid "Credits"
 msgstr "Credits"
 
@@ -1337,11 +1337,11 @@ msgstr "Current year"
 #. Label for the custom range calendar popover on the party stats screen
 #. Timeframe option on the party stats screen for choosing any start and end dates
 #: src/components/PartyStatsView.tsx:197
-#: src/components/PartyStatsView.tsx:808
+#: src/components/PartyStatsView.tsx:805
 msgid "Custom range"
 msgstr "Custom range"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:234
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:236
 msgid "Custom templates"
 msgstr "Custom templates"
 
@@ -1353,7 +1353,7 @@ msgstr "Czech Koruna"
 msgid "Danish Krone"
 msgstr "Danish Krone"
 
-#: src/components/ExpenseEditor.tsx:544
+#: src/components/ExpenseEditor.tsx:546
 msgid "Date"
 msgstr "Date"
 
@@ -1382,19 +1382,19 @@ msgstr "Debt transfer to another party"
 msgid "Debt transferred"
 msgstr "Debt transferred"
 
-#: src/components/CalculatorToolbar.tsx:1655
+#: src/components/CalculatorToolbar.tsx:1667
 msgid "Decimal point"
 msgstr "Decimal point"
 
-#: src/components/ExpenseEditor.tsx:778
+#: src/components/ExpenseEditor.tsx:780
 msgid "Decrease shares for {participantName}"
 msgstr "Decrease shares for {participantName}"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:292
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:301
 msgid "Default"
 msgstr "Default"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:175
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:177
 msgid "Default template"
 msgstr "Default template"
 
@@ -1403,12 +1403,12 @@ msgid "Delete"
 msgstr "Delete"
 
 #: src/components/CloudSyncAccountSettings.tsx:95
-#: src/components/CloudSyncDialogs.tsx:603
-#: src/components/CloudSyncDialogs.tsx:640
+#: src/components/CloudSyncDialogs.tsx:600
+#: src/components/CloudSyncDialogs.tsx:632
 msgid "Delete account"
 msgstr "Delete account"
 
-#: src/components/CloudSyncDialogs.tsx:609
+#: src/components/CloudSyncDialogs.tsx:606
 msgid "Delete account?"
 msgstr "Delete account?"
 
@@ -1455,7 +1455,7 @@ msgstr "Destination party"
 msgid "Destructive actions"
 msgstr "Destructive actions"
 
-#: src/components/PartyPendingComponent.tsx:105
+#: src/components/PartyPendingComponent.tsx:106
 msgid "Did you know?"
 msgstr "Did you know?"
 
@@ -1467,7 +1467,7 @@ msgstr "Discard"
 msgid "Dismiss Premium banner"
 msgstr "Dismiss Premium banner"
 
-#: src/components/CalculatorToolbar.tsx:1578
+#: src/components/CalculatorToolbar.tsx:1582
 msgid "Divide"
 msgstr "Divide"
 
@@ -1479,7 +1479,7 @@ msgstr "Djiboutian Franc"
 msgid "Dominican Peso"
 msgstr "Dominican Peso"
 
-#: src/routes/party_.$partyId.continue.tsx:62
+#: src/routes/party_.$partyId.continue.tsx:67
 msgid "Download on the App Store"
 msgstr "Download on the App Store"
 
@@ -1516,13 +1516,12 @@ msgstr "e.g. Wise · your payment details"
 msgid "East Caribbean Dollar"
 msgstr "East Caribbean Dollar"
 
-#: src/components/PaymentMethodEditorRow.tsx:193
-#: src/components/PaymentMethodEditorRow.tsx:221
+#: src/components/PaymentMethodEditorRow.tsx:78
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:117
 msgid "Edit"
 msgstr "Edit"
 
-#: src/components/PaymentMethodEditorRow.tsx:60
+#: src/components/PaymentMethodEditorRow.tsx:40
 msgid "Edit {methodName}"
 msgstr "Edit {methodName}"
 
@@ -1569,11 +1568,11 @@ msgstr "Email link"
 msgid "Email me a sign-in link"
 msgstr "Email me a sign-in link"
 
-#: src/components/CloudSyncDialogs.tsx:532
+#: src/components/CloudSyncDialogs.tsx:529
 msgid "Email password link"
 msgstr "Email password link"
 
-#: src/components/CloudSyncDialogs.tsx:545
+#: src/components/CloudSyncDialogs.tsx:542
 msgid "Email password link?"
 msgstr "Email password link?"
 
@@ -1593,8 +1592,8 @@ msgstr "Email Support"
 msgid "Email:"
 msgstr "Email:"
 
-#: src/components/EmojiPicker.tsx:341
-#: src/components/EmojiPicker.tsx:530
+#: src/components/EmojiPicker.tsx:332
+#: src/components/EmojiPicker.tsx:519
 msgid "Emoji list"
 msgstr "Emoji list"
 
@@ -1718,8 +1717,8 @@ msgstr "Expense added"
 msgid "Expense amounts don't match total. Please check your split configuration."
 msgstr "Expense amounts don't match total. Please check your split configuration."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:190
-#: src/components/ExpenseEditorValidationStatus.tsx:199
+#: src/components/ExpenseEditorValidationStatus.tsx:169
+#: src/components/ExpenseEditorValidationStatus.tsx:178
 msgid "Expense checks"
 msgstr "Expense checks"
 
@@ -1739,7 +1738,7 @@ msgstr "Expense deleted"
 msgid "Expense Split Mode"
 msgstr "Expense Split Mode"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:218
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:219
 msgid "Expense template"
 msgstr "Expense template"
 
@@ -1751,7 +1750,7 @@ msgstr "Expense template created"
 msgid "Expense template deleted"
 msgstr "Expense template deleted"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:139
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:140
 msgid "Expense template options"
 msgstr "Expense template options"
 
@@ -1759,7 +1758,7 @@ msgstr "Expense template options"
 msgid "Expense template saved"
 msgstr "Expense template saved"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:131
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:133
 #: src/routes/party_.$partyId.settings/index.tsx:61
 msgid "Expense templates"
 msgstr "Expense templates"
@@ -1789,8 +1788,8 @@ msgstr "Expenses counted"
 msgid "Explore Premium"
 msgstr "Explore Premium"
 
-#: src/components/AvatarPicker.tsx:123
-#: src/components/ExpenseEditor.tsx:1132
+#: src/components/AvatarPicker.tsx:125
+#: src/components/ExpenseEditor.tsx:1134
 #: src/components/QRCodeScanner.tsx:129
 msgid "Failed to access camera"
 msgstr "Failed to access camera"
@@ -1835,11 +1834,11 @@ msgstr "Failed to transfer debt"
 msgid "Failed to update expense"
 msgstr "Failed to update expense"
 
-#: src/components/AvatarPicker.tsx:85
+#: src/components/AvatarPicker.tsx:87
 msgid "Failed to upload avatar. Please try again."
 msgstr "Failed to upload avatar. Please try again."
 
-#: src/components/ExpenseEditor.tsx:1105
+#: src/components/ExpenseEditor.tsx:1107
 msgid "Failed to upload, please try again"
 msgstr "Failed to upload, please try again"
 
@@ -1873,11 +1872,11 @@ msgstr "Finishing sign in"
 msgid "Fixed rate"
 msgstr "Fixed rate"
 
-#: src/components/PremiumRedemptionHelp.tsx:103
+#: src/components/PremiumRedemptionHelp.tsx:92
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:64
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:28
 msgid "Follow these instructions to arrange payment."
 msgstr "Follow these instructions to arrange payment."
 
@@ -1913,7 +1912,7 @@ msgstr "Georgian Lari"
 msgid "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 msgstr "Get in touch with the person to make the payment in cash or a different way outside of the ones described above."
 
-#: src/routes/party_.$partyId.continue.tsx:64
+#: src/routes/party_.$partyId.continue.tsx:69
 msgid "Get it on Google Play"
 msgstr "Get it on Google Play"
 
@@ -1921,7 +1920,7 @@ msgstr "Get it on Google Play"
 msgid "Get paid"
 msgstr "Get paid"
 
-#: src/routes/party_.$partyId.continue.tsx:110
+#: src/routes/party_.$partyId.continue.tsx:115
 msgid "Get the app to track shared expenses with your group, even offline."
 msgstr "Get the app to track shared expenses with your group, even offline."
 
@@ -1933,7 +1932,7 @@ msgstr "Ghanaian Cedi"
 msgid "Gibraltar Pound"
 msgstr "Gibraltar Pound"
 
-#: src/components/PartyPendingComponent.tsx:133
+#: src/components/PartyPendingComponent.tsx:134
 msgid "Go back"
 msgstr "Go back"
 
@@ -1974,7 +1973,7 @@ msgstr "Google connected"
 msgid "Google is connected to this account"
 msgstr "Google is connected to this account"
 
-#: src/components/PremiumCodeRedemption.tsx:138
+#: src/components/PremiumCodeRedemption.tsx:135
 msgid "Google Play"
 msgstr "Google Play"
 
@@ -2038,15 +2037,15 @@ msgstr "Here's a list of ways you can pay, once done, press the button above to 
 msgid "Hide password sign in"
 msgstr "Hide password sign in"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:213
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:215
 msgid "Hide the blank option when adding an expense."
 msgstr "Hide the blank option when adding an expense."
 
-#: src/components/PaymentMethodEditorRow.tsx:66
+#: src/components/PaymentMethodEditorRow.tsx:117
 msgid "Hold for payment method actions"
 msgstr "Hold for payment method actions"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:48
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:74
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
@@ -2066,7 +2065,7 @@ msgstr "Honduran Lempira"
 msgid "Hong Kong Dollar"
 msgstr "Hong Kong Dollar"
 
-#: src/components/PremiumRedemptionHelp.tsx:33
+#: src/components/PremiumRedemptionHelp.tsx:30
 msgid "How do I redeem my code?"
 msgstr "How do I redeem my code?"
 
@@ -2123,11 +2122,11 @@ msgstr "If the Service is discontinued, we will provide notice and any remedy re
 msgid "If you have questions about these Terms, please contact us:"
 msgstr "If you have questions about these Terms, please contact us:"
 
-#: src/components/AvatarPicker.tsx:57
+#: src/components/AvatarPicker.tsx:59
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:58
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:50
 msgid "Impact on my balance: <0/>"
 msgstr "Impact on my balance: <0/>"
 
@@ -2135,7 +2134,7 @@ msgstr "Impact on my balance: <0/>"
 msgid "Import attachments"
 msgstr "Import attachments"
 
-#: src/routes/index/-components/EmptyState.tsx:91
+#: src/routes/index/-components/EmptyState.tsx:76
 msgid "Import from Tricount"
 msgstr "Import from Tricount"
 
@@ -2155,11 +2154,11 @@ msgstr "Importing attachments ({0} of {1})"
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
 
-#: src/components/ExpenseEditor.tsx:602
+#: src/components/ExpenseEditor.tsx:604
 msgid "Include all"
 msgstr "Include all"
 
-#: src/components/ExpenseEditor.tsx:814
+#: src/components/ExpenseEditor.tsx:816
 msgid "Increase shares for {participantName}"
 msgstr "Increase shares for {participantName}"
 
@@ -2193,7 +2192,7 @@ msgstr "Invalid trizum party code"
 msgid "Invalid trizum party link"
 msgstr "Invalid trizum party link"
 
-#: src/routes/party_.$partyId.continue.tsx:132
+#: src/routes/party_.$partyId.continue.tsx:137
 msgid "Invite QR code"
 msgstr "Invite QR code"
 
@@ -2269,7 +2268,7 @@ msgstr "Jump back into the groups you use most"
 msgid "Kazakhstani Tenge"
 msgstr "Kazakhstani Tenge"
 
-#: src/routes/index/-components/EmptyState.tsx:63
+#: src/routes/index/-components/EmptyState.tsx:55
 msgid "Keep every party in sync"
 msgstr "Keep every party in sync"
 
@@ -2378,7 +2377,7 @@ msgstr "Libyan Dinar"
 msgid "License"
 msgstr "License"
 
-#: src/components/PremiumPaywall.tsx:380
+#: src/components/PremiumPaywall.tsx:383
 msgid "Lifetime"
 msgstr "Lifetime"
 
@@ -2394,7 +2393,7 @@ msgstr "Links"
 msgid "Loading licenses..."
 msgstr "Loading licenses..."
 
-#: src/components/PremiumPaywall.tsx:562
+#: src/components/PremiumPaywall.tsx:565
 msgid "Loading Premium options"
 msgstr "Loading Premium options"
 
@@ -2402,7 +2401,7 @@ msgstr "Loading Premium options"
 msgid "Loading sign-in…"
 msgstr "Loading sign-in…"
 
-#: src/components/PartyListCard.tsx:103
+#: src/components/PartyListCard.tsx:71
 msgid "Long press for party actions"
 msgstr "Long press for party actions"
 
@@ -2434,11 +2433,11 @@ msgstr "Maldivian Rufiyaa"
 msgid "Malformed Party ID"
 msgstr "Malformed Party ID"
 
-#: src/routes/index/-components/EmptyState.tsx:74
+#: src/routes/index/-components/EmptyState.tsx:66
 msgid "Manage"
 msgstr "Manage"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:179
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:180
 msgid "Manage expense templates"
 msgstr "Manage expense templates"
 
@@ -2454,7 +2453,7 @@ msgstr "Manage the participants list. Existing members can only be archived."
 msgid "Manage trizum cloud"
 msgstr "Manage trizum cloud"
 
-#: src/routes/index/-components/EmptyState.tsx:67
+#: src/routes/index/-components/EmptyState.tsx:59
 msgid "Manage your cloud account and synced data."
 msgstr "Manage your cloud account and synced data."
 
@@ -2483,7 +2482,7 @@ msgstr "Mauritian Rupee"
 msgid "Me"
 msgstr "Me"
 
-#: src/components/ExpenseEditor.tsx:414
+#: src/components/ExpenseEditor.tsx:416
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:102
 #: src/routes/party.$partyId/route.tsx:207
 msgid "Menu"
@@ -2523,7 +2522,7 @@ msgstr "Moldovan Leu"
 msgid "Mongolian Tugrik"
 msgstr "Mongolian Tugrik"
 
-#: src/components/PremiumPaywall.tsx:376
+#: src/components/PremiumPaywall.tsx:379
 msgid "Monthly"
 msgstr "Monthly"
 
@@ -2531,7 +2530,7 @@ msgstr "Monthly"
 msgid "Monthly and annual subscriptions automatically renew for another billing period unless canceled through the applicable store before renewal. Your store account is charged at confirmation and at each renewal using the price shown by the store, subject to any advance notice or consent the store or applicable law requires."
 msgstr "Monthly and annual subscriptions automatically renew for another billing period unless canceled through the applicable store before renewal. Your store account is charged at confirmation and at each renewal using the price shown by the store, subject to any advance notice or consent the store or applicable law requires."
 
-#: src/components/PaymentMethodEditorRow.tsx:186
+#: src/components/PaymentMethodEditorRow.tsx:115
 msgid "More {methodName} actions"
 msgstr "More {methodName} actions"
 
@@ -2572,7 +2571,7 @@ msgstr "Mozambican Metical"
 msgid "Multi-Party Splitting"
 msgstr "Multi-Party Splitting"
 
-#: src/components/CalculatorToolbar.tsx:1598
+#: src/components/CalculatorToolbar.tsx:1604
 msgid "Multiply"
 msgstr "Multiply"
 
@@ -2684,7 +2683,7 @@ msgstr "No cloud settings saved yet"
 msgid "No currency"
 msgstr "No currency"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:271
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:278
 msgid "No custom templates yet"
 msgstr "No custom templates yet"
 
@@ -2692,7 +2691,7 @@ msgstr "No custom templates yet"
 msgid "No destination party available"
 msgstr "No destination party available"
 
-#: src/components/EmojiPicker.tsx:334
+#: src/components/EmojiPicker.tsx:325
 msgid "No emoji found"
 msgstr "No emoji found"
 
@@ -2704,7 +2703,7 @@ msgstr "No expense templates yet"
 msgid "No new title or total could be suggested. Your edits are kept."
 msgstr "No new title or total could be suggested. Your edits are kept."
 
-#: src/components/PremiumPaywall.tsx:543
+#: src/components/PremiumPaywall.tsx:546
 msgid "No Premium purchase was found for this account."
 msgstr "No Premium purchase was found for this account."
 
@@ -2716,11 +2715,11 @@ msgstr "No reference rate available. Enter an exchange rate to continue."
 msgid "No spending in this timeframe"
 msgstr "No spending in this timeframe"
 
-#: src/components/PartyStatsView.tsx:843
+#: src/components/PartyStatsView.tsx:840
 msgid "No spending stats for this timeframe"
 msgstr "No spending stats for this timeframe"
 
-#: src/components/PartyStatsView.tsx:845
+#: src/components/PartyStatsView.tsx:842
 msgid "No spending stats yet"
 msgstr "No spending stats yet"
 
@@ -2793,7 +2792,7 @@ msgstr "Older parties stay tucked away, not gone"
 msgid "Omani Rial"
 msgstr "Omani Rial"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:106
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:65
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
@@ -2805,11 +2804,11 @@ msgstr "Once you have sent the money, mark this debt as paid."
 msgid "One Party Boost"
 msgstr "One Party Boost"
 
-#: src/components/PremiumPaywall.tsx:425
+#: src/components/PremiumPaywall.tsx:428
 msgid "One payment. No recurring charge."
 msgstr "One payment. No recurring charge."
 
-#: src/components/PremiumPaywall.tsx:399
+#: src/components/PremiumPaywall.tsx:402
 msgid "one-time"
 msgstr "one-time"
 
@@ -2829,9 +2828,9 @@ msgstr "Only show your expenses"
 msgid "Only the selected participants."
 msgstr "Only the selected participants."
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:199
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:206
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:221
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:201
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:208
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:223
 msgid "Only use custom templates"
 msgstr "Only use custom templates"
 
@@ -2843,15 +2842,16 @@ msgstr "Only use custom templates?"
 msgid "Only your own debt can be transferred"
 msgstr "Only your own debt can be transferred"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:142
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:89
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:123
 msgid "Open {methodName}"
 msgstr "Open {methodName}"
 
-#: src/components/PremiumRedemptionHelp.tsx:150
+#: src/components/PremiumRedemptionHelp.tsx:139
 msgid "Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 msgstr "Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 
-#: src/routes/index/-components/NoActivePartiesCard.tsx:37
+#: src/routes/index/-components/NoActivePartiesCard.tsx:30
 msgid "Open archived parties"
 msgstr "Open archived parties"
 
@@ -2859,7 +2859,7 @@ msgstr "Open archived parties"
 msgid "Open calculator"
 msgstr "Open calculator"
 
-#: src/components/ExpenseEditor.tsx:424
+#: src/components/ExpenseEditor.tsx:426
 msgid "Open calculator when focusing amount fields"
 msgstr "Open calculator when focusing amount fields"
 
@@ -2875,7 +2875,7 @@ msgstr "Open in trizum"
 msgid "Open last party on launch"
 msgstr "Open last party on launch"
 
-#: src/components/CalculatorToolbar.tsx:1562
+#: src/components/CalculatorToolbar.tsx:1564
 msgid "Open parenthesis"
 msgstr "Open parenthesis"
 
@@ -2883,11 +2883,11 @@ msgstr "Open parenthesis"
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Open the installed trizum app and sign in to the account you want to use for Premium."
 
-#: src/routes/party_.$partyId.continue.tsx:130
+#: src/routes/party_.$partyId.continue.tsx:135
 msgid "Open this invite on your phone"
 msgstr "Open this invite on your phone"
 
-#: src/components/PremiumRedemptionHelp.tsx:81
+#: src/components/PremiumRedemptionHelp.tsx:78
 msgid "Open this link on your phone and copy your code. Choose <0>App Store</0> for iPhone or iPad, or <1>Google Play</1> for Android."
 msgstr "Open this link on your phone and copy your code. Choose <0>App Store</0> for iPhone or iPad, or <1>Google Play</1> for Android."
 
@@ -2899,7 +2899,7 @@ msgstr "Open this link on your phone and copy your code. Choose App Store for iP
 msgid "Open this party to split expenses and settle up together on trizum."
 msgstr "Open this party to split expenses and settle up together on trizum."
 
-#: src/components/PremiumRedemptionHelp.tsx:42
+#: src/components/PremiumRedemptionHelp.tsx:39
 msgid "Open trizum on your phone and <0>sign in</0> to the account you want to use for Premium."
 msgstr "Open trizum on your phone and <0>sign in</0> to the account you want to use for Premium."
 
@@ -2964,7 +2964,7 @@ msgstr "Paid as {currentParticipantName}"
 msgid "Paid at"
 msgstr "Paid at"
 
-#: src/components/ExpenseEditor.tsx:519
+#: src/components/ExpenseEditor.tsx:521
 #: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:49
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:411
 msgid "Paid by"
@@ -3022,12 +3022,12 @@ msgstr "Participants"
 msgid "Participants saved!"
 msgstr "Participants saved!"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:170
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:172
 #: src/routes/party_.$partyId.settings/index.tsx:24
 msgid "Party"
 msgstr "Party"
 
-#: src/components/PartyListCard.tsx:249
+#: src/components/PartyListCard.tsx:68
 msgid "Party actions"
 msgstr "Party actions"
 
@@ -3087,7 +3087,7 @@ msgstr "Party is completely balanced!"
 msgid "Party leaderboard"
 msgstr "Party leaderboard"
 
-#: src/routes/party_.$partyId.continue.tsx:161
+#: src/routes/party_.$partyId.continue.tsx:166
 #: src/routes/party_.$partyId.share.tsx:52
 msgid "Party link copied to clipboard!"
 msgstr "Party link copied to clipboard!"
@@ -3198,11 +3198,11 @@ msgstr "People"
 msgid "People that owe you money"
 msgstr "People that owe you money"
 
-#: src/components/PremiumPaywall.tsx:390
+#: src/components/PremiumPaywall.tsx:393
 msgid "per month"
 msgstr "per month"
 
-#: src/components/PremiumPaywall.tsx:396
+#: src/components/PremiumPaywall.tsx:399
 msgid "per year"
 msgstr "per year"
 
@@ -3210,7 +3210,7 @@ msgstr "per year"
 msgid "Permanently delete your trizum cloud account"
 msgstr "Permanently delete your trizum cloud account"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:134
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:136
 msgid "Personal"
 msgstr "Personal"
 
@@ -3246,7 +3246,7 @@ msgstr "Phone number must be less than 20 characters"
 msgid "Pin party"
 msgstr "Pin party"
 
-#: src/components/PartyListCard.tsx:138
+#: src/components/PartyListCard.tsx:60
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -3282,11 +3282,11 @@ msgstr "Please give this template a name"
 msgid "Please paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or key"
 msgstr "Please paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or key"
 
-#: src/components/AvatarPicker.tsx:48
+#: src/components/AvatarPicker.tsx:50
 msgid "Please select an image file"
 msgstr "Please select an image file"
 
-#: src/components/PartyPendingComponent.tsx:95
+#: src/components/PartyPendingComponent.tsx:96
 msgid "Please wait while we fetch the latest data"
 msgstr "Please wait while we fetch the latest data"
 
@@ -3309,7 +3309,7 @@ msgstr "Premium"
 msgid "Premium belongs to the purchasing person and may not be transferred, resold, or shared as a separate account entitlement. A Premium owner may assign a Party Boost to one eligible group under the rules shown in the app. A Party Boost gives that group the group-level benefits described in the app; it does not make every group member a Premium owner or remove all advertising for them."
 msgstr "Premium belongs to the purchasing person and may not be transferred, resold, or shared as a separate account entitlement. A Premium owner may assign a Party Boost to one eligible group under the rules shown in the app. A Party Boost gives that group the group-level benefits described in the app; it does not make every group member a Premium owner or remove all advertising for them."
 
-#: src/components/PremiumPaywall.tsx:516
+#: src/components/PremiumPaywall.tsx:519
 msgid "Premium could not be purchased. Please try again."
 msgstr "Premium could not be purchased. Please try again."
 
@@ -3325,7 +3325,7 @@ msgstr "Premium is active on this account."
 msgid "Premium is active."
 msgstr "Premium is active."
 
-#: src/components/PremiumPaywall.tsx:506
+#: src/components/PremiumPaywall.tsx:509
 msgid "Premium is now active."
 msgstr "Premium is now active."
 
@@ -3350,7 +3350,7 @@ msgstr "Premium owners can boost one party at a time and move it every seven day
 msgid "Premium plan"
 msgstr "Premium plan"
 
-#: src/components/PremiumPaywall.tsx:540
+#: src/components/PremiumPaywall.tsx:543
 msgid "Premium purchases restored."
 msgstr "Premium purchases restored."
 
@@ -3367,8 +3367,7 @@ msgstr "Premium suggestions"
 msgid "Premium, made for sharing."
 msgstr "Premium, made for sharing."
 
-#: src/components/PaymentMethodEditorRow.tsx:197
-#: src/components/PaymentMethodEditorRow.tsx:225
+#: src/components/PaymentMethodEditorRow.tsx:88
 msgid "Preview payment link"
 msgstr "Preview payment link"
 
@@ -3384,8 +3383,8 @@ msgstr "Privacy"
 msgid "Privacy and cookie settings"
 msgstr "Privacy and cookie settings"
 
-#: src/components/PremiumPaywall.tsx:298
-#: src/routes/about/route.tsx:113
+#: src/components/PremiumPaywall.tsx:301
+#: src/routes/about/route.tsx:112
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
@@ -3397,8 +3396,8 @@ msgstr "Probe, bypass, or interfere with security, access controls, rate limits,
 msgid "Profile and app menu"
 msgstr "Profile and app menu"
 
-#: src/components/PremiumCodeRedemption.tsx:78
-#: src/components/PremiumCodeRedemption.tsx:83
+#: src/components/PremiumCodeRedemption.tsx:75
+#: src/components/PremiumCodeRedemption.tsx:80
 msgid "Promo code"
 msgstr "Promo code"
 
@@ -3410,7 +3409,7 @@ msgstr "Purchases and restores are available in the trizum app installed from th
 msgid "Purchases are processed by Apple or Google through the store account you use to buy Premium. Prices may include or exclude taxes depending on your location and store settings. Your purchase is also associated with the trizum account signed in at the time of purchase so that eligible Premium access can be restored across your signed-in devices."
 msgstr "Purchases are processed by Apple or Google through the store account you use to buy Premium. Prices may include or exclude taxes depending on your location and store settings. Your purchase is also associated with the trizum account signed in at the time of purchase so that eligible Premium access can be restored across your signed-in devices."
 
-#: src/components/PremiumPaywall.tsx:550
+#: src/components/PremiumPaywall.tsx:553
 msgid "Purchases could not be restored. Please try again."
 msgstr "Purchases could not be restored. Please try again."
 
@@ -3450,7 +3449,7 @@ msgstr "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this e
 msgid "Recent expenses"
 msgstr "Recent expenses"
 
-#: src/routes/party_.$partyId.transfer-debt/-components/DestinationParticipantCard.tsx:29
+#: src/routes/party_.$partyId.transfer-debt/-components/DestinationParticipantCard.tsx:22
 msgid "Recommended match"
 msgstr "Recommended match"
 
@@ -3459,21 +3458,21 @@ msgstr "Recommended match"
 msgid "Redeem a one-time code in Google Play"
 msgstr "Redeem a one-time code in Google Play"
 
-#: src/components/PremiumCodeRedemption.tsx:68
-#: src/components/PremiumPaywall.tsx:264
+#: src/components/PremiumCodeRedemption.tsx:65
+#: src/components/PremiumPaywall.tsx:267
 #: src/routes/redeem.tsx:52
 msgid "Redeem code"
 msgstr "Redeem code"
 
-#: src/components/PremiumCodeRedemption.tsx:106
+#: src/components/PremiumCodeRedemption.tsx:103
 msgid "Redeem in App Store"
 msgstr "Redeem in App Store"
 
-#: src/components/PremiumCodeRedemption.tsx:106
+#: src/components/PremiumCodeRedemption.tsx:103
 msgid "Redeem in Google Play"
 msgstr "Redeem in Google Play"
 
-#: src/components/PremiumCodeRedemption.tsx:141
+#: src/components/PremiumCodeRedemption.tsx:138
 msgid "Redeem your offer"
 msgstr "Redeem your offer"
 
@@ -3494,16 +3493,15 @@ msgstr "Remove"
 msgid "Remove {methodName}"
 msgstr "Remove {methodName}"
 
-#: src/components/AvatarPicker.tsx:157
+#: src/components/AvatarPicker.tsx:161
 msgid "Remove avatar"
 msgstr "Remove avatar"
 
-#: src/components/PaymentMethodEditorRow.tsx:204
-#: src/components/PaymentMethodEditorRow.tsx:246
+#: src/components/PaymentMethodEditorRow.tsx:106
 msgid "Remove payment method"
 msgstr "Remove payment method"
 
-#: src/components/ExpenseEditor.tsx:1225
+#: src/components/ExpenseEditor.tsx:1223
 msgid "Remove photo"
 msgstr "Remove photo"
 
@@ -3536,7 +3534,7 @@ msgstr "Restart trizum"
 msgid "Restore"
 msgstr "Restore"
 
-#: src/components/PremiumPaywall.tsx:253
+#: src/components/PremiumPaywall.tsx:255
 msgid "Restore purchases"
 msgstr "Restore purchases"
 
@@ -3544,7 +3542,7 @@ msgstr "Restore purchases"
 msgid "Restore to home"
 msgstr "Restore to home"
 
-#: src/components/PartyPendingComponent.tsx:138
+#: src/components/PartyPendingComponent.tsx:139
 msgid "Retry"
 msgstr "Retry"
 
@@ -3553,7 +3551,7 @@ msgstr "Retry"
 msgid "Retry account check"
 msgstr "Retry account check"
 
-#: src/components/PremiumRedemptionHelp.tsx:109
+#: src/components/PremiumRedemptionHelp.tsx:98
 msgid "Return to trizum on your phone. Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 msgstr "Return to trizum on your phone. Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 
@@ -3573,7 +3571,7 @@ msgstr "RevenueCat:"
 msgid "RevenueCat's Privacy Policy"
 msgstr "RevenueCat's Privacy Policy"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:210
+#: src/components/ExpenseEditorValidationStatus.tsx:189
 msgid "Review expense"
 msgstr "Review expense"
 
@@ -3617,7 +3615,7 @@ msgstr "São Tomé and Príncipe Dobra"
 msgid "Saudi Riyal"
 msgstr "Saudi Riyal"
 
-#: src/components/ExpenseEditor.tsx:322
+#: src/components/ExpenseEditor.tsx:324
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/new/route.tsx:132
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
@@ -3642,15 +3640,15 @@ msgstr "Scan QR code"
 msgid "Scrape, reverse engineer, or automatically access the Service except as permitted by applicable law or an open-source license"
 msgstr "Scrape, reverse engineer, or automatically access the Service except as permitted by applicable law or an open-source license"
 
-#: src/components/EmojiPicker.tsx:180
+#: src/components/EmojiPicker.tsx:175
 msgid "Search emoji"
 msgstr "Search emoji"
 
-#: src/components/EmojiPicker.tsx:191
+#: src/components/EmojiPicker.tsx:186
 msgid "Search emoji..."
 msgstr "Search emoji..."
 
-#: src/routes/index/-components/EmptyState.tsx:69
+#: src/routes/index/-components/EmptyState.tsx:61
 msgid "Securely access your data on all your devices."
 msgstr "Securely access your data on all your devices."
 
@@ -3662,7 +3660,7 @@ msgstr "Security"
 msgid "See spending totals and rankings"
 msgstr "See spending totals and rankings"
 
-#: src/components/EmojiPicker.tsx:162
+#: src/components/EmojiPicker.tsx:164
 msgid "Select emoji"
 msgstr "Select emoji"
 
@@ -3674,7 +3672,7 @@ msgstr "Select everyone now and automatically include new participants."
 msgid "Select the expense currency above to apply this total."
 msgstr "Select the expense currency above to apply this total."
 
-#: src/routes/party_.$partyId.continue.tsx:173
+#: src/routes/party_.$partyId.continue.tsx:178
 msgid "Select this link to copy your invite:"
 msgstr "Select this link to copy your invite:"
 
@@ -3706,7 +3704,7 @@ msgstr "Set up"
 msgid "Set up password sign-in"
 msgstr "Set up password sign-in"
 
-#: src/components/CloudSyncDialogs.tsx:545
+#: src/components/CloudSyncDialogs.tsx:542
 msgid "Set up password?"
 msgstr "Set up password?"
 
@@ -3742,7 +3740,7 @@ msgstr "Seychellois Rupee"
 msgid "Share party"
 msgstr "Share party"
 
-#: src/components/PartyPendingComponent.tsx:14
+#: src/components/PartyPendingComponent.tsx:15
 msgid "Share the party link so others can join."
 msgstr "Share the party link so others can join."
 
@@ -3770,11 +3768,11 @@ msgstr "Shares"
 msgid "Shares for {0}"
 msgstr "Shares for {0}"
 
-#: src/components/ExpenseEditor.tsx:810
+#: src/components/ExpenseEditor.tsx:812
 msgid "Shares for {participantName}"
 msgstr "Shares for {participantName}"
 
-#: src/components/ExpenseEditorValidationStatus.tsx:230
+#: src/components/ExpenseEditorValidationStatus.tsx:209
 msgid "Shares sum up to <0/>, while the expense amount is <1/>."
 msgstr "Shares sum up to <0/>, while the expense amount is <1/>."
 
@@ -3791,7 +3789,7 @@ msgid "Sierra Leonean Leone"
 msgstr "Sierra Leonean Leone"
 
 #: src/components/CloudSyncDialogs.tsx:214
-#: src/routes/index/-components/EmptyState.tsx:74
+#: src/routes/index/-components/EmptyState.tsx:66
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:277
 msgid "Sign in"
 msgstr "Sign in"
@@ -3840,11 +3838,11 @@ msgstr "Sign in with password"
 
 #: src/components/CloudSyncAccountSettings.tsx:85
 #: src/components/CloudSyncDialogs.tsx:88
-#: src/components/CloudSyncDialogs.tsx:549
+#: src/components/CloudSyncDialogs.tsx:546
 msgid "Sign out"
 msgstr "Sign out"
 
-#: src/components/CloudSyncDialogs.tsx:556
+#: src/components/CloudSyncDialogs.tsx:553
 msgid "Sign out?"
 msgstr "Sign out?"
 
@@ -3914,11 +3912,11 @@ msgstr "Skip the template picker when adding an expense"
 msgid "Skip the template picker when you add an expense"
 msgstr "Skip the template picker when you add an expense"
 
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:148
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:150
 msgid "Skip the template picker when you add an expense."
 msgstr "Skip the template picker when you add an expense."
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:150
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:151
 msgid "Skip this picker next time"
 msgstr "Skip this picker next time"
 
@@ -3930,7 +3928,7 @@ msgstr "Solomon Islands Dollar"
 msgid "Somali Shilling"
 msgstr "Somali Shilling"
 
-#: src/components/PremiumRedemptionHelp.tsx:129
+#: src/components/PremiumRedemptionHelp.tsx:118
 msgid "Some offers need to be redeemed at checkout. Open <0>Premium settings</0> in trizum on Android and choose the plan for your offer. Then tap the payment method in Google Play and select Redeem code. Check that your offer appears before confirming."
 msgstr "Some offers need to be redeemed at checkout. Open <0>Premium settings</0> in trizum on Android and choose the plan for your offer. Then tap the payment method in Google Play and select Redeem code. Check that your offer appears before confirming."
 
@@ -3998,7 +3996,7 @@ msgstr "Split expenses fairly among multiple participants"
 msgid "Split expenses, stay even."
 msgstr "Split expenses, stay even."
 
-#: src/components/ExpenseEditorValidationStatus.tsx:227
+#: src/components/ExpenseEditorValidationStatus.tsx:206
 msgid "Split total does not match"
 msgstr "Split total does not match"
 
@@ -4011,7 +4009,7 @@ msgstr "Sri Lankan Rupee"
 msgid "Start date"
 msgstr "Start date"
 
-#: src/components/PremiumPaywall.tsx:239
+#: src/components/PremiumPaywall.tsx:240
 msgid "Start free trial"
 msgstr "Start free trial"
 
@@ -4019,7 +4017,7 @@ msgstr "Start free trial"
 msgid "Start tracking expenses with your group"
 msgstr "Start tracking expenses with your group"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:208
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:209
 msgid "Start with empty expense values"
 msgstr "Start with empty expense values"
 
@@ -4035,7 +4033,7 @@ msgstr "Stop trizum cloud on this device"
 msgid "Submit a Request"
 msgstr "Submit a Request"
 
-#: src/components/ExpenseEditor.tsx:322
+#: src/components/ExpenseEditor.tsx:324
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/new/route.tsx:132
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
@@ -4047,7 +4045,7 @@ msgstr "Submit a Request"
 msgid "Submitting..."
 msgstr "Submitting..."
 
-#: src/components/CalculatorToolbar.tsx:1618
+#: src/components/CalculatorToolbar.tsx:1626
 msgid "Subtract"
 msgstr "Subtract"
 
@@ -4080,7 +4078,7 @@ msgstr "Swazi Lilangeni"
 msgid "Swedish Krona"
 msgstr "Swedish Krona"
 
-#: src/components/PartyPendingComponent.tsx:17
+#: src/components/PartyPendingComponent.tsx:18
 msgid "Swipe between expenses and balances tabs."
 msgstr "Swipe between expenses and balances tabs."
 
@@ -4088,12 +4086,12 @@ msgstr "Swipe between expenses and balances tabs."
 msgid "Swiss Franc"
 msgstr "Swiss Franc"
 
-#: src/components/ExpenseEditor.tsx:836
+#: src/components/ExpenseEditor.tsx:838
 msgid "Switch to a set amount"
 msgstr "Switch to a set amount"
 
-#: src/components/ExpenseEditor.tsx:826
-#: src/components/ExpenseEditor.tsx:837
+#: src/components/ExpenseEditor.tsx:828
+#: src/components/ExpenseEditor.tsx:839
 msgid "Switch to fractional split"
 msgstr "Switch to fractional split"
 
@@ -4114,7 +4112,7 @@ msgstr "Symbol must contain only emojis"
 msgid "Sync profile settings"
 msgstr "Sync profile settings"
 
-#: src/components/PartyPendingComponent.tsx:90
+#: src/components/PartyPendingComponent.tsx:91
 msgid "Syncing party information..."
 msgstr "Syncing party information..."
 
@@ -4130,10 +4128,10 @@ msgstr "System (fallbacks to {DEFAULT_LOCALE})"
 msgid "Tajikistani Somoni"
 msgstr "Tajikistani Somoni"
 
-#: src/components/AvatarPicker.tsx:171
-#: src/components/AvatarPicker.tsx:186
-#: src/components/ExpenseEditor.tsx:1153
-#: src/components/ExpenseEditor.tsx:1167
+#: src/components/AvatarPicker.tsx:172
+#: src/components/AvatarPicker.tsx:183
+#: src/components/ExpenseEditor.tsx:1154
+#: src/components/ExpenseEditor.tsx:1164
 msgid "Take photo"
 msgstr "Take photo"
 
@@ -4145,11 +4143,11 @@ msgstr "Tanzanian Shilling"
 msgid "Tap to change"
 msgstr "Tap to change"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:61
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:25
 msgid "Tap to copy the phone number and pay through Bizum using your bank app."
 msgstr "Tap to copy the phone number and pay through Bizum using your bank app."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:59
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:23
 msgid "Tap to open {methodName} and pay."
 msgstr "Tap to open {methodName} and pay."
 
@@ -4185,13 +4183,13 @@ msgstr "Template names must be unique"
 msgid "Templates"
 msgstr "Templates"
 
-#: src/components/PremiumPaywall.tsx:289
+#: src/components/PremiumPaywall.tsx:292
 msgid "Terms"
 msgstr "Terms"
 
 #. Link to the legal terms page
 #. Title of the legal terms page
-#: src/routes/about/route.tsx:119
+#: src/routes/about/route.tsx:117
 #: src/routes/terms/route.tsx:22
 msgid "Terms of Service"
 msgstr "Terms of Service"
@@ -4204,7 +4202,7 @@ msgstr "Thai Baht"
 msgid "Thank you for using trizum. Your feedback helps us improve!"
 msgstr "Thank you for using trizum. Your feedback helps us improve!"
 
-#: src/components/PartyPendingComponent.tsx:16
+#: src/components/PartyPendingComponent.tsx:17
 msgid "The app works offline too!"
 msgstr "The app works offline too!"
 
@@ -4244,15 +4242,15 @@ msgstr "The mobile app keeps a device-local record of first-use completion and t
 msgid "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinationCounterpartyName}</1> is owed by <2>{destinationDebtorName}</2>."
 msgstr "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinationCounterpartyName}</1> is owed by <2>{destinationDebtorName}</2>."
 
-#: src/components/PartyPendingComponent.tsx:31
+#: src/components/PartyPendingComponent.tsx:32
 msgid "The party data hasn't synced to the sync server yet."
 msgstr "The party data hasn't synced to the sync server yet."
 
-#: src/components/PartyPendingComponent.tsx:35
+#: src/components/PartyPendingComponent.tsx:36
 msgid "The party link may be invalid or expired."
 msgstr "The party link may be invalid or expired."
 
-#: src/components/PartyPendingComponent.tsx:23
+#: src/components/PartyPendingComponent.tsx:24
 msgid "The party may have been deleted by another member."
 msgstr "The party may have been deleted by another member."
 
@@ -4346,11 +4344,11 @@ msgstr "This party will receive your Party Boost. You will not be able to move i
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
 
-#: src/components/CloudSyncDialogs.tsx:612
+#: src/components/CloudSyncDialogs.tsx:609
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
-#: src/routes/about/route.tsx:142
+#: src/routes/about/route.tsx:139
 msgid "This project uses various open source libraries and tools."
 msgstr "This project uses various open source libraries and tools."
 
@@ -4362,7 +4360,7 @@ msgstr "This removes the template for everyone in the party. Existing expenses a
 msgid "This sign-in link is invalid or expired. Request a new link and try again."
 msgstr "This sign-in link is invalid or expired. Request a new link and try again."
 
-#: src/components/CloudSyncDialogs.tsx:551
+#: src/components/CloudSyncDialogs.tsx:548
 msgid "This stops trizum cloud on this device. Your local data stays on this device."
 msgstr "This stops trizum cloud on this device. Your local data stays on this device."
 
@@ -4371,7 +4369,7 @@ msgstr "This stops trizum cloud on this device. Your local data stays on this de
 msgid "Timeframe"
 msgstr "Timeframe"
 
-#: src/components/ExpenseEditor.tsx:487
+#: src/components/ExpenseEditor.tsx:489
 #: src/components/ReceiptSuggestionsSheet.tsx:84
 #: src/components/ReceiptSuggestionsSheet.tsx:93
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:307
@@ -4517,11 +4515,11 @@ msgstr "trizum stores all your data locally on your device. When you're online a
 msgid "trizum uses a peer-to-peer sharing model. When you create an expense group (party), it is accessible to anyone who has the link to that group. This means that anyone with access to the link can view and modify all information in that expense group, including participant names, expenses, media files, and any optional payment receiving details if shared. Please keep your expense group links secure and only share them with people you trust."
 msgstr "trizum uses a peer-to-peer sharing model. When you create an expense group (party), it is accessible to anyone who has the link to that group. This means that anyone with access to the link can view and modify all information in that expense group, including participant names, expenses, media files, and any optional payment receiving details if shared. Please keep your expense group links secure and only share them with people you trust."
 
-#: src/components/CloudSyncDialogs.tsx:512
+#: src/components/CloudSyncDialogs.tsx:509
 msgid "trizum will open Apple so you can add it as a sign-in method for this account."
 msgstr "trizum will open Apple so you can add it as a sign-in method for this account."
 
-#: src/components/CloudSyncDialogs.tsx:523
+#: src/components/CloudSyncDialogs.tsx:520
 msgid "trizum will open Google so you can add it as a sign-in method for this account."
 msgstr "trizum will open Google so you can add it as a sign-in method for this account."
 
@@ -4534,7 +4532,7 @@ msgstr "Try again"
 msgid "Try another email"
 msgstr "Try another email"
 
-#: src/components/PartyStatsView.tsx:851
+#: src/components/PartyStatsView.tsx:848
 msgid "Try another timeframe to compare a different period of your party."
 msgstr "Try another timeframe to compare a different period of your party."
 
@@ -4554,7 +4552,7 @@ msgstr "Turkish Lira"
 msgid "Turkmenistani Manat"
 msgstr "Turkmenistani Manat"
 
-#: src/components/CloudSyncDialogs.tsx:624
+#: src/components/CloudSyncDialogs.tsx:621
 msgid "Type \"delete account\" to confirm."
 msgstr "Type \"delete account\" to confirm."
 
@@ -4615,18 +4613,18 @@ msgstr "Updating trizum..."
 msgid "Upload malware or content designed to disrupt or damage the Service"
 msgstr "Upload malware or content designed to disrupt or damage the Service"
 
-#: src/components/ExpenseEditor.tsx:1003
+#: src/components/ExpenseEditor.tsx:1005
 msgid "Upload or capture an image of your receipt"
 msgstr "Upload or capture an image of your receipt"
 
-#: src/components/AvatarPicker.tsx:180
-#: src/components/AvatarPicker.tsx:198
-#: src/components/ExpenseEditor.tsx:1162
-#: src/components/ExpenseEditor.tsx:1179
+#: src/components/AvatarPicker.tsx:177
+#: src/components/AvatarPicker.tsx:195
+#: src/components/ExpenseEditor.tsx:1159
+#: src/components/ExpenseEditor.tsx:1176
 msgid "Upload photo"
 msgstr "Upload photo"
 
-#: src/components/AvatarPicker.tsx:63
+#: src/components/AvatarPicker.tsx:65
 msgid "Uploading avatar..."
 msgstr "Uploading avatar..."
 
@@ -4635,7 +4633,7 @@ msgstr "Uploading avatar..."
 msgid "Uploading pictures..."
 msgstr "Uploading pictures..."
 
-#: src/components/ExpenseEditor.tsx:1073
+#: src/components/ExpenseEditor.tsx:1075
 msgid "Uploading..."
 msgstr "Uploading..."
 
@@ -4683,7 +4681,7 @@ msgstr "Use custom templates only"
 msgid "Use it on this device to continue with your cloud data."
 msgstr "Use it on this device to continue with your cloud data."
 
-#: src/components/PartyPendingComponent.tsx:13
+#: src/components/PartyPendingComponent.tsx:14
 msgid "Use personal mode to filter only your expenses."
 msgstr "Use personal mode to filter only your expenses."
 
@@ -4691,7 +4689,7 @@ msgstr "Use personal mode to filter only your expenses."
 msgid "Use the Service to store or distribute unlawful or infringing content"
 msgstr "Use the Service to store or distribute unlawful or infringing content"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:63
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:27
 msgid "Use these bank details to make a transfer."
 msgstr "Use these bank details to make a transfer."
 
@@ -4748,7 +4746,7 @@ msgstr "via"
 msgid "Vietnamese Dong"
 msgstr "Vietnamese Dong"
 
-#: src/components/CalculatorToolbar.tsx:35
+#: src/components/CalculatorToolbar.tsx:36
 msgid "View attachment {attachmentNumber}"
 msgstr "View attachment {attachmentNumber}"
 
@@ -4760,8 +4758,8 @@ msgstr "View on GitHub"
 msgid "View party"
 msgstr "View party"
 
-#: src/components/ExpenseEditor.tsx:1214
-#: src/routes/party_.$partyId.expense.$expenseId/-components/PhotoItemById.tsx:11
+#: src/components/ExpenseEditor.tsx:1210
+#: src/routes/party_.$partyId.expense.$expenseId/-components/PhotoItemById.tsx:10
 msgid "View photo"
 msgstr "View photo"
 
@@ -4770,7 +4768,7 @@ msgstr "View photo"
 msgid "View Premium options"
 msgstr "View Premium options"
 
-#: src/routes/about/route.tsx:148
+#: src/routes/about/route.tsx:145
 msgid "View Third-Party Licenses"
 msgstr "View Third-Party Licenses"
 
@@ -4822,11 +4820,11 @@ msgstr "We sent a sign-in link to {email}. Open it to finish signing in."
 msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
 msgstr "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
 
-#: src/components/CloudSyncDialogs.tsx:534
+#: src/components/CloudSyncDialogs.tsx:531
 msgid "We will email a password link to {email}. Your current password keeps working until you change it."
 msgstr "We will email a password link to {email}. Your current password keeps working until you change it."
 
-#: src/components/CloudSyncDialogs.tsx:539
+#: src/components/CloudSyncDialogs.tsx:536
 msgid "We will email a password setup link to {email}. Password sign-in starts working after you add one."
 msgstr "We will email a password setup link to {email}. Password sign-in starts working after you add one."
 
@@ -4887,7 +4885,7 @@ msgstr "Who are you?"
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "Who is invited to this party? You can add more participants later."
 
-#: src/components/PartyPendingComponent.tsx:153
+#: src/components/PartyPendingComponent.tsx:154
 msgid "Why is this taking so long?"
 msgstr "Why is this taking so long?"
 
@@ -4927,7 +4925,7 @@ msgstr "You are responsible for keeping your account credentials, devices, and s
 msgid "You are responsible for User Content you add or share. You must have the necessary rights and permissions to use it, including permission to share personal information about other participants. Do not upload sensitive information that is unnecessary for splitting expenses."
 msgstr "You are responsible for User Content you add or share. You must have the necessary rights and permissions to use it, including permission to share personal information about other participants. Do not upload sensitive information that is unnecessary for splitting expenses."
 
-#: src/components/PartyPendingComponent.tsx:12
+#: src/components/PartyPendingComponent.tsx:13
 msgid "You can add photos to your expenses for better tracking."
 msgstr "You can add photos to your expenses for better tracking."
 
@@ -4936,7 +4934,7 @@ msgid "You can create and use shared expense groups through connected agents wit
 msgstr "You can create and use shared expense groups through connected agents without signing in. The group and expense details you provide are synchronized through the same service as the app. Anyone with a group link can access and edit that group. The agent provider processes your conversation under its own privacy policy."
 
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:73
-#: src/routes/party_.$partyId.settings/expense-templates.tsx:41
+#: src/routes/party_.$partyId.settings/expense-templates.tsx:43
 msgid "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 msgstr "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 
@@ -5025,7 +5023,7 @@ msgstr "Your Bizum phone number."
 msgid "Your data is stored locally on your device and synced to trizum servers for collaboration. Data is encrypted during transmission. Groups are shared via links - anyone with the link can access the group. See our Privacy Policy for details."
 msgstr "Your data is stored locally on your device and synced to trizum servers for collaboration. Data is encrypted during transmission. Groups are shared via links - anyone with the link can access the group. See our Privacy Policy for details."
 
-#: src/components/PartyPendingComponent.tsx:27
+#: src/components/PartyPendingComponent.tsx:28
 msgid "Your internet connection might be too slow."
 msgstr "Your internet connection might be too slow."
 
@@ -5045,7 +5043,7 @@ msgstr "Your Party Boost can be moved again on {transferableDate}."
 msgid "Your Party Boost is active elsewhere and can be moved here."
 msgstr "Your Party Boost is active elsewhere and can be moved here."
 
-#: src/routes/party_.$partyId.continue.tsx:102
+#: src/routes/party_.$partyId.continue.tsx:107
 msgid "Your party is ready"
 msgstr "Your party is ready"
 
@@ -5061,7 +5059,7 @@ msgstr "Your PayPal.Me username or profile link."
 msgid "Your Premium is boosting this party for everyone in it."
 msgstr "Your Premium is boosting this party for everyone in it."
 
-#: src/components/PremiumPaywall.tsx:509
+#: src/components/PremiumPaywall.tsx:512
 msgid "Your purchase is still syncing. Try restoring it in a moment."
 msgstr "Your purchase is still syncing. Try restoring it in a moment."
 

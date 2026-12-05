@@ -2,7 +2,8 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
 import { useEffect, useState } from "react";
-import { Button as AriaButton, Disclosure, DisclosurePanel } from "react-aria-components";
+import { Disclosure, DisclosurePanel } from "react-aria-components";
+import { RowButton } from "@trizum/ui/RowButton";
 import { TrizumSpinner } from "@trizum/ui/TrizumSpinner";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
@@ -143,9 +144,9 @@ export function PartyPendingComponent() {
           <Disclosure>
             {({ isExpanded }) => (
               <div className="surface rounded-3xl">
-                <AriaButton
+                <RowButton
                   slot="trigger"
-                  className="data-[focus-visible]:ring-accent-500 dark:data-[focus-visible]:ring-accent-400 flex w-full items-center justify-between gap-2 rounded-3xl px-5 py-4 text-neutral-600 outline-hidden data-[focus-visible]:ring-2 dark:text-neutral-400"
+                  className="flex items-center justify-between gap-2 rounded-3xl px-5 py-4 text-neutral-600 dark:text-neutral-400"
                 >
                   <div className="flex items-center gap-2">
                     <Icon icon="lucide.circle-help" width={18} height={18} />
@@ -159,7 +160,7 @@ export function PartyPendingComponent() {
                     height={18}
                     className={cn("transition-transform duration-200", isExpanded && "rotate-180")}
                   />
-                </AriaButton>
+                </RowButton>
 
                 <DisclosurePanel className="overflow-hidden">
                   <div className="px-5 pb-5">

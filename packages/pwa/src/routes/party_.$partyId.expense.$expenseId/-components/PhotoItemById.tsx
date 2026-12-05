@@ -1,19 +1,18 @@
 import { t } from "@lingui/core/macro";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
-import { Button } from "@trizum/ui/Button";
+import { RowButton } from "@trizum/ui/RowButton";
 
 export function PhotoItemById({ photoId, onPress }: { photoId: string; onPress: () => void }) {
   const { url } = useMediaFile(photoId);
 
   return (
-    <Button
-      color="transparent"
+    <RowButton
       aria-label={t`View photo`}
-      className="h-auto w-auto rounded-2xl p-0"
+      className="w-auto rounded-2xl"
       onContextMenu={(e) => e.preventDefault()}
       onPress={onPress}
     >
       <img src={url} className="block h-32 w-32 rounded-2xl object-cover" alt="" />
-    </Button>
+    </RowButton>
   );
 }

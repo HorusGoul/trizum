@@ -1,7 +1,9 @@
+import type { ExternalHref } from "#src/lib/externalHref.ts";
+import { CardLink } from "@trizum/ui/CardLink";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
 
 interface SupportLinkProps {
-  href: string;
+  href: ExternalHref;
   icon: IconProps["icon"];
   title: string;
   description: string;
@@ -20,11 +22,7 @@ export function SupportLink({
   const linkProps = isExternal ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
 
   return (
-    <a
-      href={href}
-      {...linkProps}
-      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex gap-4 rounded-3xl p-4 outline-hidden transition-colors hover:bg-neutral-50 focus-visible:ring-2 dark:hover:bg-neutral-800/50"
-    >
+    <CardLink href={href} {...linkProps}>
       <div className="shrink-0">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
           <Icon
@@ -50,6 +48,6 @@ export function SupportLink({
           )}
         </span>
       </div>
-    </a>
+    </CardLink>
   );
 }

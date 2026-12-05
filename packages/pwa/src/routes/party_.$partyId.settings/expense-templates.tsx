@@ -2,7 +2,9 @@ import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { createFileRoute, Link } from "@trizum/router";
+import { createFileRoute } from "@trizum/router";
+import { ButtonLink } from "@trizum/ui/ButtonLink";
+import { CardLink } from "@trizum/ui/CardLink";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.ts";
@@ -241,18 +243,23 @@ function ExpenseTemplatesSettings() {
                 </div>
 
                 {canAddTemplate ? (
-                  <Link
-                    to="/party/$partyId/settings/expense-templates/$templateId"
-                    params={{ partyId, templateId: "new" }}
-                    className="focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex h-9 items-center gap-1.5 rounded-full bg-neutral-950/5 px-3.5 text-sm font-medium text-neutral-950 outline-hidden transition-all hover:bg-neutral-950/10 focus-visible:ring-2 active:scale-95 dark:bg-white/10 dark:text-neutral-50 dark:hover:bg-white/15"
+                  <ButtonLink
+                    href={{
+                      to: "/party/$partyId/settings/expense-templates/$templateId",
+                      params: { partyId, templateId: "new" },
+                    }}
+                    color="neutral"
+                    size="sm"
+                    className="w-auto gap-1.5 px-3.5 font-medium"
                   >
                     <Icon icon="lucide.plus" className="size-3.5" />
                     <Trans>Add</Trans>
-                  </Link>
+                  </ButtonLink>
                 ) : (
                   <Button
                     color="neutral"
-                    className="h-9 w-auto gap-1.5 px-3.5 text-sm font-medium"
+                    size="sm"
+                    className="w-auto gap-1.5 px-3.5 font-medium"
                     onPress={announceTemplateLimit}
                   >
                     <Icon icon="lucide.plus" className="size-3.5" />
@@ -277,11 +284,13 @@ function ExpenseTemplatesSettings() {
               ) : (
                 <div className="flex flex-col gap-2">
                   {templates.map((template) => (
-                    <Link
+                    <CardLink
                       key={template.id}
-                      to="/party/$partyId/settings/expense-templates/$templateId"
-                      params={{ partyId, templateId: template.id }}
-                      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-18 items-center gap-3 rounded-3xl px-4 py-3 outline-hidden transition-all hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:hover:bg-neutral-800"
+                      href={{
+                        to: "/party/$partyId/settings/expense-templates/$templateId",
+                        params: { partyId, templateId: template.id },
+                      }}
+                      className="min-h-18 items-center gap-3 px-4 py-3"
                     >
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl dark:bg-neutral-800">
                         {template.symbol}
@@ -296,7 +305,7 @@ function ExpenseTemplatesSettings() {
                         icon="lucide.chevron-right"
                         className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
                       />
-                    </Link>
+                    </CardLink>
                   ))}
                 </div>
               )}

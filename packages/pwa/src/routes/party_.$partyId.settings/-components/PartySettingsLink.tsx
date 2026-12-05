@@ -1,4 +1,4 @@
-import { Link } from "@trizum/router";
+import { CardLink } from "@trizum/ui/CardLink";
 import type { ReactNode } from "react";
 import { Icon } from "@trizum/ui/Icon";
 
@@ -19,11 +19,7 @@ export function PartySettingsLink({
     | "/party/$partyId/settings/expense-templates";
 }) {
   return (
-    <Link
-      to={to}
-      params={{ partyId }}
-      className="surface focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 flex min-h-20 w-full scale-100 items-center gap-3 rounded-3xl px-4 py-3 text-left outline-hidden transition-all duration-200 ease-in-out hover:bg-neutral-50 focus-visible:ring-2 active:scale-[0.98] dark:hover:bg-neutral-800"
-    >
+    <CardLink href={{ to, params: { partyId } }} className="min-h-20 items-center gap-3 px-4 py-3">
       {badge}
 
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -39,6 +35,6 @@ export function PartySettingsLink({
         height={18}
         className="ml-2 shrink-0 text-neutral-400 dark:text-neutral-500"
       />
-    </Link>
+    </CardLink>
   );
 }

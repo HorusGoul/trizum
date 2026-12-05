@@ -1,3 +1,4 @@
+import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
 import type {} from "./lib/testing/browserHarnessApi.ts";
 import * as ReactDOM from "react-dom/client";
@@ -125,7 +126,7 @@ type Href = {
 
 declare module "react-aria-components" {
   interface RouterConfig {
-    href: Href;
+    href: Href | ExternalHref;
     routerOptions: Omit<NavigateOptions<RegisteredRouter>, keyof ToOptions<RegisteredRouter>>;
   }
 }

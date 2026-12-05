@@ -791,10 +791,7 @@ function StatsAvatarBadge({
 function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
   return (
     <PopoverTrigger>
-      <Button
-        color="input-like"
-        className="h-9 w-full gap-2 rounded-full px-3 text-sm font-medium sm:w-auto"
-      >
+      <Button color="input-like" size="sm" className="gap-2 px-3 font-medium sm:w-auto">
         <Icon
           icon="lucide.calendar"
           className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"

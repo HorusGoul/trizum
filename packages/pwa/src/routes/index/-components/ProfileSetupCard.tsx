@@ -1,22 +1,10 @@
 import { Trans } from "@lingui/react/macro";
-import { Link } from "react-aria-components";
 import { Icon } from "@trizum/ui/Icon";
-import { cn } from "@trizum/ui/utils";
+import { CardLink } from "@trizum/ui/CardLink";
 
 export function ProfileSetupCard() {
   return (
-    <Link
-      href={{ to: "/settings" }}
-      className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-        cn(
-          defaultClassName,
-          "surface flex scale-100 items-start gap-4 rounded-3xl p-4 text-start outline-hidden transition-all duration-200 ease-in-out",
-          isHovered && "bg-neutral-50 dark:bg-neutral-800/50",
-          isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-          isPressed && "scale-95 bg-neutral-50 dark:bg-neutral-800/50",
-        )
-      }
-    >
+    <CardLink href={{ to: "/settings" }}>
       <div className="-mt-0.5 flex h-8 w-8 shrink-0 justify-center">
         <Icon icon="lucide.user-round-pen" className="text-neutral-500 dark:text-neutral-400" />
       </div>
@@ -28,6 +16,6 @@ export function ProfileSetupCard() {
           <Trans>Add your name so others know who you are and how to pay you</Trans>
         </span>
       </div>
-    </Link>
+    </CardLink>
   );
 }

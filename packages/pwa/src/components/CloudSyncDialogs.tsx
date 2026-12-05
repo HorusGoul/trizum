@@ -452,11 +452,8 @@ export function CloudActionConfirmationDialog({
 
               <div className="flex flex-col gap-3">
                 <Button
-                  className={cn(
-                    "font-semibold",
-                    config.tone === "danger" && "bg-danger-500 text-danger-50 dark:bg-danger-500",
-                  )}
-                  color="accent"
+                  className="font-semibold"
+                  color={config.tone === "danger" ? "danger" : "accent"}
                   isDisabled={isPending}
                   onPress={() => {
                     void onConfirm(action);
@@ -629,12 +626,7 @@ export function DeleteAccountDialog({
             />
 
             <div className="flex flex-col gap-3">
-              <Button
-                className="bg-danger-500 text-danger-50 dark:bg-danger-500"
-                color="accent"
-                isDisabled={!canSubmit || isPending}
-                type="submit"
-              >
+              <Button color="danger" isDisabled={!canSubmit || isPending} type="submit">
                 <span className="flex items-center gap-2">
                   <Icon icon="lucide.trash-2" width={18} height={18} />
                   <Trans>Delete account</Trans>

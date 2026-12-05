@@ -13,9 +13,6 @@ import { getRevenueCatPlatform } from "#src/lib/premium/revenueCatConfig.ts";
 import { openPremiumCodeRedemption } from "#src/lib/premium/revenueCatClient.ts";
 import { detectRedemptionPlatform } from "#src/lib/premium/premiumRedemption.ts";
 
-const storeButtonClassName =
-  "flex h-auto min-h-18 items-center justify-start gap-4 rounded-2xl bg-neutral-100 px-4 py-3 text-left text-neutral-950 outline-hidden hover:bg-neutral-200/70 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-neutral-700/60 dark:text-neutral-50 dark:hover:bg-neutral-700 dark:focus-visible:ring-accent-400 dark:focus-visible:ring-offset-neutral-800";
-
 export function PremiumCodeRedemption({
   userId,
   code,
@@ -102,7 +99,7 @@ export function PremiumCodeRedemption({
             key={store}
             platform={store}
             code={code}
-            className={storeButtonClassName}
+            variant="tile"
             aria-label={store === "ios" ? t`Redeem in App Store` : t`Redeem in Google Play`}
             isDisabled={isDisabled}
             redeemAction={platform && userId ? redeem : undefined}

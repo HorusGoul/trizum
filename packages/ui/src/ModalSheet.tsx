@@ -22,6 +22,7 @@ import {
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ReactNode,
+  type RefObject,
   use,
   useEffect,
   useId,
@@ -33,6 +34,7 @@ import { SheetSurface } from "./SheetSurface.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { Checkbox } from "./Checkbox.js";
 import { ModalSheetNavigationContext, type ModalSheetBackGesture } from "./modalSheetNavigation.js";
+import { rowClassName } from "./Row.styles.js";
 import { useSheetBackGesture, type SheetPosition } from "./sheetBackGesture.js";
 import { cn, type ClassName } from "./utils.js";
 
@@ -69,12 +71,25 @@ export function ModalSheet({
   isOpen,
   onContextMenu,
   onOpenChange,
+  onOpenEnd,
   overlayClassName,
   ...props
 }: ModalSheetProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const close = () => {
     onOpenChange?.(false);
   };
+
+  function takeFocus() {
+    // The dialog cannot be focused while the sheet is still hidden for its entrance,
+    // so a sheet opened from the keyboard would otherwise leave focus behind it.
+    const container = containerRef.current;
+
+    if (container && !container.contains(container.ownerDocument.activeElement)) {
+      container.focus({ preventScroll: true });
+    }
+  }
 
   const sheet = useRef<SheetPosition>(null);
   // Mount where the surrounding overlays mount (a screen's own layer), not always <body>.
@@ -96,6 +111,10 @@ export function ModalSheet({
         detent={detent}
         isOpen={isOpen}
         onClose={close}
+        onOpenEnd={() => {
+          takeFocus();
+          onOpenEnd?.();
+        }}
         mountPoint={getContainer?.() ?? undefined}
         style={{ zIndex: 50 }}
         unstyled
@@ -113,6 +132,7 @@ export function ModalSheet({
               ariaLabel={ariaLabel}
               className={className}
               close={close}
+              containerRef={containerRef}
               isDismissable={isDismissable}
               isOpen={isOpen}
             >
@@ -194,6 +214,7 @@ function AccessibleSheetContainer({
   children,
   className,
   close,
+  containerRef,
   isDismissable,
   isOpen,
 }: {
@@ -201,10 +222,10 @@ function AccessibleSheetContainer({
   children: ReactNode;
   className?: ClassName;
   close: () => void;
+  containerRef: RefObject<HTMLDivElement | null>;
   isDismissable: boolean;
   isOpen: boolean;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const [hasDescription, setHasDescription] = useState(false);
@@ -340,22 +361,8 @@ function sheetRowFeedback(
   tone: ModalSheetActionTone,
 ) {
   return cn(
-    "outline-hidden transition-[scale,background-color,box-shadow] duration-200 ease-in-out motion-reduce:scale-100 motion-reduce:transition-none",
-    tone === "danger"
-      ? "text-rose-700 dark:text-rose-300"
-      : "text-neutral-950 dark:text-neutral-50",
-    state.isHovered &&
-      (tone === "danger"
-        ? "bg-rose-500/10 dark:bg-rose-400/10"
-        : "bg-neutral-950/5 dark:bg-white/10"),
-    state.isFocusVisible &&
-      (tone === "danger"
-        ? "bg-rose-500/10 ring-2 ring-rose-500 dark:bg-rose-400/10 dark:ring-rose-400"
-        : "bg-neutral-950/5 ring-2 ring-accent-500 dark:bg-white/10 dark:ring-accent-400"),
-    state.isPressed &&
-      (tone === "danger"
-        ? "scale-[0.98] bg-rose-500/15 dark:bg-rose-400/15"
-        : "scale-[0.98] bg-neutral-950/10 dark:bg-white/15"),
+    rowClassName({ ...state, isPressing: state.isPressed }, tone),
+    tone === "default" && "text-neutral-950 dark:text-neutral-50",
   );
 }
 

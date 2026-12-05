@@ -16,6 +16,8 @@ import type {
   ExpenseEditorValidationResult,
   ExpenseEditorValidationStatus,
 } from "#src/lib/expenseEditor.ts";
+import { Alert, AlertTitle } from "@trizum/ui/Alert";
+import { AlertButton } from "@trizum/ui/AlertButton";
 import { Button } from "@trizum/ui/Button";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
 import { cn } from "@trizum/ui/utils";
@@ -27,35 +29,32 @@ interface ExpenseEditorValidationStatusProps {
 }
 
 interface StatusAppearance {
-  className: string;
+  variant: "info" | "success" | "warning" | "destructive";
   icon: IconProps["icon"];
 }
 
 const statusAppearances: Record<ExpenseEditorValidationStatus, StatusAppearance> = {
   pristine: {
-    className: "surface text-neutral-600 dark:text-neutral-400",
+    variant: "info",
     icon: "lucide.badge-info",
   },
   incomplete: {
-    className: "surface text-neutral-600 dark:text-neutral-400",
+    variant: "info",
     icon: "lucide.badge-info",
   },
   valid: {
-    className: "bg-success-50 text-success-700 dark:bg-success-950/40 dark:text-success-200",
+    variant: "success",
     icon: "lucide.circle-check",
   },
   warning: {
-    className: "bg-warning-50 text-warning-800 dark:bg-warning-950/40 dark:text-warning-200",
+    variant: "warning",
     icon: "lucide.triangle-alert",
   },
   error: {
-    className: "bg-danger-50 text-danger-700 dark:bg-danger-950/40 dark:text-danger-200",
+    variant: "destructive",
     icon: "lucide.circle-alert",
   },
 };
-
-const statusBarClassName =
-  "flex h-auto min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium";
 
 export function ExpenseEditorValidationStatus({
   isOpen,
@@ -67,16 +66,13 @@ export function ExpenseEditorValidationStatus({
 
   const content = (
     <>
-      <Icon icon={appearance.icon} className="size-5 shrink-0" />
-      <span className="min-w-0 flex-1 text-pretty wrap-break-word">
+      <Icon icon={appearance.icon} />
+      <AlertTitle>
         <ExpenseEditorStatusMessage
           issueCount={validation.issues.length}
           status={validation.status}
         />
-      </span>
-      {validation.issues.length > 0 ? (
-        <Icon icon="lucide.chevron-right" className="size-5 shrink-0" />
-      ) : null}
+      </AlertTitle>
     </>
   );
 
@@ -104,29 +100,12 @@ export function ExpenseEditorValidationStatus({
               }
             >
               {validation.issues.length === 0 ? (
-                <output className={cn(statusBarClassName, appearance.className)}>{content}</output>
+                <Alert announce={false} variant={appearance.variant}>
+                  {content}
+                </Alert>
               ) : (
                 <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-                  <Button
-                    className={({ isFocusVisible, isHovered, isPressed }) =>
-                      cn(
-                        statusBarClassName,
-                        appearance.className,
-                        "justify-start rounded-2xl",
-                        !isOpen &&
-                          (isHovered || isFocusVisible) &&
-                          "brightness-95 dark:brightness-110",
-                        !isOpen &&
-                          isFocusVisible &&
-                          "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-100 dark:ring-accent-400 dark:ring-offset-black",
-                        !isOpen && isPressed && "brightness-90 dark:brightness-125",
-                        isOpen && "scale-100 brightness-100 dark:brightness-100",
-                      )
-                    }
-                    type="button"
-                  >
-                    {content}
-                  </Button>
+                  <AlertButton variant={appearance.variant}>{content}</AlertButton>
                   <ExpenseEditorValidationDialog issues={validation.issues} />
                 </DialogTrigger>
               )}

@@ -18,14 +18,15 @@ function Root() {
   return (
     <RouterProvider
       navigate={(to, options) => {
-        const navigationOptions = {
-          ...(to instanceof Object ? to : { to }),
-          ...options,
-        };
+        // External URLs are not router destinations; let the browser handle them.
+        if (!(to instanceof Object)) {
+          window.location.assign(to);
 
-        const nextLocation = router.buildLocation(
-          to instanceof Object ? navigationOptions : { to },
-        );
+          return;
+        }
+
+        const navigationOptions = { ...to, ...options };
+        const nextLocation = router.buildLocation(navigationOptions);
 
         void router.navigate({
           ...navigationOptions,
@@ -34,9 +35,7 @@ function Root() {
             shouldReplaceNavigation(router.state.location.href, nextLocation.href),
         });
       }}
-      useHref={(to) => {
-        return router.buildLocation(to instanceof Object ? to : { to }).href;
-      }}
+      useHref={(to) => (to instanceof Object ? router.buildLocation(to).href : to)}
     >
       <Outlet />
     </RouterProvider>

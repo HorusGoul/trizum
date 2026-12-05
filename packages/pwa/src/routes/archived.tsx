@@ -3,7 +3,7 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { createFileRoute } from "@trizum/router";
-import { Link } from "react-aria-components";
+import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { toast } from "sonner";
 import { BackButton } from "#src/components/BackButton.js";
 import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
@@ -41,7 +41,7 @@ function ArchivedParties() {
               {
                 key: "restore",
                 icon: "lucide.archive-restore",
-                label: <Trans>Restore to home</Trans>,
+                label: t`Restore to home`,
                 onAction: () => {
                   setPartyArchived(partyId, false);
                   trackEvent("party_restored");
@@ -98,20 +98,13 @@ function ArchivedEmptyState() {
           </p>
         </div>
 
-        <Link
+        <ButtonLink
           href={{ to: "/" }}
-          className={({ isPressed, isFocusVisible, isHovered, defaultClassName }) =>
-            cn(
-              defaultClassName,
-              "inline-flex items-center justify-center rounded-full bg-neutral-950/5 px-4 py-2.5 text-sm font-semibold text-neutral-950 outline-hidden transition-all duration-200 ease-in-out dark:bg-white/10 dark:text-neutral-50",
-              isHovered && "bg-neutral-950/10 dark:bg-white/15",
-              isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-              isPressed && "scale-95 bg-neutral-950/10 dark:bg-white/15",
-            )
-          }
+          color="neutral"
+          className="inline-flex w-auto px-4 text-sm font-semibold"
         >
           <Trans>Back to home</Trans>
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   );

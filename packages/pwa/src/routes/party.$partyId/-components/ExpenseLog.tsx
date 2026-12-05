@@ -1,8 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
-import { Button as AriaButton, MenuTrigger } from "react-aria-components";
+import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
+import { RowButton } from "@trizum/ui/RowButton";
 import { useState } from "react";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
@@ -238,16 +239,9 @@ function ExpenseTemplateSheetAction({
   symbol: string;
 }) {
   return (
-    <AriaButton
+    <RowButton
       onPress={onPress}
-      className={({ isFocusVisible, isHovered, isPressed }) =>
-        cn(
-          "grid min-h-16 w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-3xl px-safe-or-4 py-3 text-left outline-hidden transition-all sm:px-safe-or-5",
-          (isHovered || isFocusVisible) && "bg-neutral-950/5 dark:bg-white/10",
-          isFocusVisible && "ring-2 ring-accent-500 dark:ring-accent-400",
-          isPressed && "scale-[0.98] bg-neutral-950/10 dark:bg-white/15",
-        )
-      }
+      className="px-safe-or-4 sm:px-safe-or-5 grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-3xl py-3"
     >
       <span
         aria-hidden="true"
@@ -261,7 +255,7 @@ function ExpenseTemplateSheetAction({
           {description}
         </span>
       </span>
-    </AriaButton>
+    </RowButton>
   );
 }
 

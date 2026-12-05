@@ -1,21 +1,56 @@
-import { Button, type ButtonProps } from "react-aria-components";
-import { cn, focusRing } from "./utils.js";
+import { use } from "react";
+import { Button, composeRenderProps, type ButtonProps } from "react-aria-components";
+import { ItemActionsContext, resolveLongPress } from "./itemActionsContext.js";
+import { LongPressButton } from "./LongPressable.js";
+import { cardClassName } from "./Card.styles.js";
+import { usePressed } from "./usePressed.js";
+import type { LongPressProps } from "./useLongPressProps.js";
+import { cn } from "./utils.js";
 
-export function CardButton({ className, children, ...props }: ButtonProps) {
+/**
+ * A standalone card that performs an action. Use `CardLink` when it navigates.
+ *
+ * Pass `onLongPress` or `onLongPressRelease` when it also responds to being
+ * held. Inside `ItemActions`, holding opens the actions instead. Decide that
+ * once per item: adding or removing a long press later replaces the element,
+ * which drops focus.
+ */
+export function CardButton({
+  className,
+  onLongPress,
+  onLongPressRelease,
+  longPressDescription,
+  longPressPointerType,
+  ...props
+}: ButtonProps & LongPressProps) {
+  const itemActions = use(ItemActionsContext);
+  const [isPressing, onPressChange] = usePressed(props.onPressChange);
+
+  const longPress = resolveLongPress(
+    { onLongPress, onLongPressRelease, longPressDescription, longPressPointerType },
+    itemActions,
+  );
+
+  if (longPress) {
+    return (
+      <LongPressButton
+        appearance={(state) => cardClassName(state)}
+        reservedClassName={itemActions?.pressableClassName}
+        onContextMenu={itemActions?.onContextMenu}
+        className={className}
+        {...longPress}
+        {...props}
+      />
+    );
+  }
+
   return (
     <Button
-      className={({ isPressed, isFocusVisible, isHovered }) =>
-        cn(
-          "surface flex w-full scale-100 items-start gap-4 rounded-3xl p-4 text-start text-neutral-950 outline-hidden transition-all duration-200 ease-in-out dark:text-neutral-50",
-          focusRing,
-          (isHovered || isFocusVisible) && "bg-neutral-50 dark:bg-neutral-800",
-          isPressed && "scale-95 bg-neutral-100 dark:bg-neutral-800",
-          className,
-        )
-      }
+      className={composeRenderProps(className, (className, state) =>
+        cn(state.defaultClassName, cardClassName({ ...state, isPressing }), className),
+      )}
       {...props}
-    >
-      {children}
-    </Button>
+      onPressChange={onPressChange}
+    />
   );
 }

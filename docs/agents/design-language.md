@@ -112,3 +112,54 @@ Round more than feels necessary, and keep nested radii concentric (inner radius
 
 Nothing interactive uses a radius below `rounded-lg`. First and last rows of a
 grouped list inherit the group's radius through `overflow-hidden` on the group.
+
+## Pressable elements
+
+Anything the user presses takes one of these appearances, so feedback, focus,
+and disabled states stay the same everywhere. Most have a button form for
+actions and a link form for navigation.
+
+Press feedback has two parts. The scale follows the finger: it always plays,
+even on a quick tap, and springs back on release. The tint follows the state:
+it also stays on while a button holds its menu or popover open. Reduced motion
+keeps the tint and drops the scale. On a row, only the content scales: the tint
+keeps covering the whole row, so it never pulls away from the surface's edges.
+
+| Appearance                         | Action                 | Navigation   |
+| ---------------------------------- | ---------------------- | ------------ |
+| Pill                               | `Button`, `IconButton` | `ButtonLink` |
+| Standalone card on the canvas      | `CardButton`           | `CardLink`   |
+| Region inside a surface or a group | `RowButton`            | `RowLink`    |
+| Filled tile inside a surface       | `TileButton`           |              |
+| Link written inline in prose       | `TextButton`           | native `<a>` |
+| Status with details behind it      | `AlertButton`          |              |
+
+- Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
+  destructive confirmations and `color="raised"` for a control that floats over
+  other content. Pass `className` for layout only (width, margin, gap, font
+  weight), never to change the height, radius, or fill. `IconButton` is the
+  exception for size: it has no `size` option, so set its width and height
+  through `className` when the default 40px does not fit.
+- Cards paint their own `surface`. Rows do not: the surface around them paints
+  the background, and the caller sets padding, layout, and radius. A row can
+  also wrap media, such as a photo thumbnail.
+- Tiles are `Button` with the field radius, for stacked or multi-line content:
+  upload tiles, picker triggers, keypad keys, store rows. `size` sets a minimum
+  height. Use `color="neutral-strong"` for a tile that needs more weight than
+  its neighbours, such as an operator key.
+- `AlertButton` is a pressable `Alert` with the same variants. Use `Alert` for
+  the same message when there is nothing to open.
+- The link forms take a typed router destination or an absolute `http`,
+  `https`, or `mailto` URL. Add `target="_blank"` and `rel` for external URLs.
+- Do not import `Button` or `Link` from `react-aria-components` in application
+  code. A control that fits none of these appearances and appears more than
+  once belongs in `@trizum/ui` as its own named component.
+- Wrap a card or row in `ItemActions` to give it secondary actions. Declare the
+  actions once: a mouse gets a three-dot menu on hover and on right click, the
+  keyboard can always reach the button, and touch opens a sheet on long press.
+  `ItemActions` places and sizes the button; never position one by hand.
+- `CardButton`, `CardLink`, `RowButton`, and `RowLink` also take `onLongPress`
+  and `onLongPressRelease` directly, for a hold that is a shortcut and not a
+  list of actions. A long press is a touch gesture only: pair it with
+  `ItemActions` or another visible control so a mouse and a keyboard can reach
+  the same thing.

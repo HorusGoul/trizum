@@ -253,13 +253,13 @@ function createPartyActions({
     {
       key: "pin",
       icon: isPinned ? "lucide.pin-off" : "lucide.pin",
-      label: isPinned ? <Trans>Unpin party</Trans> : <Trans>Pin party</Trans>,
+      label: isPinned ? t`Unpin party` : t`Pin party`,
       onAction: onTogglePinned,
     },
     {
       key: "archive",
       icon: "lucide.archive",
-      label: <Trans>Archive party</Trans>,
+      label: t`Archive party`,
       onAction: onArchive,
     },
   ];

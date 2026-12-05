@@ -38,6 +38,16 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
     `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
   );
   const venmo = page.getByRole("link", { name: "Open Venmo", exact: true });
+
+  // Only the method name makes room for the actions button; the description runs the row's full width.
+  const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
+  const rowBox = await bizum.boundingBox();
+  const descriptionBox = await bizum.getByText(/^Tap to copy the phone number/).boundingBox();
+
+  expect(
+    rowBox!.x + rowBox!.width - (descriptionBox!.x + descriptionBox!.width),
+  ).toBeLessThanOrEqual(16);
+
   await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
     0,
   );
@@ -56,13 +66,8 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   await page.mouse.down();
   await page.clock.runFor(600);
   await page.mouse.up();
-  await page.clock.resume();
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
-    .toBe("@alex");
-  await expect(venmo).toBeFocused();
 
-  // Some browsers deliver a compatibility click after the hold was cancelled.
+  // Some browsers deliver a compatibility click right after the hold was cancelled.
   const heldClickWasAllowed = await venmo.evaluate((link) =>
     link.dispatchEvent(
       new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, detail: 1 }),
@@ -71,6 +76,12 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
 
   expect(heldClickWasAllowed).toBe(false);
   expect(context.pages()).toHaveLength(1);
+
+  await page.clock.resume();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
+    .toBe("@alex");
+  await expect(venmo).toBeFocused();
 
   const keyboardPopupPromise = page.waitForEvent("popup");
   await venmo.press("Enter");
@@ -100,7 +111,6 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
     .toBe("+34612345678");
-  const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
 
   const beforeHold = await page.evaluate(() =>
     Number(localStorage.getItem("e2e-payment-copy-count")),
@@ -227,7 +237,11 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
 }) => {
   await harness.seedPartyList({ username: "Alex", phone: "+34612345678" });
   await harness.navigate("/settings");
-  await page.getByRole("button", { name: /Add payment method/ }).click();
+  const addMethod = page.getByRole("button", { name: /Add payment method/ });
+  await addMethod.click();
+  // While its menu is open the trigger stays marked as active but springs back to full size.
+  await expect(addMethod).toHaveAttribute("data-pressed", "true");
+  await expect(addMethod).toHaveCSS("scale", "none");
   await page.getByRole("menuitem", { name: "Venmo", exact: true }).click();
   const field = page.getByRole("textbox", { name: "Venmo", exact: true });
   await expect(field).toHaveAttribute("placeholder", "e.g. @yourname");
@@ -372,6 +386,9 @@ test.describe("mobile payment settings", () => {
     const popup = await popupPromise;
     await expect(popup).toHaveURL("https://venmo.com/u/alex");
     await popup.close();
+
+    // A tap leaves no focus ring behind; rings are for keyboard focus.
+    await expect(link).not.toHaveAttribute("data-focus-visible");
   });
 
   test("adds, edits, and opens actions from the full mobile row", async ({ page, harness }) => {
@@ -434,8 +451,10 @@ test.describe("mobile payment settings", () => {
     await expect(sheet).not.toBeVisible();
     await expect(actions).toContainText("@alex");
     await expect(field).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "More Venmo actions", exact: true })).toHaveCount(
-      0,
+    // The button stays for assistive technology, but touch users hold the row instead.
+    await expect(page.getByRole("button", { name: "More Venmo actions", exact: true })).toHaveCSS(
+      "opacity",
+      "0",
     );
     await actions.tap({ position: { x: 2, y: 24 } });
     await sheet.getByRole("button", { name: "Edit", exact: true }).tap();

@@ -1,4 +1,5 @@
-import { expect, test } from "./harness/trizum.fixture";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
 import { defaultParticipants } from "./harness/scenarios";
 
@@ -94,7 +95,7 @@ test.describe("Home party management", () => {
       await expect(homePage.partyCard(/Recent ski trip/)).toBeVisible();
     });
 
-    await test.step("show the desktop action button only while the card is hovered", async () => {
+    await test.step("reveal the action button while the card is hovered", async () => {
       const recentPartyCard = homePage.partyCards.nth(1);
 
       const recentPartyActionButton = recentPartyCard.getByRole("button", {
@@ -102,11 +103,11 @@ test.describe("Home party management", () => {
       });
 
       await page.mouse.move(0, 0);
-      await expect(recentPartyActionButton).toHaveCount(0);
+      await expect(recentPartyActionButton).toHaveCSS("opacity", "0");
 
       await recentPartyCard.hover();
 
-      await expect(recentPartyActionButton).toBeVisible();
+      await expect(recentPartyActionButton).toHaveCSS("opacity", "1");
 
       await recentPartyActionButton.click();
 
@@ -114,6 +115,18 @@ test.describe("Home party management", () => {
       await expect(page.getByRole("menuitem", { name: "Archive party" })).toBeVisible();
 
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
+
+      // A keyboard opens the same menu with the arrow keys, lands on its first
+      // action, and can jump to another by typing.
+      await recentPartyActionButton.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(page.getByRole("menuitem").first()).toBeFocused();
+      await page.keyboard.press("a");
+      await expect(page.getByRole("menuitem", { name: "Archive party" })).toBeFocused();
+
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
     });
 
     await test.step("list archived parties on the archived screen", async () => {
@@ -133,10 +146,10 @@ test.describe("Home party management", () => {
       });
 
       await page.mouse.move(0, 0);
-      await expect(archivedPartyActionButton).toHaveCount(0);
+      await expect(archivedPartyActionButton).toHaveCSS("opacity", "0");
 
       await archivedPartyCard.hover();
-      await expect(archivedPartyActionButton).toBeVisible();
+      await expect(archivedPartyActionButton).toHaveCSS("opacity", "1");
 
       await archivedPartyActionButton.click();
       await page.getByRole("menuitem", { name: "Restore to home" }).click();
@@ -153,46 +166,29 @@ test.describe("Home party management", () => {
     });
   });
 
-  test("opens home party actions from a mobile long press", async ({ harness, page }) => {
-    await harness.seedPartyList({});
-
-    await page.evaluate(
-      async ({ fixture, memberParticipantId }) => {
-        const internalWindow = window;
-
-        const partyId = await internalWindow.__internal_createPartyFromMigrationData(fixture);
-
-        await internalWindow.__internal_seedPartyListState({
-          username: "Harness User",
-          phone: "",
-          parties: {
-            [partyId]: true,
-          },
-          participantInParties: {
-            [partyId]: memberParticipantId,
-          },
-        });
-      },
-      {
-        fixture: createNamedPartyFixture("Camping weekend", "Shared meals and supplies."),
-        memberParticipantId: defaultParticipants.blair.id,
-      },
-    );
+  test("opens home party actions from a touch long press", async ({ harness, page }) => {
+    await seedCampingWeekend({ harness, page });
 
     await harness.navigate("/");
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await expect(page.getByRole("button", { name: "Party actions" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Party actions" })).toHaveCSS("opacity", "0");
 
     const partyLink = page.getByRole("link", { name: "Camping weekend" });
-    const linkBox = await partyLink.boundingBox();
 
-    expect(linkBox).not.toBeNull();
+    await test.step("a slow mouse click still opens the party", async () => {
+      await partyLink.hover();
+      await page.mouse.down();
+      await page.waitForTimeout(650);
+      await page.mouse.up();
 
-    await page.mouse.move(linkBox!.x + linkBox!.width / 2, linkBox!.y + linkBox!.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(650);
-    await page.mouse.up();
+      await expect(page).toHaveURL(/\/party\//);
+      await expect(page.getByRole("dialog", { name: "Camping weekend" })).toHaveCount(0);
+
+      await harness.navigate("/");
+    });
+
+    await touchHold(partyLink);
 
     const partyActionsDialog = page.getByRole("dialog", {
       name: "Camping weekend",
@@ -212,10 +208,7 @@ test.describe("Home party management", () => {
 
     await expect(archivePartyButton).toHaveCount(0);
 
-    await page.mouse.move(linkBox!.x + linkBox!.width / 2, linkBox!.y + linkBox!.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(650);
-    await page.mouse.up();
+    await touchHold(partyLink);
 
     await expect(archivePartyButton).toBeVisible();
 
@@ -224,6 +217,41 @@ test.describe("Home party management", () => {
     await expect(page.getByRole("heading", { name: "No active parties right now" })).toBeVisible();
   });
 });
+
+async function seedCampingWeekend({ harness, page }: { harness: BrowserHarness; page: Page }) {
+  await harness.seedPartyList({});
+
+  await page.evaluate(
+    async ({ fixture, memberParticipantId }) => {
+      const internalWindow = window;
+
+      const partyId = await internalWindow.__internal_createPartyFromMigrationData(fixture);
+
+      await internalWindow.__internal_seedPartyListState({
+        username: "Harness User",
+        phone: "",
+        parties: {
+          [partyId]: true,
+        },
+        participantInParties: {
+          [partyId]: memberParticipantId,
+        },
+      });
+    },
+    {
+      fixture: createNamedPartyFixture("Camping weekend", "Shared meals and supplies."),
+      memberParticipantId: defaultParticipants.blair.id,
+    },
+  );
+}
+
+async function touchHold(target: Locator) {
+  const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
+
+  await target.dispatchEvent("pointerdown", { ...touch, buttons: 1 });
+  await target.page().waitForTimeout(650);
+  await target.dispatchEvent("pointerup", { ...touch, buttons: 0 });
+}
 
 function createNamedPartyFixture(name: string, description: string) {
   return {
@@ -249,6 +277,42 @@ function createNamedPartyFixture(name: string, description: string) {
     photos: [],
   };
 }
+
+test.describe("Home party actions on a touch device", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("a keyboard reaches the actions button and the sheet takes focus", async ({
+    harness,
+    page,
+  }) => {
+    await seedCampingWeekend({ harness, page });
+    await harness.navigate("/");
+
+    const actionsButton = page.getByRole("button", { name: "Party actions Camping weekend" });
+    const sheet = page.getByRole("dialog", { name: "Camping weekend" });
+
+    await expect(actionsButton).toHaveCSS("opacity", "0");
+
+    await page.getByRole("link", { name: "Camping weekend" }).focus();
+    await page.keyboard.press("Tab");
+
+    await expect(actionsButton).toBeFocused();
+    await expect(actionsButton).toHaveCSS("opacity", "1");
+
+    await page.keyboard.press("Enter");
+
+    await expect(sheet).toBeVisible();
+    await expect(actionsButton).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .poll(() => sheet.evaluate((dialog) => dialog.contains(document.activeElement)))
+      .toBe(true);
+
+    await page.keyboard.press("Escape");
+
+    await expect(sheet).toHaveCount(0);
+    await expect(actionsButton).toBeFocused();
+  });
+});
 
 test("Premium returns take priority over opening the last party on launch", async ({
   harness,
