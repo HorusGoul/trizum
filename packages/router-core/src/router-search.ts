@@ -3,6 +3,7 @@ import { functionalUpdate } from "./utils";
 import type { AnyRoute, SearchMiddlewareContext } from "./route";
 import type { AnyValidator } from "./validators";
 
+// oxlint-disable-next-line anti-slop/no-unknown-returns -- Returns the route's validated search, whose type only the route's validator knows.
 export function validateSearch(validator: AnyValidator, input: unknown): unknown {
   if (validator == null) return {};
 
@@ -132,6 +133,7 @@ export function extractStrictParams(route: AnyRoute, accumulatedParams: Record<s
   }
 }
 
+// oxlint-disable-next-line anti-slop/no-unknown-returns -- Returns the first load hook it finds; callers test it for truthiness.
 export function routeNeedsLoad(route: AnyRoute): unknown {
   return (
     route.options?.loader ||

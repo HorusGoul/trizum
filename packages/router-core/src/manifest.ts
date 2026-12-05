@@ -41,13 +41,16 @@ export function getScriptPreloadAttrs(
   const preloadLink = resolveManifestAssetLink(link);
   const crossOrigin = getAssetCrossOrigin(assetCrossOrigin, "script") ?? preloadLink.crossOrigin;
 
-  return {
+  const attrs: ReturnType<typeof getScriptPreloadAttrs> = {
     ...(getManifestScriptFormat(manifest) === "iife"
       ? { rel: "preload", as: "script" }
       : { rel: "modulepreload" }),
     href: preloadLink.href,
-    ...(crossOrigin ? { crossOrigin } : {}),
   };
+
+  if (crossOrigin) attrs.crossOrigin = crossOrigin;
+
+  return attrs;
 }
 
 export function resolveManifestAssetLink(link: ManifestAssetLink) {

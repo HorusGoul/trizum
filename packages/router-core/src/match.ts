@@ -75,6 +75,7 @@ export type SegmentNode = {
   pathless: AnyRouteLike[] | null;
   route: AnyRouteLike | null;
   indexRoute: AnyRouteLike | null;
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Returns the route's parsed params, whose type only the route knows.
   parse?: ((params: Record<string, string>) => unknown) | null;
   priority?: number;
   prefix?: string;

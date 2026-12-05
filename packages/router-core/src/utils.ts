@@ -229,6 +229,7 @@ export function hasKeys(obj: Record<string, unknown>) {
 
 export const createNull = () => Object.create(null);
 
+// oxlint-disable-next-line anti-slop/no-object-parameters -- Works on any object; it only reads own keys.
 function firstOwnKey(store: object): string | undefined {
   return Object.keys(store)[0];
 }
@@ -303,6 +304,7 @@ export function replaceEqualDeep<T>(prev: any, _next: T, _makeObj = () => ({}), 
  *
  * Optimized for the common case where objects have no symbol properties.
  */
+// oxlint-disable-next-line anti-slop/no-object-parameters -- Works on any object; it only reads own keys.
 function getEnumerableOwnKeys(o: object) {
   // `Object.keys` returns only enumerable own string keys natively (no per-key
   // JS callback). If it has fewer entries than `getOwnPropertyNames` (all own
@@ -474,6 +476,7 @@ function deepEqualObjects(
   return deepEqualOwnKeys(a, b, opts, ignoreUndefined, false);
 }
 
+// oxlint-disable-next-line anti-slop/no-object-parameters -- Works on any object; it only reads own keys.
 function objectHasHiddenOwnKeys(obj: object, enumerableStringCount?: number): boolean {
   const names = Object.getOwnPropertyNames(obj);
   let enumerable = enumerableStringCount;

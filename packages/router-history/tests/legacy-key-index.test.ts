@@ -13,16 +13,16 @@ function harness(state: any) {
     replaceState(next: any) {
       nativeHistory.state = next;
     },
-    back: vi.fn(),
-    forward: vi.fn(),
-    go: vi.fn(),
+    back: vi.fn<History["back"]>(),
+    forward: vi.fn<History["forward"]>(),
+    go: vi.fn<History["go"]>(),
   };
 
   const win = {
     location,
     history: nativeHistory,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    addEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
+    removeEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
   };
 
   return { history: createBrowserHistory({ window: win as any }), nativeHistory };

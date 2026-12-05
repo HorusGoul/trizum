@@ -89,7 +89,7 @@ describe("Link", () => {
 
   it("suppresses href and navigation when disabled", async () => {
     const router = renderTree();
-    const onClick = vi.fn();
+    const onClick = vi.fn<() => void>();
     const link = await screen.findByRole("link", { name: "Disabled about" });
     expect(link).not.toHaveAttribute("href");
     expect(link).toHaveAttribute("aria-disabled", "true");

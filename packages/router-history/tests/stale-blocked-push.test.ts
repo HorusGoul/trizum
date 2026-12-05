@@ -31,24 +31,26 @@ function createBrowserHistoryHarness() {
   const nativeHistory: any = {
     state: { __TSR_index: 0, __TSR_key: "0" },
     length: 1,
-    pushState: vi.fn((state: any, _title: string, href?: string) => {
+    pushState: vi.fn<(state: any, title: string, href?: string) => void>((state, _title, href) => {
       nativeHistory.state = state;
 
       if (href) location.pathname = new URL(href, "http://localhost").pathname;
     }),
-    replaceState: vi.fn(),
-    back: vi.fn(),
-    forward: vi.fn(),
-    go: vi.fn(),
+    replaceState: vi.fn<History["replaceState"]>(),
+    back: vi.fn<History["back"]>(),
+    forward: vi.fn<History["forward"]>(),
+    go: vi.fn<History["go"]>(),
   };
 
   const win = {
     location,
     history: nativeHistory,
-    addEventListener: vi.fn((event: string, handler: (e?: any) => any) => {
-      listeners[event] = handler;
-    }),
-    removeEventListener: vi.fn(),
+    addEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(
+      (event, handler) => {
+        listeners[event] = handler;
+      },
+    ),
+    removeEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
   };
 
   const history = createBrowserHistory({ window: win });

@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { createBrowserHistory } from "../src/browser";
+import type { SubscriberArgs } from "../src/types";
 
 function createBrowserHistoryHarness() {
   const location = {
@@ -8,9 +9,9 @@ function createBrowserHistoryHarness() {
     hash: "",
   };
 
-  const pushState = vi.fn();
-  const replaceState = vi.fn();
-  const go = vi.fn();
+  const pushState = vi.fn<History["pushState"]>();
+  const replaceState = vi.fn<History["replaceState"]>();
+  const go = vi.fn<History["go"]>();
   const listeners: Record<string, (e?: any) => any> = {};
 
   const nativeHistory = {
@@ -18,18 +19,20 @@ function createBrowserHistoryHarness() {
     length: 1,
     pushState,
     replaceState,
-    back: vi.fn(),
-    forward: vi.fn(),
+    back: vi.fn<History["back"]>(),
+    forward: vi.fn<History["forward"]>(),
     go,
   };
 
   const win = {
     location,
     history: nativeHistory,
-    addEventListener: vi.fn((event: string, handler: (e?: any) => any) => {
-      listeners[event] = handler;
-    }),
-    removeEventListener: vi.fn(),
+    addEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(
+      (event, handler) => {
+        listeners[event] = handler;
+      },
+    ),
+    removeEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
   };
 
   const history = createBrowserHistory({ window: win });
@@ -53,7 +56,7 @@ describe("blocked pop must not notify a successful navigation", () => {
 
     history.block({ blockerFn: () => true });
 
-    const subscriber = vi.fn();
+    const subscriber = vi.fn<(opts: SubscriberArgs) => void>();
     history.subscribe(subscriber);
 
     nativeHistory.state = { __TSR_index: 2, __TSR_key: "2" };

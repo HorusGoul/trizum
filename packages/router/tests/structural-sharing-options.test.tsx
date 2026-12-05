@@ -1,3 +1,4 @@
+/* oxlint-disable anti-slop/no-module-mocking -- These hooks read the router from React context; mocking it checks option forwarding without mounting a router. */
 import { beforeEach, expect, test, vi } from "vitest";
 import { useMatch } from "../src/use-match";
 import { useMatches } from "../src/matches";
@@ -15,7 +16,7 @@ vi.mock("react", async (importOriginal) => ({
 }));
 
 vi.mock("../src/use-router-state", () => ({
-  useRouterState: vi.fn(() => undefined),
+  useRouterState: vi.fn<() => undefined>(() => undefined),
 }));
 
 beforeEach(() => {

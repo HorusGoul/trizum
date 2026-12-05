@@ -26,13 +26,11 @@ function slotOutlet(name: string) {
 export function createSlotRoute(options: any = {}) {
   attachSlots();
 
-  return markSlotRoute(
-    createRoute({
-      ...options,
-      ...(options.slot && !options.path && !options.id ? { id: `@${options.slot}` } : {}),
-    } as any),
-    options,
-  );
+  const routeOptions = { ...options };
+
+  if (options.slot && !options.path && !options.id) routeOptions.id = `@${options.slot}`;
+
+  return markSlotRoute(createRoute(routeOptions), options);
 }
 
 export function Slots({

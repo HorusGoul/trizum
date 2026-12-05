@@ -14,6 +14,7 @@ export function ErrorComponent({ error }: { error: unknown; reset?: () => void; 
 
 export class CatchBoundary extends Component<
   {
+    // oxlint-disable-next-line anti-slop/no-unknown-returns -- Reset keys are opaque; the boundary only compares them.
     getResetKey?: () => unknown;
     errorComponent?: any;
     onCatch?: (error: Error, info: ErrorInfo) => void;

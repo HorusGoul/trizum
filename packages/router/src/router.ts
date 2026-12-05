@@ -17,6 +17,7 @@ declare module "@trizum/router-core" {
       loaderDeps: unknown;
       params: unknown;
       search: unknown;
+      // oxlint-disable-next-line anti-slop/no-unknown-returns -- Remount deps are opaque; the router only compares them.
     }) => unknown;
   }
 }

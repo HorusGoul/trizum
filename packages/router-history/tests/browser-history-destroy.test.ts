@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { createBrowserHistory } from "../src/browser";
+import type { SubscriberArgs } from "../src/types";
 
 function makeWindow() {
   const location = { pathname: "/", search: "", hash: "" };
@@ -27,8 +28,8 @@ function makeWindow() {
       forward() {},
       go() {},
     },
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    addEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
+    removeEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
   };
 
   return { win };
@@ -51,7 +52,7 @@ describe("browser history destroy", () => {
     const { win } = makeWindow();
     const first = createBrowserHistory({ window: win });
     const second = createBrowserHistory({ window: win });
-    const sub = vi.fn();
+    const sub = vi.fn<(opts: SubscriberArgs) => void>();
     second.subscribe(sub);
     first.destroy();
 

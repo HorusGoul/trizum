@@ -35,6 +35,7 @@ export type SegmentTreeNode = {
   fullPath: string;
   parent: SegmentTreeNode | null;
   depth: number;
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Returns the route's parsed params, whose type only the route knows.
   parse: null | ((params: Record<string, string>) => unknown);
   priority: number;
   caseSensitive?: boolean;

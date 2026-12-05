@@ -86,6 +86,7 @@ export async function findNotFoundBoundary(
   router: AnyRouter,
   matches: Array<AnyRouteMatch>,
   indexed: readonly [number, ReadonlyArray<unknown>, ...Array<unknown>] | undefined,
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- The chunk's resolved value is ignored.
   awaitChunk: (loading: Promise<unknown> | undefined) => void | Promise<unknown>,
   fallback = 0,
 ): Promise<number> {

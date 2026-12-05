@@ -12,6 +12,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   type SyntheticEvent,
 } from "react";
 import {
@@ -258,9 +259,10 @@ function getHrefOption(
 
 type LinkState = [href: string | undefined, externalLink: string | undefined, isActive: boolean];
 
-const timeoutMap = new WeakMap<object, ReturnType<typeof setTimeout>>();
+// Pending intent-preload timeouts, keyed by the link's element ref.
+const timeoutMap = new WeakMap<RefObject<Element | null>, ReturnType<typeof setTimeout>>();
 
-const cancelPreload = (eventTarget: object) => {
+const cancelPreload = (eventTarget: RefObject<Element | null>) => {
   clearTimeout(timeoutMap.get(eventTarget));
   timeoutMap.delete(eventTarget);
 };

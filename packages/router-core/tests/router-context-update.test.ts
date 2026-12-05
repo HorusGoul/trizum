@@ -26,7 +26,7 @@ test("cached warm matches use updated router context", async () => {
 });
 
 function createLoaderRouter(context: Record<string, unknown>) {
-  const loader = vi.fn(({ context: matchContext }: any) => ({
+  const loader = vi.fn<(opts: any) => { version: unknown }>(({ context: matchContext }) => ({
     version: matchContext.version,
   }));
 

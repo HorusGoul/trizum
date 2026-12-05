@@ -579,11 +579,9 @@ export function markSlotRoute(route: any, options: { slot?: string; enabled?: an
 }
 
 export function createSlotRoute(options: any = {}) {
-  return markSlotRoute(
-    new BaseRoute({
-      ...options,
-      ...(options.slot && !options.path && !options.id ? { id: `@${options.slot}` } : {}),
-    } as any),
-    options,
-  );
+  const routeOptions = { ...options };
+
+  if (options.slot && !options.path && !options.id) routeOptions.id = `@${options.slot}`;
+
+  return markSlotRoute(new BaseRoute(routeOptions), options);
 }

@@ -86,17 +86,12 @@ const routerForkFiles = [
 // TODO: rules the router fork still breaks. Each is fixed in the fork and dropped from this list.
 const routerForkPendingRules = {
   "anti-slop/no-chained-type-assertions": "off",
-  "anti-slop/no-conditional-empty-object-spread": "off",
   "anti-slop/no-known-value-widening": "off",
-  "anti-slop/no-module-mocking": "off",
-  "anti-slop/no-object-parameters": "off",
   "anti-slop/no-runtime-typeof": "off",
   "anti-slop/no-shape-in-symbol-names": "off",
   "anti-slop/no-unknown-parameters": "off",
-  "anti-slop/no-unknown-returns": "off",
   "anti-slop/no-unsafe-dictionary-type": "off",
   "anti-slop/require-safety-comment-for-type-assertion": "off",
-  "vitest/require-mock-type-parameters": "off",
 } as const;
 
 function rootAppCommandGuard() {

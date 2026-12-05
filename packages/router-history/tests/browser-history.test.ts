@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { createBrowserHistory } from "../src/browser";
+import type { SubscriberArgs, BlockerFn } from "../src/types";
 
 function createBrowserHistoryHarness() {
   const location = {
@@ -10,19 +11,23 @@ function createBrowserHistoryHarness() {
 
   let nativeState: any = { __TSR_index: 0, __TSR_key: "0" };
 
-  const pushState = vi.fn((state: any, _title: string, href?: string) => {
-    nativeState = state;
+  const pushState = vi.fn<(state: any, title: string, href?: string) => void>(
+    (state, _title, href) => {
+      nativeState = state;
 
-    if (href) location.pathname = new URL(href, "http://localhost").pathname;
-  });
+      if (href) location.pathname = new URL(href, "http://localhost").pathname;
+    },
+  );
 
-  const replaceState = vi.fn((state: any, _title: string, href?: string) => {
-    nativeState = state;
+  const replaceState = vi.fn<(state: any, title: string, href?: string) => void>(
+    (state, _title, href) => {
+      nativeState = state;
 
-    if (href) location.pathname = new URL(href, "http://localhost").pathname;
-  });
+      if (href) location.pathname = new URL(href, "http://localhost").pathname;
+    },
+  );
 
-  const go = vi.fn();
+  const go = vi.fn<History["go"]>();
   const listeners: Record<string, (e?: any) => any> = {};
 
   const nativeHistory = {
@@ -35,18 +40,20 @@ function createBrowserHistoryHarness() {
     length: 1,
     pushState,
     replaceState,
-    back: vi.fn(),
-    forward: vi.fn(),
+    back: vi.fn<History["back"]>(),
+    forward: vi.fn<History["forward"]>(),
     go,
   };
 
   const win = {
     location,
     history: nativeHistory,
-    addEventListener: vi.fn((event: string, handler: (e?: any) => any) => {
-      listeners[event] = handler;
-    }),
-    removeEventListener: vi.fn(),
+    addEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(
+      (event, handler) => {
+        listeners[event] = handler;
+      },
+    ),
+    removeEventListener: vi.fn<(event: string, handler: (e?: any) => any) => void>(),
   };
 
   const history = createBrowserHistory({ window: win });
@@ -78,7 +85,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
 
   test("does not leak blocker bypass from a no-op ignored traversal", async () => {
     const { history, nativeHistory, location, go, listeners } = createBrowserHistoryHarness();
-    const blockerFn = vi.fn(() => true);
+    const blockerFn = vi.fn<BlockerFn>(() => true);
     history.block({ blockerFn });
 
     history.back({ ignoreBlocker: true });
@@ -125,7 +132,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
 
   test("go can bypass popstate blockers", async () => {
     const { history, nativeHistory, location, listeners } = createBrowserHistoryHarness();
-    const blockerFn = vi.fn(() => true);
+    const blockerFn = vi.fn<BlockerFn>(() => true);
     history.block({ blockerFn });
 
     history.go(2, { ignoreBlocker: true });
@@ -143,7 +150,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
     history.block({ blockerFn: () => false });
 
     const event = {
-      preventDefault: vi.fn(),
+      preventDefault: vi.fn<() => void>(),
       returnValue: undefined,
     };
 
@@ -160,7 +167,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
     history.block({ blockerFn: () => false });
 
     const event = {
-      preventDefault: vi.fn(),
+      preventDefault: vi.fn<() => void>(),
       returnValue: undefined,
     };
 
@@ -300,7 +307,7 @@ describe("createBrowserHistory popstate blocker rollback", () => {
     history.block({
       blockerFn: () => true,
     });
-    const subscriber = vi.fn();
+    const subscriber = vi.fn<(opts: SubscriberArgs) => void>();
     history.subscribe(subscriber);
 
     // Simulate same index popstate (delta = 0)
