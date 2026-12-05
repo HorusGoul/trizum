@@ -31,19 +31,6 @@ const ignorePatterns = [
   ".windsurf/**",
   ".vite-hooks/**",
   "tools/oxlint/anti-slop/**",
-  // The router fork (five packages) keeps upstream's formatting and lint rules, so it stays
-  // comparable with upstream. The stack of screens is trizum's own code and follows ours.
-  "packages/router/*",
-  "!packages/router/src",
-  "packages/router/src/*",
-  "!packages/router/src/stack",
-  "!packages/router/tests",
-  "packages/router/tests/*",
-  "!packages/router/tests/stack",
-  "packages/router-core/**",
-  "packages/router-dev/**",
-  "packages/router-history/**",
-  "packages/router-plugin/**",
   "**/dist/**",
   "**/storybook-static/**",
   "**/visual-results/**",
@@ -69,6 +56,21 @@ const ignorePatterns = [
   "packages/pwa/src/routeTree.gen.ts",
   "packages/server/build/**",
   "packages/server/drizzle/meta/**",
+];
+
+// The router fork's lint findings are being fixed rule by rule; until then lint skips it.
+const routerForkLintIgnorePatterns = [
+  "packages/router/*",
+  "!packages/router/src",
+  "packages/router/src/*",
+  "!packages/router/src/stack",
+  "!packages/router/tests",
+  "packages/router/tests/*",
+  "!packages/router/tests/stack",
+  "packages/router-core/**",
+  "packages/router-dev/**",
+  "packages/router-history/**",
+  "packages/router-plugin/**",
 ];
 
 function rootAppCommandGuard() {
@@ -102,7 +104,7 @@ const toolingConfig = {
       es2024: true,
       node: true,
     },
-    ignorePatterns,
+    ignorePatterns: [...ignorePatterns, ...routerForkLintIgnorePatterns],
     jsPlugins: [
       {
         name: "anti-slop",
