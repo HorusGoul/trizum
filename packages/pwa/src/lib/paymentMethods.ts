@@ -85,6 +85,116 @@ export function getPaymentLink(type: PaymentMethodType, value: string): string |
   return `https://${profile.host}${profile.prefix}${handle}`;
 }
 
+/** A settlement to prefill in the provider's payment form. */
+export interface PaymentRequest {
+  /** Minor units (cents) in `currency`; the sign is ignored. */
+  amount: number;
+  currency: string;
+  /** Free-text reason, such as the party name. Only providers with a note field use it. */
+  concept?: string;
+}
+
+/** PayPal.Me currencies with two decimals; zero-decimal ones (JPY, HUF, TWD) would misread "10.00". */
+const payPalCurrencies = new Set([
+  "AUD",
+  "BRL",
+  "CAD",
+  "CNY",
+  "CZK",
+  "DKK",
+  "EUR",
+  "HKD",
+  "ILS",
+  "MYR",
+  "MXN",
+  "NZD",
+  "NOK",
+  "PHP",
+  "PLN",
+  "GBP",
+  "SGD",
+  "SEK",
+  "CHF",
+  "THB",
+  "USD",
+]);
+
+/** trizum keeps every currency at two decimals; skip ones whose minor unit is not a cent. */
+function hasCents(currency: string): boolean {
+  try {
+    return (
+      new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
+        .maximumFractionDigits === 2
+    );
+  } catch {
+    return false;
+  }
+}
+
+function toDecimalAmount(amount: number): string | null {
+  const cents = Math.round(Math.abs(amount));
+
+  return cents > 0 ? (cents / 100).toFixed(2) : null;
+}
+
+/**
+ * The profile link with the amount and concept prefilled where the provider supports it:
+ * PayPal.Me takes an amount and currency, Venmo an amount (USD only) and a note, Cash App an
+ * amount (USD only), and Revolut.me an amount in cents, a currency and a note. Revolut does not
+ * document its parameters; they are read by the revolut.me web app and it drops the amount when
+ * the recipient does not accept the currency.
+ */
+export function getPaymentRequestLink(
+  type: PaymentMethodType,
+  value: string,
+  request: PaymentRequest,
+): string | null {
+  const href = getPaymentLink(type, value);
+
+  if (!href) return null;
+
+  const amount = toDecimalAmount(request.amount);
+  const currency = request.currency.toUpperCase();
+  const concept = request.concept?.trim();
+
+  switch (type) {
+    case "paypal":
+      return amount && payPalCurrencies.has(currency) ? `${href}/${amount}${currency}` : href;
+    case "cash-app":
+      return amount && currency === "USD" ? `${href}/${amount}` : href;
+    case "venmo": {
+      const prefill = new URLSearchParams();
+
+      if (amount && currency === "USD") prefill.set("amount", amount);
+
+      if (concept) prefill.set("note", concept);
+
+      if (!prefill.toString()) return href;
+
+      // Venmo documents its pay-link parameters on venmo.com/<username>, not the /u/ profile path.
+      const username = new URL(href).pathname.slice("/u/".length);
+
+      return `https://venmo.com/${username}?txn=pay&${prefill.toString()}`;
+    }
+
+    case "revolut": {
+      const prefill = new URLSearchParams();
+
+      if (amount && hasCents(currency)) {
+        prefill.set("amount", amount.replace(".", ""));
+        prefill.set("currency", currency);
+      }
+
+      if (concept) prefill.set("note", concept);
+
+      return prefill.toString() ? `${href}?${prefill.toString()}` : href;
+    }
+
+    default:
+      return href;
+  }
+}
+
 /** Profile handles shown and copied on Pay; full provider URLs remain the navigation target. */
 export function getPaymentHandle(type: PaymentMethodType, value: string): string | null {
   const href = getPaymentLink(type, value);

@@ -142,7 +142,12 @@ function RouteComponent() {
             const details = methods[type];
 
             return details?.trim() ? (
-              <PaymentMethodItem key={type} type={type} details={details} />
+              <PaymentMethodItem
+                key={type}
+                type={type}
+                details={details}
+                request={{ amount, currency: party.currency, concept: party.name }}
+              />
             ) : null;
           })}
           <CashItem />
