@@ -13,8 +13,8 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/routes/party_.$partyId.pay/route.tsx:103
-#: src/routes/party_.$partyId.pay/route.tsx:109
+#: src/routes/party_.$partyId.pay/route.tsx:105
+#: src/routes/party_.$partyId.pay/route.tsx:111
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:36
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:42
 msgid "(me)"
@@ -1365,7 +1365,7 @@ msgstr "Debt being moved"
 msgid "Debt settled between {0} and {1}!"
 msgstr "Debt settled between {0} and {1}!"
 
-#: src/routes/party_.$partyId.pay/route.tsx:72
+#: src/routes/party_.$partyId.pay/route.tsx:74
 msgid "Debt settled between {fromName} and {toName}!"
 msgstr "Debt settled between {fromName} and {toName}!"
 
@@ -1822,7 +1822,7 @@ msgstr "Failed to load licenses"
 msgid "Failed to load licenses. Please try again later."
 msgstr "Failed to load licenses. Please try again later."
 
-#: src/routes/party_.$partyId.pay/route.tsx:73
+#: src/routes/party_.$partyId.pay/route.tsx:75
 msgid "Failed to mark expense as paid"
 msgstr "Failed to mark expense as paid"
 
@@ -2049,7 +2049,7 @@ msgstr "Hold for payment method actions"
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
-#: src/routes/party_.$partyId.pay/route.tsx:135
+#: src/routes/party_.$partyId.pay/route.tsx:137
 msgid "Hold to copy payment details."
 msgstr "Hold to copy payment details."
 
@@ -2090,7 +2090,7 @@ msgstr "How Google uses information from partner apps"
 msgid "How should I balance?"
 msgstr "How should I balance?"
 
-#: src/routes/party_.$partyId.pay/route.tsx:124
+#: src/routes/party_.$partyId.pay/route.tsx:126
 msgid "How to pay?"
 msgstr "How to pay?"
 
@@ -2457,13 +2457,13 @@ msgstr "Manage trizum cloud"
 msgid "Manage your cloud account and synced data."
 msgstr "Manage your cloud account and synced data."
 
-#: src/routes/party_.$partyId.pay/route.tsx:95
-#: src/routes/party_.$partyId.pay/route.tsx:120
+#: src/routes/party_.$partyId.pay/route.tsx:97
+#: src/routes/party_.$partyId.pay/route.tsx:122
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Mark as paid"
 msgstr "Mark as paid"
 
-#: src/routes/party_.$partyId.pay/route.tsx:71
+#: src/routes/party_.$partyId.pay/route.tsx:73
 msgid "Marking expense as paid..."
 msgstr "Marking expense as paid..."
 
@@ -2951,7 +2951,7 @@ msgstr "Our infrastructure, sign-in, monitoring, and advertising providers may p
 msgid "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 msgstr "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 
-#: src/routes/party_.$partyId.pay/route.tsx:106
+#: src/routes/party_.$partyId.pay/route.tsx:108
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:39
 msgid "owes"
 msgstr "owes"
@@ -2974,7 +2974,7 @@ msgstr "Paid by"
 msgid "Paid debt to {0}"
 msgstr "Paid debt to {0}"
 
-#: src/routes/party_.$partyId.pay/route.tsx:62
+#: src/routes/party_.$partyId.pay/route.tsx:64
 msgid "Paid debt to {toName}"
 msgstr "Paid debt to {toName}"
 
@@ -3165,7 +3165,7 @@ msgstr "Password updated"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 
-#: src/routes/party_.$partyId.pay/route.tsx:95
+#: src/routes/party_.$partyId.pay/route.tsx:97
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Pay"
 msgstr "Pay"
@@ -3680,7 +3680,7 @@ msgstr "Select this link to copy your invite:"
 msgid "Send password link"
 msgstr "Send password link"
 
-#: src/routes/party_.$partyId.pay/route.tsx:128
+#: src/routes/party_.$partyId.pay/route.tsx:130
 msgid "Send the money using one of the methods below, then mark this debt as paid."
 msgstr "Send the money using one of the methods below, then mark this debt as paid."
 
@@ -4469,6 +4469,10 @@ msgstr "Tricount URL or key"
 #: src/routes/new/route.tsx:317
 msgid "Trinidad and Tobago Dollar"
 msgstr "Trinidad and Tobago Dollar"
+
+#: src/routes/party_.$partyId.pay/route.tsx:58
+msgid "trizum balance for {partyName}"
+msgstr "trizum balance for {partyName}"
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965

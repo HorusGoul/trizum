@@ -54,6 +54,8 @@ function RouteComponent() {
   const fromName = from.name;
   const toName = to.name;
 
+  const partyName = party.name;
+  const paymentConcept = t({ message: `trizum balance for ${partyName}` });
   const methods = getPaymentMethods(to);
   const hasPaymentDetails = paymentMethodTypes.some((type) => methods[type]?.trim());
 
@@ -146,7 +148,7 @@ function RouteComponent() {
                 key={type}
                 type={type}
                 details={details}
-                request={{ amount, currency: party.currency, concept: party.name }}
+                request={{ amount, currency: party.currency, concept: paymentConcept }}
               />
             ) : null;
           })}

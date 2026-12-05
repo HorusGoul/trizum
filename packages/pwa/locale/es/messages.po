@@ -13,8 +13,8 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/routes/party_.$partyId.pay/route.tsx:103
-#: src/routes/party_.$partyId.pay/route.tsx:109
+#: src/routes/party_.$partyId.pay/route.tsx:105
+#: src/routes/party_.$partyId.pay/route.tsx:111
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:36
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:42
 msgid "(me)"
@@ -1337,7 +1337,7 @@ msgstr "Deuda que se va a mover"
 msgid "Debt settled between {0} and {1}!"
 msgstr "¡Deuda saldada entre {0} y {1}!"
 
-#: src/routes/party_.$partyId.pay/route.tsx:72
+#: src/routes/party_.$partyId.pay/route.tsx:74
 msgid "Debt settled between {fromName} and {toName}!"
 msgstr "¡Deuda saldada entre {fromName} y {toName}!"
 
@@ -1778,7 +1778,7 @@ msgstr "Error al cargar las licencias"
 msgid "Failed to load licenses. Please try again later."
 msgstr "Error al cargar las licencias. Por favor, inténtalo más tarde."
 
-#: src/routes/party_.$partyId.pay/route.tsx:73
+#: src/routes/party_.$partyId.pay/route.tsx:75
 msgid "Failed to mark expense as paid"
 msgstr "Error al marcar el gasto como pagado"
 
@@ -2001,7 +2001,7 @@ msgstr "Mantén pulsado para ver las opciones del método de pago"
 msgid "Hold to copy payment details"
 msgstr "Mantén pulsado para copiar los datos de pago"
 
-#: src/routes/party_.$partyId.pay/route.tsx:135
+#: src/routes/party_.$partyId.pay/route.tsx:137
 msgid "Hold to copy payment details."
 msgstr "Mantén pulsado para copiar los datos de pago."
 
@@ -2038,7 +2038,7 @@ msgstr "Cómo utiliza Google la información de aplicaciones asociadas"
 msgid "How should I balance?"
 msgstr "¿Cómo debería equilibrar?"
 
-#: src/routes/party_.$partyId.pay/route.tsx:124
+#: src/routes/party_.$partyId.pay/route.tsx:126
 msgid "How to pay?"
 msgstr "¿Cómo pagar?"
 
@@ -2405,13 +2405,13 @@ msgstr "Gestionar trizum cloud"
 msgid "Manage your cloud account and synced data."
 msgstr "Gestiona tu cuenta en la nube y tus datos sincronizados."
 
-#: src/routes/party_.$partyId.pay/route.tsx:95
-#: src/routes/party_.$partyId.pay/route.tsx:120
+#: src/routes/party_.$partyId.pay/route.tsx:97
+#: src/routes/party_.$partyId.pay/route.tsx:122
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Mark as paid"
 msgstr "Marcar como pagado"
 
-#: src/routes/party_.$partyId.pay/route.tsx:71
+#: src/routes/party_.$partyId.pay/route.tsx:73
 msgid "Marking expense as paid..."
 msgstr "Marcando gasto como pagado..."
 
@@ -2891,7 +2891,7 @@ msgstr "Nuestros proveedores de infraestructura, inicio de sesión, monitorizaci
 msgid "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 msgstr "Nuestros proveedores de infraestructura, inicio de sesión, compras, supervisión y publicidad pueden tratar datos fuera de tu país de residencia. Cuando sea necesario, estas transferencias se basan en garantías legales aplicables, como decisiones de adecuación, los marcos de privacidad de datos UE-EE. UU. y Suiza-EE. UU. y su extensión al Reino Unido, o cláusulas contractuales tipo. Los avisos de privacidad de los proveedores describen sus ubicaciones y garantías específicas. Contacta con nosotros si necesitas más información sobre las garantías aplicables a tus datos."
 
-#: src/routes/party_.$partyId.pay/route.tsx:106
+#: src/routes/party_.$partyId.pay/route.tsx:108
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:39
 msgid "owes"
 msgstr "le debe"
@@ -2914,7 +2914,7 @@ msgstr "Pagado por"
 msgid "Paid debt to {0}"
 msgstr "Deuda pagada a {0}"
 
-#: src/routes/party_.$partyId.pay/route.tsx:62
+#: src/routes/party_.$partyId.pay/route.tsx:64
 msgid "Paid debt to {toName}"
 msgstr "Deuda pagada a {toName}"
 
@@ -3097,7 +3097,7 @@ msgstr "Contraseña actualizada"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Pega el mensaje de compartir de Tricount, la URL (p. ej., https://tricount.com/abc123), o la clave directa"
 
-#: src/routes/party_.$partyId.pay/route.tsx:95
+#: src/routes/party_.$partyId.pay/route.tsx:97
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Pay"
 msgstr "Pagar"
@@ -3608,7 +3608,7 @@ msgstr "Selecciona este enlace para copiar la invitación:"
 msgid "Send password link"
 msgstr "Enviar enlace de contraseña"
 
-#: src/routes/party_.$partyId.pay/route.tsx:128
+#: src/routes/party_.$partyId.pay/route.tsx:130
 msgid "Send the money using one of the methods below, then mark this debt as paid."
 msgstr "Envía el dinero con uno de los métodos de abajo y, después, marca esta deuda como pagada."
 
@@ -4381,6 +4381,10 @@ msgstr "URL o clave de Tricount"
 #: src/routes/new/route.tsx:317
 msgid "Trinidad and Tobago Dollar"
 msgstr "Dólar de Trinidad y Tobago"
+
+#: src/routes/party_.$partyId.pay/route.tsx:58
+msgid "trizum balance for {partyName}"
+msgstr ""
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965
