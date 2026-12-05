@@ -124,6 +124,9 @@ even on a quick tap, and springs back on release. The tint follows the state:
 it also stays on while a button holds its menu or popover open. Reduced motion
 keeps the tint and drops the scale.
 
+Focus rings are for keyboard use. `UIProvider` keeps focus that follows touch or
+mouse input from showing one, including focus the browser restores by itself.
+
 | Appearance                         | Action                 | Navigation   |
 | ---------------------------------- | ---------------------- | ------------ |
 | Pill                               | `Button`, `IconButton` | `ButtonLink` |

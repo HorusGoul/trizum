@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { I18nProvider } from "react-aria-components";
 import { IconSpriteContext } from "./iconSpriteContext.js";
 import { ModalSheetNavigationContext, type ModalSheetNavigation } from "./modalSheetNavigation.js";
+import { useKeyboardFocusRings } from "./useKeyboardFocusRings.js";
 
 export interface UIProviderProps {
   children: ReactNode;
@@ -17,6 +18,8 @@ export function UIProvider({
   spriteHref,
   modalSheetNavigation,
 }: UIProviderProps) {
+  useKeyboardFocusRings();
+
   return (
     <I18nProvider locale={locale}>
       <ModalSheetNavigationContext value={modalSheetNavigation}>
