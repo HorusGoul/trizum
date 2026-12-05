@@ -1,5 +1,13 @@
 # @trizum/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Reach the actions of party cards and payment methods with a mouse or keyboard: a three-dot menu appears on hover, a right click opens the same menu, and the button is always focusable. Payment methods on the pay screen gain this menu for copying details and opening the link. The menu now follows the input type instead of the window width. Sheets now take keyboard focus when they open, so Escape closes them and focus returns to where it was.
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Unify how pressable cards, rows, tiles, and button-styled links respond to hover, focus, and press. Destructive confirmation buttons now show hover and pressed feedback, the Premium banner no longer keeps its hover tint after a tap, and payment method rows show pressed feedback.
+
 ## 0.3.0
 
 ### Minor Changes
