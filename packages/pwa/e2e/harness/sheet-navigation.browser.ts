@@ -1,4 +1,5 @@
-import { createBrowserHistory } from "@tanstack/react-router";
+// The history package on its own: the router entry has lazy chunks, which an IIFE build cannot hold.
+import { createBrowserHistory } from "@trizum/router-history";
 import { createSheetNavigation } from "../../src/lib/sheetNavigation";
 
 // Minimal browser boundary: real history/controller, ordinary DOM draft, no app services.

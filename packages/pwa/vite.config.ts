@@ -9,7 +9,7 @@ import type { Plugin } from "vite-plus";
 import { configDefaults, defineConfig, perEnvironmentPlugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import babel, { defineRolldownBabelPreset } from "@rolldown/plugin-babel";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { tanstackRouter } from "@trizum/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
 import topLevelAwait from "vite-plugin-top-level-await";
@@ -114,6 +114,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
           cache: {
@@ -141,13 +143,20 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
         codegen: {
           // Keep the UI build in this graph so shared prerequisites run once.
           command: "node ../icon-sprite/dist/cli.js ./iconSprite.config.mjs",
-          dependsOn: ["@trizum/icon-sprite#build", "@trizum/ui#build"],
+          dependsOn: [
+            "@trizum/icon-sprite#build",
+            "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
+          ],
           cache: false,
         },
         deploy: {
@@ -165,12 +174,19 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
         "icons:generate": {
           command: "node ../icon-sprite/dist/cli.js ./iconSprite.config.mjs",
-          dependsOn: ["@trizum/icon-sprite#build", "@trizum/ui#build"],
+          dependsOn: [
+            "@trizum/icon-sprite#build",
+            "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
+          ],
           cache: {
             input: [{ auto: true }, "!src/generated/**", "../ui/src/**", "../ui/icons/**"],
             output: ["src/generated/iconSprite.svg", "src/generated/iconSprite.gen.ts"],
@@ -189,6 +205,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
@@ -202,6 +220,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
@@ -215,6 +235,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
@@ -228,6 +250,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
@@ -241,6 +265,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },
@@ -258,6 +284,8 @@ export default defineConfig(({ mode }) => {
             "@trizum/react-suspense-cache#build",
             "@trizum/revenuecat-api#build",
             "@trizum/ui#build",
+            "@trizum/router-dev#build",
+            "@trizum/stack-motion#build",
             "codegen",
           ],
         },

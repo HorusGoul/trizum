@@ -2,7 +2,7 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useEffectEvent } from "react";
-import { useLocation, useNavigate, useSearch } from "@tanstack/react-router";
+import { useLocation, useNavigate, useSearch } from "@trizum/router";
 import { Button } from "react-aria-components";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
 import { usePremiumDialogs } from "#src/hooks/usePremiumDialogs.ts";

@@ -16,7 +16,7 @@ import {
   createRouter,
   createMemoryHistory,
   RouterProvider,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { createProfileRuntime } from "#src/lib/testing/profileRuntime.ts";

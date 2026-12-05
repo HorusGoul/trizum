@@ -1,10 +1,11 @@
+import { partyParent } from "#src/lib/routeParents.ts";
 import { optionalSearchNumberSchema } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { decodeExpenseId, findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { BackButton } from "#src/components/BackButton.js";
 import { Dialog, MenuTrigger, Modal, ModalOverlay } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
@@ -40,6 +41,7 @@ interface ExpenseSearchParams {
 const logger = getLogger("routes", "ExpenseDetail");
 
 export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
+  parent: partyParent,
   component: ExpenseById,
   pendingComponent: PartyPendingComponent,
 
@@ -93,7 +95,7 @@ function ExpenseById() {
     <>
       <div className="flex min-h-full flex-col">
         <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton fallbackOptions={{ to: "/party/$partyId" }} />
+          <BackButton />
           <h1 className="max-h-12 truncate px-4 text-xl font-medium">{expense.name}</h1>
           <div className="flex-1" />
           <MenuTrigger>

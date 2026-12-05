@@ -1,7 +1,7 @@
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Capacitor } from "@capacitor/core";
 import { useLingui } from "@lingui/react/macro";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@trizum/router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAppSession } from "#src/lib/auth-client.ts";

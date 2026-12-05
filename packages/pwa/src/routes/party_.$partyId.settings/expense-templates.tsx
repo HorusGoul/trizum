@@ -1,7 +1,8 @@
+import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@trizum/router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.ts";
@@ -20,6 +21,7 @@ import { PartySettingsHeader } from "./-components/PartySettingsHeader.tsx";
 import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
 
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates")({
+  parent: partySettingsParent,
   component: ExpenseTemplatesSettings,
 });
 
@@ -126,13 +128,7 @@ function ExpenseTemplatesSettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PartySettingsHeader
-        title={<Trans>Expense templates</Trans>}
-        fallbackOptions={{
-          to: "/party/$partyId/settings",
-          params: { partyId },
-        }}
-      />
+      <PartySettingsHeader title={<Trans>Expense templates</Trans>} />
 
       <main className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4">
         <PartySettingsSection icon="lucide.user-round" title={<Trans>Personal</Trans>}>

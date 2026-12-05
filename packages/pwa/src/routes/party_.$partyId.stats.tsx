@@ -1,5 +1,6 @@
+import { partyParent } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { useRef } from "react";
 import { BackButton } from "#src/components/BackButton.tsx";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
@@ -8,6 +9,7 @@ import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
 
 export const Route = createFileRoute("/party_/$partyId/stats")({
+  parent: partyParent,
   component: PartyStatsRoute,
   pendingComponent: PartyPendingComponent,
   loader: async ({ context, params: { partyId }, location }) => {
@@ -31,12 +33,7 @@ function PartyStatsRoute() {
       className="flex h-[100dvh] max-h-[100dvh] min-h-0 touch-pan-y flex-col overflow-y-auto overscroll-y-contain"
     >
       <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton
-          fallbackOptions={{
-            to: "/party/$partyId",
-            params: { partyId },
-          }}
-        />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium">
           <Trans>Party stats</Trans>

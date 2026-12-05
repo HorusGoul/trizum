@@ -121,8 +121,11 @@ export function AnimatedTabs({
     };
   }, [optimisticSelectedTab, tabs, x, width]);
 
-  const initialSelectedTab = useRef(optimisticSelectedTab);
-  const initialTabs = useRef(tabs);
+  const latest = useRef({ selectedTab: optimisticSelectedTab, tabs });
+
+  useLayoutEffect(() => {
+    latest.current = { selectedTab: optimisticSelectedTab, tabs };
+  }, [optimisticSelectedTab, tabs]);
 
   function runSelectionChange(tab: Key) {
     if (tab === optimisticSelectedTab) {
@@ -132,7 +135,10 @@ export function AnimatedTabs({
     runSelectionChangeAction?.(tab);
   }
 
-  // Initialize scroll position to match selectedTab on mount
+  // Put the pager on the selected tab whenever the tabs are shown: on mount, and
+  // again each time an <Activity> reveals them after hiding them. It must be the
+  // tab selected now, not the one selected at first mount, or coming back to a
+  // kept-alive screen would snap the pager to the first tab and select it.
   useLayoutEffect(() => {
     const tabPanel = tabPanelsRef.current;
 
@@ -140,10 +146,11 @@ export function AnimatedTabs({
       return;
     }
 
-    const index = initialTabs.current.findIndex((tab) => tab.id === initialSelectedTab.current);
+    const { selectedTab: currentTab, tabs: currentTabs } = latest.current;
+    const index = currentTabs.findIndex((tab) => tab.id === currentTab);
 
     if (index >= 0) {
-      tabPanel.scrollLeft = tabPanel.scrollWidth * (index / initialTabs.current.length);
+      tabPanel.scrollLeft = tabPanel.scrollWidth * (index / currentTabs.length);
     }
   }, []);
 

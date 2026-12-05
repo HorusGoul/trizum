@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router";
+import { createMemoryHistory, createRootRoute, createRoute, createRouter } from "@trizum/router";
 import { parseAppSearch, stringifyAppSearch, expenseEditorSearchSchema } from "./routerSearch.ts";
 import { parseRedemptionSearch } from "./premium/premiumRedemption.ts";
 

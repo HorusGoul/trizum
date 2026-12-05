@@ -10,6 +10,9 @@ import type { SupportedLocale } from "#src/lib/locales.js";
 import type { Party, PartyParticipant } from "./party";
 
 const PARTY_LIST_ID_STORAGE_KEY = "partyListId";
+
+/** The party list this tab is using, once it is known. */
+let activePartyListId: DocumentId | undefined;
 const PARTY_LIST_ID_CHANGED_EVENT = "trizum:party-list-id-changed";
 
 export interface PartyList {
@@ -64,6 +67,7 @@ function createPartyListHandle(repo: Repo) {
 
   handle.change((doc) => (doc.id = handle.documentId));
 
+  activePartyListId = handle.documentId;
   localStorage.setItem(PARTY_LIST_ID_STORAGE_KEY, handle.documentId);
 
   return handle;
@@ -94,7 +98,21 @@ export function getPartyListId(repo: Repo) {
   return createPartyListHandle(repo).documentId;
 }
 
+/**
+ * The party list this tab is using. It follows a switch made in this tab, and not one made
+ * in another tab: an open tab stays on the list that admitted it.
+ */
+export function getActivePartyListId(repo: Repo) {
+  // With the stored id gone, as after local data was cleared, there is no list to stay on.
+  if (!activePartyListId || localStorage.getItem(PARTY_LIST_ID_STORAGE_KEY) === null) {
+    activePartyListId = getPartyListId(repo);
+  }
+
+  return activePartyListId;
+}
+
 export function setPartyListId(id: DocumentId) {
+  activePartyListId = id;
   localStorage.setItem(PARTY_LIST_ID_STORAGE_KEY, id);
   window.dispatchEvent(new CustomEvent<DocumentId>(PARTY_LIST_ID_CHANGED_EVENT, { detail: id }));
 }

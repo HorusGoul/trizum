@@ -1,12 +1,14 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { BackButton } from "#src/components/BackButton.js";
 import { Icon } from "@trizum/ui/Icon";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@trizum/router";
 import { FAQItem } from "./-components/FAQItem.js";
 import { SupportLink } from "./-components/SupportLink.js";
 
 export const Route = createFileRoute("/support")({
+  parent: parentAt("/"),
   component: Support,
 });
 
@@ -14,7 +16,7 @@ function Support() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton fallbackOptions={{ to: "/" }} />
+        <BackButton />
 
         <h1 className="max-h-12 truncate px-4 text-xl font-medium text-neutral-950 dark:text-neutral-50">
           <Trans>Support</Trans>

@@ -1,3 +1,4 @@
+import { partyParent } from "#src/lib/routeParents.ts";
 import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
 import {
   expenseEditorSearchSchema,
@@ -6,7 +7,7 @@ import {
 import { getFailureMessage } from "#src/lib/failureMessage.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 
 import { type Expense } from "#src/models/expense.js";
@@ -35,6 +36,7 @@ interface AddExpenseSearchParams {
 const logger = getLogger("routes", "AddExpense");
 
 export const Route = createFileRoute("/party_/$partyId/add")({
+  parent: partyParent,
   component: AddExpense,
   pendingComponent: PartyPendingComponent,
 
@@ -172,7 +174,6 @@ function AddExpense() {
         onSubmit={onCreateExpense}
         onChange={(_prev, current) => setPhotos(current.photos)}
         defaultValues={initialExpense.defaultValues}
-        goBackFallbackOptions={{ to: "/party/$partyId" }}
         activeCalculatorId={activeCalculatorId}
         onCloseCalculator={closeCalculator}
         onOpenCalculator={openCalculator}

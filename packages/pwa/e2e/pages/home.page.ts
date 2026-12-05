@@ -68,8 +68,13 @@ export class HomePage {
     return this.page.getByRole("link", { name });
   }
 
+  /** The cards on screen. Another screen kept alive under this one has its own, hidden. */
+  get partyCards() {
+    return this.page.locator('[data-testid="party-list-card"]').filter({ visible: true });
+  }
+
   partyCard(name: string | RegExp) {
-    return this.page.locator('[data-testid="party-list-card"]').filter({ hasText: name });
+    return this.partyCards.filter({ hasText: name });
   }
 
   async expectPartyVisible(name: string | RegExp) {

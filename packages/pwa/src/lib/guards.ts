@@ -4,7 +4,7 @@ import {
   type ParsedLocation,
   type RegisteredRouter,
   type RouterContextOptions,
-} from "@tanstack/react-router";
+} from "@trizum/router";
 import { documentCache } from "./automerge/suspense-hooks";
 import { getPartyListId, type PartyList } from "#src/models/partyList.js";
 import type { DocumentId } from "@automerge/automerge-repo";

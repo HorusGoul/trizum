@@ -13,7 +13,11 @@ async function holdNextSaveAcknowledgment(page: Page) {
       restorePersistenceTest?: () => void;
     };
 
-    let holdNextWrite = true;
+    // Every write is held until release, not only the next one: a screen kept alive under
+    // the form can write in the background, and that write must not use up the hold.
+    let holdWrites = true;
+    const acknowledgeHeldWrites: (() => void)[] = [];
+
     testWindow.restorePersistenceTest = () => {
       IDBDatabase.prototype.transaction = original;
       testWindow.releasePersistenceTest?.();
@@ -23,15 +27,19 @@ async function holdNextSaveAcknowledgment(page: Page) {
     IDBDatabase.prototype.transaction = function (...args) {
       const transaction = original.apply(this, args);
 
-      if (this.name === "trizum" && args[1] === "readwrite" && holdNextWrite) {
-        holdNextWrite = false;
+      if (this.name === "trizum" && args[1] === "readwrite" && holdWrites) {
         // The adapter's oncomplete is installed after this listener. Hold only
         // its acknowledgment, while allowing the real IndexedDB write to commit.
         transaction.addEventListener("complete", (event) => {
+          if (!holdWrites) return;
+
           event.stopImmediatePropagation();
+          acknowledgeHeldWrites.push(() => transaction.oncomplete?.call(transaction, event));
+
           testWindow.releasePersistenceTest = () => {
-            transaction.oncomplete?.call(transaction, event);
+            holdWrites = false;
             delete testWindow.releasePersistenceTest;
+            acknowledgeHeldWrites.splice(0).forEach((acknowledge) => acknowledge());
           };
         });
       }

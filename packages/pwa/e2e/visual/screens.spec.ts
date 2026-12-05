@@ -216,7 +216,10 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
   }
 
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("[data-entering], [data-exiting]")).toHaveCount(0);
+  // A screen kept alive under this one is hidden and cannot finish an entering state.
+  await expect(
+    page.locator("[data-entering], [data-exiting]").filter({ visible: true }),
+  ).toHaveCount(0);
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>

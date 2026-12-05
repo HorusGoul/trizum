@@ -1,10 +1,9 @@
 import { t } from "@lingui/core/macro";
-import type { ToOptions } from "@tanstack/react-router";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
 import { IconButton } from "@trizum/ui/IconButton";
 
-export function BackButton({ fallbackOptions }: { fallbackOptions: Omit<ToOptions, "replace"> }) {
-  const goBack = useBackNavigation(fallbackOptions);
+export function BackButton() {
+  const goBack = useBackNavigation();
 
   return (
     <IconButton

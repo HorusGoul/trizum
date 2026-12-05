@@ -13,7 +13,13 @@ import {
   type ParsedLocation,
   type ToOptions,
   type RegisteredRouter,
-} from "@tanstack/react-router";
+  type RouterHistory,
+  type AnyRouter,
+} from "@trizum/router";
+import { createStack } from "@trizum/router/stack";
+import { AppStack, type AppStackMotion } from "./stack/AppStack.tsx";
+import { StackAppShell } from "./stack/StackAppShell.tsx";
+import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
 import { parseAppSearch, stringifyAppSearch, type AppSearch } from "./lib/routerSearch.ts";
 import {
   initializeAnalytics,
@@ -52,7 +58,6 @@ import { resolveNativeDeepLink } from "./lib/nativeDeepLinks.ts";
 import {
   preventDuplicateHistoryEntries,
   pushHistoryWithoutDuplicateEntry,
-  shouldNavigateToPartyListOnNativeBack,
 } from "./lib/navigationHistory.ts";
 import { createPartyFromMigrationData, type MigrationData } from "./models/migration.ts";
 import type { Party } from "./models/party.ts";
@@ -106,9 +111,9 @@ if (shouldInitializeSentry) {
 const i18n = initializeI18n();
 
 // Register the router instance for type safety
-declare module "@tanstack/react-router" {
+declare module "@trizum/router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createAppRouter>;
   }
 }
 
@@ -243,26 +248,83 @@ const sheetNavigation = createSheetNavigation(() =>
 
 const history = sheetNavigation.history;
 
-const router = createRouter({
-  parseSearch: parseAppSearch,
-  stringifySearch: stringifyAppSearch,
-  routeTree,
-  history,
-  context: { repo },
-  defaultGcTime: 0,
-  defaultStaleTime: Infinity,
-});
+function createAppRouter(history: RouterHistory) {
+  const created = createRouter({
+    parseSearch: parseAppSearch,
+    stringifySearch: stringifyAppSearch,
+    routeTree,
+    history,
+    context: { repo },
+    defaultGcTime: 0,
+    defaultStaleTime: Infinity,
+  });
 
-initializeAnalytics(Object.values(router.routesById).map((route) => route.fullPath));
+  created.subscribe("onBeforeNavigate", (event) => {
+    if (shouldPreserveCalculatorSearchScroll(event)) {
+      // Browser back/forward does not carry the calculator's resetScroll: false option.
+      created._scroll.next = false;
+    }
+  });
 
-router.subscribe("onResolved", () => trackPage(router.state.location.pathname));
+  return created;
+}
 
-router.subscribe("onBeforeNavigate", (event) => {
-  if (shouldPreserveCalculatorSearchScroll(event)) {
-    // Browser back/forward does not carry the calculator's resetScroll: false option.
-    router._scroll.n = false;
-  }
-});
+// The app navigates as a stack of screens, one router per screen. An overlay kept in the URL
+// of the same screen (calculator, gallery, scanner) pushes a history entry without leaving
+// the screen: the stack's default, which compares pathnames.
+const stack = createStack({ history, createRouter: createAppRouter });
+
+/** The router of the screen the user is looking at. */
+function getActiveRouter() {
+  return stack.getSnapshot().top.router;
+}
+
+/**
+ * Screens move, and a back gesture can peek the one below, only in the native apps. In a
+ * browser they swap at once: its own back gestures and buttons already navigate, and a
+ * second animation under them would fight theirs. A dev server can turn motion on to work
+ * on it in a desktop browser.
+ */
+const hasStackMotion =
+  Capacitor.isNativePlatform() ||
+  (import.meta.env.DEV && import.meta.env.VITE_STACK_MOTION === "true");
+
+const stackMotion: AppStackMotion | undefined = hasStackMotion
+  ? {
+      transitionStyle: Capacitor.getPlatform() === "android" ? "android" : "ios",
+      edgeSwipe: Capacitor.getPlatform() !== "android",
+      beginSheetGesture: sheetNavigation.beginBackGesture,
+      backWithoutTarget: () => getActiveRouter().back(),
+      hasOpenSheets: sheetNavigation.hasOpenSheets,
+      // The debug panel exists only on the dev server, never in a build.
+      debugPanel: !import.meta.env.DEV
+        ? "off"
+        : Capacitor.isNativePlatform()
+          ? "collapsed"
+          : "open",
+      // Android only: the system back gesture drives the app's back gesture.
+      connectNativeGesture:
+        Capacitor.getPlatform() === "android"
+          ? (backGesture) =>
+              connectAndroidBackGesture({
+                backGesture,
+                // When Back would leave the app, the system takes it and previews the home screen.
+                canHandleBack: () => sheetNavigation.hasOpenSheets() || stack.canGoBack(),
+                onChange: (listener) => {
+                  const unsubscribeStack = stack.subscribe(listener);
+                  const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
+
+                  return () => {
+                    unsubscribeStack();
+                    unsubscribeSheets();
+                  };
+                },
+              })
+          : undefined,
+    }
+  : undefined;
+
+initializeAnalytics(Object.values(getActiveRouter().routesById).map((route) => route.fullPath));
 
 let UpdateControllerComponent = UpdateController;
 
@@ -281,7 +343,7 @@ if (Capacitor.isNativePlatform()) {
     void resolveNativeDeepLink(rawUrl).then(({ href }) => {
       if (href) {
         captureAnalyticsCampaign(new URL(href, window.location.origin).search);
-        pushHistoryWithoutDuplicateEntry(router.history, href);
+        pushHistoryWithoutDuplicateEntry(history, href);
       }
     });
   }
@@ -295,23 +357,6 @@ if (Capacitor.isNativePlatform()) {
   void SafeArea.addListener("safeAreaChanged", ({ insets }) => {
     for (const [key, value] of Object.entries(insets)) {
       document.documentElement.style.setProperty(`--safe-area-inset-${key}`, `${value}px`);
-    }
-  });
-
-  void App.addListener("backButton", ({ canGoBack }) => {
-    if (sheetNavigation.handleBack()) return;
-
-    if (canGoBack) {
-      router.history.go(-1);
-    } else if (
-      shouldNavigateToPartyListOnNativeBack({
-        canGoBack,
-        pathname: router.state.location.pathname,
-      })
-    ) {
-      void router.navigate({ to: "/", replace: true });
-    } else {
-      void App.exitApp();
     }
   });
 
@@ -338,7 +383,15 @@ if (!rootElement.innerHTML) {
           <RepoContext value={repo}>
             <MediaGalleryController>
               <PremiumProvider>
-                <RouterProvider router={router} InnerWrap={InnerWrap} />
+                <InnerWrap>
+                  <StackAppShell coordinator={stack}>
+                    <AppStack
+                      stack={stack}
+                      motion={stackMotion}
+                      renderScreen={(entry) => <RouterProvider router={entry.router} />}
+                    />
+                  </StackAppShell>
+                </InnerWrap>
               </PremiumProvider>
               <Toaster />
             </MediaGalleryController>
@@ -355,7 +408,7 @@ function InnerWrap({ children }: { children: React.ReactNode }) {
   const { partyListHandle } = usePartyList();
 
   useEffect(() => {
-    return bindAnalytics(partyListHandle, () => router.state.location.pathname);
+    return bindAnalytics(partyListHandle, () => getActiveRouter().state.location.pathname);
   }, [partyListHandle]);
 
   useEffect(() => {

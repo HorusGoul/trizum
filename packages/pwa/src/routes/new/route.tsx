@@ -1,3 +1,4 @@
+import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { usePartyList } from "#src/hooks/usePartyList.js";
@@ -5,7 +6,7 @@ import { DEFAULT_PARTY_SYMBOL, type Party, type PartyParticipant } from "#src/mo
 import { IconButton } from "@trizum/ui/IconButton";
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@trizum/router";
 import { useForm } from "@tanstack/react-form";
 import { Suspense, useId, useState } from "react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ import type {
 } from "./-components/types.js";
 
 export const Route = createFileRoute("/new")({
+  parent: parentAt("/"),
   component: New,
 });
 

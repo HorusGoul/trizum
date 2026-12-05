@@ -43,262 +43,253 @@ import { Route as PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport } fr
 
 const HomeRouteRoute = HomeRouteRouteImport.update({
   id: '/_home',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const AboutRouteRoute = AboutRouteRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const ArchivedRoute = ArchivedRouteImport.update({
   id: '/archived',
   path: '/archived',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const NewRouteRoute = NewRouteRouteImport.update({
   id: '/new',
   path: '/new',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const RedeemRoute = RedeemRouteImport.update({
   id: '/redeem',
   path: '/redeem',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const SupportRouteRoute = SupportRouteRouteImport.update({
   id: '/support',
   path: '/support',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const TermsRouteRoute = TermsRouteRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => HomeRouteRoute
 } as any)
 const AboutThirdPartyLicensesRoute = AboutThirdPartyLicensesRouteImport.update({
   id: '/about_/third-party-licenses',
   path: '/about/third-party-licenses',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const MigrateTricountRouteRoute = MigrateTricountRouteRouteImport.update({
   id: '/migrate_/tricount',
   path: '/migrate/tricount',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const PartyPartyIdRouteRoute = PartyPartyIdRouteRouteImport.update({
   id: '/party/$partyId',
   path: '/party/$partyId',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const HomeSettingsCloudSyncRoute = HomeSettingsCloudSyncRouteImport.update({
   id: '/settings_/cloud-sync',
   path: '/settings/cloud-sync',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => HomeRouteRoute
 } as any)
 const PartyPartyIdAddRoute = PartyPartyIdAddRouteImport.update({
   id: '/party_/$partyId/add',
   path: '/party/$partyId/add',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const PartyPartyIdContinueRoute = PartyPartyIdContinueRouteImport.update({
   id: '/party_/$partyId/continue',
   path: '/party/$partyId/continue',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const PartyPartyIdPayRouteRoute = PartyPartyIdPayRouteRouteImport.update({
   id: '/party_/$partyId/pay',
   path: '/party/$partyId/pay',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
-const PartyPartyIdSettingsRouteRoute =
-  PartyPartyIdSettingsRouteRouteImport.update({
-    id: '/party_/$partyId/settings',
-    path: '/party/$partyId/settings',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const PartyPartyIdSettingsRouteRoute = PartyPartyIdSettingsRouteRouteImport.update({
+  id: '/party_/$partyId/settings',
+  path: '/party/$partyId/settings',
+  getParentRoute: () => rootRouteImport
+} as any)
 const PartyPartyIdShareRoute = PartyPartyIdShareRouteImport.update({
   id: '/party_/$partyId/share',
   path: '/party/$partyId/share',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
 const PartyPartyIdStatsRoute = PartyPartyIdStatsRouteImport.update({
   id: '/party_/$partyId/stats',
   path: '/party/$partyId/stats',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
-const PartyPartyIdTransferDebtRouteRoute =
-  PartyPartyIdTransferDebtRouteRouteImport.update({
-    id: '/party_/$partyId/transfer-debt',
-    path: '/party/$partyId/transfer-debt',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const PartyPartyIdTransferDebtRouteRoute = PartyPartyIdTransferDebtRouteRouteImport.update({
+  id: '/party_/$partyId/transfer-debt',
+  path: '/party/$partyId/transfer-debt',
+  getParentRoute: () => rootRouteImport
+} as any)
 const PartyPartyIdWhoRoute = PartyPartyIdWhoRouteImport.update({
   id: '/party_/$partyId/who',
   path: '/party/$partyId/who',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => rootRouteImport
 } as any)
-const PartyPartyIdExpenseExpenseIdRouteRoute =
-  PartyPartyIdExpenseExpenseIdRouteRouteImport.update({
-    id: '/party_/$partyId/expense/$expenseId',
-    path: '/party/$partyId/expense/$expenseId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PartyPartyIdSettingsIndexRoute =
-  PartyPartyIdSettingsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => PartyPartyIdSettingsRouteRoute,
-  } as any)
-const PartyPartyIdSettingsDetailsRoute =
-  PartyPartyIdSettingsDetailsRouteImport.update({
-    id: '/details',
-    path: '/details',
-    getParentRoute: () => PartyPartyIdSettingsRouteRoute,
-  } as any)
-const PartyPartyIdSettingsExpenseTemplatesRoute =
-  PartyPartyIdSettingsExpenseTemplatesRouteImport.update({
-    id: '/expense-templates',
-    path: '/expense-templates',
-    getParentRoute: () => PartyPartyIdSettingsRouteRoute,
-  } as any)
-const PartyPartyIdSettingsParticipantsRoute =
-  PartyPartyIdSettingsParticipantsRouteImport.update({
-    id: '/participants',
-    path: '/participants',
-    getParentRoute: () => PartyPartyIdSettingsRouteRoute,
-  } as any)
-const PartyPartyIdExpenseExpenseIdEditRouteRoute =
-  PartyPartyIdExpenseExpenseIdEditRouteRouteImport.update({
-    id: '/party_/$partyId/expense/$expenseId_/edit',
-    path: '/party/$partyId/expense/$expenseId/edit',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute =
-  PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport.update({
-    id: '/expense-templates_/$templateId',
-    path: '/expense-templates/$templateId',
-    getParentRoute: () => PartyPartyIdSettingsRouteRoute,
-  } as any)
+const PartyPartyIdExpenseExpenseIdRouteRoute = PartyPartyIdExpenseExpenseIdRouteRouteImport.update({
+  id: '/party_/$partyId/expense/$expenseId',
+  path: '/party/$partyId/expense/$expenseId',
+  getParentRoute: () => rootRouteImport
+} as any)
+const PartyPartyIdSettingsIndexRoute = PartyPartyIdSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PartyPartyIdSettingsRouteRoute
+} as any)
+const PartyPartyIdSettingsDetailsRoute = PartyPartyIdSettingsDetailsRouteImport.update({
+  id: '/details',
+  path: '/details',
+  getParentRoute: () => PartyPartyIdSettingsRouteRoute
+} as any)
+const PartyPartyIdSettingsExpenseTemplatesRoute = PartyPartyIdSettingsExpenseTemplatesRouteImport.update({
+  id: '/expense-templates',
+  path: '/expense-templates',
+  getParentRoute: () => PartyPartyIdSettingsRouteRoute
+} as any)
+const PartyPartyIdSettingsParticipantsRoute = PartyPartyIdSettingsParticipantsRouteImport.update({
+  id: '/participants',
+  path: '/participants',
+  getParentRoute: () => PartyPartyIdSettingsRouteRoute
+} as any)
+const PartyPartyIdExpenseExpenseIdEditRouteRoute = PartyPartyIdExpenseExpenseIdEditRouteRouteImport.update({
+  id: '/party_/$partyId/expense/$expenseId_/edit',
+  path: '/party/$partyId/expense/$expenseId/edit',
+  getParentRoute: () => rootRouteImport
+} as any)
+const PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute = PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport.update({
+  id: '/expense-templates_/$templateId',
+  path: '/expense-templates/$templateId',
+  getParentRoute: () => PartyPartyIdSettingsRouteRoute
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
   '/about': typeof AboutRouteRoute
-  '/new': typeof NewRouteRoute
-  '/support': typeof SupportRouteRoute
-  '/terms': typeof TermsRouteRoute
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
+  '/new': typeof NewRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRouteRoute
+  '/terms': typeof TermsRouteRoute
+  '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
-  '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
-  '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
-  '/party/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
-  '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/settings/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party/$partyId/add': typeof PartyPartyIdAddRoute
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
+  '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
+  '/party/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
   '/party/$partyId/share': typeof PartyPartyIdShareRoute
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
+  '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party/$partyId/who': typeof PartyPartyIdWhoRoute
   '/party/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
+  '/party/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
-  '/party/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/expense/$expenseId/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party/$partyId/settings/expense-templates/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof AboutRouteRoute
-  '/new': typeof NewRouteRoute
-  '/support': typeof SupportRouteRoute
-  '/terms': typeof TermsRouteRoute
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
+  '/new': typeof NewRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRouteRoute
+  '/terms': typeof TermsRouteRoute
+  '/': typeof HomeIndexRoute
+  '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
-  '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
-  '/': typeof HomeIndexRoute
-  '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
-  '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/settings/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party/$partyId/add': typeof PartyPartyIdAddRoute
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
+  '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
   '/party/$partyId/share': typeof PartyPartyIdShareRoute
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
+  '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party/$partyId/who': typeof PartyPartyIdWhoRoute
   '/party/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
+  '/party/$partyId/settings': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
-  '/party/$partyId/settings': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/expense/$expenseId/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party/$partyId/settings/expense-templates/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
+  '__root__': typeof rootRouteImport
   '/_home': typeof HomeRouteRouteWithChildren
   '/about': typeof AboutRouteRoute
-  '/new': typeof NewRouteRoute
-  '/support': typeof SupportRouteRoute
-  '/terms': typeof TermsRouteRoute
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
+  '/new': typeof NewRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/support': typeof SupportRouteRoute
+  '/terms': typeof TermsRouteRoute
+  '/_home/': typeof HomeIndexRoute
+  '/about_/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate_/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
-  '/about_/third-party-licenses': typeof AboutThirdPartyLicensesRoute
-  '/_home/': typeof HomeIndexRoute
-  '/party_/$partyId/pay': typeof PartyPartyIdPayRouteRoute
-  '/party_/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
-  '/party_/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/_home/settings_/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party_/$partyId/add': typeof PartyPartyIdAddRoute
   '/party_/$partyId/continue': typeof PartyPartyIdContinueRoute
+  '/party_/$partyId/pay': typeof PartyPartyIdPayRouteRoute
+  '/party_/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
   '/party_/$partyId/share': typeof PartyPartyIdShareRoute
   '/party_/$partyId/stats': typeof PartyPartyIdStatsRoute
+  '/party_/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party_/$partyId/who': typeof PartyPartyIdWhoRoute
   '/party_/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
+  '/party_/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party_/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party_/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party_/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
-  '/party_/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party_/$partyId/expense/$expenseId_/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party_/$partyId/settings/expense-templates_/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
@@ -307,96 +298,96 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/new'
-    | '/support'
-    | '/terms'
     | '/archived'
     | '/join'
+    | '/new'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/support'
+    | '/terms'
+    | '/about/third-party-licenses'
     | '/migrate/tricount'
     | '/party/$partyId'
-    | '/about/third-party-licenses'
-    | '/party/$partyId/pay'
-    | '/party/$partyId/settings'
-    | '/party/$partyId/transfer-debt'
     | '/settings/cloud-sync'
     | '/party/$partyId/add'
     | '/party/$partyId/continue'
+    | '/party/$partyId/pay'
+    | '/party/$partyId/settings'
     | '/party/$partyId/share'
     | '/party/$partyId/stats'
+    | '/party/$partyId/transfer-debt'
     | '/party/$partyId/who'
     | '/party/$partyId/expense/$expenseId'
+    | '/party/$partyId/settings/'
     | '/party/$partyId/settings/details'
     | '/party/$partyId/settings/expense-templates'
     | '/party/$partyId/settings/participants'
-    | '/party/$partyId/settings/'
     | '/party/$partyId/expense/$expenseId/edit'
     | '/party/$partyId/settings/expense-templates/$templateId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
-    | '/new'
-    | '/support'
-    | '/terms'
     | '/archived'
     | '/join'
+    | '/new'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/support'
+    | '/terms'
+    | '/'
+    | '/about/third-party-licenses'
     | '/migrate/tricount'
     | '/party/$partyId'
-    | '/about/third-party-licenses'
-    | '/'
-    | '/party/$partyId/pay'
-    | '/party/$partyId/transfer-debt'
     | '/settings/cloud-sync'
     | '/party/$partyId/add'
     | '/party/$partyId/continue'
+    | '/party/$partyId/pay'
     | '/party/$partyId/share'
     | '/party/$partyId/stats'
+    | '/party/$partyId/transfer-debt'
     | '/party/$partyId/who'
     | '/party/$partyId/expense/$expenseId'
+    | '/party/$partyId/settings'
     | '/party/$partyId/settings/details'
     | '/party/$partyId/settings/expense-templates'
     | '/party/$partyId/settings/participants'
-    | '/party/$partyId/settings'
     | '/party/$partyId/expense/$expenseId/edit'
     | '/party/$partyId/settings/expense-templates/$templateId'
   id:
     | '__root__'
     | '/_home'
     | '/about'
-    | '/new'
-    | '/support'
-    | '/terms'
     | '/archived'
     | '/join'
+    | '/new'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/support'
+    | '/terms'
+    | '/_home/'
+    | '/about_/third-party-licenses'
     | '/migrate_/tricount'
     | '/party/$partyId'
-    | '/about_/third-party-licenses'
-    | '/_home/'
-    | '/party_/$partyId/pay'
-    | '/party_/$partyId/settings'
-    | '/party_/$partyId/transfer-debt'
     | '/_home/settings_/cloud-sync'
     | '/party_/$partyId/add'
     | '/party_/$partyId/continue'
+    | '/party_/$partyId/pay'
+    | '/party_/$partyId/settings'
     | '/party_/$partyId/share'
     | '/party_/$partyId/stats'
+    | '/party_/$partyId/transfer-debt'
     | '/party_/$partyId/who'
     | '/party_/$partyId/expense/$expenseId'
+    | '/party_/$partyId/settings/'
     | '/party_/$partyId/settings/details'
     | '/party_/$partyId/settings/expense-templates'
     | '/party_/$partyId/settings/participants'
-    | '/party_/$partyId/settings/'
     | '/party_/$partyId/expense/$expenseId_/edit'
     | '/party_/$partyId/settings/expense-templates_/$templateId'
   fileRoutesById: FileRoutesById
@@ -404,250 +395,28 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   HomeRouteRoute: typeof HomeRouteRouteWithChildren
   AboutRouteRoute: typeof AboutRouteRoute
-  NewRouteRoute: typeof NewRouteRoute
-  SupportRouteRoute: typeof SupportRouteRoute
-  TermsRouteRoute: typeof TermsRouteRoute
   ArchivedRoute: typeof ArchivedRoute
   JoinRoute: typeof JoinRoute
+  NewRouteRoute: typeof NewRouteRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RedeemRoute: typeof RedeemRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
+  SupportRouteRoute: typeof SupportRouteRoute
+  TermsRouteRoute: typeof TermsRouteRoute
+  AboutThirdPartyLicensesRoute: typeof AboutThirdPartyLicensesRoute
   MigrateTricountRouteRoute: typeof MigrateTricountRouteRoute
   PartyPartyIdRouteRoute: typeof PartyPartyIdRouteRoute
-  AboutThirdPartyLicensesRoute: typeof AboutThirdPartyLicensesRoute
-  PartyPartyIdPayRouteRoute: typeof PartyPartyIdPayRouteRoute
-  PartyPartyIdSettingsRouteRoute: typeof PartyPartyIdSettingsRouteRouteWithChildren
-  PartyPartyIdTransferDebtRouteRoute: typeof PartyPartyIdTransferDebtRouteRoute
   PartyPartyIdAddRoute: typeof PartyPartyIdAddRoute
   PartyPartyIdContinueRoute: typeof PartyPartyIdContinueRoute
+  PartyPartyIdPayRouteRoute: typeof PartyPartyIdPayRouteRoute
+  PartyPartyIdSettingsRouteRoute: typeof PartyPartyIdSettingsRouteRouteWithChildren
   PartyPartyIdShareRoute: typeof PartyPartyIdShareRoute
   PartyPartyIdStatsRoute: typeof PartyPartyIdStatsRoute
+  PartyPartyIdTransferDebtRouteRoute: typeof PartyPartyIdTransferDebtRouteRoute
   PartyPartyIdWhoRoute: typeof PartyPartyIdWhoRoute
   PartyPartyIdExpenseExpenseIdRouteRoute: typeof PartyPartyIdExpenseExpenseIdRouteRoute
   PartyPartyIdExpenseExpenseIdEditRouteRoute: typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
-}
-
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/_home': {
-      id: '/_home'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof HomeRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/archived': {
-      id: '/archived'
-      path: '/archived'
-      fullPath: '/archived'
-      preLoaderRoute: typeof ArchivedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/join': {
-      id: '/join'
-      path: '/join'
-      fullPath: '/join'
-      preLoaderRoute: typeof JoinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/new': {
-      id: '/new'
-      path: '/new'
-      fullPath: '/new'
-      preLoaderRoute: typeof NewRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy-policy': {
-      id: '/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof PrivacyPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/redeem': {
-      id: '/redeem'
-      path: '/redeem'
-      fullPath: '/redeem'
-      preLoaderRoute: typeof RedeemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_home/': {
-      id: '/_home/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof HomeIndexRouteImport
-      parentRoute: typeof HomeRouteRoute
-    }
-    '/about_/third-party-licenses': {
-      id: '/about_/third-party-licenses'
-      path: '/about/third-party-licenses'
-      fullPath: '/about/third-party-licenses'
-      preLoaderRoute: typeof AboutThirdPartyLicensesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/migrate_/tricount': {
-      id: '/migrate_/tricount'
-      path: '/migrate/tricount'
-      fullPath: '/migrate/tricount'
-      preLoaderRoute: typeof MigrateTricountRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party/$partyId': {
-      id: '/party/$partyId'
-      path: '/party/$partyId'
-      fullPath: '/party/$partyId'
-      preLoaderRoute: typeof PartyPartyIdRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_home/settings_/cloud-sync': {
-      id: '/_home/settings_/cloud-sync'
-      path: '/settings/cloud-sync'
-      fullPath: '/settings/cloud-sync'
-      preLoaderRoute: typeof HomeSettingsCloudSyncRouteImport
-      parentRoute: typeof HomeRouteRoute
-    }
-    '/party_/$partyId/add': {
-      id: '/party_/$partyId/add'
-      path: '/party/$partyId/add'
-      fullPath: '/party/$partyId/add'
-      preLoaderRoute: typeof PartyPartyIdAddRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/continue': {
-      id: '/party_/$partyId/continue'
-      path: '/party/$partyId/continue'
-      fullPath: '/party/$partyId/continue'
-      preLoaderRoute: typeof PartyPartyIdContinueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/pay': {
-      id: '/party_/$partyId/pay'
-      path: '/party/$partyId/pay'
-      fullPath: '/party/$partyId/pay'
-      preLoaderRoute: typeof PartyPartyIdPayRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/settings': {
-      id: '/party_/$partyId/settings'
-      path: '/party/$partyId/settings'
-      fullPath: '/party/$partyId/settings'
-      preLoaderRoute: typeof PartyPartyIdSettingsRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/share': {
-      id: '/party_/$partyId/share'
-      path: '/party/$partyId/share'
-      fullPath: '/party/$partyId/share'
-      preLoaderRoute: typeof PartyPartyIdShareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/stats': {
-      id: '/party_/$partyId/stats'
-      path: '/party/$partyId/stats'
-      fullPath: '/party/$partyId/stats'
-      preLoaderRoute: typeof PartyPartyIdStatsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/transfer-debt': {
-      id: '/party_/$partyId/transfer-debt'
-      path: '/party/$partyId/transfer-debt'
-      fullPath: '/party/$partyId/transfer-debt'
-      preLoaderRoute: typeof PartyPartyIdTransferDebtRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/who': {
-      id: '/party_/$partyId/who'
-      path: '/party/$partyId/who'
-      fullPath: '/party/$partyId/who'
-      preLoaderRoute: typeof PartyPartyIdWhoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/expense/$expenseId': {
-      id: '/party_/$partyId/expense/$expenseId'
-      path: '/party/$partyId/expense/$expenseId'
-      fullPath: '/party/$partyId/expense/$expenseId'
-      preLoaderRoute: typeof PartyPartyIdExpenseExpenseIdRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/settings/': {
-      id: '/party_/$partyId/settings/'
-      path: '/'
-      fullPath: '/party/$partyId/settings/'
-      preLoaderRoute: typeof PartyPartyIdSettingsIndexRouteImport
-      parentRoute: typeof PartyPartyIdSettingsRouteRoute
-    }
-    '/party_/$partyId/settings/details': {
-      id: '/party_/$partyId/settings/details'
-      path: '/details'
-      fullPath: '/party/$partyId/settings/details'
-      preLoaderRoute: typeof PartyPartyIdSettingsDetailsRouteImport
-      parentRoute: typeof PartyPartyIdSettingsRouteRoute
-    }
-    '/party_/$partyId/settings/expense-templates': {
-      id: '/party_/$partyId/settings/expense-templates'
-      path: '/expense-templates'
-      fullPath: '/party/$partyId/settings/expense-templates'
-      preLoaderRoute: typeof PartyPartyIdSettingsExpenseTemplatesRouteImport
-      parentRoute: typeof PartyPartyIdSettingsRouteRoute
-    }
-    '/party_/$partyId/settings/participants': {
-      id: '/party_/$partyId/settings/participants'
-      path: '/participants'
-      fullPath: '/party/$partyId/settings/participants'
-      preLoaderRoute: typeof PartyPartyIdSettingsParticipantsRouteImport
-      parentRoute: typeof PartyPartyIdSettingsRouteRoute
-    }
-    '/party_/$partyId/expense/$expenseId_/edit': {
-      id: '/party_/$partyId/expense/$expenseId_/edit'
-      path: '/party/$partyId/expense/$expenseId/edit'
-      fullPath: '/party/$partyId/expense/$expenseId/edit'
-      preLoaderRoute: typeof PartyPartyIdExpenseExpenseIdEditRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/party_/$partyId/settings/expense-templates_/$templateId': {
-      id: '/party_/$partyId/settings/expense-templates_/$templateId'
-      path: '/expense-templates/$templateId'
-      fullPath: '/party/$partyId/settings/expense-templates/$templateId'
-      preLoaderRoute: typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport
-      parentRoute: typeof PartyPartyIdSettingsRouteRoute
-    }
-  }
 }
 
 interface HomeRouteRouteChildren {
@@ -660,63 +429,274 @@ const HomeRouteRouteChildren: HomeRouteRouteChildren = {
   HomeSettingsCloudSyncRoute: HomeSettingsCloudSyncRoute,
 }
 
-const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
-  HomeRouteRouteChildren,
-)
+const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(HomeRouteRouteChildren)
 
 interface PartyPartyIdSettingsRouteRouteChildren {
+  PartyPartyIdSettingsIndexRoute: typeof PartyPartyIdSettingsIndexRoute
   PartyPartyIdSettingsDetailsRoute: typeof PartyPartyIdSettingsDetailsRoute
   PartyPartyIdSettingsExpenseTemplatesRoute: typeof PartyPartyIdSettingsExpenseTemplatesRoute
   PartyPartyIdSettingsParticipantsRoute: typeof PartyPartyIdSettingsParticipantsRoute
-  PartyPartyIdSettingsIndexRoute: typeof PartyPartyIdSettingsIndexRoute
   PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute: typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
 
-const PartyPartyIdSettingsRouteRouteChildren: PartyPartyIdSettingsRouteRouteChildren =
-  {
-    PartyPartyIdSettingsDetailsRoute: PartyPartyIdSettingsDetailsRoute,
-    PartyPartyIdSettingsExpenseTemplatesRoute:
-      PartyPartyIdSettingsExpenseTemplatesRoute,
-    PartyPartyIdSettingsParticipantsRoute:
-      PartyPartyIdSettingsParticipantsRoute,
-    PartyPartyIdSettingsIndexRoute: PartyPartyIdSettingsIndexRoute,
-    PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute:
-      PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute,
-  }
+const PartyPartyIdSettingsRouteRouteChildren: PartyPartyIdSettingsRouteRouteChildren = {
+  PartyPartyIdSettingsIndexRoute: PartyPartyIdSettingsIndexRoute,
+  PartyPartyIdSettingsDetailsRoute: PartyPartyIdSettingsDetailsRoute,
+  PartyPartyIdSettingsExpenseTemplatesRoute: PartyPartyIdSettingsExpenseTemplatesRoute,
+  PartyPartyIdSettingsParticipantsRoute: PartyPartyIdSettingsParticipantsRoute,
+  PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute: PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute,
+}
 
-const PartyPartyIdSettingsRouteRouteWithChildren =
-  PartyPartyIdSettingsRouteRoute._addFileChildren(
-    PartyPartyIdSettingsRouteRouteChildren,
-  )
+const PartyPartyIdSettingsRouteRouteWithChildren = PartyPartyIdSettingsRouteRoute._addFileChildren(PartyPartyIdSettingsRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   HomeRouteRoute: HomeRouteRouteWithChildren,
   AboutRouteRoute: AboutRouteRoute,
-  NewRouteRoute: NewRouteRoute,
-  SupportRouteRoute: SupportRouteRoute,
-  TermsRouteRoute: TermsRouteRoute,
   ArchivedRoute: ArchivedRoute,
   JoinRoute: JoinRoute,
+  NewRouteRoute: NewRouteRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RedeemRoute: RedeemRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
+  SupportRouteRoute: SupportRouteRoute,
+  TermsRouteRoute: TermsRouteRoute,
+  AboutThirdPartyLicensesRoute: AboutThirdPartyLicensesRoute,
   MigrateTricountRouteRoute: MigrateTricountRouteRoute,
   PartyPartyIdRouteRoute: PartyPartyIdRouteRoute,
-  AboutThirdPartyLicensesRoute: AboutThirdPartyLicensesRoute,
-  PartyPartyIdPayRouteRoute: PartyPartyIdPayRouteRoute,
-  PartyPartyIdSettingsRouteRoute: PartyPartyIdSettingsRouteRouteWithChildren,
-  PartyPartyIdTransferDebtRouteRoute: PartyPartyIdTransferDebtRouteRoute,
   PartyPartyIdAddRoute: PartyPartyIdAddRoute,
   PartyPartyIdContinueRoute: PartyPartyIdContinueRoute,
+  PartyPartyIdPayRouteRoute: PartyPartyIdPayRouteRoute,
+  PartyPartyIdSettingsRouteRoute: PartyPartyIdSettingsRouteRouteWithChildren,
   PartyPartyIdShareRoute: PartyPartyIdShareRoute,
   PartyPartyIdStatsRoute: PartyPartyIdStatsRoute,
+  PartyPartyIdTransferDebtRouteRoute: PartyPartyIdTransferDebtRouteRoute,
   PartyPartyIdWhoRoute: PartyPartyIdWhoRoute,
-  PartyPartyIdExpenseExpenseIdRouteRoute:
-    PartyPartyIdExpenseExpenseIdRouteRoute,
-  PartyPartyIdExpenseExpenseIdEditRouteRoute:
-    PartyPartyIdExpenseExpenseIdEditRouteRoute,
+  PartyPartyIdExpenseExpenseIdRouteRoute: PartyPartyIdExpenseExpenseIdRouteRoute,
+  PartyPartyIdExpenseExpenseIdEditRouteRoute: PartyPartyIdExpenseExpenseIdEditRouteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+declare module '@trizum/router' {
+  interface FileRoutesByPath {
+    '/_home': {
+          id: '/_home'
+          path: ''
+          fullPath: '/'
+          preLoaderRoute: typeof HomeRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/about': {
+          id: '/about'
+          path: '/about'
+          fullPath: '/about'
+          preLoaderRoute: typeof AboutRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/archived': {
+          id: '/archived'
+          path: '/archived'
+          fullPath: '/archived'
+          preLoaderRoute: typeof ArchivedRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/join': {
+          id: '/join'
+          path: '/join'
+          fullPath: '/join'
+          preLoaderRoute: typeof JoinRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/new': {
+          id: '/new'
+          path: '/new'
+          fullPath: '/new'
+          preLoaderRoute: typeof NewRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/privacy-policy': {
+          id: '/privacy-policy'
+          path: '/privacy-policy'
+          fullPath: '/privacy-policy'
+          preLoaderRoute: typeof PrivacyPolicyRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/redeem': {
+          id: '/redeem'
+          path: '/redeem'
+          fullPath: '/redeem'
+          preLoaderRoute: typeof RedeemRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/reset-password': {
+          id: '/reset-password'
+          path: '/reset-password'
+          fullPath: '/reset-password'
+          preLoaderRoute: typeof ResetPasswordRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/settings': {
+          id: '/settings'
+          path: '/settings'
+          fullPath: '/settings'
+          preLoaderRoute: typeof SettingsRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/support': {
+          id: '/support'
+          path: '/support'
+          fullPath: '/support'
+          preLoaderRoute: typeof SupportRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/terms': {
+          id: '/terms'
+          path: '/terms'
+          fullPath: '/terms'
+          preLoaderRoute: typeof TermsRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/_home/': {
+          id: '/_home/'
+          path: '/'
+          fullPath: '/'
+          preLoaderRoute: typeof HomeIndexRouteImport
+          parentRoute: typeof HomeRouteRoute
+        }
+    '/about_/third-party-licenses': {
+          id: '/about_/third-party-licenses'
+          path: '/about/third-party-licenses'
+          fullPath: '/about/third-party-licenses'
+          preLoaderRoute: typeof AboutThirdPartyLicensesRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/migrate_/tricount': {
+          id: '/migrate_/tricount'
+          path: '/migrate/tricount'
+          fullPath: '/migrate/tricount'
+          preLoaderRoute: typeof MigrateTricountRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party/$partyId': {
+          id: '/party/$partyId'
+          path: '/party/$partyId'
+          fullPath: '/party/$partyId'
+          preLoaderRoute: typeof PartyPartyIdRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/_home/settings_/cloud-sync': {
+          id: '/_home/settings_/cloud-sync'
+          path: '/settings/cloud-sync'
+          fullPath: '/settings/cloud-sync'
+          preLoaderRoute: typeof HomeSettingsCloudSyncRouteImport
+          parentRoute: typeof HomeRouteRoute
+        }
+    '/party_/$partyId/add': {
+          id: '/party_/$partyId/add'
+          path: '/party/$partyId/add'
+          fullPath: '/party/$partyId/add'
+          preLoaderRoute: typeof PartyPartyIdAddRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/continue': {
+          id: '/party_/$partyId/continue'
+          path: '/party/$partyId/continue'
+          fullPath: '/party/$partyId/continue'
+          preLoaderRoute: typeof PartyPartyIdContinueRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/pay': {
+          id: '/party_/$partyId/pay'
+          path: '/party/$partyId/pay'
+          fullPath: '/party/$partyId/pay'
+          preLoaderRoute: typeof PartyPartyIdPayRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/settings': {
+          id: '/party_/$partyId/settings'
+          path: '/party/$partyId/settings'
+          fullPath: '/party/$partyId/settings'
+          preLoaderRoute: typeof PartyPartyIdSettingsRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/share': {
+          id: '/party_/$partyId/share'
+          path: '/party/$partyId/share'
+          fullPath: '/party/$partyId/share'
+          preLoaderRoute: typeof PartyPartyIdShareRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/stats': {
+          id: '/party_/$partyId/stats'
+          path: '/party/$partyId/stats'
+          fullPath: '/party/$partyId/stats'
+          preLoaderRoute: typeof PartyPartyIdStatsRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/transfer-debt': {
+          id: '/party_/$partyId/transfer-debt'
+          path: '/party/$partyId/transfer-debt'
+          fullPath: '/party/$partyId/transfer-debt'
+          preLoaderRoute: typeof PartyPartyIdTransferDebtRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/who': {
+          id: '/party_/$partyId/who'
+          path: '/party/$partyId/who'
+          fullPath: '/party/$partyId/who'
+          preLoaderRoute: typeof PartyPartyIdWhoRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/expense/$expenseId': {
+          id: '/party_/$partyId/expense/$expenseId'
+          path: '/party/$partyId/expense/$expenseId'
+          fullPath: '/party/$partyId/expense/$expenseId'
+          preLoaderRoute: typeof PartyPartyIdExpenseExpenseIdRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/settings/': {
+          id: '/party_/$partyId/settings/'
+          path: '/'
+          fullPath: '/party/$partyId/settings/'
+          preLoaderRoute: typeof PartyPartyIdSettingsIndexRouteImport
+          parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+    '/party_/$partyId/settings/details': {
+          id: '/party_/$partyId/settings/details'
+          path: '/details'
+          fullPath: '/party/$partyId/settings/details'
+          preLoaderRoute: typeof PartyPartyIdSettingsDetailsRouteImport
+          parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+    '/party_/$partyId/settings/expense-templates': {
+          id: '/party_/$partyId/settings/expense-templates'
+          path: '/expense-templates'
+          fullPath: '/party/$partyId/settings/expense-templates'
+          preLoaderRoute: typeof PartyPartyIdSettingsExpenseTemplatesRouteImport
+          parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+    '/party_/$partyId/settings/participants': {
+          id: '/party_/$partyId/settings/participants'
+          path: '/participants'
+          fullPath: '/party/$partyId/settings/participants'
+          preLoaderRoute: typeof PartyPartyIdSettingsParticipantsRouteImport
+          parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+    '/party_/$partyId/expense/$expenseId_/edit': {
+          id: '/party_/$partyId/expense/$expenseId_/edit'
+          path: '/party/$partyId/expense/$expenseId/edit'
+          fullPath: '/party/$partyId/expense/$expenseId/edit'
+          preLoaderRoute: typeof PartyPartyIdExpenseExpenseIdEditRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/settings/expense-templates_/$templateId': {
+          id: '/party_/$partyId/settings/expense-templates_/$templateId'
+          path: '/expense-templates/$templateId'
+          fullPath: '/party/$partyId/settings/expense-templates/$templateId'
+          preLoaderRoute: typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport
+          parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+  }
+}

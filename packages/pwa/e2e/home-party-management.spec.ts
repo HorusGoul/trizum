@@ -70,7 +70,7 @@ test.describe("Home party management", () => {
     await test.step("show only active parties on the home screen", async () => {
       await harness.navigate("/");
 
-      const partyCards = page.locator('[data-testid="party-list-card"]');
+      const partyCards = homePage.partyCards;
 
       await expect(partyCards).toHaveCount(2);
       await expect(partyCards.nth(0)).toContainText("Pinned dinner club");
@@ -85,7 +85,7 @@ test.describe("Home party management", () => {
     });
 
     await test.step("clicking the card surface still opens the party", async () => {
-      const partyCards = page.locator('[data-testid="party-list-card"]');
+      const partyCards = homePage.partyCards;
 
       await partyCards.nth(1).click();
       await expect(page).toHaveURL(new RegExp(partyIds.recentPartyId));
@@ -95,7 +95,7 @@ test.describe("Home party management", () => {
     });
 
     await test.step("show the desktop action button only while the card is hovered", async () => {
-      const recentPartyCard = page.locator('[data-testid="party-list-card"]').nth(1);
+      const recentPartyCard = homePage.partyCards.nth(1);
 
       const recentPartyActionButton = recentPartyCard.getByRole("button", {
         name: "Party actions",
@@ -120,17 +120,13 @@ test.describe("Home party management", () => {
       await homePage.openArchivedParties();
 
       await expect(page).toHaveURL(/\/archived(?:\?.*)?$/);
-      await expect(page.locator('[data-testid="party-list-card"]')).toHaveCount(1);
-      await expect(page.locator('[data-testid="party-list-card"]').nth(0)).toContainText(
-        "Archived picnic",
-      );
-      await expect(page.locator('[data-testid="party-list-card"]').nth(0)).not.toContainText(
-        "Last used",
-      );
+      await expect(homePage.partyCards).toHaveCount(1);
+      await expect(homePage.partyCards.nth(0)).toContainText("Archived picnic");
+      await expect(homePage.partyCards.nth(0)).not.toContainText("Last used");
     });
 
     await test.step("restore an archived party back to the home screen", async () => {
-      const archivedPartyCard = page.locator('[data-testid="party-list-card"]').nth(0);
+      const archivedPartyCard = homePage.partyCards.nth(0);
 
       const archivedPartyActionButton = archivedPartyCard.getByRole("button", {
         name: "Party actions",
@@ -149,7 +145,7 @@ test.describe("Home party management", () => {
 
       await harness.navigate("/");
 
-      const partyCards = page.locator('[data-testid="party-list-card"]');
+      const partyCards = homePage.partyCards;
 
       await expect(homePage.partyCard(/Archived picnic/)).toBeVisible();
       await expect(partyCards).toHaveCount(3);
