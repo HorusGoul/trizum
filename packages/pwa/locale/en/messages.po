@@ -89,11 +89,11 @@ msgid "{message}"
 msgstr "{message}"
 
 #: src/components/PaymentMethodEditorRow.tsx:164
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:107
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:120
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
-#: src/lib/paymentMethods.ts:149
+#: src/lib/paymentMethods.ts:259
 msgid "{methodName} details must be 1000 characters or fewer."
 msgstr "{methodName} details must be 1000 characters or fewer."
 
@@ -1130,7 +1130,7 @@ msgstr "Contributors"
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:143
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:156
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
@@ -1139,7 +1139,7 @@ msgid "Copy code"
 msgstr "Copy code"
 
 #: src/components/PaymentMethodEditorRow.tsx:99
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:81
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:94
 msgid "Copy details"
 msgstr "Copy details"
 
@@ -1614,7 +1614,7 @@ msgstr "Enjoy trizum ad-free"
 msgid "Enter a party link or code to join"
 msgstr "Enter a party link or code to join"
 
-#: src/lib/paymentMethods.ts:123
+#: src/lib/paymentMethods.ts:233
 msgid "Enter a valid $Cashtag or Cash App profile link."
 msgstr "Enter a valid $Cashtag or Cash App profile link."
 
@@ -1622,15 +1622,15 @@ msgstr "Enter a valid $Cashtag or Cash App profile link."
 msgid "Enter a valid Bizum phone number, including the country code."
 msgstr "Enter a valid Bizum phone number, including the country code."
 
-#: src/lib/paymentMethods.ts:140
+#: src/lib/paymentMethods.ts:250
 msgid "Enter a valid Bizum phone number."
 msgstr "Enter a valid Bizum phone number."
 
-#: src/lib/paymentMethods.ts:120
+#: src/lib/paymentMethods.ts:230
 msgid "Enter a valid PayPal.Me username or profile link."
 msgstr "Enter a valid PayPal.Me username or profile link."
 
-#: src/lib/paymentMethods.ts:121
+#: src/lib/paymentMethods.ts:231
 msgid "Enter a valid Revtag or Revolut.me profile link."
 msgstr "Enter a valid Revtag or Revolut.me profile link."
 
@@ -1638,7 +1638,7 @@ msgstr "Enter a valid Revtag or Revolut.me profile link."
 msgid "Enter a valid username or a profile link for this payment service."
 msgstr "Enter a valid username or a profile link for this payment service."
 
-#: src/lib/paymentMethods.ts:122
+#: src/lib/paymentMethods.ts:232
 msgid "Enter a valid Venmo username or profile link."
 msgstr "Enter a valid Venmo username or profile link."
 
@@ -1876,7 +1876,7 @@ msgstr "Fixed rate"
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:28
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:41
 msgid "Follow these instructions to arrange payment."
 msgstr "Follow these instructions to arrange payment."
 
@@ -2045,7 +2045,7 @@ msgstr "Hide the blank option when adding an expense."
 msgid "Hold for payment method actions"
 msgstr "Hold for payment method actions"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:74
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:87
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
@@ -2792,7 +2792,7 @@ msgstr "Older parties stay tucked away, not gone"
 msgid "Omani Rial"
 msgstr "Omani Rial"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:65
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:78
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
@@ -2842,8 +2842,8 @@ msgstr "Only use custom templates?"
 msgid "Only your own debt can be transferred"
 msgstr "Only your own debt can be transferred"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:89
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:123
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:102
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:136
 msgid "Open {methodName}"
 msgstr "Open {methodName}"
 
@@ -4143,11 +4143,11 @@ msgstr "Tanzanian Shilling"
 msgid "Tap to change"
 msgstr "Tap to change"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:25
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:38
 msgid "Tap to copy the phone number and pay through Bizum using your bank app."
 msgstr "Tap to copy the phone number and pay through Bizum using your bank app."
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:23
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:36
 msgid "Tap to open {methodName} and pay."
 msgstr "Tap to open {methodName} and pay."
 
@@ -4206,7 +4206,7 @@ msgstr "Thank you for using trizum. Your feedback helps us improve!"
 msgid "The app works offline too!"
 msgstr "The app works offline too!"
 
-#: src/lib/paymentMethods.ts:134
+#: src/lib/paymentMethods.ts:244
 msgid "The Bizum phone number must be 20 characters or fewer."
 msgstr "The Bizum phone number must be 20 characters or fewer."
 
@@ -4689,7 +4689,7 @@ msgstr "Use personal mode to filter only your expenses."
 msgid "Use the Service to store or distribute unlawful or infringing content"
 msgstr "Use the Service to store or distribute unlawful or infringing content"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:27
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:40
 msgid "Use these bank details to make a transfer."
 msgstr "Use these bank details to make a transfer."
 
