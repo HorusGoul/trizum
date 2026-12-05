@@ -24,7 +24,7 @@ function topLevelNames(statement: any): Array<string> {
 }
 
 /** Parse errors, bindings, and export names of an emitted module. */
-function moduleShape(code: string | null) {
+function inspectEmittedModule(code: string | null) {
   const parsed = parseSync("emitted.tsx", code ?? "");
   const program = parsed.program as any;
   const errors = parsed.errors.map((error) => error.message);
@@ -141,7 +141,7 @@ describe("compileReferenceRoute", () => {
 
     const result = compileReferenceRoute(source, "/app/src/routes/method.tsx");
 
-    expect(moduleShape(result).errors).toEqual([]);
+    expect(inspectEmittedModule(result).errors).toEqual([]);
     expect(result).toContain(
       "component: lazyRouteComponent(() => import('./method.tsx?tsr-split=component'), 'component')",
     );
@@ -155,7 +155,7 @@ describe("compileReferenceRoute", () => {
     ]) {
       const result = compileReferenceRoute(methodRoute(method), "/app/src/routes/method.tsx");
 
-      expect(moduleShape(result).errors).toEqual([]);
+      expect(inspectEmittedModule(result).errors).toEqual([]);
       expect(result).toContain("component: lazyRouteComponent(");
     }
   });
@@ -327,7 +327,7 @@ export const Route = createFileRoute('/imported')({ component })
 
     const result = compileReferenceRoute(source, "/app/src/routes/imported.tsx");
 
-    expect(moduleShape(result).errors).toEqual([]);
+    expect(inspectEmittedModule(result).errors).toEqual([]);
     expect(result).toContain(
       "component: lazyRouteComponent(() => import('./imported.tsx?tsr-split=component'), 'component')",
     );
@@ -375,11 +375,11 @@ describe("compileVirtualRoute", () => {
     const source = methodRoute(`component() { return <main>${methodBody}</main> }`);
 
     const result = compileVirtualRoute(source, "/app/src/routes/method.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
     const init = exportedInit(result, "component");
 
-    expect(shape.errors).toEqual([]);
-    expect(shape.exports).toEqual(["component"]);
+    expect(emitted.errors).toEqual([]);
+    expect(emitted.exports).toEqual(["component"]);
     expect(init?.type).toBe("FunctionExpression");
     expect(result).toContain(methodBody);
   });
@@ -408,7 +408,7 @@ describe("compileVirtualRoute", () => {
 
       const init = exportedInit(result, "component");
 
-      expect(moduleShape(result).errors).toEqual([]);
+      expect(inspectEmittedModule(result).errors).toEqual([]);
       expect(init?.type).toBe("FunctionExpression");
       expect(init?.async).toBe(form.async);
       expect(init?.generator).toBe(form.star);
@@ -423,7 +423,7 @@ describe("compileVirtualRoute", () => {
     const result = compileVirtualRoute(source, "/app/src/routes/method.tsx", "component");
     const init = exportedInit(result, "component");
 
-    expect(moduleShape(result).errors).toEqual([]);
+    expect(inspectEmittedModule(result).errors).toEqual([]);
     expect(init?.type).toBe("FunctionExpression");
     expect(init?.typeParameters).toBeTruthy();
     expect(init?.returnType).toBeTruthy();
@@ -443,10 +443,10 @@ function Wrapper(props: { inner: () => unknown }) {
 `;
 
     const result = compileVirtualRoute(source, "/app/src/routes/wrapped.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
 
-    expect(shape.errors).toEqual([]);
-    expect(occurrences(shape.exports, "component")).toBe(1);
+    expect(emitted.errors).toEqual([]);
+    expect(occurrences(emitted.exports, "component")).toBe(1);
     expect(result).toContain(
       "const $$component = function () { return <Wrapper inner={component} /> }",
     );
@@ -573,11 +573,11 @@ function Wrapper(props: { inner: () => unknown }) {
 `;
 
     const result = compileVirtualRoute(source, "/app/src/routes/wrapped.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
 
-    expect(shape.errors).toEqual([]);
-    expect(occurrences(shape.bindings, "component")).toBe(1);
-    expect(occurrences(shape.exports, "component")).toBe(1);
+    expect(emitted.errors).toEqual([]);
+    expect(occurrences(emitted.bindings, "component")).toBe(1);
+    expect(occurrences(emitted.exports, "component")).toBe(1);
     expect(result).toContain("const component = Inner");
     expect(result).not.toContain("export const component = Inner");
     expect(result).toContain("const $$component = () => <Wrapper inner={component} />");
@@ -593,11 +593,11 @@ export const Route = createFileRoute('/local')({ component })
 `;
 
     const result = compileVirtualRoute(source, "/app/src/routes/local.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
 
-    expect(shape.errors).toEqual([]);
-    expect(occurrences(shape.bindings, "component")).toBe(1);
-    expect(shape.exports).toEqual(["component"]);
+    expect(emitted.errors).toEqual([]);
+    expect(occurrences(emitted.bindings, "component")).toBe(1);
+    expect(emitted.exports).toEqual(["component"]);
     expect(result).toContain("const component = () => <LargeComponent />");
     expect(result).toContain("export { component }");
   });
@@ -609,11 +609,11 @@ export const Route = createFileRoute('/imported')({ component })
 `;
 
     const result = compileVirtualRoute(source, "/app/src/routes/imported.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
 
-    expect(shape.errors).toEqual([]);
-    expect(occurrences(shape.bindings, "component")).toBe(1);
-    expect(shape.exports).toEqual(["component"]);
+    expect(emitted.errors).toEqual([]);
+    expect(occurrences(emitted.bindings, "component")).toBe(1);
+    expect(emitted.exports).toEqual(["component"]);
     expect(result).toContain("import { component } from '@/components/heavy'");
     expect(result).toContain("export { component }");
     expect(result).not.toContain("export const component");
@@ -627,11 +627,11 @@ export const Route = createFileRoute('/shorthand')({ component })
 `;
 
     const result = compileVirtualRoute(source, "/app/src/routes/shorthand.tsx", "component");
-    const shape = moduleShape(result);
+    const emitted = inspectEmittedModule(result);
 
-    expect(shape.errors).toEqual([]);
-    expect(occurrences(shape.bindings, "component")).toBe(1);
-    expect(shape.exports).toEqual(["component"]);
+    expect(emitted.errors).toEqual([]);
+    expect(occurrences(emitted.bindings, "component")).toBe(1);
+    expect(emitted.exports).toEqual(["component"]);
     expect(result).toContain("export const component = () => <LargeComponent />");
     expect(result).not.toContain("export { component }");
   });
