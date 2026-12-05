@@ -119,7 +119,8 @@ export function PaymentMethodEditorRow({
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       onCloseEnd={finishClosingActions}
-      className="focus-within:ring-accent-500 dark:focus-within:ring-accent-400 first:rounded-t-3xl last:rounded-b-3xl focus-within:z-10 focus-within:ring-2 focus-within:ring-inset"
+      // The ring marks the field being edited; a row that is only pressed draws its own, for keyboard focus.
+      className="has-[input:focus,textarea:focus]:ring-accent-500 dark:has-[input:focus,textarea:focus]:ring-accent-400 first:rounded-t-3xl last:rounded-b-3xl has-[input:focus,textarea:focus]:z-10 has-[input:focus,textarea:focus]:ring-2 has-[input:focus,textarea:focus]:ring-inset"
     >
       {isEditing ? (
         <ItemActionsSpace className="flex items-start gap-3 px-4">

@@ -386,6 +386,9 @@ test.describe("mobile payment settings", () => {
     const popup = await popupPromise;
     await expect(popup).toHaveURL("https://venmo.com/u/alex");
     await popup.close();
+
+    // A tap leaves no focus ring behind; rings are for keyboard focus.
+    await expect(link).not.toHaveAttribute("data-focus-visible");
   });
 
   test("adds, edits, and opens actions from the full mobile row", async ({ page, harness }) => {

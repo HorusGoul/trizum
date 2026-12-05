@@ -99,7 +99,8 @@ export function PaymentMethodItem({ type, details }: { type: PaymentMethodType; 
   return (
     <section
       aria-label={methodName}
-      className="focus-within:ring-accent-500 dark:focus-within:ring-accent-400 first:rounded-t-3xl last:rounded-b-3xl focus-within:z-10 focus-within:ring-2 focus-within:ring-inset"
+      // The row draws its own focus ring, and only for keyboard focus.
+      className="first:rounded-t-3xl last:rounded-b-3xl"
     >
       <ItemActions
         actions={actions}

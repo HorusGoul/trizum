@@ -88,8 +88,8 @@ msgstr "{issueCount, plural, one {# warning} other {# warnings}}"
 msgid "{message}"
 msgstr "{message}"
 
-#: src/components/PaymentMethodEditorRow.tsx:163
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:106
+#: src/components/PaymentMethodEditorRow.tsx:164
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:107
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
@@ -1130,7 +1130,7 @@ msgstr "Contributors"
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:142
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:143
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
@@ -2843,7 +2843,7 @@ msgid "Only your own debt can be transferred"
 msgstr "Only your own debt can be transferred"
 
 #: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:89
-#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:122
+#: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:123
 msgid "Open {methodName}"
 msgstr "Open {methodName}"
 
