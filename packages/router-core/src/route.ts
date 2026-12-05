@@ -227,8 +227,8 @@ interface OptionalStaticDataRouteOption {
  * How a stack of screens shows a route.
  * - `screen`: a screen of its own, over the one below.
  * - `modal`: over the screen below, which stays visible.
- * - `detail`: a screen that, where there is room for more than one, opens beside the screen it
- *   was opened from instead of over it.
+ * - `detail`: a screen that, where there is room for more than one, opens beside its `parent`
+ *   instead of over it, when that is the screen it was opened from.
  * - `list`: a screen that keeps to a side pane where there is room, even with nothing beside it.
  */
 export type RoutePresentation = 'screen' | 'modal' | 'detail' | 'list'

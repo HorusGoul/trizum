@@ -30,6 +30,11 @@ the stack and follows the back gesture; in a browser screens swap at once.
   should stop when the user leaves.
 - An overlay kept in the URL of its screen (calculator, gallery, scanner) keeps the same pathname,
   so it stays inside the screen. Register it with `useBackTarget` so a back gesture closes it first.
+- In a browser window wide enough, a route with `presentation: "detail"` opens beside its parent
+  and the home screen keeps to a side pane, up to three screens side by side. A screen can be 400px
+  wide with others on show beside it, each with its own header, Back button and menus: size from
+  the screen's own box, not the window, and scope E2E locators with
+  [`currentScreen` and `partyScreen`](../../packages/pwa/e2e/pages/stack.ts).
 - `VITE_STACK_MOTION=true` on the dev server animates the stack in a desktop browser and shows the
   stack debug panel.
 

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { currentScreen } from "./stack";
 
 export class ExpenseDetailPage {
   readonly page: Page;
@@ -10,8 +11,9 @@ export class ExpenseDetailPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.backButton = page.getByRole("button", { name: "Go Back" });
-    this.menuButton = page.getByRole("button", { name: "Menu" });
+    // The party beside the expense on a wide window has a Back button and a menu too.
+    this.backButton = currentScreen(page).getByRole("button", { name: "Go Back" });
+    this.menuButton = currentScreen(page).getByRole("button", { name: "Menu" });
     this.editMenuItem = page.getByRole("menuitem", { name: "Edit" });
     this.deleteMenuItem = page.getByRole("menuitem", { name: "Delete" });
     this.deleteDialog = page.getByRole("dialog", { name: "Delete expense" });
@@ -24,9 +26,9 @@ export class ExpenseDetailPage {
   async expectLoaded(partyId: string, title: string, amountText: string) {
     await expect(this.page).toHaveURL(new RegExp(`/party/${partyId}/expense/[^/?#]+(?:\\?.*)?$`));
     await expect(this.heading(title)).toBeVisible();
-    // The expense log stays mounted, hidden, under this screen and shows the same amount.
+    // The expense log stays mounted under this screen, or beside it, and shows the same amount.
     await expect(
-      this.page.getByText(amountText, { exact: false }).filter({ visible: true }),
+      currentScreen(this.page).getByText(amountText, { exact: false }).filter({ visible: true }),
     ).toBeVisible();
   }
 

@@ -124,7 +124,14 @@ export function StackProvider<Router extends AnyRouter>({
 
   // Sorted by creation so a screen never moves in the DOM when its role changes:
   // moving a node would reset the scroll offsets inside it.
-  const screens = [...snapshot.panes, snapshot.kept, snapshot.below, snapshot.top, snapshot.leaving]
+  const screens = [
+    ...snapshot.panes,
+    ...snapshot.keptPanes,
+    snapshot.kept,
+    snapshot.below,
+    snapshot.top,
+    snapshot.leaving,
+  ]
     .filter((entry) => entry !== undefined)
     .filter((entry, index, all) => all.indexOf(entry) === index)
     .sort((a, b) => a.id - b.id);
@@ -325,11 +332,14 @@ function Screen<Router extends AnyRouter>({
                   }
                 : pane
                   ? {
-                      ...fixed,
-                      right: undefined,
+                      position: "fixed",
+                      top: 0,
+                      bottom: 0,
+                      visibility: fixed.visibility,
                       left: paneBox?.left,
                       width: paneBox?.width,
-                      zIndex: 2,
+                      // Under the current screen, which is never over it; its own layer goes over both.
+                      zIndex: 1,
                       pointerEvents: "auto",
                       overflow: "hidden",
                       borderRight: paneBorder,
@@ -387,7 +397,8 @@ function Screen<Router extends AnyRouter>({
         }}
         data-stack-layer={entry.id}
         inert={covered || undefined}
-        style={fixed}
+        // A pane's dialogs and menus may reach over the screens beside it.
+        style={pane ? { ...fixed, zIndex: 3 } : fixed}
       />
     </Activity>
   );

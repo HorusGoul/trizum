@@ -2795,6 +2795,10 @@ msgstr "Abrir {methodName}"
 msgid "Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 msgstr "Abre los <0>ajustes de Premium</0> y usa Restaurar compras si Premium aún no aparece."
 
+#: src/stack/PanePlaceholder.tsx:10
+msgid "Open a party to see it here."
+msgstr "Abre un grupo para verlo aquí."
+
 #: src/routes/index/-components/NoActivePartiesCard.tsx:37
 msgid "Open archived parties"
 msgstr "Abrir grupos archivados"
