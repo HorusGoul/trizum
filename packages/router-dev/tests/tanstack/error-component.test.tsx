@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import {
   HeadContent,
@@ -14,594 +14,596 @@ import {
   createRoute,
   createRouter,
   notFound,
-} from '@tanstack/react-router'
-import type { ErrorComponentProps, RouterHistory } from '@tanstack/react-router'
+} from "@tanstack/react-router";
+import type { ErrorComponentProps, RouterHistory } from "@tanstack/react-router";
 
 function MyErrorComponent(props: ErrorComponentProps) {
-  return <div>Error: {props.error.message}</div>
+  return <div>Error: {props.error.message}</div>;
 }
 
 async function asyncToThrowFn() {
-  await new Promise((resolve) => setTimeout(resolve, 500))
-  throw new Error('error thrown')
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  throw new Error("error thrown");
 }
 
 function throwFn() {
-  throw new Error('error thrown')
+  throw new Error("error thrown");
 }
 
 function primitiveThrowFn() {
-  throw 'primitive error thrown'
+  throw "primitive error thrown";
 }
 
-let history: RouterHistory
+let history: RouterHistory;
 
 beforeEach(() => {
-  history = createBrowserHistory()
-  expect(window.location.pathname).toBe('/')
-})
+  history = createBrowserHistory();
+  expect(window.location.pathname).toBe("/");
+});
 
 afterEach(() => {
-  history.destroy()
-  vi.resetAllMocks()
-  window.history.replaceState(null, 'root', '/')
-  cleanup()
-})
+  history.destroy();
+  vi.resetAllMocks();
+  window.history.replaceState(null, "root", "/");
+  cleanup();
+});
 
-describe.each([true, false])('with lazy errorComponent=%s', (isUsingLazyError) => {
-  describe.each([{ preload: false }, { preload: 'intent' }] as const)(
-    'errorComponent is rendered when the preload=$preload',
+describe.each([true, false])("with lazy errorComponent=%s", (isUsingLazyError) => {
+  describe.each([{ preload: false }, { preload: "intent" }] as const)(
+    "errorComponent is rendered when the preload=$preload",
     (options) => {
-      describe.each([true, false])('with async=%s', (isAsync) => {
-        const throwableFn = isAsync ? asyncToThrowFn : throwFn
+      describe.each([true, false])("with async=%s", (isAsync) => {
+        const throwableFn = isAsync ? asyncToThrowFn : throwFn;
 
         const callers = [
-          { caller: 'beforeLoad', testFn: throwableFn },
-          { caller: 'loader', testFn: throwableFn },
-        ]
+          { caller: "beforeLoad", testFn: throwableFn },
+          { caller: "loader", testFn: throwableFn },
+        ];
 
         test.each(callers)(
-          'an Error is thrown on navigate in the route $caller function',
+          "an Error is thrown on navigate in the route $caller function",
           async ({ caller, testFn }) => {
-            const rootRoute = createRootRoute()
+            const rootRoute = createRootRoute();
             const indexRoute = createRoute({
               getParentRoute: () => rootRoute,
-              path: '/',
+              path: "/",
               component: function Home() {
                 return (
                   <div>
                     <Link to="/about">link to about</Link>
                   </div>
-                )
+                );
               },
-            })
+            });
             const aboutRoute = createRoute({
               getParentRoute: () => rootRoute,
-              path: '/about',
-              beforeLoad: caller === 'beforeLoad' ? testFn : undefined,
-              loader: caller === 'loader' ? testFn : undefined,
+              path: "/about",
+              beforeLoad: caller === "beforeLoad" ? testFn : undefined,
+              loader: caller === "loader" ? testFn : undefined,
               component: function Home() {
-                return <div>About route content</div>
+                return <div>About route content</div>;
               },
               errorComponent: isUsingLazyError ? undefined : MyErrorComponent,
-            })
+            });
 
             if (isUsingLazyError) {
               aboutRoute.lazy(() =>
                 Promise.resolve(
-                  createLazyRoute('/about')({
+                  createLazyRoute("/about")({
                     errorComponent: MyErrorComponent,
                   }),
                 ),
-              )
+              );
             }
 
-            const routeTree = rootRoute.addChildren([indexRoute, aboutRoute])
+            const routeTree = rootRoute.addChildren([indexRoute, aboutRoute]);
 
             const router = createRouter({
               routeTree,
               defaultPreload: options.preload,
               history,
-            })
+            });
 
-            render(<RouterProvider router={router} />)
+            render(<RouterProvider router={router} />);
 
-            const linkToAbout = await screen.findByRole('link', {
-              name: 'link to about',
-            })
+            const linkToAbout = await screen.findByRole("link", {
+              name: "link to about",
+            });
 
-            expect(linkToAbout).toBeInTheDocument()
-            fireEvent.mouseOver(linkToAbout)
-            fireEvent.focus(linkToAbout)
-            fireEvent.click(linkToAbout)
+            expect(linkToAbout).toBeInTheDocument();
+            fireEvent.mouseOver(linkToAbout);
+            fireEvent.focus(linkToAbout);
+            fireEvent.click(linkToAbout);
 
             const errorComponent = await screen.findByText(`Error: error thrown`, undefined, {
               timeout: 1500,
-            })
-            await expect(screen.findByText('About route content')).rejects.toThrow()
-            expect(errorComponent).toBeInTheDocument()
+            });
+            await expect(screen.findByText("About route content")).rejects.toThrow();
+            expect(errorComponent).toBeInTheDocument();
           },
-        )
+        );
 
         test.each(callers)(
-          'an Error is thrown on first load in the route $caller function',
+          "an Error is thrown on first load in the route $caller function",
           async ({ caller, testFn }) => {
-            const rootRoute = createRootRoute()
+            const rootRoute = createRootRoute();
             const indexRoute = createRoute({
               getParentRoute: () => rootRoute,
-              path: '/',
-              beforeLoad: caller === 'beforeLoad' ? testFn : undefined,
-              loader: caller === 'loader' ? testFn : undefined,
+              path: "/",
+              beforeLoad: caller === "beforeLoad" ? testFn : undefined,
+              loader: caller === "loader" ? testFn : undefined,
               component: function Home() {
-                return <div>Index route content</div>
+                return <div>Index route content</div>;
               },
               errorComponent: isUsingLazyError ? undefined : MyErrorComponent,
-            })
+            });
 
             if (isUsingLazyError) {
               indexRoute.lazy(() =>
                 Promise.resolve(
-                  createLazyRoute('/')({
+                  createLazyRoute("/")({
                     errorComponent: MyErrorComponent,
                   }),
                 ),
-              )
+              );
             }
 
-            const routeTree = rootRoute.addChildren([indexRoute])
+            const routeTree = rootRoute.addChildren([indexRoute]);
 
             const router = createRouter({
               routeTree,
               defaultPreload: options.preload,
               history,
-            })
+            });
 
-            render(<RouterProvider router={router} />)
+            render(<RouterProvider router={router} />);
 
             const errorComponent = await screen.findByText(`Error: error thrown`, undefined, {
               timeout: 750,
-            })
-            await expect(screen.findByText('Index route content')).rejects.toThrow()
-            expect(errorComponent).toBeInTheDocument()
+            });
+            await expect(screen.findByText("Index route content")).rejects.toThrow();
+            expect(errorComponent).toBeInTheDocument();
           },
-        )
-      })
+        );
+      });
     },
-  )
+  );
 
-  describe('stale route errors do not leak after navigation', () => {
+  describe("stale route errors do not leak after navigation", () => {
     test.each([
       {
-        caller: 'loader' as const,
+        caller: "loader" as const,
         routeOptions: {
           loader: throwFn,
         },
       },
       {
-        caller: 'render' as const,
+        caller: "render" as const,
         routeOptions: {
           component: function RenderErrorComponent() {
-            throwFn()
+            throwFn();
           },
         },
       },
     ])(
-      'navigating away from a $caller error does not call the next route errorComponent',
+      "navigating away from a $caller error does not call the next route errorComponent",
       async ({ routeOptions }) => {
-        const rootRoute = createRootRoute()
-        const indexErrorComponent = vi.fn(() => <div>Index error</div>)
+        const rootRoute = createRootRoute();
+        const indexErrorComponent = vi.fn(() => <div>Index error</div>);
 
         const indexRoute = createRoute({
           getParentRoute: () => rootRoute,
-          path: '/',
+          path: "/",
           component: function Home() {
             return (
               <div>
                 <div>Index route content</div>
                 <Link to="/about">link to about</Link>
               </div>
-            )
+            );
           },
           errorComponent: indexErrorComponent,
-        })
+        });
 
         const aboutRoute = createRoute({
           getParentRoute: () => rootRoute,
-          path: '/about',
+          path: "/about",
           component: function About() {
-            return <div>About route content</div>
+            return <div>About route content</div>;
           },
           errorComponent: isUsingLazyError ? undefined : MyErrorComponent,
           ...routeOptions,
-        })
+        });
 
         if (isUsingLazyError) {
           aboutRoute.lazy(() =>
             Promise.resolve(
-              createLazyRoute('/about')({
+              createLazyRoute("/about")({
                 errorComponent: MyErrorComponent,
               }),
             ),
-          )
+          );
         }
 
-        const routeTree = rootRoute.addChildren([indexRoute, aboutRoute])
+        const routeTree = rootRoute.addChildren([indexRoute, aboutRoute]);
 
         const router = createRouter({
           routeTree,
           history,
-        })
+        });
 
-        render(<RouterProvider router={router} />)
+        render(<RouterProvider router={router} />);
 
-        const linkToAbout = await screen.findByRole('link', {
-          name: 'link to about',
-        })
+        const linkToAbout = await screen.findByRole("link", {
+          name: "link to about",
+        });
 
-        await act(() => fireEvent.click(linkToAbout))
+        await act(() => fireEvent.click(linkToAbout));
 
         expect(
-          await screen.findByText('Error: error thrown', undefined, {
+          await screen.findByText("Error: error thrown", undefined, {
             timeout: 1500,
           }),
-        ).toBeInTheDocument()
+        ).toBeInTheDocument();
 
-        await act(() => router.navigate({ to: '/' }))
+        await act(() => router.navigate({ to: "/" }));
 
-        expect(await screen.findByText('Index route content')).toBeInTheDocument()
-        expect(indexErrorComponent).not.toHaveBeenCalled()
+        expect(await screen.findByText("Index route content")).toBeInTheDocument();
+        expect(indexErrorComponent).not.toHaveBeenCalled();
       },
-    )
-  })
-})
+    );
+  });
+});
 
-test('global catch boundary resets when a background child generation recovers', async () => {
-  const refresh = createControlledPromise<number>()
-  let loaderCalls = 0
-  const rootRoute = createRootRoute({ component: Outlet })
+test("global catch boundary resets when a background child generation recovers", async () => {
+  const refresh = createControlledPromise<number>();
+  let loaderCalls = 0;
+  const rootRoute = createRootRoute({ component: Outlet });
   const childRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    path: "/",
     loader: {
-      staleReloadMode: 'background',
+      staleReloadMode: "background",
       handler: () => (++loaderCalls === 1 ? 1 : refresh),
     },
     component: () => {
-      const revision = childRoute.useLoaderData()
+      const revision = childRoute.useLoaderData();
       if (revision === 1) {
-        throw new Error('stale child render failed')
+        throw new Error("stale child render failed");
       }
-      return <div>Recovered child revision {revision}</div>
+      return <div>Recovered child revision {revision}</div>;
     },
-  })
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([childRoute]),
     history,
-  })
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  vi.spyOn(console, 'error').mockImplementation(() => {})
+  });
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
 
-  render(<RouterProvider router={router} />)
-  expect(await screen.findByText('stale child render failed')).toBeInTheDocument()
+  render(<RouterProvider router={router} />);
+  expect(await screen.findByText("stale child render failed")).toBeInTheDocument();
 
-  const invalidation = router.invalidate()
-  await vi.waitFor(() => expect(loaderCalls).toBe(2))
-  expect(screen.getByText('stale child render failed')).toBeInTheDocument()
-  expect(screen.queryByText(/Recovered child revision/)).not.toBeInTheDocument()
-  refresh.resolve(2)
-  await invalidation
+  const invalidation = router.invalidate();
+  await vi.waitFor(() => expect(loaderCalls).toBe(2));
+  expect(screen.getByText("stale child render failed")).toBeInTheDocument();
+  expect(screen.queryByText(/Recovered child revision/)).not.toBeInTheDocument();
+  refresh.resolve(2);
+  await invalidation;
 
-  expect(await screen.findByText('Recovered child revision 2')).toBeInTheDocument()
-  expect(screen.queryByText('stale child render failed')).not.toBeInTheDocument()
-})
+  expect(await screen.findByText("Recovered child revision 2")).toBeInTheDocument();
+  expect(screen.queryByText("stale child render failed")).not.toBeInTheDocument();
+});
 
-test('ancestor route errorComponent resets when a background child generation recovers', async () => {
-  const refresh = createControlledPromise<number>()
-  let loaderCalls = 0
+test("ancestor route errorComponent resets when a background child generation recovers", async () => {
+  const refresh = createControlledPromise<number>();
+  let loaderCalls = 0;
   const rootRoute = createRootRoute({
     component: Outlet,
     errorComponent: ({ error }) => <div>Ancestor error: {error.message}</div>,
-  })
+  });
   const childRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    path: "/",
     loader: {
-      staleReloadMode: 'background',
+      staleReloadMode: "background",
       handler: () => (++loaderCalls === 1 ? 1 : refresh),
     },
     component: () => {
-      const revision = childRoute.useLoaderData()
+      const revision = childRoute.useLoaderData();
       if (revision === 1) {
-        throw new Error('stale child render failed')
+        throw new Error("stale child render failed");
       }
-      return <div>Recovered child revision {revision}</div>
+      return <div>Recovered child revision {revision}</div>;
     },
-  })
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([childRoute]),
     history,
-  })
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  vi.spyOn(console, 'error').mockImplementation(() => {})
+  });
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
 
-  let invalidation: Promise<void> | undefined
+  let invalidation: Promise<void> | undefined;
   try {
-    render(<RouterProvider router={router} />)
-    expect(await screen.findByText('Ancestor error: stale child render failed')).toBeInTheDocument()
+    render(<RouterProvider router={router} />);
+    expect(
+      await screen.findByText("Ancestor error: stale child render failed"),
+    ).toBeInTheDocument();
 
     invalidation = router.invalidate({
       filter: (match) => match.routeId === childRoute.id,
-    })
-    await vi.waitFor(() => expect(loaderCalls).toBe(2))
-    expect(screen.getByText('Ancestor error: stale child render failed')).toBeInTheDocument()
-    refresh.resolve(2)
-    await invalidation
+    });
+    await vi.waitFor(() => expect(loaderCalls).toBe(2));
+    expect(screen.getByText("Ancestor error: stale child render failed")).toBeInTheDocument();
+    refresh.resolve(2);
+    await invalidation;
 
-    expect(await screen.findByText('Recovered child revision 2')).toBeInTheDocument()
+    expect(await screen.findByText("Recovered child revision 2")).toBeInTheDocument();
   } finally {
-    refresh.resolve(2)
+    refresh.resolve(2);
     if (invalidation) {
-      await Promise.allSettled([invalidation])
+      await Promise.allSettled([invalidation]);
     }
   }
-})
+});
 
-test('errorComponent receives primitive errors thrown from beforeLoad', async () => {
-  const rootRoute = createRootRoute()
+test("errorComponent receives primitive errors thrown from beforeLoad", async () => {
+  const rootRoute = createRootRoute();
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    path: "/",
     component: function Home() {
       return (
         <div>
           <Link to="/about">link to about</Link>
         </div>
-      )
+      );
     },
-  })
+  });
   const aboutRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/about',
+    path: "/about",
     beforeLoad: primitiveThrowFn,
     component: function About() {
-      return <div>About route content</div>
+      return <div>About route content</div>;
     },
     errorComponent: ({ error }) => <div>Error: {String(error)}</div>,
-  })
+  });
 
-  const routeTree = rootRoute.addChildren([indexRoute, aboutRoute])
+  const routeTree = rootRoute.addChildren([indexRoute, aboutRoute]);
 
   const router = createRouter({
     routeTree,
     history,
-  })
+  });
 
-  render(<RouterProvider router={router} />)
+  render(<RouterProvider router={router} />);
 
-  const linkToAbout = await screen.findByRole('link', {
-    name: 'link to about',
-  })
+  const linkToAbout = await screen.findByRole("link", {
+    name: "link to about",
+  });
 
-  await act(() => fireEvent.click(linkToAbout))
+  await act(() => fireEvent.click(linkToAbout));
 
   expect(
-    await screen.findByText('Error: primitive error thrown', undefined, {
+    await screen.findByText("Error: primitive error thrown", undefined, {
       timeout: 750,
     }),
-  ).toBeInTheDocument()
-  expect(screen.queryByText('About route content')).not.toBeInTheDocument()
-})
+  ).toBeInTheDocument();
+  expect(screen.queryByText("About route content")).not.toBeInTheDocument();
+});
 
-test.each(['beforeLoad', 'loader'] as const)(
-  'a Promise synchronously thrown from %s renders the route error UI',
+test.each(["beforeLoad", "loader"] as const)(
+  "a Promise synchronously thrown from %s renders the route error UI",
   async (hook) => {
-    const thrown = Promise.resolve('not route data')
-    const rootRoute = createRootRoute()
+    const thrown = Promise.resolve("not route data");
+    const rootRoute = createRootRoute();
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
+      path: "/",
       beforeLoad:
-        hook === 'beforeLoad'
+        hook === "beforeLoad"
           ? () => {
-              throw thrown
+              throw thrown;
             }
           : undefined,
       loader:
-        hook === 'loader'
+        hook === "loader"
           ? () => {
-              throw thrown
+              throw thrown;
             }
           : undefined,
       errorComponent: ({ error }) => (
         <div>
           {error instanceof Error && error.cause === thrown
-            ? 'Promise route error'
-            : 'Wrong route error'}
+            ? "Promise route error"
+            : "Wrong route error"}
         </div>
       ),
-    })
+    });
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
 
-    render(<RouterProvider router={router} />)
+    render(<RouterProvider router={router} />);
 
-    expect(await screen.findByText('Promise route error')).toBeInTheDocument()
-    expect(screen.queryByText('Wrong route error')).not.toBeInTheDocument()
+    expect(await screen.findByText("Promise route error")).toBeInTheDocument();
+    expect(screen.queryByText("Wrong route error")).not.toBeInTheDocument();
   },
-)
+);
 
-test('a later fresh ancestor loader failure owns the reachable boundary', async () => {
-  const parentStarted = createControlledPromise<void>()
-  const childStarted = createControlledPromise<void>()
-  const parentGate = createControlledPromise<void>()
-  const childGate = createControlledPromise<void>()
-  const childSettled = createControlledPromise<void>()
-  const rootRoute = createRootRoute({ component: Outlet })
+test("a later fresh ancestor loader failure owns the reachable boundary", async () => {
+  const parentStarted = createControlledPromise<void>();
+  const childStarted = createControlledPromise<void>();
+  const parentGate = createControlledPromise<void>();
+  const childGate = createControlledPromise<void>();
+  const childSettled = createControlledPromise<void>();
+  const rootRoute = createRootRoute({ component: Outlet });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    path: "/",
     component: () => <div>Home</div>,
-  })
+  });
   const parentRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/parent',
+    path: "/parent",
     component: Outlet,
     loader: async () => {
-      parentStarted.resolve()
-      await parentGate
-      throw new Error('later parent failure')
+      parentStarted.resolve();
+      await parentGate;
+      throw new Error("later parent failure");
     },
     errorComponent: () => <div>Parent error boundary</div>,
-  })
+  });
   const childRoute = createRoute({
     getParentRoute: () => parentRoute,
-    path: '/child',
+    path: "/child",
     loader: async () => {
-      childStarted.resolve()
-      await childGate
-      childSettled.resolve()
-      throw new Error('first child failure')
+      childStarted.resolve();
+      await childGate;
+      childSettled.resolve();
+      throw new Error("first child failure");
     },
     errorComponent: () => <div>Child error boundary</div>,
-  })
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute, parentRoute.addChildren([childRoute])]),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
 
-  await router.load()
-  render(<RouterProvider router={router} />)
+  await router.load();
+  render(<RouterProvider router={router} />);
 
-  let navigation!: Promise<void>
+  let navigation!: Promise<void>;
   await act(async () => {
-    navigation = router.navigate({ to: '/parent/child' })
-    await Promise.all([parentStarted, childStarted])
-  })
+    navigation = router.navigate({ to: "/parent/child" });
+    await Promise.all([parentStarted, childStarted]);
+  });
   await act(async () => {
-    childGate.resolve()
-    await childSettled
-    parentGate.resolve()
-    await navigation
-  })
+    childGate.resolve();
+    await childSettled;
+    parentGate.resolve();
+    await navigation;
+  });
 
-  expect(screen.getByText('Parent error boundary')).toBeInTheDocument()
-  expect(screen.queryByText('Child error boundary')).not.toBeInTheDocument()
-})
+  expect(screen.getByText("Parent error boundary")).toBeInTheDocument();
+  expect(screen.queryByText("Child error boundary")).not.toBeInTheDocument();
+});
 
-test('a fresh ancestor failure waits for lazy options before rendering its error', async () => {
-  const parentStarted = createControlledPromise<void>()
-  const childStarted = createControlledPromise<void>()
-  const parentGate = createControlledPromise<void>()
-  const childGate = createControlledPromise<void>()
-  const childSettled = createControlledPromise<void>()
-  const lazyParentOptions = createLazyRoute('/parent')({
+test("a fresh ancestor failure waits for lazy options before rendering its error", async () => {
+  const parentStarted = createControlledPromise<void>();
+  const childStarted = createControlledPromise<void>();
+  const parentGate = createControlledPromise<void>();
+  const childGate = createControlledPromise<void>();
+  const childSettled = createControlledPromise<void>();
+  const lazyParentOptions = createLazyRoute("/parent")({
     component: () => (
       <>
         <div>Lazy parent shell</div>
         <Outlet />
       </>
     ),
-  })
-  const parentChunk = createControlledPromise<typeof lazyParentOptions>()
-  const rootRoute = createRootRoute({ component: Outlet })
+  });
+  const parentChunk = createControlledPromise<typeof lazyParentOptions>();
+  const rootRoute = createRootRoute({ component: Outlet });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
+    path: "/",
     component: () => <div>Home</div>,
-  })
+  });
   const parentRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/parent',
+    path: "/parent",
     loader: async () => {
-      parentStarted.resolve()
-      await parentGate
-      throw new Error('later parent failure')
+      parentStarted.resolve();
+      await parentGate;
+      throw new Error("later parent failure");
     },
     errorComponent: () => <div>Parent error boundary</div>,
-  }).lazy(() => parentChunk)
+  }).lazy(() => parentChunk);
   const childRoute = createRoute({
     getParentRoute: () => parentRoute,
-    path: '/child',
+    path: "/child",
     loader: async () => {
-      childStarted.resolve()
-      await childGate
-      childSettled.resolve()
-      throw new Error('first child failure')
+      childStarted.resolve();
+      await childGate;
+      childSettled.resolve();
+      throw new Error("first child failure");
     },
     errorComponent: () => <div>Child error boundary</div>,
-  })
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute, parentRoute.addChildren([childRoute])]),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
 
-  await router.load()
-  render(<RouterProvider router={router} />)
+  await router.load();
+  render(<RouterProvider router={router} />);
 
-  let navigation: Promise<void> | undefined
+  let navigation: Promise<void> | undefined;
   try {
     await act(async () => {
-      navigation = router.navigate({ to: '/parent/child' })
-      await Promise.all([parentStarted, childStarted])
-    })
+      navigation = router.navigate({ to: "/parent/child" });
+      await Promise.all([parentStarted, childStarted]);
+    });
     await act(async () => {
-      childGate.resolve()
-      await childSettled
-      parentGate.resolve()
-      await Promise.resolve()
-    })
+      childGate.resolve();
+      await childSettled;
+      parentGate.resolve();
+      await Promise.resolve();
+    });
 
-    expect(parentChunk.status).toBe('pending')
-    expect(screen.getByText('Home')).toBeInTheDocument()
-    expect(screen.queryByText('Parent error boundary')).not.toBeInTheDocument()
-    expect(screen.queryByText('Child error boundary')).not.toBeInTheDocument()
-    expect(screen.queryByText('Lazy parent shell')).not.toBeInTheDocument()
+    expect(parentChunk.status).toBe("pending");
+    expect(screen.getByText("Home")).toBeInTheDocument();
+    expect(screen.queryByText("Parent error boundary")).not.toBeInTheDocument();
+    expect(screen.queryByText("Child error boundary")).not.toBeInTheDocument();
+    expect(screen.queryByText("Lazy parent shell")).not.toBeInTheDocument();
   } finally {
     await act(async () => {
-      childGate.resolve()
-      parentGate.resolve()
-      parentChunk.resolve(lazyParentOptions)
-      await navigation
-    })
+      childGate.resolve();
+      parentGate.resolve();
+      parentChunk.resolve(lazyParentOptions);
+      await navigation;
+    });
   }
 
-  expect(screen.getByText('Parent error boundary')).toBeInTheDocument()
-  expect(screen.queryByText('Lazy parent shell')).not.toBeInTheDocument()
-  expect(screen.queryByText('Child error boundary')).not.toBeInTheDocument()
-})
+  expect(screen.getByText("Parent error boundary")).toBeInTheDocument();
+  expect(screen.queryByText("Lazy parent shell")).not.toBeInTheDocument();
+  expect(screen.queryByText("Child error boundary")).not.toBeInTheDocument();
+});
 
 // https://github.com/TanStack/router/issues/4684
 
-describe('notFoundComponent is rendered when an error is thrown in params.parse', () => {
-  test('displays notFoundComponent when error is thrown in params.parse', async () => {
-    const history = createMemoryHistory({ initialEntries: ['/'] })
+describe("notFoundComponent is rendered when an error is thrown in params.parse", () => {
+  test("displays notFoundComponent when error is thrown in params.parse", async () => {
+    const history = createMemoryHistory({ initialEntries: ["/"] });
     const rootLoader = vi.fn(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1))
-      return { ok: true }
-    })
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      return { ok: true };
+    });
 
     const rootRoute = createRootRoute({
       component: function Root() {
-        return <Outlet />
+        return <Outlet />;
       },
       notFoundComponent: function NotFound() {
-        return <div>No pizza</div>
+        return <div>No pizza</div>;
       },
       pendingComponent: function Pending() {
-        return <div>Loading...</div>
+        return <div>Loading...</div>;
       },
       loader: rootLoader,
       shouldReload: true,
       pendingMs: 0,
       pendingMinMs: 100,
       wrapInSuspense: true,
-    })
+    });
 
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
+      path: "/",
       component: function Home() {
         return (
           <div>
@@ -609,60 +611,63 @@ describe('notFoundComponent is rendered when an error is thrown in params.parse'
               link to rotten pizza
             </Link>
           </div>
-        )
+        );
       },
-    })
+    });
 
     const restaurantRoute = createRoute({
       getParentRoute: () => rootRoute,
-      id: 'restaurant',
+      id: "restaurant",
       component: function Restaurant() {
-        return <Outlet />
+        return <Outlet />;
       },
-    })
+    });
 
     const pizzaRoute = createRoute({
       getParentRoute: () => restaurantRoute,
-      path: '/pizza/$pizzaType',
+      path: "/pizza/$pizzaType",
       component: function Pizza() {
-        return <div>Pizza</div>
+        return <div>Pizza</div>;
       },
       params: {
         parse: (p) => {
-          if (p.pizzaType === 'rotten') {
-            throw new Error('404 No rotten pizzas')
+          if (p.pizzaType === "rotten") {
+            throw new Error("404 No rotten pizzas");
           }
-          return { pizzaType: p.pizzaType }
+          return { pizzaType: p.pizzaType };
         },
         stringify: (p) => ({ pizzaType: p.pizzaType }),
       },
       onError: () => {
-        throw notFound()
+        throw notFound();
       },
-    })
+    });
 
-    const routeTree = rootRoute.addChildren([indexRoute, restaurantRoute.addChildren([pizzaRoute])])
+    const routeTree = rootRoute.addChildren([
+      indexRoute,
+      restaurantRoute.addChildren([pizzaRoute]),
+    ]);
 
     const router = createRouter({
       routeTree,
       history,
-    })
+    });
 
-    render(<RouterProvider router={router} />)
+    render(<RouterProvider router={router} />);
 
-    const linkToRottenPizza = await screen.findByRole('link', {
-      name: 'link to rotten pizza',
-    })
+    const linkToRottenPizza = await screen.findByRole("link", {
+      name: "link to rotten pizza",
+    });
 
-    expect(rootLoader).toHaveBeenCalledTimes(1)
-    expect(linkToRottenPizza).toBeInTheDocument()
-    await act(() => fireEvent.mouseOver(linkToRottenPizza))
-    await act(() => fireEvent.click(linkToRottenPizza))
+    expect(rootLoader).toHaveBeenCalledTimes(1);
+    expect(linkToRottenPizza).toBeInTheDocument();
+    await act(() => fireEvent.mouseOver(linkToRottenPizza));
+    await act(() => fireEvent.click(linkToRottenPizza));
 
-    const notFoundComponent = await screen.findByText('No pizza', undefined, {
+    const notFoundComponent = await screen.findByText("No pizza", undefined, {
       timeout: 750,
-    })
-    expect(rootLoader).toHaveBeenCalledTimes(2)
-    expect(notFoundComponent).toBeInTheDocument()
-  })
-})
+    });
+    expect(rootLoader).toHaveBeenCalledTimes(2);
+    expect(notFoundComponent).toBeInTheDocument();
+  });
+});

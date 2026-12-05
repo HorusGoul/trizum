@@ -1,7 +1,7 @@
-import { createMemoryHistory } from '@tanstack/history'
-import { describe, expect, test } from 'vitest'
-import { BaseRootRoute, BaseRoute } from '@tanstack/router-core'
-import { createTestRouter, loadServerResponse } from './router-test-utils'
+import { createMemoryHistory } from "@tanstack/history";
+import { describe, expect, test } from "vitest";
+import { BaseRootRoute, BaseRoute } from "@tanstack/router-core";
+import { createTestRouter, loadServerResponse } from "./router-test-utils";
 
 // Existing Core projection coverage related to:
 // https://github.com/TanStack/router/issues/4684
@@ -11,46 +11,46 @@ import { createTestRouter, loadServerResponse } from './router-test-utils'
 // depends on, and the failing route's own head can provide error-specific
 // head content. Rendering those projections through HeadContent is a framework
 // concern; this suite asserts the Core-owned match projections.
-describe('#4684 existing Core behavior: head executes when beforeLoad throws', () => {
+describe("#4684 existing Core behavior: head executes when beforeLoad throws", () => {
   const setup = (isServer: boolean) => {
-    const beforeLoadError = new Error('beforeLoad failed')
+    const beforeLoadError = new Error("beforeLoad failed");
     const rootHead = () => ({
-      meta: [{ title: 'Root title' }],
-      links: [{ rel: 'stylesheet', href: '/global.css' }],
-    })
-    const rootRoute = new BaseRootRoute({ head: rootHead })
+      meta: [{ title: "Root title" }],
+      links: [{ rel: "stylesheet", href: "/global.css" }],
+    });
+    const rootRoute = new BaseRootRoute({ head: rootHead });
     const failingRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/fail',
+      path: "/fail",
       beforeLoad: () => {
-        throw beforeLoadError
+        throw beforeLoadError;
       },
       head: ({ match }) => ({
-        meta: [{ title: match.error ? 'Error title' : 'Success title' }],
+        meta: [{ title: match.error ? "Error title" : "Success title" }],
       }),
-      errorComponent: () => 'error',
-    })
+      errorComponent: () => "error",
+    });
 
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([failingRoute]),
-      history: createMemoryHistory({ initialEntries: ['/fail'] }),
+      history: createMemoryHistory({ initialEntries: ["/fail"] }),
       isServer,
-    })
+    });
 
-    return { router, rootRoute, failingRoute, beforeLoadError }
-  }
+    return { router, rootRoute, failingRoute, beforeLoadError };
+  };
 
-  test('client load projects root and failing-route heads for the error lane', async () => {
-    const { router, rootRoute, failingRoute, beforeLoadError } = setup(false)
+  test("client load projects root and failing-route heads for the error lane", async () => {
+    const { router, rootRoute, failingRoute, beforeLoadError } = setup(false);
 
-    await router.load()
+    await router.load();
 
-    const rootMatch = router.state.matches.find((match) => match.routeId === rootRoute.id)
-    const failingMatch = router.state.matches.find((match) => match.routeId === failingRoute.id)
-    expect(rootMatch?.meta).toEqual([{ title: 'Root title' }])
-    expect(rootMatch?.links).toEqual([{ rel: 'stylesheet', href: '/global.css' }])
-    expect(failingMatch?.status).toBe('error')
-    expect(failingMatch?.error).toBe(beforeLoadError)
-    expect(failingMatch?.meta).toEqual([{ title: 'Error title' }])
-  })
-})
+    const rootMatch = router.state.matches.find((match) => match.routeId === rootRoute.id);
+    const failingMatch = router.state.matches.find((match) => match.routeId === failingRoute.id);
+    expect(rootMatch?.meta).toEqual([{ title: "Root title" }]);
+    expect(rootMatch?.links).toEqual([{ rel: "stylesheet", href: "/global.css" }]);
+    expect(failingMatch?.status).toBe("error");
+    expect(failingMatch?.error).toBe(beforeLoadError);
+    expect(failingMatch?.meta).toEqual([{ title: "Error title" }]);
+  });
+});

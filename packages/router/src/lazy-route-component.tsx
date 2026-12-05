@@ -1,45 +1,45 @@
-import { createElement } from 'react'
-import { isModuleNotFoundError } from '@trizum/router-core'
-import { isServer } from '@trizum/router-core/is-server'
-import { reactUse } from './utils'
-import type { AsyncRouteComponent } from './route'
+import { createElement } from "react";
+import { isModuleNotFoundError } from "@trizum/router-core";
+import { isServer } from "@trizum/router-core/is-server";
+import { reactUse } from "./utils";
+import type { AsyncRouteComponent } from "./route";
 
 /**
  * Wrap a dynamic import to create a route component that supports
  * `.preload()` and friendly reload-on-module-missing behavior.
  */
-export function lazyRouteComponent<T extends Record<string, any>, TKey extends keyof T = 'default'>(
+export function lazyRouteComponent<T extends Record<string, any>, TKey extends keyof T = "default">(
   importer: () => Promise<T>,
   exportName?: TKey,
 ): T[TKey] extends (props: infer TProps) => any ? AsyncRouteComponent<TProps> : never {
-  let loadPromise: Promise<any> | undefined
-  let comp: T[TKey] | T['default']
-  let error: any
+  let loadPromise: Promise<any> | undefined;
+  let comp: T[TKey] | T["default"];
+  let error: any;
 
   const load = () => {
     if (!loadPromise) {
-      error = undefined
+      error = undefined;
       loadPromise = importer()
         .then((res) => {
           // Resolved clients have no preload work; SSR can reuse the import.
-          if (!(isServer ?? typeof window === 'undefined')) {
-            loadPromise = undefined
-            ;(lazyComp as any).preload = undefined
+          if (!(isServer ?? typeof window === "undefined")) {
+            loadPromise = undefined;
+            (lazyComp as any).preload = undefined;
           }
-          comp = res[exportName ?? 'default']
-          return undefined
+          comp = res[exportName ?? "default"];
+          return undefined;
         })
         .catch((err) => {
-          loadPromise = undefined
+          loadPromise = undefined;
           // We don't want an error thrown from preload in this case, because
           // there's nothing we want to do about module not found during preload.
           // Record the error, the rest is handled during the render path.
-          error = err
-        })
+          error = err;
+        });
     }
 
-    return loadPromise
-  }
+    return loadPromise;
+  };
   const lazyComp = function Lazy(props: any) {
     if (error) {
       // A missing module can mean that a newer deployment replaced the URL.
@@ -47,32 +47,32 @@ export function lazyRouteComponent<T extends Record<string, any>, TKey extends k
       // successful retry cannot leave a stale reload request armed.
       if (
         isModuleNotFoundError(error) &&
-        !(isServer ?? typeof window === 'undefined') &&
-        typeof sessionStorage !== 'undefined'
+        !(isServer ?? typeof window === "undefined") &&
+        typeof sessionStorage !== "undefined"
       ) {
-        const storageKey = `tanstack_router_reload:${error.message}`
+        const storageKey = `tanstack_router_reload:${error.message}`;
         if (!sessionStorage.getItem(storageKey)) {
-          sessionStorage.setItem(storageKey, '1')
-          window.location.reload()
+          sessionStorage.setItem(storageKey, "1");
+          window.location.reload();
           // Suspend forever while the document reloads.
-          throw new Promise(() => {})
+          throw new Promise(() => {});
         }
       }
-      throw error
+      throw error;
     }
 
     if (!comp) {
       if (reactUse) {
-        reactUse(load())
+        reactUse(load());
       } else {
-        throw load()
+        throw load();
       }
     }
 
-    return createElement(comp, props)
-  }
+    return createElement(comp, props);
+  };
 
-  ;(lazyComp as any).preload = load
+  (lazyComp as any).preload = load;
 
-  return lazyComp as any
+  return lazyComp as any;
 }

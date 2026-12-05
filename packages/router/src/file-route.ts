@@ -1,8 +1,8 @@
-import { bindRouteHooks, createRoute } from './route'
+import { bindRouteHooks, createRoute } from "./route";
 
-import type { UseParamsRoute } from './use-params'
-import type { UseMatchRoute } from './use-match'
-import type { UseSearchRoute } from './use-search'
+import type { UseParamsRoute } from "./use-params";
+import type { UseMatchRoute } from "./use-match";
+import type { UseSearchRoute } from "./use-search";
 import type {
   AnyContext,
   AnyRoute,
@@ -22,37 +22,37 @@ import type {
   RouteLoaderEntry,
   UpdatableRouteOptions,
   UseNavigateResult,
-} from '@trizum/router-core'
-import type { FileRoutesByPath as ReactFileRoutesByPath } from './augmentation'
-import type { UseLoaderDepsRoute } from './use-loader-deps'
-import type { UseLoaderDataRoute } from './use-loader-data'
-import type { UseRouteContextRoute } from './use-route-context'
+} from "@trizum/router-core";
+import type { FileRoutesByPath as ReactFileRoutesByPath } from "./augmentation";
+import type { UseLoaderDepsRoute } from "./use-loader-deps";
+import type { UseLoaderDataRoute } from "./use-loader-data";
+import type { UseRouteContextRoute } from "./use-route-context";
 
-type FileRoutesByPath = CoreFileRoutesByPath & ReactFileRoutesByPath
+type FileRoutesByPath = CoreFileRoutesByPath & ReactFileRoutesByPath;
 
 /**
  * FileRoutesByPath key → public URL path. Pathless `_` / `@` / `(group)`
  * segments are dropped, matching speedy-router-plugin's `urlPathFromId`.
  */
 function fileRouteFullPath(id: string): string | undefined {
-  const trailingSlash = id.endsWith('/') && id !== '/'
-  const parts: Array<string> = []
-  for (const segment of id.split('/')) {
-    if (!segment) continue
+  const trailingSlash = id.endsWith("/") && id !== "/";
+  const parts: Array<string> = [];
+  for (const segment of id.split("/")) {
+    if (!segment) continue;
     if (
-      segment.startsWith('_') ||
-      segment.startsWith('@') ||
-      (segment.startsWith('(') && segment.endsWith(')'))
+      segment.startsWith("_") ||
+      segment.startsWith("@") ||
+      (segment.startsWith("(") && segment.endsWith(")"))
     ) {
-      continue
+      continue;
     }
-    parts.push(segment.endsWith('_') ? segment.slice(0, -1) : segment)
+    parts.push(segment.endsWith("_") ? segment.slice(0, -1) : segment);
   }
   if (parts.length === 0) {
-    if (id === '/' || trailingSlash) return '/'
-    return undefined
+    if (id === "/" || trailingSlash) return "/";
+    return undefined;
   }
-  return `/${parts.join('/')}${trailingSlash ? '/' : ''}`
+  return `/${parts.join("/")}${trailingSlash ? "/" : ""}`;
 }
 
 /**
@@ -63,14 +63,14 @@ function fileRouteFullPath(id: string): string | undefined {
  * on it.
  */
 function bindFileRoutePath(route: Record<string, unknown>, path?: string) {
-  route.isRoot = false
-  if (typeof path !== 'string' || path === '') return
-  route._id = path
+  route.isRoot = false;
+  if (typeof path !== "string" || path === "") return;
+  route._id = path;
   // Pure pathless ids (`/_auth`, `/@modal`, `/(auth)`) have no URL segments.
   // Match plugin `urlPathFromId(...) ?? '/'` and Route.init() under root.
-  const fullPath = fileRouteFullPath(path) ?? '/'
-  route._fullPath = fullPath
-  route._to = fullPath !== '/' && fullPath.endsWith('/') ? fullPath.slice(0, -1) : fullPath
+  const fullPath = fileRouteFullPath(path) ?? "/";
+  route._fullPath = fullPath;
+  route._to = fullPath !== "/" && fullPath.endsWith("/") ? fullPath.slice(0, -1) : fullPath;
 }
 
 /**
@@ -86,16 +86,16 @@ function bindFileRoutePath(route: Record<string, unknown>, path?: string) {
  */
 export function createFileRoute<
   TFilePath extends keyof FileRoutesByPath,
-  TParentRoute extends AnyRoute = FileRoutesByPath[TFilePath]['parentRoute'],
-  TId extends RouteConstraints['TId'] = FileRoutesByPath[TFilePath]['id'],
-  TPath extends RouteConstraints['TPath'] = FileRoutesByPath[TFilePath]['path'],
-  TFullPath extends RouteConstraints['TFullPath'] = FileRoutesByPath[TFilePath]['fullPath'],
->(path?: TFilePath): FileRoute<TFilePath, TParentRoute, TId, TPath, TFullPath>['createRoute'] {
+  TParentRoute extends AnyRoute = FileRoutesByPath[TFilePath]["parentRoute"],
+  TId extends RouteConstraints["TId"] = FileRoutesByPath[TFilePath]["id"],
+  TPath extends RouteConstraints["TPath"] = FileRoutesByPath[TFilePath]["path"],
+  TFullPath extends RouteConstraints["TFullPath"] = FileRoutesByPath[TFilePath]["fullPath"],
+>(path?: TFilePath): FileRoute<TFilePath, TParentRoute, TId, TPath, TFullPath>["createRoute"] {
   return (options) => {
-    const route = createRoute(options as any)
-    bindFileRoutePath(route as unknown as Record<string, unknown>, path as string | undefined)
-    return route as any
-  }
+    const route = createRoute(options as any);
+    bindFileRoutePath(route as unknown as Record<string, unknown>, path as string | undefined);
+    return route as any;
+  };
 }
 
 /**
@@ -104,18 +104,18 @@ export function createFileRoute<
 */
 export class FileRoute<
   TFilePath extends keyof FileRoutesByPath,
-  TParentRoute extends AnyRoute = FileRoutesByPath[TFilePath]['parentRoute'],
-  TId extends RouteConstraints['TId'] = FileRoutesByPath[TFilePath]['id'],
-  TPath extends RouteConstraints['TPath'] = FileRoutesByPath[TFilePath]['path'],
-  TFullPath extends RouteConstraints['TFullPath'] = FileRoutesByPath[TFilePath]['fullPath'],
+  TParentRoute extends AnyRoute = FileRoutesByPath[TFilePath]["parentRoute"],
+  TId extends RouteConstraints["TId"] = FileRoutesByPath[TFilePath]["id"],
+  TPath extends RouteConstraints["TPath"] = FileRoutesByPath[TFilePath]["path"],
+  TFullPath extends RouteConstraints["TFullPath"] = FileRoutesByPath[TFilePath]["fullPath"],
 > {
-  silent?: boolean
+  silent?: boolean;
 
   constructor(
     public path?: TFilePath,
     _opts?: { silent: boolean },
   ) {
-    this.silent = _opts?.silent
+    this.silent = _opts?.silent;
   }
 
   createRoute = <
@@ -180,17 +180,17 @@ export class FileRoute<
     TMiddlewares,
     THandlers
   > => {
-    if (process.env.NODE_ENV !== 'production') {
+    if (process.env.NODE_ENV !== "production") {
       if (!this.silent) {
         console.warn(
-          'Warning: FileRoute is deprecated and will be removed in the next major version. Use the createFileRoute(path)(options) function instead.',
-        )
+          "Warning: FileRoute is deprecated and will be removed in the next major version. Use the createFileRoute(path)(options) function instead.",
+        );
       }
     }
-    const route = createRoute(options as any)
-    bindFileRoutePath(route as unknown as Record<string, unknown>, this.path as string | undefined)
-    return route as any
-  }
+    const route = createRoute(options as any);
+    bindFileRoutePath(route as unknown as Record<string, unknown>, this.path as string | undefined);
+    return route as any;
+  };
 }
 
 /**
@@ -199,7 +199,7 @@ export class FileRoute<
 */
 export function FileRouteLoader<
   TFilePath extends keyof FileRoutesByPath,
-  TRoute extends FileRoutesByPath[TFilePath]['preLoaderRoute'],
+  TRoute extends FileRoutesByPath[TFilePath]["preLoaderRoute"],
 >(
   _path: TFilePath,
 ): <TLoaderFn>(
@@ -207,57 +207,57 @@ export function FileRouteLoader<
     TLoaderFn,
     RouteLoaderEntry<
       Register,
-      TRoute['parentRoute'],
-      TRoute['types']['id'],
-      TRoute['types']['params'],
-      TRoute['types']['loaderDeps'],
-      TRoute['types']['routerContext'],
-      TRoute['types']['routeContextFn'],
-      TRoute['types']['beforeLoadFn']
+      TRoute["parentRoute"],
+      TRoute["types"]["id"],
+      TRoute["types"]["params"],
+      TRoute["types"]["loaderDeps"],
+      TRoute["types"]["routerContext"],
+      TRoute["types"]["routeContextFn"],
+      TRoute["types"]["beforeLoadFn"]
     >
   >,
 ) => TLoaderFn {
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== "production") {
     console.warn(
       `Warning: FileRouteLoader is deprecated and will be removed in the next major version. Please place the loader function in the main route file, inside the \`createFileRoute('/path/to/file')(options)\` options`,
-    )
+    );
   }
-  return (loaderFn) => loaderFn as any
+  return (loaderFn) => loaderFn as any;
 }
 
-declare module '@trizum/router-core' {
+declare module "@trizum/router-core" {
   export interface LazyRoute<in out TRoute extends AnyRoute> {
-    useMatch: UseMatchRoute<TRoute['id']>
-    useRouteContext: UseRouteContextRoute<TRoute['id']>
-    useSearch: UseSearchRoute<TRoute['id']>
-    useParams: UseParamsRoute<TRoute['id']>
-    useLoaderDeps: UseLoaderDepsRoute<TRoute['id']>
-    useLoaderData: UseLoaderDataRoute<TRoute['id']>
-    useNavigate: () => UseNavigateResult<TRoute['fullPath']>
+    useMatch: UseMatchRoute<TRoute["id"]>;
+    useRouteContext: UseRouteContextRoute<TRoute["id"]>;
+    useSearch: UseSearchRoute<TRoute["id"]>;
+    useParams: UseParamsRoute<TRoute["id"]>;
+    useLoaderDeps: UseLoaderDepsRoute<TRoute["id"]>;
+    useLoaderData: UseLoaderDataRoute<TRoute["id"]>;
+    useNavigate: () => UseNavigateResult<TRoute["fullPath"]>;
   }
 }
 
 export class LazyRoute<TRoute extends AnyRoute> {
   options: {
-    id: string
-  } & LazyRouteOptions
+    id: string;
+  } & LazyRouteOptions;
 
   constructor(
     opts: {
-      id: string
+      id: string;
     } & LazyRouteOptions,
   ) {
-    this.options = opts
-    bindRouteHooks(this, () => this.options.id, undefined, { lookupFullPath: true })
+    this.options = opts;
+    bindRouteHooks(this, () => this.options.id, undefined, { lookupFullPath: true });
   }
 
-  declare useMatch: UseMatchRoute<TRoute['id']>
-  declare useRouteContext: UseRouteContextRoute<TRoute['id']>
-  declare useSearch: UseSearchRoute<TRoute['id']>
-  declare useParams: UseParamsRoute<TRoute['id']>
-  declare useLoaderDeps: UseLoaderDepsRoute<TRoute['id']>
-  declare useLoaderData: UseLoaderDataRoute<TRoute['id']>
-  declare useNavigate: () => UseNavigateResult<TRoute['fullPath']>
+  declare useMatch: UseMatchRoute<TRoute["id"]>;
+  declare useRouteContext: UseRouteContextRoute<TRoute["id"]>;
+  declare useSearch: UseSearchRoute<TRoute["id"]>;
+  declare useParams: UseParamsRoute<TRoute["id"]>;
+  declare useLoaderDeps: UseLoaderDepsRoute<TRoute["id"]>;
+  declare useLoaderData: UseLoaderDataRoute<TRoute["id"]>;
+  declare useNavigate: () => UseNavigateResult<TRoute["fullPath"]>;
 }
 
 /**
@@ -275,14 +275,14 @@ export class LazyRoute<TRoute extends AnyRoute> {
 export function createLazyRoute<
   TRouter extends AnyRouter = RegisteredRouter,
   TId extends string = string,
-  TRoute extends AnyRoute = RouteById<TRouter['routeTree'], TId>,
->(id: ConstrainLiteral<TId, RouteIds<TRouter['routeTree']>>) {
+  TRoute extends AnyRoute = RouteById<TRouter["routeTree"], TId>,
+>(id: ConstrainLiteral<TId, RouteIds<TRouter["routeTree"]>>) {
   return (opts: LazyRouteOptions) => {
     return new LazyRoute<TRoute>({
       id: id,
       ...opts,
-    })
-  }
+    });
+  };
 }
 
 /**
@@ -298,11 +298,11 @@ export function createLazyRoute<
  */
 export function createLazyFileRoute<
   TFilePath extends keyof FileRoutesByPath,
-  TRoute extends FileRoutesByPath[TFilePath]['preLoaderRoute'],
+  TRoute extends FileRoutesByPath[TFilePath]["preLoaderRoute"],
 >(id: TFilePath): (opts: LazyRouteOptions) => LazyRoute<TRoute> {
-  if (typeof id === 'object') {
-    return new LazyRoute<TRoute>(id) as any
+  if (typeof id === "object") {
+    return new LazyRoute<TRoute>(id) as any;
   }
 
-  return (opts: LazyRouteOptions) => new LazyRoute<TRoute>({ id, ...opts })
+  return (opts: LazyRouteOptions) => new LazyRoute<TRoute>({ id, ...opts });
 }

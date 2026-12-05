@@ -1,20 +1,20 @@
-import { expect, test } from 'vitest'
-import { renderToString } from 'react-dom/server'
-import { createMemoryHistory, createRootRoute, createRouter, useRouterState } from '../src'
+import { expect, test } from "vitest";
+import { renderToString } from "react-dom/server";
+import { createMemoryHistory, createRootRoute, createRouter, useRouterState } from "../src";
 
-test('accepts an explicit router without a provider', () => {
+test("accepts an explicit router without a provider", () => {
   const router = createRouter({
     routeTree: createRootRoute(),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
 
   function Probe() {
     const pathname = useRouterState({
       router,
       select: (state) => state.location.pathname,
-    })
-    return <span>{pathname}</span>
+    });
+    return <span>{pathname}</span>;
   }
 
-  expect(renderToString(<Probe />)).toBe('<span>/</span>')
-})
+  expect(renderToString(<Probe />)).toBe("<span>/</span>");
+});

@@ -1,86 +1,86 @@
-import { createMemoryHistory } from '@tanstack/history'
-import { expect, test, vi } from 'vitest'
-import { BaseRootRoute, BaseRoute } from '@tanstack/router-core'
-import { createTestRouter } from './router-test-utils'
+import { createMemoryHistory } from "@tanstack/history";
+import { expect, test, vi } from "vitest";
+import { BaseRootRoute, BaseRoute } from "@tanstack/router-core";
+import { createTestRouter } from "./router-test-utils";
 
-test('server beforeLoad receives preload false', async () => {
-  const seen: Array<boolean> = []
-  const rootRoute = new BaseRootRoute({})
+test("server beforeLoad receives preload false", async () => {
+  const seen: Array<boolean> = [];
+  const rootRoute = new BaseRootRoute({});
   const childRoute = new BaseRoute({
     getParentRoute: () => rootRoute,
-    path: '/child',
+    path: "/child",
     beforeLoad: ({ preload }) => {
-      seen.push(preload)
+      seen.push(preload);
     },
-  })
+  });
   const router = createTestRouter({
     routeTree: rootRoute.addChildren([childRoute]),
-    history: createMemoryHistory({ initialEntries: ['/child'] }),
+    history: createMemoryHistory({ initialEntries: ["/child"] }),
     isServer: true,
-  })
+  });
 
-  await router.load()
+  await router.load();
 
-  expect(seen).toEqual([false])
-})
+  expect(seen).toEqual([false]);
+});
 
-test('server preloadRoute stays speculative and receives preload true', async () => {
-  const beforeLoad = vi.fn()
-  const loader = vi.fn(() => 'preloaded data')
-  const rootRoute = new BaseRootRoute({})
+test("server preloadRoute stays speculative and receives preload true", async () => {
+  const beforeLoad = vi.fn();
+  const loader = vi.fn(() => "preloaded data");
+  const rootRoute = new BaseRootRoute({});
   const indexRoute = new BaseRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
-  })
+    path: "/",
+  });
   const childRoute = new BaseRoute({
     getParentRoute: () => rootRoute,
-    path: '/child',
+    path: "/child",
     beforeLoad,
     loader,
-  })
+  });
   const router = createTestRouter({
     routeTree: rootRoute.addChildren([indexRoute, childRoute]),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
     isServer: true,
-  })
+  });
 
-  await router.load()
-  const matches = await router.preloadRoute({ to: '/child' })
+  await router.load();
+  const matches = await router.preloadRoute({ to: "/child" });
 
-  expect(beforeLoad).toHaveBeenCalledWith(expect.objectContaining({ preload: true }))
-  expect(loader).toHaveBeenCalledOnce()
+  expect(beforeLoad).toHaveBeenCalledWith(expect.objectContaining({ preload: true }));
+  expect(loader).toHaveBeenCalledOnce();
   expect(matches?.at(-1)).toMatchObject({
     routeId: childRoute.id,
-    loaderData: 'preloaded data',
-  })
-  expect(router.state.location.pathname).toBe('/')
-  expect(router.state.matches.at(-1)?.routeId).toBe(indexRoute.id)
-})
+    loaderData: "preloaded data",
+  });
+  expect(router.state.location.pathname).toBe("/");
+  expect(router.state.matches.at(-1)?.routeId).toBe(indexRoute.id);
+});
 
-test('server child context receives its parent beforeLoad context', async () => {
+test("server child context receives its parent beforeLoad context", async () => {
   const rootRoute = new BaseRootRoute({
-    beforeLoad: () => ({ parent: 'ready' }),
-  })
+    beforeLoad: () => ({ parent: "ready" }),
+  });
   const childContext = vi.fn(({ context }) => ({
     child: `${context.parent}:child`,
-  }))
+  }));
   const childRoute = new BaseRoute({
     getParentRoute: () => rootRoute,
-    path: '/child',
+    path: "/child",
     context: childContext,
     loader: ({ context }) => context.child,
-  })
+  });
   const router = createTestRouter({
     routeTree: rootRoute.addChildren([childRoute]),
-    history: createMemoryHistory({ initialEntries: ['/child'] }),
+    history: createMemoryHistory({ initialEntries: ["/child"] }),
     isServer: true,
-  })
+  });
 
-  await router.load()
+  await router.load();
 
   expect(router.state.matches.at(-1)).toMatchObject({
-    context: { parent: 'ready', child: 'ready:child' },
-    loaderData: 'ready:child',
-  })
-  expect(childContext).toHaveBeenCalledTimes(1)
-})
+    context: { parent: "ready", child: "ready:child" },
+    loaderData: "ready:child",
+  });
+  expect(childContext).toHaveBeenCalledTimes(1);
+});

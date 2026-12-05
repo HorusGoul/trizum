@@ -1,74 +1,74 @@
-import { describe, expectTypeOf, test } from 'vitest'
-import { createRootRoute, createRoute, createRouter, useMatch } from '@tanstack/react-router'
-import type { MakeRouteMatch, MakeRouteMatchUnion } from '@tanstack/router-core'
+import { describe, expectTypeOf, test } from "vitest";
+import { createRootRoute, createRoute, createRouter, useMatch } from "@tanstack/react-router";
+import type { MakeRouteMatch, MakeRouteMatchUnion } from "@tanstack/router-core";
 
-const rootRoute = createRootRoute()
+const rootRoute = createRootRoute();
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
-})
+  path: "/",
+});
 
 const invoicesRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: 'invoices',
-})
+  path: "invoices",
+});
 
-const routeTree = rootRoute.addChildren([invoicesRoute, indexRoute])
+const routeTree = rootRoute.addChildren([invoicesRoute, indexRoute]);
 
 // eslint-disable-next-line unused-imports/no-unused-vars
-const defaultRouter = createRouter({ routeTree })
+const defaultRouter = createRouter({ routeTree });
 
-type DefaultRouter = typeof defaultRouter
+type DefaultRouter = typeof defaultRouter;
 
-type TRouteMatch = MakeRouteMatch<DefaultRouter['routeTree']>
+type TRouteMatch = MakeRouteMatch<DefaultRouter["routeTree"]>;
 
-describe('useMatch', () => {
-  describe('shouldThrow', () => {
-    const from = '/invoices'
-    test('return type is `RouteMatch` when shouldThrow = true', () => {
-      const shouldThrow = true
+describe("useMatch", () => {
+  describe("shouldThrow", () => {
+    const from = "/invoices";
+    test("return type is `RouteMatch` when shouldThrow = true", () => {
+      const shouldThrow = true;
       const match = useMatch<
         DefaultRouter,
         typeof from,
         true, // TStrict
         typeof shouldThrow,
         TRouteMatch
-      >({ from, shouldThrow })
+      >({ from, shouldThrow });
 
-      expectTypeOf(match).toEqualTypeOf<TRouteMatch>()
-    })
+      expectTypeOf(match).toEqualTypeOf<TRouteMatch>();
+    });
 
-    test('return type is `RouteMatch | undefined` when shouldThrow = false', () => {
-      const shouldThrow = false
+    test("return type is `RouteMatch | undefined` when shouldThrow = false", () => {
+      const shouldThrow = false;
       const match = useMatch<
         DefaultRouter,
         typeof from,
         true, // TStrict
         typeof shouldThrow,
         TRouteMatch
-      >({ from, shouldThrow })
+      >({ from, shouldThrow });
 
-      expectTypeOf(match).toEqualTypeOf<TRouteMatch | undefined>()
-    })
-  })
+      expectTypeOf(match).toEqualTypeOf<TRouteMatch | undefined>();
+    });
+  });
 
-  test('return type is union of matches when strict = false', () => {
-    const strict = false as const
+  test("return type is union of matches when strict = false", () => {
+    const strict = false as const;
     const match = useMatch<DefaultRouter, typeof undefined, typeof strict>({
       strict,
-    })
+    });
 
-    expectTypeOf(match).toEqualTypeOf<MakeRouteMatchUnion<DefaultRouter>>()
-  })
+    expectTypeOf(match).toEqualTypeOf<MakeRouteMatchUnion<DefaultRouter>>();
+  });
 
-  test('shouldThrow must be false when strict is false', () => {
-    const strict = false as const
-    const shouldThrow = true as const
+  test("shouldThrow must be false when strict is false", () => {
+    const strict = false as const;
+    const shouldThrow = true as const;
     useMatch<DefaultRouter, typeof undefined, typeof strict, typeof shouldThrow>({
       strict,
       // @ts-expect-error shouldThrow must be false when strict is false
       shouldThrow,
-    })
-  })
-})
+    });
+  });
+});

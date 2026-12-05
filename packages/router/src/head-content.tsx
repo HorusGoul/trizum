@@ -1,13 +1,13 @@
-'use client'
+"use client";
 
-import * as React from 'react'
-import { Asset } from './asset'
-import { useRouter } from './use-router'
-import { useTags } from './head-content-utils'
-import type { AssetCrossOriginConfig } from '@trizum/router-core'
+import * as React from "react";
+import { Asset } from "./asset";
+import { useRouter } from "./use-router";
+import { useTags } from "./head-content-utils";
+import type { AssetCrossOriginConfig } from "@trizum/router-core";
 
 export interface HeadContentProps {
-  assetCrossOrigin?: AssetCrossOriginConfig
+  assetCrossOrigin?: AssetCrossOriginConfig;
 }
 
 /**
@@ -16,14 +16,14 @@ export interface HeadContentProps {
  * @link https://tanstack.com/router/latest/docs/framework/react/guide/document-head-management
  */
 export function HeadContent(props: HeadContentProps) {
-  const tags = useTags(props.assetCrossOrigin)
-  const router = useRouter()
-  const nonce = router.options.ssr?.nonce
+  const tags = useTags(props.assetCrossOrigin);
+  const router = useRouter();
+  const nonce = router.options.ssr?.nonce;
   return (
     <>
       {tags.map((tag) => (
         <Asset {...tag} key={`tsr-meta-${JSON.stringify(tag)}`} nonce={nonce} />
       ))}
     </>
-  )
+  );
 }

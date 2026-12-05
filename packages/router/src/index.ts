@@ -36,7 +36,7 @@ export {
   executeRewriteOutput,
   _getAssetMatches,
   _getRenderedMatches,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export type {
   AnyRoute,
@@ -141,7 +141,7 @@ export type {
   SerializerExtensions,
   RegisteredSerializableInput,
   Serializable,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export type {
   Register,
@@ -151,24 +151,30 @@ export type {
   RouteParentContext,
   RoutePresentation,
   StackRouteOption,
-} from '@trizum/router-core'
-export type { FileRoutesByPath } from './augmentation'
+} from "@trizum/router-core";
+export type { FileRoutesByPath } from "./augmentation";
 
 export {
   createHistory,
   createBrowserHistory,
   createHashHistory,
   createMemoryHistory,
-} from './history'
+} from "./history";
 
-export type { BlockerFn, HistoryLocation, RouterHistory, ParsedPath, HistoryState } from './history'
+export type {
+  BlockerFn,
+  HistoryLocation,
+  RouterHistory,
+  ParsedPath,
+  HistoryState,
+} from "./history";
 
-export { useAwaited, Await } from './awaited'
-export type { AwaitOptions } from './awaited'
+export { useAwaited, Await } from "./awaited";
+export type { AwaitOptions } from "./awaited";
 
-export { CatchBoundary, ErrorComponent } from './catch-boundary'
-export { ClientOnly, useHydrated } from './client-only'
-export { reactUse, useLayoutEffect } from './utils'
+export { CatchBoundary, ErrorComponent } from "./catch-boundary";
+export { ClientOnly, useHydrated } from "./client-only";
+export { reactUse, useLayoutEffect } from "./utils";
 
 export {
   FileRoute,
@@ -177,11 +183,11 @@ export {
   LazyRoute,
   createLazyRoute,
   createLazyFileRoute,
-} from './file-route'
+} from "./file-route";
 
-export { lazyRouteComponent } from './lazy-route-component'
+export { lazyRouteComponent } from "./lazy-route-component";
 
-export { useLinkProps, createLink, Link, linkOptions } from './link'
+export { useLinkProps, createLink, Link, linkOptions } from "./link";
 export type {
   InferDescendantToPaths,
   RelativeToPath,
@@ -253,7 +259,7 @@ export type {
   RouteMask,
   MatchRouteOptions,
   CreateLazyFileRoute,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 export type {
   UseLinkPropsOptions,
   ActiveLinkOptions,
@@ -262,17 +268,17 @@ export type {
   LinkComponentProps,
   CreateLinkProps,
   LinkComponentRoute,
-} from './link-types'
+} from "./link-types";
 
-export { Matches, useMatches, useParentMatches, useChildMatches } from './matches'
-export { useMatchRoute, MatchRoute } from './match-route'
-export type { UseMatchRouteOptions, MakeMatchRouteOptions } from './match-route'
+export { Matches, useMatches, useParentMatches, useChildMatches } from "./matches";
+export { useMatchRoute, MatchRoute } from "./match-route";
+export type { UseMatchRouteOptions, MakeMatchRouteOptions } from "./match-route";
 
-export { Match, MatchInner, Outlet, renderPending } from './match'
+export { Match, MatchInner, Outlet, renderPending } from "./match";
 
-export { useMatch } from './use-match'
-export { useLoaderDeps } from './use-loader-deps'
-export { useLoaderData } from './use-loader-data'
+export { useMatch } from "./use-match";
+export { useLoaderDeps } from "./use-loader-deps";
+export { useLoaderData } from "./use-loader-data";
 
 export {
   RouteApi,
@@ -285,8 +291,8 @@ export {
   createRootRouteWithContext,
   createRouteMask,
   NotFoundRoute,
-} from './route'
-export { createSlotRoute, Slots } from './slots'
+} from "./route";
+export { createSlotRoute, Slots } from "./slots";
 export type {
   AnyRootRoute,
   AsyncRouteComponent,
@@ -295,32 +301,32 @@ export type {
   NotFoundRouteComponent,
   DefaultRouteTypes,
   RouteTypes,
-} from './route'
+} from "./route";
 
-export { createRouter, Router } from './router'
+export { createRouter, Router } from "./router";
 
-export { RouterProvider, RouterContextProvider } from './router-provider'
-export type { RouterProps } from './router-provider'
+export { RouterProvider, RouterContextProvider } from "./router-provider";
+export type { RouterProps } from "./router-provider";
 
-export { ScrollRestoration } from './scroll-restoration'
+export { ScrollRestoration } from "./scroll-restoration";
 export {
   useElementScrollRestoration,
   type UseElementScrollRestorationOptions,
-} from './use-element-scroll-restoration'
+} from "./use-element-scroll-restoration";
 
-export type { UseBlockerOpts, ShouldBlockFn } from './use-blocker'
-export { useBlocker, Block } from './use-blocker'
+export type { UseBlockerOpts, ShouldBlockFn } from "./use-blocker";
+export { useBlocker, Block } from "./use-blocker";
 
-export { useNavigate, Navigate } from './use-navigate'
-export { useParams } from './use-params'
-export { useSearch } from './use-search'
-export { useRouteContext } from './use-route-context'
-export { useRouter } from './use-router'
-export { useRouterState } from './use-router-state'
-export { useLocation } from './use-location'
-export { useCanGoBack } from './use-can-go-back'
+export { useNavigate, Navigate } from "./use-navigate";
+export { useParams } from "./use-params";
+export { useSearch } from "./use-search";
+export { useRouteContext } from "./use-route-context";
+export { useRouter } from "./use-router";
+export { useRouterState } from "./use-router-state";
+export { useLocation } from "./use-location";
+export { useCanGoBack } from "./use-can-go-back";
 
-export { CatchNotFound, DefaultGlobalNotFound } from './not-found'
+export { CatchNotFound, DefaultGlobalNotFound } from "./not-found";
 
 export type {
   ValidateLinkOptions,
@@ -328,8 +334,8 @@ export type {
   ValidateUseSearchOptions,
   ValidateUseParamsOptions,
   ValidateLinkOptionsArray,
-} from './type-primitives'
+} from "./type-primitives";
 
-export { Asset } from './asset'
-export { HeadContent } from './head-content'
-export { useTags } from './head-content-utils'
+export { Asset } from "./asset";
+export { HeadContent } from "./head-content";
+export { useTags } from "./head-content-utils";

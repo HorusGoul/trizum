@@ -3,25 +3,25 @@ export function waitForReason<T>(
   signal: AbortSignal,
   onLate?: (value: T) => void,
 ): Promise<T> {
-  const promise = Promise.resolve(value)
+  const promise = Promise.resolve(value);
   if (signal.aborted) {
     if (!onLate) {
-      return Promise.race([Promise.reject(signal.reason), promise])
+      return Promise.race([Promise.reject(signal.reason), promise]);
     }
-    void promise.then(onLate, () => {})
-    return Promise.reject(signal.reason)
+    void promise.then(onLate, () => {});
+    return Promise.reject(signal.reason);
   }
   return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
     void promise
       .then((result) => {
         if (signal.aborted) {
-          onLate?.(result)
+          onLate?.(result);
         } else {
-          resolve(result)
+          resolve(result);
         }
       }, reject)
-      .finally(() => signal.removeEventListener('abort', abort))
-  })
+      .finally(() => signal.removeEventListener("abort", abort));
+  });
 }

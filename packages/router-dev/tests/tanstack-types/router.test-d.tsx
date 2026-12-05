@@ -1,274 +1,274 @@
-import { expectTypeOf, test } from 'vitest'
+import { expectTypeOf, test } from "vitest";
 import {
   createMemoryHistory,
   createRootRoute,
   createRootRouteWithContext,
   createRoute,
   createRouter,
-} from '@tanstack/react-router'
-import type { RouterHistory } from '@tanstack/react-router'
+} from "@tanstack/react-router";
+import type { RouterHistory } from "@tanstack/react-router";
 
-test('when creating a router without context', () => {
+test("when creating a router without context", () => {
   // eslint-disable-next-line unused-imports/no-unused-vars
-  const rootRoute = createRootRoute()
+  const rootRoute = createRootRoute();
 
-  type RouteTree = typeof rootRoute
+  type RouteTree = typeof rootRoute;
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('routeTree')
-    .toEqualTypeOf<RouteTree | undefined>()
+    .toHaveProperty("routeTree")
+    .toEqualTypeOf<RouteTree | undefined>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('context')
-    .toEqualTypeOf<{} | undefined>()
+    .toHaveProperty("context")
+    .toEqualTypeOf<{} | undefined>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
     .not.toMatchTypeOf<{
-      context: {}
-    }>()
-})
+      context: {};
+    }>();
+});
 
-test('when navigating using router', () => {
-  const rootRoute = createRootRoute()
+test("when navigating using router", () => {
+  const rootRoute = createRootRoute();
 
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
-  })
+    path: "/",
+  });
 
   const postsRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: 'posts',
+    path: "posts",
     validateSearch: () => ({
       page: 0,
     }),
-  })
+  });
 
-  const routeTree = rootRoute.addChildren([indexRoute, postsRoute])
+  const routeTree = rootRoute.addChildren([indexRoute, postsRoute]);
 
   const router = createRouter({
     routeTree,
-  })
+  });
 
-  expectTypeOf(router.navigate<typeof router, '/posts'>)
+  expectTypeOf(router.navigate<typeof router, "/posts">)
     .parameter(0)
-    .toHaveProperty('to')
-    .toEqualTypeOf<'/posts' | '/' | '.' | '..'>()
+    .toHaveProperty("to")
+    .toEqualTypeOf<"/posts" | "/" | "." | "..">();
 
-  expectTypeOf(router.navigate<typeof router, '/posts'>)
+  expectTypeOf(router.navigate<typeof router, "/posts">)
     .parameter(0)
-    .toHaveProperty('search')
+    .toHaveProperty("search")
     .exclude<(...args: Array<any>) => any>()
-    .toEqualTypeOf<{ page: number }>()
-})
+    .toEqualTypeOf<{ page: number }>();
+});
 
-test('when building location using router', () => {
-  const rootRoute = createRootRoute()
+test("when building location using router", () => {
+  const rootRoute = createRootRoute();
 
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
-  })
+    path: "/",
+  });
 
   const postsRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: 'posts',
+    path: "posts",
     validateSearch: () => ({
       page: 0,
     }),
-  })
+  });
 
-  const routeTree = rootRoute.addChildren([indexRoute, postsRoute])
+  const routeTree = rootRoute.addChildren([indexRoute, postsRoute]);
 
   const router = createRouter({
     routeTree,
-  })
+  });
 
-  expectTypeOf(router.buildLocation<typeof router, '/posts'>)
+  expectTypeOf(router.buildLocation<typeof router, "/posts">)
     .parameter(0)
-    .toHaveProperty('to')
-    .toEqualTypeOf<'/posts' | '/' | '.' | '..'>()
+    .toHaveProperty("to")
+    .toEqualTypeOf<"/posts" | "/" | "." | "..">();
 
-  expectTypeOf(router.buildLocation<typeof router, '/posts'>)
+  expectTypeOf(router.buildLocation<typeof router, "/posts">)
     .parameter(0)
-    .toHaveProperty('search')
+    .toHaveProperty("search")
     .exclude<(...args: Array<any>) => any>()
-    .toEqualTypeOf<{ page: number }>()
-})
+    .toEqualTypeOf<{ page: number }>();
+});
 
-test('when creating a router with context', () => {
+test("when creating a router with context", () => {
   // eslint-disable-next-line unused-imports/no-unused-vars
-  const rootRoute = createRootRouteWithContext<{ userId: string }>()()
+  const rootRoute = createRootRouteWithContext<{ userId: string }>()();
 
-  type RouteTree = typeof rootRoute
+  type RouteTree = typeof rootRoute;
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('routeTree')
-    .toEqualTypeOf<RouteTree | undefined>()
+    .toHaveProperty("routeTree")
+    .toEqualTypeOf<RouteTree | undefined>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('context')
-    .toEqualTypeOf<{ userId: string }>()
+    .toHaveProperty("context")
+    .toEqualTypeOf<{ userId: string }>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
     .toMatchTypeOf<{
-      context: { userId: string }
-    }>()
-})
+      context: { userId: string };
+    }>();
+});
 
-test('when creating a router with context and children', () => {
-  const rootRoute = createRootRouteWithContext<{ userId: string }>()()
+test("when creating a router with context and children", () => {
+  const rootRoute = createRootRouteWithContext<{ userId: string }>()();
 
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/',
-  })
+    path: "/",
+  });
 
   // eslint-disable-next-line unused-imports/no-unused-vars
-  const routeTree = rootRoute.addChildren([indexRoute])
+  const routeTree = rootRoute.addChildren([indexRoute]);
 
-  type RouteTree = typeof routeTree
+  type RouteTree = typeof routeTree;
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('routeTree')
-    .toEqualTypeOf<RouteTree | undefined>()
+    .toHaveProperty("routeTree")
+    .toEqualTypeOf<RouteTree | undefined>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
-    .toHaveProperty('context')
-    .toEqualTypeOf<{ userId: string }>()
+    .toHaveProperty("context")
+    .toEqualTypeOf<{ userId: string }>();
 
-  expectTypeOf(createRouter<RouteTree, 'never', boolean>)
+  expectTypeOf(createRouter<RouteTree, "never", boolean>)
     .parameter(0)
     .toMatchTypeOf<{
-      context: { userId: string }
-    }>()
-})
+      context: { userId: string };
+    }>();
+});
 
-test('invalidate and clearCache narrowing in filter', () => {
-  const rootRoute = createRootRoute()
+test("invalidate and clearCache narrowing in filter", () => {
+  const rootRoute = createRootRoute();
 
   const invoicesRoute = createRoute({
-    path: 'invoices',
+    path: "invoices",
     getParentRoute: () => rootRoute,
     validateSearch: () => ({ page: 0 }),
-    beforeLoad: () => ({ invoicePermissions: ['view'] as const }),
-  })
+    beforeLoad: () => ({ invoicePermissions: ["view"] as const }),
+  });
 
   const invoiceRoute = createRoute({
-    path: '$invoiceId',
+    path: "$invoiceId",
     getParentRoute: () => invoicesRoute,
-  })
+  });
 
   const detailsRoute = createRoute({
-    path: 'details',
+    path: "details",
     getParentRoute: () => invoiceRoute,
     validateSearch: () => ({ detailPage: 0 }),
-    beforeLoad: () => ({ detailsPermissions: ['view'] as const }),
-  })
+    beforeLoad: () => ({ detailsPermissions: ["view"] as const }),
+  });
 
   const detailRoute = createRoute({
-    path: '$detailId',
+    path: "$detailId",
     getParentRoute: () => detailsRoute,
-  })
+  });
 
   const routeTree = rootRoute.addChildren([
     invoicesRoute.addChildren([
       invoiceRoute.addChildren([detailsRoute.addChildren([detailRoute])]),
     ]),
-  ])
+  ]);
 
   const router = createRouter({
     routeTree,
-    context: { userId: 'userId' },
-  })
+    context: { userId: "userId" },
+  });
 
-  type Router = typeof router
+  type Router = typeof router;
 
   router.invalidate({
     filter: (route) => {
       expectTypeOf(route.routeId).toEqualTypeOf<
-        | '__root__'
-        | '/invoices'
-        | '/invoices/$invoiceId'
-        | '/invoices/$invoiceId/details'
-        | '/invoices/$invoiceId/details/$detailId'
-      >()
+        | "__root__"
+        | "/invoices"
+        | "/invoices/$invoiceId"
+        | "/invoices/$invoiceId/details"
+        | "/invoices/$invoiceId/details/$detailId"
+      >();
 
-      if (route.routeId === '/invoices/$invoiceId/details/$detailId') {
+      if (route.routeId === "/invoices/$invoiceId/details/$detailId") {
         expectTypeOf(route.params).branded.toEqualTypeOf<{
-          invoiceId: string
-          detailId: string
-        }>()
+          invoiceId: string;
+          detailId: string;
+        }>();
       }
-      return true
+      return true;
     },
-  })
+  });
 
   router.clearCache({
     filter: (route) => {
       expectTypeOf(route.routeId).toEqualTypeOf<
-        | '__root__'
-        | '/invoices'
-        | '/invoices/$invoiceId'
-        | '/invoices/$invoiceId/details'
-        | '/invoices/$invoiceId/details/$detailId'
-      >()
+        | "__root__"
+        | "/invoices"
+        | "/invoices/$invoiceId"
+        | "/invoices/$invoiceId/details"
+        | "/invoices/$invoiceId/details/$detailId"
+      >();
 
-      if (route.routeId === '/invoices/$invoiceId/details/$detailId') {
+      if (route.routeId === "/invoices/$invoiceId/details/$detailId") {
         expectTypeOf(route.params).branded.toEqualTypeOf<{
-          invoiceId: string
-          detailId: string
-        }>()
+          invoiceId: string;
+          detailId: string;
+        }>();
       }
-      return true
+      return true;
     },
-  })
-})
+  });
+});
 
-test('when creating a router with default router history', () => {
-  const router = createRouter({ routeTree: createRootRoute() })
+test("when creating a router with default router history", () => {
+  const router = createRouter({ routeTree: createRootRoute() });
 
-  expectTypeOf(router.history).toEqualTypeOf<RouterHistory>()
-})
+  expectTypeOf(router.history).toEqualTypeOf<RouterHistory>();
+});
 
-test('when creating a router with custom router history', () => {
+test("when creating a router with custom router history", () => {
   const customRouterHistory = {
     ...createMemoryHistory(),
     _isCustomRouterHistory: true,
-  }
+  };
 
   const router = createRouter({
     routeTree: createRootRoute(),
     history: customRouterHistory,
-  })
+  });
 
-  expectTypeOf(router.history).toMatchTypeOf<RouterHistory>()
-  expectTypeOf(router.history).toEqualTypeOf<typeof customRouterHistory>()
-})
+  expectTypeOf(router.history).toMatchTypeOf<RouterHistory>();
+  expectTypeOf(router.history).toEqualTypeOf<typeof customRouterHistory>();
+});
 
-test('when creating a router with typed root context', () => {
+test("when creating a router with typed root context", () => {
   const rootRoute = createRootRouteWithContext<{
-    language: string
-    featureSwitches: { getArrayValue: (name: string) => Array<string> }
-  }>()()
+    language: string;
+    featureSwitches: { getArrayValue: (name: string) => Array<string> };
+  }>()();
 
   const router = createRouter({
     routeTree: rootRoute,
     context: {
-      language: 'en',
+      language: "en",
       featureSwitches: { getArrayValue: () => [] },
     },
-  })
+  });
 
-  expectTypeOf(router.options.context.language).toEqualTypeOf<string>()
-  expectTypeOf(router.options.context.featureSwitches.getArrayValue).not.toBeAny()
-  expectTypeOf(router.options.context).not.toBeAny()
-})
+  expectTypeOf(router.options.context.language).toEqualTypeOf<string>();
+  expectTypeOf(router.options.context.featureSwitches.getArrayValue).not.toBeAny();
+  expectTypeOf(router.options.context).not.toBeAny();
+});

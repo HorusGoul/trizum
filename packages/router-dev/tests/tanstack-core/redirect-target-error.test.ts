@@ -1,354 +1,354 @@
-import { describe, expect, test, vi } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute, createControlledPromise, redirect } from '@tanstack/router-core'
-import { createTestRouter, loadServerResponse } from './router-test-utils'
+import { describe, expect, test, vi } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute, createControlledPromise, redirect } from "@tanstack/router-core";
+import { createTestRouter, loadServerResponse } from "./router-test-utils";
 
-describe('redirect target errors', () => {
-  test('a client redirect target error becomes the originating route error', async () => {
-    const boom = new Error('resolveRedirect failed')
-    const errorComponentGate = createControlledPromise<void>()
-    const errorComponentStarted = createControlledPromise<void>()
+describe("redirect target errors", () => {
+  test("a client redirect target error becomes the originating route error", async () => {
+    const boom = new Error("resolveRedirect failed");
+    const errorComponentGate = createControlledPromise<void>();
+    const errorComponentStarted = createControlledPromise<void>();
     const errorComponentPreload = vi.fn(() => {
-      errorComponentStarted.resolve()
-      return errorComponentGate
-    })
+      errorComponentStarted.resolve();
+      return errorComponentGate;
+    });
     const ErrorComponent = Object.assign(() => null, {
       preload: errorComponentPreload,
-    })
+    });
 
-    const rootLoader = vi.fn(() => 'root data')
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({ loader: rootLoader })
+    const rootLoader = vi.fn(() => "root data");
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({ loader: rootLoader });
     const badRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/bad',
+      path: "/bad",
       beforeLoad: () => {
         throw redirect({
-          to: '/bad',
+          to: "/bad",
           search: () => {
-            throw boom
+            throw boom;
           },
-        })
+        });
       },
       onError,
       errorComponent: ErrorComponent,
-    })
-    const safeLoader = vi.fn(() => 'safe data')
+    });
+    const safeLoader = vi.fn(() => "safe data");
     const safeRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/safe',
+      path: "/safe",
       loader: safeLoader,
-    })
+    });
 
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([badRoute, safeRoute]),
-      history: createMemoryHistory({ initialEntries: ['/bad'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/bad"] }),
+    });
 
-    const load = router.load()
+    const load = router.load();
     const outcome = await Promise.race([
-      load.then(() => 'load-settled' as const),
-      errorComponentStarted.then(() => 'error-preload-started' as const),
-    ])
-    expect(outcome).toBe('error-preload-started')
-    expect(rootLoader).toHaveBeenCalledOnce()
-    expect(onError).toHaveBeenCalledWith(boom)
+      load.then(() => "load-settled" as const),
+      errorComponentStarted.then(() => "error-preload-started" as const),
+    ]);
+    expect(outcome).toBe("error-preload-started");
+    expect(rootLoader).toHaveBeenCalledOnce();
+    expect(onError).toHaveBeenCalledWith(boom);
 
-    errorComponentGate.resolve()
-    await load
-    expect(errorComponentPreload).toHaveBeenCalledOnce()
-    expect(router.state.status).toBe('idle')
-    expect(router.state.location.pathname).toBe('/bad')
+    errorComponentGate.resolve();
+    await load;
+    expect(errorComponentPreload).toHaveBeenCalledOnce();
+    expect(router.state.status).toBe("idle");
+    expect(router.state.location.pathname).toBe("/bad");
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: badRoute.id,
-      status: 'error',
+      status: "error",
       error: boom,
-    })
+    });
 
-    await router.navigate({ to: '/safe' })
-    expect(router.state.location.pathname).toBe('/safe')
+    await router.navigate({ to: "/safe" });
+    expect(router.state.location.pathname).toBe("/safe");
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: safeRoute.id,
-      status: 'success',
-      loaderData: 'safe data',
-    })
-    expect(safeLoader).toHaveBeenCalledTimes(1)
-  })
+      status: "success",
+      loaderData: "safe data",
+    });
+    expect(safeLoader).toHaveBeenCalledTimes(1);
+  });
 
-  test('a loader redirect target error becomes the originating route error', async () => {
-    const boom = new Error('redirect hash failed')
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({})
+  test("a loader redirect target error becomes the originating route error", async () => {
+    const boom = new Error("redirect hash failed");
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({});
     const badRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/bad',
+      path: "/bad",
       loader: () =>
         redirect({
-          to: '/target',
+          to: "/target",
           hash: () => {
-            throw boom
+            throw boom;
           },
         }),
       onError,
       errorComponent: () => null,
-    })
+    });
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
-    })
+      path: "/target",
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([badRoute, targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/bad'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/bad"] }),
+    });
 
-    await router.load()
+    await router.load();
 
-    expect(onError).toHaveBeenCalledWith(boom)
-    expect(router.state.location.pathname).toBe('/bad')
+    expect(onError).toHaveBeenCalledWith(boom);
+    expect(router.state.location.pathname).toBe("/bad");
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: badRoute.id,
-      status: 'error',
+      status: "error",
       error: boom,
-    })
-  })
+    });
+  });
 
-  test('an internal href parse error becomes the originating route error', async () => {
-    const boom = new Error('redirect search parse failed')
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({})
+  test("an internal href parse error becomes the originating route error", async () => {
+    const boom = new Error("redirect search parse failed");
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({});
     const sourceRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/source',
+      path: "/source",
       beforeLoad: () => {
-        throw redirect({ href: '/target?bad' })
+        throw redirect({ href: "/target?bad" });
       },
       onError,
       errorComponent: () => null,
-    })
+    });
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
-    })
+      path: "/target",
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([sourceRoute, targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/source'] }),
+      history: createMemoryHistory({ initialEntries: ["/source"] }),
       parseSearch: (search) => {
         if (search) {
-          throw boom
+          throw boom;
         }
-        return {}
+        return {};
       },
-    })
+    });
 
-    await router.load()
+    await router.load();
 
-    expect(onError).toHaveBeenCalledWith(boom)
-    expect(router.state.location.pathname).toBe('/source')
+    expect(onError).toHaveBeenCalledWith(boom);
+    expect(router.state.location.pathname).toBe("/source");
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: sourceRoute.id,
-      status: 'error',
+      status: "error",
       error: boom,
-    })
-  })
+    });
+  });
 
-  test('an unsafe document href becomes the originating route error', async () => {
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({})
+  test("an unsafe document href becomes the originating route error", async () => {
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({});
     const sourceRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/source',
-      loader: () => redirect({ href: 'javascript:alert(1)' }),
+      path: "/source",
+      loader: () => redirect({ href: "javascript:alert(1)" }),
       onError,
       errorComponent: () => null,
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([sourceRoute]),
-      history: createMemoryHistory({ initialEntries: ['/source'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/source"] }),
+    });
 
-    await router.load()
+    await router.load();
 
-    const error = onError.mock.calls[0]?.[0]
+    const error = onError.mock.calls[0]?.[0];
     expect(error).toEqual(
       expect.objectContaining({
-        message: expect.stringContaining('unsafe protocol'),
+        message: expect.stringContaining("unsafe protocol"),
       }),
-    )
+    );
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: sourceRoute.id,
-      status: 'error',
+      status: "error",
       error,
-    })
-  })
+    });
+  });
 
-  test('a preload does not build a document redirect target', async () => {
-    const search = vi.fn(() => ({ redirected: true }))
-    const rootRoute = new BaseRootRoute({})
+  test("a preload does not build a document redirect target", async () => {
+    const search = vi.fn(() => ({ redirected: true }));
+    const rootRoute = new BaseRootRoute({});
     const sourceRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/source',
+      path: "/source",
       beforeLoad: () =>
         redirect({
-          to: '/target',
+          to: "/target",
           search,
           reloadDocument: true,
         }),
-    })
+    });
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
-    })
+      path: "/target",
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([sourceRoute, targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
 
-    const matches = await router.preloadRoute({ to: '/source' })
+    const matches = await router.preloadRoute({ to: "/source" });
 
-    expect(matches).toBeUndefined()
-    expect(search).not.toHaveBeenCalled()
-  })
+    expect(matches).toBeUndefined();
+    expect(search).not.toHaveBeenCalled();
+  });
 
-  test('a background redirect target error publishes after foreground commit', async () => {
-    const boom = new Error('background redirect target failed')
-    const reloadStarted = createControlledPromise<void>()
-    const reloadGate = createControlledPromise<ReturnType<typeof redirect>>()
-    const onError = vi.fn()
-    let loads = 0
-    const rootRoute = new BaseRootRoute({})
+  test("a background redirect target error publishes after foreground commit", async () => {
+    const boom = new Error("background redirect target failed");
+    const reloadStarted = createControlledPromise<void>();
+    const reloadGate = createControlledPromise<ReturnType<typeof redirect>>();
+    const onError = vi.fn();
+    let loads = 0;
+    const rootRoute = new BaseRootRoute({});
     const pageRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/page',
+      path: "/page",
       loader: () => {
         if (++loads === 1) {
-          return 'initial data'
+          return "initial data";
         }
-        reloadStarted.resolve()
-        return reloadGate
+        reloadStarted.resolve();
+        return reloadGate;
       },
       onError,
       errorComponent: () => null,
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([pageRoute]),
-      history: createMemoryHistory({ initialEntries: ['/page'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/page"] }),
+    });
 
-    await router.load()
-    const invalidation = router.invalidate()
-    await reloadStarted
-    await invalidation
+    await router.load();
+    const invalidation = router.invalidate();
+    await reloadStarted;
+    await invalidation;
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: pageRoute.id,
-      status: 'success',
-      loaderData: 'initial data',
-    })
+      status: "success",
+      loaderData: "initial data",
+    });
 
     reloadGate.resolve(
       redirect({
-        to: '/page',
+        to: "/page",
         search: () => {
-          throw boom
+          throw boom;
         },
       }),
-    )
+    );
 
-    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(boom))
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(boom));
     await vi.waitFor(() =>
       expect(router.state.matches.at(-1)).toMatchObject({
         routeId: pageRoute.id,
-        status: 'error',
+        status: "error",
         error: boom,
       }),
-    )
-  })
+    );
+  });
 
-  test('a successful redirect target is built once', async () => {
-    const search = vi.fn(() => ({ redirected: true }))
-    const rootRoute = new BaseRootRoute({})
+  test("a successful redirect target is built once", async () => {
+    const search = vi.fn(() => ({ redirected: true }));
+    const rootRoute = new BaseRootRoute({});
     const sourceRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/source',
-      loader: () => redirect({ to: '/target', search }),
-    })
+      path: "/source",
+      loader: () => redirect({ to: "/target", search }),
+    });
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
-    })
+      path: "/target",
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([sourceRoute, targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/source'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/source"] }),
+    });
 
-    await router.load()
+    await router.load();
 
-    expect(search).toHaveBeenCalledOnce()
+    expect(search).toHaveBeenCalledOnce();
     expect(router.state.location).toMatchObject({
-      pathname: '/target',
+      pathname: "/target",
       search: { redirected: true },
-    })
+    });
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: targetRoute.id,
-      status: 'success',
-    })
-  })
+      status: "success",
+    });
+  });
 
-  test('a shared loader redirect is materialized for each preload lane', async () => {
-    const loaderStarted = createControlledPromise<void>()
-    const loaderGate = createControlledPromise<ReturnType<typeof redirect>>()
+  test("a shared loader redirect is materialized for each preload lane", async () => {
+    const loaderStarted = createControlledPromise<void>();
+    const loaderGate = createControlledPromise<ReturnType<typeof redirect>>();
     const sourceLoader = vi.fn(() => {
-      loaderStarted.resolve()
-      return loaderGate
-    })
+      loaderStarted.resolve();
+      return loaderGate;
+    });
     const searchUpdater = vi.fn((search: { version?: number }) => ({
       version: search.version,
-    }))
-    const rootRoute = new BaseRootRoute({})
+    }));
+    const rootRoute = new BaseRootRoute({});
     const sourceRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/source',
+      path: "/source",
       validateSearch: (search: Record<string, unknown>) => ({
         version: Number(search.version),
       }),
       loader: sourceLoader,
-    })
+    });
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
+      path: "/target",
       validateSearch: (search: Record<string, unknown>) => ({
         version: Number(search.version),
       }),
       loaderDeps: ({ search }) => ({ version: search.version }),
       loader: ({ deps }) => deps.version,
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([sourceRoute, targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
 
     const first = router.preloadRoute({
-      to: '/source',
+      to: "/source",
       search: { version: 1 },
-    })
-    await loaderStarted
+    });
+    await loaderStarted;
     const second = router.preloadRoute({
-      to: '/source',
+      to: "/source",
       search: { version: 2 },
-    })
-    await vi.waitFor(() => expect(sourceLoader).toHaveBeenCalledOnce())
+    });
+    await vi.waitFor(() => expect(sourceLoader).toHaveBeenCalledOnce());
 
-    loaderGate.resolve(redirect({ to: '/target', search: searchUpdater } as any))
-    const [firstMatches, secondMatches] = await Promise.all([first, second])
+    loaderGate.resolve(redirect({ to: "/target", search: searchUpdater } as any));
+    const [firstMatches, secondMatches] = await Promise.all([first, second]);
 
-    expect(sourceLoader).toHaveBeenCalledOnce()
-    expect(searchUpdater).toHaveBeenCalledTimes(2)
+    expect(sourceLoader).toHaveBeenCalledOnce();
+    expect(searchUpdater).toHaveBeenCalledTimes(2);
     expect(firstMatches?.at(-1)).toMatchObject({
       routeId: targetRoute.id,
       loaderData: 1,
-    })
+    });
     expect(secondMatches?.at(-1)).toMatchObject({
       routeId: targetRoute.id,
       loaderData: 2,
-    })
-  })
-})
+    });
+  });
+});

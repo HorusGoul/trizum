@@ -17,9 +17,9 @@
  * Not `/* @__PURE__ *\/` because the identity is the point.
  */
 function capturePlatformAbortReason() {
-  const captured = new AbortController()
-  captured.abort()
-  return captured.signal.reason
+  const captured = new AbortController();
+  captured.abort();
+  return captured.signal.reason;
 }
 
-export const ABORT_REASON: unknown = capturePlatformAbortReason()
+export const ABORT_REASON: unknown = capturePlatformAbortReason();

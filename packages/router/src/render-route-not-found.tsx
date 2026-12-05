@@ -1,7 +1,7 @@
-import * as React from 'react'
-import { DefaultGlobalNotFound } from './not-found'
-import { wrapInNonRouteComponentContext } from './non-route-component-context'
-import type { AnyRoute, AnyRouter } from '@trizum/router-core'
+import * as React from "react";
+import { DefaultGlobalNotFound } from "./not-found";
+import { wrapInNonRouteComponentContext } from "./non-route-component-context";
+import type { AnyRoute, AnyRouter } from "@trizum/router-core";
 
 /**
  * Renders a not found component for a route when no matching route is found.
@@ -14,23 +14,23 @@ import type { AnyRoute, AnyRouter } from '@trizum/router-core'
 export function renderRouteNotFound(router: AnyRouter, route: AnyRoute, data: any) {
   if (!route.options.notFoundComponent) {
     if (router.options.defaultNotFoundComponent) {
-      const notFoundElement = <router.options.defaultNotFoundComponent {...data} />
-      return process.env.NODE_ENV !== 'production'
-        ? wrapInNonRouteComponentContext(notFoundElement, 'notFoundComponent')
-        : notFoundElement
+      const notFoundElement = <router.options.defaultNotFoundComponent {...data} />;
+      return process.env.NODE_ENV !== "production"
+        ? wrapInNonRouteComponentContext(notFoundElement, "notFoundComponent")
+        : notFoundElement;
     }
 
-    if (process.env.NODE_ENV !== 'production') {
+    if (process.env.NODE_ENV !== "production") {
       console.warn(
         `Warning: A notFoundError was encountered on the route with ID "${route.id}", but a notFoundComponent option was not configured, nor was a router level defaultNotFoundComponent configured. Consider configuring at least one of these to avoid TanStack Router's overly generic defaultNotFoundComponent (<p>Not Found</p>)`,
-      )
+      );
     }
 
-    return <DefaultGlobalNotFound />
+    return <DefaultGlobalNotFound />;
   }
 
-  const notFoundElement = <route.options.notFoundComponent {...data} />
-  return process.env.NODE_ENV !== 'production'
-    ? wrapInNonRouteComponentContext(notFoundElement, 'notFoundComponent')
-    : notFoundElement
+  const notFoundElement = <route.options.notFoundComponent {...data} />;
+  return process.env.NODE_ENV !== "production"
+    ? wrapInNonRouteComponentContext(notFoundElement, "notFoundComponent")
+    : notFoundElement;
 }

@@ -8,13 +8,13 @@ its own.
 
 ## Packages
 
-| Package | Directory | What it is |
-| --- | --- | --- |
-| `@trizum/router` | this directory | React bindings: `RouterProvider`, `Link`, hooks |
-| `@trizum/router-core` | [`packages/router-core`](../router-core) | Matcher, navigation, loaders, search params |
-| `@trizum/router-history` | [`packages/router-history`](../router-history) | Browser, hash and memory history |
-| `@trizum/router-plugin` | [`packages/router-plugin`](../router-plugin) | Route tree generator and Vite plugin |
-| `@trizum/router-dev` | [`packages/router-dev`](../router-dev) | Build script, test setup and the TanStack conformance suite |
+| Package                  | Directory                                      | What it is                                                  |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------- |
+| `@trizum/router`         | this directory                                 | React bindings: `RouterProvider`, `Link`, hooks             |
+| `@trizum/router-core`    | [`packages/router-core`](../router-core)       | Matcher, navigation, loaders, search params                 |
+| `@trizum/router-history` | [`packages/router-history`](../router-history) | Browser, hash and memory history                            |
+| `@trizum/router-plugin`  | [`packages/router-plugin`](../router-plugin)   | Route tree generator and Vite plugin                        |
+| `@trizum/router-dev`     | [`packages/router-dev`](../router-dev)         | Build script, test setup and the TanStack conformance suite |
 
 ## The stack
 
@@ -37,12 +37,12 @@ its own.
 
 Run these from [`packages/router-dev`](../router-dev), which builds and tests all four packages.
 
-| Task | Command |
-| --- | --- |
-| Build all four packages | `vp run build` |
-| The fork's own tests | `vp run test` |
+| Task                       | Command                |
+| -------------------------- | ---------------------- |
+| Build all four packages    | `vp run build`         |
+| The fork's own tests       | `vp run test`          |
 | TanStack conformance tests | `vp run test:tanstack` |
-| Type tests | `vp run test:types` |
+| Type tests                 | `vp run test:types`    |
 
 After rebuilding, run `vp install` from the repository root before starting the PWA: pnpm copies
 workspace packages into `node_modules`, so consumers otherwise keep the previous build.

@@ -1,20 +1,20 @@
-import type { SSROption } from './router'
-import type { AnySerializationAdapter } from './ssr/serializer/transformer-types'
+import type { SSROption } from "./router";
+import type { AnySerializationAdapter } from "./ssr/serializer/transformer-types";
 
 export interface RouterConfigOptions<in out TSerializationAdapters, in out TDefaultSsr> {
-  serializationAdapters?: TSerializationAdapters
-  defaultSsr?: TDefaultSsr
+  serializationAdapters?: TSerializationAdapters;
+  defaultSsr?: TDefaultSsr;
 }
 
 export interface RouterConfig<in out TSerializationAdapters, in out TDefaultSsr> {
-  '~types': RouterConfigTypes<TSerializationAdapters, TDefaultSsr>
-  serializationAdapters: TSerializationAdapters
-  defaultSsr: TDefaultSsr | undefined
+  "~types": RouterConfigTypes<TSerializationAdapters, TDefaultSsr>;
+  serializationAdapters: TSerializationAdapters;
+  defaultSsr: TDefaultSsr | undefined;
 }
 
 export interface RouterConfigTypes<in out TSerializationAdapters, in out TDefaultSsr> {
-  serializationAdapters: TSerializationAdapters
-  defaultSsr: TDefaultSsr
+  serializationAdapters: TSerializationAdapters;
+  defaultSsr: TDefaultSsr;
 }
 
 export const createRouterConfig = /*#__PURE__*/ <
@@ -26,7 +26,7 @@ export const createRouterConfig = /*#__PURE__*/ <
   return {
     serializationAdapters: options.serializationAdapters,
     defaultSsr: options.defaultSsr,
-  } as RouterConfig<TSerializationAdapters, TDefaultSsr>
-}
+  } as RouterConfig<TSerializationAdapters, TDefaultSsr>;
+};
 
-export type AnyRouterConfig = RouterConfig<any, any>
+export type AnyRouterConfig = RouterConfig<any, any>;

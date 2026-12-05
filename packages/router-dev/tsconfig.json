@@ -54,14 +54,17 @@
       "@tanstack/react-router/ssr/renderRouterToStream": [
         "../router/src/ssr/render-router-to-stream.tsx"
       ],
-      "@tanstack/react-router/ssr/RouterClient": [
-        "../router/src/ssr/router-client.tsx"
-      ],
+      "@tanstack/react-router/ssr/RouterClient": ["../router/src/ssr/router-client.tsx"],
       "@tanstack/react-router/ssr/server": ["../router/src/ssr/server.ts"],
       "@tanstack/react-router/ssr/client": ["../router/src/ssr/client.ts"],
       "@tanstack/react-router/ClientOnly": ["../router/src/client-only.tsx"],
       "@tanstack/react-router/Scripts": ["../router/src/scripts.tsx"]
     }
   },
-  "include": ["../router-history/src", "../router-core/src", "../router/src", "../router-plugin/src"]
+  "include": [
+    "../router-history/src",
+    "../router-core/src",
+    "../router/src",
+    "../router-plugin/src"
+  ]
 }

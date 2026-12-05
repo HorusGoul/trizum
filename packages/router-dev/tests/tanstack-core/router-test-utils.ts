@@ -1,15 +1,15 @@
-import { RouterCore } from '@tanstack/router-core'
-import type { RouterHistory } from '@tanstack/history'
+import { RouterCore } from "@tanstack/router-core";
+import type { RouterHistory } from "@tanstack/history";
 import type {
   AnyRoute,
   AnyRouter,
   RouterConstructorOptions,
   TrailingSlashOption,
-} from '@tanstack/router-core'
+} from "@tanstack/router-core";
 
 export function createTestRouter<
   TRouteTree extends AnyRoute,
-  TTrailingSlashOption extends TrailingSlashOption = 'never',
+  TTrailingSlashOption extends TrailingSlashOption = "never",
   TDefaultStructuralSharingOption extends boolean = false,
   TRouterHistory extends RouterHistory = RouterHistory,
   TDehydrated extends Record<string, any> = Record<string, any>,
@@ -22,5 +22,5 @@ export function createTestRouter<
     TDehydrated
   >,
 ) {
-  return new RouterCore(options)
+  return new RouterCore(options);
 }

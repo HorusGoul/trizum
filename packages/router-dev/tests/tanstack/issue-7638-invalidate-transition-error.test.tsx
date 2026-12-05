@@ -1,6 +1,6 @@
-import * as React from 'react'
-import { afterEach, expect, test, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import * as React from "react";
+import { afterEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   Outlet,
   RouterProvider,
@@ -10,31 +10,31 @@ import {
   createRoute,
   createRouter,
   useRouter,
-} from '@tanstack/react-router'
-import type { ErrorComponentProps } from '@tanstack/react-router'
+} from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 
 afterEach(() => {
-  cleanup()
-})
+  cleanup();
+});
 
 // https://github.com/TanStack/router/issues/7638
 // router.invalidate() called inside React.startTransition while a nested
 // route is showing its errorComponent must complete the reload and land back
 // on the error UI without crashing React with
 // "Rendered more hooks than during the previous render."
-function setup({ failVia }: { failVia: 'render' | 'loader' }) {
-  const rootRoute = createRootRoute({ component: () => <Outlet /> })
-  const parentAction = vi.fn()
-  const secondChildLoad = createControlledPromise<void>()
-  let invalidation: Promise<void> | undefined
+function setup({ failVia }: { failVia: "render" | "loader" }) {
+  const rootRoute = createRootRoute({ component: () => <Outlet /> });
+  const parentAction = vi.fn();
+  const secondChildLoad = createControlledPromise<void>();
+  let invalidation: Promise<void> | undefined;
 
   const testRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: '/test',
+    path: "/test",
     component: function TestComponent() {
-      testRoute.useLoaderData()
-      const router = useRouter()
-      const [isPending, startTransition] = React.useTransition()
+      testRoute.useLoaderData();
+      const router = useRouter();
+      const [isPending, startTransition] = React.useTransition();
       return (
         <div>
           <button
@@ -42,55 +42,55 @@ function setup({ failVia }: { failVia: 'render' | 'loader' }) {
             disabled={isPending}
             onClick={() =>
               startTransition(() => {
-                invalidation = router.invalidate()
-                return invalidation
+                invalidation = router.invalidate();
+                return invalidation;
               })
             }
           >
-            {isPending ? 'pending' : 'invalidate'}
+            {isPending ? "pending" : "invalidate"}
           </button>
           <button data-testid="parent-action" onClick={parentAction}>
             parent action
           </button>
           <Outlet />
         </div>
-      )
+      );
     },
-  })
+  });
 
-  let childLoaderCalls = 0
+  let childLoaderCalls = 0;
   const childLoader = vi.fn(async () => {
-    childLoaderCalls++
+    childLoaderCalls++;
     if (childLoaderCalls === 2) {
-      await secondChildLoad
+      await secondChildLoad;
     }
-    if (failVia === 'loader') {
-      throw new Error('loader error')
+    if (failVia === "loader") {
+      throw new Error("loader error");
     }
-    return 'data'
-  })
+    return "data";
+  });
 
   const testIndexRoute = createRoute({
     getParentRoute: () => testRoute,
-    path: '/',
+    path: "/",
     loader: childLoader,
     component: function ChildComponent() {
-      if (failVia === 'render') {
-        throw new Error('render error')
+      if (failVia === "render") {
+        throw new Error("render error");
       }
-      return <div>child content</div>
+      return <div>child content</div>;
     },
-  })
+  });
 
-  let errorRenders = 0
+  let errorRenders = 0;
   const router = createRouter({
     routeTree: rootRoute.addChildren([testRoute.addChildren([testIndexRoute])]),
-    history: createMemoryHistory({ initialEntries: ['/test'] }),
+    history: createMemoryHistory({ initialEntries: ["/test"] }),
     defaultErrorComponent: (props: ErrorComponentProps) => {
-      errorRenders++
-      return <div data-testid="error-ui">error: {props.error.message}</div>
+      errorRenders++;
+      return <div data-testid="error-ui">error: {props.error.message}</div>;
     },
-  })
+  });
 
   return {
     router,
@@ -99,68 +99,68 @@ function setup({ failVia }: { failVia: 'render' | 'loader' }) {
     secondChildLoad,
     getErrorRenders: () => errorRenders,
     getInvalidation: () => invalidation,
-  }
+  };
 }
 
-test.each(['render', 'loader'] as const)(
-  'invalidate() inside startTransition through a nested %s-error route does not crash',
+test.each(["render", "loader"] as const)(
+  "invalidate() inside startTransition through a nested %s-error route does not crash",
   async (failVia) => {
     // Error boundaries log caught errors through console.error, and so does a
     // hooks-order crash. Capture instead of polluting the test output, then
     // inspect the captured calls for the crash signature.
     const { router, childLoader, parentAction, secondChildLoad, getErrorRenders, getInvalidation } =
-      setup({ failVia })
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+      setup({ failVia });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
 
     try {
-      render(<RouterProvider router={router} />)
+      render(<RouterProvider router={router} />);
 
-      expect(await screen.findByTestId('error-ui')).toHaveTextContent(`error: ${failVia} error`)
-      const initialErrorRenders = getErrorRenders()
-      expect(childLoader).toHaveBeenCalledTimes(1)
-      consoleError.mockClear()
+      expect(await screen.findByTestId("error-ui")).toHaveTextContent(`error: ${failVia} error`);
+      const initialErrorRenders = getErrorRenders();
+      expect(childLoader).toHaveBeenCalledTimes(1);
+      consoleError.mockClear();
 
-      fireEvent.click(screen.getByTestId('invalidate'))
+      fireEvent.click(screen.getByTestId("invalidate"));
 
       await waitFor(() => {
-        expect(childLoader).toHaveBeenCalledTimes(2)
-        expect(screen.getByTestId('invalidate')).toHaveTextContent('pending')
-        expect(screen.getByTestId('invalidate')).toBeDisabled()
-      })
-      expect(secondChildLoad.status).toBe('pending')
+        expect(childLoader).toHaveBeenCalledTimes(2);
+        expect(screen.getByTestId("invalidate")).toHaveTextContent("pending");
+        expect(screen.getByTestId("invalidate")).toBeDisabled();
+      });
+      expect(secondChildLoad.status).toBe("pending");
 
-      const invalidation = getInvalidation()
+      const invalidation = getInvalidation();
       if (!invalidation) {
-        throw new Error('invalidate action did not return its promise')
+        throw new Error("invalidate action did not return its promise");
       }
 
       await act(async () => {
-        secondChildLoad.resolve()
-        await invalidation
-      })
+        secondChildLoad.resolve();
+        await invalidation;
+      });
 
       await waitFor(() => {
-        expect(screen.getByTestId('error-ui')).toHaveTextContent(`error: ${failVia} error`)
-        expect(getErrorRenders()).toBeGreaterThan(initialErrorRenders)
-        expect(screen.getByTestId('invalidate')).toHaveTextContent('invalidate')
-        expect(screen.getByTestId('invalidate')).toBeEnabled()
-      })
+        expect(screen.getByTestId("error-ui")).toHaveTextContent(`error: ${failVia} error`);
+        expect(getErrorRenders()).toBeGreaterThan(initialErrorRenders);
+        expect(screen.getByTestId("invalidate")).toHaveTextContent("invalidate");
+        expect(screen.getByTestId("invalidate")).toBeEnabled();
+      });
 
-      fireEvent.click(screen.getByTestId('parent-action'))
-      expect(parentAction).toHaveBeenCalledTimes(1)
+      fireEvent.click(screen.getByTestId("parent-action"));
+      expect(parentAction).toHaveBeenCalledTimes(1);
 
       const hooksCrash = consoleError.mock.calls.find((call) =>
-        call.some((arg) => String(arg?.message ?? arg).includes('Rendered more hooks')),
-      )
-      expect(hooksCrash).toBeUndefined()
+        call.some((arg) => String(arg?.message ?? arg).includes("Rendered more hooks")),
+      );
+      expect(hooksCrash).toBeUndefined();
     } finally {
-      if (secondChildLoad.status === 'pending') {
+      if (secondChildLoad.status === "pending") {
         await act(async () => {
-          secondChildLoad.resolve()
-          await getInvalidation()?.catch(() => undefined)
-        })
+          secondChildLoad.resolve();
+          await getInvalidation()?.catch(() => undefined);
+        });
       }
-      consoleError.mockRestore()
+      consoleError.mockRestore();
     }
   },
-)
+);

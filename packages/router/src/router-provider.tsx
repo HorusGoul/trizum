@@ -3,9 +3,9 @@ import {
   type AnyRouter,
   type RegisteredRouter,
   type RouterOptions,
-} from '@trizum/router-core'
-import { Matches } from './matches'
-import { routerContext } from './router-context'
+} from "@trizum/router-core";
+import { Matches } from "./matches";
+import { routerContext } from "./router-context";
 
 export function RouterContextProvider<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -19,15 +19,15 @@ export function RouterContextProvider<
         ...(router.options.context as object),
         ...(rest as any).context,
       },
-    })
+    });
   }
 
-  const provider = <routerContext.Provider value={router}>{children}</routerContext.Provider>
+  const provider = <routerContext.Provider value={router}>{children}</routerContext.Provider>;
 
   if (router.options.Wrap) {
-    return <router.options.Wrap>{provider}</router.options.Wrap>
+    return <router.options.Wrap>{provider}</router.options.Wrap>;
   }
-  return provider
+  return provider;
 }
 
 export function RouterProvider<
@@ -38,7 +38,7 @@ export function RouterProvider<
     <RouterContextProvider router={router} {...rest}>
       <Matches />
     </RouterContextProvider>
-  )
+  );
 }
 
 export type RouterProps<
@@ -46,22 +46,22 @@ export type RouterProps<
   TDehydrated extends Record<string, any> = Record<string, any>,
 > = Omit<
   RouterOptions<
-    TRouter['routeTree'],
-    NonNullable<TRouter['options']['trailingSlash']>,
-    NonNullable<TRouter['options']['defaultStructuralSharing']>,
-    TRouter['history'],
+    TRouter["routeTree"],
+    NonNullable<TRouter["options"]["trailingSlash"]>,
+    NonNullable<TRouter["options"]["defaultStructuralSharing"]>,
+    TRouter["history"],
     TDehydrated
   >,
-  'context'
+  "context"
 > & {
-  router: TRouter
+  router: TRouter;
   context?: Partial<
     RouterOptions<
-      TRouter['routeTree'],
-      NonNullable<TRouter['options']['trailingSlash']>,
-      NonNullable<TRouter['options']['defaultStructuralSharing']>,
-      TRouter['history'],
+      TRouter["routeTree"],
+      NonNullable<TRouter["options"]["trailingSlash"]>,
+      NonNullable<TRouter["options"]["defaultStructuralSharing"]>,
+      TRouter["history"],
       TDehydrated
-    >['context']
-  >
-}
+    >["context"]
+  >;
+};

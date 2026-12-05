@@ -1,21 +1,21 @@
-import { describe, expect, test } from 'vitest'
-import type { RemountDepsOptions } from '@tanstack/router-core'
+import { describe, expect, test } from "vitest";
+import type { RemountDepsOptions } from "@tanstack/router-core";
 
-describe('RemountDepsOptions unit tests', () => {
-  test('search field should be directly accessible', () => {
+describe("RemountDepsOptions unit tests", () => {
+  test("search field should be directly accessible", () => {
     type SearchSchema = {
-      testParam: string
-    }
+      testParam: string;
+    };
 
-    const mockOptions: RemountDepsOptions<'/test', SearchSchema, {}, {}> = {
-      routeId: '/test',
+    const mockOptions: RemountDepsOptions<"/test", SearchSchema, {}, {}> = {
+      routeId: "/test",
       search: {
-        testParam: 'test-value',
+        testParam: "test-value",
       },
       params: {},
       loaderDeps: {},
-    }
+    };
 
-    expect(mockOptions.search.testParam).toBe('test-value')
-  })
-})
+    expect(mockOptions.search.testParam).toBe("test-value");
+  });
+});

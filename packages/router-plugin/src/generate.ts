@@ -1,56 +1,56 @@
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { emitRouteTree } from './emit'
-import { scanRoutes } from './scan'
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { emitRouteTree } from "./emit";
+import { scanRoutes } from "./scan";
 
 export type GenerateRouteTreeOptions = {
-  routesDirectory?: string
-  generatedRouteTree?: string
-  runtimeImport?: string
-  rootImport?: string
-  routeFileIgnorePattern?: string | RegExp
-  quoteStyle?: 'single' | 'double'
-  semicolons?: boolean
-}
+  routesDirectory?: string;
+  generatedRouteTree?: string;
+  runtimeImport?: string;
+  rootImport?: string;
+  routeFileIgnorePattern?: string | RegExp;
+  quoteStyle?: "single" | "double";
+  semicolons?: boolean;
+};
 
 export type GeneratedRouteTree = {
-  routesDirectory: string
-  runtimePath: string
-  generated: string
-  routeCount: number
-}
+  routesDirectory: string;
+  runtimePath: string;
+  generated: string;
+  routeCount: number;
+};
 
 function staleTypesPathFor(runtimePath: string) {
   return runtimePath
-    .replace(/\.gen\.(ts|js|tsx|jsx)$/, '.types.ts')
-    .replace(/routeTree\.ts$/, 'routeTree.types.ts')
+    .replace(/\.gen\.(ts|js|tsx|jsx)$/, ".types.ts")
+    .replace(/routeTree\.ts$/, "routeTree.types.ts");
 }
 
 function writeIfChanged(filePath: string, contents: string) {
   try {
-    if (readFileSync(filePath, 'utf8') === contents) return
+    if (readFileSync(filePath, "utf8") === contents) return;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    mkdirSync(dirname(filePath), { recursive: true })
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    mkdirSync(dirname(filePath), { recursive: true });
   }
-  writeFileSync(filePath, contents)
+  writeFileSync(filePath, contents);
 }
 
 function removeIfExists(filePath: string) {
   try {
-    unlinkSync(filePath)
+    unlinkSync(filePath);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 }
 
 export function generateRouteTree(options: GenerateRouteTreeOptions): GeneratedRouteTree {
-  const routesDirectory = resolve(options.routesDirectory ?? './src/routes')
-  const runtimePath = resolve(options.generatedRouteTree ?? './src/routeTree.gen.ts')
+  const routesDirectory = resolve(options.routesDirectory ?? "./src/routes");
+  const runtimePath = resolve(options.generatedRouteTree ?? "./src/routeTree.gen.ts");
   const routes = scanRoutes({
     routesDirectory,
     routeFileIgnorePattern: options.routeFileIgnorePattern,
-  })
+  });
   const generated = emitRouteTree({
     routes,
     generatedRouteTree: runtimePath,
@@ -58,14 +58,14 @@ export function generateRouteTree(options: GenerateRouteTreeOptions): GeneratedR
     rootImport: options.rootImport,
     quoteStyle: options.quoteStyle,
     semicolons: options.semicolons,
-  })
-  writeIfChanged(runtimePath, generated)
+  });
+  writeIfChanged(runtimePath, generated);
   // Older versions of this package wrote a sibling types file.
-  removeIfExists(staleTypesPathFor(runtimePath))
+  removeIfExists(staleTypesPathFor(runtimePath));
   return {
     routesDirectory,
     runtimePath,
     generated,
     routeCount: routes.length,
-  }
+  };
 }

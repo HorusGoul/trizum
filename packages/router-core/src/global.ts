@@ -1,9 +1,9 @@
-import type { AnyRouter } from './router'
+import type { AnyRouter } from "./router";
 
 declare global {
   interface Window {
-    __TSR_ROUTER__?: AnyRouter
+    __TSR_ROUTER__?: AnyRouter;
   }
 }
 
-export {}
+export {};
