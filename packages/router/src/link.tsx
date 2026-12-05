@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import {
   createElement,
   forwardRef,
@@ -149,6 +150,7 @@ function isSafeInternal(to: unknown) {
   return zero === 46;
 }
 
+// oxlint-disable react/refs -- Keeps the previous value while it is deep-equal, so the ref is read and written during render.
 function useValueStable<T>(value: T): T {
   const ref = useRef(value);
 
@@ -161,6 +163,7 @@ function useValueStable<T>(value: T): T {
 
   return ref.current;
 }
+// oxlint-enable react/refs
 
 function compareLinkState(a: LinkState, b: LinkState) {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];

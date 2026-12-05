@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import { useCallback, type ReactNode } from "react";
 import type {
   AnyRouter,
@@ -41,6 +42,7 @@ export function useMatchRoute<TRouter extends AnyRouter = RegisteredRouter>(): <
     function matchCurrentRoute(opts: any = {}) {
       return router.matchRoute(opts);
     },
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `revision` is listed on purpose: a new callback each time the matches change re-renders callers.
     [router, revision],
   ) as any;
 }

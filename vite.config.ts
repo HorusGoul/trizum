@@ -96,10 +96,6 @@ const routerForkPendingRules = {
   "anti-slop/no-unknown-returns": "off",
   "anti-slop/no-unsafe-dictionary-type": "off",
   "anti-slop/require-safety-comment-for-type-assertion": "off",
-  "react/exhaustive-deps": "off",
-  "react/immutability": "off",
-  "react/only-export-components": "off",
-  "react/refs": "off",
   "vitest/require-mock-type-parameters": "off",
 } as const;
 

@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import { Suspense, useState } from "react";
 import {
   rootRouteId,
@@ -66,6 +67,7 @@ function MatchesInner() {
     if (acknowledgement[0 /* offered */] === matches) {
       settleOwner(acknowledgement, true);
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `router._rendered ??= []` is created once per router, so this array is stable; listing it is harmless.
   }, [acknowledgement, matches]);
 
   const matchComponent = routeId ? <Match routeId={routeId} /> : null;

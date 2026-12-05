@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import { useSyncExternalStore, type ReactNode } from "react";
 
 const subscribe = () => () => {};

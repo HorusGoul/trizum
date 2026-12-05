@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import { memo, Suspense, useContext, useMemo, type ReactNode } from "react";
 import {
   isNotFound,

@@ -1,4 +1,5 @@
 "use client";
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 
 import * as React from "react";
 import { deepEqual } from "@trizum/router-core";

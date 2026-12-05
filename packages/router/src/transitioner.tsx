@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import {
   startTransition as reactStartTransition,
   useRef,
@@ -32,6 +33,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
         reactStartTransition(fn);
       });
 
+    // oxlint-disable-next-line react/immutability -- The router owns its transition hook; this swaps it while mounted and the cleanup restores it.
     router.startTransition = transition;
     router._attachHistory?.();
 
@@ -103,6 +105,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
       router._detachHistory?.();
       mountedFor.current = undefined;
     };
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `router._rendered ??= []` is created once per router, so this array is stable; listing it is harmless.
   }, [acknowledgement, router, t]);
 
   return null;
