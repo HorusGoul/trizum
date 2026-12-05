@@ -646,16 +646,16 @@ msgstr "Bahamian Dollar"
 msgid "Bahraini Dinar"
 msgstr "Bahraini Dinar"
 
-#: src/routes/party.$partyId/route.tsx:195
+#: src/routes/party.$partyId/route.tsx:196
 msgid "Balance, Highest First"
 msgstr "Balance, Highest First"
 
-#: src/routes/party.$partyId/route.tsx:179
+#: src/routes/party.$partyId/route.tsx:180
 msgid "Balance, Lowest First"
 msgstr "Balance, Lowest First"
 
 #: src/lib/mcpMessages.ts:5
-#: src/routes/party.$partyId/route.tsx:323
+#: src/routes/party.$partyId/route.tsx:324
 msgid "Balances"
 msgstr "Balances"
 
@@ -808,7 +808,7 @@ msgstr "Canadian Dollar"
 
 #: src/components/CloudSyncDialogs.tsx:479
 #: src/components/CloudSyncDialogs.tsx:651
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:235
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:236
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
@@ -1398,7 +1398,7 @@ msgstr "Default"
 msgid "Default template"
 msgstr "Default template"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:123
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:124
 msgid "Delete"
 msgstr "Delete"
 
@@ -1412,8 +1412,8 @@ msgstr "Delete account"
 msgid "Delete account?"
 msgstr "Delete account?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:194
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:224
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:195
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:225
 msgid "Delete expense"
 msgstr "Delete expense"
 
@@ -1421,7 +1421,7 @@ msgstr "Delete expense"
 msgid "Delete expense template?"
 msgstr "Delete expense template?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:204
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:205
 msgid "Delete expense?"
 msgstr "Delete expense?"
 
@@ -1518,7 +1518,7 @@ msgstr "East Caribbean Dollar"
 
 #: src/components/PaymentMethodEditorRow.tsx:193
 #: src/components/PaymentMethodEditorRow.tsx:221
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:117
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:118
 msgid "Edit"
 msgstr "Edit"
 
@@ -1731,7 +1731,7 @@ msgstr "Expense currency"
 msgid "Expense defaults"
 msgstr "Expense defaults"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:282
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:283
 msgid "Expense deleted"
 msgstr "Expense deleted"
 
@@ -1777,7 +1777,7 @@ msgid "Expense updated"
 msgstr "Expense updated"
 
 #: src/routes/party_.$partyId.settings/index.tsx:52
-#: src/routes/party.$partyId/route.tsx:317
+#: src/routes/party.$partyId/route.tsx:318
 msgid "Expenses"
 msgstr "Expenses"
 
@@ -1811,7 +1811,7 @@ msgstr "Failed to copy party link to clipboard, please copy it manually"
 msgid "Failed to copy phone number to clipboard, please copy it manually"
 msgstr "Failed to copy phone number to clipboard, please copy it manually"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:270
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:271
 msgid "Failed to delete expense. Please try again."
 msgstr "Failed to delete expense. Please try again."
 
@@ -2354,7 +2354,7 @@ msgstr "Latest rate"
 msgid "Leave at zero for an empty amount"
 msgstr "Leave at zero for an empty amount"
 
-#: src/routes/party.$partyId/route.tsx:301
+#: src/routes/party.$partyId/route.tsx:302
 msgid "Leave party"
 msgstr "Leave party"
 
@@ -2430,7 +2430,7 @@ msgstr "Malaysian Ringgit"
 msgid "Maldivian Rufiyaa"
 msgstr "Maldivian Rufiyaa"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:251
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:252
 msgid "Malformed Party ID"
 msgstr "Malformed Party ID"
 
@@ -2484,8 +2484,8 @@ msgid "Me"
 msgstr "Me"
 
 #: src/components/ExpenseEditor.tsx:414
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:102
-#: src/routes/party.$partyId/route.tsx:207
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:103
+#: src/routes/party.$partyId/route.tsx:208
 msgid "Menu"
 msgstr "Menu"
 
@@ -2583,7 +2583,7 @@ msgstr "Myanma Kyat"
 #: src/routes/new/-components/NewPartyDetailsFields.tsx:32
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:24
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:263
-#: src/routes/party.$partyId/route.tsx:163
+#: src/routes/party.$partyId/route.tsx:164
 msgid "Name"
 msgstr "Name"
 
@@ -2821,7 +2821,7 @@ msgstr "One-time codes"
 msgid "Only affects you. Skip the template picker when you add an expense."
 msgstr "Only affects you. Skip the template picker when you add an expense."
 
-#: src/routes/party.$partyId/route.tsx:246
+#: src/routes/party.$partyId/route.tsx:247
 msgid "Only show your expenses"
 msgstr "Only show your expenses"
 
@@ -2850,6 +2850,10 @@ msgstr "Open {methodName}"
 #: src/components/PremiumRedemptionHelp.tsx:150
 msgid "Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 msgstr "Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
+
+#: src/stack/PanePlaceholder.tsx:10
+msgid "Open a party to see it here."
+msgstr "Open a party to see it here."
 
 #: src/routes/index/-components/NoActivePartiesCard.tsx:37
 msgid "Open archived parties"
@@ -3214,7 +3218,7 @@ msgstr "Permanently delete your trizum cloud account"
 msgid "Personal"
 msgstr "Personal"
 
-#: src/routes/party.$partyId/route.tsx:242
+#: src/routes/party.$partyId/route.tsx:243
 msgid "Personal mode"
 msgstr "Personal mode"
 
@@ -3658,7 +3662,7 @@ msgstr "Securely access your data on all your devices."
 msgid "Security"
 msgstr "Security"
 
-#: src/routes/party.$partyId/route.tsx:269
+#: src/routes/party.$partyId/route.tsx:270
 msgid "See spending totals and rankings"
 msgstr "See spending totals and rankings"
 
@@ -3715,7 +3719,7 @@ msgid "Set up your username, avatar, and preferences"
 msgstr "Set up your username, avatar, and preferences"
 
 #: src/routes/_home/route.tsx:97
-#: src/routes/party.$partyId/route.tsx:294
+#: src/routes/party.$partyId/route.tsx:295
 #: src/routes/settings.tsx:141
 msgid "Settings"
 msgstr "Settings"
@@ -3738,7 +3742,7 @@ msgstr "Seychellois Rupee"
 
 #: src/routes/party_.$partyId.share.tsx:64
 #: src/routes/party_.$partyId.share.tsx:99
-#: src/routes/party.$partyId/route.tsx:282
+#: src/routes/party.$partyId/route.tsx:283
 msgid "Share party"
 msgstr "Share party"
 
@@ -3950,7 +3954,7 @@ msgstr "Something is not working properly. Restart trizum to recover. If this ke
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-#: src/routes/party.$partyId/route.tsx:155
+#: src/routes/party.$partyId/route.tsx:156
 msgid "Sort balances"
 msgstr "Sort balances"
 
@@ -4023,7 +4027,7 @@ msgstr "Start tracking expenses with your group"
 msgid "Start with empty expense values"
 msgstr "Start with empty expense values"
 
-#: src/routes/party.$partyId/route.tsx:265
+#: src/routes/party.$partyId/route.tsx:266
 msgid "Stats"
 msgstr "Stats"
 
@@ -4141,7 +4145,7 @@ msgstr "Take photo"
 msgid "Tanzanian Shilling"
 msgstr "Tanzanian Shilling"
 
-#: src/routes/party.$partyId/route.tsx:228
+#: src/routes/party.$partyId/route.tsx:229
 msgid "Tap to change"
 msgstr "Tap to change"
 
@@ -4318,7 +4322,7 @@ msgstr "This device is already using trizum cloud"
 msgid "This device is synced"
 msgstr "This device is synced"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:207
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:208
 msgid "This expense will be permanently deleted. This action cannot be undone."
 msgstr "This expense will be permanently deleted. This action cannot be undone."
 
@@ -4778,7 +4782,7 @@ msgstr "View Third-Party Licenses"
 msgid "Viewing as {0}"
 msgstr "Viewing as {0}"
 
-#: src/routes/party.$partyId/route.tsx:224
+#: src/routes/party.$partyId/route.tsx:225
 msgid "Viewing as {participantName}"
 msgstr "Viewing as {participantName}"
 
@@ -4948,7 +4952,7 @@ msgstr "You can manage or cancel a subscription through the Customer Center in t
 msgid "You can only transfer debt from actions where you are the one who owes the money."
 msgstr "You can only transfer debt from actions where you are the one who owes the money."
 
-#: src/routes/party.$partyId/route.tsx:119
+#: src/routes/party.$partyId/route.tsx:120
 msgid "You left the party!"
 msgstr "You left the party!"
 

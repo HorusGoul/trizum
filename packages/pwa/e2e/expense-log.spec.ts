@@ -159,7 +159,9 @@ test.describe("Expense log", () => {
       const row = list.locator(`a[href="${anchor.href}"]`);
       await row.click();
       await expect(page).toHaveURL(/\/expense\//);
-      await expect(list).toBeHidden();
+
+      // On a narrow window the expense covers the log; on a wide one it opens beside it.
+      if (width < 920) await expect(list).toBeHidden();
       await new ExpenseDetailPage(page).goBack();
       await expect(row).toBeInViewport({ ratio: 1 });
       await expect

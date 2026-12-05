@@ -9,6 +9,7 @@ import {
   type BackGesture,
   type TransitionStyle,
 } from "@trizum/stack-motion";
+import { PanePlaceholder } from "./PanePlaceholder.tsx";
 import { StackDebugPanel } from "./StackDebugPanel.tsx";
 
 /** Dialogs, menus and popovers render into their screen's layer, so they move with it. */
@@ -39,6 +40,14 @@ interface AppStackProps<Router extends AnyRouter> {
 
 const backgroundClassName = "bg-neutral-100 dark:bg-black";
 
+/** On a wide window a screen opens beside the one it came from: up to three side by side. */
+const panes = {
+  sideWidth: 400,
+  minMainWidth: 520,
+  maxColumns: 3,
+  placeholder: <PanePlaceholder />,
+};
+
 /**
  * The app's stack of screens. With `motion`, the motion package animates it and one back
  * gesture answers every source: the edge swipe here, Android's system gesture natively.
@@ -55,6 +64,7 @@ export function AppStack<Router extends AnyRouter>({
       {...props}
       backgroundClassName={backgroundClassName}
       wrapScreen={withOverlayLayer}
+      panes={panes}
     />
   );
 }

@@ -42,6 +42,7 @@ const logger = getLogger("routes", "ExpenseDetail");
 
 export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
   parent: partyParent,
+  presentation: "detail",
   component: ExpenseById,
   pendingComponent: PartyPendingComponent,
 

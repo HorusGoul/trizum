@@ -32,6 +32,13 @@ its own.
 - A screen opened with no history behind it, as after a deep link, gets the `parent` its route
   declares mounted underneath. Back and the back gesture lead onto it, one parent at a time, until
   a route without a parent: there `stack.canGoBack()` is false and Back leaves the app.
+- With the `panes` prop, `StackProvider` shows screens side by side where the window is wide enough.
+  A route presented as `detail` opens beside its `parent` when that is the screen it was opened
+  from, and a `list` keeps to a side pane with a placeholder beside it. The screens to the left get
+  a fixed width and the current one gets the rest; the window width alone decides how many fit. A
+  pane stays usable: a `detail` it opens takes the place of what is beside it, any other screen
+  opens over all of them, and its Back leaves it together with what was opened from it. Without a
+  driver only: nothing animates between panes yet, so the native apps do not use them.
 
 ## Working on it
 

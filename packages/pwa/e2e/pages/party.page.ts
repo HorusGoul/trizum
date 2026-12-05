@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { partyScreen } from "./stack";
 
 export const balanceCalculationTimeout = 15_000;
 
@@ -23,7 +24,8 @@ export class PartyPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.addExpenseFab = page.getByRole("button", {
+    // The home screen beside the party has an "Add or create" button of its own.
+    this.addExpenseFab = partyScreen(page).getByRole("button", {
       name: /Add an expense|Add or create/,
     });
     this.balancesTab = page.getByRole("tab", { name: "Balances" });

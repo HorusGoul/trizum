@@ -127,6 +127,44 @@ export function AnimatedTabs({
     latest.current = { selectedTab: optimisticSelectedTab, tabs };
   }, [optimisticSelectedTab, tabs]);
 
+  // The tabs change size with their container, as when the screen moves into a narrower
+  // pane: the indicator follows the tabs, not the offsets it measured before.
+  useLayoutEffect(() => {
+    const tabList = tabListRef.current;
+
+    if (!tabList || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      const tabElements = tabElementsRef.current;
+
+      if (!tabElements.length) {
+        return;
+      }
+
+      const { selectedTab: currentTab, tabs: currentTabs } = latest.current;
+      const progress = getSelectedProgress(currentTabs, currentTab);
+      const tabPanel = tabPanelsRef.current;
+
+      x.set(getIndicatorValue(tabElements, progress, "offsetLeft"));
+      width.set(getIndicatorValue(tabElements, progress, "offsetWidth"));
+
+      // The pager's offset was for the old width too.
+      if (tabPanel && !activeTabPanelAnimations.has(tabPanel)) {
+        const index = currentTabs.findIndex((tab) => tab.id === currentTab);
+
+        if (index >= 0) tabPanel.scrollLeft = tabPanel.scrollWidth * (index / currentTabs.length);
+      }
+    });
+
+    observer.observe(tabList);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [x, width]);
+
   function runSelectionChange(tab: Key) {
     if (tab === optimisticSelectedTab) {
       return;
