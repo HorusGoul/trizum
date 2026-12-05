@@ -1,5 +1,22 @@
 # @trizum/pwa
 
+## 1.17.0
+
+### Minor Changes
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Reach the actions of party cards and payment methods with a mouse or keyboard: a three-dot menu appears on hover, a right click opens the same menu, and the button is always focusable. Payment methods on the pay screen gain this menu for copying details and opening the link. The menu now follows the input type instead of the window width. Sheets now take keyboard focus when they open, so Escape closes them and focus returns to where it was.
+
+- [#686](https://github.com/HorusGoul/trizum/pull/686) [`dd7d799`](https://github.com/HorusGoul/trizum/commit/dd7d799bc1b5647bd7c35f2114daea6d6a55b36b) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Going back now feels native in the apps. On Android, the system back gesture reveals the previous screen as you drag, and on iOS you can swipe from the left edge to go back. The screen you return to is exactly as you left it, with its scroll position and anything you had typed.
+
+  Back also has somewhere to go when you open the app straight into a party or an expense, for example from a link: it leads to the screen above it, up to the home screen.
+
+### Patch Changes
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Unify how pressable cards, rows, tiles, and button-styled links respond to hover, focus, and press. Destructive confirmation buttons now show hover and pressed feedback, the Premium banner no longer keeps its hover tint after a tap, and payment method rows show pressed feedback.
+- Updated dependencies [[`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be)]:
+  - @trizum/ui@0.4.0
+  - @trizum/mcp@0.3.2
+
 ## 1.16.0
 
 ### Minor Changes
