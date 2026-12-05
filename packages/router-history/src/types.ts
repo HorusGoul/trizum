@@ -61,6 +61,7 @@ export type BlockerFnArgs = {
   action: HistoryAction;
 };
 
+// oxlint-disable-next-line typescript/no-redundant-type-constituents -- Blockers may return a value or a promise of one; `any` keeps the public type as upstream has it.
 export type BlockerFn = (args: BlockerFnArgs) => Promise<any> | any;
 
 export type NavigationBlocker = {

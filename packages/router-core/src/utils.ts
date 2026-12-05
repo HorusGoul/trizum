@@ -213,7 +213,10 @@ export function functionalUpdate<TPrevious, TResult = TPrevious>(
   return updater;
 }
 
+// oxlint-disable-next-line typescript/unbound-method -- Only ever invoked as `.call(target, key)`.
 export const hasOwn = Object.prototype.hasOwnProperty;
+
+// oxlint-disable-next-line typescript/unbound-method -- Only ever invoked as `.call(target, key)`.
 const isEnumerable = Object.prototype.propertyIsEnumerable;
 
 export function hasKeys(obj: Record<string, unknown>) {

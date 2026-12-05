@@ -21,6 +21,7 @@ export function Transitioner({ t }: { t?: Dispatch<SetStateAction<AnyRouter | un
   const mountedFor = useRef<AnyRouter | undefined>(undefined);
 
   useLayoutEffect(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- Saved to restore later; it is put back on `router`, never called unbound.
     const previousTransition = router.startTransition;
 
     const transition = (fn: () => void, expected?: any) =>

@@ -14,6 +14,7 @@ export interface CommitLocationOptions {
   replace?: boolean;
   resetScroll?: boolean;
   hashScrollIntoView?: boolean | ScrollIntoViewOptions;
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- ViewTransitionOptions is `any` until it is typed; the union documents what callers pass.
   viewTransition?: boolean | ViewTransitionOptions;
   /**
    * @deprecated All navigations use transitions under the hood now

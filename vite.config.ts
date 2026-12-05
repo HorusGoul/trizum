@@ -100,10 +100,6 @@ const routerForkPendingRules = {
   "react/immutability": "off",
   "react/only-export-components": "off",
   "react/refs": "off",
-  "typescript/no-floating-promises": "off",
-  "typescript/no-redundant-type-constituents": "off",
-  "typescript/no-this-alias": "off",
-  "typescript/unbound-method": "off",
   "vitest/require-mock-type-parameters": "off",
 } as const;
 

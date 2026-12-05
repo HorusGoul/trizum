@@ -120,6 +120,7 @@ export type LoadTransaction = [
    * until this publication is acknowledged. The optional hydration handoff is
    * retired when the refresh publishes.
    */
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- AnyRouter types `_handoff` as `any`; the union documents the handoff or its absence.
   refresh?: [handoff: NonNullable<AnyRouter["_handoff"]> | undefined],
 ];
 

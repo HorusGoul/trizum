@@ -42,7 +42,7 @@ export function Navigate<
 
   useLayoutEffect(() => {
     if (previousPropsRef.current !== props) {
-      navigate(props);
+      void navigate(props);
       previousPropsRef.current = props;
     }
   }, [props, navigate]);

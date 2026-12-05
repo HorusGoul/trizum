@@ -1833,7 +1833,9 @@ export class BaseRoute<
       this.children = Object.values(children) as TChildren;
     }
 
-    let route: any = this;
+    this._treeGen++;
+
+    let route: any = this.parentRoute;
 
     while (route) {
       route._treeGen++;

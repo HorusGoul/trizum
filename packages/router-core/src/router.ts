@@ -1436,7 +1436,7 @@ export class RouterCore<
     this._commitPromise = commitPromise;
 
     if (isSameLocation) {
-      this.load();
+      void this.load();
     } else {
       const { maskedLocation, ...restHistory } = next as ParsedLocation & {
         maskedLocation?: ParsedLocation;
@@ -1503,7 +1503,7 @@ export class RouterCore<
         }
 
         if (!this.history.subscribers?.size) {
-          this.load({ action: { type: historyAction } });
+          void this.load({ action: { type: historyAction } });
         }
       };
 

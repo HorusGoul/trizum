@@ -42,7 +42,7 @@ export type UnionizeSerializationAdaptersInput<
 export function createSerializationAdapter<
   TInput = unknown,
   TOutput = unknown,
-  const TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> | never = never,
+  const TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> = never,
 >(
   opts: CreateSerializationAdapterOptions<TInput, TOutput, TExtendsAdapters>,
 ): SerializationAdapter<TInput, TOutput, TExtendsAdapters> {
@@ -52,7 +52,7 @@ export function createSerializationAdapter<
 export interface CreateSerializationAdapterOptions<
   TInput,
   TOutput,
-  TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> | never,
+  TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter>,
 > {
   key: string;
   extends?: TExtendsAdapters;

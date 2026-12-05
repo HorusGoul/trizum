@@ -293,6 +293,7 @@ export interface NavigateOptionProps {
    * @see [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition)
    * @see [Google](https://developer.chrome.com/docs/web-platform/view-transitions/same-document#view-transition-types)
    */
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- ViewTransitionOptions is `any` until it is typed; the union documents what callers pass.
   viewTransition?: boolean | ViewTransitionOptions;
   /**
    * If `true`, navigation will ignore any blockers that might prevent it.
