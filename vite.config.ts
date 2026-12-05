@@ -58,20 +58,58 @@ const ignorePatterns = [
   "packages/server/drizzle/meta/**",
 ];
 
-// The router fork's lint findings are being fixed rule by rule; until then lint skips it.
-const routerForkLintIgnorePatterns = [
-  "packages/router/*",
-  "!packages/router/src",
-  "packages/router/src/*",
-  "!packages/router/src/stack",
-  "!packages/router/tests",
-  "packages/router/tests/*",
-  "!packages/router/tests/stack",
-  "packages/router-core/**",
-  "packages/router-dev/**",
-  "packages/router-history/**",
-  "packages/router-plugin/**",
+// TanStack Router's own test suites, run against the fork as conformance tests. They are not
+// type-checked against the fork's types yet, so lint (which type-checks) skips them.
+const routerForkLintIgnorePatterns = ["packages/router-dev/tests/tanstack*/**"];
+
+// Run by plain vitest (`vp exec vitest`), so they import from vitest, not vite-plus.
+const routerForkVitestFiles = [
+  "packages/router-dev/vitest.config.ts",
+  "packages/router-dev/vitest.tanstack.config.ts",
+  "packages/router/tests/**/*.{ts,tsx}",
+  "packages/router-core/tests/**/*.{ts,tsx}",
+  "packages/router-dev/tests/**/*.{ts,tsx}",
+  "packages/router-history/tests/**/*.{ts,tsx}",
+  "packages/router-plugin/tests/**/*.{ts,tsx}",
 ];
+
+// The router fork without the stack of screens, which already follows every rule.
+const routerForkFiles = [
+  "packages/router/src/*.{ts,tsx}",
+  "packages/router/tests/*.{ts,tsx}",
+  "packages/router-core/**/*.{ts,tsx,mts,mjs}",
+  "packages/router-dev/**/*.{ts,tsx,mts,mjs}",
+  "packages/router-history/**/*.{ts,tsx,mts,mjs}",
+  "packages/router-plugin/**/*.{ts,tsx,mts,mjs}",
+];
+
+// TODO: rules the router fork still breaks. Each is fixed in the fork and dropped from this list.
+const routerForkPendingRules = {
+  "anti-slop/no-chained-type-assertions": "off",
+  "anti-slop/no-conditional-empty-object-spread": "off",
+  "anti-slop/no-known-value-widening": "off",
+  "anti-slop/no-module-mocking": "off",
+  "anti-slop/no-object-parameters": "off",
+  "anti-slop/no-runtime-typeof": "off",
+  "anti-slop/no-shape-in-symbol-names": "off",
+  "anti-slop/no-unknown-parameters": "off",
+  "anti-slop/no-unknown-returns": "off",
+  "anti-slop/no-unsafe-dictionary-type": "off",
+  "anti-slop/require-readable-spacing": "off",
+  "anti-slop/require-safety-comment-for-type-assertion": "off",
+  "no-console": "off",
+  "react/exhaustive-deps": "off",
+  "react/immutability": "off",
+  "react/only-export-components": "off",
+  "react/refs": "off",
+  "typescript/consistent-type-imports": "off",
+  "typescript/no-floating-promises": "off",
+  "typescript/no-redundant-type-constituents": "off",
+  "typescript/no-this-alias": "off",
+  "typescript/no-useless-empty-export": "off",
+  "typescript/unbound-method": "off",
+  "vitest/require-mock-type-parameters": "off",
+} as const;
 
 function rootAppCommandGuard() {
   return {
@@ -180,8 +218,12 @@ const toolingConfig = {
     },
     overrides: [
       {
-        // The router fork's tests, these included, run under its own vitest setup.
-        files: ["packages/router/tests/**/*.{ts,tsx}"],
+        files: routerForkFiles,
+        rules: routerForkPendingRules,
+      },
+      {
+        // The router fork's tests run under its own vitest setup, not Vite+'s.
+        files: routerForkVitestFiles,
         rules: {
           "vite-plus/prefer-vite-plus-imports": "off",
         },
