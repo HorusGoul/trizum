@@ -13,6 +13,32 @@ import {
   useElementScrollRestoration,
   useMatch,
 } from "../src";
+import type { AnyRoute } from "../src";
+
+// These tests have no generated route tree, so they register the file routes they create.
+type TestFileRoute<TId extends string, TPath extends string, TFullPath extends string> = {
+  id: TId;
+  path: TPath;
+  fullPath: TFullPath;
+  preLoaderRoute: AnyRoute;
+  parentRoute: AnyRoute;
+};
+
+declare module "../src/augmentation" {
+  interface FileRoutesByPath {
+    "/$username/_profile": TestFileRoute<"/$username/_profile", "/$username", "/$username">;
+    "/$username/_profile/": TestFileRoute<"/$username/_profile/", "/", "/$username/">;
+    "/i/lists/$listId/": TestFileRoute<"/i/lists/$listId/", "/", "/i/lists/$listId/">;
+    "/_auth": TestFileRoute<"/_auth", "", "/">;
+    "/(auth)": TestFileRoute<"/(auth)", "", "/">;
+    "/(auth)/login": TestFileRoute<"/(auth)/login", "/login", "/login">;
+    "/(app)/(dashboard)/settings": TestFileRoute<
+      "/(app)/(dashboard)/settings",
+      "/settings",
+      "/settings"
+    >;
+  }
+}
 
 afterEach(() => {
   cleanup();
@@ -145,13 +171,9 @@ describe("createFileRoute", () => {
       },
     });
 
-    function stub(
-      id: string,
-      path: string | undefined,
-      parent: () => any,
-      fileRoute: { options: Record<string, unknown> },
-    ) {
-      const route = createRoute({ getParentRoute: parent });
+    function stub(id: string, path: string | undefined, parent: () => any, fileRoute: AnyRoute) {
+      // Like the generator's lazy stubs: no path or id until `update` below sets them.
+      const route = createRoute({ getParentRoute: parent } as any);
       route.update(
         (path === undefined
           ? { id, getParentRoute: parent }

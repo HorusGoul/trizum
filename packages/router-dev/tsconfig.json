@@ -65,6 +65,7 @@
     "../router-history/src",
     "../router-core/src",
     "../router/src",
-    "../router-plugin/src"
+    "../router-plugin/src",
+    "tests/setup-tests.ts"
   ]
 }

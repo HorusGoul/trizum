@@ -113,6 +113,13 @@ export interface Register {
   // Apps merge `router`, `config`, and `ssr` via `declare module`.
 }
 
+declare module "@trizum/router-history" {
+  interface HistoryState {
+    // Set by `navigate({ hashScrollIntoView })`; read after commit to scroll to the hash target.
+    __hashScrollIntoViewOptions?: boolean | ScrollIntoViewOptions;
+  }
+}
+
 export type RegisteredRouter<TRegister = Register> = TRegister extends {
   router: infer TRouter;
 }

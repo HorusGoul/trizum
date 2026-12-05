@@ -15,11 +15,11 @@ export type {
   HistoryState,
 } from "@trizum/router-history";
 
+// `__hashScrollIntoViewOptions` is declared by @trizum/router-core, which reads it.
 declare module "@trizum/router-history" {
   interface HistoryState {
     __tempLocation?: HistoryLocation;
     __tempKey?: string;
-    __hashScrollIntoViewOptions?: boolean | ScrollIntoViewOptions;
   }
 }
 
