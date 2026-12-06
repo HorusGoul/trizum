@@ -23,8 +23,8 @@ screenshot("balances", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
 
   await page
-    .locator("[role='tab']", {
-      hasText: /balances|balance/i,
+    .getByRole("tab", {
+      name: /balances|balance/i,
     })
     .click();
   await page.getByText(/how should i balance|cómo debería equilibrar/i).waitFor();
@@ -67,11 +67,20 @@ screenshot("expense-editor", async ({ page, takeScreenshot, setupParty }) => {
       name: /breakfast churros|churros para desayunar/i,
     })
     .click();
-  await page.locator("h1").waitFor();
+  // The party page stays mounted during the stack transition, so its heading
+  // can coexist with the expense heading; wait for the expense route itself.
+  await page.waitForURL(/\/expense\/[^/?#]+(?:[?#]|$)/);
+  await page
+    .getByRole("heading", {
+      name: /breakfast churros|churros para desayunar/i,
+    })
+    .waitFor({
+      state: "visible",
+    });
 
   const expenseUrl = new URL(page.url());
   await page.goto(`${expenseUrl.pathname}/edit`);
-  await page.locator('input[name="name"]').waitFor();
+  await page.getByRole("textbox", { name: /^(title|título)$/i }).waitFor();
 
   await takeScreenshot();
 });

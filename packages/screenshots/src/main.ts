@@ -270,8 +270,8 @@ async function main() {
 
                     // Wait for Balances text to show up
                     await page
-                      .locator("[role='tab']", {
-                        hasText: /balances|balance/i,
+                      .getByRole("tab", {
+                        name: /balances|balance/i,
                       })
                       .waitFor({
                         state: "visible",
