@@ -267,7 +267,7 @@ msgstr "8. Advertising"
 msgid "9. Our Software and Intellectual Property"
 msgstr "9. Our Software and Intellectual Property"
 
-#: src/lib/validation.ts:67
+#: src/lib/validation.ts:79
 msgid "A name for the participant is required"
 msgstr "A name for the participant is required"
 
@@ -1443,7 +1443,7 @@ msgstr "Describe how to pay you, including the service name and your payment det
 msgid "Description"
 msgstr "Description"
 
-#: src/lib/validation.ts:57
+#: src/lib/validation.ts:69
 msgid "Description must be less than 500 characters"
 msgstr "Description must be less than 500 characters"
 
@@ -2106,7 +2106,7 @@ msgstr "Icelandic Króna"
 msgid "Icon"
 msgstr "Icon"
 
-#: src/lib/validation.ts:11
+#: src/lib/validation.ts:21
 msgid "ID is required"
 msgstr "ID is required"
 
@@ -2594,7 +2594,7 @@ msgstr "Name is required"
 msgid "Name is too long"
 msgstr "Name is too long"
 
-#: src/lib/validation.ts:71
+#: src/lib/validation.ts:83
 msgid "Name must be less than 50 characters"
 msgstr "Name must be less than 50 characters"
 
@@ -3238,7 +3238,7 @@ msgstr "Phone number copied to clipboard!"
 msgid "Phone number is required"
 msgstr "Phone number is required"
 
-#: src/lib/validation.ts:83
+#: src/lib/validation.ts:95
 msgid "Phone number must be less than 20 characters"
 msgstr "Phone number must be less than 20 characters"
 
@@ -4100,11 +4100,11 @@ msgstr "Switch to fractional split"
 msgid "Symbol"
 msgstr "Symbol"
 
-#: src/lib/validation.ts:47
+#: src/lib/validation.ts:59
 msgid "Symbol must be only one emoji"
 msgstr "Symbol must be only one emoji"
 
-#: src/lib/validation.ts:41
+#: src/lib/validation.ts:51
 msgid "Symbol must contain only emojis"
 msgstr "Symbol must contain only emojis"
 
@@ -4324,7 +4324,7 @@ msgstr "This expense will be permanently deleted. This action cannot be undone."
 msgid "This HEIC or HEIF image could not be processed. Try another photo or export it as JPEG or PNG."
 msgstr "This HEIC or HEIF image could not be processed. Try another photo or export it as JPEG or PNG."
 
-#: src/lib/validation.ts:15
+#: src/lib/validation.ts:25
 msgid "This isn't a valid ID"
 msgstr "This isn't a valid ID"
 
@@ -4376,7 +4376,7 @@ msgstr "Timeframe"
 msgid "Title"
 msgstr "Title"
 
-#: src/lib/validation.ts:25
+#: src/lib/validation.ts:35
 msgid "Title is required"
 msgstr "Title is required"
 
@@ -4384,7 +4384,7 @@ msgstr "Title is required"
 msgid "Title is too long"
 msgstr "Title is too long"
 
-#: src/lib/validation.ts:29
+#: src/lib/validation.ts:39
 msgid "Title must be less than 50 characters"
 msgstr "Title must be less than 50 characters"
 
