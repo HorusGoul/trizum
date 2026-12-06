@@ -82,7 +82,8 @@ class CreativeAssetsClientFake
              item
            else raise "Unexpected POST: #{path}"
            end
-    Response.new({ "data" => item })
+    # A snapshot, as Apple returns: later changes to the asset do not reach it.
+    Response.new({ "data" => JSON.parse(JSON.generate(item)) })
   end
 
   def patch(path, body)
