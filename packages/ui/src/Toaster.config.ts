@@ -45,9 +45,11 @@ export const toastClassNames = {
   title: "text-sm leading-5 font-medium",
   description: "mt-0.5 text-sm leading-5 font-normal text-neutral-600 dark:text-neutral-400",
   content: "flex min-w-0 flex-1 flex-col justify-center",
-  icon: "flex size-5 shrink-0 items-center justify-center text-neutral-500 dark:text-neutral-400",
+  icon: "relative flex size-5 shrink-0 items-center justify-center text-neutral-500 dark:text-neutral-400",
+  // Promise toasts keep the faded-out loader beside the result icon, so it must
+  // overlay the icon slot instead of taking its space.
   loader:
-    "!static flex size-5 shrink-0 !transform-none items-center justify-center text-neutral-500 dark:text-neutral-400",
+    "!absolute !inset-0 flex !transform-none items-center justify-center text-neutral-500 dark:text-neutral-400",
   closeButton: cn(
     "absolute -top-1 -left-1 flex size-6 items-center justify-center rounded-full",
     "bg-white text-neutral-600 shadow-raised outline-hidden transition-colors",
