@@ -93,19 +93,28 @@ Deliver::SyncScreenshots.prepend(BoundedScreenshotSync)
 default_platform(:ios)
 
 platform :ios do
+  desc "Upload selected header/search creatives to the asset library without attaching them"
+  lane :stage_creative_assets do |options|
+    creative_assets_uploader(options).stage
+  end
+
   desc "Upload and attach selected header/search creatives to the editable release version"
   lane :upload_creative_assets do |options|
+    uploader = creative_assets_uploader(options)
+    uploader.run(
+      version: options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj"),
+      preflight: options[:preflight].to_s == "true"
+    )
+  end
+
+  def creative_assets_uploader(options)
     load_api_key
     UI.user_error!("App Store Connect API credentials are required") unless Spaceship::ConnectAPI.token
-    uploader = CreativeAssets.new(
+    CreativeAssets.new(
       client: CreativeAssetsAPIClient.new(token: Spaceship::ConnectAPI.token),
       manifest: File.expand_path("creative_assets/manifest.json", __dir__),
       report: options[:report] || File.join(ENV.fetch("RUNNER_TEMP", Dir.tmpdir), "trizum-creative-assets.json"),
       log: ->(message) { UI.message(message) }
-    )
-    uploader.run(
-      version: options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj"),
-      preflight: options[:preflight].to_s == "true"
     )
   end
 
@@ -379,6 +388,9 @@ platform :ios do
     automatic_release = options[:automatic_release] || false
     skip_screenshots = options[:skip_screenshots].nil? ? true : options[:skip_screenshots]
 
+    # Apple can take longer to process a new header video than the rest of the
+    # release takes, so it starts first.
+    stage_creative_assets
     build_release(build_number: options[:build_number])
     clear_in_progress_review_submission(
       app_version: get_version_number(xcodeproj: "App.xcodeproj"),

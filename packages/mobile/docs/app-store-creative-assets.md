@@ -23,6 +23,12 @@ The manifest selects the approved header videos and concept A (Shared adventures
 search images in English and Spanish. The header and search images follow the
 app's monochrome design language; the search images are 1920 × 1280 RGB PNGs. Other search concepts remain drafts.
 
+`deploy_appstore_full` first calls `stage_creative_assets`, which uploads any
+selected file missing from the asset library and returns without waiting. Apple
+then processes the files while the release builds: a new header video's poster
+has taken longer than ten minutes. Staging needs no release version and changes
+no placement.
+
 `deploy_appstore_full` calls `upload_creative_assets` after `deliver` creates or
 updates the version and before submitting it for review. The lane uses the
 existing API key and the native version number. It validates the approved file
@@ -53,8 +59,9 @@ network requests have timeouts. A failure aborts the release lane before app
 review and records asset IDs, states, and any interrupted replacement in
 the temporary directory's `trizum-creative-assets.json` (or the lane's explicit
 `report` path). The release workflow retains that report as `ios-creative-assets`,
-including when deployment fails. Its timeout allows for first-upload processing
-of both videos, with up to ten minutes of polling per video.
+including when deployment fails. After the build is attached, the lane polls
+every selected asset together for up to 20 minutes; a timeout names the assets
+still processing. Rerunning the release or `submit_review` reuses them.
 The contract tests run through `vp run ruby:check:ios` in the mobile package.
 
 `CreativeAssetsAPIClient` limits both Spaceship's outer API retry loop and its
