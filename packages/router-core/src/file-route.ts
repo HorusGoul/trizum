@@ -1,5 +1,5 @@
-import { createRoute, type AnyRoute } from './route'
-import type { Register } from './router'
+import { createRoute, type AnyRoute } from "./route";
+import type { Register } from "./router";
 import type {
   AnyContext,
   AnyPathParams,
@@ -8,54 +8,56 @@ import type {
   Route,
   RouteConstraints,
   UpdatableRouteOptions,
-} from './route'
-import type { AnyValidator } from './validators'
+} from "./route";
+import type { AnyValidator } from "./validators";
 
 export const createFileRoute = /*#__PURE__*/ (path: string) => {
   return (options: any = {}) => {
-    const opts: any = { ...options }
+    const opts: any = { ...options };
+
     if (!opts.path && !opts.id) {
-      if (path === '/' || path === '') opts.path = '/'
-      else if (path.startsWith('/')) opts.path = path
-      else opts.path = '/' + path
+      if (path === "/" || path === "") opts.path = "/";
+      else if (path.startsWith("/")) opts.path = path;
+      else opts.path = "/" + path;
     }
-    return createRoute(opts)
-  }
-}
+
+    return createRoute(opts);
+  };
+};
 
 export const createLazyRoute = /*#__PURE__*/ (_id: string) => {
-  return (options: any = {}) => ({ options, isLazy: true })
-}
+  return (options: any = {}) => ({ options, isLazy: true });
+};
 
-export const createLazyFileRoute: (path: string) => (options?: any) => any = createLazyRoute
+export const createLazyFileRoute: (path: string) => (options?: any) => any = createLazyRoute;
 
 export class FileRoute {
-  path: string
+  path: string;
   constructor(path: string) {
-    this.path = path
+    this.path = path;
   }
-  createRoute = (options: any = {}) => createFileRoute(this.path)(options)
+  createRoute = (options: any = {}) => createFileRoute(this.path)(options);
 }
 
 export function FileRouteLoader(_path: string) {
-  return (loader: any) => loader
+  return (loader: any) => loader;
 }
 
 export interface FileRouteTypes {
-  fileRoutesByFullPath: any
-  fullPaths: any
-  to: any
-  fileRoutesByTo: any
-  id: any
-  fileRoutesById: any
+  fileRoutesByFullPath: any;
+  fullPaths: any;
+  to: any;
+  fileRoutesByTo: any;
+  id: any;
+  fileRoutesById: any;
 }
 
 export type InferFileRouteTypes<TRouteTree extends AnyRoute> =
-  unknown extends TRouteTree['types']['fileRouteTypes']
+  unknown extends TRouteTree["types"]["fileRouteTypes"]
     ? never
-    : TRouteTree['types']['fileRouteTypes'] extends FileRouteTypes
-      ? TRouteTree['types']['fileRouteTypes']
-      : never
+    : TRouteTree["types"]["fileRouteTypes"] extends FileRouteTypes
+      ? TRouteTree["types"]["fileRouteTypes"]
+      : never;
 
 export interface FileRoutesByPath {
   // '/': {
@@ -67,9 +69,9 @@ export interface FileRouteOptions<
   TRegister,
   TFilePath extends string,
   TParentRoute extends AnyRoute,
-  TId extends RouteConstraints['TId'],
-  TPath extends RouteConstraints['TPath'],
-  TFullPath extends RouteConstraints['TFullPath'],
+  TId extends RouteConstraints["TId"],
+  TPath extends RouteConstraints["TPath"],
+  TFullPath extends RouteConstraints["TFullPath"],
   TSearchValidator = undefined,
   TParams = ResolveParams<TPath>,
   TRouteContextFn = AnyContext,
@@ -114,9 +116,9 @@ export interface FileRouteOptions<
 export type CreateFileRoute<
   TFilePath extends string,
   TParentRoute extends AnyRoute,
-  TId extends RouteConstraints['TId'],
-  TPath extends RouteConstraints['TPath'],
-  TFullPath extends RouteConstraints['TFullPath'],
+  TId extends RouteConstraints["TId"],
+  TPath extends RouteConstraints["TPath"],
+  TFullPath extends RouteConstraints["TFullPath"],
 > = <
   TRegister = Register,
   TSearchValidator = undefined,
@@ -165,7 +167,7 @@ export type CreateFileRoute<
   TSSR,
   TServerMiddlewares,
   THandlers
->
+>;
 
 export type LazyRouteOptions = Pick<
   UpdatableRouteOptions<
@@ -180,15 +182,15 @@ export type LazyRouteOptions = Pick<
     AnyContext,
     AnyContext
   >,
-  'component' | 'errorComponent' | 'pendingComponent' | 'notFoundComponent'
->
+  "component" | "errorComponent" | "pendingComponent" | "notFoundComponent"
+>;
 
 export interface LazyRoute<in out TRoute extends AnyRoute> {
   options: {
-    id: string
-  } & LazyRouteOptions
+    id: string;
+  } & LazyRouteOptions;
 }
 
 export type CreateLazyFileRoute<TRoute extends AnyRoute> = (
   opts: LazyRouteOptions,
-) => LazyRoute<TRoute>
+) => LazyRoute<TRoute>;

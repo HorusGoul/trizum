@@ -6,16 +6,17 @@ import {
   useRef,
   type Ref,
   type RefObject,
-} from 'react'
+} from "react";
 
-export const useLayoutEffect = typeof document !== 'undefined' ? useLayoutEffectReact : useEffect
+export const useLayoutEffect = typeof document !== "undefined" ? useLayoutEffectReact : useEffect;
 
-export const reactUse = reactUseImpl
+export const reactUse = reactUseImpl;
 
 export function useForwardedRef<T = Element>(ref?: Ref<T> | null) {
-  const innerRef = useRef<T | null>(null)
-  useImperativeHandle(ref, () => innerRef.current as T)
-  return innerRef
+  const innerRef = useRef<T | null>(null);
+  useImperativeHandle(ref, () => innerRef.current as T);
+
+  return innerRef;
 }
 
 export function useIntersectionObserver(
@@ -27,57 +28,63 @@ export function useIntersectionObserver(
   onCleanup?: () => void,
 ) {
   useEffect(() => {
-    if (disabled || typeof IntersectionObserver === 'undefined' || !ref.current) {
+    if (disabled || typeof IntersectionObserver === "undefined" || !ref.current) {
       return () => {
-        callback()
-        onCleanup?.()
-      }
+        callback();
+        onCleanup?.();
+      };
     }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        callback(entries[entries.length - 1])
+        callback(entries[entries.length - 1]);
       },
-      options ?? { rootMargin: '100px' },
-    )
-    observer.observe(ref.current)
+      options ?? { rootMargin: "100px" },
+    );
+
+    observer.observe(ref.current);
+
     return () => {
-      observer.disconnect()
-      callback()
-      onCleanup?.()
-    }
-  }, [ref, callback, disabled, options, resetKey, onCleanup])
+      observer.disconnect();
+      callback();
+      onCleanup?.();
+    };
+  }, [ref, callback, disabled, options, resetKey, onCleanup]);
 }
 
 type ProximityEntry = {
-  el: Element
-  proximity: number
-  inside: boolean
-  callback: (entry?: IntersectionObserverEntry) => void
-}
+  el: Element;
+  proximity: number;
+  inside: boolean;
+  callback: (entry?: IntersectionObserverEntry) => void;
+};
 
-const proximityEntries = new Set<ProximityEntry>()
-let proximityPointer: { x: number; y: number } | null = null
-let proximityFrame: number | null = null
+const proximityEntries = new Set<ProximityEntry>();
+let proximityPointer: { x: number; y: number } | null = null;
+let proximityFrame: number | null = null;
 
 function measureProximity() {
-  proximityFrame = null
-  const point = proximityPointer
-  if (!point) return
+  proximityFrame = null;
+  const point = proximityPointer;
+
+  if (!point) return;
+
   for (const entry of proximityEntries) {
-    const rect = entry.el.getBoundingClientRect()
-    const dx = Math.max(rect.left - point.x, 0, point.x - rect.right)
-    const dy = Math.max(rect.top - point.y, 0, point.y - rect.bottom)
-    const within = dx * dx + dy * dy <= entry.proximity * entry.proximity
+    const rect = entry.el.getBoundingClientRect();
+    const dx = Math.max(rect.left - point.x, 0, point.x - rect.right);
+    const dy = Math.max(rect.top - point.y, 0, point.y - rect.bottom);
+    const within = dx * dx + dy * dy <= entry.proximity * entry.proximity;
+
     if (within !== entry.inside) {
-      entry.inside = within
-      entry.callback({ isIntersecting: within } as IntersectionObserverEntry)
+      entry.inside = within;
+      entry.callback({ isIntersecting: within } as IntersectionObserverEntry);
     }
   }
 }
 
 function trackProximityPointer(event: PointerEvent) {
-  proximityPointer = { x: event.clientX, y: event.clientY }
-  proximityFrame ??= requestAnimationFrame(measureProximity)
+  proximityPointer = { x: event.clientX, y: event.clientY };
+  proximityFrame ??= requestAnimationFrame(measureProximity);
 }
 
 /**
@@ -93,25 +100,32 @@ export function useProximityPreload(
   proximity: number,
 ) {
   useEffect(() => {
-    const el = ref.current
-    if (!(proximity > 0) || !el) return
-    const entry: ProximityEntry = { el, proximity, inside: false, callback }
+    const el = ref.current;
+
+    if (!(proximity > 0) || !el) return;
+    const entry: ProximityEntry = { el, proximity, inside: false, callback };
+
     if (proximityEntries.size === 0) {
-      document.addEventListener('pointermove', trackProximityPointer, { passive: true })
+      document.addEventListener("pointermove", trackProximityPointer, { passive: true });
     }
-    proximityEntries.add(entry)
+
+    proximityEntries.add(entry);
+
     return () => {
-      proximityEntries.delete(entry)
+      proximityEntries.delete(entry);
+
       if (proximityEntries.size === 0) {
-        document.removeEventListener('pointermove', trackProximityPointer)
-        proximityPointer = null
+        document.removeEventListener("pointermove", trackProximityPointer);
+        proximityPointer = null;
+
         if (proximityFrame !== null) {
-          cancelAnimationFrame(proximityFrame)
-          proximityFrame = null
+          cancelAnimationFrame(proximityFrame);
+          proximityFrame = null;
         }
       }
+
       // Unmounting while inside the radius must cancel a still-pending preload.
-      if (entry.inside) callback({ isIntersecting: false } as IntersectionObserverEntry)
-    }
-  }, [ref, callback, proximity])
+      if (entry.inside) callback({ isIntersecting: false } as IntersectionObserverEntry);
+    };
+  }, [ref, callback, proximity]);
 }

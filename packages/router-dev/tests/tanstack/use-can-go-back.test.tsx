@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, test } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, test } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   Link,
   Outlet,
@@ -11,24 +11,24 @@ import {
   useCanGoBack,
   useLocation,
   useRouter,
-} from '@tanstack/react-router'
+} from "@tanstack/react-router";
 
 beforeEach(() => {
-  cleanup()
-})
+  cleanup();
+});
 
-describe('useCanGoBack', () => {
+describe("useCanGoBack", () => {
   function setup({
-    initialEntries = ['/'],
+    initialEntries = ["/"],
   }: {
-    initialEntries?: Array<string>
+    initialEntries?: Array<string>;
   } = {}) {
     function RootComponent() {
-      const router = useRouter()
-      const location = useLocation()
-      const canGoBack = useCanGoBack()
+      const router = useRouter();
+      const location = useLocation();
+      const canGoBack = useCanGoBack();
 
-      expect(canGoBack).toBe(location.pathname === '/' ? false : true)
+      expect(canGoBack).toBe(location.pathname === "/" ? false : true);
 
       return (
         <>
@@ -37,56 +37,56 @@ describe('useCanGoBack', () => {
           <Link to="/about">About</Link>
           <Outlet />
         </>
-      )
+      );
     }
 
     const rootRoute = createRootRoute({
       component: RootComponent,
-    })
+    });
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
+      path: "/",
       component: () => <h1>IndexTitle</h1>,
-    })
+    });
     const aboutRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/about',
+      path: "/about",
       component: () => <h1>AboutTitle</h1>,
-    })
+    });
 
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute, aboutRoute]),
       history: createMemoryHistory({ initialEntries }),
-    })
+    });
 
-    return render(<RouterProvider router={router} />)
+    return render(<RouterProvider router={router} />);
   }
 
-  test('when no location behind', async () => {
-    setup()
+  test("when no location behind", async () => {
+    setup();
 
-    const indexTitle = await screen.findByText('IndexTitle')
-    expect(indexTitle).toBeInTheDocument()
+    const indexTitle = await screen.findByText("IndexTitle");
+    expect(indexTitle).toBeInTheDocument();
 
-    const aboutLink = await screen.findByText('About')
-    fireEvent.click(aboutLink)
+    const aboutLink = await screen.findByText("About");
+    fireEvent.click(aboutLink);
 
-    const aboutTitle = await screen.findByText('AboutTitle')
-    expect(aboutTitle).toBeInTheDocument()
-  })
+    const aboutTitle = await screen.findByText("AboutTitle");
+    expect(aboutTitle).toBeInTheDocument();
+  });
 
-  test('when location behind', async () => {
+  test("when location behind", async () => {
     setup({
-      initialEntries: ['/', '/about'],
-    })
+      initialEntries: ["/", "/about"],
+    });
 
-    const aboutTitle = await screen.findByText('AboutTitle')
-    expect(aboutTitle).toBeInTheDocument()
+    const aboutTitle = await screen.findByText("AboutTitle");
+    expect(aboutTitle).toBeInTheDocument();
 
-    const backButton = await screen.findByText('Back')
-    fireEvent.click(backButton)
+    const backButton = await screen.findByText("Back");
+    fireEvent.click(backButton);
 
-    const indexTitle = await screen.findByText('IndexTitle')
-    expect(indexTitle).toBeInTheDocument()
-  })
-})
+    const indexTitle = await screen.findByText("IndexTitle");
+    expect(indexTitle).toBeInTheDocument();
+  });
+});

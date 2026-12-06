@@ -1,38 +1,39 @@
-import type { RegisteredConfigType, RegisteredSsr, SSROption } from '../../router'
-import type { LooseReturnType } from '../../utils'
-import type { AnyRoute, ResolveAllSSR } from '../../route'
+import type { RegisteredConfigType, RegisteredSsr, SSROption } from "../../router";
+import type { LooseReturnType } from "../../utils";
+import type { AnyRoute, ResolveAllSSR } from "../../route";
 
 export interface RawStream {
-  readonly stream: ReadableStream<Uint8Array>
-  readonly hint: 'binary' | 'text'
+  readonly stream: ReadableStream<Uint8Array>;
+  readonly hint: "binary" | "text";
 }
 
-declare const TSR_SERIALIZABLE: unique symbol
-export type TSR_SERIALIZABLE = typeof TSR_SERIALIZABLE
+declare const TSR_SERIALIZABLE: unique symbol;
 
-export type TsrSerializable = { [TSR_SERIALIZABLE]: true }
+export type TSR_SERIALIZABLE = typeof TSR_SERIALIZABLE;
+
+export type TsrSerializable = { [TSR_SERIALIZABLE]: true };
 
 export interface DefaultSerializable {
-  number: number
-  string: string
-  boolean: boolean
-  null: null
-  undefined: undefined
-  bigint: bigint
-  Date: Date
-  Uint8Array: Uint8Array
-  RawStream: RawStream
-  TsrSerializable: TsrSerializable
-  void: void
+  number: number;
+  string: string;
+  boolean: boolean;
+  null: null;
+  undefined: undefined;
+  bigint: bigint;
+  Date: Date;
+  Uint8Array: Uint8Array;
+  RawStream: RawStream;
+  TsrSerializable: TsrSerializable;
+  void: void;
 }
 
 export interface SerializableExtensions extends DefaultSerializable {}
 
-export type Serializable = SerializableExtensions[keyof SerializableExtensions]
+export type Serializable = SerializableExtensions[keyof SerializableExtensions];
 
 export type UnionizeSerializationAdaptersInput<
   TAdapters extends ReadonlyArray<AnySerializationAdapter>,
-> = TAdapters[number]['~types']['input']
+> = TAdapters[number]["~types"]["input"];
 
 /**
  * Create a strongly-typed serialization adapter for SSR hydration.
@@ -41,36 +42,36 @@ export type UnionizeSerializationAdaptersInput<
 export function createSerializationAdapter<
   TInput = unknown,
   TOutput = unknown,
-  const TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> | never = never,
+  const TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> = never,
 >(
   opts: CreateSerializationAdapterOptions<TInput, TOutput, TExtendsAdapters>,
 ): SerializationAdapter<TInput, TOutput, TExtendsAdapters> {
-  return opts as unknown as SerializationAdapter<TInput, TOutput, TExtendsAdapters>
+  return opts as unknown as SerializationAdapter<TInput, TOutput, TExtendsAdapters>;
 }
 
 export interface CreateSerializationAdapterOptions<
   TInput,
   TOutput,
-  TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter> | never,
+  TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter>,
 > {
-  key: string
-  extends?: TExtendsAdapters
-  test: (value: unknown) => value is TInput
+  key: string;
+  extends?: TExtendsAdapters;
+  test: (value: unknown) => value is TInput;
   toSerializable: (
     value: TInput,
   ) => ValidateSerializable<
     TOutput,
     Serializable | UnionizeSerializationAdaptersInput<TExtendsAdapters>
-  >
-  fromSerializable: (value: TOutput) => TInput
+  >;
+  fromSerializable: (value: TOutput) => TInput;
 }
 
 export type ValidateSerializable<T, TSerializable> = T extends TSerializable
   ? T
   : T extends (...args: Array<any>) => any
-    ? SerializationError<'Function may not be serializable'>
+    ? SerializationError<"Function may not be serializable">
     : T extends RegisteredReadableStream
-      ? SerializationError<'JSX is not be serializable'>
+      ? SerializationError<"JSX is not be serializable">
       : T extends ReadonlyArray<any>
         ? ValidateSerializableArray<T, TSerializable>
         : T extends Promise<any>
@@ -85,7 +86,7 @@ export type ValidateSerializable<T, TSerializable> = T extends TSerializable
                   ? ValidateSerializableAsyncGenerator<T, TSerializable>
                   : T extends object
                     ? ValidateSerializableMapped<T, TSerializable>
-                    : SerializationError<'Type may not be serializable'>
+                    : SerializationError<"Type may not be serializable">;
 
 export type ValidateSerializableAsyncGenerator<T, TSerializable> =
   T extends AsyncGenerator<infer T, infer TReturn, infer TNext>
@@ -94,23 +95,25 @@ export type ValidateSerializableAsyncGenerator<T, TSerializable> =
         ValidateSerializable<TReturn, TSerializable>,
         TNext
       >
-    : never
+    : never;
 
 export type ValidateSerializablePromise<T, TSerializable> =
-  T extends Promise<infer TAwaited> ? Promise<ValidateSerializable<TAwaited, TSerializable>> : never
+  T extends Promise<infer TAwaited>
+    ? Promise<ValidateSerializable<TAwaited, TSerializable>>
+    : never;
 
 export type ValidateReadableStream<T, TSerializable> =
   T extends ReadableStream<infer TStreamed>
     ? ReadableStream<ValidateSerializable<TStreamed, TSerializable>>
-    : never
+    : never;
 
 export type ValidateSerializableSet<T, TSerializable> =
-  T extends Set<infer TItem> ? Set<ValidateSerializable<TItem, TSerializable>> : never
+  T extends Set<infer TItem> ? Set<ValidateSerializable<TItem, TSerializable>> : never;
 
 export type ValidateSerializableMap<T, TSerializable> =
   T extends Map<infer TKey, infer TValue>
     ? Map<ValidateSerializable<TKey, TSerializable>, ValidateSerializable<TValue, TSerializable>>
-    : never
+    : never;
 
 export type ValidateSerializableArray<T, TSerializable> = T extends readonly [any, ...Array<any>]
   ? ValidateSerializableMapped<T, TSerializable>
@@ -118,16 +121,16 @@ export type ValidateSerializableArray<T, TSerializable> = T extends readonly [an
     ? Array<ValidateSerializable<U, TSerializable>>
     : T extends ReadonlyArray<infer U>
       ? ReadonlyArray<ValidateSerializable<U, TSerializable>>
-      : never
+      : never;
 
 export type ValidateSerializableMapped<T, TSerializable> = {
-  [K in keyof T]: ValidateSerializable<T[K], TSerializable>
-}
+  [K in keyof T]: ValidateSerializable<T[K], TSerializable>;
+};
 
-const SERIALIZATION_ERROR = Symbol.for('TSR_SERIALIZATION_ERROR')
+const SERIALIZATION_ERROR = Symbol.for("TSR_SERIALIZATION_ERROR");
 
 export interface SerializationError<in out TMessage extends string> {
-  [SERIALIZATION_ERROR]: TMessage
+  [SERIALIZATION_ERROR]: TMessage;
 }
 
 export interface SerializationAdapter<
@@ -135,12 +138,12 @@ export interface SerializationAdapter<
   TOutput,
   TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter>,
 > {
-  '~types': SerializationAdapterTypes<TInput, TOutput, TExtendsAdapters>
-  key: string
-  extends?: TExtendsAdapters
-  test: (value: unknown) => value is TInput
-  toSerializable: (value: TInput) => TOutput
-  fromSerializable: (value: TOutput) => TInput
+  "~types": SerializationAdapterTypes<TInput, TOutput, TExtendsAdapters>;
+  key: string;
+  extends?: TExtendsAdapters;
+  test: (value: unknown) => value is TInput;
+  toSerializable: (value: TInput) => TOutput;
+  fromSerializable: (value: TOutput) => TInput;
 }
 
 export interface SerializationAdapterTypes<
@@ -148,35 +151,35 @@ export interface SerializationAdapterTypes<
   TOutput,
   TExtendsAdapters extends ReadonlyArray<AnySerializationAdapter>,
 > {
-  input: TInput | UnionizeSerializationAdaptersInput<TExtendsAdapters>
-  output: TOutput
-  extends: TExtendsAdapters
+  input: TInput | UnionizeSerializationAdaptersInput<TExtendsAdapters>;
+  output: TOutput;
+  extends: TExtendsAdapters;
 }
 
-export type AnySerializationAdapter = SerializationAdapter<any, any, any>
+export type AnySerializationAdapter = SerializationAdapter<any, any, any>;
 
 export type ValidateSerializableInput<TRegister, T> = ValidateSerializable<
   T,
   RegisteredSerializableInput<TRegister>
->
+>;
 
 export type RegisteredSerializableInput<TRegister> =
   | (unknown extends RegisteredSerializationAdapters<TRegister>
       ? never
       : RegisteredSerializationAdapters<TRegister> extends ReadonlyArray<AnySerializationAdapter>
-        ? RegisteredSerializationAdapters<TRegister>[number]['~types']['input']
+        ? RegisteredSerializationAdapters<TRegister>[number]["~types"]["input"]
         : never)
-  | Serializable
+  | Serializable;
 
 export type RegisteredSerializationAdapters<TRegister> = RegisteredConfigType<
   TRegister,
-  'serializationAdapters'
->
+  "serializationAdapters"
+>;
 
 export type RegisteredSSROption<TRegister> =
-  unknown extends RegisteredConfigType<TRegister, 'defaultSsr'>
+  unknown extends RegisteredConfigType<TRegister, "defaultSsr">
     ? SSROption
-    : RegisteredConfigType<TRegister, 'defaultSsr'>
+    : RegisteredConfigType<TRegister, "defaultSsr">;
 
 export type ValidateSerializableLifecycleResult<
   TRegister,
@@ -193,7 +196,7 @@ export type ValidateSerializableLifecycleResult<
           TFn
         > extends infer TInput
       ? TInput
-      : never
+      : never;
 
 export type ValidateSerializableLifecycleResultSSR<
   TRegister,
@@ -205,14 +208,14 @@ export type ValidateSerializableLifecycleResultSSR<
     ? any
     : RegisteredSSROption<TRegister> extends false
       ? any
-      : ValidateSerializableInput<TRegister, LooseReturnType<TFn>>
+      : ValidateSerializableInput<TRegister, LooseReturnType<TFn>>;
 
-export type RegisteredReadableStream = unknown extends SerializerExtensions['ReadableStream']
+export type RegisteredReadableStream = unknown extends SerializerExtensions["ReadableStream"]
   ? never
-  : SerializerExtensions['ReadableStream']
+  : SerializerExtensions["ReadableStream"];
 
 export interface DefaultSerializerExtensions {
-  ReadableStream: unknown
+  ReadableStream: unknown;
 }
 
 export interface SerializerExtensions extends DefaultSerializerExtensions {}

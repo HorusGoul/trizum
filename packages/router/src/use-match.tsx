@@ -1,8 +1,8 @@
-import { useContext } from 'react'
-import { matchContext } from './match-context'
-import { useRouter } from './use-router'
-import { useRouterState } from './use-router-state'
-import type { StructuralSharingOption, ValidateSelected } from './structural-sharing'
+import { useContext } from "react";
+import { matchContext } from "./match-context";
+import { useRouter } from "./use-router";
+import { useRouterState } from "./use-router-state";
+import type { StructuralSharingOption, ValidateSelected } from "./structural-sharing";
 import {
   trimPathRight,
   type AnyRouter,
@@ -12,7 +12,7 @@ import {
   type ThrowConstraint,
   type ThrowOrOptional,
   type RegisteredRouter,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export interface UseMatchBaseOptions<
   TRouter extends AnyRouter,
@@ -23,9 +23,9 @@ export interface UseMatchBaseOptions<
   TStructuralSharing extends boolean,
 > {
   select?: (
-    match: MakeRouteMatch<TRouter['routeTree'], TFrom, TStrict>,
-  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>
-  shouldThrow?: TThrow
+    match: MakeRouteMatch<TRouter["routeTree"], TFrom, TStrict>,
+  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>;
+  shouldThrow?: TThrow;
 }
 
 export type UseMatchRoute<out TFrom> = <
@@ -35,7 +35,7 @@ export type UseMatchRoute<out TFrom> = <
 >(
   opts?: UseMatchBaseOptions<TRouter, TFrom, true, true, TSelected, TStructuralSharing> &
     StructuralSharingOption<TRouter, TSelected, TStructuralSharing>,
-) => UseMatchResult<TRouter, TFrom, true, TSelected>
+) => UseMatchResult<TRouter, TFrom, true, TSelected>;
 
 export type UseMatchOptions<
   TRouter extends AnyRouter,
@@ -46,7 +46,7 @@ export type UseMatchOptions<
   TStructuralSharing extends boolean,
 > = StrictOrFrom<TRouter, TFrom, TStrict> &
   UseMatchBaseOptions<TRouter, TFrom, TStrict, TThrow, TSelected, TStructuralSharing> &
-  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>
+  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>;
 
 export type UseMatchResult<
   TRouter extends AnyRouter,
@@ -55,9 +55,9 @@ export type UseMatchResult<
   TSelected,
 > = unknown extends TSelected
   ? TStrict extends true
-    ? MakeRouteMatch<TRouter['routeTree'], TFrom, TStrict>
+    ? MakeRouteMatch<TRouter["routeTree"], TFrom, TStrict>
     : MakeRouteMatchUnion<TRouter>
-  : TSelected
+  : TSelected;
 
 export function useMatch<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -76,24 +76,27 @@ export function useMatch<
     TStructuralSharing
   >,
 ): ThrowOrOptional<UseMatchResult<TRouter, TFrom, TStrict, TSelected>, TThrow> {
-  const router = useRouter<TRouter>()
-  const nearest = useContext(matchContext)
-  const from = opts?.from ?? nearest
+  const router = useRouter<TRouter>();
+  const nearest = useContext(matchContext);
+  const from = opts?.from ?? nearest;
 
   return useRouterState({
     structuralSharing: opts?.structuralSharing,
     select: (state) => {
-      const matches = state.matches
-      const match = from ? findMatchFrom(router, matches, from) : matches[matches.length - 1]
+      const matches = state.matches;
+      const match = from ? findMatchFrom(router, matches, from) : matches[matches.length - 1];
+
       if (!match) {
         if (opts?.shouldThrow === false || opts?.strict === false) {
-          return undefined as any
+          return undefined as any;
         }
-        throw new Error(`Invariant failed: Could not find an active match from "${String(from)}"`)
+
+        throw new Error(`Invariant failed: Could not find an active match from "${String(from)}"`);
       }
-      return opts?.select ? opts.select(match as any) : (match as any)
+
+      return opts?.select ? opts.select(match as any) : (match as any);
     },
-  }) as any
+  }) as any;
 }
 
 function findMatchFrom(
@@ -101,28 +104,33 @@ function findMatchFrom(
   matches: Array<{ routeId: string }>,
   from: string,
 ) {
-  const byId = matches.find((match) => match.routeId === from)
-  if (byId) return byId
+  const byId = matches.find((match) => match.routeId === from);
+
+  if (byId) return byId;
 
   const target =
     router.routesById?.[from] ??
     router.routesByPath?.[from] ??
-    router.routesByPath?.[trimPathRight(from)]
+    router.routesByPath?.[trimPathRight(from)];
+
   if (target?.id) {
-    const resolved = matches.find((match) => match.routeId === target.id)
-    if (resolved) return resolved
+    const resolved = matches.find((match) => match.routeId === target.id);
+
+    if (resolved) return resolved;
   }
 
   // `routesByPath` never records `fullPath === '/'`, so `from: '/'` has to
   // pick the active index from the current match list. Pathless layouts that
   // inherit `/` are skipped unless they themselves are the index route.
-  if (from === '/') {
+  if (from === "/") {
     for (let i = matches.length - 1; i >= 0; i--) {
-      const route = router.routesById?.[matches[i]!.routeId]
-      if (!route || route.isRoot || route.id === '__root__') continue
-      if (route.path === '/' || route.options?.path === '/') return matches[i]
+      const route = router.routesById?.[matches[i]!.routeId];
+
+      if (!route || route.isRoot || route.id === "__root__") continue;
+
+      if (route.path === "/" || route.options?.path === "/") return matches[i];
     }
   }
 
-  return undefined
+  return undefined;
 }

@@ -1,21 +1,24 @@
-import { expect, test } from 'vitest'
-import { createMemoryHistory } from '@trizum/router-history'
-import { createRootRoute, createRoute } from '../src/route'
-import { createRouter } from '../src/router'
+import { expect, test } from "vitest";
+import { createMemoryHistory } from "@trizum/router-history";
+import { createRootRoute, createRoute } from "../src/route";
+import { createRouter } from "../src/router";
 
-test('hash-only location updates preserve validated search', () => {
-  const root = createRootRoute()
+test("hash-only location updates preserve validated search", () => {
+  const root = createRootRoute();
+
   const page = createRoute({
     getParentRoute: () => root,
-    path: '/page',
+    path: "/page",
     validateSearch: (search: any) => ({ query: search.query }),
-  })
-  root.addChildren([page])
+  });
+
+  root.addChildren([page]);
+
   const router = createRouter({
     routeTree: root,
-    history: createMemoryHistory({ initialEntries: ['/page?query=keep'] }),
+    history: createMemoryHistory({ initialEntries: ["/page?query=keep"] }),
     isServer: true,
-  })
+  });
 
-  expect(router.buildLocation({ hash: 'next' } as any).href).toBe('/page?query=keep#next')
-})
+  expect(router.buildLocation({ hash: "next" } as any).href).toBe("/page?query=keep#next");
+});

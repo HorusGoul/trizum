@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   Link,
   Outlet,
@@ -9,42 +9,42 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-} from '@tanstack/react-router'
-import type { RouterHistory } from '@tanstack/react-router'
+} from "@tanstack/react-router";
+import type { RouterHistory } from "@tanstack/react-router";
 
 type Deferred<T> = {
-  promise: Promise<T>
-  resolve: (value: T) => void
-}
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+};
 
 function deferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void
+  let resolve!: (value: T) => void;
   const promise = new Promise<T>((resolver) => {
-    resolve = resolver
-  })
-  return { promise, resolve }
+    resolve = resolver;
+  });
+  return { promise, resolve };
 }
 
-let history: RouterHistory
+let history: RouterHistory;
 
 beforeEach(() => {
-  history = createBrowserHistory()
-})
+  history = createBrowserHistory();
+});
 
 afterEach(() => {
-  history.destroy()
-  window.history.replaceState(null, 'root', '/')
-  cleanup()
-  vi.useRealTimers()
-})
+  history.destroy();
+  window.history.replaceState(null, "root", "/");
+  cleanup();
+  vi.useRealTimers();
+});
 
-describe('transactional route loading', () => {
-  test('publishes a parent and child background refresh atomically after the child observes fresh parent data', async () => {
-    const parentRefresh = deferred<string>()
-    const childRefresh = deferred<void>()
-    const childObservedFreshParent = deferred<void>()
-    let parentLoads = 0
-    let childLoads = 0
+describe("transactional route loading", () => {
+  test("publishes a parent and child background refresh atomically after the child observes fresh parent data", async () => {
+    const parentRefresh = deferred<string>();
+    const childRefresh = deferred<void>();
+    const childObservedFreshParent = deferred<void>();
+    let parentLoads = 0;
+    let childLoads = 0;
 
     const rootRoute = createRootRoute({
       component: () => (
@@ -54,28 +54,28 @@ describe('transactional route loading', () => {
           <Outlet />
         </>
       ),
-    })
+    });
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
+      path: "/",
       component: () => <div>Home route</div>,
-    })
+    });
     const otherRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/other',
+      path: "/other",
       component: () => <div>Other route content</div>,
-    })
+    });
     const parentRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/parent',
+      path: "/parent",
       staleTime: 0,
       gcTime: 60_000,
       loader: async () => {
-        parentLoads += 1
+        parentLoads += 1;
         if (parentLoads === 1) {
-          return 'parent-v1'
+          return "parent-v1";
         }
-        return parentRefresh.promise
+        return parentRefresh.promise;
       },
       component: () => (
         <>
@@ -83,24 +83,24 @@ describe('transactional route loading', () => {
           <Outlet />
         </>
       ),
-    })
+    });
     const childRoute = createRoute({
       getParentRoute: () => parentRoute,
-      path: '/child',
+      path: "/child",
       staleTime: 0,
       gcTime: 60_000,
       loader: async ({ parentMatchPromise }) => {
-        childLoads += 1
-        const parentMatch = await parentMatchPromise
-        const parentData = parentMatch.loaderData as string
+        childLoads += 1;
+        const parentMatch = await parentMatchPromise;
+        const parentData = parentMatch.loaderData as string;
         if (childLoads > 1) {
-          childObservedFreshParent.resolve(undefined)
-          await childRefresh.promise
+          childObservedFreshParent.resolve(undefined);
+          await childRefresh.promise;
         }
-        return `child-saw-${parentData}`
+        return `child-saw-${parentData}`;
       },
       component: () => <div>{childRoute.useLoaderData()}</div>,
-    })
+    });
     const router = createRouter({
       routeTree: rootRoute.addChildren([
         indexRoute,
@@ -108,65 +108,65 @@ describe('transactional route loading', () => {
         parentRoute.addChildren([childRoute]),
       ]),
       history,
-    })
+    });
 
-    render(<RouterProvider router={router} />)
+    render(<RouterProvider router={router} />);
 
-    expect(await screen.findByText('Home route')).toBeInTheDocument()
+    expect(await screen.findByText("Home route")).toBeInTheDocument();
     await waitFor(() => {
-      expect(router.state.status).toBe('idle')
-      expect(router.state.resolvedLocation?.pathname).toBe('/')
-    })
-    fireEvent.click(screen.getByText('Data route'))
+      expect(router.state.status).toBe("idle");
+      expect(router.state.resolvedLocation?.pathname).toBe("/");
+    });
+    fireEvent.click(screen.getByText("Data route"));
 
-    expect(await screen.findByText('parent-v1')).toBeInTheDocument()
-    expect(await screen.findByText('child-saw-parent-v1')).toBeInTheDocument()
+    expect(await screen.findByText("parent-v1")).toBeInTheDocument();
+    expect(await screen.findByText("child-saw-parent-v1")).toBeInTheDocument();
     await waitFor(() => {
-      expect(router.state.status).toBe('idle')
-      expect(router.state.resolvedLocation?.pathname).toBe('/parent/child')
-    })
+      expect(router.state.status).toBe("idle");
+      expect(router.state.resolvedLocation?.pathname).toBe("/parent/child");
+    });
 
-    fireEvent.click(screen.getByText('Other route'))
-    expect(await screen.findByText('Other route content')).toBeInTheDocument()
+    fireEvent.click(screen.getByText("Other route"));
+    expect(await screen.findByText("Other route content")).toBeInTheDocument();
     await waitFor(() => {
-      expect(router.state.status).toBe('idle')
-      expect(router.state.resolvedLocation?.pathname).toBe('/other')
-    })
+      expect(router.state.status).toBe("idle");
+      expect(router.state.resolvedLocation?.pathname).toBe("/other");
+    });
 
-    fireEvent.click(screen.getByText('Data route'))
+    fireEvent.click(screen.getByText("Data route"));
 
-    expect(await screen.findByText('parent-v1')).toBeInTheDocument()
-    expect(await screen.findByText('child-saw-parent-v1')).toBeInTheDocument()
+    expect(await screen.findByText("parent-v1")).toBeInTheDocument();
+    expect(await screen.findByText("child-saw-parent-v1")).toBeInTheDocument();
     await waitFor(() => {
-      expect(router.state.status).toBe('idle')
-      expect(router.state.resolvedLocation?.pathname).toBe('/parent/child')
-    })
+      expect(router.state.status).toBe("idle");
+      expect(router.state.resolvedLocation?.pathname).toBe("/parent/child");
+    });
 
     await act(async () => {
-      parentRefresh.resolve('parent-v2')
-      await childObservedFreshParent.promise
-    })
+      parentRefresh.resolve("parent-v2");
+      await childObservedFreshParent.promise;
+    });
 
-    expect(screen.getByText('parent-v1')).toBeInTheDocument()
-    expect(screen.getByText('child-saw-parent-v1')).toBeInTheDocument()
-    expect(screen.queryByText('parent-v2')).not.toBeInTheDocument()
-    expect(screen.queryByText('child-saw-parent-v2')).not.toBeInTheDocument()
+    expect(screen.getByText("parent-v1")).toBeInTheDocument();
+    expect(screen.getByText("child-saw-parent-v1")).toBeInTheDocument();
+    expect(screen.queryByText("parent-v2")).not.toBeInTheDocument();
+    expect(screen.queryByText("child-saw-parent-v2")).not.toBeInTheDocument();
 
     await act(async () => {
-      childRefresh.resolve(undefined)
-      await Promise.resolve()
-    })
+      childRefresh.resolve(undefined);
+      await Promise.resolve();
+    });
 
     await waitFor(() => {
-      expect(screen.getByText('parent-v2')).toBeInTheDocument()
-      expect(screen.getByText('child-saw-parent-v2')).toBeInTheDocument()
-      expect(screen.queryByText('parent-v1')).not.toBeInTheDocument()
-      expect(screen.queryByText('child-saw-parent-v1')).not.toBeInTheDocument()
-    })
-  })
+      expect(screen.getByText("parent-v2")).toBeInTheDocument();
+      expect(screen.getByText("child-saw-parent-v2")).toBeInTheDocument();
+      expect(screen.queryByText("parent-v1")).not.toBeInTheDocument();
+      expect(screen.queryByText("child-saw-parent-v1")).not.toBeInTheDocument();
+    });
+  });
 
-  test('renders a leaf error at the leaf boundary when its background refresh fails', async () => {
-    let loads = 0
+  test("renders a leaf error at the leaf boundary when its background refresh fails", async () => {
+    let loads = 0;
     const rootRoute = createRootRoute({
       component: () => (
         <>
@@ -174,145 +174,145 @@ describe('transactional route loading', () => {
           <Outlet />
         </>
       ),
-    })
+    });
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
+      path: "/",
       component: () => <Link to="/parent/child">Open child</Link>,
-    })
+    });
     const parentRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/parent',
+      path: "/parent",
       component: () => (
         <>
           <div>Parent shell</div>
           <Outlet />
         </>
       ),
-    })
+    });
     const childRoute = createRoute({
       getParentRoute: () => parentRoute,
-      path: '/child',
+      path: "/child",
       loader: {
-        staleReloadMode: 'background',
+        staleReloadMode: "background",
         handler: () => {
-          loads++
+          loads++;
           if (loads > 1) {
-            throw new Error('background refresh failed')
+            throw new Error("background refresh failed");
           }
-          return 'child data'
+          return "child data";
         },
       },
       component: () => <div>{childRoute.useLoaderData()}</div>,
       errorComponent: () => <div>Child refresh failed</div>,
-    })
+    });
     const router = createRouter({
       routeTree: rootRoute.addChildren([indexRoute, parentRoute.addChildren([childRoute])]),
       history,
-    })
+    });
 
-    render(<RouterProvider router={router} />)
-    fireEvent.click(await screen.findByText('Open child'))
-    expect(await screen.findByText('child data')).toBeInTheDocument()
+    render(<RouterProvider router={router} />);
+    fireEvent.click(await screen.findByText("Open child"));
+    expect(await screen.findByText("child data")).toBeInTheDocument();
     await waitFor(() => {
-      expect(router.state.status).toBe('idle')
-      expect(router.state.resolvedLocation?.pathname).toBe('/parent/child')
-    })
+      expect(router.state.status).toBe("idle");
+      expect(router.state.resolvedLocation?.pathname).toBe("/parent/child");
+    });
 
-    await act(() => router.invalidate())
+    await act(() => router.invalidate());
 
-    expect(await screen.findByText('Child refresh failed')).toBeInTheDocument()
-    expect(screen.getByText('Root shell')).toBeInTheDocument()
-    expect(screen.getByText('Parent shell')).toBeInTheDocument()
-  })
+    expect(await screen.findByText("Child refresh failed")).toBeInTheDocument();
+    expect(screen.getByText("Root shell")).toBeInTheDocument();
+    expect(screen.getByText("Parent shell")).toBeInTheDocument();
+  });
 
-  test('renders the first settled background failure after foreground work completes', async () => {
-    const rootRefresh = deferred<void>()
-    const parentStarted = deferred<void>()
-    const childStarted = deferred<void>()
-    const parentGate = deferred<void>()
-    const childGate = deferred<void>()
-    const parentSettled = deferred<void>()
-    const childSettled = deferred<void>()
-    let rootLoads = 0
-    let parentLoads = 0
-    let childLoads = 0
+  test("renders the first settled background failure after foreground work completes", async () => {
+    const rootRefresh = deferred<void>();
+    const parentStarted = deferred<void>();
+    const childStarted = deferred<void>();
+    const parentGate = deferred<void>();
+    const childGate = deferred<void>();
+    const parentSettled = deferred<void>();
+    const childSettled = deferred<void>();
+    let rootLoads = 0;
+    let parentLoads = 0;
+    let childLoads = 0;
 
     const rootRoute = createRootRoute({
       loader: {
-        staleReloadMode: 'blocking',
+        staleReloadMode: "blocking",
         handler: async () => {
           if (++rootLoads > 1) {
-            await rootRefresh.promise
+            await rootRefresh.promise;
           }
         },
       },
       component: Outlet,
-    })
+    });
     const parentRoute = createRoute({
       getParentRoute: () => rootRoute,
-      path: '/parent',
+      path: "/parent",
       loader: {
-        staleReloadMode: 'background',
+        staleReloadMode: "background",
         handler: async () => {
           if (++parentLoads > 1) {
-            parentStarted.resolve(undefined)
-            await parentGate.promise
-            parentSettled.resolve(undefined)
-            throw new Error('later parent failure')
+            parentStarted.resolve(undefined);
+            await parentGate.promise;
+            parentSettled.resolve(undefined);
+            throw new Error("later parent failure");
           }
-          return 'parent data'
+          return "parent data";
         },
       },
       component: Outlet,
       errorComponent: () => <div>Parent refresh failed</div>,
-    })
+    });
     const childRoute = createRoute({
       getParentRoute: () => parentRoute,
-      path: '/child',
+      path: "/child",
       loader: {
-        staleReloadMode: 'background',
+        staleReloadMode: "background",
         handler: async () => {
           if (++childLoads > 1) {
-            childStarted.resolve(undefined)
-            await childGate.promise
-            childSettled.resolve(undefined)
-            throw new Error('first child failure')
+            childStarted.resolve(undefined);
+            await childGate.promise;
+            childSettled.resolve(undefined);
+            throw new Error("first child failure");
           }
-          return 'child data'
+          return "child data";
         },
       },
       component: () => <div>{childRoute.useLoaderData()}</div>,
       errorComponent: () => <div>Child refresh failed</div>,
-    })
+    });
     const router = createRouter({
       routeTree: rootRoute.addChildren([parentRoute.addChildren([childRoute])]),
-      history: createMemoryHistory({ initialEntries: ['/parent/child'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/parent/child"] }),
+    });
 
-    render(<RouterProvider router={router} />)
-    expect(await screen.findByText('child data')).toBeInTheDocument()
-    await waitFor(() => expect(router.state.status).toBe('idle'))
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByText("child data")).toBeInTheDocument();
+    await waitFor(() => expect(router.state.status).toBe("idle"));
 
-    let invalidation!: Promise<void>
+    let invalidation!: Promise<void>;
     await act(async () => {
-      invalidation = router.invalidate()
-      await Promise.all([parentStarted.promise, childStarted.promise])
-    })
+      invalidation = router.invalidate();
+      await Promise.all([parentStarted.promise, childStarted.promise]);
+    });
     await act(async () => {
-      childGate.resolve(undefined)
-      await childSettled.promise
-      parentGate.resolve(undefined)
-      await parentSettled.promise
-    })
-    expect(screen.getByText('child data')).toBeInTheDocument()
+      childGate.resolve(undefined);
+      await childSettled.promise;
+      parentGate.resolve(undefined);
+      await parentSettled.promise;
+    });
+    expect(screen.getByText("child data")).toBeInTheDocument();
 
     await act(async () => {
-      rootRefresh.resolve(undefined)
-      await invalidation
-    })
+      rootRefresh.resolve(undefined);
+      await invalidation;
+    });
 
-    expect(screen.getByText('Child refresh failed')).toBeInTheDocument()
-    expect(screen.queryByText('Parent refresh failed')).not.toBeInTheDocument()
-  })
-})
+    expect(screen.getByText("Child refresh failed")).toBeInTheDocument();
+    expect(screen.queryByText("Parent refresh failed")).not.toBeInTheDocument();
+  });
+});

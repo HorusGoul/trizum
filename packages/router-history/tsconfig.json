@@ -1,0 +1,4 @@
+{
+  "extends": "../router-dev/tsconfig.json",
+  "include": ["src", "tests", "../router-dev/tests/setup-tests.ts"]
+}

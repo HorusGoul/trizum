@@ -1,12 +1,12 @@
-import { deepEqual, hasOwn } from './utils'
-import type { NoInfer, PickOptional } from './utils'
-import type { SearchMiddleware, SearchMiddlewareContext, SearchMiddlewareMeta } from './route'
-import type { IsRequiredParams } from './link'
+import { deepEqual, hasOwn } from "./utils";
+import type { NoInfer, PickOptional } from "./utils";
+import type { SearchMiddleware, SearchMiddlewareContext, SearchMiddlewareMeta } from "./route";
+import type { IsRequiredParams } from "./link";
 
 type SearchMiddlewareNextWithMeta<TSearchSchema> = (
   newSearch: TSearchSchema,
   collectMeta: true,
-) => { search: TSearchSchema; meta: SearchMiddlewareMeta }
+) => { search: TSearchSchema; meta: SearchMiddlewareMeta };
 
 /**
  * Retain specified search params across navigations.
@@ -24,23 +24,27 @@ export function retainSearchParams<TSearchSchema extends object>(
   return ({ search, next }) => {
     const { search: resultSearch, meta } = (
       next as unknown as SearchMiddlewareNextWithMeta<TSearchSchema>
-    )(search, true)
-    const explicit = meta.explicit
+    )(search, true);
+
+    const explicit = meta.explicit;
 
     if (keys === true) {
-      const copy = { ...search, ...resultSearch }
-      const removed = meta.removed
+      const copy = { ...search, ...resultSearch };
+      const removed = meta.removed;
+
       for (const key of removed?.keys() || []) {
         if (
           (explicit && hasOwn.call(explicit, key)) ||
           deepEqual(search[key as keyof TSearchSchema], removed!.get(key))
         ) {
-          delete copy[key as keyof TSearchSchema]
+          delete copy[key as keyof TSearchSchema];
         }
       }
+
       for (const key of meta.removedAny || []) {
-        delete copy[key as keyof TSearchSchema]
+        delete copy[key as keyof TSearchSchema];
       }
+
       for (const key of meta.defaulted?.keys() || []) {
         if (
           key in search &&
@@ -51,21 +55,25 @@ export function retainSearchParams<TSearchSchema extends object>(
               deepEqual(search[key as keyof TSearchSchema], meta.removed.get(key)))
           )
         ) {
-          copy[key as keyof TSearchSchema] = search[key as keyof TSearchSchema]
+          copy[key as keyof TSearchSchema] = search[key as keyof TSearchSchema];
         }
       }
-      return copy
+
+      return copy;
     }
 
-    const copy = { ...resultSearch }
+    const copy = { ...resultSearch };
+
     // add missing keys from search to copy
     for (const key of keys) {
-      const stringKey = key as string
+      const stringKey = key as string;
+
       const removed =
         meta.removedAny?.has(stringKey) ||
         (meta.removed?.has(stringKey) &&
           ((explicit && hasOwn.call(explicit, stringKey)) ||
-            deepEqual(search[key], meta.removed.get(stringKey))))
+            deepEqual(search[key], meta.removed.get(stringKey))));
+
       if (
         !removed &&
         (!(key in copy) ||
@@ -73,11 +81,12 @@ export function retainSearchParams<TSearchSchema extends object>(
             meta.defaulted?.has(stringKey) &&
             deepEqual(copy[key], meta.defaulted.get(stringKey))))
       ) {
-        copy[key] = search[key]
+        copy[key] = search[key];
       }
     }
-    return copy
-  }
+
+    return copy;
+  };
 }
 
 /**
@@ -99,25 +108,31 @@ export function stripSearchParams<
   return (({ search, next, meta }: SearchMiddlewareContext<TSearchSchema>) => {
     if (input === true) {
       for (const key of Object.keys(search as object)) {
-        if (meta) (meta.removedAny ||= new Set()).add(key)
+        if (meta) (meta.removedAny ||= new Set()).add(key);
       }
-      return {}
+
+      return {};
     }
-    const nextResult = next(search)
-    const result = { ...nextResult } as Record<string, unknown>
+
+    const nextResult = next(search);
+    const result = { ...nextResult } as Record<string, unknown>;
+
     if (Array.isArray(input)) {
       for (const key of input) {
-        delete result[key as string]
-        if (meta) (meta.removedAny ||= new Set()).add(key as string)
+        delete result[key as string];
+
+        if (meta) (meta.removedAny ||= new Set()).add(key as string);
       }
     } else {
       for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
         if (deepEqual(result[key], value)) {
-          delete result[key]
-          if (meta) (meta.removed ||= new Map()).set(key, value)
+          delete result[key];
+
+          if (meta) (meta.removed ||= new Map()).set(key, value);
         }
       }
     }
-    return result as any
-  }) as SearchMiddleware<TSearchSchema>
+
+    return result as any;
+  }) as SearchMiddleware<TSearchSchema>;
 }

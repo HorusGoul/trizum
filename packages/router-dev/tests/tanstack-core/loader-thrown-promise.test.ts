@@ -1,55 +1,55 @@
-import { expect, test, vi } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute } from '@tanstack/router-core'
-import { createTestRouter, loadServerResponse } from './router-test-utils'
+import { expect, test, vi } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute } from "@tanstack/router-core";
+import { createTestRouter, loadServerResponse } from "./router-test-utils";
 
 test.each([
-  ['beforeLoad', false],
-  ['loader', false],
+  ["beforeLoad", false],
+  ["loader", false],
 ] as const)(
-  'a synchronously thrown %s Promise has the same meaning with isServer=%s',
+  "a synchronously thrown %s Promise has the same meaning with isServer=%s",
   async (hook, isServer) => {
-    const thrown = Promise.resolve('not loader data')
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({})
+    const thrown = Promise.resolve("not loader data");
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({});
     const targetRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/target',
+      path: "/target",
       beforeLoad:
-        hook === 'beforeLoad'
+        hook === "beforeLoad"
           ? () => {
-              throw thrown
+              throw thrown;
             }
           : undefined,
       loader:
-        hook === 'loader'
+        hook === "loader"
           ? () => {
-              throw thrown
+              throw thrown;
             }
           : undefined,
       onError,
       errorComponent: () => null,
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([targetRoute]),
-      history: createMemoryHistory({ initialEntries: ['/target'] }),
+      history: createMemoryHistory({ initialEntries: ["/target"] }),
       isServer,
-    })
+    });
 
     if (isServer) {
-      const response = await loadServerResponse(router, '/target')
-      expect(response.status).toBe(500)
+      const response = await loadServerResponse(router, "/target");
+      expect(response.status).toBe(500);
     } else {
-      await router.load()
+      await router.load();
     }
 
-    const error = router.state.matches.at(-1)?.error
+    const error = router.state.matches.at(-1)?.error;
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: targetRoute.id,
-      status: 'error',
-    })
-    expect(error).toBeInstanceOf(Error)
-    expect((error as Error).cause).toBe(thrown)
-    expect(onError).toHaveBeenCalledWith(error)
+      status: "error",
+    });
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).cause).toBe(thrown);
+    expect(onError).toHaveBeenCalledWith(error);
   },
-)
+);

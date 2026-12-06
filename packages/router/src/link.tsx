@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components -- Apps load this package from dist, so Fast Refresh never reloads this module. */
 import {
   createElement,
   forwardRef,
@@ -11,8 +12,9 @@ import {
   type FocusEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   type SyntheticEvent,
-} from 'react'
+} from "react";
 import {
   deepEqual,
   exactPathTest,
@@ -20,152 +22,181 @@ import {
   isDangerousProtocol,
   preloadWarning,
   removeTrailingSlash,
-} from '@trizum/router-core'
-import { useHydrated } from './client-only'
-import { useIntersectionObserver, useProximityPreload, useForwardedRef } from './utils'
-import { useRouter } from './use-router'
-import { useStore } from './use-store'
-import type { ActiveOptions, AnyRouter, NavigateOptions, ParsedLocation } from '@trizum/router-core'
+} from "@trizum/router-core";
+import { useHydrated } from "./client-only";
+import { useIntersectionObserver, useProximityPreload, useForwardedRef } from "./utils";
+import { useRouter } from "./use-router";
+import { useStore } from "./use-store";
+import type {
+  createLink as CreateLinkDeclaration,
+  LinkComponent,
+  linkOptions as LinkOptionsDeclaration,
+  useLinkProps as UseLinkPropsDeclaration,
+} from "./link-types";
+import type {
+  ActiveOptions,
+  AnyRouter,
+  NavigateOptions,
+  ParsedLocation,
+} from "@trizum/router-core";
 
 export type LinkProps = NavigateOptions &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
     activeProps?:
       | AnchorHTMLAttributes<HTMLAnchorElement>
-      | (() => AnchorHTMLAttributes<HTMLAnchorElement>)
+      | (() => AnchorHTMLAttributes<HTMLAnchorElement>);
     inactiveProps?:
       | AnchorHTMLAttributes<HTMLAnchorElement>
-      | (() => AnchorHTMLAttributes<HTMLAnchorElement>)
-    activeOptions?: ActiveOptions
-    preload?: false | 'intent' | 'viewport' | 'render'
-    preloadDelay?: number
-    preloadIntentProximity?: number
-    disabled?: boolean
-    target?: string
-    children?: ReactNode | ((state: { isActive: boolean }) => ReactNode)
-    _asChild?: any
-  }
+      | (() => AnchorHTMLAttributes<HTMLAnchorElement>);
+    activeOptions?: ActiveOptions;
+    preload?: false | "intent" | "viewport" | "render";
+    preloadDelay?: number;
+    preloadIntentProximity?: number;
+    disabled?: boolean;
+    target?: string;
+    children?: ReactNode | ((state: { isActive: boolean }) => ReactNode);
+    _asChild?: any;
+  };
 
-const STATIC_EMPTY_OBJECT = {}
-const STATIC_ACTIVE_OBJECT = { className: 'active' }
-const STATIC_DISABLED_PROPS = { role: 'link', 'aria-disabled': true }
-const STATIC_ACTIVE_PROPS = { 'data-status': 'active', 'aria-current': 'page' }
+const STATIC_EMPTY_OBJECT = {};
+const STATIC_ACTIVE_OBJECT = { className: "active" };
+const STATIC_DISABLED_PROPS = { role: "link", "aria-disabled": true };
+const STATIC_ACTIVE_PROPS = { "data-status": "active", "aria-current": "page" };
 
 export const INTERNAL_LINK_KEYS = new Set([
-  'to',
-  'from',
-  'params',
-  'search',
-  'hash',
-  'state',
-  'mask',
-  'reloadDocument',
-  'unsafeRelative',
-  '_fromLocation',
-  'activeProps',
-  'inactiveProps',
-  'activeOptions',
-  'preload',
-  'preloadDelay',
-  'preloadIntentProximity',
-  'hashScrollIntoView',
-  'replace',
-  'startTransition',
-  'resetScroll',
-  'viewTransition',
-  'ignoreBlocker',
-  'children',
-  'href',
-  '_asChild',
-])
+  "to",
+  "from",
+  "params",
+  "search",
+  "hash",
+  "state",
+  "mask",
+  "reloadDocument",
+  "unsafeRelative",
+  "_fromLocation",
+  "activeProps",
+  "inactiveProps",
+  "activeOptions",
+  "preload",
+  "preloadDelay",
+  "preloadIntentProximity",
+  "hashScrollIntoView",
+  "replace",
+  "startTransition",
+  "resetScroll",
+  "viewTransition",
+  "ignoreBlocker",
+  "children",
+  "href",
+  "_asChild",
+]);
 
 const DEST_KEYS = [
-  'to',
-  'from',
-  'href',
-  'params',
-  'search',
-  'hash',
-  'state',
-  'replace',
-  'resetScroll',
-  'viewTransition',
-  'ignoreBlocker',
-  'reloadDocument',
-  'mask',
-  'publicHref',
-  'unsafeRelative',
-  '_fromLocation',
-  'leaveParams',
-  'hashScrollIntoView',
-  'startTransition',
-  'slots',
-] as const
+  "to",
+  "from",
+  "href",
+  "params",
+  "search",
+  "hash",
+  "state",
+  "replace",
+  "resetScroll",
+  "viewTransition",
+  "ignoreBlocker",
+  "reloadDocument",
+  "mask",
+  "publicHref",
+  "unsafeRelative",
+  "_fromLocation",
+  "leaveParams",
+  "hashScrollIntoView",
+  "startTransition",
+  "slots",
+] as const;
 
 function destFromLinkProps(props: Record<string, unknown>): Record<string, unknown> {
-  const dest: Record<string, unknown> = {}
+  const dest: Record<string, unknown> = {};
+
   for (const key of DEST_KEYS) {
-    const value = props[key]
-    if (value !== undefined) dest[key] = value
+    const value = props[key];
+
+    if (value !== undefined) dest[key] = value;
   }
+
   // A real `to` must win over leftover/placeholder `href` (`#`, Next wrappers).
   // `buildLocation({ href })` otherwise replaces `to` with the href pathname.
   if (dest.to != null && dest.href != null) {
-    delete dest.href
+    delete dest.href;
   }
-  return dest
+
+  return dest;
 }
 
 function omitInternalKeys(props: Record<string, unknown>) {
-  const out: Record<string, unknown> = { ...props }
+  const out: Record<string, unknown> = { ...props };
+
   for (const key of INTERNAL_LINK_KEYS) {
-    delete out[key]
+    delete out[key];
   }
-  return out
+
+  return out;
 }
 
 function isSafeInternal(to: unknown) {
-  if (typeof to !== 'string') return false
-  const zero = to.charCodeAt(0)
-  if (zero === 47) return to.charCodeAt(1) !== 47
-  return zero === 46
+  if (typeof to !== "string") return false;
+  const zero = to.charCodeAt(0);
+
+  if (zero === 47) return to.charCodeAt(1) !== 47;
+
+  return zero === 46;
 }
 
+// oxlint-disable react/refs -- Keeps the previous value while it is deep-equal, so the ref is read and written during render.
 function useValueStable<T>(value: T): T {
-  const ref = useRef(value)
+  const ref = useRef(value);
+
   // `ignoreUndefined: false` is required: an explicit `undefined` clears an
   // inherited param or search key, so `{}` and `{ category: undefined }` build
   // different locations and must not be treated as equal here.
   if (!deepEqual(ref.current, value, { ignoreUndefined: false })) {
-    ref.current = value
+    ref.current = value;
   }
-  return ref.current
+
+  return ref.current;
 }
+// oxlint-enable react/refs
 
 function compareLinkState(a: LinkState, b: LinkState) {
-  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
 
-function blockDangerousLink(href: string, protocolAllowlist: AnyRouter['protocolAllowlist']) {
-  if (!isDangerousProtocol(href, protocolAllowlist)) return false
-  if (process.env.NODE_ENV !== 'production') {
-    console.warn(`Blocked Link with dangerous protocol: ${href}`)
+function blockDangerousLink(href: string, protocolAllowlist: AnyRouter["protocolAllowlist"]) {
+  if (!isDangerousProtocol(href, protocolAllowlist)) return false;
+
+  if (process.env.NODE_ENV !== "production") {
+    // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
+    console.warn(`Blocked Link with dangerous protocol: ${href}`);
   }
-  return true
+
+  return true;
 }
 
 function resolveExternalLink(
   hrefOption: { href: string; external?: boolean } | undefined,
   to: unknown,
-  protocolAllowlist: AnyRouter['protocolAllowlist'],
+  protocolAllowlist: AnyRouter["protocolAllowlist"],
 ): string | undefined {
   if (hrefOption?.external) {
-    return blockDangerousLink(hrefOption.href, protocolAllowlist) ? undefined : hrefOption.href
+    return blockDangerousLink(hrefOption.href, protocolAllowlist) ? undefined : hrefOption.href;
   }
-  if (isSafeInternal(to) || typeof to !== 'string' || to.indexOf(':') === -1) {
-    return undefined
+
+  if (isSafeInternal(to) || typeof to !== "string" || to.indexOf(":") === -1) {
+    return undefined;
   }
-  if (!URL.canParse(to) || blockDangerousLink(to, protocolAllowlist)) return undefined
-  return to
+
+  if (!URL.canParse(to) || blockDangerousLink(to, protocolAllowlist)) return undefined;
+
+  return to;
 }
 
 function resolveIsActive(
@@ -176,71 +207,81 @@ function resolveIsActive(
   isHydrated: boolean,
   isExternal: boolean,
 ): boolean {
-  if (isExternal) return false
+  if (isExternal) return false;
+
   if (activeOptions?.exact) {
-    if (!exactPathTest(location.pathname, next.pathname, basepath)) return false
+    if (!exactPathTest(location.pathname, next.pathname, basepath)) return false;
   } else {
-    const currentPathSplit = removeTrailingSlash(location.pathname, basepath)
-    const nextPathSplit = removeTrailingSlash(next.pathname, basepath)
+    const currentPathSplit = removeTrailingSlash(location.pathname, basepath);
+    const nextPathSplit = removeTrailingSlash(next.pathname, basepath);
+
     const pathIsFuzzyEqual =
       currentPathSplit.startsWith(nextPathSplit) &&
       (currentPathSplit.length === nextPathSplit.length ||
-        currentPathSplit[nextPathSplit.length] === '/')
-    if (!pathIsFuzzyEqual) return false
+        currentPathSplit[nextPathSplit.length] === "/");
+
+    if (!pathIsFuzzyEqual) return false;
   }
 
   if (activeOptions?.includeSearch ?? true) {
     const searchTest = deepEqual(location.search, next.search, {
       partial: !activeOptions?.exact,
       ignoreUndefined: !activeOptions?.explicitUndefined,
-    })
-    if (!searchTest) return false
+    });
+
+    if (!searchTest) return false;
   }
 
   if (activeOptions?.includeHash) {
-    return isHydrated && location.hash === next.hash
+    return isHydrated && location.hash === next.hash;
   }
-  return true
+
+  return true;
 }
 
 function getHrefOption(
   publicHref: string | undefined,
   external: boolean | undefined,
-  history: AnyRouter['history'],
+  history: AnyRouter["history"],
   disabled: boolean | undefined,
 ) {
-  if (disabled) return undefined
+  if (disabled) return undefined;
+
   if (external) {
-    return { href: publicHref ?? '', external: true as const }
+    return { href: publicHref ?? "", external: true as const };
   }
+
   return {
-    href: history.createHref(publicHref ?? '') || '/',
+    href: history.createHref(publicHref ?? "") || "/",
     external: false as const,
-  }
+  };
 }
 
-type LinkState = [href: string | undefined, externalLink: string | undefined, isActive: boolean]
+type LinkState = [href: string | undefined, externalLink: string | undefined, isActive: boolean];
 
-const timeoutMap = new WeakMap<object, ReturnType<typeof setTimeout>>()
-const cancelPreload = (eventTarget: object) => {
-  clearTimeout(timeoutMap.get(eventTarget))
-  timeoutMap.delete(eventTarget)
-}
+// Pending intent-preload timeouts, keyed by the link's element ref.
+const timeoutMap = new WeakMap<RefObject<Element | null>, ReturnType<typeof setTimeout>>();
+
+const cancelPreload = (eventTarget: RefObject<Element | null>) => {
+  clearTimeout(timeoutMap.get(eventTarget));
+  timeoutMap.delete(eventTarget);
+};
 
 const composeHandlers = (handlers: Array<undefined | EventHandler<any>>) => (e: SyntheticEvent) => {
   for (const handler of handlers) {
-    if (!handler) continue
-    if (e.defaultPrevented) return
-    handler(e)
+    if (!handler) continue;
+
+    if (e.defaultPrevented) return;
+    handler(e);
   }
-}
+};
 
 function useLinkPropsImpl(
   options: LinkProps,
   forwardedRef?: { current: any } | ((instance: any) => void) | null,
-): ComponentPropsWithRef<'a'> {
-  const router = useRouter()
-  const innerRef = useForwardedRef<Element>(forwardedRef)
+): ComponentPropsWithRef<"a"> {
+  const router = useRouter();
+  const innerRef = useForwardedRef<Element>(forwardedRef);
 
   const {
     activeProps,
@@ -279,14 +320,15 @@ function useLinkPropsImpl(
     href: _href,
     _asChild,
     ...rest
-  } = options
+  } = options;
 
-  const propsSafeToSpread = omitInternalKeys(rest as Record<string, unknown>)
+  const propsSafeToSpread = omitInternalKeys(rest as Record<string, unknown>);
 
-  const isHydrated = useHydrated()
-  const stableSearch = useValueStable(options.search)
-  const stableParams = useValueStable(options.params)
-  const stableActiveOptions = useValueStable(activeOptions)
+  const isHydrated = useHydrated();
+  const stableSearch = useValueStable(options.search);
+  const stableParams = useValueStable(options.params);
+  const stableActiveOptions = useValueStable(activeOptions);
+
   const _options = useMemo(
     () => destFromLinkProps(options as Record<string, unknown>),
     // Destination identity is pinned to these fields so inline params/search
@@ -315,24 +357,25 @@ function useLinkPropsImpl(
       (options as Record<string, unknown>).leaveParams,
       (options as Record<string, unknown>).slots,
     ],
-  )
+  );
 
   const selectLinkState = useCallback(
     (state: { location: ParsedLocation }): LinkState => {
-      const location = state.location
+      const location = state.location;
+
       const next = router.buildLocation({
         _fromLocation: location,
         ..._options,
-      } as any)
+      } as any);
 
       const hrefOption = getHrefOption(
         next.maskedLocation ? next.maskedLocation.publicHref : next.publicHref,
         next.maskedLocation ? next.maskedLocation.external : next.external,
         router.history,
         disabled,
-      )
+      );
 
-      const resolvedExternal = resolveExternalLink(hrefOption, to, router.protocolAllowlist)
+      const resolvedExternal = resolveExternalLink(hrefOption, to, router.protocolAllowlist);
 
       return [
         disabled ? undefined : hrefOption?.href,
@@ -345,24 +388,24 @@ function useLinkPropsImpl(
           isHydrated,
           resolvedExternal !== undefined,
         ),
-      ]
+      ];
     },
     [stableActiveOptions, disabled, isHydrated, _options, router, to],
-  )
+  );
 
   const [href, externalLink, isActive] = useStore(
     router.stores.state,
     selectLinkState,
     compareLinkState,
-  )
+  );
 
   const resolvedActiveProps: AnchorHTMLAttributes<HTMLAnchorElement> = isActive
     ? (functionalUpdate(activeProps as any, {}) ?? STATIC_ACTIVE_OBJECT)
-    : STATIC_EMPTY_OBJECT
+    : STATIC_EMPTY_OBJECT;
 
   const resolvedInactiveProps: AnchorHTMLAttributes<HTMLAnchorElement> = isActive
     ? STATIC_EMPTY_OBJECT
-    : (functionalUpdate(inactiveProps as any, {}) ?? STATIC_EMPTY_OBJECT)
+    : (functionalUpdate(inactiveProps as any, {}) ?? STATIC_EMPTY_OBJECT);
 
   const resolvedClassName = [
     className,
@@ -370,92 +413,101 @@ function useLinkPropsImpl(
     resolvedInactiveProps.className,
   ]
     .filter(Boolean)
-    .join(' ')
+    .join(" ");
 
   const resolvedStyle = (style || resolvedActiveProps.style || resolvedInactiveProps.style) && {
     ...style,
     ...resolvedActiveProps.style,
     ...resolvedInactiveProps.style,
-  }
+  };
 
-  const hasRenderFetched = useRef(false)
+  const hasRenderFetched = useRef(false);
 
   const preload =
     options.reloadDocument || externalLink || disabled
       ? false
-      : (userPreload ?? router.options.defaultPreload)
-  const preloadDelay = userPreloadDelay ?? router.options.defaultPreloadDelay ?? 0
+      : (userPreload ?? router.options.defaultPreload);
+
+  const preloadDelay = userPreloadDelay ?? router.options.defaultPreloadDelay ?? 0;
+
   const preloadProximity =
-    preload === 'intent'
+    preload === "intent"
       ? (userPreloadIntentProximity ?? router.options.defaultPreloadIntentProximity ?? 0)
-      : 0
+      : 0;
 
   const doPreload = useCallback(() => {
     router.preloadRoute(_options as NavigateOptions).catch((err) => {
-      console.warn(err)
-      console.warn(preloadWarning)
-    })
-  }, [router, _options])
+      // oxlint-disable-next-line no-console -- Surfaces an error the router catches and does not rethrow.
+      console.warn(err);
+      // oxlint-disable-next-line no-console -- Warns developers about a likely mistake; the warning is part of the router's behaviour.
+      console.warn(preloadWarning);
+    });
+  }, [router, _options]);
 
   const enqueuePreload = useCallback(
     (e?: MouseEvent | FocusEvent | IntersectionObserverEntry) => {
       if (!e) {
-        cancelPreload(innerRef)
-        return
+        cancelPreload(innerRef);
+
+        return;
       }
 
-      if (!((e as IntersectionObserverEntry).isIntersecting ?? preload === 'intent')) {
+      if (!((e as IntersectionObserverEntry).isIntersecting ?? preload === "intent")) {
         if ((e as IntersectionObserverEntry).isIntersecting === false) {
-          cancelPreload(innerRef)
+          cancelPreload(innerRef);
         }
-        return
+
+        return;
       }
 
       if (!preloadDelay) {
-        doPreload()
-        return
+        doPreload();
+
+        return;
       }
 
-      if (timeoutMap.has(innerRef)) return
+      if (timeoutMap.has(innerRef)) return;
 
       timeoutMap.set(
         innerRef,
         setTimeout(() => {
-          timeoutMap.delete(innerRef)
-          doPreload()
+          timeoutMap.delete(innerRef);
+          doPreload();
         }, preloadDelay),
-      )
+      );
     },
     [doPreload, innerRef, preload, preloadDelay],
-  )
+  );
 
-  useIntersectionObserver(innerRef, enqueuePreload, preload !== 'viewport')
-  useProximityPreload(innerRef, enqueuePreload, preloadProximity)
+  useIntersectionObserver(innerRef, enqueuePreload, preload !== "viewport");
+  useProximityPreload(innerRef, enqueuePreload, preloadProximity);
 
   useEffect(() => {
-    if (hasRenderFetched.current) return
-    if (preload === 'render') {
-      doPreload()
-      hasRenderFetched.current = true
+    if (hasRenderFetched.current) return;
+
+    if (preload === "render") {
+      doPreload();
+      hasRenderFetched.current = true;
     }
-  }, [doPreload, preload])
+  }, [doPreload, preload]);
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (disabled) {
-      e.preventDefault()
-      return
+      e.preventDefault();
+
+      return;
     }
 
-    const elementTarget = (e.currentTarget as HTMLAnchorElement).getAttribute('target')
-    const effectiveTarget = target !== undefined ? target : elementTarget
+    const elementTarget = (e.currentTarget as HTMLAnchorElement).getAttribute("target");
+    const effectiveTarget = target !== undefined ? target : elementTarget;
 
     if (
       !(e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) &&
       !e.defaultPrevented &&
-      (!effectiveTarget || effectiveTarget === '_self') &&
+      (!effectiveTarget || effectiveTarget === "_self") &&
       e.button === 0
     ) {
-      e.preventDefault()
+      e.preventDefault();
       void router.navigate({
         ..._options,
         replace,
@@ -464,9 +516,9 @@ function useLinkPropsImpl(
         startTransition,
         viewTransition,
         ignoreBlocker,
-      } as NavigateOptions)
+      } as NavigateOptions);
     }
-  }
+  };
 
   if (externalLink) {
     return {
@@ -484,23 +536,24 @@ function useLinkPropsImpl(
       ...(onMouseEnter && { onMouseEnter }),
       ...(onMouseLeave && { onMouseLeave }),
       ...(onTouchStart && { onTouchStart }),
-    } as ComponentPropsWithRef<'a'>
+    } as ComponentPropsWithRef<"a">;
   }
 
   const handleTouchStart = () => {
-    if (preload !== 'intent') return
-    doPreload()
-  }
+    if (preload !== "intent") return;
+    doPreload();
+  };
 
   const cancelIntentPreload = () => {
-    if (preload === 'intent') {
-      cancelPreload(innerRef)
+    if (preload === "intent") {
+      cancelPreload(innerRef);
     }
-  }
+  };
+
   // With a proximity radius, pointer cancellation belongs to the radius exit:
   // leaving the element while still within range must keep the preload. Blur
   // has no radius, so tabbing away always clears a focus-scheduled preload.
-  const handleMouseLeave = preloadProximity ? undefined : cancelIntentPreload
+  const handleMouseLeave = preloadProximity ? undefined : cancelIntentPreload;
 
   return {
     ...propsSafeToSpread,
@@ -520,39 +573,40 @@ function useLinkPropsImpl(
     ...(resolvedClassName && { className: resolvedClassName }),
     ...(disabled && STATIC_DISABLED_PROPS),
     ...(isActive && STATIC_ACTIVE_PROPS),
-  } as ComponentPropsWithRef<'a'>
+  } as ComponentPropsWithRef<"a">;
 }
 
-export const useLinkProps = useLinkPropsImpl as typeof import('./link-types').useLinkProps
+export const useLinkProps = useLinkPropsImpl as typeof UseLinkPropsDeclaration;
 
 export const Link = forwardRef<Element, any>(function LinkImpl(props, ref) {
-  const { _asChild, ...rest } = props
-  const { type: _type, ...linkProps } = useLinkPropsImpl(rest as LinkProps, ref as any)
+  const { _asChild, ...rest } = props;
+  const { type: _type, ...linkProps } = useLinkPropsImpl(rest as LinkProps, ref as any);
 
   const children =
-    typeof rest.children === 'function'
+    typeof rest.children === "function"
       ? rest.children({
-          isActive: (linkProps as any)['data-status'] === 'active',
+          isActive: (linkProps as any)["data-status"] === "active",
         })
-      : rest.children
+      : rest.children;
 
   if (!_asChild) {
-    const { disabled: _, ...anchorProps } = linkProps as ComponentPropsWithRef<'a'> & {
-      disabled?: boolean
-    }
-    return createElement('a', anchorProps, children)
+    const { disabled: _, ...anchorProps } = linkProps as ComponentPropsWithRef<"a"> & {
+      disabled?: boolean;
+    };
+
+    return createElement("a", anchorProps, children);
   }
-  return createElement(_asChild, linkProps, children)
-}) as unknown as import('./link-types').LinkComponent<'a'>
+
+  return createElement(_asChild, linkProps, children);
+}) as unknown as LinkComponent<"a">;
 
 export const createLink = /*#__PURE__*/ ((Comp: any) => {
   return forwardRef(function CreatedLink(props: any, ref) {
-    return createElement(Link as any, { ...props, _asChild: Comp, ref })
-  })
-}) as typeof import('./link-types').createLink
+    return createElement(Link as any, { ...props, _asChild: Comp, ref });
+  });
+}) as typeof CreateLinkDeclaration;
 
-export const linkOptions = /*#__PURE__*/ ((opts: any) =>
-  opts) as typeof import('./link-types').linkOptions
+export const linkOptions = /*#__PURE__*/ ((opts: any) => opts) as typeof LinkOptionsDeclaration;
 
 export type {
   UseLinkPropsOptions,
@@ -561,4 +615,4 @@ export type {
   LinkComponentProps,
   CreateLinkProps,
   LinkComponentRoute,
-} from './link-types'
+} from "./link-types";

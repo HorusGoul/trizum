@@ -10,7 +10,7 @@ export {
   findFlatMatch,
   buildRouteBranch,
   processRouteMasks,
-} from './match-compat'
+} from "./match-compat";
 
 export type {
   SegmentKind,
@@ -18,4 +18,4 @@ export type {
   RouteMatchResult,
   AnyRouteLike,
   SegmentNode,
-} from './match-compat'
+} from "./match-compat";

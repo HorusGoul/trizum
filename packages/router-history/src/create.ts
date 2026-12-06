@@ -1,5 +1,5 @@
-import { BACK_ACTION, FORWARD_ACTION, PUSH_ACTION, REPLACE_ACTION, STATE_INDEX } from './constants'
-import { assignKeyAndIndex, parseHref } from './parse'
+import { BACK_ACTION, FORWARD_ACTION, PUSH_ACTION, REPLACE_ACTION, STATE_INDEX } from "./constants";
+import { assignKeyAndIndex, parseHref } from "./parse";
 import type {
   BlockerFnArgs,
   HistoryLocation,
@@ -8,7 +8,7 @@ import type {
   RouterHistory,
   SubscriberArgs,
   SubscriberHistoryAction,
-} from './types'
+} from "./types";
 
 /**
  * Run PUSH/REPLACE blockers serially (supporting async blockers), then commit
@@ -23,53 +23,62 @@ export function runBlockerChain(
   task: () => void,
 ): void | Promise<void> {
   const step = (start: number): void | Promise<void> => {
-    if (isStale()) return
+    if (isStale()) return;
+
     for (let i = start; i < blockers.length; i++) {
-      const result = blockers[i]!.blockerFn(blockerArgs)
-      if (result != null && typeof (result as Promise<unknown>).then === 'function') {
+      const result = blockers[i]!.blockerFn(blockerArgs);
+
+      if (result != null && typeof (result as Promise<unknown>).then === "function") {
         return (result as Promise<unknown>).then((isBlocked) => {
           if (isBlocked) {
-            onBlocked?.()
-            return
+            onBlocked?.();
+
+            return;
           }
-          return step(i + 1)
-        })
+
+          return step(i + 1);
+        });
       }
+
       if (result) {
-        onBlocked?.()
-        return
+        onBlocked?.();
+
+        return;
       }
     }
-    task()
-  }
-  return step(0)
+
+    task();
+  };
+
+  return step(0);
 }
 
 export const createHistory = /*#__PURE__*/ function createHistory(opts: {
-  getLocation: () => HistoryLocation
-  getLength: () => number
-  pushState: (path: string, state: any) => void
-  replaceState: (path: string, state: any) => void
-  go: (n: number, ignoreBlocker: boolean) => void
-  back: (ignoreBlocker: boolean) => void
-  forward: (ignoreBlocker: boolean) => void
-  createHref: (path: string) => string
-  flush?: () => void
-  destroy?: () => void
-  onBlocked?: () => void
-  getBlockers?: () => Array<NavigationBlocker>
-  setBlockers?: (blockers: Array<NavigationBlocker>) => void
-  notifyOnIndexChange?: boolean
+  getLocation: () => HistoryLocation;
+  getLength: () => number;
+  pushState: (path: string, state: any) => void;
+  replaceState: (path: string, state: any) => void;
+  go: (n: number, ignoreBlocker: boolean) => void;
+  back: (ignoreBlocker: boolean) => void;
+  forward: (ignoreBlocker: boolean) => void;
+  createHref: (path: string) => string;
+  flush?: () => void;
+  destroy?: () => void;
+  onBlocked?: () => void;
+  getBlockers?: () => Array<NavigationBlocker>;
+  setBlockers?: (blockers: Array<NavigationBlocker>) => void;
+  notifyOnIndexChange?: boolean;
 }): RouterHistory {
-  let location = opts.getLocation()
-  const subscribers = new Set<(opts: SubscriberArgs) => void>()
-  const notifyOnIndexChange = opts.notifyOnIndexChange ?? true
-  let navigationId = 0
-  let committedNavigationId = 0
+  let location = opts.getLocation();
+  const subscribers = new Set<(opts: SubscriberArgs) => void>();
+  const notifyOnIndexChange = opts.notifyOnIndexChange ?? true;
+  let navigationId = 0;
+  let committedNavigationId = 0;
 
   const notify = (action: SubscriberHistoryAction) => {
-    const previousIndex = location.state[STATE_INDEX]
-    location = opts.getLocation()
+    const previousIndex = location.state[STATE_INDEX];
+    location = opts.getLocation();
+
     // A pop takes ownership only once it has actually landed. opts.back, opts.go,
     // and opts.forward can return before the pop is applied, and a popstate
     // blocker may still reject it, so claiming ownership at call time would retire
@@ -80,46 +89,52 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
     // guard entry of its own (to catch Back while a sheet is open) removes it from
     // inside a push blocker, and that push must still commit.
     if (
-      action.type !== 'PUSH' &&
-      action.type !== 'REPLACE' &&
+      action.type !== "PUSH" &&
+      action.type !== "REPLACE" &&
       location.state[STATE_INDEX] !== previousIndex
     ) {
-      committedNavigationId = ++navigationId
+      committedNavigationId = ++navigationId;
     }
-    if (subscribers.size === 0) return
-    const args: SubscriberArgs = { location, action }
-    for (const subscriber of subscribers) subscriber(args)
-  }
+
+    if (subscribers.size === 0) return;
+    const args: SubscriberArgs = { location, action };
+
+    for (const subscriber of subscribers) subscriber(args);
+  };
 
   const handleIndexChange = (action: SubscriberHistoryAction) => {
-    if (notifyOnIndexChange) notify(action)
-    else location = opts.getLocation()
-  }
+    if (notifyOnIndexChange) notify(action);
+    else location = opts.getLocation();
+  };
 
   const shouldRunBlockers = (navigateOpts?: NavigateOptions) => {
-    if (navigateOpts?.ignoreBlocker === true) return false
-    if (typeof document === 'undefined') return false
-    const blockers = opts.getBlockers?.()
-    return blockers != null && blockers.length > 0
-  }
+    if (navigateOpts?.ignoreBlocker === true) return false;
+
+    if (typeof document === "undefined") return false;
+    const blockers = opts.getBlockers?.();
+
+    return blockers != null && blockers.length > 0;
+  };
 
   // Push/replace share everything except the action, the index delta, and the
   // state application. The next state index is re-read at commit time so
   // overlapping async blockers cannot reuse the same __TSR_index.
   const navigate = (
-    type: 'PUSH' | 'REPLACE',
+    type: "PUSH" | "REPLACE",
     path: string,
     state: any,
     navigateOpts?: NavigateOptions,
   ): void | Promise<void> => {
-    const owner = ++navigationId
-    const delta = type === 'PUSH' ? 1 : 0
+    const owner = ++navigationId;
+    const delta = type === "PUSH" ? 1 : 0;
+
     const commit = () => {
-      committedNavigationId = owner
-      const nextState = assignKeyAndIndex(location.state[STATE_INDEX] + delta, state)
-      ;(type === 'PUSH' ? opts.pushState : opts.replaceState)(path, nextState)
-      notify(type === 'PUSH' ? PUSH_ACTION : REPLACE_ACTION)
-    }
+      committedNavigationId = owner;
+      const nextState = assignKeyAndIndex(location.state[STATE_INDEX] + delta, state);
+      (type === "PUSH" ? opts.pushState : opts.replaceState)(path, nextState);
+      notify(type === "PUSH" ? PUSH_ACTION : REPLACE_ACTION);
+    };
+
     if (shouldRunBlockers(navigateOpts)) {
       return runBlockerChain(
         opts.getBlockers!(),
@@ -134,56 +149,60 @@ export const createHistory = /*#__PURE__*/ function createHistory(opts: {
         () => owner < committedNavigationId,
         opts.onBlocked,
         commit,
-      )
+      );
     }
-    commit()
-  }
+
+    commit();
+  };
 
   return {
     get location() {
-      return location
+      return location;
     },
     get length() {
-      return opts.getLength()
+      return opts.getLength();
     },
     subscribers,
     subscribe: (cb) => {
-      subscribers.add(cb)
+      subscribers.add(cb);
+
       return () => {
-        subscribers.delete(cb)
-      }
+        subscribers.delete(cb);
+      };
     },
-    push: (path, state, navigateOpts) => navigate('PUSH', path, state, navigateOpts),
-    replace: (path, state, navigateOpts) => navigate('REPLACE', path, state, navigateOpts),
+    push: (path, state, navigateOpts) => navigate("PUSH", path, state, navigateOpts),
+    replace: (path, state, navigateOpts) => navigate("REPLACE", path, state, navigateOpts),
     go: (index, navigateOpts) => {
-      opts.go(index, navigateOpts?.ignoreBlocker === true)
-      handleIndexChange({ type: 'GO', index })
+      opts.go(index, navigateOpts?.ignoreBlocker === true);
+      handleIndexChange({ type: "GO", index });
     },
     back: (navigateOpts) => {
-      opts.back(navigateOpts?.ignoreBlocker === true)
-      handleIndexChange(BACK_ACTION)
+      opts.back(navigateOpts?.ignoreBlocker === true);
+      handleIndexChange(BACK_ACTION);
     },
     forward: (navigateOpts) => {
-      opts.forward(navigateOpts?.ignoreBlocker === true)
-      handleIndexChange(FORWARD_ACTION)
+      opts.forward(navigateOpts?.ignoreBlocker === true);
+      handleIndexChange(FORWARD_ACTION);
     },
     canGoBack: () => location.state[STATE_INDEX] !== 0,
     createHref: (str) => opts.createHref(str),
     block: (blocker) => {
-      if (!opts.setBlockers) return () => {}
-      const blockers = opts.getBlockers?.() ?? []
-      opts.setBlockers([...blockers, blocker])
+      if (!opts.setBlockers) return () => {};
+
+      const blockers = opts.getBlockers?.() ?? [];
+      opts.setBlockers([...blockers, blocker]);
+
       return () => {
-        const next = opts.getBlockers?.() ?? []
-        opts.setBlockers?.(next.filter((b) => b !== blocker))
-      }
+        const next = opts.getBlockers?.() ?? [];
+        opts.setBlockers?.(next.filter((b) => b !== blocker));
+      };
     },
     hasBlockers: () => (opts.getBlockers?.()?.length ?? 0) > 0,
     flush: () => opts.flush?.(),
     destroy: () => opts.destroy?.(),
     notify,
     _claimNavigation: () => {
-      committedNavigationId = ++navigationId
+      committedNavigationId = ++navigationId;
     },
-  }
-}
+  };
+};

@@ -1,73 +1,73 @@
-import { expect, test, vi } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute } from '@tanstack/router-core'
-import { createTestRouter, loadServerResponse } from './router-test-utils'
+import { expect, test, vi } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute } from "@tanstack/router-core";
+import { createTestRouter, loadServerResponse } from "./router-test-utils";
 
 test.each([false])(
-  'a loader can fulfill after aborting its controller with isServer=%s',
+  "a loader can fulfill after aborting its controller with isServer=%s",
   async (isServer) => {
-    const rootRoute = new BaseRootRoute({})
+    const rootRoute = new BaseRootRoute({});
     const pageRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/page',
+      path: "/page",
       loader: ({ abortController }) => {
-        abortController.abort()
-        return 'accepted data'
+        abortController.abort();
+        return "accepted data";
       },
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([pageRoute]),
-      history: createMemoryHistory({ initialEntries: ['/page'] }),
+      history: createMemoryHistory({ initialEntries: ["/page"] }),
       isServer,
-    })
+    });
 
     if (isServer) {
-      expect((await loadServerResponse(router, '/page')).status).toBe(200)
+      expect((await loadServerResponse(router, "/page")).status).toBe(200);
     } else {
-      await router.load()
+      await router.load();
     }
 
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: pageRoute.id,
-      status: 'success',
-      loaderData: 'accepted data',
-    })
+      status: "success",
+      loaderData: "accepted data",
+    });
   },
-)
+);
 
 test.each([false])(
-  'a loader rejection remains an error after aborting its controller with isServer=%s',
+  "a loader rejection remains an error after aborting its controller with isServer=%s",
   async (isServer) => {
-    const failure = new Error('loader failed after aborting its controller')
-    const onError = vi.fn()
-    const rootRoute = new BaseRootRoute({})
+    const failure = new Error("loader failed after aborting its controller");
+    const onError = vi.fn();
+    const rootRoute = new BaseRootRoute({});
     const pageRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/page',
+      path: "/page",
       loader: ({ abortController }) => {
-        abortController.abort()
-        throw failure
+        abortController.abort();
+        throw failure;
       },
       errorComponent: () => null,
       onError,
-    })
+    });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([pageRoute]),
-      history: createMemoryHistory({ initialEntries: ['/page'] }),
+      history: createMemoryHistory({ initialEntries: ["/page"] }),
       isServer,
-    })
+    });
 
     if (isServer) {
-      expect((await loadServerResponse(router, '/page')).status).toBe(500)
+      expect((await loadServerResponse(router, "/page")).status).toBe(500);
     } else {
-      await router.load()
+      await router.load();
     }
 
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: pageRoute.id,
-      status: 'error',
+      status: "error",
       error: failure,
-    })
-    expect(onError).toHaveBeenCalledWith(failure)
+    });
+    expect(onError).toHaveBeenCalledWith(failure);
   },
-)
+);

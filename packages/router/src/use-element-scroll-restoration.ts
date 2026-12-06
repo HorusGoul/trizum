@@ -1,26 +1,27 @@
-import { getElementScrollRestorationEntry } from '@trizum/router-core'
-import type { ParsedLocation, ScrollRestorationEntry } from '@trizum/router-core'
-import { useRouter } from './use-router'
-import { useRouterState } from './use-router-state'
+import { getElementScrollRestorationEntry } from "@trizum/router-core";
+import type { ParsedLocation, ScrollRestorationEntry } from "@trizum/router-core";
+import { useRouter } from "./use-router";
+import { useRouterState } from "./use-router-state";
 
 export type UseElementScrollRestorationOptions = {
-  id?: string
-  getElement?: () => Window | Element | undefined | null
-  getKey?: (location: ParsedLocation) => string
-}
+  id?: string;
+  getElement?: () => Window | Element | undefined | null;
+  getKey?: (location: ParsedLocation) => string;
+};
 
 export function useElementScrollRestoration(
   opts?: UseElementScrollRestorationOptions,
 ): ScrollRestorationEntry | undefined {
-  const router = useRouter()
+  const router = useRouter();
   useRouterState({
     select: (state) => state.location.state.__TSR_key ?? state.location.href,
-  })
+  });
 
-  if (!opts?.id && !opts?.getElement) return undefined
+  if (!opts?.id && !opts?.getElement) return undefined;
+
   return getElementScrollRestorationEntry(router, {
     id: opts.id,
     getElement: opts.getElement,
     getKey: opts.getKey,
-  } as Parameters<typeof getElementScrollRestorationEntry>[1])
+  } as Parameters<typeof getElementScrollRestorationEntry>[1]);
 }

@@ -1,7 +1,7 @@
-import { describe, expect, test, vi } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute, createControlledPromise } from '@tanstack/router-core'
-import { createTestRouter } from './router-test-utils'
+import { describe, expect, test, vi } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute, createControlledPromise } from "@tanstack/router-core";
+import { createTestRouter } from "./router-test-utils";
 
 /**
  * Awaiting router.load() should remain a reliable synchronization point even
@@ -15,76 +15,76 @@ import { createTestRouter } from './router-test-utils'
 
 const waitForMacrotask = () =>
   new Promise<void>((resolve) => {
-    setTimeout(resolve, 0)
-  })
+    setTimeout(resolve, 0);
+  });
 
-describe('superseded load await', () => {
-  test('router.load waits for a superseding navigation load to settle', async () => {
-    const firstLoaderGate = createControlledPromise<void>()
-    const secondLoaderGate = createControlledPromise<void>()
-    let firstLoaderCalls = 0
-    let secondLoaderCalls = 0
-    let secondLoaderSettled = false
-    let supersededLoadSettled = false
+describe("superseded load await", () => {
+  test("router.load waits for a superseding navigation load to settle", async () => {
+    const firstLoaderGate = createControlledPromise<void>();
+    const secondLoaderGate = createControlledPromise<void>();
+    let firstLoaderCalls = 0;
+    let secondLoaderCalls = 0;
+    let secondLoaderSettled = false;
+    let supersededLoadSettled = false;
 
-    const rootRoute = new BaseRootRoute({})
+    const rootRoute = new BaseRootRoute({});
     const indexRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/',
-    })
+      path: "/",
+    });
     const firstRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/one',
+      path: "/one",
       loader: async () => {
-        firstLoaderCalls++
-        await firstLoaderGate
-        return 'one'
+        firstLoaderCalls++;
+        await firstLoaderGate;
+        return "one";
       },
-    })
+    });
     const secondRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/two',
+      path: "/two",
       loader: async () => {
-        secondLoaderCalls++
-        await secondLoaderGate
-        secondLoaderSettled = true
-        return 'two'
+        secondLoaderCalls++;
+        await secondLoaderGate;
+        secondLoaderSettled = true;
+        return "two";
       },
-    })
+    });
 
-    const history = createMemoryHistory({ initialEntries: ['/'] })
+    const history = createMemoryHistory({ initialEntries: ["/"] });
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([indexRoute, firstRoute, secondRoute]),
       history,
-    })
+    });
 
-    await router.load()
+    await router.load();
 
-    history.push('/one')
+    history.push("/one");
     const supersededLoad = router.load().then(() => {
-      supersededLoadSettled = true
-    })
-    await vi.waitFor(() => expect(firstLoaderCalls).toBe(1))
+      supersededLoadSettled = true;
+    });
+    await vi.waitFor(() => expect(firstLoaderCalls).toBe(1));
 
-    const latestNavigation = router.navigate({ to: '/two' })
-    await vi.waitFor(() => expect(secondLoaderCalls).toBe(1))
+    const latestNavigation = router.navigate({ to: "/two" });
+    await vi.waitFor(() => expect(secondLoaderCalls).toBe(1));
 
-    firstLoaderGate.resolve()
-    await waitForMacrotask()
+    firstLoaderGate.resolve();
+    await waitForMacrotask();
 
-    expect(secondLoaderSettled).toBe(false)
-    expect(supersededLoadSettled).toBe(false)
+    expect(secondLoaderSettled).toBe(false);
+    expect(supersededLoadSettled).toBe(false);
 
-    secondLoaderGate.resolve()
-    await Promise.all([supersededLoad, latestNavigation])
+    secondLoaderGate.resolve();
+    await Promise.all([supersededLoad, latestNavigation]);
 
-    expect(secondLoaderSettled).toBe(true)
-    expect(supersededLoadSettled).toBe(true)
-    expect(router.state.location.pathname).toBe('/two')
+    expect(secondLoaderSettled).toBe(true);
+    expect(supersededLoadSettled).toBe(true);
+    expect(router.state.location.pathname).toBe("/two");
     expect(router.state.matches.at(-1)).toMatchObject({
       routeId: secondRoute.id,
-      status: 'success',
-      loaderData: 'two',
-    })
-  })
-})
+      status: "success",
+      loaderData: "two",
+    });
+  });
+});

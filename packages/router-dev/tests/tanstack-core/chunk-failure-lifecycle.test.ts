@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'vitest'
-import { createMemoryHistory } from '@tanstack/history'
-import { BaseRootRoute, BaseRoute } from '@tanstack/router-core'
-import { createTestRouter } from './router-test-utils'
+import { describe, expect, test } from "vitest";
+import { createMemoryHistory } from "@tanstack/history";
+import { BaseRootRoute, BaseRoute } from "@tanstack/router-core";
+import { createTestRouter } from "./router-test-utils";
 
 /**
  * primary route chunk failures should go through the same route-error
@@ -15,64 +15,64 @@ import { createTestRouter } from './router-test-utils'
  * handling.
  */
 
-describe('route chunk failure lifecycle', () => {
-  test('a rejected lazy chunk is retried on the next load instead of replaying forever', async () => {
-    let lazyCalls = 0
-    const chunkError = new Error('lazy chunk failed once')
+describe("route chunk failure lifecycle", () => {
+  test("a rejected lazy chunk is retried on the next load instead of replaying forever", async () => {
+    let lazyCalls = 0;
+    const chunkError = new Error("lazy chunk failed once");
 
-    const rootRoute = new BaseRootRoute({})
+    const rootRoute = new BaseRootRoute({});
     const lazyRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/lazy',
-      loader: () => 'loaded',
+      path: "/lazy",
+      loader: () => "loaded",
     }).lazy(() => {
-      lazyCalls++
+      lazyCalls++;
       if (lazyCalls === 1) {
-        return Promise.reject(chunkError)
+        return Promise.reject(chunkError);
       }
-      return Promise.resolve({ options: {} } as any)
-    })
+      return Promise.resolve({ options: {} } as any);
+    });
 
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([lazyRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
 
-    await router.navigate({ to: '/lazy' })
+    await router.navigate({ to: "/lazy" });
     expect(router.state.matches.find((match) => match.routeId === lazyRoute.id)?.status).toBe(
-      'error',
-    )
+      "error",
+    );
 
-    await router.invalidate()
-    expect(lazyCalls).toBe(2)
+    await router.invalidate();
+    expect(lazyCalls).toBe(2);
     expect(router.state.matches.find((match) => match.routeId === lazyRoute.id)?.status).toBe(
-      'success',
-    )
-  })
+      "success",
+    );
+  });
 
-  test('calls route onError when lazy route chunk rejects during navigation', async () => {
-    const chunkError = new Error('lazy chunk failed')
-    let capturedError: unknown
+  test("calls route onError when lazy route chunk rejects during navigation", async () => {
+    const chunkError = new Error("lazy chunk failed");
+    let capturedError: unknown;
 
-    const rootRoute = new BaseRootRoute({})
+    const rootRoute = new BaseRootRoute({});
     const lazyRoute = new BaseRoute({
       getParentRoute: () => rootRoute,
-      path: '/lazy',
+      path: "/lazy",
       onError: (error) => {
-        capturedError = error
+        capturedError = error;
       },
-    }).lazy(() => Promise.reject(chunkError))
+    }).lazy(() => Promise.reject(chunkError));
 
     const router = createTestRouter({
       routeTree: rootRoute.addChildren([lazyRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
 
-    await router.navigate({ to: '/lazy' })
+    await router.navigate({ to: "/lazy" });
 
-    const lazyMatch = router.state.matches.find((match) => match.routeId === lazyRoute.id)
-    expect(lazyMatch?.status).toBe('error')
-    expect(lazyMatch?.error).toBe(chunkError)
-    expect(capturedError).toBe(chunkError)
-  })
-})
+    const lazyMatch = router.state.matches.find((match) => match.routeId === lazyRoute.id);
+    expect(lazyMatch?.status).toBe("error");
+    expect(lazyMatch?.error).toBe(chunkError);
+    expect(capturedError).toBe(chunkError);
+  });
+});

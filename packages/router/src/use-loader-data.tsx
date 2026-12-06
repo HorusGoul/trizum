@@ -1,12 +1,12 @@
-import { useMatch } from './use-match'
-import type { StructuralSharingOption, ValidateSelected } from './structural-sharing'
+import { useMatch } from "./use-match";
+import type { StructuralSharingOption, ValidateSelected } from "./structural-sharing";
 import type {
   AnyRouter,
   ResolveUseLoaderData,
   StrictOrFrom,
   UseLoaderDataResult,
   RegisteredRouter,
-} from '@trizum/router-core'
+} from "@trizum/router-core";
 
 export interface UseLoaderDataBaseOptions<
   TRouter extends AnyRouter,
@@ -17,7 +17,7 @@ export interface UseLoaderDataBaseOptions<
 > {
   select?: (
     match: ResolveUseLoaderData<TRouter, TFrom, TStrict>,
-  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>
+  ) => ValidateSelected<TRouter, TSelected, TStructuralSharing>;
 }
 
 export type UseLoaderDataOptions<
@@ -28,7 +28,7 @@ export type UseLoaderDataOptions<
   TStructuralSharing,
 > = StrictOrFrom<TRouter, TFrom, TStrict> &
   UseLoaderDataBaseOptions<TRouter, TFrom, TStrict, TSelected, TStructuralSharing> &
-  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>
+  StructuralSharingOption<TRouter, TSelected, TStructuralSharing>;
 
 export type UseLoaderDataRoute<out TId> = <
   TRouter extends AnyRouter = RegisteredRouter,
@@ -37,7 +37,7 @@ export type UseLoaderDataRoute<out TId> = <
 >(
   opts?: UseLoaderDataBaseOptions<TRouter, TId, true, TSelected, TStructuralSharing> &
     StructuralSharingOption<TRouter, TSelected, TStructuralSharing>,
-) => UseLoaderDataResult<TRouter, TId, true, TSelected>
+) => UseLoaderDataResult<TRouter, TId, true, TSelected>;
 
 export function useLoaderData<
   TRouter extends AnyRouter = RegisteredRouter,
@@ -53,7 +53,7 @@ export function useLoaderData<
     strict: opts?.strict,
     structuralSharing: opts?.structuralSharing,
     select: (match: any) => {
-      return opts?.select ? opts.select(match.loaderData) : match.loaderData
+      return opts?.select ? opts.select(match.loaderData) : match.loaderData;
     },
-  }) as UseLoaderDataResult<TRouter, TFrom, TStrict, TSelected>
+  }) as UseLoaderDataResult<TRouter, TFrom, TStrict, TSelected>;
 }

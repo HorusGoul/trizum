@@ -9,16 +9,16 @@ import type {
   InferStrict,
   InferTo,
   RegisteredRouter,
-} from '@trizum/router-core'
-import type { LinkComponentProps } from './link'
-import type { UseParamsOptions } from './use-params'
-import type { UseSearchOptions } from './use-search'
+} from "@trizum/router-core";
+import type { LinkComponentProps } from "./link";
+import type { UseParamsOptions } from "./use-params";
+import type { UseSearchOptions } from "./use-search";
 
 export type ValidateLinkOptions<
   TRouter extends AnyRouter = RegisteredRouter,
   TOptions = unknown,
   TDefaultFrom extends string = string,
-  TComp = 'a',
+  TComp = "a",
 > = Constrain<
   TOptions,
   LinkComponentProps<
@@ -29,16 +29,16 @@ export type ValidateLinkOptions<
     InferMaskFrom<TOptions>,
     InferMaskTo<TOptions>
   >
->
+>;
 
 /**
  * @private
  */
 export type InferStructuralSharing<TOptions> = TOptions extends {
-  structuralSharing: infer TStructuralSharing
+  structuralSharing: infer TStructuralSharing;
 }
   ? TStructuralSharing
-  : unknown
+  : unknown;
 
 export type ValidateUseSearchOptions<
   TOptions,
@@ -53,7 +53,7 @@ export type ValidateUseSearchOptions<
     InferSelected<TOptions>,
     InferStructuralSharing<TOptions>
   >
->
+>;
 
 export type ValidateUseParamsOptions<
   TOptions,
@@ -68,12 +68,13 @@ export type ValidateUseParamsOptions<
     InferSelected<TOptions>,
     InferSelected<TOptions>
   >
->
+>;
+
 export type ValidateLinkOptionsArray<
   TRouter extends AnyRouter = RegisteredRouter,
   TOptions extends ReadonlyArray<any> = ReadonlyArray<unknown>,
   TDefaultFrom extends string = string,
-  TComp = 'a',
+  TComp = "a",
 > = {
-  [K in keyof TOptions]: ValidateLinkOptions<TRouter, TOptions[K], TDefaultFrom, TComp>
-}
+  [K in keyof TOptions]: ValidateLinkOptions<TRouter, TOptions[K], TDefaultFrom, TComp>;
+};
