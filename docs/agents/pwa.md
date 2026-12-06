@@ -66,8 +66,8 @@ manual browser history entries for shared modal sheets.
 - The production build compiles syntax down to those browsers and adds core-js
   polyfills for the JavaScript built-ins they lack, such as `Error.isError`,
   including in dependencies and the app worker.
-- Browser APIs and CSS features (DOM, `navigator`, View Transitions) get no
-  polyfill. Check [MDN compatibility data](https://developer.mozilla.org/) against
+- `Intl` APIs (such as `Intl.Segmenter`), browser APIs, and CSS features (DOM,
+  `navigator`, View Transitions) get no polyfill. Check [MDN compatibility data](https://developer.mozilla.org/) against
   the supported browsers and feature-detect anything newer.
 
 ## Motion and interaction design

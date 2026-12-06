@@ -2,7 +2,17 @@ import { t } from "@lingui/core/macro";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import EMOJI_REGEX from "emojibase-regex/emoji";
 
-const symbolSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+// Firefox before 125 lacks Intl.Segmenter. Without it, fall back to matching a
+// single emoji sequence, which also covers compound emoji.
+const symbolSegmenter =
+  "Segmenter" in Intl && Intl.Segmenter
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+const SINGLE_EMOJI_REGEX = new RegExp(
+  `^(?:${EMOJI_REGEX.source})$`,
+  EMOJI_REGEX.flags.replace("g", ""),
+);
 
 export function validateDocumentId(id: string) {
   id = id.trim();
@@ -41,9 +51,11 @@ export function validatePartySymbol(symbol: string) {
     return t`Symbol must contain only emojis`;
   }
 
-  const segments = Array.from(symbolSegmenter.segment(symbol));
+  const isSingleSymbol = symbolSegmenter
+    ? Array.from(symbolSegmenter.segment(symbol)).length === 1
+    : SINGLE_EMOJI_REGEX.test(symbol);
 
-  if (segments.length > 1) {
+  if (!isSingleSymbol) {
     return t`Symbol must be only one emoji`;
   }
 
