@@ -118,8 +118,9 @@ reviewed regeneration receives its own content hash.
 
 ## Upload and publication
 
-The normal mobile `deploy_appstore_full` lane calls `upload_creative_assets`
-after metadata upload and before submitting its editable version for review.
+The normal mobile `deploy_appstore_full` lane uploads missing images/videos
+before building, then calls `upload_creative_assets` after metadata upload and
+before submitting its editable version for review.
 It reads only the selected manifest, discovers Apple's current specifications
 and compatible iPhone/iPad groups, uploads missing images/videos, and attaches
 placements for each selected locale/type. It prepares every selected asset before

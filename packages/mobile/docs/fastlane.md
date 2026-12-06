@@ -83,6 +83,7 @@ are documented in the [creative generation guide](../../screenshots/docs/creativ
 | `download_metadata`      | Download existing metadata from App Store Connect                             |
 | `upload_metadata`        | Upload metadata only (no build)                                               |
 | `upload_screenshots`     | Upload screenshots only                                                       |
+| `stage_creative_assets`  | Upload selected header/search images or videos without attaching them         |
 | `upload_creative_assets` | Upload selected header/search images or videos and attach them to the release |
 
 Screenshot synchronization polls Apple every 30 seconds. After five minutes of
@@ -92,9 +93,11 @@ path; completed screenshots are preserved. The entire synchronization has a
 before review submission. Timeout logs identify the affected screenshot IDs,
 filenames, and states.
 
-App Store deployments wait up to ten minutes for the uploaded version/build pair
-and explicitly attach it to that exact iOS version before uploading creatives.
-`deploy_appstore_full` then attaches selected creatives and submits the version
+`deploy_appstore_full` uploads the selected creatives before building, so Apple
+processes them during the build. App Store deployments wait up to ten minutes
+for the uploaded version/build pair and explicitly attach it to that exact iOS
+version before placing creatives. `deploy_appstore_full` then waits up to 20
+minutes for the creatives to finish processing, attaches them, and submits the version
 for review by default. `submit_for_review:false` still attaches the build and
 creatives. `deploy_appstore` attaches only the build.
 

@@ -12,6 +12,9 @@ class CreativeAssets
     "image" => { collection: "appAssetLibraryImages", library: "images", relation: "image", specs: "imageSpecs" }
   }.freeze
   READY_STATES = %w[PREPARE_FOR_SUBMISSION WAITING_FOR_REVIEW IN_REVIEW APPROVED].freeze
+  # Apple has taken longer than ten minutes to render a video poster.
+  PROCESSING_TIMEOUT_SECONDS = 20 * 60
+  POLL_INTERVAL_SECONDS = 5
 
   def initialize(client:, manifest:, report:, log: ->(message) { puts(message) }, http: Net::HTTP)
     @client = client
@@ -23,31 +26,41 @@ class CreativeAssets
     @result = { "assets" => [] }
   end
 
+  # Uploads the selected files without waiting for them, so Apple processes
+  # them while the release builds. Needs no release version.
+  def stage
+    @result["staged"] = true
+    validate_files
+    find_library
+    find_specs
+    @manifest.fetch("assets").each { |asset| reserve(asset) }
+    @result
+  ensure
+    save_report
+  end
+
   def run(version:, preflight: false)
     @result["preflight"] = preflight
     validate_files
-    app = list("v1/apps", filter: { bundleId: @manifest.fetch("app_identifier") }).fetch(0)
-    @result["app_id"] = app.fetch("id")
-    library = get("v1/apps/#{app.fetch('id')}/assetLibrary").fetch("data")
-    @result["library_id"] = library.fetch("id")
-    catalog = get("v1/appAssetLibraryRefData").fetch("data")
-    catalog = catalog.first if catalog.is_a?(Array)
-    @asset_specs = @manifest.fetch("assets").to_h do |asset|
-      specs = compatible_specs(catalog.fetch("attributes"), asset).map { |spec| spec.fetch("specId") }
-      raise "No compatible specification for #{asset_key(asset).join('/')}" if specs.empty?
-      [asset_key(asset), specs]
-    end
-    prepare_placements(version, catalog.fetch("attributes"))
+    find_library
+    catalog = find_specs
+    prepare_placements(version, catalog)
     return @result if preflight
 
-    @manifest.fetch("assets").each { |asset| upload(asset) }
+    await_processing(@manifest.fetch("assets").map { |asset| reserve(asset) })
     place_assets
     @result
   ensure
-    File.write(@report_path, JSON.pretty_generate(@result) + "\n")
+    save_report
   end
 
   private
+
+  def find_library
+    app = list("v1/apps", filter: { bundleId: @manifest.fetch("app_identifier") }).fetch(0)
+    @result["app_id"] = app.fetch("id")
+    @result["library_id"] = get("v1/apps/#{app.fetch('id')}/assetLibrary").fetch("data").fetch("id")
+  end
 
   def validate_files
     raise "Creative manifest must target app.trizum.capacitor" unless @manifest.fetch("app_identifier") == "app.trizum.capacitor"
@@ -95,7 +108,23 @@ class CreativeAssets
     match[1].to_i * 3600 + match[2].to_i * 60 + match[3].to_f
   end
 
-  def upload(asset)
+  # Rejects a selection Apple's current catalog no longer accepts before
+  # anything is uploaded. Returns the catalog.
+  def find_specs
+    catalog = get("v1/appAssetLibraryRefData").fetch("data")
+    catalog = catalog.first if catalog.is_a?(Array)
+    catalog = catalog.fetch("attributes")
+    @asset_specs = @manifest.fetch("assets").to_h do |asset|
+      specs = compatible_specs(catalog, asset).map { |spec| spec.fetch("specId") }
+      raise "No compatible specification for #{asset_key(asset).join('/')}" if specs.empty?
+      [asset_key(asset), specs]
+    end
+    catalog
+  end
+
+  # Finds the selected file in the asset library, or uploads it. Returns the
+  # pending upload without waiting for Apple to process it.
+  def reserve(asset)
     kind = asset.fetch("placement_type") == "PRODUCT_PAGE_HEADER_ASSET" ? "header" : "search"
     type = resource(asset).fetch(:collection)
     reference = "trizum-#{kind}-#{asset.fetch('locale')}-#{asset.fetch('sha256')}"
@@ -112,27 +141,47 @@ class CreativeAssets
       entry = post("v1/#{type}", { type: type, attributes: attributes, relationships: { assetLibrary: { data: { type: "appAssetLibraries", id: @result.fetch("library_id") } } } }).fetch("data")
       record(asset, entry)
       transfer(asset_path(asset), entry.fetch("attributes").fetch("uploadOperations"))
-      @client.patch("v1/#{type}/#{entry.fetch('id')}", { data: { type: type, id: entry.fetch("id"), attributes: { uploaded: true } } })
+      committed = @client.patch("v1/#{type}/#{entry.fetch('id')}", { data: { type: type, id: entry.fetch("id"), attributes: { uploaded: true } } }).body
+      entry = committed.fetch("data") if committed.is_a?(Hash) && committed["data"]
+      @log.call("#{asset_key(asset).join('/')}: uploaded #{entry.fetch('id')}")
     end
-    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 600
+    record(asset, entry)
+    { asset: asset, type: type, id: entry.fetch("id"), newly_reserved: newly_reserved }
+  end
+
+  # Apple processes uploads concurrently, so every pending upload shares one
+  # deadline instead of waiting its turn.
+  def await_processing(pending)
+    deadline = monotonic_time + PROCESSING_TIMEOUT_SECONDS
     loop do
-      entry = get("v1/#{type}/#{entry.fetch('id')}").fetch("data")
-      record(asset, entry)
-      attributes = entry.fetch("attributes")
-      state = attributes.fetch("state")
-      preview = attributes.dig("previewFrameImage", "state") || {}
-      @log.call("#{asset_key(asset).join('/')}: #{entry.fetch('id')} #{state} (poster=#{preview['state'] || 'unavailable'})")
-      raise "Creative processing failed: #{attributes['stateDetails']}" if state == "FAILED"
-      raise "Existing upload is incomplete; inspect #{entry.fetch('id')} before retrying" if state == "AWAITING_UPLOAD" && !newly_reserved
-      raise "Poster processing failed: #{preview['errors']}" if asset.fetch("media_type") == "video" && preview["state"] == "FAILED"
-      ready = READY_STATES.include?(state) && (asset.fetch("media_type") == "image" || preview["state"] == "COMPLETE")
-      if ready
-        raise "Processed creative specification is incompatible" unless @asset_specs.fetch(asset_key(asset)).include?(attributes.fetch("specId"))
-        break
+      pending = pending.reject { |upload| processed?(upload) }
+      break if pending.empty?
+      if monotonic_time >= deadline
+        waiting = pending.map { |upload| "#{asset_key(upload.fetch(:asset)).join('/')} (#{upload.fetch(:id)})" }.join(", ")
+        raise "Creative processing exceeded #{PROCESSING_TIMEOUT_SECONDS / 60} minutes: #{waiting}"
       end
-      raise "Creative processing exceeded ten minutes" if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
-      sleep(5)
+      sleep(POLL_INTERVAL_SECONDS)
     end
+  end
+
+  def monotonic_time
+    Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  end
+
+  def processed?(upload)
+    asset = upload.fetch(:asset)
+    entry = get("v1/#{upload.fetch(:type)}/#{upload.fetch(:id)}").fetch("data")
+    record(asset, entry)
+    attributes = entry.fetch("attributes")
+    state = attributes.fetch("state")
+    preview = attributes.dig("previewFrameImage", "state") || {}
+    @log.call("#{asset_key(asset).join('/')}: #{entry.fetch('id')} #{state} (poster=#{preview['state'] || 'unavailable'})")
+    raise "Creative processing failed: #{attributes['stateDetails']}" if state == "FAILED"
+    raise "Existing upload is incomplete; inspect #{entry.fetch('id')} before retrying" if state == "AWAITING_UPLOAD" && !upload.fetch(:newly_reserved)
+    raise "Poster processing failed: #{preview['errors']}" if asset.fetch("media_type") == "video" && preview["state"] == "FAILED"
+    return false unless READY_STATES.include?(state) && (asset.fetch("media_type") == "image" || preview["state"] == "COMPLETE")
+    raise "Processed creative specification is incompatible" unless @asset_specs.fetch(asset_key(asset)).include?(attributes.fetch("specId"))
+    true
   end
 
   def transfer(path, operations)

@@ -82,13 +82,15 @@ class CreativeAssetsClientFake
              item
            else raise "Unexpected POST: #{path}"
            end
-    Response.new({ "data" => item })
+    # A snapshot, as Apple returns: later changes to the asset do not reach it.
+    Response.new({ "data" => JSON.parse(JSON.generate(item)) })
   end
 
   def patch(path, body)
     @mutations << [:patch, path, body]
-    (path.include?("/appAssetLibraryImages/") ? @images : @videos).fetch(path.split('/').last).fetch("attributes")["state"] = "PREPARE_FOR_SUBMISSION"
-    Response.new({})
+    item = (path.include?("/appAssetLibraryImages/") ? @images : @videos).fetch(path.split('/').last)
+    item.fetch("attributes")["state"] = "PREPARE_FOR_SUBMISSION"
+    Response.new({ "data" => item })
   end
 
   def delete(path)
@@ -115,7 +117,7 @@ class CreativeAssetsTest < Minitest::Test
     FileUtils.remove_entry(@directory)
   end
 
-  def run_creatives(preflight: false, on_wait: nil)
+  def run_creatives(preflight: false, on_wait: nil, stage: false, now: nil)
     http = Object.new
     uploads = @uploads
     http.define_singleton_method(:request) do |request|
@@ -129,7 +131,8 @@ class CreativeAssetsTest < Minitest::Test
       raise "Unexpected wait for a processed creative" unless on_wait
       on_wait.call
     end
-    uploader.run(version: "1.14.0", preflight: preflight)
+    uploader.define_singleton_method(:monotonic_time) { now.call } if now
+    stage ? uploader.stage : uploader.run(version: "1.14.0", preflight: preflight)
   end
 
   def test_uploads_exact_approved_bytes_without_api_token_and_places_both_locales
@@ -191,6 +194,59 @@ class CreativeAssetsTest < Minitest::Test
     assert_equal 1, waits
     assert_equal 4, result.fetch("placements").length
     assert result.fetch("assets").all? { |asset| asset.dig("preview_frame_state", "state") == "COMPLETE" }
+  end
+
+  def test_staging_uploads_every_asset_without_waiting_or_placing
+    File.write(@manifest_path, JSON.generate(@release_manifest))
+    result = run_creatives(stage: true)
+
+    assert_equal 4, @uploads.length
+    assert_equal 4, result.fetch("assets").length
+    refute result.key?("placements")
+    assert result.fetch("assets").all? { |asset| asset.fetch("state") == "PREPARE_FOR_SUBMISSION" }
+    refute @client.mutations.any? { |_method, path| path.include?("Placements") }
+    refute @client.requests.any? { |path, _params| path.include?("appStoreVersions") || path.match?(%r{\Av1/appAssetLibrary(Videos|Images)/}) }
+    @client.mutations.clear
+    @uploads.clear
+
+    assert_equal 8, run_creatives.fetch("placements").length
+    assert_empty @uploads
+    assert @client.mutations.all? { |method, path| method == :post && path == "v1/appAssetLibraryPlacements" }
+  end
+
+  def test_staging_rejects_a_selection_apple_no_longer_accepts_before_uploading
+    @manifest.fetch("assets").first["duration"] = 45
+    File.write(@manifest_path, JSON.generate(@manifest))
+
+    error = assert_raises(RuntimeError) { run_creatives(stage: true) }
+
+    assert_match(%r{No compatible specification for en-US/PRODUCT_PAGE_HEADER_ASSET}, error.message)
+    assert_empty @client.mutations
+    assert_empty @uploads
+  end
+
+  def test_uploads_every_asset_before_waiting_on_slow_processing
+    @client.transient_upload_state = true
+    patches_at_first_wait = nil
+
+    run_creatives(on_wait: -> { patches_at_first_wait ||= @client.mutations.count { |method, _path| method == :patch } })
+
+    assert_equal 2, patches_at_first_wait
+  end
+
+  def test_processing_timeout_names_the_assets_still_processing
+    run_creatives
+    @client.mutations.clear
+    stuck = @client.videos.values.find { |video| video.fetch("id").include?("en-US") }
+    stuck.fetch("attributes")["previewFrameImage"]["state"] = { "state" => "PROCESSING" }
+    clock = 0
+
+    error = assert_raises(RuntimeError) do
+      run_creatives(on_wait: -> { clock += CreativeAssets::PROCESSING_TIMEOUT_SECONDS }, now: -> { clock })
+    end
+
+    assert_match(%r{exceeded 20 minutes: en-US/PRODUCT_PAGE_HEADER_ASSET \(#{Regexp.escape(stuck.fetch('id'))}\)\z}, error.message)
+    assert_empty @client.mutations
   end
 
   def test_nested_poster_failure_reports_apple_errors_without_replacing_assets

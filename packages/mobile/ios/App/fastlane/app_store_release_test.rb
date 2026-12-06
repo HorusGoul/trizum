@@ -23,7 +23,7 @@ class AppStoreReleaseFastfile < Fastlane::FastFile
     return super if name == :default_platform
     options = arguments.first || {}
     case name
-    when :build_release, :load_api_key
+    when :build_release, :load_api_key, :stage_creative_assets
       @events << [name, options]
     when :get_version_number then "1.13.6"
     when :get_build_number then "10130600"
@@ -111,6 +111,7 @@ class AppStoreReleaseTest < Minitest::Test
 
     operations = @fastfile.events.map(&:first)
     assert_includes operations, :attach
+    assert_operator operations.index(:stage_creative_assets), :<, operations.index(:build_release)
     assert_operator operations.index(:deliver), :<, operations.index(:wait)
     assert_operator operations.index(:wait), :<, operations.index(:attach)
     assert_operator operations.index(:attach), :<, operations.index(:upload_creative_assets)

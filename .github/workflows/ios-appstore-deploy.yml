@@ -47,7 +47,7 @@ jobs:
     name: Build & Deploy to App Store
     needs: [check-pending-changesets, screenshots]
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       TRIZUM_LIVE_ADS: ${{ vars.TRIZUM_LIVE_ADS_ENABLED == 'true' && 'true' || 'false' }}
     steps:
@@ -88,7 +88,7 @@ jobs:
           ls -la ../mobile/ios/App/fastlane/screenshots/en-US/ || true
 
       - name: Build and Deploy to App Store
-        timeout-minutes: 40
+        timeout-minutes: 55
         working-directory: packages/mobile/ios/App
         env:
           IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
