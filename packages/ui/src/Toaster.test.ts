@@ -67,10 +67,10 @@ describe("Toaster", () => {
   });
 
   test("keeps loading and action toasts legible on the overlay surface", () => {
+    expect(toastClassNames.icon).toContain("relative");
     expect(toastClassNames.loader).toContain("flex");
-    expect(toastClassNames.loader).toContain("size-5");
-    expect(toastClassNames.loader).toContain("shrink-0");
-    expect(toastClassNames.loader).toContain("!static");
+    expect(toastClassNames.loader).toContain("!absolute");
+    expect(toastClassNames.loader).toContain("!inset-0");
     expect(toastClassNames.loader).toContain("!transform-none");
     expect(toastClassNames.loader).toContain("items-center");
     expect(toastClassNames.loader).toContain("text-neutral-500");
