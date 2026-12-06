@@ -13,6 +13,7 @@ allowBuilds:
   "@swc/core": true
   agent-browser: true
   cbor-extract: true
+  core-js: false
   core-js-pure: true
   esbuild: true
   puppeteer: true
@@ -103,13 +104,17 @@ catalog:
   "@vitest/coverage-v8": 5.0.5
   agent-browser: 0.39.4
   all-contributors-cli: 7.0.0
+  babel-plugin-polyfill-corejs3: 1.0.0
   babel-plugin-react-compiler: 1.0.0
   barcode-detector: 3.0.8
   better-auth: 1.7.27
   browser-image-compression: 2.0.2
+  browserslist: 4.28.4
+  browserslist-to-esbuild: 2.1.1
   capacitor-plugin-safe-area: 5.0.1
   clsx: 2.1.1
   comctx: 1.7.6
+  core-js: 3.51.0
   culori: 4.0.2
   dinero.js: 2.0.2
   drizzle-kit: 0.31.11

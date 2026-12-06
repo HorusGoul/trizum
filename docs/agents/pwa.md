@@ -59,6 +59,17 @@ manual browser history entries for shared modal sheets.
 - Follow the [design language](./design-language.md): neutral surfaces with
   explicit `dark:` variants, sparing `accent`, no borders, and large radii.
 
+## Browser support
+
+- The supported browsers are the `browserslist` field in
+  `packages/pwa/package.json`. The build reads it, so change support there.
+- The production build compiles syntax down to those browsers and adds core-js
+  polyfills for the JavaScript built-ins they lack, such as `Error.isError`,
+  including in dependencies and the app worker.
+- Browser APIs and CSS features (DOM, `navigator`, View Transitions) get no
+  polyfill. Check [MDN compatibility data](https://developer.mozilla.org/) against
+  the supported browsers and feature-detect anything newer.
+
 ## Motion and interaction design
 
 Use [emilkowalski/skills](https://github.com/emilkowalski/skills) as the single
