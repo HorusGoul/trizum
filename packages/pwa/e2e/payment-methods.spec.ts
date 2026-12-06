@@ -1,6 +1,10 @@
 import { createPaymentPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
+// The fixture party is in EUR, so the Venmo pay link carries the note but not the amount.
+const venmoPayLink =
+  "https://account.venmo.com/payment-link?note=trizum%20balance%20for%20Weekend%20trip&txn=pay&recipients=alex";
+
 // Replace only the external clipboard boundary so the same assertions run in WebKit.
 test.beforeEach(async ({ page, context }) => {
   await page.addInitScript(() => {
@@ -19,6 +23,9 @@ test.beforeEach(async ({ page, context }) => {
   });
   await context.route("https://venmo.com/**", (route) =>
     route.fulfill({ body: "Payment profile" }),
+  );
+  await context.route("https://account.venmo.com/**", (route) =>
+    route.fulfill({ body: "Payment link" }),
   );
 });
 
@@ -51,7 +58,7 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
     0,
   );
-  await expect(venmo).toHaveAttribute("href", "https://venmo.com/u/alex");
+  await expect(venmo).toHaveAttribute("href", venmoPayLink);
   await expect(venmo).toContainText("@alex");
   await expect(venmo).not.toContainText("https://");
   await venmo.focus();
@@ -86,13 +93,13 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   const keyboardPopupPromise = page.waitForEvent("popup");
   await venmo.press("Enter");
   const keyboardPopup = await keyboardPopupPromise;
-  await expect(keyboardPopup).toHaveURL("https://venmo.com/u/alex");
+  await expect(keyboardPopup).toHaveURL(venmoPayLink);
   await keyboardPopup.close();
 
   const popupPromise = page.waitForEvent("popup");
   await venmo.click();
   const popup = await popupPromise;
-  await expect(popup).toHaveURL("https://venmo.com/u/alex");
+  await expect(popup).toHaveURL(venmoPayLink);
   await popup.close();
   const bankDetails = page.getByRole("button", { name: "Copy Bank transfer details", exact: true });
   await bankDetails.click();
@@ -384,7 +391,7 @@ test.describe("mobile payment settings", () => {
     const popupPromise = page.waitForEvent("popup");
     await link.tap();
     const popup = await popupPromise;
-    await expect(popup).toHaveURL("https://venmo.com/u/alex");
+    await expect(popup).toHaveURL(venmoPayLink);
     await popup.close();
 
     // A tap leaves no focus ring behind; rings are for keyboard focus.

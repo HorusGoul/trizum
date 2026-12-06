@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { toast } from "sonner";
 import { PwaUIProvider } from "#src/components/PwaUIProvider.tsx";
 import * as analytics from "#src/lib/analytics.ts";
+import type { PaymentMethodType } from "#src/models/paymentMethod.ts";
 import { PaymentMethodItem } from "./PaymentMethodItem.tsx";
 
 const writeText = vi.fn<(value: string) => Promise<void>>();
@@ -39,12 +40,18 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-async function renderMethod(props: ComponentProps<typeof PaymentMethodItem>) {
+const noRequest = { amount: 0, currency: "EUR" };
+
+async function renderMethod(
+  props: Omit<ComponentProps<typeof PaymentMethodItem>, "request"> & {
+    request?: ComponentProps<typeof PaymentMethodItem>["request"];
+  },
+) {
   await act(async () =>
     root.render(
       <I18nProvider i18n={i18n}>
         <PwaUIProvider>
-          <PaymentMethodItem {...props} />
+          <PaymentMethodItem request={noRequest} {...props} />
         </PwaUIProvider>
       </I18nProvider>,
     ),
@@ -84,7 +91,21 @@ it("does not turn custom instructions into executable links", async () => {
   expect(container.textContent).toContain("javascript:alert(1)");
 });
 
-it.each<ComponentProps<typeof PaymentMethodItem> & { handle: string }>([
+it("opens a prefilled payment but still copies the bare handle", async () => {
+  await renderMethod({
+    type: "paypal",
+    details: "https://paypal.me/Alice123",
+    request: { amount: 1250, currency: "EUR", concept: "Trip" },
+  });
+  const link = container.querySelector("a")!;
+  expect(link.href).toBe("https://paypal.me/Alice123/12.50EUR");
+  await act(async () =>
+    link.dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true })),
+  );
+  expect(writeText).toHaveBeenCalledExactlyOnceWith("@Alice123");
+});
+
+it.each<{ type: PaymentMethodType; details: string; handle: string }>([
   { type: "paypal", details: "https://paypal.me/Alice123", handle: "@Alice123" },
   { type: "revolut", details: "https://revolut.me/alice", handle: "@alice" },
   { type: "venmo", details: "https://venmo.com/u/alice-smith", handle: "@alice-smith" },

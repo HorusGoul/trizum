@@ -4,6 +4,7 @@ import {
   getPaymentHandle,
   getPaymentLink,
   getPaymentMethods,
+  getPaymentRequestLink,
   normalizePaymentMethods,
   validatePaymentMethod,
 } from "./paymentMethods.ts";
@@ -133,4 +134,92 @@ it("does not extract handles from unsafe links or free-text methods", () => {
   expect(getPaymentHandle("paypal", "https://paypal.me.evil.test/alice")).toBeNull();
   expect(getPaymentHandle("bizum", "612345678")).toBeNull();
   expect(getPaymentHandle("other", "Send using https://venmo.com/u/alice")).toBeNull();
+});
+
+describe("payment request links", () => {
+  it.each<{ type: PaymentMethodType; value: string; currency: string; url: string }>([
+    { type: "paypal", value: "alice", currency: "EUR", url: "https://paypal.me/alice/12.50EUR" },
+    { type: "paypal", value: "alice", currency: "JPY", url: "https://paypal.me/alice" },
+    { type: "paypal", value: "alice", currency: "ARS", url: "https://paypal.me/alice" },
+    { type: "cash-app", value: "$alice", currency: "USD", url: "https://cash.app/$alice/12.50" },
+    { type: "cash-app", value: "$alice", currency: "EUR", url: "https://cash.app/$alice" },
+    {
+      type: "venmo",
+      value: "@alice-smith",
+      currency: "USD",
+      url: "https://account.venmo.com/payment-link?amount=12.50&note=Trip%20to%20Lisbon%20%26%20Porto&txn=pay&recipients=alice-smith",
+    },
+    {
+      type: "venmo",
+      value: "@alice-smith",
+      currency: "EUR",
+      url: "https://account.venmo.com/payment-link?note=Trip%20to%20Lisbon%20%26%20Porto&txn=pay&recipients=alice-smith",
+    },
+    {
+      type: "revolut",
+      value: "@alice",
+      currency: "EUR",
+      url: "https://revolut.me/alice?amount=1250&currency=EUR&note=Trip%20to%20Lisbon%20%26%20Porto",
+    },
+    {
+      type: "revolut",
+      value: "@alice",
+      currency: "JPY",
+      url: "https://revolut.me/alice?note=Trip%20to%20Lisbon%20%26%20Porto",
+    },
+  ])("prefills what $type supports in $currency", ({ type, value, currency, url }) => {
+    expect(
+      getPaymentRequestLink(type, value, {
+        amount: -1250,
+        currency,
+        concept: " Trip to Lisbon & Porto ",
+      }),
+    ).toBe(url);
+  });
+
+  it("keeps the recipient for Venmo handles that match Venmo routes", () => {
+    expect(
+      getPaymentRequestLink("venmo", "@business", {
+        amount: 1250,
+        currency: "USD",
+        concept: "Trip",
+      }),
+    ).toBe(
+      "https://account.venmo.com/payment-link?amount=12.50&note=Trip&txn=pay&recipients=business",
+    );
+  });
+
+  it("prefills Revolut cent currencies such as HUF but not zero-decimal ones", () => {
+    expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "HUF" })).toBe(
+      "https://revolut.me/alice?amount=100000&currency=HUF",
+    );
+    expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "JPY" })).toBe(
+      "https://revolut.me/alice",
+    );
+  });
+
+  it("only prefills Cash App amounts of at least $1", () => {
+    expect(getPaymentRequestLink("cash-app", "$alice", { amount: 99, currency: "USD" })).toBe(
+      "https://cash.app/$alice",
+    );
+    expect(getPaymentRequestLink("cash-app", "$alice", { amount: 100, currency: "USD" })).toBe(
+      "https://cash.app/$alice/1.00",
+    );
+  });
+
+  it("falls back to the profile link when there is nothing to prefill", () => {
+    expect(getPaymentRequestLink("venmo", "@alice", { amount: 0, currency: "EUR" })).toBe(
+      "https://venmo.com/u/alice",
+    );
+    expect(getPaymentRequestLink("paypal", "alice", { amount: 0.4, currency: "EUR" })).toBe(
+      "https://paypal.me/alice",
+    );
+  });
+
+  it("never links free-text or invalid methods", () => {
+    const request = { amount: 1250, currency: "EUR", concept: "Trip" };
+    expect(getPaymentRequestLink("bizum", "612345678", request)).toBeNull();
+    expect(getPaymentRequestLink("other", "https://example.com", request)).toBeNull();
+    expect(getPaymentRequestLink("paypal", "https://evil.test/alice", request)).toBeNull();
+  });
 });

@@ -5,15 +5,28 @@ import { RowLink } from "@trizum/ui/RowLink";
 import { useId, type KeyboardEvent } from "react";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { isExternalHref } from "#src/lib/externalHref.ts";
-import { getPaymentHandle, getPaymentLink, paymentMethodLabels } from "#src/lib/paymentMethods.ts";
+import {
+  getPaymentHandle,
+  getPaymentRequestLink,
+  paymentMethodLabels,
+  type PaymentRequest,
+} from "#src/lib/paymentMethods.ts";
 import type { PaymentMethodType } from "#src/models/paymentMethod.ts";
 import { PaymentMethodIcon } from "#src/components/PaymentMethodIcon.tsx";
 import { useCopyPaymentDetails } from "#src/hooks/useCopyPaymentDetails.ts";
 
-export function PaymentMethodItem({ type, details }: { type: PaymentMethodType; details: string }) {
+export function PaymentMethodItem({
+  type,
+  details,
+  request,
+}: {
+  type: PaymentMethodType;
+  details: string;
+  request: PaymentRequest;
+}) {
   const { t } = useLingui();
   const methodName = t(paymentMethodLabels[type]);
-  const href = getPaymentLink(type, details);
+  const href = getPaymentRequestLink(type, details, request);
   const displayDetails = getPaymentHandle(type, details) ?? details;
   const copyDetails = useCopyPaymentDetails(displayDetails);
   const descriptionId = useId();
