@@ -158,7 +158,7 @@ jobs:
   ios:
     name: Build iOS
     if: ${{ inputs.platform == 'ios' || inputs.platform == 'both' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 25
     env:
       TRIZUM_LIVE_ADS: ${{ inputs.live_ads && 'true' || 'false' }}

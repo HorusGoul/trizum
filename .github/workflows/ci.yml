@@ -323,7 +323,7 @@ jobs:
 
   mobile-ruby-ios:
     name: Mobile Ruby (ios)
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: [mobile-changes]
     if: needs.mobile-changes.outputs.ios == 'true'
     timeout-minutes: 15
@@ -394,7 +394,7 @@ jobs:
 
   mobile-sync-ios:
     name: Mobile Sync (ios)
-    runs-on: macos-26
+    runs-on: xcode-27
     needs: [mobile-changes]
     if: needs.mobile-changes.outputs.ios == 'true'
     timeout-minutes: 15
