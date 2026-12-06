@@ -85,6 +85,140 @@ export function getPaymentLink(type: PaymentMethodType, value: string): string |
   return `https://${profile.host}${profile.prefix}${handle}`;
 }
 
+/** A settlement to prefill in the provider's payment form. */
+export interface PaymentRequest {
+  /** Minor units (cents) in `currency`; the sign is ignored. */
+  amount: number;
+  currency: string;
+  /** Free-text reason, such as the party name. Only providers with a note field use it. */
+  concept?: string;
+}
+
+/** PayPal.Me currencies with two decimals; zero-decimal ones (JPY, HUF, TWD) would misread "10.00". */
+const payPalCurrencies = new Set([
+  "AUD",
+  "BRL",
+  "CAD",
+  "CNY",
+  "CZK",
+  "DKK",
+  "EUR",
+  "HKD",
+  "ILS",
+  "MYR",
+  "MXN",
+  "NZD",
+  "NOK",
+  "PHP",
+  "PLN",
+  "GBP",
+  "SGD",
+  "SEK",
+  "CHF",
+  "THB",
+  "USD",
+]);
+
+/**
+ * Currencies whose minor unit is not a cent in the revolut.me web app's currency table. Its form
+ * reads `amount` in minor units, so a cent amount would be misread for these.
+ */
+const revolutNonCentCurrencies = new Set([
+  "BHD",
+  "CLP",
+  "GNF",
+  "ISK",
+  "JOD",
+  "JPY",
+  "KRW",
+  "KWD",
+  "MGA",
+  "OMR",
+  "PYG",
+  "RWF",
+  "TND",
+  "VND",
+  "XAF",
+  "XOF",
+  "XPF",
+]);
+
+/**
+ * URLSearchParams writes spaces as "+", which provider apps opening the link show literally.
+ * Percent-encoding reads the same in every decoder.
+ */
+function toQuery(params: URLSearchParams): string {
+  return [...params].map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+}
+
+function toDecimalAmount(amount: number): string | null {
+  const cents = Math.round(Math.abs(amount));
+
+  return cents > 0 ? (cents / 100).toFixed(2) : null;
+}
+
+/**
+ * The profile link with the amount and concept prefilled where the provider supports it:
+ * PayPal.Me takes an amount and currency, Venmo an amount (USD only) and a note, Cash App an
+ * amount (USD only, $1 or more), and Revolut.me an amount in cents, a currency and a note. Revolut does not
+ * document its parameters; they are read by the revolut.me web app and it drops the amount when
+ * the recipient does not accept the currency.
+ */
+export function getPaymentRequestLink(
+  type: PaymentMethodType,
+  value: string,
+  request: PaymentRequest,
+): string | null {
+  const href = getPaymentLink(type, value);
+
+  if (!href) return null;
+
+  const amount = toDecimalAmount(request.amount);
+  const currency = request.currency.toUpperCase();
+  const concept = request.concept?.trim();
+
+  switch (type) {
+    case "paypal":
+      return amount && payPalCurrencies.has(currency) ? `${href}/${amount}${currency}` : href;
+    case "cash-app":
+      // Cash App rejects payments under $1, so smaller balances keep the plain profile link.
+      return amount && currency === "USD" && Number(amount) >= 1 ? `${href}/${amount}` : href;
+    case "venmo": {
+      const prefill = new URLSearchParams();
+
+      if (amount && currency === "USD") prefill.set("amount", amount);
+
+      if (concept) prefill.set("note", concept);
+
+      if (!prefill.toString()) return href;
+
+      // Venmo's payment-link page keeps the recipient for any handle and stays a web page on
+      // phones without the app; venmo.com/<handle> collides with Venmo routes and redirects
+      // iPhones to the app scheme.
+      prefill.set("txn", "pay");
+      prefill.set("recipients", new URL(href).pathname.slice("/u/".length));
+
+      return `https://account.venmo.com/payment-link?${toQuery(prefill)}`;
+    }
+
+    case "revolut": {
+      const prefill = new URLSearchParams();
+
+      if (amount && !revolutNonCentCurrencies.has(currency)) {
+        prefill.set("amount", amount.replace(".", ""));
+        prefill.set("currency", currency);
+      }
+
+      if (concept) prefill.set("note", concept);
+
+      return prefill.toString() ? `${href}?${toQuery(prefill)}` : href;
+    }
+
+    default:
+      return href;
+  }
+}
+
 /** Profile handles shown and copied on Pay; full provider URLs remain the navigation target. */
 export function getPaymentHandle(type: PaymentMethodType, value: string): string | null {
   const href = getPaymentLink(type, value);
