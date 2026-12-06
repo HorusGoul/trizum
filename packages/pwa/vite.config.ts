@@ -9,6 +9,7 @@ import type { Plugin } from "vite-plus";
 import { configDefaults, defineConfig, perEnvironmentPlugin } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import babel, { defineRolldownBabelPreset } from "@rolldown/plugin-babel";
+import browserslistToEsbuild from "browserslist-to-esbuild";
 import { tanstackRouter } from "@trizum/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
@@ -26,10 +27,6 @@ const ReactCompilerConfig = {};
 const sentryOrg = "horusdev";
 const sentryProject = "trizum-pwa";
 
-// Resolve Vite's Baseline target because vite-plugin-top-level-await forwards
-// build.target to esbuild, which does not accept Vite's special target string.
-const buildTarget = ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"];
-
 const packageRoot = fileURLToPath(new URL(".", import.meta.url));
 const packageRequire = createRequire(new URL("package.json", import.meta.url));
 const sentryCliBin = packageRequire.resolve("@sentry/cli/bin/sentry-cli");
@@ -45,6 +42,9 @@ const linguiConfig = getLinguiConfig({
 const linguiBabelPlugin = packageRequire.resolve("@lingui/babel-plugin-lingui-macro");
 const reactCompilerBabelPlugin = packageRequire.resolve("babel-plugin-react-compiler");
 
+// SAFETY: core-js is a pinned dependency whose package.json always has a version.
+const coreJsVersion = (packageRequire("core-js/package.json") as { version: string }).version;
+
 const reactCompilerPreset = defineRolldownBabelPreset({
   preset: () => ({
     plugins: [[reactCompilerBabelPlugin, ReactCompilerConfig]],
@@ -59,11 +59,30 @@ const reactCompilerPreset = defineRolldownBabelPreset({
   },
 });
 
+const polyfillBuiltInsPreset = defineRolldownBabelPreset({
+  preset: [
+    path.resolve(packageRoot, "polyfillBuiltIns.babelPreset.mjs"),
+    { coreJsVersion, resolveFrom: packageRoot },
+  ],
+  rolldown: {
+    applyToEnvironmentHook: (env: { config: { consumer?: string } }) =>
+      env.config.consumer === "client",
+    configResolvedHook: (config: { command: string }) => config.command === "build",
+  },
+});
+
 // Read package.json version
 // SAFETY: This repository-owned package manifest supplies the build version and description.
 const packageJson = JSON.parse(
   readFileSync(path.resolve(packageRoot, "package.json"), "utf-8"),
-) as { version: string; description: string };
+) as { version: string; description: string; browserslist: string[] };
+
+// package.json "browserslist" lists the browsers the app supports. The build
+// compiles syntax down to them, and core-js fills in the built-ins they lack.
+// Resolve it to esbuild targets because vite-plugin-top-level-await forwards
+// build.target to esbuild, which does not accept Vite's special target strings.
+const supportedBrowsers = packageJson.browserslist;
+const buildTarget = browserslistToEsbuild(supportedBrowsers);
 
 const appVersion = packageJson.version;
 const description = packageJson.description;
@@ -298,7 +317,7 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: "es",
-      plugins: () => [wasm() as Plugin, topLevelAwait() as Plugin],
+      plugins: () => [wasm() as Plugin, topLevelAwait() as Plugin, polyfillBuiltInsPlugin()],
     },
     resolve: {
       alias: [
@@ -342,6 +361,7 @@ export default defineConfig(({ mode }) => {
       }),
       wasm() as Plugin,
       clientTopLevelAwaitPlugin(),
+      polyfillBuiltInsPlugin(),
       lingui({
         cwd: packageRoot,
         configPath: linguiConfigPath,
@@ -506,6 +526,30 @@ function clientTopLevelAwaitPlugin(): Plugin {
   return perEnvironmentPlugin("trizum-client-top-level-await", (environment) =>
     environment.config.consumer === "client" ? topLevelAwait() : false,
   );
+}
+
+/**
+ * Adds a core-js import for each built-in (such as `Error.isError`) that the
+ * supported browsers lack, in every client module that uses one, including
+ * dependencies and the app worker. Vite only compiles syntax down to the build
+ * target; it leaves built-in APIs alone.
+ */
+function polyfillBuiltInsPlugin() {
+  return babel({
+    include: /\.[cm]?[jt]sx?$/,
+    exclude: [
+      // Bundler runtime helpers (virtual \0 modules) load before any polyfill
+      // chunk, so importing polyfills from them creates a circular import.
+      /^\0/,
+      // core-js must not polyfill itself.
+      /[\\/]node_modules[\\/]core-js[\\/]/,
+    ],
+    // Dependencies that ship CommonJS get require() calls instead of imports.
+    parserOpts: { sourceType: "unambiguous" },
+    targets: supportedBrowsers,
+    presets: [polyfillBuiltInsPreset],
+    parallel: true,
+  });
 }
 
 function automergeRepoImportMethodPlugin(): Plugin {
