@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { wrapInNonRouteComponentContext } from './non-route-component-context'
 
 export function ErrorComponent({ error }: { error: unknown; reset?: () => void; info?: any }) {
-  const message = Error.isError(error) ? error.message : String(error)
+  const message = error instanceof Error ? error.message : String(error)
   return (
     <div style={{ padding: 8, color: 'red' }} data-error>
       <div>Something went wrong!</div>
