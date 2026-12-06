@@ -93,7 +93,7 @@ msgstr "{message}"
 msgid "{methodName} actions"
 msgstr "Acciones de {methodName}"
 
-#: src/lib/paymentMethods.ts:259
+#: src/lib/paymentMethods.ts:267
 msgid "{methodName} details must be 1000 characters or fewer."
 msgstr "Los datos de {methodName} deben tener 1000 caracteres como máximo."
 
@@ -1586,7 +1586,7 @@ msgstr "Disfruta de trizum sin anuncios"
 msgid "Enter a party link or code to join"
 msgstr "Introduce un enlace o código de grupo para unirte"
 
-#: src/lib/paymentMethods.ts:233
+#: src/lib/paymentMethods.ts:241
 msgid "Enter a valid $Cashtag or Cash App profile link."
 msgstr "Introduce un $Cashtag válido o un enlace de perfil de Cash App."
 
@@ -1594,15 +1594,15 @@ msgstr "Introduce un $Cashtag válido o un enlace de perfil de Cash App."
 msgid "Enter a valid Bizum phone number, including the country code."
 msgstr "Introduce un número de teléfono válido para Bizum, incluido el prefijo del país."
 
-#: src/lib/paymentMethods.ts:250
+#: src/lib/paymentMethods.ts:258
 msgid "Enter a valid Bizum phone number."
 msgstr "Introduce un número de teléfono válido para Bizum."
 
-#: src/lib/paymentMethods.ts:230
+#: src/lib/paymentMethods.ts:238
 msgid "Enter a valid PayPal.Me username or profile link."
 msgstr "Introduce un nombre de usuario válido de PayPal.Me o un enlace de perfil."
 
-#: src/lib/paymentMethods.ts:231
+#: src/lib/paymentMethods.ts:239
 msgid "Enter a valid Revtag or Revolut.me profile link."
 msgstr "Introduce un Revtag válido o un enlace de perfil de Revolut.me."
 
@@ -1610,7 +1610,7 @@ msgstr "Introduce un Revtag válido o un enlace de perfil de Revolut.me."
 msgid "Enter a valid username or a profile link for this payment service."
 msgstr "Introduce un nombre de usuario válido o un enlace de perfil de este servicio de pago."
 
-#: src/lib/paymentMethods.ts:232
+#: src/lib/paymentMethods.ts:240
 msgid "Enter a valid Venmo username or profile link."
 msgstr "Introduce un nombre de usuario válido de Venmo o un enlace de perfil."
 
@@ -4130,7 +4130,7 @@ msgstr "Gracias por usar trizum. ¡Tus comentarios nos ayudan a mejorar!"
 msgid "The app works offline too!"
 msgstr "¡La app también funciona sin conexión!"
 
-#: src/lib/paymentMethods.ts:244
+#: src/lib/paymentMethods.ts:252
 msgid "The Bizum phone number must be 20 characters or fewer."
 msgstr "El número de teléfono de Bizum debe tener 20 caracteres como máximo."
 

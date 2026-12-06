@@ -131,6 +131,14 @@ function hasCents(currency: string): boolean {
   }
 }
 
+/**
+ * URLSearchParams writes spaces as "+", which provider apps opening the link show literally.
+ * Percent-encoding reads the same in every decoder.
+ */
+function toQuery(params: URLSearchParams): string {
+  return [...params].map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+}
+
 function toDecimalAmount(amount: number): string | null {
   const cents = Math.round(Math.abs(amount));
 
@@ -174,7 +182,7 @@ export function getPaymentRequestLink(
       // Venmo documents its pay-link parameters on venmo.com/<username>, not the /u/ profile path.
       const username = new URL(href).pathname.slice("/u/".length);
 
-      return `https://venmo.com/${username}?txn=pay&${prefill.toString()}`;
+      return `https://venmo.com/${username}?txn=pay&${toQuery(prefill)}`;
     }
 
     case "revolut": {
@@ -187,7 +195,7 @@ export function getPaymentRequestLink(
 
       if (concept) prefill.set("note", concept);
 
-      return prefill.toString() ? `${href}?${prefill.toString()}` : href;
+      return prefill.toString() ? `${href}?${toQuery(prefill)}` : href;
     }
 
     default:

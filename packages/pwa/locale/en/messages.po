@@ -93,7 +93,7 @@ msgstr "{message}"
 msgid "{methodName} actions"
 msgstr "{methodName} actions"
 
-#: src/lib/paymentMethods.ts:259
+#: src/lib/paymentMethods.ts:267
 msgid "{methodName} details must be 1000 characters or fewer."
 msgstr "{methodName} details must be 1000 characters or fewer."
 
@@ -1614,7 +1614,7 @@ msgstr "Enjoy trizum ad-free"
 msgid "Enter a party link or code to join"
 msgstr "Enter a party link or code to join"
 
-#: src/lib/paymentMethods.ts:233
+#: src/lib/paymentMethods.ts:241
 msgid "Enter a valid $Cashtag or Cash App profile link."
 msgstr "Enter a valid $Cashtag or Cash App profile link."
 
@@ -1622,15 +1622,15 @@ msgstr "Enter a valid $Cashtag or Cash App profile link."
 msgid "Enter a valid Bizum phone number, including the country code."
 msgstr "Enter a valid Bizum phone number, including the country code."
 
-#: src/lib/paymentMethods.ts:250
+#: src/lib/paymentMethods.ts:258
 msgid "Enter a valid Bizum phone number."
 msgstr "Enter a valid Bizum phone number."
 
-#: src/lib/paymentMethods.ts:230
+#: src/lib/paymentMethods.ts:238
 msgid "Enter a valid PayPal.Me username or profile link."
 msgstr "Enter a valid PayPal.Me username or profile link."
 
-#: src/lib/paymentMethods.ts:231
+#: src/lib/paymentMethods.ts:239
 msgid "Enter a valid Revtag or Revolut.me profile link."
 msgstr "Enter a valid Revtag or Revolut.me profile link."
 
@@ -1638,7 +1638,7 @@ msgstr "Enter a valid Revtag or Revolut.me profile link."
 msgid "Enter a valid username or a profile link for this payment service."
 msgstr "Enter a valid username or a profile link for this payment service."
 
-#: src/lib/paymentMethods.ts:232
+#: src/lib/paymentMethods.ts:240
 msgid "Enter a valid Venmo username or profile link."
 msgstr "Enter a valid Venmo username or profile link."
 
@@ -4206,7 +4206,7 @@ msgstr "Thank you for using trizum. Your feedback helps us improve!"
 msgid "The app works offline too!"
 msgstr "The app works offline too!"
 
-#: src/lib/paymentMethods.ts:244
+#: src/lib/paymentMethods.ts:252
 msgid "The Bizum phone number must be 20 characters or fewer."
 msgstr "The Bizum phone number must be 20 characters or fewer."
 

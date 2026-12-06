@@ -147,25 +147,25 @@ describe("payment request links", () => {
       type: "venmo",
       value: "@alice-smith",
       currency: "USD",
-      url: "https://venmo.com/alice-smith?txn=pay&amount=12.50&note=Trip+to+Lisbon+%26+Porto",
+      url: "https://venmo.com/alice-smith?txn=pay&amount=12.50&note=Trip%20to%20Lisbon%20%26%20Porto",
     },
     {
       type: "venmo",
       value: "@alice-smith",
       currency: "EUR",
-      url: "https://venmo.com/alice-smith?txn=pay&note=Trip+to+Lisbon+%26+Porto",
+      url: "https://venmo.com/alice-smith?txn=pay&note=Trip%20to%20Lisbon%20%26%20Porto",
     },
     {
       type: "revolut",
       value: "@alice",
       currency: "EUR",
-      url: "https://revolut.me/alice?amount=1250&currency=EUR&note=Trip+to+Lisbon+%26+Porto",
+      url: "https://revolut.me/alice?amount=1250&currency=EUR&note=Trip%20to%20Lisbon%20%26%20Porto",
     },
     {
       type: "revolut",
       value: "@alice",
       currency: "JPY",
-      url: "https://revolut.me/alice?note=Trip+to+Lisbon+%26+Porto",
+      url: "https://revolut.me/alice?note=Trip%20to%20Lisbon%20%26%20Porto",
     },
   ])("prefills what $type supports in $currency", ({ type, value, currency, url }) => {
     expect(
