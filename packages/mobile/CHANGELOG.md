@@ -1,5 +1,13 @@
 # @trizum/mobile
 
+## 1.17.0
+
+### Patch Changes
+
+- [#691](https://github.com/HorusGoul/trizum/pull/691) [`16b6343`](https://github.com/HorusGoul/trizum/commit/16b6343a800cc0d2f4d9e99c06866f69351c4382) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Build iOS apps with Xcode 27 and the iOS 27 SDK so App Store Connect keeps accepting uploads.
+- Updated dependencies [[`a2cfec8`](https://github.com/HorusGoul/trizum/commit/a2cfec81b29ece671327e4aa4043eb8f781f23c5), [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`c7f5166`](https://github.com/HorusGoul/trizum/commit/c7f5166ada1929a6fea259965cd5e9fad6d8b037), [`a2cfec8`](https://github.com/HorusGoul/trizum/commit/a2cfec81b29ece671327e4aa4043eb8f781f23c5), [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`dd7d799`](https://github.com/HorusGoul/trizum/commit/dd7d799bc1b5647bd7c35f2114daea6d6a55b36b), [`f909493`](https://github.com/HorusGoul/trizum/commit/f909493f3e09d0e3d30f368668f39197dbdb2b46)]:
+  - @trizum/pwa@1.17.0
+
 ## 1.16.0
 
 ### Patch Changes
