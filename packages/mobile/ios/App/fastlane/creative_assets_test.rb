@@ -87,8 +87,9 @@ class CreativeAssetsClientFake
 
   def patch(path, body)
     @mutations << [:patch, path, body]
-    (path.include?("/appAssetLibraryImages/") ? @images : @videos).fetch(path.split('/').last).fetch("attributes")["state"] = "PREPARE_FOR_SUBMISSION"
-    Response.new({})
+    item = (path.include?("/appAssetLibraryImages/") ? @images : @videos).fetch(path.split('/').last)
+    item.fetch("attributes")["state"] = "PREPARE_FOR_SUBMISSION"
+    Response.new({ "data" => item })
   end
 
   def delete(path)
@@ -201,6 +202,7 @@ class CreativeAssetsTest < Minitest::Test
     assert_equal 4, @uploads.length
     assert_equal 4, result.fetch("assets").length
     refute result.key?("placements")
+    assert result.fetch("assets").all? { |asset| asset.fetch("state") == "PREPARE_FOR_SUBMISSION" }
     refute @client.mutations.any? { |_method, path| path.include?("Placements") }
     refute @client.requests.any? { |path, _params| path.include?("appStoreVersions") || path.match?(%r{\Av1/appAssetLibrary(Videos|Images)/}) }
     @client.mutations.clear
@@ -209,6 +211,17 @@ class CreativeAssetsTest < Minitest::Test
     assert_equal 8, run_creatives.fetch("placements").length
     assert_empty @uploads
     assert @client.mutations.all? { |method, path| method == :post && path == "v1/appAssetLibraryPlacements" }
+  end
+
+  def test_staging_rejects_a_selection_apple_no_longer_accepts_before_uploading
+    @manifest.fetch("assets").first["duration"] = 45
+    File.write(@manifest_path, JSON.generate(@manifest))
+
+    error = assert_raises(RuntimeError) { run_creatives(stage: true) }
+
+    assert_match(%r{No compatible specification for en-US/PRODUCT_PAGE_HEADER_ASSET}, error.message)
+    assert_empty @client.mutations
+    assert_empty @uploads
   end
 
   def test_uploads_every_asset_before_waiting_on_slow_processing

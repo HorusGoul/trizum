@@ -32,6 +32,7 @@ class CreativeAssets
     @result["staged"] = true
     validate_files
     find_library
+    find_specs
     @manifest.fetch("assets").each { |asset| reserve(asset) }
     @result
   ensure
@@ -42,14 +43,8 @@ class CreativeAssets
     @result["preflight"] = preflight
     validate_files
     find_library
-    catalog = get("v1/appAssetLibraryRefData").fetch("data")
-    catalog = catalog.first if catalog.is_a?(Array)
-    @asset_specs = @manifest.fetch("assets").to_h do |asset|
-      specs = compatible_specs(catalog.fetch("attributes"), asset).map { |spec| spec.fetch("specId") }
-      raise "No compatible specification for #{asset_key(asset).join('/')}" if specs.empty?
-      [asset_key(asset), specs]
-    end
-    prepare_placements(version, catalog.fetch("attributes"))
+    catalog = find_specs
+    prepare_placements(version, catalog)
     return @result if preflight
 
     await_processing(@manifest.fetch("assets").map { |asset| reserve(asset) })
@@ -113,6 +108,20 @@ class CreativeAssets
     match[1].to_i * 3600 + match[2].to_i * 60 + match[3].to_f
   end
 
+  # Rejects a selection Apple's current catalog no longer accepts before
+  # anything is uploaded. Returns the catalog.
+  def find_specs
+    catalog = get("v1/appAssetLibraryRefData").fetch("data")
+    catalog = catalog.first if catalog.is_a?(Array)
+    catalog = catalog.fetch("attributes")
+    @asset_specs = @manifest.fetch("assets").to_h do |asset|
+      specs = compatible_specs(catalog, asset).map { |spec| spec.fetch("specId") }
+      raise "No compatible specification for #{asset_key(asset).join('/')}" if specs.empty?
+      [asset_key(asset), specs]
+    end
+    catalog
+  end
+
   # Finds the selected file in the asset library, or uploads it. Returns the
   # pending upload without waiting for Apple to process it.
   def reserve(asset)
@@ -132,7 +141,8 @@ class CreativeAssets
       entry = post("v1/#{type}", { type: type, attributes: attributes, relationships: { assetLibrary: { data: { type: "appAssetLibraries", id: @result.fetch("library_id") } } } }).fetch("data")
       record(asset, entry)
       transfer(asset_path(asset), entry.fetch("attributes").fetch("uploadOperations"))
-      @client.patch("v1/#{type}/#{entry.fetch('id')}", { data: { type: type, id: entry.fetch("id"), attributes: { uploaded: true } } })
+      committed = @client.patch("v1/#{type}/#{entry.fetch('id')}", { data: { type: type, id: entry.fetch("id"), attributes: { uploaded: true } } }).body
+      entry = committed.fetch("data") if committed.is_a?(Hash) && committed["data"]
       @log.call("#{asset_key(asset).join('/')}: uploaded #{entry.fetch('id')}")
     end
     record(asset, entry)
