@@ -1,5 +1,13 @@
 # @trizum/mobile
 
+## 1.17.1
+
+### Patch Changes
+
+- [#699](https://github.com/HorusGoul/trizum/pull/699) [`ba8b4d9`](https://github.com/HorusGoul/trizum/commit/ba8b4d90d208f0ecb9bd0454285618d7627fbfa8) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix the store screenshot run for the expense editor, which failed the 1.17.0 mobile release
+- Updated dependencies []:
+  - @trizum/pwa@1.17.1
+
 ## 1.17.0
 
 ### Patch Changes
