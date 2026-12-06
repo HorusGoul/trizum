@@ -263,7 +263,7 @@ msgstr "8. Publicidad"
 msgid "9. Our Software and Intellectual Property"
 msgstr "9. Nuestro software y propiedad intelectual"
 
-#: src/lib/validation.ts:67
+#: src/lib/validation.ts:79
 msgid "A name for the participant is required"
 msgstr "Se requiere un nombre para el participante"
 
@@ -1415,7 +1415,7 @@ msgstr "Explica cómo pagarte, incluyendo el nombre del servicio y tus datos de 
 msgid "Description"
 msgstr "Descripción"
 
-#: src/lib/validation.ts:57
+#: src/lib/validation.ts:69
 msgid "Description must be less than 500 characters"
 msgstr "La descripción debe tener menos de 500 caracteres"
 
@@ -2054,7 +2054,7 @@ msgstr "Corona Islandesa"
 msgid "Icon"
 msgstr "Icono"
 
-#: src/lib/validation.ts:11
+#: src/lib/validation.ts:21
 msgid "ID is required"
 msgstr "Se requiere un ID"
 
@@ -2542,7 +2542,7 @@ msgstr "El nombre es obligatorio"
 msgid "Name is too long"
 msgstr "El nombre es demasiado largo"
 
-#: src/lib/validation.ts:71
+#: src/lib/validation.ts:83
 msgid "Name must be less than 50 characters"
 msgstr "El nombre debe tener menos de 50 caracteres"
 
@@ -3170,7 +3170,7 @@ msgstr "¡Número de teléfono copiado al portapapeles!"
 msgid "Phone number is required"
 msgstr "Se requiere el número de teléfono"
 
-#: src/lib/validation.ts:83
+#: src/lib/validation.ts:95
 msgid "Phone number must be less than 20 characters"
 msgstr "El número de teléfono debe tener menos de 20 caracteres"
 
@@ -4024,11 +4024,11 @@ msgstr "Cambiar a división fraccional"
 msgid "Symbol"
 msgstr "Símbolo"
 
-#: src/lib/validation.ts:47
+#: src/lib/validation.ts:59
 msgid "Symbol must be only one emoji"
 msgstr "El símbolo debe ser solo un emoji"
 
-#: src/lib/validation.ts:41
+#: src/lib/validation.ts:51
 msgid "Symbol must contain only emojis"
 msgstr "El símbolo solo debe contener emojis"
 
@@ -4248,7 +4248,7 @@ msgstr "Este gasto se eliminará permanentemente. Esta acción no se puede desha
 msgid "This HEIC or HEIF image could not be processed. Try another photo or export it as JPEG or PNG."
 msgstr "Esta imagen HEIC o HEIF no se pudo procesar. Prueba con otra foto o expórtala como JPEG o PNG."
 
-#: src/lib/validation.ts:15
+#: src/lib/validation.ts:25
 msgid "This isn't a valid ID"
 msgstr "Este no es un ID válido"
 
@@ -4300,7 +4300,7 @@ msgstr "Período"
 msgid "Title"
 msgstr "Título"
 
-#: src/lib/validation.ts:25
+#: src/lib/validation.ts:35
 msgid "Title is required"
 msgstr "Se requiere un título"
 
@@ -4308,7 +4308,7 @@ msgstr "Se requiere un título"
 msgid "Title is too long"
 msgstr "El título es demasiado largo"
 
-#: src/lib/validation.ts:29
+#: src/lib/validation.ts:39
 msgid "Title must be less than 50 characters"
 msgstr "El título debe tener menos de 50 caracteres"
 

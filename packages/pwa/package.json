@@ -57,6 +57,7 @@
     "browser-image-compression": "catalog:",
     "capacitor-plugin-safe-area": "catalog:",
     "comctx": "catalog:",
+    "core-js": "catalog:",
     "dinero.js": "catalog:",
     "drizzle-orm": "catalog:",
     "emojibase": "catalog:",
@@ -102,7 +103,10 @@
     "@typescript/native": "catalog:",
     "@vite-pwa/assets-generator": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-polyfill-corejs3": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
+    "browserslist": "catalog:",
+    "browserslist-to-esbuild": "catalog:",
     "jsdom": "catalog:",
     "rollup": "catalog:",
     "rollup-plugin-license": "catalog:",
@@ -114,5 +118,13 @@
     "vite-plus": "catalog:",
     "wrangler": "catalog:",
     "ws": "catalog:"
-  }
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 114",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "android >= 111"
+  ]
 }
