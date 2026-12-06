@@ -119,17 +119,29 @@ const payPalCurrencies = new Set([
   "USD",
 ]);
 
-/** trizum keeps every currency at two decimals; skip ones whose minor unit is not a cent. */
-function hasCents(currency: string): boolean {
-  try {
-    return (
-      new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
-        .maximumFractionDigits === 2
-    );
-  } catch {
-    return false;
-  }
-}
+/**
+ * Currencies whose minor unit is not a cent in the revolut.me web app's currency table. Its form
+ * reads `amount` in minor units, so a cent amount would be misread for these.
+ */
+const revolutNonCentCurrencies = new Set([
+  "BHD",
+  "CLP",
+  "GNF",
+  "ISK",
+  "JOD",
+  "JPY",
+  "KRW",
+  "KWD",
+  "MGA",
+  "OMR",
+  "PYG",
+  "RWF",
+  "TND",
+  "VND",
+  "XAF",
+  "XOF",
+  "XPF",
+]);
 
 /**
  * URLSearchParams writes spaces as "+", which provider apps opening the link show literally.
@@ -148,7 +160,7 @@ function toDecimalAmount(amount: number): string | null {
 /**
  * The profile link with the amount and concept prefilled where the provider supports it:
  * PayPal.Me takes an amount and currency, Venmo an amount (USD only) and a note, Cash App an
- * amount (USD only), and Revolut.me an amount in cents, a currency and a note. Revolut does not
+ * amount (USD only, $1 or more), and Revolut.me an amount in cents, a currency and a note. Revolut does not
  * document its parameters; they are read by the revolut.me web app and it drops the amount when
  * the recipient does not accept the currency.
  */
@@ -169,7 +181,8 @@ export function getPaymentRequestLink(
     case "paypal":
       return amount && payPalCurrencies.has(currency) ? `${href}/${amount}${currency}` : href;
     case "cash-app":
-      return amount && currency === "USD" ? `${href}/${amount}` : href;
+      // Cash App rejects payments under $1, so smaller balances keep the plain profile link.
+      return amount && currency === "USD" && Number(amount) >= 1 ? `${href}/${amount}` : href;
     case "venmo": {
       const prefill = new URLSearchParams();
 
@@ -179,16 +192,19 @@ export function getPaymentRequestLink(
 
       if (!prefill.toString()) return href;
 
-      // Venmo documents its pay-link parameters on venmo.com/<username>, not the /u/ profile path.
-      const username = new URL(href).pathname.slice("/u/".length);
+      // Venmo's payment-link page keeps the recipient for any handle and stays a web page on
+      // phones without the app; venmo.com/<handle> collides with Venmo routes and redirects
+      // iPhones to the app scheme.
+      prefill.set("txn", "pay");
+      prefill.set("recipients", new URL(href).pathname.slice("/u/".length));
 
-      return `https://venmo.com/${username}?txn=pay&${toQuery(prefill)}`;
+      return `https://account.venmo.com/payment-link?${toQuery(prefill)}`;
     }
 
     case "revolut": {
       const prefill = new URLSearchParams();
 
-      if (amount && hasCents(currency)) {
+      if (amount && !revolutNonCentCurrencies.has(currency)) {
         prefill.set("amount", amount.replace(".", ""));
         prefill.set("currency", currency);
       }

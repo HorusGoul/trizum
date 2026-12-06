@@ -2,7 +2,8 @@ import { createPaymentPartyFixture, defaultParticipants } from "./harness/scenar
 import { expect, test } from "./harness/trizum.fixture";
 
 // The fixture party is in EUR, so the Venmo pay link carries the note but not the amount.
-const venmoPayLink = "https://venmo.com/alex?txn=pay&note=trizum%20balance%20for%20Weekend%20trip";
+const venmoPayLink =
+  "https://account.venmo.com/payment-link?note=trizum%20balance%20for%20Weekend%20trip&txn=pay&recipients=alex";
 
 // Replace only the external clipboard boundary so the same assertions run in WebKit.
 test.beforeEach(async ({ page, context }) => {
@@ -22,6 +23,9 @@ test.beforeEach(async ({ page, context }) => {
   });
   await context.route("https://venmo.com/**", (route) =>
     route.fulfill({ body: "Payment profile" }),
+  );
+  await context.route("https://account.venmo.com/**", (route) =>
+    route.fulfill({ body: "Payment link" }),
   );
 });
 

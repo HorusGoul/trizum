@@ -147,13 +147,13 @@ describe("payment request links", () => {
       type: "venmo",
       value: "@alice-smith",
       currency: "USD",
-      url: "https://venmo.com/alice-smith?txn=pay&amount=12.50&note=Trip%20to%20Lisbon%20%26%20Porto",
+      url: "https://account.venmo.com/payment-link?amount=12.50&note=Trip%20to%20Lisbon%20%26%20Porto&txn=pay&recipients=alice-smith",
     },
     {
       type: "venmo",
       value: "@alice-smith",
       currency: "EUR",
-      url: "https://venmo.com/alice-smith?txn=pay&note=Trip%20to%20Lisbon%20%26%20Porto",
+      url: "https://account.venmo.com/payment-link?note=Trip%20to%20Lisbon%20%26%20Porto&txn=pay&recipients=alice-smith",
     },
     {
       type: "revolut",
@@ -175,6 +175,36 @@ describe("payment request links", () => {
         concept: " Trip to Lisbon & Porto ",
       }),
     ).toBe(url);
+  });
+
+  it("keeps the recipient for Venmo handles that match Venmo routes", () => {
+    expect(
+      getPaymentRequestLink("venmo", "@business", {
+        amount: 1250,
+        currency: "USD",
+        concept: "Trip",
+      }),
+    ).toBe(
+      "https://account.venmo.com/payment-link?amount=12.50&note=Trip&txn=pay&recipients=business",
+    );
+  });
+
+  it("prefills Revolut cent currencies such as HUF but not zero-decimal ones", () => {
+    expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "HUF" })).toBe(
+      "https://revolut.me/alice?amount=100000&currency=HUF",
+    );
+    expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "JPY" })).toBe(
+      "https://revolut.me/alice",
+    );
+  });
+
+  it("only prefills Cash App amounts of at least $1", () => {
+    expect(getPaymentRequestLink("cash-app", "$alice", { amount: 99, currency: "USD" })).toBe(
+      "https://cash.app/$alice",
+    );
+    expect(getPaymentRequestLink("cash-app", "$alice", { amount: 100, currency: "USD" })).toBe(
+      "https://cash.app/$alice/1.00",
+    );
   });
 
   it("falls back to the profile link when there is nothing to prefill", () => {
