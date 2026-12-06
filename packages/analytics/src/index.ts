@@ -1,6 +1,12 @@
 import { readCollectToken } from "./insightflare.js";
 import { isTelemetryId, redactPathname } from "./privacy.js";
-import { analyticsEvents, type AnalyticsEvent } from "./events.js";
+import {
+  analyticsEvents,
+  analyticsEventsWithAppContext,
+  type AnalyticsAppContext,
+  type AnalyticsEvent,
+  type AnalyticsEventArgs,
+} from "./events.js";
 import { readAnalyticsCampaign } from "./campaign.js";
 
 export {
@@ -13,9 +19,42 @@ export type { AnalyticsCampaign } from "./campaign.js";
 
 const allowedAnalyticsEvents = new Set(Object.keys(analyticsEvents));
 
+const appContextEvents = new Set<string>(analyticsEventsWithAppContext);
+const appVersionPattern = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
+const appPlatforms = new Set(["android", "ios", "web"]);
+
+/** Re-validates the allowlisted properties so callers cannot widen what is sent. */
+function readEventData(
+  event: AnalyticsEvent,
+  context: AnalyticsAppContext | undefined,
+): AnalyticsEventData {
+  if (!appContextEvents.has(event) || !context) return {};
+
+  const data: AnalyticsEventData = {};
+
+  // Send the exact text that was validated: the regex coerces its input, so
+  // assigning the original value could forward a non-string that merely
+  // stringifies to a version.
+  const appVersion = String(context.appVersion);
+
+  if (appVersionPattern.test(appVersion)) data.appVersion = appVersion;
+
+  if (appPlatforms.has(context.platform)) data.platform = context.platform;
+
+  return data;
+}
+
 export { hasPrivacySignal, isAutomatedBrowser, isTelemetryId } from "./privacy.js";
 
-export type { AnalyticsEvent } from "./events.js";
+export type {
+  AnalyticsAppContext,
+  AnalyticsEvent,
+  AnalyticsEventArgs,
+  AnalyticsEventWithAppContext,
+} from "./events.js";
+
+/** Only the allowlisted app context ever reaches the collector. */
+export type AnalyticsEventData = Partial<AnalyticsAppContext>;
 
 export { createAnonymousServerAnalytics } from "./server.js";
 
@@ -57,7 +96,7 @@ export type AnalyticsPayload = AnalyticsVisitPayload &
         kind: "custom_event";
         eventId: string;
         eventName: AnalyticsEvent;
-        eventData: Record<string, never>;
+        eventData: AnalyticsEventData;
       }
   );
 
@@ -212,14 +251,17 @@ export function createAnalytics(options: AnalyticsOptions) {
     };
   }
 
-  function track(event: AnalyticsEvent) {
+  function track<Event extends AnalyticsEvent>(
+    event: Event,
+    ...[context]: AnalyticsEventArgs<Event>
+  ) {
     if (!canRecord() || !visit || !allowedAnalyticsEvents.has(event)) return;
     enqueue({
       ...base(visit),
       kind: "custom_event",
       eventId: crypto.randomUUID(),
       eventName: event,
-      eventData: {},
+      eventData: readEventData(event, context),
     });
   }
 

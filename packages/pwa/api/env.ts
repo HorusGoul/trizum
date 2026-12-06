@@ -31,6 +31,8 @@ export interface ApiEnv {
   BETTER_AUTH_TRUSTED_ORIGINS?: string;
   BETTER_AUTH_URL?: string;
   CF_VERSION_METADATA?: WorkerVersionMetadata;
+  /** Clients at this `x.y.z` version or older must update; empty or malformed is off. */
+  FORCE_UPDATE_UP_TO_VERSION?: string;
   GOOGLE_ANDROID_APK_CLIENT_ID?: string;
   GOOGLE_ANDROID_CLIENT_ID?: string;
   GOOGLE_ANDROID_GOOGLE_PLAY_CLIENT_ID?: string;

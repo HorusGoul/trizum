@@ -108,8 +108,33 @@ export const analyticsEvents = {
   party_boost_applied:
     "A user-requested boost activation or transfer succeeded; excludes background refreshes.",
   premium_banner_dismissed: "The user dismissed the Premium home banner.",
+  forced_update_shown:
+    "The forced-update screen took over the app after the launch check, once per app session. Sends only app version and platform.",
+  forced_update_requested:
+    "The user pressed the forced-update screen's button (update or open GitHub releases); installation is not confirmed. Sends only app version and platform.",
 } as const;
 
 export type AnalyticsEvent = keyof typeof analyticsEvents;
+
+/**
+ * The only event properties accepted: which build and platform an event came
+ * from. Values are validated again at send time; anything else is dropped.
+ */
+export interface AnalyticsAppContext {
+  appVersion: string;
+  platform: "android" | "ios" | "web";
+}
+
+/** Events that carry {@link AnalyticsAppContext}. Every other event sends no properties. */
+export const analyticsEventsWithAppContext = [
+  "forced_update_shown",
+  "forced_update_requested",
+] as const satisfies readonly AnalyticsEvent[];
+
+export type AnalyticsEventWithAppContext = (typeof analyticsEventsWithAppContext)[number];
+
+/** The arguments `track` takes after the event name. */
+export type AnalyticsEventArgs<Event extends AnalyticsEvent> =
+  Event extends AnalyticsEventWithAppContext ? [context: AnalyticsAppContext] : [];
 
 export type McpAnalyticsEvent = Extract<AnalyticsEvent, `mcp_${string}`>;

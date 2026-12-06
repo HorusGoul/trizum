@@ -1,5 +1,6 @@
 import { trackEvent } from "#src/lib/analytics.ts";
-import { useEffect, useRef, useState, type ComponentType, type ComponentProps } from "react";
+import { use, useEffect, useRef, useState, type ComponentType, type ComponentProps } from "react";
+import { UpdateContext } from "./UpdateContext.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { AdEntitlementContext } from "#src/lib/advertising/AdEntitlementContext.tsx";
 import { getLogger } from "#src/lib/log.ts";
@@ -64,6 +65,8 @@ export function PremiumProviderState({
 }) {
   const [resolvedState, setResolvedState] = useState<ResolvedPremiumState | null>(null);
   const [isPaywallOpen, setIsPaywallOpen] = useState(false);
+  // The forced-update screen must be the only thing on screen while it is up.
+  const { isUpdateRequired } = use(UpdateContext);
   const [paywallSessionId, setPaywallSessionId] = useState(0);
   const paywallRequestRef = useRef<PaywallRequest | null>(null);
 
@@ -202,7 +205,7 @@ export function PremiumProviderState({
       <AdEntitlementContext value={adEntitlement}>
         {children}
         <Paywall
-          isOpen={isPaywallOpen}
+          isOpen={isPaywallOpen && !isUpdateRequired}
           onEntitlementChange={updatePremiumEntitlement}
           onOpenChange={setPaywallOpen}
           sessionId={paywallSessionId}

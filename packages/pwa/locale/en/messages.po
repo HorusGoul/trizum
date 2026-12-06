@@ -279,7 +279,7 @@ msgstr "A Premium member is boosting this party."
 msgid "A template with this name already exists"
 msgstr "A template with this name already exists"
 
-#: src/routes/_home/route.tsx:143
+#: src/routes/_home/route.tsx:150
 #: src/routes/about/route.tsx:26
 msgid "About"
 msgstr "About"
@@ -359,7 +359,7 @@ msgstr "Add expenses to this party to unlock totals, rankings, and individual sp
 msgid "Add Google as a sign-in method"
 msgstr "Add Google as a sign-in method"
 
-#: src/routes/_home/route.tsx:192
+#: src/routes/_home/route.tsx:199
 msgid "Add or create"
 msgstr "Add or create"
 
@@ -524,7 +524,7 @@ msgstr "Archive a party from the home screen when you want to clear some space w
 msgid "Archive participants who left to keep balances clean."
 msgstr "Archive participants who left to keep balances clean."
 
-#: src/routes/_home/route.tsx:262
+#: src/routes/_home/route.tsx:269
 msgid "Archive party"
 msgstr "Archive party"
 
@@ -540,7 +540,7 @@ msgstr "Archived participants"
 msgid "Archived participants are still configured"
 msgstr "Archived participants are still configured"
 
-#: src/routes/_home/route.tsx:125
+#: src/routes/_home/route.tsx:132
 msgid "Archived parties"
 msgstr "Archived parties"
 
@@ -855,7 +855,7 @@ msgstr "Changes sync automatically across all your devices"
 msgid "ChatGPT and other agents"
 msgstr "ChatGPT and other agents"
 
-#: src/routes/_home/route.tsx:136
+#: src/routes/_home/route.tsx:143
 msgid "Check for updates"
 msgstr "Check for updates"
 
@@ -1267,7 +1267,7 @@ msgstr "Couldn't import this tricount"
 msgid "Create a custom template to enable this setting."
 msgstr "Create a custom template to enable this setting."
 
-#: src/routes/_home/route.tsx:209
+#: src/routes/_home/route.tsx:216
 msgid "Create a new Party"
 msgstr "Create a new Party"
 
@@ -1482,6 +1482,10 @@ msgstr "Dominican Peso"
 #: src/routes/party_.$partyId.continue.tsx:67
 msgid "Download on the App Store"
 msgstr "Download on the App Store"
+
+#: src/components/ForcedUpdateGate.tsx:129
+msgid "Download the newest version from wherever you got trizum, or from GitHub."
+msgstr "Download the newest version from wherever you got trizum, or from GitHub."
 
 #: src/lib/paymentMethods.ts:33
 #: src/lib/paymentMethods.ts:34
@@ -2236,7 +2240,7 @@ msgstr "Join {partyName} on trizum"
 msgid "Join {partyName} on trizum!"
 msgstr "Join {partyName} on trizum!"
 
-#: src/routes/_home/route.tsx:203
+#: src/routes/_home/route.tsx:210
 msgid "Join a Party"
 msgstr "Join a Party"
 
@@ -2449,7 +2453,7 @@ msgstr "Manage Premium"
 msgid "Manage the participants list. Existing members can only be archived."
 msgstr "Manage the participants list. Existing members can only be archived."
 
-#: src/routes/_home/route.tsx:113
+#: src/routes/_home/route.tsx:120
 msgid "Manage trizum cloud"
 msgstr "Manage trizum cloud"
 
@@ -2496,7 +2500,7 @@ msgstr "Mexican Investment Unit"
 msgid "Mexican Peso"
 msgstr "Mexican Peso"
 
-#: src/routes/_home/route.tsx:215
+#: src/routes/_home/route.tsx:222
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:41
 msgid "Migrate from Tricount"
 msgstr "Migrate from Tricount"
@@ -2646,6 +2650,10 @@ msgstr "New template"
 #: src/routes/new/-components/NewPartyHeader.tsx:11
 msgid "New trizum"
 msgstr "New trizum"
+
+#: src/routes/_home/route.tsx:83
+msgid "New version available to download"
+msgstr "New version available to download"
 
 #: src/routes/new/route.tsx:194
 msgid "New Zealand Dollar"
@@ -2867,6 +2875,10 @@ msgstr "Open calculator when focusing amount fields"
 msgid "Open GitHub Issues"
 msgstr "Open GitHub Issues"
 
+#: src/components/ForcedUpdateGate.tsx:155
+msgid "Open GitHub releases"
+msgstr "Open GitHub releases"
+
 #: src/lib/mcpMessages.ts:3
 msgid "Open in trizum"
 msgstr "Open in trizum"
@@ -3031,7 +3043,7 @@ msgstr "Party"
 msgid "Party actions"
 msgstr "Party actions"
 
-#: src/routes/_home/route.tsx:285
+#: src/routes/_home/route.tsx:292
 msgid "Party archived"
 msgstr "Party archived"
 
@@ -3092,7 +3104,7 @@ msgstr "Party leaderboard"
 msgid "Party link copied to clipboard!"
 msgstr "Party link copied to clipboard!"
 
-#: src/routes/_home/route.tsx:276
+#: src/routes/_home/route.tsx:283
 msgid "Party pinned"
 msgstr "Party pinned"
 
@@ -3120,7 +3132,7 @@ msgstr "Party stats"
 msgid "Party title, description and icon"
 msgstr "Party title, description and icon"
 
-#: src/routes/_home/route.tsx:276
+#: src/routes/_home/route.tsx:283
 msgid "Party unpinned"
 msgstr "Party unpinned"
 
@@ -3242,7 +3254,7 @@ msgstr "Phone number is required"
 msgid "Phone number must be less than 20 characters"
 msgstr "Phone number must be less than 20 characters"
 
-#: src/routes/_home/route.tsx:256
+#: src/routes/_home/route.tsx:263
 msgid "Pin party"
 msgstr "Pin party"
 
@@ -3392,7 +3404,7 @@ msgstr "Privacy Policy"
 msgid "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 msgstr "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 
-#: src/routes/_home/route.tsx:90
+#: src/routes/_home/route.tsx:97
 msgid "Profile and app menu"
 msgstr "Profile and app menu"
 
@@ -3480,7 +3492,7 @@ msgstr "Redeem your offer"
 msgid "Reference: 1 {currency} = {referenceValue} {partyCurrency} ({referenceDate}). You can enter the rate from your receipt."
 msgstr "Reference: 1 {currency} = {referenceValue} {partyCurrency} ({referenceDate}). You can enter the rate from your receipt."
 
-#: src/components/UpdateController.tsx:32
+#: src/components/UpdateController.tsx:77
 msgid "Reload"
 msgstr "Reload"
 
@@ -3712,7 +3724,7 @@ msgstr "Set up password?"
 msgid "Set up your username, avatar, and preferences"
 msgstr "Set up your username, avatar, and preferences"
 
-#: src/routes/_home/route.tsx:97
+#: src/routes/_home/route.tsx:104
 #: src/routes/party.$partyId/route.tsx:294
 #: src/routes/settings.tsx:141
 msgid "Settings"
@@ -3811,7 +3823,7 @@ msgid "Sign in to purchase or restore Premium across your devices."
 msgstr "Sign in to purchase or restore Premium across your devices."
 
 #: src/components/CloudSyncDialogs.tsx:234
-#: src/routes/_home/route.tsx:115
+#: src/routes/_home/route.tsx:122
 msgid "Sign in to trizum cloud"
 msgstr "Sign in to trizum cloud"
 
@@ -4242,6 +4254,10 @@ msgstr "The mobile app keeps a device-local record of first-use completion and t
 msgid "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinationCounterpartyName}</1> is owed by <2>{destinationDebtorName}</2>."
 msgstr "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinationCounterpartyName}</1> is owed by <2>{destinationDebtorName}</2>."
 
+#: src/components/ForcedUpdateGate.tsx:114
+msgid "The newest version of trizum needs a newer version of iOS."
+msgstr "The newest version of trizum needs a newer version of iOS."
+
 #: src/components/PartyPendingComponent.tsx:32
 msgid "The party data hasn't synced to the sync server yet."
 msgstr "The party data hasn't synced to the sync server yet."
@@ -4364,6 +4380,14 @@ msgstr "This sign-in link is invalid or expired. Request a new link and try agai
 msgid "This stops trizum cloud on this device. Your local data stays on this device."
 msgstr "This stops trizum cloud on this device. Your local data stays on this device."
 
+#: src/components/ForcedUpdateGate.tsx:126
+msgid "This version of trizum is no longer supported."
+msgstr "This version of trizum is no longer supported."
+
+#: src/components/ForcedUpdateGate.tsx:136
+msgid "This version of trizum is no longer supported. Update to the latest version to keep using the app."
+msgstr "This version of trizum is no longer supported. Update to the latest version to keep using the app."
+
 #. Label for the timeframe filter on the party stats screen
 #: src/components/PartyStatsView.tsx:264
 msgid "Timeframe"
@@ -4476,7 +4500,7 @@ msgstr "trizum balance for {partyName}"
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965
-#: src/routes/_home/route.tsx:117
+#: src/routes/_home/route.tsx:124
 msgid "trizum cloud"
 msgstr "trizum cloud"
 
@@ -4576,12 +4600,16 @@ msgstr "Ukrainian Hryvnia"
 msgid "Unidad Previsional"
 msgstr "Unidad Previsional"
 
-#: src/routes/_home/route.tsx:256
+#: src/routes/_home/route.tsx:263
 msgid "Unpin party"
 msgstr "Unpin party"
 
-#: src/components/UpdateController.tsx:30
-#: src/routes/_home/route.tsx:78
+#: src/components/ForcedUpdateGate.tsx:157
+msgid "Update"
+msgstr "Update"
+
+#: src/components/UpdateController.tsx:75
+#: src/routes/_home/route.tsx:84
 msgid "Update available"
 msgstr "Update available"
 
@@ -4593,6 +4621,14 @@ msgstr "Update can't be installed right now."
 msgid "Update failed. Please try again."
 msgstr "Update failed. Please try again."
 
+#: src/components/ForcedUpdateGate.tsx:104
+msgid "Update iOS first"
+msgstr "Update iOS first"
+
+#: src/components/ForcedUpdateGate.tsx:117
+msgid "Update iOS in Settings → General → Software Update, then update trizum from the App Store."
+msgstr "Update iOS in Settings → General → Software Update, then update trizum from the App Store."
+
 #: src/lib/updateResultFeedback.ts:23
 msgid "Update is no longer available."
 msgstr "Update is no longer available."
@@ -4600,6 +4636,10 @@ msgstr "Update is no longer available."
 #: src/routes/reset-password.tsx:147
 msgid "Update password"
 msgstr "Update password"
+
+#: src/components/ForcedUpdateGate.tsx:106
+msgid "Update required"
+msgstr "Update required"
 
 #: src/routes/party_.$partyId.who.tsx:150
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
@@ -4609,7 +4649,7 @@ msgstr "Update who you are in this party so that we can show you the expenses an
 msgid "Updating expense..."
 msgstr "Updating expense..."
 
-#: src/components/UpdateController.tsx:75
+#: src/components/UpdateController.tsx:156
 msgid "Updating trizum..."
 msgstr "Updating trizum..."
 

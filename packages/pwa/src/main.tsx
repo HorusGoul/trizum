@@ -45,6 +45,7 @@ import { SafeArea } from "capacitor-plugin-safe-area";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { UpdateControllerNative } from "./components/UpdateControllerNative.tsx";
+import { ForcedUpdateGate } from "./components/ForcedUpdateGate.tsx";
 import { PremiumProvider } from "./components/PremiumProvider.tsx";
 import { useEffect } from "react";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -385,13 +386,16 @@ if (!rootElement.innerHTML) {
             <MediaGalleryController>
               <PremiumProvider>
                 <InnerWrap>
-                  <StackAppShell coordinator={stack}>
-                    <AppStack
-                      stack={stack}
-                      motion={stackMotion}
-                      renderScreen={(entry) => <RouterProvider router={entry.router} />}
-                    />
-                  </StackAppShell>
+                  {/* Inside InnerWrap so analytics stays bound while the app is replaced. */}
+                  <ForcedUpdateGate>
+                    <StackAppShell coordinator={stack}>
+                      <AppStack
+                        stack={stack}
+                        motion={stackMotion}
+                        renderScreen={(entry) => <RouterProvider router={entry.router} />}
+                      />
+                    </StackAppShell>
+                  </ForcedUpdateGate>
                 </InnerWrap>
               </PremiumProvider>
               <Toaster />

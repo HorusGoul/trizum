@@ -40,7 +40,10 @@ export const Route = createFileRoute("/_home")({
 function Home() {
   const { partyList, setPartyArchived, setPartyPinned } = usePartyList();
   const { activePartyIds, activeCount, archivedCount } = usePartySections(partyList);
-  const { update, isUpdateAvailable, isUpdating, checkForUpdate } = use(UpdateContext);
+
+  const { update, isUpdateAvailable, updateAction, isUpdating, checkForUpdate } =
+    use(UpdateContext);
+
   const session = useAppSession();
   const location = useLocation();
   const stackPresentation = useStackPresentation();
@@ -74,8 +77,12 @@ function Home() {
 
           {isUpdateAvailable ? (
             <IconButton
-              icon="lucide.circle-arrow-down"
-              aria-label={t`Update available`}
+              icon={updateAction === "download" ? "lucide.download" : "lucide.circle-arrow-down"}
+              aria-label={
+                updateAction === "download"
+                  ? t`New version available to download`
+                  : t`Update available`
+              }
               pressAction={async () => {
                 const result = await update();
                 showUpdateResultFeedback(result);

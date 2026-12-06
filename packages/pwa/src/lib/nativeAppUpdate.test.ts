@@ -29,7 +29,7 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ isUpdateAvailable: false });
+    ).resolves.toStrictEqual({ updateAction: null });
 
     expect(getAppUpdateInfo).not.toHaveBeenCalled();
     expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
@@ -48,7 +48,7 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ isUpdateAvailable: false });
+    ).resolves.toStrictEqual({ updateAction: null });
   });
 
   test("detects available native updates when Play update APIs succeed", async () => {
@@ -65,7 +65,7 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ isUpdateAvailable: true });
+    ).resolves.toStrictEqual({ updateAction: "install" });
   });
 
   test("detects in-progress Android immediate updates", async () => {
@@ -82,10 +82,10 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ isUpdateAvailable: true });
+    ).resolves.toStrictEqual({ updateAction: "install" });
   });
 
-  test("does not report Android updates when immediate updates are not allowed", async () => {
+  test("reports Play updates that do not allow the immediate flow", async () => {
     const nativeUpdateEnvironment = createNativeUpdateEnvironment({
       appUpdateInfo: createAppUpdateInfo({
         immediateUpdateAllowed: false,
@@ -99,7 +99,102 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ isUpdateAvailable: false });
+    ).resolves.toStrictEqual({ updateAction: "install" });
+  });
+
+  test("does not report an update when Play has none, even if a newer release exists", async () => {
+    const nativeUpdateEnvironment = createNativeUpdateEnvironment();
+
+    await expect(
+      getNativeAppUpdateState({
+        appUpdate: createAppUpdate(),
+        nativeUpdateEnvironment,
+        platform: "android",
+        appVersion: "1.15.0",
+        latestVersion: "1.18.0",
+      }),
+    ).resolves.toStrictEqual({ updateAction: null });
+  });
+
+  test.each([
+    ["1.15.0", "1.18.0", "install"],
+    ["1.18.0", "1.18.0", null],
+    ["1.19.0", "1.18.0", null],
+    ["1.15.0", null, null],
+  ] as const)(
+    "uses the released version when Play installed the app but can't be asked: %s vs %s",
+    async (appVersion, latestVersion, updateAction) => {
+      const getAndroidAppUpdateInfo = createGetAndroidAppUpdateInfoMock();
+
+      const nativeUpdateEnvironment = createNativeUpdateEnvironment({
+        getAndroidAppUpdateInfo,
+        support: createPlayInstallWithoutServicesSupport(),
+      });
+
+      await expect(
+        getNativeAppUpdateState({
+          appUpdate: createAppUpdate(),
+          nativeUpdateEnvironment,
+          platform: "android",
+          appVersion,
+          latestVersion,
+        }),
+      ).resolves.toStrictEqual({ updateAction });
+      expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each([
+    ["1.15.0", "1.18.0", true, "download"],
+    ["1.15.0", "1.18.0", false, null],
+    ["1.18.0", "1.18.0", true, null],
+    ["1.15.0", null, true, null],
+  ] as const)(
+    "offers installs outside Google Play a newer release only with an APK: %s vs %s, APK %s",
+    async (appVersion, latestVersion, hasApk, updateAction) => {
+      const getAndroidAppUpdateInfo = createGetAndroidAppUpdateInfoMock();
+      const hasReleaseApk = vi.fn<(version: string) => Promise<boolean>>(async () => hasApk);
+
+      const nativeUpdateEnvironment = createNativeUpdateEnvironment({
+        getAndroidAppUpdateInfo,
+        support: createUnsupportedAndroidUpdateSupport(),
+      });
+
+      await expect(
+        getNativeAppUpdateState({
+          appUpdate: createAppUpdate(),
+          nativeUpdateEnvironment,
+          platform: "android",
+          appVersion,
+          latestVersion,
+          hasReleaseApk,
+        }),
+      ).resolves.toStrictEqual({ updateAction });
+      expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
+      // The GitHub API is only asked when a newer version exists.
+      expect(hasReleaseApk.mock.calls).toEqual(
+        latestVersion !== null && appVersion !== latestVersion ? [[latestVersion]] : [],
+      );
+    },
+  );
+
+  test("fails open when the Android installer can't be determined", async () => {
+    const nativeUpdateEnvironment = {
+      ...createNativeUpdateEnvironment(),
+      getAndroidUpdateSupport: vi.fn<() => Promise<never>>(() =>
+        Promise.reject(new Error("Plugin unavailable")),
+      ),
+    };
+
+    await expect(
+      getNativeAppUpdateState({
+        appUpdate: createAppUpdate(),
+        nativeUpdateEnvironment,
+        platform: "android",
+        appVersion: "1.15.0",
+        latestVersion: "1.18.0",
+      }),
+    ).resolves.toStrictEqual({ updateAction: null });
   });
 
   test("does not start Android updates when Google Play support is missing", async () => {
@@ -121,8 +216,9 @@ describe("native app updates", () => {
     expect(performAndroidImmediateUpdate).not.toHaveBeenCalled();
   });
 
-  test("does not start Android updates when immediate updates are not allowed", async () => {
+  test("opens the Play listing when Play does not allow the immediate flow", async () => {
     const performAndroidImmediateUpdate = createPerformAndroidImmediateUpdateMock();
+    const openExternal = vi.fn<(href: string) => void>();
 
     const nativeUpdateEnvironment = createNativeUpdateEnvironment({
       appUpdateInfo: createAppUpdateInfo({
@@ -137,9 +233,59 @@ describe("native app updates", () => {
         appUpdate: createAppUpdate(),
         nativeUpdateEnvironment,
         platform: "android",
+        openExternal,
       }),
-    ).resolves.toStrictEqual({ status: "not-allowed" });
+    ).resolves.toStrictEqual({ status: "started" });
 
+    expect(performAndroidImmediateUpdate).not.toHaveBeenCalled();
+    expect(openExternal).toHaveBeenCalledWith(
+      "https://play.google.com/store/apps/details?id=app.trizum.capacitor",
+    );
+  });
+
+  test("opens the Play listing for a newer release when Play can't be asked", async () => {
+    const openExternal = vi.fn<(href: string) => void>();
+
+    await expect(
+      performNativeAppUpdate({
+        appUpdate: createAppUpdate(),
+        nativeUpdateEnvironment: createNativeUpdateEnvironment({
+          support: createPlayInstallWithoutServicesSupport(),
+        }),
+        platform: "android",
+        appVersion: "1.15.0",
+        latestVersion: "1.18.0",
+        openExternal,
+      }),
+    ).resolves.toStrictEqual({ status: "started" });
+
+    expect(openExternal).toHaveBeenCalledWith(
+      "https://play.google.com/store/apps/details?id=app.trizum.capacitor",
+    );
+  });
+
+  test("opens the mobile GitHub release for installs outside Google Play", async () => {
+    const openExternal = vi.fn<(href: string) => void>();
+    const performAndroidImmediateUpdate = createPerformAndroidImmediateUpdateMock();
+
+    await expect(
+      performNativeAppUpdate({
+        appUpdate: createAppUpdate(),
+        nativeUpdateEnvironment: createNativeUpdateEnvironment({
+          performAndroidImmediateUpdate,
+          support: createUnsupportedAndroidUpdateSupport(),
+        }),
+        platform: "android",
+        appVersion: "1.15.0",
+        latestVersion: "1.18.0",
+        hasReleaseApk: async () => true,
+        openExternal,
+      }),
+    ).resolves.toStrictEqual({ status: "started" });
+
+    expect(openExternal).toHaveBeenCalledWith(
+      "https://github.com/HorusGoul/trizum/releases/tag/%40trizum%2Fmobile%401.18.0",
+    );
     expect(performAndroidImmediateUpdate).not.toHaveBeenCalled();
   });
 
@@ -283,6 +429,51 @@ describe("native app updates", () => {
     expect(performAndroidImmediateUpdate).not.toHaveBeenCalled();
   });
 
+  test.each([
+    ["16_7", "17.0", "update-os"],
+    ["17_4", "17.0", "install"],
+    // Unknown device or minimum versions keep offering the App Store.
+    ["18_6", "26.0", "install"],
+    ["16_7", undefined, "install"],
+  ] as const)(
+    "checks the iOS version the update needs: device %s, minimum %s",
+    async (deviceVersion, minimumOsVersion, updateAction) => {
+      const getAppUpdateInfo = vi.fn<AppUpdatePlugin["getAppUpdateInfo"]>(() =>
+        Promise.resolve(
+          createAppUpdateInfo({
+            updateAvailability: AppUpdateAvailability.UPDATE_AVAILABLE,
+            minimumOsVersion,
+          }),
+        ),
+      );
+
+      await expect(
+        getNativeAppUpdateState({
+          appUpdate: createAppUpdate({ getAppUpdateInfo }),
+          nativeUpdateEnvironment: createNativeUpdateEnvironment(),
+          platform: "ios",
+          userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS ${deviceVersion} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148`,
+        }),
+      ).resolves.toStrictEqual({ updateAction });
+    },
+  );
+
+  test("reports App Store updates on iOS", async () => {
+    const getAppUpdateInfo = vi.fn<AppUpdatePlugin["getAppUpdateInfo"]>(() =>
+      Promise.resolve(
+        createAppUpdateInfo({ updateAvailability: AppUpdateAvailability.UPDATE_AVAILABLE }),
+      ),
+    );
+
+    await expect(
+      getNativeAppUpdateState({
+        appUpdate: createAppUpdate({ getAppUpdateInfo }),
+        nativeUpdateEnvironment: createNativeUpdateEnvironment(),
+        platform: "ios",
+      }),
+    ).resolves.toStrictEqual({ updateAction: "install" });
+  });
+
   test("opens the App Store for iOS updates", async () => {
     const openAppStore = vi.fn<AppUpdatePlugin["openAppStore"]>(() => Promise.resolve());
     const appUpdate = createAppUpdate({ openAppStore });
@@ -305,6 +496,16 @@ function createSupportedAndroidUpdateSupport() {
     hasGooglePlayServices: true,
     hasGooglePlayStore: true,
     supportsGooglePlayInAppUpdates: true,
+    wasInstalledByGooglePlayStore: true,
+  };
+}
+
+function createPlayInstallWithoutServicesSupport() {
+  return {
+    hasAvailableGooglePlayServices: false,
+    hasGooglePlayServices: false,
+    hasGooglePlayStore: true,
+    supportsGooglePlayInAppUpdates: false,
     wasInstalledByGooglePlayStore: true,
   };
 }
