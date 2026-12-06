@@ -1,5 +1,30 @@
 # @trizum/pwa
 
+## 1.17.0
+
+### Minor Changes
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Reach the actions of party cards and payment methods with a mouse or keyboard: a three-dot menu appears on hover, a right click opens the same menu, and the button is always focusable. Payment methods on the pay screen gain this menu for copying details and opening the link. The menu now follows the input type instead of the window width. Sheets now take keyboard focus when they open, so Escape closes them and focus returns to where it was.
+
+- [#690](https://github.com/HorusGoul/trizum/pull/690) [`c7f5166`](https://github.com/HorusGoul/trizum/commit/c7f5166ada1929a6fea259965cd5e9fad6d8b037) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Payment links on the pay screen now prefill the amount and a "trizum balance for <group name>" note where the provider supports it: PayPal (amount), Revolut (amount and note), Venmo (amount in USD and note), and Cash App (amount in USD).
+
+- [#686](https://github.com/HorusGoul/trizum/pull/686) [`dd7d799`](https://github.com/HorusGoul/trizum/commit/dd7d799bc1b5647bd7c35f2114daea6d6a55b36b) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Going back now feels native in the apps. On Android, the system back gesture reveals the previous screen as you drag, and on iOS you can swipe from the left edge to go back. The screen you return to is exactly as you left it, with its scroll position and anything you had typed.
+
+  Back also has somewhere to go when you open the app straight into a party or an expense, for example from a link: it leads to the screen above it, up to the home screen.
+
+### Patch Changes
+
+- [#693](https://github.com/HorusGoul/trizum/pull/693) [`a2cfec8`](https://github.com/HorusGoul/trizum/commit/a2cfec81b29ece671327e4aa4043eb8f781f23c5) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fixed a crash on some Android devices where an error screen failed to show and the app went blank instead.
+
+- [#693](https://github.com/HorusGoul/trizum/pull/693) [`a2cfec8`](https://github.com/HorusGoul/trizum/commit/a2cfec81b29ece671327e4aa4043eb8f781f23c5) Thanks [@HorusGoul](https://github.com/HorusGoul)! - The app now works on more older Android and iOS versions, where some features could crash because the device's browser was missing them.
+
+- [#684](https://github.com/HorusGoul/trizum/pull/684) [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Unify how pressable cards, rows, tiles, and button-styled links respond to hover, focus, and press. Destructive confirmation buttons now show hover and pressed feedback, the Premium banner no longer keeps its hover tint after a tap, and payment method rows show pressed feedback.
+
+- [#696](https://github.com/HorusGoul/trizum/pull/696) [`f909493`](https://github.com/HorusGoul/trizum/commit/f909493f3e09d0e3d30f368668f39197dbdb2b46) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show the check icon on the toast that confirms a payment was marked as paid. Toasts that follow a loading state, such as this one, lost their icon to the hidden loading spinner.
+- Updated dependencies [[`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`f909493`](https://github.com/HorusGoul/trizum/commit/f909493f3e09d0e3d30f368668f39197dbdb2b46)]:
+  - @trizum/ui@0.4.0
+  - @trizum/mcp@0.3.2
+
 ## 1.16.0
 
 ### Minor Changes

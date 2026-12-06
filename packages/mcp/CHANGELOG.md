@@ -1,5 +1,12 @@
 # @trizum/mcp
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [[`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`ae52ae6`](https://github.com/HorusGoul/trizum/commit/ae52ae671ff625059c93a3a180c13cc9b22e26be), [`f909493`](https://github.com/HorusGoul/trizum/commit/f909493f3e09d0e3d30f368668f39197dbdb2b46)]:
+  - @trizum/ui@0.4.0
+
 ## 0.3.1
 
 ### Patch Changes
