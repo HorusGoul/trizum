@@ -28,12 +28,15 @@ together.
 `GET /api/app-config` returns the limit and `latestVersion`, the version the
 Worker was built from. The server never rejects old clients.
 
-Only the launch check can raise the screen, so it never replaces a form the
-user has started. The launch check is the first config fetch plus the first
+Only the launch check can raise the screen, so it doesn't interrupt a session
+that is under way. Anything typed in the few seconds before the launch check
+finishes is lost when the screen comes up. The launch check is the first config fetch plus the first
 store check (native), or the first config fetch plus the first service worker
 update check, including a new worker that is still installing (web). If it
 hasn't finished within eight seconds, the app stays usable for the rest of that
-session. Later checks, when the app returns to the foreground, can only clear
+session, whatever was known by then. On the web the screen also needs
+`latestVersion` to be newer than the client, so a rollback or a redeploy of the
+same version blocks nobody. Later checks, when the app returns to the foreground, can only clear
 the screen. Offline or failed checks leave the app usable.
 
 The screen depends on how the client updates:

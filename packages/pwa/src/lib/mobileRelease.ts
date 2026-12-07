@@ -7,10 +7,10 @@ const logger = getLogger("lib", "mobileRelease");
 const RELEASE_CHECK_TIMEOUT_MS = 8_000;
 
 /** Unauthenticated GitHub API calls are limited per IP; don't re-ask on every foreground. */
-const MISSING_APK_RECHECK_MS = 15 * 60_000;
+const RELEASE_RECHECK_MS = 15 * 60_000;
 
 const githubReleaseSchema = z.object({
-  assets: z.array(z.object({ name: z.string() })),
+  assets: z.array(z.object({ name: z.string(), state: z.string(), size: z.number() })),
 });
 
 function getMobileReleaseTag(version: string) {
@@ -67,7 +67,13 @@ export function createMobileReleaseApkCheck({
 
       return (
         release.success &&
-        release.data.assets.some((asset) => asset.name.toLowerCase().endsWith(".apk"))
+        // An upload that failed or is still running leaves an asset nobody can install.
+        release.data.assets.some(
+          (asset) =>
+            asset.name.toLowerCase().endsWith(".apk") &&
+            asset.state === "uploaded" &&
+            asset.size > 0,
+        )
       );
     } catch (error) {
       logger.debug("Mobile release check failed", { error });
@@ -81,7 +87,7 @@ export function createMobileReleaseApkCheck({
   return async (version) => {
     const cached = results.get(version);
 
-    if (cached && (cached.hasApk || now() - cached.checkedAt < MISSING_APK_RECHECK_MS)) {
+    if (cached && now() - cached.checkedAt < RELEASE_RECHECK_MS) {
       return cached.hasApk;
     }
 

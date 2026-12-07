@@ -278,4 +278,15 @@ describe("forced update", () => {
     expect(container.textContent).toContain("Update required");
     expect(container.textContent).not.toContain("App content");
   });
+
+  it("keeps the button usable when the store check after an update attempt hangs", async () => {
+    const { render, updates } = createHarness();
+    await render();
+
+    updates.getNativeAppUpdateState.mockReturnValue(new Promise(() => {}));
+    await act(async () => updateButton()?.click());
+    await act(async () => updateButton()?.click());
+
+    expect(updates.performNativeAppUpdate).toHaveBeenCalledTimes(2);
+  });
 });

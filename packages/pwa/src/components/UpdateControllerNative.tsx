@@ -88,8 +88,9 @@ export function UpdateControllerNative({
         appVersion,
         latestVersion: snapshot.appConfig?.latestVersion ?? null,
       })
-      .then(async (result) => {
-        await refresh();
+      .then((result) => {
+        // Not awaited: a store check that hangs must not keep the button busy.
+        void refresh();
 
         return result;
       })

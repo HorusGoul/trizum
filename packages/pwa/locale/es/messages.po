@@ -4561,7 +4561,7 @@ msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gasto
 msgid "Updating expense..."
 msgstr "Actualizando gasto..."
 
-#: src/components/UpdateController.tsx:156
+#: src/components/UpdateController.tsx:158
 msgid "Updating trizum..."
 msgstr "Actualizando trizum..."
 

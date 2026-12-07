@@ -4,10 +4,10 @@ import { createMobileReleaseApkCheck, getMobileReleaseUrl } from "./mobileReleas
 const apiUrl =
   "https://api.github.com/repos/HorusGoul/trizum/releases/tags/%40trizum%2Fmobile%401.18.0";
 
-function release(assets: string[]) {
+function release(assets: string[], { state = "uploaded", size = 1_024 } = {}) {
   return Response.json({
     tag_name: "@trizum/mobile@1.18.0",
-    assets: assets.map((name) => ({ name })),
+    assets: assets.map((name) => ({ name, state, size })),
   });
 }
 
@@ -34,6 +34,8 @@ describe("mobile release APK check", () => {
   test.each([
     ["a release without assets", async () => release([])],
     ["a release with only an AAB", async () => release(["trizum-mobile-1.18.0-signed.aab"])],
+    ["an APK still uploading", async () => release(["trizum.apk"], { state: "starter", size: 0 })],
+    ["an empty APK", async () => release(["trizum.apk"], { size: 0 })],
     ["a missing release", async () => Response.json({ message: "Not Found" }, { status: 404 })],
     ["a rate limit", async () => Response.json({ message: "rate limit" }, { status: 403 })],
     ["a malformed body", async () => Response.json({ assets: "none" })],
@@ -66,7 +68,7 @@ describe("mobile release APK check", () => {
     }
   });
 
-  test("remembers an APK and re-checks a missing one only after a while", async () => {
+  test("remembers an answer and re-checks only after a while", async () => {
     let time = 0;
     const fetch = vi.fn<typeof globalThis.fetch>(async () => release([]));
     const hasApk = createMobileReleaseApkCheck({ fetch, now: () => time });
@@ -80,5 +82,11 @@ describe("mobile release APK check", () => {
     await expect(hasApk("1.18.0")).resolves.toBe(true);
     await expect(hasApk("1.18.0")).resolves.toBe(true);
     expect(fetch).toHaveBeenCalledTimes(2);
+
+    // A withdrawn APK stops counting too.
+    time += 15 * 60_000;
+    fetch.mockImplementation(async () => release([]));
+    await expect(hasApk("1.18.0")).resolves.toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });

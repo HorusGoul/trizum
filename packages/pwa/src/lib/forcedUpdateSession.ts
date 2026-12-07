@@ -15,21 +15,23 @@ export const LAUNCH_CHECK_WINDOW_MS = 8_000;
 export type ForcedUpdateSession = "launching" | "blocked" | "released";
 
 /**
- * Only the launch check can raise the block. Later checks can only clear it,
- * and a cleared block stays cleared.
+ * Only a launch check that settled inside the window can raise the block.
+ * A window that closes first releases the session whatever is known by then.
+ * Later checks can only clear the block, and a cleared block stays cleared.
  */
 export function advanceForcedUpdateSession(
   session: ForcedUpdateSession,
   {
-    isLaunchCheckDone,
+    isLaunchCheckSettled,
+    isWindowClosed,
     isUpdateRequiredNow,
-  }: { isLaunchCheckDone: boolean; isUpdateRequiredNow: boolean },
+  }: { isLaunchCheckSettled: boolean; isWindowClosed: boolean; isUpdateRequiredNow: boolean },
 ): ForcedUpdateSession {
   switch (session) {
     case "launching":
-      if (!isLaunchCheckDone) return "launching";
+      if (isLaunchCheckSettled) return isUpdateRequiredNow ? "blocked" : "released";
 
-      return isUpdateRequiredNow ? "blocked" : "released";
+      return isWindowClosed ? "released" : "launching";
     case "blocked":
       return isUpdateRequiredNow ? "blocked" : "released";
     case "released":
@@ -60,7 +62,8 @@ export function useForcedUpdateSession({
   }, [windowMs]);
 
   const next = advanceForcedUpdateSession(session, {
-    isLaunchCheckDone: isLaunchCheckSettled || isWindowClosed,
+    isLaunchCheckSettled,
+    isWindowClosed,
     isUpdateRequiredNow,
   });
 

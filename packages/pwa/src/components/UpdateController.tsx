@@ -7,7 +7,7 @@ import { t } from "@lingui/core/macro";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { showUpdateResultFeedback } from "#src/lib/updateResultFeedback.ts";
 import { loadAppConfig, type AppConfig, type LoadAppConfig } from "#src/lib/appConfig.ts";
-import { isUpdateRequired } from "#src/lib/appVersion.ts";
+import { isOlderAppVersion, isUpdateRequired } from "#src/lib/appVersion.ts";
 import { useForcedUpdateSession } from "#src/lib/forcedUpdateSession.ts";
 import { listenForWebForeground, type ListenForWebForeground } from "#src/lib/webForeground.ts";
 import { type UpdateResult, UpdateContext } from "./UpdateContext";
@@ -128,7 +128,9 @@ export function UpdateController({
     isUpdateRequiredNow: isUpdateRequired({
       appVersion,
       forceUpdateUpToVersion: appConfig?.forceUpdateUpToVersion ?? null,
-      hasUpdate: isUpdateAvailable,
+      // A waiting worker from a rollback or a same-version redeploy is not a newer version.
+      hasUpdate:
+        isUpdateAvailable && isOlderAppVersion(appVersion, appConfig?.latestVersion ?? null),
     }),
     isLaunchCheckSettled: isLaunchConfigSettled && isLaunchWorkerSettled,
   });

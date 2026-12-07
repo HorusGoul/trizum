@@ -98,18 +98,51 @@ test("does not treat a first install as an update", async () => {
   await expect(settleServiceWorkerUpdate(registration)).resolves.toBe(false);
 });
 
-test("asks a waiting worker to take over", async () => {
+test("asks a waiting worker to take over and reloads once it has activated", async () => {
+  const waiting = new FakeWorker("installed");
   const activateWaitingWorker = vi.fn<() => Promise<void>>(async () => {});
   const reload = vi.fn<() => void>();
 
-  await applyServiceWorkerUpdate({
-    registration: { waiting: new FakeWorker("installed") },
+  const applied = applyServiceWorkerUpdate({
+    registration: { waiting },
     activateWaitingWorker,
     reload,
   });
 
+  await Promise.resolve();
+  await Promise.resolve();
   expect(activateWaitingWorker).toHaveBeenCalledOnce();
   expect(reload).not.toHaveBeenCalled();
+
+  waiting.state = "activated";
+  waiting.dispatchEvent(new Event("statechange"));
+  await applied;
+
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+test("reloads anyway when the worker never reports activation", async () => {
+  vi.useFakeTimers();
+
+  try {
+    const reload = vi.fn<() => void>();
+
+    const applied = applyServiceWorkerUpdate({
+      registration: { waiting: new FakeWorker("installed") },
+      activateWaitingWorker: async () => {},
+      reload,
+      activationTimeoutMs: 1_000,
+    });
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(reload).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    await applied;
+    expect(reload).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test.each([null, { waiting: null }])(
