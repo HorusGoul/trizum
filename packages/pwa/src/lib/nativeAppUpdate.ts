@@ -8,11 +8,21 @@ import {
   type AppUpdatePlugin,
 } from "@capawesome/capacitor-app-update";
 import { getLogger } from "#src/lib/log.ts";
+import { APPLE_APP_ID, getAppStoreUrl } from "#src/lib/appStores.ts";
+import { isOlderAppVersion } from "#src/lib/appVersion.ts";
+import { openExternalHref, type ExternalHref } from "#src/lib/externalHref.ts";
+import { isBelowMinimumIosVersion } from "#src/lib/iosVersion.ts";
+import {
+  getMobileReleaseUrl,
+  hasMobileReleaseApk,
+  type HasMobileReleaseApk,
+} from "#src/lib/mobileRelease.ts";
+import type { UpdateAction } from "#src/components/UpdateContext.tsx";
 
 const logger = getLogger("lib", "nativeAppUpdate");
 
 export interface NativeAppUpdateState {
-  isUpdateAvailable: boolean;
+  updateAction: UpdateAction | null;
 }
 
 export interface NativeAppUpdateResult {
@@ -38,85 +48,80 @@ const NativeUpdateEnvironment =
 
 let pendingAndroidImmediateUpdate: Promise<NativeAppUpdateResult> | null = null;
 
-export async function getNativeAppUpdateState({
-  platform = Capacitor.getPlatform(),
-  appUpdate = AppUpdate,
-  nativeUpdateEnvironment = NativeUpdateEnvironment,
-}: {
+/** Where an update for this install comes from, if one is available. */
+type NativeUpdateRoute =
+  | { kind: "none" }
+  | { kind: "app-store" }
+  | { kind: "ios-too-old" }
+  | { kind: "play-immediate" }
+  | { kind: "play-listing"; href: ExternalHref }
+  | { kind: "github-release"; href: ExternalHref };
+
+interface NativeAppUpdateOptions {
   platform?: string;
   appUpdate?: AppUpdatePlugin;
   nativeUpdateEnvironment?: NativeUpdateEnvironmentPlugin;
-} = {}): Promise<NativeAppUpdateState> {
-  if (platform === "android") {
-    const androidUpdateSupport = await getAndroidUpdateSupport(nativeUpdateEnvironment);
+  /** The running app's version. */
+  appVersion?: string;
+  /** The newest released version, from the app config endpoint, when known. */
+  latestVersion?: string | null;
+  /** Read for the iOS version; see `isBelowMinimumIosVersion`. */
+  userAgent?: string;
+  hasReleaseApk?: HasMobileReleaseApk;
+}
 
-    if (!androidUpdateSupport.supportsGooglePlayInAppUpdates) {
-      return { isUpdateAvailable: false };
-    }
+export async function getNativeAppUpdateState(
+  options: NativeAppUpdateOptions = {},
+): Promise<NativeAppUpdateState> {
+  return { updateAction: getUpdateAction(await getNativeUpdateRoute(options)) };
+}
 
-    try {
-      const result = await nativeUpdateEnvironment.getAndroidAppUpdateInfo();
-
-      return {
-        isUpdateAvailable: isNativeUpdateAvailable(result, platform),
-      };
-    } catch (error) {
-      logger.warning("Native Android app update check failed", { error });
-
-      return { isUpdateAvailable: false };
-    }
-  }
-
-  try {
-    const result = await appUpdate.getAppUpdateInfo();
-
-    return {
-      isUpdateAvailable: isNativeUpdateAvailable(result, platform),
-    };
-  } catch (error) {
-    logger.warning("Native app update check failed", { error });
-
-    return { isUpdateAvailable: false };
+function getUpdateAction(route: NativeUpdateRoute): UpdateAction | null {
+  switch (route.kind) {
+    case "none":
+      return null;
+    case "ios-too-old":
+      return "update-os";
+    case "github-release":
+      return "download";
+    case "app-store":
+    case "play-immediate":
+    case "play-listing":
+      return "install";
   }
 }
 
 export async function performNativeAppUpdate({
-  platform = Capacitor.getPlatform(),
-  appUpdate = AppUpdate,
-  nativeUpdateEnvironment = NativeUpdateEnvironment,
-}: {
-  platform?: string;
-  appUpdate?: AppUpdatePlugin;
-  nativeUpdateEnvironment?: NativeUpdateEnvironmentPlugin;
+  openExternal = openExternalHref,
+  ...options
+}: NativeAppUpdateOptions & {
+  openExternal?: (href: ExternalHref) => void;
 } = {}): Promise<NativeAppUpdateResult> {
+  const { appUpdate = AppUpdate, nativeUpdateEnvironment = NativeUpdateEnvironment } = options;
+
   try {
-    if (platform === "ios") {
+    if ((options.platform ?? Capacitor.getPlatform()) === "ios") {
       await appUpdate.openAppStore({
-        appId: "6755971747",
+        appId: APPLE_APP_ID,
       });
 
       return { status: "started" };
     }
 
-    if (platform === "android") {
-      const androidUpdateSupport = await getAndroidUpdateSupport(nativeUpdateEnvironment);
+    const route = await getNativeUpdateRoute(options);
 
-      if (!androidUpdateSupport.supportsGooglePlayInAppUpdates) {
-        return { status: "unavailable" };
-      }
+    if (route.kind === "play-listing" || route.kind === "github-release") {
+      openExternal(route.href);
 
-      const result = await nativeUpdateEnvironment.getAndroidAppUpdateInfo();
-      const readiness = getAndroidImmediateUpdateReadiness(result);
+      return { status: "started" };
+    }
 
-      if (readiness === "not-allowed") {
-        return { status: "not-allowed" };
-      }
-
-      if (readiness === "unavailable") {
-        return { status: "unavailable" };
-      }
-
+    if (route.kind === "play-immediate") {
       return await performAndroidImmediateUpdate(nativeUpdateEnvironment);
+    }
+
+    if (route.kind === "none") {
+      return { status: "unavailable" };
     }
   } catch (error) {
     logger.warning("Native app update failed", { error });
@@ -139,7 +144,7 @@ export async function resumeNativeAppUpdate({
   try {
     const androidUpdateSupport = await getAndroidUpdateSupport(nativeUpdateEnvironment);
 
-    if (!androidUpdateSupport.supportsGooglePlayInAppUpdates) {
+    if (!androidUpdateSupport?.supportsGooglePlayInAppUpdates) {
       return { status: "unavailable" };
     }
 
@@ -157,21 +162,98 @@ export async function resumeNativeAppUpdate({
   }
 }
 
+/**
+ * Decides how this install can update. Failed store checks resolve to "none"
+ * so callers fail open.
+ */
+async function getNativeUpdateRoute({
+  platform = Capacitor.getPlatform(),
+  appUpdate = AppUpdate,
+  nativeUpdateEnvironment = NativeUpdateEnvironment,
+  appVersion = import.meta.env.VITE_APP_VERSION,
+  latestVersion = null,
+  userAgent = navigator.userAgent,
+  hasReleaseApk = hasMobileReleaseApk,
+}: NativeAppUpdateOptions): Promise<NativeUpdateRoute> {
+  if (platform === "android") {
+    const support = await getAndroidUpdateSupport(nativeUpdateEnvironment);
+
+    if (!support) {
+      return { kind: "none" };
+    }
+
+    const hasNewerRelease = isOlderAppVersion(appVersion, latestVersion);
+
+    // Direct APKs, Obtainium, Aurora and other installers: only offer a
+    // version whose GitHub release already carries an APK.
+    if (!support.wasInstalledByGooglePlayStore) {
+      return hasNewerRelease && latestVersion !== null && (await hasReleaseApk(latestVersion))
+        ? { kind: "github-release", href: getMobileReleaseUrl(latestVersion) }
+        : { kind: "none" };
+    }
+
+    // Installed by Play, but Play can't be asked: trust the released version.
+    if (!support.supportsGooglePlayInAppUpdates) {
+      return hasNewerRelease
+        ? { kind: "play-listing", href: getAppStoreUrl("android") }
+        : { kind: "none" };
+    }
+
+    try {
+      const result = await nativeUpdateEnvironment.getAndroidAppUpdateInfo();
+
+      return getGooglePlayUpdateRoute(result);
+    } catch (error) {
+      logger.warning("Native Android app update check failed", { error });
+
+      return { kind: "none" };
+    }
+  }
+
+  try {
+    const result = await appUpdate.getAppUpdateInfo();
+
+    if (result.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
+      return { kind: "none" };
+    }
+
+    // The App Store can't install a version this iOS is too old for. When the
+    // device version is unknown, offer the store as before.
+    return isBelowMinimumIosVersion(result.minimumOsVersion, userAgent) === true
+      ? { kind: "ios-too-old" }
+      : { kind: "app-store" };
+  } catch (error) {
+    logger.warning("Native app update check failed", { error });
+
+    return { kind: "none" };
+  }
+}
+
+function getGooglePlayUpdateRoute(result: AppUpdateInfo): NativeUpdateRoute {
+  if (result.updateAvailability === AppUpdateAvailability.UPDATE_IN_PROGRESS) {
+    return { kind: "play-immediate" };
+  }
+
+  if (result.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
+    return { kind: "none" };
+  }
+
+  // Play has the update but won't run the in-app flow: send the user to the listing.
+  return result.immediateUpdateAllowed === true
+    ? { kind: "play-immediate" }
+    : { kind: "play-listing", href: getAppStoreUrl("android") };
+}
+
+/** `null` when the installer can't be determined, so no update route is guessed. */
 async function getAndroidUpdateSupport(
   nativeUpdateEnvironment: NativeUpdateEnvironmentPlugin,
-): Promise<AndroidUpdateSupport> {
+): Promise<AndroidUpdateSupport | null> {
   try {
     return await nativeUpdateEnvironment.getAndroidUpdateSupport();
   } catch (error) {
     logger.warning("Android update support check failed", { error });
 
-    return {
-      hasAvailableGooglePlayServices: false,
-      hasGooglePlayServices: false,
-      hasGooglePlayStore: false,
-      supportsGooglePlayInAppUpdates: false,
-      wasInstalledByGooglePlayStore: false,
-    };
+    return null;
   }
 }
 
@@ -195,43 +277,6 @@ function performAndroidImmediateUpdate(
     });
 
   return pendingAndroidImmediateUpdate;
-}
-
-function isNativeUpdateAvailable(result: AppUpdateInfo, platform: string): boolean {
-  if (
-    platform === "android" &&
-    result.updateAvailability === AppUpdateAvailability.UPDATE_IN_PROGRESS
-  ) {
-    return true;
-  }
-
-  if (result.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
-    return false;
-  }
-
-  if (platform === "android") {
-    return result.immediateUpdateAllowed === true;
-  }
-
-  return true;
-}
-
-function getAndroidImmediateUpdateReadiness(
-  result: AppUpdateInfo,
-): "ready" | "not-allowed" | "unavailable" {
-  if (result.updateAvailability === AppUpdateAvailability.UPDATE_IN_PROGRESS) {
-    return "ready";
-  }
-
-  if (result.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
-    return "unavailable";
-  }
-
-  if (result.immediateUpdateAllowed !== true) {
-    return "not-allowed";
-  }
-
-  return "ready";
 }
 
 function mapAppUpdateResult(result: AppUpdateResult): NativeAppUpdateResult {

@@ -50,7 +50,9 @@ interactions, not saved-expense outcomes.
 
 Add the literal name and trigger description to `analyticsEvents`, then call
 `trackEvent("event_name")` at the chosen boundary. Custom events intentionally
-accept **no properties**. Never interpolate names, IDs, URLs, amounts, plan prices,
+accept **no properties**. The one exception is the app version and platform
+context, sent only by events listed in `analyticsEventsWithAppContext` and
+revalidated at send time; do not add other fields to it. Never interpolate names, IDs, URLs, amounts, plan prices,
 receipt information, form values, codes, error messages, or user identities into
 an event name. Do not add an arbitrary property bag or load InsightFlare's remote
 SDK. A future property schema needs an explicit design decision and runtime

@@ -66,6 +66,7 @@
     "PARTY_MEMBERSHIP_TIMEOUT_MS": "10000",
     "PARTY_BOOST_SANDBOX_USER_ID": "vxRj5dpbDMoywVCZ5wj26Ewc2E7zWXpH",
     "REVENUECAT_PROJECT_ID": "proj4f8e1968",
+    "FORCE_UPDATE_UP_TO_VERSION": "",
   },
   "routes": [
     {

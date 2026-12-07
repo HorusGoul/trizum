@@ -20,8 +20,8 @@
   first-party client. UI code should call its domain methods instead of issuing
   raw requests to Worker routes.
 
-The first-party contract covers Party Boost, receipt extraction, Cloud Sync settings and Tricount
-imports. Shared runtime schemas live in `src/lib/api`; route definitions live in
+The first-party contract covers Party Boost, receipt extraction, Cloud Sync settings, Tricount
+imports, and the public app config used for [forced updates](./cloudflare.md#forced-updates). Shared runtime schemas live in `src/lib/api`; route definitions live in
 `api/contracts`. Cloud Sync's cache helpers retain the v1 local storage format
 and signed-out read behavior while delegating HTTP to the client. Tricount keeps
 its existing preview/production host selection and plain-text missing-key error.

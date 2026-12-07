@@ -273,3 +273,33 @@ test("requests rates with the party base and rejects a mismatched response base"
     ).exchangeRates.get("USD"),
   ).rejects.toThrow("base does not match");
 });
+
+test("app config uses the public transport and validates its response", async () => {
+  const publicFetch = vi.fn<typeof fetch>(async (input) => {
+    expect(new Request(input).url).toBe("https://trizum.test/api/app-config");
+
+    return Response.json({ forceUpdateUpToVersion: "1.15.0", latestVersion: "1.18.0" });
+  });
+
+  const privateFetch = vi.fn<typeof fetch>();
+
+  const client = createTrizumApiClient({
+    baseUrl: () => "https://trizum.test",
+    fetch: privateFetch,
+    publicFetch,
+  });
+
+  await expect(client.appConfig.get()).resolves.toEqual({
+    forceUpdateUpToVersion: "1.15.0",
+    latestVersion: "1.18.0",
+  });
+  expect(privateFetch).not.toHaveBeenCalled();
+  await expect(
+    createClient(async () =>
+      Response.json({ forceUpdateUpToVersion: "soon", latestVersion: "1.18.0" }),
+    ).appConfig.get(),
+  ).rejects.toBeInstanceOf(ZodError);
+  await expect(
+    createClient(async () => new Response(null, { status: 500 })).appConfig.get(),
+  ).rejects.toThrow("App config is unavailable");
+});

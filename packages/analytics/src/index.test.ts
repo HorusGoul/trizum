@@ -4,6 +4,7 @@ import {
   createAnalytics,
   MCP_HANDOFF_CAMPAIGN,
   hasPrivacySignal,
+  type AnalyticsAppContext,
   type AnalyticsEvent,
   type AnalyticsPayload,
 } from "./index.js";
@@ -273,6 +274,48 @@ describe("analytics collection", () => {
     for (const [, init] of fetch.mock.calls) {
       expect(init).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer" });
     }
+  });
+
+  it("sends only the validated app version and platform for app-context events", async () => {
+    const { client, payloads } = harness();
+    client.setEnabled(true, telemetryId);
+    client.page("/");
+    client.track("forced_update_shown", { appVersion: "1.15.0", platform: "android" });
+
+    // SAFETY: Deliberately smuggle extra keys and invalid values past the type to verify the runtime allowlist.
+    const unsafe = JSON.parse(
+      '{"appVersion":"1.15.0 Alice","platform":"windows","email":"alice@example.com"}',
+    ) as AnalyticsAppContext;
+
+    client.track("forced_update_requested", unsafe);
+    // SAFETY: Deliberately pass a non-string to verify only its validated text is sent, and a non-canonical version to verify it is dropped.
+    client.track(
+      "forced_update_requested",
+      JSON.parse('{"appVersion":["1.2.3"],"platform":"web"}') as AnalyticsAppContext,
+    );
+    client.track("forced_update_requested", { appVersion: "01.2.3", platform: "web" });
+    // SAFETY: Deliberately attach context to an event that accepts none to verify it is dropped.
+    client.track("party_pinned" as "forced_update_shown", {
+      appVersion: "1.15.0",
+      platform: "ios",
+    });
+    await client.flush();
+
+    expect(
+      payloads()
+        .slice(1)
+        .map(({ eventName, eventData }) => ({ eventName, eventData })),
+    ).toEqual([
+      {
+        eventName: "forced_update_shown",
+        eventData: { appVersion: "1.15.0", platform: "android" },
+      },
+      { eventName: "forced_update_requested", eventData: {} },
+      { eventName: "forced_update_requested", eventData: { appVersion: "1.2.3", platform: "web" } },
+      { eventName: "forced_update_requested", eventData: { platform: "web" } },
+      { eventName: "party_pinned", eventData: {} },
+    ]);
+    expect(JSON.stringify(payloads())).not.toMatch(/Alice|alice@example|windows/);
   });
 
   it("deduplicates router notifications but counts different documents using the same template", async () => {

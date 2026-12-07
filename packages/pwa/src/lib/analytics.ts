@@ -3,7 +3,9 @@ import {
   hasPrivacySignal,
   isAutomatedBrowser,
   type Analytics,
+  type AnalyticsAppContext,
   type AnalyticsEvent,
+  type AnalyticsEventWithAppContext,
 } from "@trizum/analytics";
 import { Capacitor } from "@capacitor/core";
 import type { DocHandle, DocumentId } from "@automerge/automerge-repo/slim";
@@ -140,6 +142,14 @@ export function captureAnalyticsCampaign(search: string) {
   client?.captureCampaign(search);
 }
 
-export function trackEvent(event: AnalyticsEvent) {
+export function trackEvent(event: Exclude<AnalyticsEvent, AnalyticsEventWithAppContext>) {
   client?.track(event);
+}
+
+/** For the few events that also send which app version and platform they came from. */
+export function trackEventWithAppContext(
+  event: AnalyticsEventWithAppContext,
+  context: AnalyticsAppContext,
+) {
+  client?.track(event, context);
 }

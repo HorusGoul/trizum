@@ -32,6 +32,11 @@ on an internal protocol: when upgrading the deployment, check the upstream
 and [collector](https://github.com/RavelloH/InsightFlare/blob/main/src/lib/edge/collector/collect.ts).
 Never fall back to executing the remote SDK.
 
+Custom events carry no properties, except that the events listed in
+`analyticsEventsWithAppContext` send the app version and platform. The forced
+update events need them to tell which builds are being blocked. The client checks
+both values against a fixed format before sending and drops anything else.
+
 Browser acquisition attribution accepts only the fixed labels in
 [`campaign.ts`](./src/campaign.ts). The client reconstructs the three approved
 UTM fields; it never forwards a raw query string. Attribution stays in memory

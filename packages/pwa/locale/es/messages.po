@@ -275,7 +275,7 @@ msgstr "Un miembro Premium está impulsando este grupo."
 msgid "A template with this name already exists"
 msgstr "Ya existe una plantilla con este nombre"
 
-#: src/routes/_home/route.tsx:143
+#: src/routes/_home/route.tsx:150
 #: src/routes/about/route.tsx:26
 msgid "About"
 msgstr "Acerca de"
@@ -355,7 +355,7 @@ msgstr "Añade gastos a este grupo para desbloquear totales, rankings y gasto in
 msgid "Add Google as a sign-in method"
 msgstr "Añadir Google como método de inicio de sesión"
 
-#: src/routes/_home/route.tsx:192
+#: src/routes/_home/route.tsx:199
 msgid "Add or create"
 msgstr "Añadir o crear"
 
@@ -516,7 +516,7 @@ msgstr "Archiva un grupo desde la pantalla de inicio cuando quieras despejar esp
 msgid "Archive participants who left to keep balances clean."
 msgstr "Archiva a los participantes que se fueron para mantener el balance limpio."
 
-#: src/routes/_home/route.tsx:262
+#: src/routes/_home/route.tsx:269
 msgid "Archive party"
 msgstr "Archivar grupo"
 
@@ -532,7 +532,7 @@ msgstr "Participantes archivados"
 msgid "Archived participants are still configured"
 msgstr "Los participantes archivados siguen configurados"
 
-#: src/routes/_home/route.tsx:125
+#: src/routes/_home/route.tsx:132
 msgid "Archived parties"
 msgstr "Grupos archivados"
 
@@ -835,7 +835,7 @@ msgstr "Los cambios se sincronizan automáticamente en todos tus dispositivos"
 msgid "ChatGPT and other agents"
 msgstr "ChatGPT y otros agentes"
 
-#: src/routes/_home/route.tsx:136
+#: src/routes/_home/route.tsx:143
 msgid "Check for updates"
 msgstr "Comprobar actualizaciones"
 
@@ -1243,7 +1243,7 @@ msgstr "No se ha podido importar este tricount"
 msgid "Create a custom template to enable this setting."
 msgstr "Crea una plantilla personalizada para activar esta opción."
 
-#: src/routes/_home/route.tsx:209
+#: src/routes/_home/route.tsx:216
 msgid "Create a new Party"
 msgstr "Crear un nuevo Grupo"
 
@@ -1454,6 +1454,10 @@ msgstr "Peso Dominicano"
 #: src/routes/party_.$partyId.continue.tsx:67
 msgid "Download on the App Store"
 msgstr "Descargar en el App Store"
+
+#: src/components/ForcedUpdateGate.tsx:129
+msgid "Download the newest version from wherever you got trizum, or from GitHub."
+msgstr "Descarga la versión más reciente desde donde conseguiste trizum o desde GitHub."
 
 #: src/lib/paymentMethods.ts:33
 #: src/lib/paymentMethods.ts:34
@@ -2188,7 +2192,7 @@ msgstr "Únete a {partyName} en trizum"
 msgid "Join {partyName} on trizum!"
 msgstr "¡Únete a {partyName} en trizum!"
 
-#: src/routes/_home/route.tsx:203
+#: src/routes/_home/route.tsx:210
 msgid "Join a Party"
 msgstr "Unirse a un Grupo"
 
@@ -2397,7 +2401,7 @@ msgstr "Gestionar Premium"
 msgid "Manage the participants list. Existing members can only be archived."
 msgstr "Gestiona la lista de participantes. Los miembros existentes solo pueden ser archivados."
 
-#: src/routes/_home/route.tsx:113
+#: src/routes/_home/route.tsx:120
 msgid "Manage trizum cloud"
 msgstr "Gestionar trizum cloud"
 
@@ -2444,7 +2448,7 @@ msgstr "Unidad de Inversión Mexicana"
 msgid "Mexican Peso"
 msgstr "Peso Mexicano"
 
-#: src/routes/_home/route.tsx:215
+#: src/routes/_home/route.tsx:222
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:41
 msgid "Migrate from Tricount"
 msgstr "Migrar desde Tricount"
@@ -2594,6 +2598,10 @@ msgstr "Nueva plantilla"
 #: src/routes/new/-components/NewPartyHeader.tsx:11
 msgid "New trizum"
 msgstr "Nuevo trizum"
+
+#: src/routes/_home/route.tsx:83
+msgid "New version available to download"
+msgstr "Nueva versión disponible para descargar"
 
 #: src/routes/new/route.tsx:194
 msgid "New Zealand Dollar"
@@ -2811,6 +2819,10 @@ msgstr "Abrir calculadora al enfocar campos de importe"
 msgid "Open GitHub Issues"
 msgstr "Abrir GitHub Issues"
 
+#: src/components/ForcedUpdateGate.tsx:155
+msgid "Open GitHub releases"
+msgstr "Abrir versiones en GitHub"
+
 #: src/lib/mcpMessages.ts:3
 msgid "Open in trizum"
 msgstr "Abrir en trizum"
@@ -2971,7 +2983,7 @@ msgstr "Grupo"
 msgid "Party actions"
 msgstr "Acciones del grupo"
 
-#: src/routes/_home/route.tsx:285
+#: src/routes/_home/route.tsx:292
 msgid "Party archived"
 msgstr "Grupo archivado"
 
@@ -3024,7 +3036,7 @@ msgstr "Clasificación del grupo"
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
 
-#: src/routes/_home/route.tsx:276
+#: src/routes/_home/route.tsx:283
 msgid "Party pinned"
 msgstr "Grupo fijado"
 
@@ -3052,7 +3064,7 @@ msgstr "Estadísticas del grupo"
 msgid "Party title, description and icon"
 msgstr "Título, descripción e icono del grupo"
 
-#: src/routes/_home/route.tsx:276
+#: src/routes/_home/route.tsx:283
 msgid "Party unpinned"
 msgstr "Grupo desfijado"
 
@@ -3174,7 +3186,7 @@ msgstr "Se requiere el número de teléfono"
 msgid "Phone number must be less than 20 characters"
 msgstr "El número de teléfono debe tener menos de 20 caracteres"
 
-#: src/routes/_home/route.tsx:256
+#: src/routes/_home/route.tsx:263
 msgid "Pin party"
 msgstr "Fijar grupo"
 
@@ -3324,7 +3336,7 @@ msgstr "Política de Privacidad"
 msgid "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 msgstr "Sondear, eludir o interferir con la seguridad, los controles de acceso, los límites de uso o las restricciones de las cuentas"
 
-#: src/routes/_home/route.tsx:90
+#: src/routes/_home/route.tsx:97
 msgid "Profile and app menu"
 msgstr "Menú de perfil y aplicación"
 
@@ -3408,7 +3420,7 @@ msgstr "Canjea tu oferta"
 msgid "Reference: 1 {currency} = {referenceValue} {partyCurrency} ({referenceDate}). You can enter the rate from your receipt."
 msgstr "Referencia: 1 {currency} = {referenceValue} {partyCurrency} ({referenceDate}). Puedes introducir el tipo de cambio de tu recibo."
 
-#: src/components/UpdateController.tsx:32
+#: src/components/UpdateController.tsx:77
 msgid "Reload"
 msgstr "Recargar"
 
@@ -3640,7 +3652,7 @@ msgstr "¿Configurar contraseña?"
 msgid "Set up your username, avatar, and preferences"
 msgstr "Configura tu nombre de usuario, avatar y preferencias"
 
-#: src/routes/_home/route.tsx:97
+#: src/routes/_home/route.tsx:104
 #: src/routes/party.$partyId/route.tsx:294
 #: src/routes/settings.tsx:141
 msgid "Settings"
@@ -3739,7 +3751,7 @@ msgid "Sign in to purchase or restore Premium across your devices."
 msgstr "Inicia sesión para comprar o restaurar Premium en tus dispositivos."
 
 #: src/components/CloudSyncDialogs.tsx:234
-#: src/routes/_home/route.tsx:115
+#: src/routes/_home/route.tsx:122
 msgid "Sign in to trizum cloud"
 msgstr "Iniciar sesión en trizum cloud"
 
@@ -4166,6 +4178,10 @@ msgstr "La aplicación móvil conserva en el dispositivo un registro de la final
 msgid "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinationCounterpartyName}</1> is owed by <2>{destinationDebtorName}</2>."
 msgstr "La nueva deuda está ahora en <0>{destinationPartyName}</0>, donde <2>{destinationDebtorName}</2> debe dinero a <1>{destinationCounterpartyName}</1>."
 
+#: src/components/ForcedUpdateGate.tsx:114
+msgid "The newest version of trizum needs a newer version of iOS."
+msgstr "La versión más reciente de trizum necesita una versión más nueva de iOS."
+
 #: src/components/PartyPendingComponent.tsx:32
 msgid "The party data hasn't synced to the sync server yet."
 msgstr "Los datos del grupo aún no se han sincronizado con el servidor."
@@ -4288,6 +4304,14 @@ msgstr "Este enlace de inicio de sesión no es válido o ha caducado. Solicita u
 msgid "This stops trizum cloud on this device. Your local data stays on this device."
 msgstr "Esto detiene trizum cloud en este dispositivo. Tus datos locales se quedan en este dispositivo."
 
+#: src/components/ForcedUpdateGate.tsx:126
+msgid "This version of trizum is no longer supported."
+msgstr "Esta versión de trizum ya no es compatible."
+
+#: src/components/ForcedUpdateGate.tsx:136
+msgid "This version of trizum is no longer supported. Update to the latest version to keep using the app."
+msgstr "Esta versión de trizum ya no es compatible. Actualiza a la última versión para seguir usando la app."
+
 #. Label for the timeframe filter on the party stats screen
 #: src/components/PartyStatsView.tsx:264
 msgid "Timeframe"
@@ -4388,7 +4412,7 @@ msgstr "Balance de trizum de {partyName}"
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965
-#: src/routes/_home/route.tsx:117
+#: src/routes/_home/route.tsx:124
 msgid "trizum cloud"
 msgstr "trizum cloud"
 
@@ -4488,12 +4512,16 @@ msgstr "Grivna Ucraniana"
 msgid "Unidad Previsional"
 msgstr "Unidad Previsional"
 
-#: src/routes/_home/route.tsx:256
+#: src/routes/_home/route.tsx:263
 msgid "Unpin party"
 msgstr "Desfijar grupo"
 
-#: src/components/UpdateController.tsx:30
-#: src/routes/_home/route.tsx:78
+#: src/components/ForcedUpdateGate.tsx:157
+msgid "Update"
+msgstr "Actualizar"
+
+#: src/components/UpdateController.tsx:75
+#: src/routes/_home/route.tsx:84
 msgid "Update available"
 msgstr "Actualización disponible"
 
@@ -4505,6 +4533,14 @@ msgstr "No se puede instalar la actualización ahora mismo."
 msgid "Update failed. Please try again."
 msgstr "No se ha podido actualizar. Inténtalo de nuevo."
 
+#: src/components/ForcedUpdateGate.tsx:104
+msgid "Update iOS first"
+msgstr "Actualiza iOS primero"
+
+#: src/components/ForcedUpdateGate.tsx:117
+msgid "Update iOS in Settings → General → Software Update, then update trizum from the App Store."
+msgstr "Actualiza iOS en Ajustes → General → Actualización de software y después actualiza trizum desde la App Store."
+
 #: src/lib/updateResultFeedback.ts:23
 msgid "Update is no longer available."
 msgstr "La actualización ya no está disponible."
@@ -4512,6 +4548,10 @@ msgstr "La actualización ya no está disponible."
 #: src/routes/reset-password.tsx:147
 msgid "Update password"
 msgstr "Actualizar contraseña"
+
+#: src/components/ForcedUpdateGate.tsx:106
+msgid "Update required"
+msgstr "Actualización necesaria"
 
 #: src/routes/party_.$partyId.who.tsx:150
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
@@ -4521,7 +4561,7 @@ msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gasto
 msgid "Updating expense..."
 msgstr "Actualizando gasto..."
 
-#: src/components/UpdateController.tsx:75
+#: src/components/UpdateController.tsx:158
 msgid "Updating trizum..."
 msgstr "Actualizando trizum..."
 

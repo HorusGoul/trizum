@@ -16,6 +16,45 @@ connected repository builds.
 
 Configure the [GitHub Actions secrets](#github-actions-secrets) before deploying.
 
+## Forced updates
+
+`FORCE_UPDATE_UP_TO_VERSION` in `wrangler.jsonc` `vars` keeps users close to
+the latest release. Set it to an `x.y.z` version and every web, iOS, and Android
+client at that version or older gets a full-screen screen it can't dismiss, but
+only when a newer version actually reaches that client. An empty or malformed
+value turns it off. The limit covers all platforms; PWA and mobile versions move
+together.
+
+`GET /api/app-config` returns the limit and `latestVersion`, the version the
+Worker was built from. The server never rejects old clients.
+
+Only the launch check can raise the screen, so it doesn't interrupt a session
+that is under way. Anything typed in the few seconds before the launch check
+finishes is lost when the screen comes up. The launch check is the first config fetch plus the first
+store check (native), or the first config fetch plus the first service worker
+update check, including a new worker that is still installing (web). If it
+hasn't finished within eight seconds, the app stays usable for the rest of that
+session, whatever was known by then. On the web the screen also needs
+`latestVersion` to be newer than the client, so a rollback or a redeploy of the
+same version blocks nobody. Later checks, when the app returns to the foreground, can only clear
+the screen. Offline or failed checks leave the app usable.
+
+The screen depends on how the client updates:
+
+- Web, App Store, and Google Play installs get an Update button.
+- Android installs from anywhere other than Google Play are asked to download
+  the newest version from wherever they got the app, with a link to GitHub. This
+  needs the `@trizum/mobile@<latestVersion>` GitHub release to have an `.apk`
+  attached; a release without one blocks nobody.
+- iPhones whose iOS is too old for the newest App Store version are asked to
+  update iOS first. The device version comes from the WebView user agent; if
+  it can't be read, they get the normal Update screen.
+
+To change the limit, edit the value and deploy the Worker. Only raise it to a
+version already live in the stores, with its APK attached to the GitHub
+release, or affected users have nothing to install. Set it back to `""` to turn
+it off. A dashboard edit of the variable is overwritten by the next deploy.
+
 ## AI invite browser fallback
 
 `trizum.app` serves both canonical party invites and the AI download/web handoff.
