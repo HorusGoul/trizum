@@ -144,6 +144,13 @@ function Home() {
                   </span>
                 </MenuItem>
 
+                <MenuItem href={{ to: "/onboarding" }}>
+                  <Icon icon="lucide.sparkles" width={20} height={20} className="mr-3" />
+                  <span className="h-3.5 leading-none">
+                    <Trans>Take a quick tour</Trans>
+                  </span>
+                </MenuItem>
+
                 <MenuItem href={{ to: "/about" }}>
                   <Icon icon="lucide.info" width={20} height={20} className="mr-3" />
                   <span className="h-3.5 leading-none">

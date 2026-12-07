@@ -2,6 +2,19 @@ import type { PartyList } from "#src/models/partyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, redirect } from "@trizum/router";
+import {
+  DEFAULT_ONBOARDING_VARIANT,
+  hasCompletedOnboarding,
+  shouldStartOnboarding,
+} from "#src/lib/onboardingState.ts";
+
+function redirectToOnboarding() {
+  return redirect({
+    to: "/onboarding",
+    search: { variant: DEFAULT_ONBOARDING_VARIANT, clean: true },
+    replace: true,
+  });
+}
 
 // The shortcut is for a launch on the home screen. Launched anywhere else, the home screen
 // is only what Back leads to, and must not send the user away again.
@@ -23,6 +36,9 @@ export const Route = createFileRoute("/_home/")({
     const partyListId = localStorage.getItem("partyListId");
 
     if (!partyListId || !isValidDocumentId(partyListId)) {
+      // A device that has never opened a party list is a first launch.
+      if (!hasCompletedOnboarding()) throw redirectToOnboarding();
+
       return;
     }
 
@@ -36,6 +52,9 @@ export const Route = createFileRoute("/_home/")({
     }
 
     const { openLastPartyOnLaunch, lastOpenedPartyId, parties } = partyList;
+
+    // A profile that was used before is not a first launch, even with no party in it now.
+    if (shouldStartOnboarding(partyList)) throw redirectToOnboarding();
 
     if (
       openLastPartyOnLaunch &&

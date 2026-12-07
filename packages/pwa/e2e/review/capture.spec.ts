@@ -67,6 +67,10 @@ async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
 }
 
 const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void>> = {
+  "onboarding-story": async ({ harness }) => harness.goto("/onboarding?variant=story&clean=true"),
+  "onboarding-wizard": async ({ harness }) => harness.goto("/onboarding?variant=wizard&clean=true"),
+  "onboarding-sandbox": async ({ harness }) =>
+    harness.goto("/onboarding?variant=sandbox&clean=true"),
   "home-empty": async ({ harness }) => harness.gotoHome(),
   home: async ({ harness }) => harness.gotoHome(),
   "home-menu": async ({ page, harness }) => {

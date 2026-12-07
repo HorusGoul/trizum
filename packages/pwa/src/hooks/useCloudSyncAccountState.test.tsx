@@ -196,3 +196,100 @@ afterEach(async () => {
   localStorage.clear();
   vi.restoreAllMocks();
 });
+
+it("reports sync as synced only once the cloud settings point at this device's list, and retries failures", async () => {
+  const source = partyList();
+  vi.mocked(fetchLinkedAuthAccounts).mockResolvedValue([]);
+  vi.mocked(fetchCloudUserSettings).mockRejectedValueOnce(new Error("Offline server"));
+
+  let account!: ReturnType<typeof useCloudSyncAccountState>;
+  const isSignInSuccessVisibleRef = { current: false };
+  const onCloudDataActivated = vi.fn<(shouldDelay: boolean) => void>();
+
+  function Harness() {
+    account = useCloudSyncAccountState({
+      isOffline: false,
+      isSignInSuccessVisibleRef,
+      onCloudDataActivated,
+      partyList: source,
+      userId: "sync-status-user",
+    });
+
+    return null;
+  }
+
+  const container = document.createElement("div");
+  const root = createRoot(container);
+
+  try {
+    await act(async () =>
+      root.render(
+        <RepoContext value={repo}>
+          <Harness />
+        </RepoContext>,
+      ),
+    );
+
+    expect(account.syncStatus).toBe("failed");
+    expect(account.hasAccountStateError).toBe(true);
+    expect(account.isAccountStateResolved).toBe(true);
+
+    vi.mocked(fetchCloudUserSettings).mockResolvedValue({
+      settings: { partyListDocumentId: source.id, updatedAt: 123 },
+    });
+
+    await act(async () => account.retryAccountState());
+
+    expect(fetchCloudUserSettings).toHaveBeenCalledTimes(2);
+    expect(account.syncStatus).toBe("synced");
+    expect(account.hasAccountStateError).toBe(false);
+    expect(account.cloudSettings?.partyListDocumentId).toBe(source.id);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it("keeps sync pending while another cloud list waits for the user's choice", async () => {
+  const source = partyList();
+  const destination = partyList();
+  vi.mocked(fetchLinkedAuthAccounts).mockResolvedValue([]);
+  vi.mocked(fetchCloudUserSettings).mockResolvedValue({
+    settings: { partyListDocumentId: destination.id, updatedAt: 123 },
+  });
+  readDocument.mockResolvedValue(destination);
+
+  let account!: ReturnType<typeof useCloudSyncAccountState>;
+  const isSignInSuccessVisibleRef = { current: false };
+  const onCloudDataActivated = vi.fn<(shouldDelay: boolean) => void>();
+
+  function Harness() {
+    account = useCloudSyncAccountState({
+      isOffline: false,
+      isSignInSuccessVisibleRef,
+      onCloudDataActivated,
+      partyList: source,
+      userId: "switch-user",
+    });
+
+    return null;
+  }
+
+  const container = document.createElement("div");
+  const root = createRoot(container);
+
+  try {
+    await act(async () =>
+      root.render(
+        <RepoContext value={repo}>
+          <Harness />
+        </RepoContext>,
+      ),
+    );
+
+    // The source list has a username, so the user is asked which data to keep.
+    expect(account.isCloudSyncSwitchOpen).toBe(true);
+    expect(account.syncStatus).toBe("pending");
+  } finally {
+    await act(async () => root.unmount());
+  }
+});

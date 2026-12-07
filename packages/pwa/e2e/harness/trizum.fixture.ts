@@ -356,11 +356,23 @@ export function createBrowserHarness(page: Page): BrowserHarness {
 
 export const test = base.extend<{
   harness: BrowserHarness;
+  /**
+   * Starts every page as a device that already finished onboarding, so `/` opens the home
+   * screen. Onboarding specs turn it off to see a first launch.
+   */
+  onboardingCompleted: boolean;
 }>({
-  context: async ({ context }, applyContext) => {
+  onboardingCompleted: [true, { option: true }],
+  context: async ({ context, onboardingCompleted }, applyContext) => {
     await context.route(isSentryUrl, async (route) => {
       await route.abort();
     });
+
+    if (onboardingCompleted) {
+      await context.addInitScript(() => {
+        window.localStorage.setItem("trizum:onboardingCompleted", "true");
+      });
+    }
 
     await applyContext(context);
   },

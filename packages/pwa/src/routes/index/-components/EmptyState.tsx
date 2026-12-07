@@ -67,14 +67,25 @@ export function EmptyState() {
           </span>
         </CardLink>
 
-        <ButtonLink
-          href={{ to: "/migrate/tricount" }}
-          size="sm"
-          className="w-auto gap-2 px-4 font-medium text-neutral-600 dark:text-neutral-400"
-        >
-          <Icon icon="lucide.import" width={18} height={18} />
-          <Trans>Import from Tricount</Trans>
-        </ButtonLink>
+        <div className="flex flex-wrap justify-center gap-1">
+          <ButtonLink
+            href={{ to: "/migrate/tricount" }}
+            size="sm"
+            className="w-auto gap-2 px-4 font-medium text-neutral-600 dark:text-neutral-400"
+          >
+            <Icon icon="lucide.import" width={18} height={18} />
+            <Trans>Import from Tricount</Trans>
+          </ButtonLink>
+          {/* Compact screens reach the tour from the app menu, so the actions still fit. */}
+          <ButtonLink
+            href={{ to: "/onboarding" }}
+            size="sm"
+            className="w-auto gap-2 px-4 font-medium text-neutral-600 dark:text-neutral-400 [@media(max-height:720px)]:hidden"
+          >
+            <Icon icon="lucide.sparkles" width={18} height={18} />
+            <Trans>Take a quick tour</Trans>
+          </ButtonLink>
+        </div>
       </div>
     </main>
   );
