@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 interface NewPartyDetails {
   name: string;
+  /** The creator first, then anyone else to add now. */
   participants: readonly [string, ...string[]];
 }
 
@@ -9,27 +10,27 @@ export class NewTrizumPage {
   readonly page: Page;
   readonly heading: Locator;
   readonly nameField: Locator;
+  readonly addDescriptionButton: Locator;
   readonly descriptionField: Locator;
-  readonly participantNames: Locator;
-  readonly newParticipantNameField: Locator;
-  readonly addParticipantButton: Locator;
-  readonly saveButton: Locator;
+  readonly creatorNameField: Locator;
+  readonly friendNameField: Locator;
+  readonly addFriendButton: Locator;
+  readonly addedPeople: Locator;
+  readonly createButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole("heading", { name: "New trizum" });
-    this.nameField = page.getByRole("textbox", { name: /^Name$/ });
+    this.nameField = page.getByRole("textbox", { name: /^Party name$/ });
+    this.addDescriptionButton = page.getByRole("button", { name: "Add a description" });
     this.descriptionField = page.getByRole("textbox", { name: /^Description$/ });
-    this.participantNames = page.getByRole("textbox", {
-      name: /^Participant name$/,
-    });
-    this.newParticipantNameField = page.getByRole("textbox", {
-      name: /^New participant name$/,
-    });
-    this.addParticipantButton = page.getByRole("button", {
-      name: "Add participant",
-    });
-    this.saveButton = page.getByRole("button", { name: "Save" });
+    this.creatorNameField = page.getByRole("textbox", { name: /^Your name$/ });
+    this.friendNameField = page.getByRole("textbox", { name: /^Add a friend$/ });
+    this.addFriendButton = page.getByRole("button", { name: "Add friend" });
+    this.addedPeople = page
+      .getByRole("list", { name: "People in this party" })
+      .getByRole("listitem");
+    this.createButton = page.getByRole("button", { name: "Create party" });
   }
 
   async expectLoaded() {
@@ -37,24 +38,27 @@ export class NewTrizumPage {
     await expect(this.heading).toBeVisible();
   }
 
+  async fillDescription(description: string) {
+    await this.addDescriptionButton.click();
+    await this.descriptionField.fill(description);
+  }
+
   async createParty({ name, participants }: NewPartyDetails) {
-    const [creatorName, ...otherParticipants] = participants;
+    const [creatorName, ...friends] = participants;
 
     await this.nameField.fill(name);
-    await this.participantNames.first().fill(creatorName);
+    await this.creatorNameField.fill(creatorName);
 
-    for (const participant of otherParticipants) {
-      const participantCount = await this.participantNames.count();
-
-      await this.newParticipantNameField.fill(participant);
-      await this.addParticipantButton.click();
-      await expect(this.participantNames).toHaveCount(participantCount + 1);
+    for (const [index, friend] of friends.entries()) {
+      await this.friendNameField.fill(friend);
+      await this.addFriendButton.click();
+      await expect(this.addedPeople).toHaveCount(index + 1);
     }
 
-    await this.saveButton.click();
+    await this.createButton.click();
   }
 
   async save() {
-    await this.saveButton.click();
+    await this.createButton.click();
   }
 }

@@ -18,7 +18,6 @@ export const defaultParticipants = {
 export const createPartyActivationScenario = {
   partyName: "Harness road trip",
   participants: ["Morgan", "Riley", "Taylor"],
-  selectedParticipantName: "Riley",
 } as const;
 
 export const expenseEntryJourney = {

@@ -10,11 +10,23 @@ import { usePartyParticipants } from "#src/hooks/usePartyParticipants.js";
 import { guardPartyExists } from "#src/lib/guards.js";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
+import { AppTextField } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import { Suspense, useId, useState } from "react";
+import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
+import { useRepo } from "#src/lib/automerge/useRepo.ts";
+import {
+  joinPartyAsNewParticipant,
+  JoinPartyValidationError,
+  type PendingPartyJoin,
+} from "#src/lib/joinParty.ts";
+import { createProfileParticipant } from "#src/lib/createParty.ts";
+import { markOnboardingCompleted } from "#src/lib/onboardingState.ts";
+import { validatePartyParticipantName } from "#src/lib/validation.ts";
+import type { Party } from "#src/models/party.ts";
+import { Suspense, useId, useRef, useState, type ReactNode } from "react";
 import { Radio, RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
 
@@ -42,13 +54,30 @@ interface WhoFormValues {
   participantId: string;
 }
 
+/** The choice for someone not on the list yet. Participant IDs are UUIDs, so it never clashes. */
+const NEW_PARTICIPANT = "new-participant";
+
 function Who() {
   const params = Route.useParams();
   const search = Route.useSearch();
+  const repo = useRepo();
   const { party, setParticipantDetails } = useParty(params.partyId);
+
+  // SAFETY: useParty above already rejected a malformed ID and loaded this party document.
+  const [, partyHandle] = useSuspenseDocument<Party>(params.partyId as Party["id"], {
+    required: true,
+  });
+
   const { partyList, partyListHandle, addPartyToList } = usePartyList();
   const navigate = useNavigate();
   const partyName = party.name;
+  const newNameInputId = useId();
+  const [newName, setNewName] = useState(() => partyList.username.trim());
+  const [isNewNameTouched, setIsNewNameTouched] = useState(false);
+  const newNameError = validatePartyParticipantName(newName);
+  // Set synchronously, so a second tap cannot add the user twice.
+  const isJoiningRef = useRef(false);
+  const pendingJoinRef = useRef<PendingPartyJoin | null>(null);
 
   const [needsToJoin] = useState(
     () =>
@@ -56,31 +85,7 @@ function Who() {
       partyList.participantInParties?.[party.id] === undefined,
   );
 
-  function onSaveSettings(values: WhoFormValues) {
-    const participant = party.participants[values.participantId];
-    const participantName = participant.name;
-    const currentPartyList = partyListHandle.doc();
-    const previousParticipantId = currentPartyList.participantInParties?.[party.id];
-
-    const isJoining =
-      currentPartyList.parties[party.id] !== true || previousParticipantId === undefined;
-
-    addPartyToList(party.id, participant.id);
-
-    if (isJoining) {
-      trackEvent("party_joined");
-      setParticipantDetails(participant.id, {
-        phone: partyList.phone,
-        paymentMethods: partyList.paymentMethods ? { ...partyList.paymentMethods } : undefined,
-        avatarId: partyList.avatarId,
-      });
-
-      toast.success(t({ message: `Welcome to the party, ${participantName}!` }));
-    } else {
-      if (previousParticipantId !== participant.id) trackEvent("party_participant_switched");
-      toast.success(t({ message: `You're now seeing the party as ${participantName}` }));
-    }
-
+  function leave() {
     if (search.redirectTo) {
       void navigate({ href: search.redirectTo, replace: true });
 
@@ -90,12 +95,106 @@ function Who() {
     void navigate({ to: "..", replace: true });
   }
 
+  async function joinAsNewParticipant() {
+    if (isJoiningRef.current) return;
+
+    if (newNameError) {
+      setIsNewNameTouched(true);
+      document.getElementById(newNameInputId)?.focus();
+
+      return;
+    }
+
+    isJoiningRef.current = true;
+
+    try {
+      const joined = await joinPartyAsNewParticipant({
+        repo,
+        partyHandle,
+        partyListHandle,
+        name: newName,
+        pendingJoinRef,
+      });
+
+      const participantName = joined.name;
+
+      markOnboardingCompleted();
+      toast.success(t({ message: `Welcome to the party, ${participantName}!` }));
+      leave();
+    } catch (error) {
+      if (error instanceof JoinPartyValidationError) {
+        setIsNewNameTouched(true);
+
+        return;
+      }
+
+      toast.error(t`Could not join the party`);
+    } finally {
+      isJoiningRef.current = false;
+    }
+  }
+
+  async function onSaveSettings(values: WhoFormValues) {
+    if (values.participantId === NEW_PARTICIPANT) {
+      await joinAsNewParticipant();
+
+      return;
+    }
+
+    if (isJoiningRef.current) return;
+
+    const participant = party.participants[values.participantId];
+    const participantName = participant.name;
+    const currentPartyList = partyListHandle.doc();
+    const previousParticipantId = currentPartyList.participantInParties?.[party.id];
+
+    const isJoining =
+      currentPartyList.parties[party.id] !== true || previousParticipantId === undefined;
+
+    isJoiningRef.current = true;
+
+    try {
+      if (isJoining) {
+        const detached = createProfileParticipant(
+          participant.id,
+          participantName,
+          currentPartyList,
+        );
+
+        setParticipantDetails(participant.id, {
+          phone: detached.phone,
+          paymentMethods: detached.paymentMethods,
+          avatarId: detached.avatarId,
+        });
+        await repo.flush([partyHandle.documentId]);
+      }
+
+      addPartyToList(party.id, participant.id);
+      await repo.flush([partyListHandle.documentId]);
+
+      if (isJoining) {
+        trackEvent("party_joined");
+        markOnboardingCompleted();
+        toast.success(t({ message: `Welcome to the party, ${participantName}!` }));
+      } else {
+        if (previousParticipantId !== participant.id) trackEvent("party_participant_switched");
+        toast.success(t({ message: `You're now seeing the party as ${participantName}` }));
+      }
+
+      leave();
+    } catch {
+      toast.error(t`Could not join the party`);
+    } finally {
+      isJoiningRef.current = false;
+    }
+  }
+
   const form = useForm({
     defaultValues: {
       participantId: partyList.participantInParties?.[party.id] ?? "",
     },
-    onSubmit: ({ value }) => {
-      onSaveSettings(value);
+    onSubmit: async ({ value }) => {
+      await onSaveSettings(value);
     },
   });
 
@@ -163,44 +262,77 @@ function Who() {
               className="flex flex-col gap-2"
             >
               {participants.map((participant) => (
-                <Radio
-                  key={participant.id}
-                  value={participant.id}
-                  className={({ isFocusVisible, isSelected, isPressed }) =>
-                    cn(
-                      "surface group relative flex cursor-default rounded-2xl px-4 py-3 outline-hidden transition-colors",
-                      isSelected && "ring-2 ring-accent-500 ring-inset dark:ring-accent-400",
-                      isFocusVisible &&
-                        "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-100 dark:ring-accent-400 dark:ring-offset-black",
-                      isPressed && "bg-neutral-50 dark:bg-neutral-800",
-                    )
-                  }
-                >
-                  {({ isSelected }) => (
-                    <div className="flex w-full items-center justify-between gap-3">
-                      <div className="flex shrink-0 items-center">
-                        <Icon
-                          icon={isSelected ? "lucide.circle-check" : "lucide.circle"}
-                          className={
-                            isSelected
-                              ? "text-accent-500 dark:text-accent-400"
-                              : "text-neutral-400 dark:text-neutral-500"
-                          }
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col">
-                        <div className="text-lg font-semibold">{participant.name}</div>
-                      </div>
-                    </div>
-                  )}
-                </Radio>
+                <ParticipantRadio key={participant.id} value={participant.id}>
+                  {participant.name}
+                </ParticipantRadio>
               ))}
+
+              {needsToJoin ? (
+                <ParticipantRadio value={NEW_PARTICIPANT}>
+                  <Trans>I'm not on this list — add myself</Trans>
+                </ParticipantRadio>
+              ) : null}
             </RadioGroup>
           )}
         </form.Field>
+
+        <form.Subscribe selector={(state) => state.values.participantId}>
+          {(participantId) =>
+            participantId === NEW_PARTICIPANT ? (
+              <div className="surface flex flex-col gap-2 rounded-2xl p-4">
+                <AppTextField
+                  id={newNameInputId}
+                  label={t`Your name`}
+                  description={t`Everyone in the party will see this name`}
+                  value={newName}
+                  onChange={setNewName}
+                  onBlur={() => setIsNewNameTouched(true)}
+                  autoComplete="name"
+                  errorMessage={isNewNameTouched ? (newNameError ?? undefined) : undefined}
+                  isInvalid={isNewNameTouched && newNameError !== null}
+                />
+              </div>
+            ) : null
+          }
+        </form.Subscribe>
       </form>
 
       <div className="h-16 shrink-0" />
     </div>
+  );
+}
+
+function ParticipantRadio({ value, children }: { value: string; children: ReactNode }) {
+  return (
+    <Radio
+      value={value}
+      className={({ isFocusVisible, isSelected, isPressed }) =>
+        cn(
+          "surface group relative flex cursor-default rounded-2xl px-4 py-3 outline-hidden transition-colors",
+          isSelected && "ring-2 ring-accent-500 ring-inset dark:ring-accent-400",
+          isFocusVisible &&
+            "ring-2 ring-accent-500 ring-offset-2 ring-offset-neutral-100 dark:ring-accent-400 dark:ring-offset-black",
+          isPressed && "bg-neutral-50 dark:bg-neutral-800",
+        )
+      }
+    >
+      {({ isSelected }) => (
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex shrink-0 items-center">
+            <Icon
+              icon={isSelected ? "lucide.circle-check" : "lucide.circle"}
+              className={
+                isSelected
+                  ? "text-accent-500 dark:text-accent-400"
+                  : "text-neutral-400 dark:text-neutral-500"
+              }
+            />
+          </div>
+          <div className="flex flex-1 flex-col">
+            <div className="text-lg font-semibold">{children}</div>
+          </div>
+        </div>
+      )}
+    </Radio>
   );
 }

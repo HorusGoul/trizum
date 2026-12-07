@@ -101,6 +101,10 @@ msgstr "Los datos de {methodName} deben tener 1000 caracteres como máximo."
 msgid "{name}"
 msgstr "{name}"
 
+#: src/components/onboarding/OnboardingSignInStep.tsx:513
+msgid "{participantCount, plural, one {# person} other {# people}}"
+msgstr "{participantCount, plural, one {# persona} other {# personas}}"
+
 #: src/components/ExpenseCurrencyFields.tsx:50
 msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} por 1 {currency}"
@@ -165,6 +169,10 @@ msgstr "$Cashtag o enlace de Cash App"
 msgid "1 {currency} = {rate} {partyCurrency}"
 msgstr "1 {currency} = {rate} {partyCurrency}"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:244
+msgid "1 transfer"
+msgstr "1 transferencia"
+
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:9
 msgid "1. Acceptance of These Terms"
 msgstr "1. Aceptación de estos Términos"
@@ -216,6 +224,10 @@ msgstr "2. Qué hace trizum"
 #: src/routes/privacy-policy.tsx:287
 msgid "2.1 Legal Bases for Advertising"
 msgstr "2.1 Bases jurídicas para la publicidad"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:237
+msgid "3 people"
+msgstr "3 personas"
 
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:56
 msgid "3. Accounts, Devices, and Group Access"
@@ -275,7 +287,7 @@ msgstr "Un miembro Premium está impulsando este grupo."
 msgid "A template with this name already exists"
 msgstr "Ya existe una plantilla con este nombre"
 
-#: src/routes/_home/route.tsx:150
+#: src/routes/_home/route.tsx:157
 #: src/routes/about/route.tsx:26
 msgid "About"
 msgstr "Acerca de"
@@ -324,7 +336,7 @@ msgstr "Activo en este dispositivo"
 msgid "Ad-free for you"
 msgstr "Sin anuncios para ti"
 
-#: src/routes/new/route.tsx:346
+#: src/lib/currencies.ts:366
 msgid "ADB Unit of Account"
 msgstr "Unidad de Cuenta del BAsD"
 
@@ -333,6 +345,16 @@ msgstr "Unidad de Cuenta del BAsD"
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:266
 msgid "Add"
 msgstr "Sumar"
+
+#: src/components/PartyCreationComposer.tsx:235
+msgid "Add a description"
+msgstr "Añadir una descripción"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:362
+#: src/components/PartyCreationComposer.tsx:292
+#: src/components/PartyCreationComposer.tsx:293
+msgid "Add a friend"
+msgstr "Añadir a alguien"
 
 #: src/routes/party.$partyId/-components/ExpenseLog.tsx:121
 #: src/routes/party.$partyId/-components/ExpenseLog.tsx:134
@@ -351,15 +373,27 @@ msgstr "Añade los detalles del gasto para empezar"
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Añade gastos a este grupo para desbloquear totales, rankings y gasto individual."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:388
+#: src/components/PartyCreationComposer.tsx:313
+msgid "Add friend"
+msgstr "Añadir persona"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:340
+msgid "Add friends (optional)"
+msgstr "Añade amigos (opcional)"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:317
+msgid "Add friends now or share an invite link later."
+msgstr "Añade amigos ahora o comparte un enlace de invitación más tarde."
+
 #: src/components/CloudSyncAccountSettings.tsx:56
 msgid "Add Google as a sign-in method"
 msgstr "Añadir Google como método de inicio de sesión"
 
-#: src/routes/_home/route.tsx:199
+#: src/routes/_home/route.tsx:206
 msgid "Add or create"
 msgstr "Añadir o crear"
 
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:110
 #: src/routes/party_.$partyId.settings/-components/NewPartyParticipantInput.tsx:48
 msgid "Add participant"
 msgstr "Añadir participante"
@@ -374,9 +408,17 @@ msgstr "Añadir inicio de sesión con contraseña"
 msgid "Add payment method"
 msgstr "Añadir método de pago"
 
+#: src/components/PartyCreationComposer.tsx:249
+msgid "Add people now or share an invite link later."
+msgstr "Añade gente ahora o comparte un enlace de invitación más tarde."
+
 #: src/components/PaymentMethodsEditor.tsx:30
 msgid "Add the ways people can pay you. These details are shared with everyone in your groups."
 msgstr "Añade las formas en las que pueden pagarte. Estos datos se comparten con todos los participantes de tus Grupos."
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:188
+msgid "Add what you paid and trizum works out everyone's share instantly."
+msgstr "Añade lo que has pagado y trizum calcula al instante la parte de cada uno."
 
 #: src/routes/index/-components/ProfileSetupCard.tsx:16
 msgid "Add your name so others know who you are and how to pay you"
@@ -394,7 +436,7 @@ msgstr "Añadiendo gasto..."
 msgid "AdMob may create a pseudonymous Publisher First-Party ID that recognizes a device within our apps when third-party identifiers are unavailable. We do not connect Firebase Analytics, user-insight surveys, trizum account identifiers, or expense data to this identifier, and we disable optional third-party identifier sharing."
 msgstr "AdMob puede crear un ID propio del editor seudónimo que reconoce un dispositivo dentro de nuestras aplicaciones cuando los identificadores de terceros no están disponibles. No vinculamos Firebase Analytics, encuestas de información de usuarios, identificadores de cuentas de trizum ni datos de gastos con este identificador, y desactivamos el intercambio opcional de identificadores de terceros."
 
-#: src/routes/new/route.tsx:203
+#: src/lib/currencies.ts:223
 msgid "Afghan Afghani"
 msgstr "Afgani Afgano"
 
@@ -406,11 +448,16 @@ msgstr "Después de instalar la app, vuelve a abrir esta invitación para unirte
 msgid "After the free trial, {price} is charged automatically until canceled."
 msgstr "Tras la prueba gratuita, se cobrarán {price} automáticamente hasta que canceles."
 
-#: src/routes/new/route.tsx:204
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:513
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:468
+msgid "Airport taxi"
+msgstr "Taxi al aeropuerto"
+
+#: src/lib/currencies.ts:224
 msgid "Albanian Lek"
 msgstr "Lek Albanés"
 
-#: src/routes/new/route.tsx:238
+#: src/lib/currencies.ts:258
 msgid "Algerian Dinar"
 msgstr "Dinar Argelino"
 
@@ -422,6 +469,16 @@ msgstr "Alinea el código QR aquí"
 msgid "All active participants, including people added in the future."
 msgstr "Todos los participantes activos, incluidas las personas que se añadan en el futuro."
 
+#: src/components/PartyDetailsControls.tsx:101
+msgid "All currencies"
+msgstr "Todas las monedas"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:596
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:243
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:539
+msgid "All even"
+msgstr "Cuentas claras"
+
 #: src/components/ExpenseEditorValidationStatus.tsx:133
 msgid "All expense checks passed"
 msgstr "Todas las comprobaciones del gasto se han superado"
@@ -429,6 +486,10 @@ msgstr "Todas las comprobaciones del gasto se han superado"
 #: src/components/PartyStatsView.tsx:188
 msgid "All time"
 msgstr "Todo el tiempo"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:331
+msgid "Already have an account? Sign in"
+msgstr "¿Ya tienes una cuenta? Inicia sesión"
 
 #: src/routes/party_.$partyId.continue.tsx:147
 msgid "Already have trizum? Open your group"
@@ -476,13 +537,17 @@ msgstr "y"
 msgid "and its"
 msgstr "así como su"
 
-#: src/routes/new/route.tsx:207
+#: src/lib/currencies.ts:227
 msgid "Angolan Kwanza"
 msgstr "Kwanza Angoleño"
 
 #: src/components/PremiumPaywall.tsx:381
 msgid "Annual"
 msgstr "Anual"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:199
+msgid "Any currency. Zero awkward math."
+msgstr "Cualquier moneda. Cero cuentas incómodas."
 
 #: src/components/PremiumCodeRedemption.tsx:135
 msgid "App Store"
@@ -516,7 +581,7 @@ msgstr "Archiva un grupo desde la pantalla de inicio cuando quieras despejar esp
 msgid "Archive participants who left to keep balances clean."
 msgstr "Archiva a los participantes que se fueron para mantener el balance limpio."
 
-#: src/routes/_home/route.tsx:269
+#: src/routes/_home/route.tsx:276
 msgid "Archive party"
 msgstr "Archivar grupo"
 
@@ -544,19 +609,18 @@ msgstr "Grupos archivados"
 msgid "Archived parties live here until you restore them to the home screen."
 msgstr "Los grupos archivados se quedan aquí hasta que los restaures al inicio."
 
-#: src/routes/new/route.tsx:208
+#: src/lib/currencies.ts:228
 msgid "Argentine Peso"
 msgstr "Peso Argentino"
 
-#: src/routes/new/route.tsx:205
+#: src/lib/currencies.ts:225
 msgid "Armenian Dram"
 msgstr "Dram Armenio"
 
-#: src/routes/new/route.tsx:209
+#: src/lib/currencies.ts:229
 msgid "Aruban Florin"
 msgstr "Florín Arubeño"
 
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:35
 #: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:37
 msgid "At least one participant is required"
 msgstr "Se requiere al menos un participante"
@@ -570,7 +634,7 @@ msgstr "Vista previa del adjunto"
 msgid "Attachments"
 msgstr "Adjuntos"
 
-#: src/routes/new/route.tsx:177
+#: src/lib/currencies.ts:197
 msgid "Australian Dollar"
 msgstr "Dólar Australiano"
 
@@ -582,6 +646,10 @@ msgstr "Error de autenticación"
 #: src/components/CloudSyncSettingsView.tsx:514
 #: src/components/CloudSyncSettingsView.tsx:539
 #: src/components/CloudSyncSettingsView.tsx:550
+#: src/components/onboarding/OnboardingSignInStep.tsx:190
+#: src/components/onboarding/OnboardingSignInStep.tsx:198
+#: src/components/onboarding/OnboardingSignInStep.tsx:236
+#: src/components/onboarding/OnboardingSignInStep.tsx:241
 msgid "Authentication failed"
 msgstr "No se pudo autenticar"
 
@@ -606,9 +674,13 @@ msgstr "Avatar eliminado"
 msgid "Avatar updated successfully"
 msgstr "Avatar actualizado correctamente"
 
-#: src/routes/new/route.tsx:210
+#: src/lib/currencies.ts:230
 msgid "Azerbaijani Manat"
 msgstr "Manat Azerbaiyano"
+
+#: src/components/onboarding/prototypes/OnboardingChrome.tsx:159
+msgid "Back"
+msgstr "Atrás"
 
 #: src/routes/archived.tsx:106
 msgid "Back to home"
@@ -626,11 +698,11 @@ msgstr "Volver a iniciar sesión"
 msgid "Backspace"
 msgstr "Retroceso"
 
-#: src/routes/new/route.tsx:220
+#: src/lib/currencies.ts:240
 msgid "Bahamian Dollar"
 msgstr "Dólar Bahameño"
 
-#: src/routes/new/route.tsx:214
+#: src/lib/currencies.ts:234
 msgid "Bahraini Dinar"
 msgstr "Dinar Bareiní"
 
@@ -647,7 +719,7 @@ msgstr "Balance, Menor Primero"
 msgid "Balances"
 msgstr "Balance"
 
-#: src/routes/new/route.tsx:213
+#: src/lib/currencies.ts:233
 msgid "Bangladeshi Taka"
 msgstr "Taka Bangladesí"
 
@@ -655,23 +727,23 @@ msgstr "Taka Bangladesí"
 msgid "Bank transfer"
 msgstr "Transferencia bancaria"
 
-#: src/routes/new/route.tsx:212
+#: src/lib/currencies.ts:232
 msgid "Barbadian Dollar"
 msgstr "Dólar de Barbados"
 
-#: src/routes/new/route.tsx:223
+#: src/lib/currencies.ts:243
 msgid "Belarusian Ruble"
 msgstr "Rublo Bielorruso"
 
-#: src/routes/new/route.tsx:224
+#: src/lib/currencies.ts:244
 msgid "Belize Dollar"
 msgstr "Dólar Beliceño"
 
-#: src/routes/new/route.tsx:216
+#: src/lib/currencies.ts:236
 msgid "Bermudan Dollar"
 msgstr "Dólar Bermudeño"
 
-#: src/routes/new/route.tsx:221
+#: src/lib/currencies.ts:241
 msgid "Bhutanese Ngultrum"
 msgstr "Ngultrum Butanés"
 
@@ -693,11 +765,11 @@ msgstr "En blanco"
 msgid "Blank expense"
 msgstr "Gasto en blanco"
 
-#: src/routes/new/route.tsx:218
+#: src/lib/currencies.ts:238
 msgid "Bolivian Boliviano"
 msgstr "Boliviano"
 
-#: src/routes/new/route.tsx:219
+#: src/lib/currencies.ts:239
 msgid "Bolivian Mvdol"
 msgstr "Mvdol Boliviano"
 
@@ -705,15 +777,15 @@ msgstr "Mvdol Boliviano"
 msgid "Boost this party"
 msgstr "Impulsar este grupo"
 
-#: src/routes/new/route.tsx:211
+#: src/lib/currencies.ts:231
 msgid "Bosnia-Herzegovina Convertible Mark"
 msgstr "Marco Convertible de Bosnia-Herzegovina"
 
-#: src/routes/new/route.tsx:222
+#: src/lib/currencies.ts:242
 msgid "Botswanan Pula"
 msgstr "Pula Botsuano"
 
-#: src/routes/new/route.tsx:181
+#: src/lib/currencies.ts:201
 msgid "Brazilian Real"
 msgstr "Real Brasileño"
 
@@ -721,11 +793,11 @@ msgstr "Real Brasileño"
 msgid "Break the law or infringe another person's rights"
 msgstr "Infringir la ley o los derechos de otra persona"
 
-#: src/routes/new/route.tsx:173
+#: src/lib/currencies.ts:193
 msgid "British Pound"
 msgstr "Libra Esterlina"
 
-#: src/routes/new/route.tsx:217
+#: src/lib/currencies.ts:237
 msgid "Brunei Dollar"
 msgstr "Dólar de Brunéi"
 
@@ -733,11 +805,11 @@ msgstr "Dólar de Brunéi"
 msgid "Bug Reports"
 msgstr "Reportar errores"
 
-#: src/routes/new/route.tsx:190
+#: src/lib/currencies.ts:210
 msgid "Bulgarian Lev"
 msgstr "Lev Búlgaro"
 
-#: src/routes/new/route.tsx:215
+#: src/lib/currencies.ts:235
 msgid "Burundian Franc"
 msgstr "Franco Burundés"
 
@@ -766,7 +838,7 @@ msgstr "Calculadora"
 msgid "Calculator expression"
 msgstr "Expresión de calculadora"
 
-#: src/routes/new/route.tsx:261
+#: src/lib/currencies.ts:281
 msgid "Cambodian Riel"
 msgstr "Riel Camboyano"
 
@@ -782,7 +854,7 @@ msgstr "Vista previa de la cámara"
 msgid "Can I use trizum without an account?"
 msgstr "¿Puedo usar trizum sin una cuenta?"
 
-#: src/routes/new/route.tsx:176
+#: src/lib/currencies.ts:196
 msgid "Canadian Dollar"
 msgstr "Dólar Canadiense"
 
@@ -799,9 +871,13 @@ msgstr "Cancelar"
 msgid "Cancellation normally takes effect at the end of the current paid billing period. Refunds and immediate cancellation requests are handled under the applicable store's rules and mandatory consumer law. Nothing in these Terms limits any refund, withdrawal, cancellation, or other right that applicable law gives you."
 msgstr "La cancelación normalmente entra en vigor al final del periodo de facturación pagado en curso. Los reembolsos y las solicitudes de cancelación inmediata se gestionan conforme a las normas de la tienda correspondiente y a la legislación imperativa de protección de los consumidores. Nada de lo dispuesto en estos Términos limita los derechos de reembolso, desistimiento, cancelación u otros derechos que te reconozca la legislación aplicable."
 
-#: src/routes/new/route.tsx:235
+#: src/lib/currencies.ts:255
 msgid "Cape Verdean Escudo"
 msgstr "Escudo Caboverdiano"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:241
+msgid "carousel"
+msgstr "carrusel"
 
 #: src/lib/paymentMethods.ts:15
 msgid "Cash App"
@@ -811,25 +887,29 @@ msgstr "Cash App"
 msgid "Cash or other ways"
 msgstr "Efectivo u otras formas"
 
-#: src/routes/new/route.tsx:265
+#: src/lib/currencies.ts:285
 msgid "Cayman Islands Dollar"
 msgstr "Dólar de las Islas Caimán"
 
-#: src/routes/new/route.tsx:340
+#: src/lib/currencies.ts:360
 msgid "CFA Franc BCEAO"
 msgstr "Franco CFA BCEAO"
 
-#: src/routes/new/route.tsx:331
+#: src/lib/currencies.ts:351
 msgid "CFA Franc BEAC"
 msgstr "Franco CFA BEAC"
 
-#: src/routes/new/route.tsx:342
+#: src/lib/currencies.ts:362
 msgid "CFP Franc"
 msgstr "Franco CFP"
 
 #: src/routes/about/route.tsx:73
 msgid "Changes sync automatically across all your devices"
 msgstr "Los cambios se sincronizan automáticamente en todos tus dispositivos"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:425
+msgid "Changes sync in real time so everyone always sees up-to-date balances."
+msgstr "Los cambios se sincronizan en tiempo real, así todos ven siempre los balances al día."
 
 #: src/routes/privacy-policy.tsx:61
 msgid "ChatGPT and other agents"
@@ -852,14 +932,17 @@ msgid "Check your connection and try again."
 msgstr "Comprueba tu conexión e inténtalo de nuevo."
 
 #: src/components/CloudSyncSettingsView.tsx:602
+#: src/components/onboarding/OnboardingSignInStep.tsx:254
 msgid "Check your email for the password link"
 msgstr "Revisa tu correo para encontrar el enlace de contraseña"
 
 #: src/components/CloudSyncSettingsView.tsx:458
+#: src/components/onboarding/OnboardingSignInStep.tsx:214
 msgid "Check your email for the sign-in link"
 msgstr "Revisa tu correo para encontrar el enlace de inicio de sesión"
 
 #: src/components/CloudSyncSettingsView.tsx:793
+#: src/components/onboarding/OnboardingSignInStep.tsx:413
 #: src/routes/settings.tsx:395
 msgid "Checking account…"
 msgstr "Comprobando la cuenta…"
@@ -876,15 +959,15 @@ msgstr "Comprobando el estado de Premium…"
 msgid "Checking..."
 msgstr "Comprobando..."
 
-#: src/routes/new/route.tsx:229
+#: src/lib/currencies.ts:249
 msgid "Chilean Peso"
 msgstr "Peso Chileno"
 
-#: src/routes/new/route.tsx:228
+#: src/lib/currencies.ts:248
 msgid "Chilean Unit of Account (UF)"
 msgstr "Unidad de Fomento Chilena (UF)"
 
-#: src/routes/new/route.tsx:178
+#: src/lib/currencies.ts:198
 msgid "Chinese Yuan"
 msgstr "Yuan Chino"
 
@@ -961,7 +1044,7 @@ msgstr "Configuración en la nube guardada"
 msgid "Code copied."
 msgstr "Código copiado."
 
-#: src/routes/new/route.tsx:345
+#: src/lib/currencies.ts:365
 msgid "Code for testing"
 msgstr "Código para pruebas"
 
@@ -973,11 +1056,15 @@ msgstr "¿El código no funciona en Google Play?"
 msgid "Code redemption could not be opened. Please try again."
 msgstr "No se pudo abrir el canje de códigos. Inténtalo de nuevo."
 
-#: src/routes/new/route.tsx:230
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:514
+msgid "Coffees"
+msgstr "Cafés"
+
+#: src/lib/currencies.ts:250
 msgid "Colombian Peso"
 msgstr "Peso Colombiano"
 
-#: src/routes/new/route.tsx:231
+#: src/lib/currencies.ts:251
 msgid "Colombian Real Value Unit"
 msgstr "Unidad de Valor Real Colombiana"
 
@@ -985,7 +1072,7 @@ msgstr "Unidad de Valor Real Colombiana"
 msgid "Color"
 msgstr "Color"
 
-#: src/routes/new/route.tsx:262
+#: src/lib/currencies.ts:282
 msgid "Comorian Franc"
 msgstr "Franco Comorense"
 
@@ -1027,7 +1114,7 @@ msgstr "Confirmación"
 msgid "Confirming..."
 msgstr "Confirmando..."
 
-#: src/routes/new/route.tsx:225
+#: src/lib/currencies.ts:245
 msgid "Congolese Franc"
 msgstr "Franco Congoleño"
 
@@ -1082,6 +1169,10 @@ msgstr "Conexiones"
 msgid "Contact Us"
 msgstr "Contacto"
 
+#: src/components/onboarding/OnboardingSignInStep.tsx:285
+msgid "Continue"
+msgstr "Continuar"
+
 #: src/routes/party_.$partyId.continue.tsx:157
 msgid "Continue on the web"
 msgstr "Continuar en la web"
@@ -1097,6 +1188,18 @@ msgstr "Continuar con Google"
 #: src/components/PremiumPaywall.tsx:242
 msgid "Continue with Premium"
 msgstr "Continuar con Premium"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:457
+msgid "Continue without signing in"
+msgstr "Continuar sin iniciar sesión"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:370
+msgid "Continue without syncing"
+msgstr "Continuar sin sincronizar"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:389
+msgid "Continue without waiting"
+msgstr "Continuar sin esperar"
 
 #: src/routes/about/route.tsx:125
 msgid "Contributors"
@@ -1147,7 +1250,7 @@ msgstr "Copia tu código y pulsa App Store arriba."
 msgid "Copy your code, then tap Google Play above."
 msgstr "Copia tu código y pulsa Google Play arriba."
 
-#: src/routes/new/route.tsx:232
+#: src/lib/currencies.ts:252
 msgid "Costa Rican Colón"
 msgstr "Colón Costarricense"
 
@@ -1171,6 +1274,11 @@ msgstr "No se han podido copiar los datos de pago. Puedes seleccionarlos y copia
 msgid "Could not copy the code. Select and copy it from the field above."
 msgstr "No se pudo copiar el código. Selecciónalo y cópialo del campo de arriba."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:232
+#: src/components/PartyCreationComposer.tsx:163
+msgid "Could not create the party"
+msgstr "No se pudo crear el Grupo"
+
 #: src/components/CloudSyncSettingsView.tsx:727
 msgid "Could not delete account"
 msgstr "No se pudo eliminar la cuenta"
@@ -1180,6 +1288,11 @@ msgstr "No se pudo eliminar la cuenta"
 msgid "Could not import attachment (HTTP {status})"
 msgstr "No se pudo importar el adjunto (HTTP {status})"
 
+#: src/routes/party_.$partyId.who.tsx:131
+#: src/routes/party_.$partyId.who.tsx:186
+msgid "Could not join the party"
+msgstr "No se pudo unir al Grupo"
+
 #: src/routes/settings.tsx:328
 msgid "Could not load cloud settings"
 msgstr "No se pudo cargar la configuración en la nube"
@@ -1188,8 +1301,8 @@ msgstr "No se pudo cargar la configuración en la nube"
 msgid "Could not load sign-in methods"
 msgstr "No se pudieron cargar los métodos de inicio de sesión"
 
-#: src/hooks/useCloudSyncAccountState.ts:304
-#: src/hooks/useCloudSyncAccountState.ts:375
+#: src/hooks/useCloudSyncAccountState.ts:343
+#: src/hooks/useCloudSyncAccountState.ts:415
 msgid "Could not load trizum cloud state"
 msgstr "No se pudo cargar el estado de trizum cloud"
 
@@ -1220,14 +1333,18 @@ msgid "Could not save party details. Please try again."
 msgstr "No se han podido guardar los detalles del Grupo. Inténtalo de nuevo."
 
 #: src/components/CloudSyncSettingsView.tsx:607
+#: src/components/onboarding/OnboardingSignInStep.tsx:257
 msgid "Could not send password email"
 msgstr "No se pudo enviar el correo de contraseña"
 
 #: src/components/CloudSyncSettingsView.tsx:464
+#: src/components/onboarding/OnboardingSignInStep.tsx:218
 msgid "Could not send sign-in link"
 msgstr "No se pudo enviar el enlace de inicio de sesión"
 
 #: src/components/CloudSyncSettingsView.tsx:642
+#: src/components/onboarding/OnboardingSignInStep.tsx:268
+#: src/components/onboarding/OnboardingSignInStep.tsx:280
 msgid "Could not sign out"
 msgstr "No se pudo cerrar sesión"
 
@@ -1239,13 +1356,22 @@ msgstr "No se pudo conectar el método de inicio de sesión"
 msgid "Couldn't import this tricount"
 msgstr "No se ha podido importar este tricount"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:93
+msgid "Create & continue"
+msgstr "Crear y continuar"
+
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:217
 msgid "Create a custom template to enable this setting."
 msgstr "Crea una plantilla personalizada para activar esta opción."
 
-#: src/routes/_home/route.tsx:216
+#: src/routes/_home/route.tsx:223
 msgid "Create a new Party"
 msgstr "Crear un nuevo Grupo"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:537
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:190
+msgid "Create a party"
+msgstr "Crear un Grupo"
 
 #: src/routes/index/-components/EmptyState.tsx:34
 msgid "Create a Party"
@@ -1264,6 +1390,11 @@ msgstr "Crear cuenta"
 msgid "Create one to prefill common expense details and splits."
 msgstr "Crea una para rellenar automáticamente los detalles y repartos habituales."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:412
+#: src/components/PartyCreationComposer.tsx:330
+msgid "Create party"
+msgstr "Crear Grupo"
+
 #: src/routes/party_.$partyId.transfer-debt/route.tsx:491
 msgid "Creditor"
 msgstr "Acreedor"
@@ -1272,21 +1403,21 @@ msgstr "Acreedor"
 msgid "Credits"
 msgstr "Créditos"
 
-#: src/routes/new/route.tsx:191
+#: src/lib/currencies.ts:211
 msgid "Croatian Kuna"
 msgstr "Kuna Croata"
 
-#: src/routes/new/route.tsx:233
+#: src/lib/currencies.ts:253
 msgid "Cuban Convertible Peso"
 msgstr "Peso Cubano Convertible"
 
-#: src/routes/new/route.tsx:234
+#: src/lib/currencies.ts:254
 msgid "Cuban Peso"
 msgstr "Peso Cubano"
 
 #: src/components/CurrencySelect.tsx:29
+#: src/components/PartyDetailsControls.tsx:67
 #: src/components/ReceiptSuggestionsSheet.tsx:121
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:91
 msgid "Currency"
 msgstr "Moneda"
 
@@ -1306,6 +1437,10 @@ msgstr "Participante actual"
 msgid "Current year"
 msgstr "Año actual"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:380
+msgid "Custom"
+msgstr "Personalizado"
+
 #. Label for the custom range calendar popover on the party stats screen
 #. Timeframe option on the party stats screen for choosing any start and end dates
 #: src/components/PartyStatsView.tsx:197
@@ -1317,11 +1452,11 @@ msgstr "Rango personalizado"
 msgid "Custom templates"
 msgstr "Plantillas personalizadas"
 
-#: src/routes/new/route.tsx:187
+#: src/lib/currencies.ts:207
 msgid "Czech Koruna"
 msgstr "Corona Checa"
 
-#: src/routes/new/route.tsx:185
+#: src/lib/currencies.ts:205
 msgid "Danish Krone"
 msgstr "Corona Danesa"
 
@@ -1410,7 +1545,7 @@ msgstr "Ofrecer y, cuando esté permitido, personalizar y medir la publicidad m�
 msgid "Describe how to pay you, including the service name and your payment details."
 msgstr "Explica cómo pagarte, incluyendo el nombre del servicio y tus datos de pago."
 
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:74
+#: src/components/PartyCreationComposer.tsx:216
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:69
 msgid "Description"
 msgstr "Descripción"
@@ -1431,6 +1566,11 @@ msgstr "Acciones destructivas"
 msgid "Did you know?"
 msgstr "¿Sabías que?"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:372
+#: src/lib/currencies.ts:177
+msgid "Dinner"
+msgstr "Cena"
+
 #: src/components/ReceiptSuggestionsSheet.tsx:182
 msgid "Discard"
 msgstr "Descartar"
@@ -1443,11 +1583,11 @@ msgstr "Ocultar el banner de Premium"
 msgid "Divide"
 msgstr "Dividir"
 
-#: src/routes/new/route.tsx:236
+#: src/lib/currencies.ts:256
 msgid "Djiboutian Franc"
 msgstr "Franco Yibutiano"
 
-#: src/routes/new/route.tsx:237
+#: src/lib/currencies.ts:257
 msgid "Dominican Peso"
 msgstr "Peso Dominicano"
 
@@ -1488,7 +1628,7 @@ msgstr "p. ej. paypal.me/tunombre"
 msgid "e.g. Wise · your payment details"
 msgstr "p. ej. Wise · tus datos de pago"
 
-#: src/routes/new/route.tsx:338
+#: src/lib/currencies.ts:358
 msgid "East Caribbean Dollar"
 msgstr "Dólar del Caribe Oriental"
 
@@ -1513,7 +1653,7 @@ msgstr "Editando {0}"
 msgid "Editing {expenseName}"
 msgstr "Editando {expenseName}"
 
-#: src/routes/new/route.tsx:239
+#: src/lib/currencies.ts:259
 msgid "Egyptian Pound"
 msgstr "Libra Egipcia"
 
@@ -1626,7 +1766,11 @@ msgstr "Introduce los datos de pago o elimina este método."
 msgid "Enter the link or code of the trizum party you want to join"
 msgstr "Introduce el enlace o código del grupo de trizum al que quieres unirte"
 
-#: src/routes/new/route.tsx:240
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:379
+msgid "Equal"
+msgstr "A partes iguales"
+
+#: src/lib/currencies.ts:260
 msgid "Eritrean Nakfa"
 msgstr "Nakfa Eritreo"
 
@@ -1634,33 +1778,53 @@ msgstr "Nakfa Eritreo"
 msgid "Español"
 msgstr "Español"
 
-#: src/routes/new/route.tsx:241
+#: src/lib/currencies.ts:261
 msgid "Ethiopian Birr"
 msgstr "Birr Etíope"
 
-#: src/routes/new/route.tsx:171
+#: src/lib/currencies.ts:191
 msgid "Euro"
 msgstr "Euro"
 
-#: src/routes/new/route.tsx:334
+#: src/lib/currencies.ts:354
 msgid "European Composite Unit"
 msgstr "Unidad Compuesta Europea"
 
-#: src/routes/new/route.tsx:335
+#: src/lib/currencies.ts:355
 msgid "European Monetary Unit"
 msgstr "Unidad Monetaria Europea"
 
-#: src/routes/new/route.tsx:337
+#: src/lib/currencies.ts:357
 msgid "European Unit of Account 17"
 msgstr "Unidad de Cuenta Europea 17"
 
-#: src/routes/new/route.tsx:336
+#: src/lib/currencies.ts:356
 msgid "European Unit of Account 9"
 msgstr "Unidad de Cuenta Europea 9"
+
+#: src/lib/currencies.ts:180
+msgid "Event"
+msgstr "Evento"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:476
+msgid "Everyone in the party sees it on their phone, instantly."
+msgstr "Todo el Grupo lo ve en su móvil al instante."
+
+#: src/routes/party_.$partyId.who.tsx:286
+msgid "Everyone in the party will see this name"
+msgstr "Todos en el Grupo verán este nombre"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:569
+msgid "Everyone is even. Nothing left to pay."
+msgstr "Cuentas claras. No queda nada por pagar."
 
 #: src/routes/index/-components/NoActivePartiesCard.tsx:18
 msgid "Everything is archived for now. You can reopen any party from the archived screen whenever you need it."
 msgstr "Por ahora todo está archivado. Puedes reabrir cualquier grupo desde la pantalla de archivados cuando lo necesites."
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:248
+msgid "Example party"
+msgstr "Grupo de ejemplo"
 
 #: src/routes/party_.$partyId.expense.$expenseId/-components/ExchangeRate.tsx:22
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:354
@@ -1802,7 +1966,7 @@ msgstr "Error al subir el avatar. Por favor, inténtalo de nuevo."
 msgid "Failed to upload, please try again"
 msgstr "Error al subir, por favor inténtalo de nuevo"
 
-#: src/routes/new/route.tsx:243
+#: src/lib/currencies.ts:263
 msgid "Falkland Islands Pound"
 msgstr "Libra Malvinense"
 
@@ -1814,7 +1978,11 @@ msgstr "Sugerencias"
 msgid "Features"
 msgstr "Características"
 
-#: src/routes/new/route.tsx:242
+#: src/components/PartyDetailsControls.tsx:94
+msgid "Fewer"
+msgstr "Menos"
+
+#: src/lib/currencies.ts:262
 msgid "Fijian Dollar"
 msgstr "Dólar Fiyiano"
 
@@ -1831,6 +1999,15 @@ msgstr "Terminando el inicio de sesión"
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:375
 msgid "Fixed rate"
 msgstr "Tipo de cambio fijo"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:595
+#: src/lib/currencies.ts:178
+msgid "Flatmates"
+msgstr "Piso compartido"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:495
+msgid "Flight to Tokyo"
+msgstr "Vuelo a Tokio"
 
 #: src/components/PremiumRedemptionHelp.tsx:92
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
@@ -1860,11 +2037,15 @@ msgstr "¿Encontraste un error? Avísanos en GitHub y lo solucionaremos."
 msgid "Frequently Asked Questions"
 msgstr "Preguntas frecuentes"
 
-#: src/routes/new/route.tsx:247
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:587
+msgid "Friday Dinner"
+msgstr "Cena del viernes"
+
+#: src/lib/currencies.ts:267
 msgid "Gambian Dalasi"
 msgstr "Dalasi Gambiano"
 
-#: src/routes/new/route.tsx:244
+#: src/lib/currencies.ts:264
 msgid "Georgian Lari"
 msgstr "Lari Georgiano"
 
@@ -1880,17 +2061,25 @@ msgstr "Descargar en Google Play"
 msgid "Get paid"
 msgstr "Recibir pagos"
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:323
+msgid "Get started"
+msgstr "Empezar"
+
 #: src/routes/party_.$partyId.continue.tsx:115
 msgid "Get the app to track shared expenses with your group, even offline."
 msgstr "Descarga la app para llevar los gastos compartidos de tu Grupo, incluso sin conexión."
 
-#: src/routes/new/route.tsx:245
+#: src/lib/currencies.ts:265
 msgid "Ghanaian Cedi"
 msgstr "Cedi Ghanés"
 
-#: src/routes/new/route.tsx:246
+#: src/lib/currencies.ts:266
 msgid "Gibraltar Pound"
 msgstr "Libra de Gibraltar"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:99
+msgid "Give it a name. Everything else is optional."
+msgstr "Ponle un nombre. Todo lo demás es opcional."
 
 #: src/components/PartyPendingComponent.tsx:134
 msgid "Go back"
@@ -1913,7 +2102,7 @@ msgstr "Volver al inicio"
 msgid "Go to Settings → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
 msgstr "Ve a Ajustes → Premium para elegir un plan, o usa Restaurar compras si ya has canjeado tu código."
 
-#: src/routes/new/route.tsx:333
+#: src/lib/currencies.ts:353
 msgid "Gold (troy ounce)"
 msgstr "Oro (onza troy)"
 
@@ -1949,19 +2138,19 @@ msgstr "Entendido"
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "El acceso a los grupos se comparte mediante enlaces. Cualquier persona que tenga un enlace válido de un grupo podría acceder a él y modificarlo, por lo que solo debes compartir enlaces con personas de confianza."
 
-#: src/routes/new/route.tsx:249
+#: src/lib/currencies.ts:269
 msgid "Guatemalan Quetzal"
 msgstr "Quetzal Guatemalteco"
 
-#: src/routes/new/route.tsx:248
+#: src/lib/currencies.ts:268
 msgid "Guinean Franc"
 msgstr "Franco Guineano"
 
-#: src/routes/new/route.tsx:250
+#: src/lib/currencies.ts:270
 msgid "Guyanaese Dollar"
 msgstr "Dólar Guyanés"
 
-#: src/routes/new/route.tsx:252
+#: src/lib/currencies.ts:272
 msgid "Haitian Gourde"
 msgstr "Gourde Haitiano"
 
@@ -2013,11 +2202,11 @@ msgstr "Mantén pulsado para copiar los datos de pago."
 msgid "Home"
 msgstr "Inicio"
 
-#: src/routes/new/route.tsx:251
+#: src/lib/currencies.ts:271
 msgid "Honduran Lempira"
 msgstr "Lempira Hondureño"
 
-#: src/routes/new/route.tsx:196
+#: src/lib/currencies.ts:216
 msgid "Hong Kong Dollar"
 msgstr "Dólar de Hong Kong"
 
@@ -2025,10 +2214,13 @@ msgstr "Dólar de Hong Kong"
 msgid "How do I redeem my code?"
 msgstr "¿Cómo canjeo mi código?"
 
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:33
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:25
 msgid "How do you want to call this party?"
 msgstr "¿Cómo quieres llamar a este grupo?"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:356
+msgid "How do you want to start?"
+msgstr "¿Cómo quieres empezar?"
 
 #: src/routes/support/route.tsx:92
 msgid "How does offline sync work?"
@@ -2046,11 +2238,15 @@ msgstr "¿Cómo debería equilibrar?"
 msgid "How to pay?"
 msgstr "¿Cómo pagar?"
 
-#: src/routes/new/route.tsx:188
+#: src/lib/currencies.ts:208
 msgid "Hungarian Forint"
 msgstr "Forinto Húngaro"
 
-#: src/routes/new/route.tsx:256
+#: src/routes/party_.$partyId.who.tsx:272
+msgid "I'm not on this list — add myself"
+msgstr "No estoy en la lista — añadirme"
+
+#: src/lib/currencies.ts:276
 msgid "Icelandic Króna"
 msgstr "Corona Islandesa"
 
@@ -2090,7 +2286,10 @@ msgstr "Impacto en mi balance: <0/>"
 msgid "Import attachments"
 msgstr "Importar adjuntos"
 
-#: src/routes/index/-components/EmptyState.tsx:76
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:548
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:382
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:201
+#: src/routes/index/-components/EmptyState.tsx:77
 msgid "Import from Tricount"
 msgstr "Importar desde Tricount"
 
@@ -2118,7 +2317,7 @@ msgstr "Incluir todos"
 msgid "Increase shares for {participantName}"
 msgstr "Aumentar las partes de {participantName}"
 
-#: src/routes/new/route.tsx:179
+#: src/lib/currencies.ts:199
 msgid "Indian Rupee"
 msgstr "Rupia India"
 
@@ -2126,7 +2325,7 @@ msgstr "Rupia India"
 msgid "Individual totals"
 msgstr "Totales individuales"
 
-#: src/routes/new/route.tsx:253
+#: src/lib/currencies.ts:273
 msgid "Indonesian Rupiah"
 msgstr "Rupia Indonesia"
 
@@ -2138,11 +2337,13 @@ msgstr "Código QR no válido. No parece ser un código de grupo de trizum."
 msgid "Invalid tricount URL or key"
 msgstr "URL o clave de Tricount no válida"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:21
 #: src/routes/join.tsx:49
 #: src/routes/join.tsx:88
 msgid "Invalid trizum party code"
 msgstr "Código de grupo de trizum no válido"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:21
 #: src/routes/join.tsx:49
 #: src/routes/join.tsx:88
 msgid "Invalid trizum party link"
@@ -2152,11 +2353,11 @@ msgstr "Enlace de grupo de trizum no válido"
 msgid "Invite QR code"
 msgstr "Código QR de invitación"
 
-#: src/routes/new/route.tsx:255
+#: src/lib/currencies.ts:275
 msgid "Iranian Rial"
 msgstr "Rial Iraní"
 
-#: src/routes/new/route.tsx:254
+#: src/lib/currencies.ts:274
 msgid "Iraqi Dinar"
 msgstr "Dinar Iraquí"
 
@@ -2164,15 +2365,15 @@ msgstr "Dinar Iraquí"
 msgid "Is my data secure?"
 msgstr "¿Mis datos están seguros?"
 
-#: src/routes/new/route.tsx:199
+#: src/lib/currencies.ts:219
 msgid "Israeli Shekel"
 msgstr "Shekel Israelí"
 
-#: src/routes/new/route.tsx:257
+#: src/lib/currencies.ts:277
 msgid "Jamaican Dollar"
 msgstr "Dólar Jamaicano"
 
-#: src/routes/new/route.tsx:174
+#: src/lib/currencies.ts:194
 msgid "Japanese Yen"
 msgstr "Yen Japonés"
 
@@ -2192,7 +2393,14 @@ msgstr "Únete a {partyName} en trizum"
 msgid "Join {partyName} on trizum!"
 msgstr "¡Únete a {partyName} en trizum!"
 
-#: src/routes/_home/route.tsx:210
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:420
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:114
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:100
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:193
+msgid "Join a party"
+msgstr "Unirse a un Grupo"
+
+#: src/routes/_home/route.tsx:217
 msgid "Join a Party"
 msgstr "Unirse a un Grupo"
 
@@ -2200,6 +2408,7 @@ msgstr "Unirse a un Grupo"
 msgid "Join a trizum"
 msgstr "Unirse a un trizum"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:107
 #: src/lib/partySharePreviewMessages.ts:6
 msgid "Join party"
 msgstr "Unirse"
@@ -2208,7 +2417,15 @@ msgstr "Unirse"
 msgid "Join with a code"
 msgstr "Unirse con un código"
 
-#: src/routes/new/route.tsx:258
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:540
+msgid "Join with a code or QR"
+msgstr "Unirse con un código o QR"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:370
+msgid "Join with a link or QR"
+msgstr "Unirse con un enlace o QR"
+
+#: src/lib/currencies.ts:278
 msgid "Jordanian Dinar"
 msgstr "Dinar Jordano"
 
@@ -2216,7 +2433,15 @@ msgstr "Dinar Jordano"
 msgid "Jump back into the groups you use most"
 msgstr "Vuelve a los grupos que más usas"
 
-#: src/routes/new/route.tsx:266
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:88
+msgid "Just like the example, only yours."
+msgstr "Como el ejemplo, pero tuyo."
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:511
+msgid "Just you for now"
+msgstr "Solo tú por ahora"
+
+#: src/lib/currencies.ts:286
 msgid "Kazakhstani Tenge"
 msgstr "Tenge Kazajo"
 
@@ -2228,19 +2453,23 @@ msgstr "Mantén todos tus grupos sincronizados"
 msgid "Keep local data"
 msgstr "Mantener datos locales"
 
+#: src/components/onboarding/OnboardingSignInStep.tsx:399
+msgid "Keep your party safe"
+msgstr "Mantén tu Grupo a salvo"
+
 #: src/routes/settings.tsx:548
 msgid "Keep your profile settings available on your signed-in devices."
 msgstr "Mantén la configuración de tu perfil disponible en los dispositivos donde has iniciado sesión."
 
-#: src/routes/new/route.tsx:259
+#: src/lib/currencies.ts:279
 msgid "Kenyan Shilling"
 msgstr "Chelín Keniata"
 
-#: src/routes/new/route.tsx:264
+#: src/lib/currencies.ts:284
 msgid "Kuwaiti Dinar"
 msgstr "Dinar Kuwaití"
 
-#: src/routes/new/route.tsx:260
+#: src/lib/currencies.ts:280
 msgid "Kyrgystani Som"
 msgstr "Som Kirguís"
 
@@ -2248,7 +2477,7 @@ msgstr "Som Kirguís"
 msgid "Language"
 msgstr "Idioma"
 
-#: src/routes/new/route.tsx:267
+#: src/lib/currencies.ts:287
 msgid "Laotian Kip"
 msgstr "Kip Laosiano"
 
@@ -2309,19 +2538,19 @@ msgstr "Déjalo en cero para que el importe quede vacío"
 msgid "Leave party"
 msgstr "Dejar el grupo"
 
-#: src/routes/new/route.tsx:268
+#: src/lib/currencies.ts:288
 msgid "Lebanese Pound"
 msgstr "Libra Libanesa"
 
-#: src/routes/new/route.tsx:271
+#: src/lib/currencies.ts:291
 msgid "Lesotho Loti"
 msgstr "Loti de Lesoto"
 
-#: src/routes/new/route.tsx:270
+#: src/lib/currencies.ts:290
 msgid "Liberian Dollar"
 msgstr "Dólar Liberiano"
 
-#: src/routes/new/route.tsx:272
+#: src/lib/currencies.ts:292
 msgid "Libyan Dinar"
 msgstr "Dinar Libio"
 
@@ -2333,6 +2562,7 @@ msgstr "Licencia"
 msgid "Lifetime"
 msgstr "De por vida"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:88
 #: src/routes/join.tsx:172
 msgid "Link or code"
 msgstr "Enlace o código"
@@ -2340,6 +2570,16 @@ msgstr "Enlace o código"
 #: src/routes/about/route.tsx:86
 msgid "Links"
 msgstr "Enlaces"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:579
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:253
+msgid "Lisbon Trip"
+msgstr "Viaje a Lisboa"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:268
+#: src/components/PartyCreationComposer.tsx:197
+msgid "Lisbon weekend"
+msgstr "Finde en Lisboa"
 
 #: src/routes/about_.third-party-licenses.tsx:37
 msgid "Loading licenses..."
@@ -2353,31 +2593,35 @@ msgstr "Cargando opciones de Premium"
 msgid "Loading sign-in…"
 msgstr "Cargando inicio de sesión…"
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:194
+msgid "Log expenses on a flight or off the grid. They sync the moment you're back."
+msgstr "Apunta gastos en un vuelo o sin cobertura. Se sincronizan en cuanto vuelves a tener conexión."
+
 #: src/components/PartyListCard.tsx:71
 msgid "Long press for party actions"
 msgstr "Mantén pulsado para abrir las acciones del grupo"
 
-#: src/routes/new/route.tsx:279
+#: src/lib/currencies.ts:299
 msgid "Macanese Pataca"
 msgstr "Pataca de Macao"
 
-#: src/routes/new/route.tsx:276
+#: src/lib/currencies.ts:296
 msgid "Macedonian Denar"
 msgstr "Denar Macedonio"
 
-#: src/routes/new/route.tsx:275
+#: src/lib/currencies.ts:295
 msgid "Malagasy Ariary"
 msgstr "Ariary Malgache"
 
-#: src/routes/new/route.tsx:283
+#: src/lib/currencies.ts:303
 msgid "Malawian Kwacha"
 msgstr "Kwacha Malauí"
 
-#: src/routes/new/route.tsx:285
+#: src/lib/currencies.ts:305
 msgid "Malaysian Ringgit"
 msgstr "Ringgit Malasio"
 
-#: src/routes/new/route.tsx:282
+#: src/lib/currencies.ts:302
 msgid "Maldivian Rufiyaa"
 msgstr "Rufiyaa Maldiva"
 
@@ -2415,20 +2659,25 @@ msgstr "Gestiona tu cuenta en la nube y tus datos sincronizados."
 msgid "Mark as paid"
 msgstr "Marcar como pagado"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:579
+msgid "Mark settled"
+msgstr "Marcar como saldado"
+
 #: src/routes/party_.$partyId.pay/route.tsx:73
 msgid "Marking expense as paid..."
 msgstr "Marcando gasto como pagado..."
 
-#: src/routes/new/route.tsx:280
+#: src/lib/currencies.ts:300
 msgid "Mauritanian Ouguiya"
 msgstr "Ouguiya Mauritano"
 
-#: src/routes/new/route.tsx:281
+#: src/lib/currencies.ts:301
 msgid "Mauritian Rupee"
 msgstr "Rupia de Mauricio"
 
 #: src/components/PartyStatsView.tsx:617
 #: src/components/PartyStatsView.tsx:697
+#: src/lib/createParty.ts:219
 #: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:24
 #: src/routes/party_.$partyId.expense.$expenseId/-components/Shares.tsx:46
 msgid "Me"
@@ -2440,15 +2689,15 @@ msgstr "Yo"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/routes/new/route.tsx:284
+#: src/lib/currencies.ts:304
 msgid "Mexican Investment Unit"
 msgstr "Unidad de Inversión Mexicana"
 
-#: src/routes/new/route.tsx:180
+#: src/lib/currencies.ts:200
 msgid "Mexican Peso"
 msgstr "Peso Mexicano"
 
-#: src/routes/_home/route.tsx:222
+#: src/routes/_home/route.tsx:229
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:41
 msgid "Migrate from Tricount"
 msgstr "Migrar desde Tricount"
@@ -2466,11 +2715,11 @@ msgstr "Migración exitosa"
 msgid "Missing search params"
 msgstr "Faltan parámetros de búsqueda"
 
-#: src/routes/new/route.tsx:274
+#: src/lib/currencies.ts:294
 msgid "Moldovan Leu"
 msgstr "Leu Moldavo"
 
-#: src/routes/new/route.tsx:278
+#: src/lib/currencies.ts:298
 msgid "Mongolian Tugrik"
 msgstr "Tugrik Mongol"
 
@@ -2486,7 +2735,11 @@ msgstr "Las suscripciones mensuales y anuales se renuevan automáticamente por o
 msgid "More {methodName} actions"
 msgstr "Más opciones de {methodName}"
 
-#: src/routes/new/route.tsx:273
+#: src/components/PartyDetailsControls.tsx:94
+msgid "More…"
+msgstr "Más…"
+
+#: src/lib/currencies.ts:293
 msgid "Moroccan Dirham"
 msgstr "Dírham Marroquí"
 
@@ -2515,9 +2768,13 @@ msgstr "¿Mover Party Boost aquí?"
 msgid "Moved to"
 msgstr "Movida a"
 
-#: src/routes/new/route.tsx:286
+#: src/lib/currencies.ts:306
 msgid "Mozambican Metical"
 msgstr "Metical Mozambiqueño"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:293
+msgid "Multi-currency ready — log expenses in any currency and trizum converts automatically."
+msgstr "Multimoneda: apunta gastos en cualquier moneda y trizum los convierte automáticamente."
 
 #: src/routes/about/route.tsx:77
 msgid "Multi-Party Splitting"
@@ -2527,11 +2784,10 @@ msgstr "División Multi-Grupo"
 msgid "Multiply"
 msgstr "Multiplicar"
 
-#: src/routes/new/route.tsx:277
+#: src/lib/currencies.ts:297
 msgid "Myanma Kyat"
 msgstr "Kyat Birmano"
 
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:32
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:24
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:263
 #: src/routes/party.$partyId/route.tsx:163
@@ -2550,15 +2806,23 @@ msgstr "El nombre es demasiado largo"
 msgid "Name must be less than 50 characters"
 msgstr "El nombre debe tener menos de 50 caracteres"
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:254
+msgid "Name your party. You can change it any time."
+msgstr "Ponle nombre a tu Grupo. Puedes cambiarlo cuando quieras."
+
 #: src/routes/party_.$partyId.settings/index.tsx:40
 msgid "Name, icon and description"
 msgstr "Nombre, icono y descripción"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:363
+msgid "Name, then Enter"
+msgstr "Nombre y pulsa Intro"
 
 #: src/routes/privacy-policy.tsx:106
 msgid "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your settings, and profile pictures"
 msgstr "Nombres de los participantes de tus Grupos de gastos y, opcionalmente, datos para recibir pagos (como números de teléfono, datos bancarios y nombres de usuario o enlaces de servicios de pago) si decides compartirlos en los ajustes, y fotos de perfil"
 
-#: src/routes/new/route.tsx:287
+#: src/lib/currencies.ts:307
 msgid "Namibian Dollar"
 msgstr "Dólar Namibio"
 
@@ -2566,11 +2830,11 @@ msgstr "Dólar Namibio"
 msgid "Need help with trizum? We're here to assist you."
 msgstr "¿Necesitas ayuda con trizum? Estamos aquí para ayudarte."
 
-#: src/routes/new/route.tsx:290
+#: src/lib/currencies.ts:310
 msgid "Nepalese Rupee"
 msgstr "Rupia Nepalí"
 
-#: src/routes/new/route.tsx:206
+#: src/lib/currencies.ts:226
 msgid "Netherlands Antillean Guilder"
 msgstr "Florín de las Antillas Neerlandesas"
 
@@ -2578,7 +2842,6 @@ msgstr "Florín de las Antillas Neerlandesas"
 msgid "New expense"
 msgstr "Nuevo gasto"
 
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:92
 #: src/routes/party_.$partyId.settings/-components/NewPartyParticipantInput.tsx:30
 msgid "New participant name"
 msgstr "Nombre del nuevo participante"
@@ -2587,7 +2850,7 @@ msgstr "Nombre del nuevo participante"
 msgid "New password"
 msgstr "Nueva contraseña"
 
-#: src/routes/new/route.tsx:318
+#: src/lib/currencies.ts:338
 msgid "New Taiwan Dollar"
 msgstr "Nuevo Dólar Taiwanés"
 
@@ -2595,7 +2858,7 @@ msgstr "Nuevo Dólar Taiwanés"
 msgid "New template"
 msgstr "Nueva plantilla"
 
-#: src/routes/new/-components/NewPartyHeader.tsx:11
+#: src/routes/new/-components/NewPartyHeader.tsx:10
 msgid "New trizum"
 msgstr "Nuevo trizum"
 
@@ -2603,19 +2866,20 @@ msgstr "Nuevo trizum"
 msgid "New version available to download"
 msgstr "Nueva versión disponible para descargar"
 
-#: src/routes/new/route.tsx:194
+#: src/lib/currencies.ts:214
 msgid "New Zealand Dollar"
 msgstr "Dólar Neozelandés"
 
-#: src/components/MediaGallery.tsx:276
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:301
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:323
 msgid "Next"
 msgstr "Siguiente"
 
-#: src/routes/new/route.tsx:289
+#: src/lib/currencies.ts:309
 msgid "Nicaraguan Córdoba"
 msgstr "Córdoba Nicaragüense"
 
-#: src/routes/new/route.tsx:288
+#: src/lib/currencies.ts:308
 msgid "Nigerian Naira"
 msgstr "Naira Nigeriano"
 
@@ -2635,7 +2899,7 @@ msgstr "No se encontró cámara en este dispositivo"
 msgid "No cloud settings saved yet"
 msgstr "Todavía no hay configuración guardada en la nube"
 
-#: src/routes/new/route.tsx:347
+#: src/lib/currencies.ts:367
 msgid "No currency"
 msgstr "Sin moneda"
 
@@ -2655,6 +2919,10 @@ msgstr "No se encontraron emojis"
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:120
+msgid "No invite yet? Ask whoever created the party to share it."
+msgstr "¿Aún no tienes invitación? Pídesela a quien creó el Grupo."
+
 #: src/components/ReceiptSuggestionsSheet.tsx:126
 msgid "No new title or total could be suggested. Your edits are kept."
 msgstr "No hay nuevas sugerencias de título o importe total. Se mantienen tus cambios."
@@ -2666,6 +2934,10 @@ msgstr "No se ha encontrado ninguna compra de Premium para esta cuenta."
 #: src/components/ExpenseCurrencyFields.tsx:144
 msgid "No reference rate available. Enter an exchange rate to continue."
 msgstr "No hay un tipo de cambio de referencia disponible. Introduce uno para continuar."
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:475
+msgid "No signal? It's saved on your phone and syncs when you're back."
+msgstr "¿Sin cobertura? Se guarda en tu móvil y se sincroniza cuando vuelvas a tener conexión."
 
 #: src/components/PartyStatsView.tsx:NaN
 msgid "No spending in this timeframe"
@@ -2695,14 +2967,15 @@ msgstr "Todavía nadie"
 msgid "Non-transfer expenses in this timeframe"
 msgstr "Gastos no asociados a transferencias en este período"
 
-#: src/routes/new/route.tsx:263
+#: src/lib/currencies.ts:283
 msgid "North Korean Won"
 msgstr "Won Norcoreano"
 
-#: src/routes/new/route.tsx:184
+#: src/lib/currencies.ts:204
 msgid "Norwegian Krone"
 msgstr "Corona Noruega"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:25
 #: src/routes/join.tsx:38
 msgid "Not a valid trizum party code"
 msgstr "No es un código de grupo de trizum válido"
@@ -2711,6 +2984,10 @@ msgstr "No es un código de grupo de trizum válido"
 #: src/routes/settings_.cloud-sync.tsx:794
 msgid "Not connected"
 msgstr "No conectado"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:435
+msgid "Not now, open my party"
+msgstr "Ahora no, abrir mi Grupo"
 
 #: src/routes/settings.tsx:491
 msgid "Not set up"
@@ -2732,6 +3009,15 @@ msgstr "Ofrecer compras, restaurar compras, verificar el acceso Premium en los d
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 msgstr "Ofrecer compras, restaurar compras, verificar el acceso Premium en los dispositivos donde hayas iniciado sesión, gestionar suscripciones y analizar el rendimiento de las compras"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:240
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:268
+msgid "Offline"
+msgstr "Sin conexión"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:637
+msgid "Offline-first"
+msgstr "Funciona sin conexión"
+
 #: src/routes/about/route.tsx:67
 msgid "Offline-First"
 msgstr "Sin Conexión Primero"
@@ -2740,13 +3026,17 @@ msgstr "Sin Conexión Primero"
 msgid "Older parties stay tucked away, not gone"
 msgstr "Los grupos antiguos quedan apartados, no desaparecen"
 
-#: src/routes/new/route.tsx:291
+#: src/lib/currencies.ts:311
 msgid "Omani Rial"
 msgstr "Rial Omaní"
 
 #: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:78
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "En un teclado, pulsa Ctrl+C o Comando+C para copiar."
+
+#: src/routes/onboarding/route.tsx:283
+msgid "Onboarding prototype"
+msgstr "Prototipo de bienvenida"
 
 #: src/routes/party_.$partyId.pay/route.tsx:132
 msgid "Once you have sent the money, mark this debt as paid."
@@ -2767,6 +3057,10 @@ msgstr "pago único"
 #: src/components/PremiumCodeRedemption.tsx:160
 msgid "One-time codes"
 msgstr "Códigos de un solo uso"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:241
+msgid "Online"
+msgstr "En línea"
 
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:88
 msgid "Only affects you. Skip the template picker when you add an expense."
@@ -2834,6 +3128,10 @@ msgstr "Abrir el último grupo al abrir la app"
 #: src/components/CalculatorToolbar.tsx:1564
 msgid "Open parenthesis"
 msgstr "Abrir paréntesis"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:285
+msgid "Open party"
+msgstr "Abrir Grupo"
 
 #: src/components/PremiumBrowserHelp.tsx:38
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
@@ -2922,6 +3220,10 @@ msgstr "Pagado el"
 msgid "Paid by"
 msgstr "Pagado por"
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:450
+msgid "Paid by {payer}"
+msgstr "Pagado por {payer}"
+
 #: src/routes/party_.$partyId.pay.tsx:60
 msgid "Paid debt to {0}"
 msgstr "Deuda pagada a {0}"
@@ -2930,23 +3232,23 @@ msgstr "Deuda pagada a {0}"
 msgid "Paid debt to {toName}"
 msgstr "Deuda pagada a {toName}"
 
-#: src/routes/new/route.tsx:296
+#: src/lib/currencies.ts:316
 msgid "Pakistani Rupee"
 msgstr "Rupia Paquistaní"
 
-#: src/routes/new/route.tsx:341
+#: src/lib/currencies.ts:361
 msgid "Palladium (troy ounce)"
 msgstr "Paladio (onza troy)"
 
-#: src/routes/new/route.tsx:292
+#: src/lib/currencies.ts:312
 msgid "Panamanian Balboa"
 msgstr "Balboa Panameño"
 
-#: src/routes/new/route.tsx:294
+#: src/lib/currencies.ts:314
 msgid "Papua New Guinean Kina"
 msgstr "Kina de Papúa Nueva Guinea"
 
-#: src/routes/new/route.tsx:297
+#: src/lib/currencies.ts:317
 msgid "Paraguayan Guarani"
 msgstr "Guaraní Paraguayo"
 
@@ -2954,7 +3256,6 @@ msgstr "Guaraní Paraguayo"
 msgid "participant"
 msgstr "participante"
 
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:62
 #: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:37
 msgid "Participant name"
 msgstr "Nombre del participante"
@@ -2964,7 +3265,6 @@ msgid "participants"
 msgstr "participantes"
 
 #: src/components/PartyStatsView.tsx:341
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:22
 #: src/routes/party_.$partyId.settings/index.tsx:47
 #: src/routes/party_.$partyId.settings/participants.tsx:81
 msgid "Participants"
@@ -2983,7 +3283,7 @@ msgstr "Grupo"
 msgid "Party actions"
 msgstr "Acciones del grupo"
 
-#: src/routes/_home/route.tsx:292
+#: src/routes/_home/route.tsx:299
 msgid "Party archived"
 msgstr "Grupo archivado"
 
@@ -3015,10 +3315,12 @@ msgstr "Party Boost no está disponible. Inténtalo de nuevo."
 msgid "Party Boost unavailable"
 msgstr "Party Boost no disponible"
 
-#: src/routes/new/route.tsx:75
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:106
+#: src/routes/new/route.tsx:20
 msgid "Party created"
 msgstr "Grupo creado"
 
+#: src/components/PartyCreationComposer.tsx:179
 #: src/routes/party_.$partyId.settings/details.tsx:82
 msgid "Party details"
 msgstr "Detalles del grupo"
@@ -3036,7 +3338,12 @@ msgstr "Clasificación del grupo"
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
 
-#: src/routes/_home/route.tsx:283
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:267
+#: src/components/PartyCreationComposer.tsx:196
+msgid "Party name"
+msgstr "Nombre del Grupo"
+
+#: src/routes/_home/route.tsx:290
 msgid "Party pinned"
 msgstr "Grupo fijado"
 
@@ -3064,7 +3371,7 @@ msgstr "Estadísticas del grupo"
 msgid "Party title, description and icon"
 msgstr "Título, descripción e icono del grupo"
 
-#: src/routes/_home/route.tsx:283
+#: src/routes/_home/route.tsx:290
 msgid "Party unpinned"
 msgstr "Grupo desfijado"
 
@@ -3074,6 +3381,7 @@ msgid "Password"
 msgstr "Contraseña"
 
 #: src/components/CloudSyncSettingsView.tsx:605
+#: src/components/onboarding/OnboardingSignInStep.tsx:255
 msgid "Password email sent"
 msgstr "Correo de contraseña enviado"
 
@@ -3104,6 +3412,10 @@ msgstr "El inicio de sesión con contraseña está activado"
 #: src/routes/reset-password.tsx:61
 msgid "Password updated"
 msgstr "Contraseña actualizada"
+
+#: src/components/onboarding/OnboardingJoinStep.tsx:89
+msgid "Paste the invite link or code someone shared with you"
+msgstr "Pega el enlace o código de invitación que te han compartido"
 
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:78
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
@@ -3138,6 +3450,11 @@ msgstr "Usuario o enlace de PayPal.Me"
 msgid "People"
 msgstr "Personas"
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:344
+#: src/components/PartyCreationComposer.tsx:271
+msgid "People in this party"
+msgstr "Personas en este Grupo"
+
 #: src/routes/party.$partyId/-components/Balances.tsx:162
 msgid "People that owe you money"
 msgstr "Personas que te deben dinero"
@@ -3162,11 +3479,11 @@ msgstr "Personal"
 msgid "Personal mode"
 msgstr "Modo personal"
 
-#: src/routes/new/route.tsx:293
+#: src/lib/currencies.ts:313
 msgid "Peruvian Sol"
 msgstr "Sol Peruano"
 
-#: src/routes/new/route.tsx:295
+#: src/lib/currencies.ts:315
 msgid "Philippine Peso"
 msgstr "Peso Filipino"
 
@@ -3186,7 +3503,7 @@ msgstr "Se requiere el número de teléfono"
 msgid "Phone number must be less than 20 characters"
 msgstr "El número de teléfono debe tener menos de 20 caracteres"
 
-#: src/routes/_home/route.tsx:263
+#: src/routes/_home/route.tsx:270
 msgid "Pin party"
 msgstr "Fijar grupo"
 
@@ -3202,7 +3519,7 @@ msgstr "Los grupos fijados se mantienen a mano. La actividad reciente mantiene e
 msgid "Pinned parties stay on top, then the rest follow your latest activity."
 msgstr "Los grupos fijados se quedan arriba y el resto sigue tu actividad más reciente."
 
-#: src/routes/new/route.tsx:343
+#: src/lib/currencies.ts:363
 msgid "Platinum (troy ounce)"
 msgstr "Platino (onza troy)"
 
@@ -3238,7 +3555,7 @@ msgstr "Por favor espera mientras obtenemos los datos más recientes"
 msgid "Point your camera at a trizum QR code"
 msgstr "Apunta tu cámara a un código QR de trizum"
 
-#: src/routes/new/route.tsx:186
+#: src/lib/currencies.ts:206
 msgid "Polish Zloty"
 msgstr "Zloty Polaco"
 
@@ -3315,7 +3632,7 @@ msgstr "Premium, pensado para compartir."
 msgid "Preview payment link"
 msgstr "Ver enlace de pago"
 
-#: src/components/MediaGallery.tsx:269
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:311
 msgid "Previous"
 msgstr "Anterior"
 
@@ -3357,13 +3674,17 @@ msgstr "Apple o Google procesan las compras a través de la cuenta de la tienda 
 msgid "Purchases could not be restored. Please try again."
 msgstr "No se han podido restaurar las compras. Inténtalo de nuevo."
 
-#: src/routes/new/route.tsx:298
+#: src/lib/currencies.ts:318
 msgid "Qatari Rial"
 msgstr "Rial Catarí"
 
 #: src/components/QRCodeScanner.tsx:248
 msgid "QR code frame capture"
 msgstr "Captura de fotograma del código QR"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:548
+msgid "Ramen in Kyoto"
+msgstr "Ramen en Kioto"
 
 #: src/components/PartyStatsView.tsx:240
 msgid "Ranking based on how much each participant paid in the selected timeframe."
@@ -3381,6 +3702,10 @@ msgstr "Listo en otro dispositivo"
 msgid "Real-Time Sync"
 msgstr "Sincronización en Tiempo Real"
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:639
+msgid "Receipt photos"
+msgstr "Fotos de tickets"
+
 #: src/components/ReceiptSuggestionsSheet.tsx:138
 msgid "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 msgstr "El recibo muestra {evidence}. Moneda del Grupo: {partyCurrency}. Cambia solo este gasto y revisa el tipo de cambio en el editor."
@@ -3392,6 +3717,10 @@ msgstr "Gastos recientes"
 #: src/routes/party_.$partyId.transfer-debt/-components/DestinationParticipantCard.tsx:22
 msgid "Recommended match"
 msgstr "Coincidencia recomendada"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:486
+msgid "Reconnect"
+msgstr "Reconectar"
 
 #: src/components/PremiumCodeRedemption.tsx:98
 #: src/components/PremiumCodeRedemption.tsx:149
@@ -3424,14 +3753,21 @@ msgstr "Referencia: 1 {currency} = {referenceValue} {partyCurrency} ({referenceD
 msgid "Reload"
 msgstr "Recargar"
 
-#: src/routes/new/-components/NewPartyParticipantsField.tsx:72
 #: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:49
 msgid "Remove"
 msgstr "Eliminar"
 
+#: src/components/PartyCreationComposer.tsx:280
+msgid "Remove {friendName}"
+msgstr "Quitar a {friendName}"
+
 #: src/components/PaymentMethodsEditor.tsx:66
 msgid "Remove {methodName}"
 msgstr "Eliminar {methodName}"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:492
+msgid "Remove {name}"
+msgstr "Quitar a {name}"
 
 #: src/components/AvatarPicker.tsx:161
 msgid "Remove avatar"
@@ -3491,6 +3827,10 @@ msgstr "Reintentar"
 msgid "Retry account check"
 msgstr "Volver a comprobar la cuenta"
 
+#: src/components/onboarding/OnboardingSignInStep.tsx:367
+msgid "Retry sync"
+msgstr "Reintentar sincronización"
+
 #: src/components/PremiumRedemptionHelp.tsx:98
 msgid "Return to trizum on your phone. Open <0>Premium settings</0> and use Restore purchases if Premium has not appeared yet."
 msgstr "Vuelve a trizum en tu teléfono. Abre los <0>ajustes de Premium</0> y usa Restaurar compras si Premium aún no aparece."
@@ -3523,45 +3863,52 @@ msgstr "Revisa los datos del recibo antes de aplicarlos al gasto."
 msgid "Revolut"
 msgstr "Revolut"
 
-#: src/routes/new/route.tsx:189
+#: src/lib/currencies.ts:179
+msgid "Road trip"
+msgstr "Viaje en coche"
+
+#: src/lib/currencies.ts:209
 msgid "Romanian Leu"
 msgstr "Leu Rumano"
 
-#: src/routes/new/route.tsx:192
+#: src/lib/currencies.ts:212
 msgid "Russian Ruble"
 msgstr "Rublo Ruso"
 
-#: src/routes/new/route.tsx:300
+#: src/lib/currencies.ts:320
 msgid "Rwandan Franc"
 msgstr "Franco Ruandés"
 
-#: src/routes/new/route.tsx:304
+#: src/lib/currencies.ts:324
 msgid "Saint Helena Pound"
 msgstr "Libra de Santa Elena"
 
-#: src/routes/new/route.tsx:310
+#: src/lib/currencies.ts:330
 msgid "Salvadoran Colón"
 msgstr "Colón Salvadoreño"
 
-#: src/routes/new/route.tsx:330
+#: src/lib/currencies.ts:350
 msgid "Samoan Tala"
 msgstr "Tala Samoano"
 
-#: src/routes/new/route.tsx:309
+#: src/routes/onboarding/route.tsx:71
+msgid "Sandbox"
+msgstr "Demo interactiva"
+
+#: src/lib/currencies.ts:329
 msgid "São Tomé and Príncipe Dobra"
 msgstr "Dobra de Santo Tomé y Príncipe"
 
-#: src/routes/new/route.tsx:201
+#: src/lib/currencies.ts:221
 msgid "Saudi Riyal"
 msgstr "Riyal Saudí"
 
 #: src/components/ExpenseEditor.tsx:324
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
-#: src/routes/new/route.tsx:132
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:123
+#: src/routes/party_.$partyId.who.tsx:222
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Save"
@@ -3571,10 +3918,26 @@ msgstr "Guardar"
 msgid "Save to cloud"
 msgstr "Guardar en la nube"
 
+#: src/components/onboarding/prototypes/OnboardingChrome.tsx:311
+msgid "Saved offline"
+msgstr "Guardado sin conexión"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:292
+#: src/components/onboarding/OnboardingSignInStep.tsx:357
+msgid "Saved on this device"
+msgstr "Guardado en este dispositivo"
+
+#: src/components/onboarding/OnboardingJoinStep.tsx:68
 #: src/components/RouteQRScanner.tsx:78
 #: src/routes/join.tsx:137
 msgid "Scan QR code"
 msgstr "Escanear código QR"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:421
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:115
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:101
+msgid "Scan the QR code or paste the link someone shared with you."
+msgstr "Escanea el código QR o pega el enlace que te han compartido."
 
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:132
 msgid "Scrape, reverse engineer, or automatically access the Service except as permitted by applicable law or an open-source license"
@@ -3628,7 +3991,7 @@ msgstr "Envía el dinero con uno de los métodos de abajo y, después, marca est
 msgid "Send us an email and we'll get back to you as soon as possible."
 msgstr "Envíanos un email y te responderemos lo antes posible."
 
-#: src/routes/new/route.tsx:299
+#: src/lib/currencies.ts:319
 msgid "Serbian Dinar"
 msgstr "Dinar Serbio"
 
@@ -3648,9 +4011,19 @@ msgstr "Configurar inicio de sesión con contraseña"
 msgid "Set up password?"
 msgstr "¿Configurar contraseña?"
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:98
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:87
+msgid "Set up your party"
+msgstr "Configura tu Grupo"
+
 #: src/routes/index/-components/EmptyState.tsx:44
 msgid "Set up your username, avatar, and preferences"
 msgstr "Configura tu nombre de usuario, avatar y preferencias"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:380
+#: src/components/onboarding/OnboardingSignInStep.tsx:385
+msgid "Setting up sync…"
+msgstr "Configurando la sincronización…"
 
 #: src/routes/_home/route.tsx:104
 #: src/routes/party.$partyId/route.tsx:294
@@ -3666,11 +4039,23 @@ msgstr "Configuración guardada"
 msgid "Settings that only affect you"
 msgstr "Ajustes que solo te afectan a ti"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:269
+msgid "Settle"
+msgstr "Saldar"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:564
+msgid "Settle up · 1 transfer"
+msgstr "Saldar cuentas · 1 transferencia"
+
 #: src/routes/party_.$partyId.transfer-debt/-components/TransferReviewCard.tsx:48
 msgid "Settled in"
 msgstr "Saldada en"
 
-#: src/routes/new/route.tsx:302
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:465
+msgid "Setup progress"
+msgstr "Progreso de la configuración"
+
+#: src/lib/currencies.ts:322
 msgid "Seychellois Rupee"
 msgstr "Rupia de Seychelles"
 
@@ -3688,6 +4073,10 @@ msgstr "Comparte el enlace del grupo para que otros puedan unirse."
 msgid "Share usage analytics"
 msgstr "Compartir estadísticas de uso"
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:528
+msgid "Shared costs for trips, dinners and homes. Free, private, and offline-first."
+msgstr "Gastos compartidos para viajes, cenas y pisos. Gratis, privado y funciona sin conexión."
+
 #: src/lib/partySharePreviewMessages.ts:4
 msgid "Shared expenses"
 msgstr "Gastos compartidos"
@@ -3700,6 +4089,7 @@ msgstr "Compartido con todos los miembros de este grupo"
 msgid "Shared with everyone in your groups."
 msgstr "Se comparte con todos los participantes de tus Grupos."
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:385
 #: src/routes/party_.$partyId.expense.$expenseId/-components/Shares.tsx:19
 msgid "Shares"
 msgstr "Partes"
@@ -3724,11 +4114,17 @@ msgstr "Las partes suman <0>{0} {1}</0> mientras que la cantidad del gasto es <1
 msgid "Shares sum up to <0>{totalAmount} {currency}</0> while the expense amount is <1>{expenseAmount} {currency}</1>."
 msgstr "Las partes suman <0>{totalAmount} {currency}</0> mientras que la cantidad del gasto es <1>{expenseAmount} {currency}</1>."
 
-#: src/routes/new/route.tsx:305
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:286
+msgid "Show slide {dotNumber}"
+msgstr "Mostrar diapositiva {dotNumber}"
+
+#: src/lib/currencies.ts:325
 msgid "Sierra Leonean Leone"
 msgstr "Leone de Sierra Leona"
 
 #: src/components/CloudSyncDialogs.tsx:214
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:517
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:171
 #: src/routes/index/-components/EmptyState.tsx:66
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:277
 msgid "Sign in"
@@ -3741,6 +4137,10 @@ msgstr "Vuelve a iniciar sesión antes de eliminar tu cuenta"
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:235
 msgid "Sign in to activate Premium benefits for this party."
 msgstr "Inicia sesión para activar las ventajas de Premium en este grupo."
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:402
+msgid "Sign in to back up your parties and use trizum on all your devices. It's optional."
+msgstr "Inicia sesión para guardar una copia de tus Grupos y usar trizum en todos tus dispositivos. Es opcional."
 
 #: src/routes/settings.tsx:405
 msgid "Sign in to get Premium"
@@ -3803,6 +4203,7 @@ msgid "Sign-in link is invalid or expired"
 msgstr "El enlace de inicio de sesión no es válido o ha caducado"
 
 #: src/components/CloudSyncSettingsView.tsx:462
+#: src/components/onboarding/OnboardingSignInStep.tsx:216
 msgid "Sign-in link sent"
 msgstr "Enlace de inicio de sesión enviado"
 
@@ -3821,6 +4222,7 @@ msgstr "Métodos de inicio de sesión"
 #: src/components/CloudSyncAccountSettings.tsx:70
 #: src/components/CloudSyncDialogs.tsx:384
 #: src/components/CloudSyncSettingsView.tsx:421
+#: src/components/onboarding/OnboardingSignInStep.tsx:177
 msgid "Signed in"
 msgstr "Sesión iniciada"
 
@@ -3828,17 +4230,43 @@ msgstr "Sesión iniciada"
 msgid "Signed in as {email}"
 msgstr "Sesión iniciada como {email}"
 
+#: src/components/onboarding/OnboardingSignInStep.tsx:359
+msgid "Signed in as {email}, but sync could not be set up yet. Your party is safe on this device."
+msgstr "Sesión iniciada como {email}, pero aún no se pudo configurar la sincronización. Tu Grupo está a salvo en este dispositivo."
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:381
+msgid "Signed in as {email}. Backing up your parties to trizum cloud."
+msgstr "Sesión iniciada como {email}. Guardando una copia de tus Grupos en trizum cloud."
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:341
+msgid "Signed in as {email}. Your parties are backed up on every device."
+msgstr "Sesión iniciada como {email}. Tus Grupos están guardados en todos tus dispositivos."
+
 #: src/components/CloudSyncSettingsView.tsx:637
 msgid "Signed out"
 msgstr "Sesión cerrada"
 
-#: src/routes/new/route.tsx:332
+#: src/lib/currencies.ts:352
 msgid "Silver (troy ounce)"
 msgstr "Plata (onza troy)"
 
-#: src/routes/new/route.tsx:195
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:486
+msgid "Simulate offline"
+msgstr "Simular sin conexión"
+
+#: src/lib/currencies.ts:215
 msgid "Singapore Dollar"
 msgstr "Dólar de Singapur"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:559
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:236
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:212
+msgid "Skip"
+msgstr "Saltar"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:112
+msgid "Skip for now"
+msgstr "Saltar por ahora"
 
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:83
 msgid "Skip the template picker when adding an expense"
@@ -3856,11 +4284,23 @@ msgstr "Omite el selector de plantillas al añadir un gasto."
 msgid "Skip this picker next time"
 msgstr "Omitir este selector la próxima vez"
 
-#: src/routes/new/route.tsx:301
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:389
+msgid "Skip to home"
+msgstr "Ir al inicio"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:255
+msgid "Slide {slideNumber} of {SLIDE_COUNT}: {slideTitle}"
+msgstr "Diapositiva {slideNumber} de {SLIDE_COUNT}: {slideTitle}"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:638
+msgid "Smart settlements"
+msgstr "Liquidaciones inteligentes"
+
+#: src/lib/currencies.ts:321
 msgid "Solomon Islands Dollar"
 msgstr "Dólar de las Islas Salomón"
 
-#: src/routes/new/route.tsx:306
+#: src/lib/currencies.ts:326
 msgid "Somali Shilling"
 msgstr "Chelín Somalí"
 
@@ -3876,6 +4316,10 @@ msgstr "Algunas ofertas se canjean al pagar. Abre trizum en Android, elige el pl
 msgid "Some trizum source code and third-party components are available under open-source licenses. Those licenses continue to govern the code and components they cover, and nothing in these Terms restricts rights granted by those licenses."
 msgstr "Parte del código fuente de trizum y algunos componentes de terceros están disponibles con licencias de código abierto. Esas licencias siguen rigiendo el código y los componentes que abarcan, y nada de lo dispuesto en estos Términos restringe los derechos que conceden."
 
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:371
+msgid "Someone already invited you to a party"
+msgstr "Alguien ya te ha invitado a un Grupo"
+
 #: src/components/AppRecoveryDialog.tsx:62
 msgid "Something is not working properly. Restart trizum to recover. If this keeps happening, check for updates or contact support."
 msgstr "Algo no está funcionando correctamente. Reinicia trizum para recuperarlo. Si sigue ocurriendo, comprueba si hay actualizaciones o contacta con soporte."
@@ -3888,21 +4332,33 @@ msgstr "Algo salió mal"
 msgid "Sort balances"
 msgstr "Ordenar balances"
 
-#: src/routes/new/route.tsx:198
+#: src/lib/currencies.ts:218
 msgid "South African Rand"
 msgstr "Rand Sudafricano"
 
-#: src/routes/new/route.tsx:182
+#: src/lib/currencies.ts:202
 msgid "South Korean Won"
 msgstr "Won Surcoreano"
 
-#: src/routes/new/route.tsx:308
+#: src/lib/currencies.ts:328
 msgid "South Sudanese Pound"
 msgstr "Libra Sursudanesa"
 
-#: src/routes/new/route.tsx:339
+#: src/lib/currencies.ts:359
 msgid "Special Drawing Rights"
 msgstr "Derechos Especiales de Giro"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:201
+msgid "Spend in yen, settle in euros, and pay back in as few transfers as possible."
+msgstr "Gasta en yenes, salda en euros y devuelve el dinero con las mínimas transferencias."
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:267
+msgid "Split"
+msgstr "Repartir"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:187
+msgid "Split any bill in seconds"
+msgstr "Reparte cualquier cuenta en segundos"
 
 #: src/routes/index/-components/EmptyState.tsx:14
 msgid "Split bills with friends and family. Track expenses, calculate balances, and settle up together."
@@ -3928,17 +4384,30 @@ msgstr "Divide gastos y salda cuentas juntos en trizum."
 msgid "Split expenses fairly among multiple participants"
 msgstr "Divide los gastos de forma justa entre múltiples participantes"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:178
+msgid "Split expenses, effortlessly."
+msgstr "Reparte gastos sin esfuerzo."
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:525
 #: src/routes/index/-components/EmptyState.tsx:23
 msgid "Split expenses, stay even."
 msgstr "Reparte gastos, mantén las cuentas claras."
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:374
+msgid "Split mode"
+msgstr "Modo de reparto"
 
 #: src/components/ExpenseEditorValidationStatus.tsx:206
 msgid "Split total does not match"
 msgstr "El total de las partes no coincide"
 
-#: src/routes/new/route.tsx:269
+#: src/lib/currencies.ts:289
 msgid "Sri Lankan Rupee"
 msgstr "Rupia de Sri Lanka"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:364
+msgid "Start a new party"
+msgstr "Crear un nuevo Grupo"
 
 #. Label for the start date field in the custom range filter on the party stats screen
 #: src/components/PartyStatsView.tsx:218
@@ -3965,17 +4434,20 @@ msgstr "Estadísticas"
 msgid "Stop trizum cloud on this device"
 msgstr "Detener trizum cloud en este dispositivo"
 
+#: src/routes/onboarding/route.tsx:67
+msgid "Story"
+msgstr "Historia"
+
 #: src/routes/support/route.tsx:79
 msgid "Submit a Request"
 msgstr "Enviar sugerencia"
 
 #: src/components/ExpenseEditor.tsx:324
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
-#: src/routes/new/route.tsx:132
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:91
-#: src/routes/party_.$partyId.who.tsx:123
+#: src/routes/party_.$partyId.who.tsx:222
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:117
 msgid "Submitting..."
@@ -3985,11 +4457,11 @@ msgstr "Enviando..."
 msgid "Subtract"
 msgstr "Restar"
 
-#: src/routes/new/route.tsx:344
+#: src/lib/currencies.ts:364
 msgid "Sucre"
 msgstr "Sucre"
 
-#: src/routes/new/route.tsx:303
+#: src/lib/currencies.ts:323
 msgid "Sudanese Pound"
 msgstr "Libra Sudanesa"
 
@@ -4002,15 +4474,15 @@ msgstr "Las sugerencias pueden contener errores. Compáralas con el recibo."
 msgid "Support"
 msgstr "Soporte"
 
-#: src/routes/new/route.tsx:307
+#: src/lib/currencies.ts:327
 msgid "Surinamese Dollar"
 msgstr "Dólar Surinamés"
 
-#: src/routes/new/route.tsx:312
+#: src/lib/currencies.ts:332
 msgid "Swazi Lilangeni"
 msgstr "Lilangeni Suazi"
 
-#: src/routes/new/route.tsx:183
+#: src/lib/currencies.ts:203
 msgid "Swedish Krona"
 msgstr "Corona Sueca"
 
@@ -4018,7 +4490,7 @@ msgstr "Corona Sueca"
 msgid "Swipe between expenses and balances tabs."
 msgstr "Desliza entre las pestañas de gastos y balance."
 
-#: src/routes/new/route.tsx:175
+#: src/lib/currencies.ts:195
 msgid "Swiss Franc"
 msgstr "Franco Suizo"
 
@@ -4031,7 +4503,8 @@ msgstr "Cambiar a una cantidad fija"
 msgid "Switch to fractional split"
 msgstr "Cambiar a división fraccional"
 
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:55
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:260
+#: src/components/PartyCreationComposer.tsx:193
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:47
 msgid "Symbol"
 msgstr "Símbolo"
@@ -4048,11 +4521,23 @@ msgstr "El símbolo solo debe contener emojis"
 msgid "Sync profile settings"
 msgstr "Sincronizar configuración del perfil"
 
+#: src/components/onboarding/prototypes/OnboardingChrome.tsx:308
+msgid "Synced across 3 devices"
+msgstr "Sincronizado en 3 dispositivos"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:339
+msgid "Synced to trizum cloud"
+msgstr "Sincronizado con trizum cloud"
+
 #: src/components/PartyPendingComponent.tsx:91
 msgid "Syncing party information..."
 msgstr "Sincronizando información del grupo..."
 
-#: src/routes/new/route.tsx:311
+#: src/components/onboarding/prototypes/OnboardingChrome.tsx:310
+msgid "Syncing…"
+msgstr "Sincronizando…"
+
+#: src/lib/currencies.ts:331
 msgid "Syrian Pound"
 msgstr "Libra Siria"
 
@@ -4060,9 +4545,14 @@ msgstr "Libra Siria"
 msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "Sistema (por defecto {DEFAULT_LOCALE})"
 
-#: src/routes/new/route.tsx:313
+#: src/lib/currencies.ts:333
 msgid "Tajikistani Somoni"
 msgstr "Somoni Tayiko"
+
+#: src/routes/_home/route.tsx:150
+#: src/routes/index/-components/EmptyState.tsx:86
+msgid "Take a quick tour"
+msgstr "Haz un recorrido rápido"
 
 #: src/components/AvatarPicker.tsx:172
 #: src/components/AvatarPicker.tsx:183
@@ -4071,9 +4561,13 @@ msgstr "Somoni Tayiko"
 msgid "Take photo"
 msgstr "Hacer foto"
 
-#: src/routes/new/route.tsx:319
+#: src/lib/currencies.ts:339
 msgid "Tanzanian Shilling"
 msgstr "Chelín Tanzano"
+
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:181
+msgid "Tap below to see how trizum works."
+msgstr "Toca abajo para ver cómo funciona trizum."
 
 #: src/routes/party.$partyId/route.tsx:228
 msgid "Tap to change"
@@ -4086,6 +4580,10 @@ msgstr "Toca para copiar el número de teléfono y pagar por Bizum desde la apli
 #: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:36
 msgid "Tap to open {methodName} and pay."
 msgstr "Toca para abrir {methodName} y pagar."
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:448
+msgid "Tapas night"
+msgstr "Noche de tapas"
 
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:253
 msgid "Template"
@@ -4130,7 +4628,7 @@ msgstr "Términos"
 msgid "Terms of Service"
 msgstr "Términos del servicio"
 
-#: src/routes/new/route.tsx:197
+#: src/lib/currencies.ts:217
 msgid "Thai Baht"
 msgstr "Baht Tailandés"
 
@@ -4244,11 +4742,15 @@ msgstr "Esta aplicación utiliza las siguientes bibliotecas y herramientas de c�
 msgid "This debt is no longer available"
 msgstr "Esta deuda ya no está disponible"
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:144
+msgid "This device"
+msgstr "Este dispositivo"
+
 #: src/components/CloudSyncDialogs.tsx:66
 msgid "This device already has local data. Using trizum cloud here will switch this device to your cloud data. Your local data on this device will stop being used."
 msgstr "Este dispositivo ya tiene datos locales. Si usas trizum cloud aquí, este dispositivo cambiará a tus datos en la nube. Los datos locales de este dispositivo dejarán de usarse."
 
-#: src/hooks/useCloudSyncAccountState.ts:366
+#: src/hooks/useCloudSyncAccountState.ts:406
 msgid "This device is already using trizum cloud"
 msgstr "Este dispositivo ya usa trizum cloud"
 
@@ -4312,6 +4814,10 @@ msgstr "Esta versión de trizum ya no es compatible."
 msgid "This version of trizum is no longer supported. Update to the latest version to keep using the app."
 msgstr "Esta versión de trizum ya no es compatible. Actualiza a la última versión para seguir usando la app."
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:570
+msgid "Three expenses, one transfer to settle up."
+msgstr "Tres gastos, una sola transferencia para saldar cuentas."
+
 #. Label for the timeframe filter on the party stats screen
 #: src/components/PartyStatsView.tsx:264
 msgid "Timeframe"
@@ -4344,7 +4850,7 @@ msgstr "Para conectar Google o Apple, elige una cuenta con el mismo correo que t
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "Para unirte al <0>{0}</0>, por favor selecciona quién eres para que podamos mostrarte los gastos y estadísticas que te importan."
 
-#: src/routes/party_.$partyId.who.tsx:145
+#: src/routes/party_.$partyId.who.tsx:244
 msgid "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "Para unirte al <0>{partyName}</0>, por favor selecciona quién eres para que podamos mostrarte los gastos y estadísticas que te importan."
 
@@ -4356,7 +4862,7 @@ msgstr "En la medida permitida por la ley, el Servicio se proporciona «tal cual
 msgid "To the extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive losses, or for losses caused by inaccurate User Content, disputes between participants, third-party services, or events outside our reasonable control. Nothing in these Terms excludes or limits liability that cannot legally be excluded or limited."
 msgstr "En la medida permitida por la ley, no respondemos de pérdidas indirectas, incidentales, especiales, consecuentes o punitivas, ni de pérdidas causadas por Contenido de usuario inexacto, disputas entre participantes, servicios de terceros o acontecimientos fuera de nuestro control razonable. Nada de lo dispuesto en estos Términos excluye o limita responsabilidades que legalmente no puedan excluirse o limitarse."
 
-#: src/routes/new/route.tsx:316
+#: src/lib/currencies.ts:336
 msgid "Tongan Paʻanga"
 msgstr "Paʻanga Tongano"
 
@@ -4402,9 +4908,17 @@ msgstr "Se requiere la clave o URL de Tricount"
 msgid "Tricount URL or key"
 msgstr "URL o clave de Tricount"
 
-#: src/routes/new/route.tsx:317
+#: src/lib/currencies.ts:337
 msgid "Trinidad and Tobago Dollar"
 msgstr "Dólar de Trinidad y Tobago"
+
+#: src/lib/currencies.ts:176
+msgid "Trip"
+msgstr "Viaje"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:365
+msgid "Trips, dinners, roommates — set up in seconds"
+msgstr "Viajes, cenas, compañeros de piso: listo en segundos"
 
 #: src/routes/party_.$partyId.pay/route.tsx:58
 msgid "trizum balance for {partyName}"
@@ -4412,25 +4926,26 @@ msgstr "Balance de trizum de {partyName}"
 
 #: src/components/CloudSyncSettingsView.tsx:824
 #: src/components/CloudSyncSettingsView.tsx:965
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:149
 #: src/routes/_home/route.tsx:124
 msgid "trizum cloud"
 msgstr "trizum cloud"
 
-#: src/hooks/useCloudSyncAccountState.ts:274
-#: src/hooks/useCloudSyncAccountState.ts:360
+#: src/hooks/useCloudSyncAccountState.ts:313
+#: src/hooks/useCloudSyncAccountState.ts:400
 msgid "trizum cloud data is invalid"
 msgstr "Los datos de trizum cloud no son válidos"
 
-#: src/hooks/useCloudSyncAccountState.ts:297
-#: src/hooks/useCloudSyncAccountState.ts:402
+#: src/hooks/useCloudSyncAccountState.ts:336
+#: src/hooks/useCloudSyncAccountState.ts:442
 msgid "trizum cloud enabled on this device"
 msgstr "trizum cloud activado en este dispositivo"
 
-#: src/hooks/useCloudSyncAccountState.ts:354
+#: src/hooks/useCloudSyncAccountState.ts:394
 msgid "trizum cloud is not set up yet"
 msgstr "trizum cloud todavía no está configurado"
 
-#: src/hooks/useCloudSyncAccountState.ts:236
+#: src/hooks/useCloudSyncAccountState.ts:274
 msgid "trizum cloud started"
 msgstr "trizum cloud iniciado"
 
@@ -4463,6 +4978,10 @@ msgstr "trizum abrirá Apple para que puedas añadirlo como método de inicio de
 msgid "trizum will open Google so you can add it as a sign-in method for this account."
 msgstr "trizum abrirá Google para que puedas añadirlo como método de inicio de sesión para esta cuenta."
 
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:263
+msgid "Try a feature"
+msgstr "Prueba una función"
+
 #: src/components/PremiumPaywall.tsx:204
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:285
 msgid "Try again"
@@ -4480,15 +4999,15 @@ msgstr "Prueba otro período para comparar otra etapa de tu grupo."
 msgid "Try scanning another code"
 msgstr "Prueba escaneando otro código"
 
-#: src/routes/new/route.tsx:315
+#: src/lib/currencies.ts:335
 msgid "Tunisian Dinar"
 msgstr "Dinar Tunecino"
 
-#: src/routes/new/route.tsx:193
+#: src/lib/currencies.ts:213
 msgid "Turkish Lira"
 msgstr "Lira Turca"
 
-#: src/routes/new/route.tsx:314
+#: src/lib/currencies.ts:334
 msgid "Turkmenistani Manat"
 msgstr "Manat Turkmeno"
 
@@ -4496,23 +5015,27 @@ msgstr "Manat Turkmeno"
 msgid "Type \"delete account\" to confirm."
 msgstr "Escribe \"delete account\" para confirmar."
 
-#: src/routes/new/route.tsx:200
+#: src/lib/currencies.ts:220
 msgid "UAE Dirham"
 msgstr "Dírham de los EAU"
 
-#: src/routes/new/route.tsx:321
+#: src/lib/currencies.ts:341
 msgid "Ugandan Shilling"
 msgstr "Chelín Ugandés"
 
-#: src/routes/new/route.tsx:320
+#: src/lib/currencies.ts:340
 msgid "Ukrainian Hryvnia"
 msgstr "Grivna Ucraniana"
 
-#: src/routes/new/route.tsx:325
+#: src/components/onboarding/prototypes/InteractiveSandboxOnboarding.tsx:579
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/lib/currencies.ts:345
 msgid "Unidad Previsional"
 msgstr "Unidad Previsional"
 
-#: src/routes/_home/route.tsx:263
+#: src/routes/_home/route.tsx:270
 msgid "Unpin party"
 msgstr "Desfijar grupo"
 
@@ -4553,7 +5076,7 @@ msgstr "Actualizar contraseña"
 msgid "Update required"
 msgstr "Actualización necesaria"
 
-#: src/routes/party_.$partyId.who.tsx:150
+#: src/routes/party_.$partyId.who.tsx:249
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gastos y estadísticas que te importan."
 
@@ -4588,19 +5111,19 @@ msgstr "Subiendo avatar..."
 msgid "Uploading..."
 msgstr "Subiendo..."
 
-#: src/routes/new/route.tsx:323
+#: src/lib/currencies.ts:343
 msgid "Uruguay Peso en Unidades Indexadas"
 msgstr "Peso Uruguayo en Unidades Indexadas"
 
-#: src/routes/new/route.tsx:324
+#: src/lib/currencies.ts:344
 msgid "Uruguayan Peso"
 msgstr "Peso Uruguayo"
 
-#: src/routes/new/route.tsx:172
+#: src/lib/currencies.ts:192
 msgid "US Dollar"
 msgstr "Dólar Estadounidense"
 
-#: src/routes/new/route.tsx:322
+#: src/lib/currencies.ts:342
 msgid "US Dollar (Next day)"
 msgstr "Dólar Estadounidense (Día siguiente)"
 
@@ -4645,6 +5168,7 @@ msgstr "Utiliza estos datos bancarios para hacer una transferencia."
 msgid "Use trizum cloud on this device?"
 msgstr "¿Usar trizum cloud en este dispositivo?"
 
+#: src/components/onboarding/OnboardingJoinStep.tsx:71
 #: src/routes/join.tsx:140
 msgid "Use your camera to scan a trizum invite"
 msgstr "Usa tu cámara para escanear una invitación de trizum"
@@ -4665,15 +5189,15 @@ msgstr "Nombre de usuario, teléfono, idioma, comportamiento de inicio y color d
 msgid "Using a custom Google Play code?"
 msgstr "¿Tienes un código personalizado de Google Play?"
 
-#: src/routes/new/route.tsx:326
+#: src/lib/currencies.ts:346
 msgid "Uzbekistan Som"
 msgstr "Som Uzbeko"
 
-#: src/routes/new/route.tsx:329
+#: src/lib/currencies.ts:349
 msgid "Vanuatu Vatu"
 msgstr "Vatu de Vanuatu"
 
-#: src/routes/new/route.tsx:327
+#: src/lib/currencies.ts:347
 msgid "Venezuelan Bolívar Soberano"
 msgstr "Bolívar Soberano Venezolano"
 
@@ -4689,7 +5213,7 @@ msgstr "Versión"
 msgid "via"
 msgstr "vía"
 
-#: src/routes/new/route.tsx:328
+#: src/lib/currencies.ts:348
 msgid "Vietnamese Dong"
 msgstr "Dong Vietnamita"
 
@@ -4775,7 +5299,8 @@ msgstr "Enviaremos un enlace para configurar la contraseña a {email}. El inicio
 msgid "Welcome to the party, {0}!"
 msgstr "¡Bienvenido al grupo, {0}!"
 
-#: src/routes/party_.$partyId.who.tsx:78
+#: src/routes/party_.$partyId.who.tsx:122
+#: src/routes/party_.$partyId.who.tsx:178
 msgid "Welcome to the party, {participantName}!"
 msgstr "¡Bienvenido al grupo, {participantName}!"
 
@@ -4783,10 +5308,22 @@ msgstr "¡Bienvenido al grupo, {participantName}!"
 msgid "Welcome to trizum"
 msgstr "Bienvenid@ a trizum"
 
-#: src/routes/new/-components/NewPartyDetailsFields.tsx:75
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:253
+msgid "What are you splitting?"
+msgstr "¿Qué vais a repartir?"
+
+#: src/components/PartyCreationComposer.tsx:217
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:70
 msgid "What is this party about?"
 msgstr "¿De qué trata este grupo?"
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:242
+msgid "What trizum does"
+msgstr "Qué hace trizum"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:643
+msgid "What you get"
+msgstr "Lo que obtienes"
 
 #: src/routes/settings.tsx:194
 msgid "What's your preferred way to be addressed?"
@@ -4820,7 +5357,7 @@ msgstr "Cuando usas Premium en la aplicación instalada para Android o iOS, prop
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Cuando la legislación aplicable exige consentimiento, usamos la Plataforma de Gestión del Consentimiento de Google para solicitarlo antes de usar el almacenamiento local o datos personales para publicidad personalizada. Puedes retirar ese consentimiento mediante Privacidad y configuración de cookies cuando ese control sea obligatorio. Cuando esté permitido sin consentimiento, la entrega de anuncios no personalizados, el control de frecuencia, la medición, la seguridad y la prevención del fraude pueden basarse en nuestro interés legítimo en financiar y proteger el Servicio, sin perjuicio de tus derechos y opciones aplicables."
 
-#: src/routes/party_.$partyId.who.tsx:112
+#: src/routes/party_.$partyId.who.tsx:211
 msgid "Who are you?"
 msgstr "¿Quién eres?"
 
@@ -4828,33 +5365,58 @@ msgstr "¿Quién eres?"
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "¿Quién está invitado a este grupo? Puedes añadir más participantes más tarde."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:316
+msgid "Who's coming?"
+msgstr "¿Quién viene?"
+
+#: src/components/PartyCreationComposer.tsx:246
+msgid "Who's in?"
+msgstr "¿Quién se apunta?"
+
 #: src/components/PartyPendingComponent.tsx:154
 msgid "Why is this taking so long?"
 msgstr "¿Por qué está tardando tanto?"
 
-#: src/routes/new/route.tsx:226
+#: src/lib/currencies.ts:246
 msgid "WIR Euro"
 msgstr "Euro WIR"
 
-#: src/routes/new/route.tsx:227
+#: src/lib/currencies.ts:247
 msgid "WIR Franc"
 msgstr "Franco WIR"
+
+#: src/routes/onboarding/route.tsx:69
+msgid "Wizard"
+msgstr "Asistente"
 
 #: src/components/OfflineAccountNotice.tsx:13
 msgid "Working offline. Your account will refresh when you reconnect."
 msgstr "Sin conexión. Tu cuenta se actualizará cuando vuelvas a conectarte."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:398
+msgid "Works offline too — add expenses anywhere and they sync automatically when you reconnect."
+msgstr "También funciona sin conexión: añade gastos donde sea y se sincronizan automáticamente al reconectar."
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:192
+msgid "Works offline. Syncs live."
+msgstr "Funciona sin conexión. Se sincroniza al instante."
+
 #: src/routes/about/route.tsx:68
 msgid "Works seamlessly offline with automatic sync when online"
 msgstr "Funciona sin problemas sin conexión con sincronización automática cuando estás en línea"
 
-#: src/routes/new/route.tsx:348
+#: src/lib/currencies.ts:368
 msgid "Yemeni Rial"
 msgstr "Rial Yemení"
 
 #: src/routes/support.tsx:113
 msgid "Yes! Your data is stored locally on your device and only synced with people you explicitly share your groups with. We don't have access to your expense data."
 msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sincronizan con las personas con las que compartes explícitamente tus grupos. No tenemos acceso a tus datos de gastos."
+
+#: src/components/onboarding/prototypes/OnboardingChrome.tsx:270
+#: src/components/PartyCreationComposer.tsx:256
+msgid "You"
+msgstr "Tú"
 
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:45
 msgid "You are responsible for checking expense entries, balances, exchange rates, and settlement instructions before relying on them or making a payment. trizum does not guarantee that information entered by you or another participant is accurate or complete."
@@ -4871,6 +5433,10 @@ msgstr "Eres responsable del Contenido de usuario que añadas o compartas. Debes
 #: src/components/PartyPendingComponent.tsx:13
 msgid "You can add photos to your expenses for better tracking."
 msgstr "Puedes añadir fotos a tus gastos para un mejor seguimiento."
+
+#: src/components/onboarding/prototypes/GuidedStoryOnboarding.tsx:357
+msgid "You can always do the other later."
+msgstr "Siempre puedes hacer lo otro más tarde."
 
 #: src/routes/privacy-policy.tsx:64
 msgid "You can create and use shared expense groups through connected agents without signing in. The group and expense details you provide are synchronized through the same service as the app. Anyone with a group link can access and edit that group. The agent provider processes your conversation under its own privacy policy."
@@ -4921,6 +5487,10 @@ msgstr "Debes proporcionar información exacta sobre tu cuenta y actualizarla de
 msgid "You need another active party with the same currency to transfer this debt."
 msgstr "Necesitas otro grupo activo con la misma moneda para transferir esta deuda."
 
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:588
+msgid "You owe {amountYouOwe}"
+msgstr "Debes {amountYouOwe}"
+
 #: src/routes/party.$partyId/-components/Balances.tsx:132
 msgid "You owe money to people"
 msgstr "Debes dinero a personas"
@@ -4941,9 +5511,21 @@ msgstr "¡Estás libre de deudas!"
 msgid "You're now seeing the party as {0}"
 msgstr "Ahora estás viendo el grupo como {0}"
 
-#: src/routes/party_.$partyId.who.tsx:81
+#: src/routes/party_.$partyId.who.tsx:181
 msgid "You're now seeing the party as {participantName}"
 msgstr "Ahora estás viendo el grupo como {participantName}"
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:295
+msgid "You're offline. Your party is saved on this device and syncs to trizum cloud when you're back online."
+msgstr "Estás sin conexión. Tu Grupo está guardado en este dispositivo y se sincronizará con trizum cloud cuando vuelvas a tener conexión."
+
+#: src/components/onboarding/OnboardingSignInStep.tsx:300
+msgid "You're offline. Your party is saved on this device. You can sign in to trizum cloud later from Settings."
+msgstr "Estás sin conexión. Tu Grupo está guardado en este dispositivo. Puedes iniciar sesión en trizum cloud más tarde desde Configuración."
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:580
+msgid "You're owed {amountOwedToYou}"
+msgstr "Te deben {amountOwedToYou}"
 
 #: src/lib/paymentMethods.ts:25
 msgid "Your $Cashtag or Cash App profile link."
@@ -4973,6 +5555,18 @@ msgstr "Tu conexión a internet puede ser demasiado lenta."
 #: src/routes/migrate_.tricount/-components/FinishedStates.tsx:67
 msgid "Your link and import options are kept so you can try again."
 msgstr "Guardamos tu enlace y las opciones de importación para que puedas volver a intentarlo."
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:323
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:329
+#: src/components/PartyCreationComposer.tsx:260
+#: src/routes/party_.$partyId.who.tsx:285
+msgid "Your name"
+msgstr "Tu nombre"
+
+#: src/components/onboarding/prototypes/ConversationalWizardOnboarding.tsx:330
+#: src/components/PartyCreationComposer.tsx:261
+msgid "Your name (optional)"
+msgstr "Tu nombre (opcional)"
 
 #: src/routes/index.tsx:190
 msgid "Your parties"
@@ -5018,10 +5612,10 @@ msgstr "Tu total"
 msgid "Your Venmo username or profile link."
 msgstr "Tu nombre de usuario o enlace de perfil de Venmo."
 
-#: src/routes/new/route.tsx:349
+#: src/lib/currencies.ts:369
 msgid "Zambian Kwacha"
 msgstr "Kwacha Zambiano"
 
-#: src/routes/new/route.tsx:350
+#: src/lib/currencies.ts:370
 msgid "Zimbabwean Dollar"
 msgstr "Dólar Zimbabuense"

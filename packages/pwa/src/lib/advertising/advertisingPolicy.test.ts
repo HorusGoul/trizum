@@ -81,6 +81,7 @@ describe("advertising policy", () => {
     "/party/one/transfer-debt",
     "/migrate/tricount",
     "/join",
+    "/onboarding",
     "/reset-password",
   ])("protects the in-progress flow at %s", (pathname) => {
     expect(isProtectedAdRoute(pathname, {})).toBe(true);

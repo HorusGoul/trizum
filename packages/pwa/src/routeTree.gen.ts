@@ -14,6 +14,7 @@ import { Route as AboutRouteRouteImport } from './routes/about/route'
 import { Route as ArchivedRouteImport } from './routes/archived'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as NewRouteRouteImport } from './routes/new/route'
+import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RedeemRouteImport } from './routes/redeem'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -63,6 +64,11 @@ const JoinRoute = JoinRouteImport.update({
 const NewRouteRoute = NewRouteRouteImport.update({
   id: '/new',
   path: '/new',
+  getParentRoute: () => rootRouteImport
+} as any)
+const OnboardingRouteRoute = OnboardingRouteRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRouteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -398,6 +410,7 @@ export interface RootRouteChildren {
   ArchivedRoute: typeof ArchivedRoute
   JoinRoute: typeof JoinRoute
   NewRouteRoute: typeof NewRouteRoute
+  OnboardingRouteRoute: typeof OnboardingRouteRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RedeemRoute: typeof RedeemRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -455,6 +468,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArchivedRoute: ArchivedRoute,
   JoinRoute: JoinRoute,
   NewRouteRoute: NewRouteRoute,
+  OnboardingRouteRoute: OnboardingRouteRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RedeemRoute: RedeemRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -514,6 +528,13 @@ declare module '@trizum/router' {
           path: '/new'
           fullPath: '/new'
           preLoaderRoute: typeof NewRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/onboarding': {
+          id: '/onboarding'
+          path: '/onboarding'
+          fullPath: '/onboarding'
+          preLoaderRoute: typeof OnboardingRouteRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/privacy-policy': {

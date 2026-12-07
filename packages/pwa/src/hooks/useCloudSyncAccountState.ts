@@ -30,9 +30,19 @@ function requireCloudPartyList(partyList: PartyList | undefined): PartyList {
   return partyList;
 }
 
+/**
+ * Whether this device's party list is registered with trizum cloud: `synced` once the
+ * account's cloud settings point at it, `failed` when loading or registering failed, and
+ * `pending` while that is still being worked out (or while the user chooses which data to keep).
+ */
+export type CloudSyncStatus = "pending" | "synced" | "failed";
+
 interface CloudSyncAccountState {
   cloudSettings: CloudUserSettings | null;
+  hasAccountStateError: boolean;
   isAccountStateResolved: boolean;
+  /** Bumped to load the account state again after a failure. */
+  loadAttempt: number;
   isCloudSyncSwitchOpen: boolean;
   linkedAccounts: LinkedAuthAccount[];
 }
@@ -50,13 +60,17 @@ type CloudSyncAccountStateAction =
       linkedAccounts: LinkedAuthAccount[];
     }
   | { type: "accountDataResolved" }
+  | { type: "accountDataFailed" }
+  | { type: "retried" }
   | { type: "cloudSettingsActivated"; cloudSettings: CloudUserSettings }
   | { type: "linkedAccountsSaved"; linkedAccounts: LinkedAuthAccount[] }
   | { type: "switchOpenChanged"; isOpen: boolean };
 
 const initialCloudSyncAccountState: CloudSyncAccountState = {
   cloudSettings: null,
+  hasAccountStateError: false,
   isAccountStateResolved: false,
+  loadAttempt: 0,
   isCloudSyncSwitchOpen: false,
   linkedAccounts: [],
 };
@@ -67,12 +81,13 @@ function cloudSyncAccountStateReducer(
 ): CloudSyncAccountState {
   switch (action.type) {
     case "cleared":
-      return initialCloudSyncAccountState;
+      return { ...initialCloudSyncAccountState, loadAttempt: state.loadAttempt };
 
     case "accountChanged":
       return {
         ...state,
         cloudSettings: action.cloudSettings,
+        hasAccountStateError: false,
         isAccountStateResolved: false,
         isCloudSyncSwitchOpen: false,
         linkedAccounts: action.linkedAccounts,
@@ -82,6 +97,7 @@ function cloudSyncAccountStateReducer(
       return {
         ...state,
         cloudSettings: action.cloudSettings,
+        hasAccountStateError: false,
         isAccountStateResolved: true,
         linkedAccounts: action.linkedAccounts,
       };
@@ -90,6 +106,20 @@ function cloudSyncAccountStateReducer(
       return {
         ...state,
         isAccountStateResolved: true,
+      };
+
+    case "accountDataFailed":
+      return {
+        ...state,
+        hasAccountStateError: true,
+        isAccountStateResolved: true,
+      };
+
+    case "retried":
+      return {
+        ...state,
+        hasAccountStateError: false,
+        loadAttempt: state.loadAttempt + 1,
       };
 
     case "cloudSettingsActivated":
@@ -175,7 +205,15 @@ export function createUseCloudSyncAccountState(
       initialCloudSyncAccountState,
     );
 
-    const { cloudSettings, isAccountStateResolved, isCloudSyncSwitchOpen, linkedAccounts } = state;
+    const {
+      cloudSettings,
+      hasAccountStateError,
+      isAccountStateResolved,
+      isCloudSyncSwitchOpen,
+      linkedAccounts,
+      loadAttempt,
+    } = state;
+
     const partyListRef = useRef(partyList);
     const onCloudDataActivatedRef = useRef(onCloudDataActivated);
     const linkedProviderIds = new Set(linkedAccounts.map((account) => account.providerId));
@@ -271,6 +309,7 @@ export function createUseCloudSyncAccountState(
           }
 
           if (!isValidDocumentId(activeSettings.partyListDocumentId)) {
+            dispatch({ type: "accountDataFailed" });
             toast.error(t`trizum cloud data is invalid`);
 
             return;
@@ -298,7 +337,7 @@ export function createUseCloudSyncAccountState(
           onCloudDataActivatedRef.current(isSignInSuccessVisibleRef.current);
         } catch {
           if (!isCancelled) {
-            dispatch({ type: "accountDataResolved" });
+            dispatch({ type: "accountDataFailed" });
 
             if (showErrorToast) {
               toast.error(t`Could not load trizum cloud state`);
@@ -332,7 +371,8 @@ export function createUseCloudSyncAccountState(
         isCancelled = true;
         window.clearInterval(intervalId);
       };
-    }, [isOffline, isSignInSuccessVisibleRef, repo, userId]);
+      // loadAttempt only changes to load again after a failure.
+    }, [isOffline, isSignInSuccessVisibleRef, loadAttempt, repo, userId]);
 
     function saveLinkedAccounts(accounts: LinkedAuthAccount[]) {
       dispatch({ type: "linkedAccountsSaved", linkedAccounts: accounts });
@@ -403,16 +443,29 @@ export function createUseCloudSyncAccountState(
       onCloudDataActivatedRef.current(isSignInSuccessVisibleRef.current);
     }
 
+    const syncStatus: CloudSyncStatus = hasAccountStateError
+      ? "failed"
+      : isAccountStateResolved &&
+          cloudSettings !== null &&
+          cloudSettings.partyListDocumentId === partyList.id
+        ? "synced"
+        : "pending";
+
     return {
       activateCloudSyncOnDevice,
       clearCloudSyncState,
+      cloudSettings,
+      hasAccountStateError,
       hasPasswordAccount,
       isAccountStateResolved,
       isCloudSyncSwitchOpen,
       linkedProviderIds,
+      /** Loads the account state again, registering this device's data if it still is not. */
+      retryAccountState: () => dispatch({ type: "retried" }),
       saveLinkedAccounts,
       setIsCloudSyncSwitchOpen: (isOpen: boolean) =>
         dispatch({ type: "switchOpenChanged", isOpen }),
+      syncStatus,
     };
   }
 

@@ -19,6 +19,9 @@ export type ReviewMode = (typeof reviewModes)[number];
 export const maxScrollShots = 3;
 
 export const reviewScreens = [
+  { id: "onboarding-story", title: "Onboarding, story", group: "Home and app" },
+  { id: "onboarding-wizard", title: "Onboarding, wizard", group: "Home and app" },
+  { id: "onboarding-sandbox", title: "Onboarding, sandbox", group: "Home and app" },
   { id: "home-empty", title: "Home, empty", group: "Home and app" },
   { id: "home", title: "Home", group: "Home and app" },
   { id: "home-menu", title: "Home menu", group: "Home and app" },

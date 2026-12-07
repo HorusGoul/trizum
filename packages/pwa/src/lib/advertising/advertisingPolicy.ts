@@ -12,6 +12,7 @@ const PROTECTED_AD_ROUTE_SEGMENTS = new Set([
   "join",
   "migrate",
   "new",
+  "onboarding",
   "pay",
   "reset-password",
   "redeem",
