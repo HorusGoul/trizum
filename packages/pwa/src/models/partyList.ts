@@ -24,6 +24,10 @@ export interface PartyList {
   avatarId?: DocumentId | null;
   locale?: SupportedLocale;
   openLastPartyOnLaunch?: boolean;
+  /**
+   * @deprecated Amount fields always open the calculator. Older documents may still store this
+   * setting; nothing reads or writes it.
+   */
   autoOpenCalculator?: boolean;
   usageAnalyticsEnabled?: boolean;
   /** Random, synced pseudonym; unrelated to the shareable document ID. */

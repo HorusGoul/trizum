@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { enterCalculatorValue } from "../harness/calculator";
 
 export class ExpenseEditorPage {
   readonly page: Page;
@@ -38,7 +39,7 @@ export class ExpenseEditorPage {
   }
 
   async fillAmount(amount: number) {
-    await this.amountField.fill(amount.toFixed(2));
+    await enterCalculatorValue(this.amountField, amount.toFixed(2));
   }
 
   async setParticipantIncluded(name: string, included: boolean) {

@@ -151,7 +151,7 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   },
   "expense-form-calculator": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByRole("button", { name: "Open calculator", exact: true }).click();
+    await context.page.getByLabel("Amount", { exact: true }).click();
     await expect(context.page.getByRole("application", { name: "Calculator" })).toBeVisible();
   },
   "expense-form-select": async (context) => {
@@ -227,7 +227,6 @@ for (const mode of reviewModes) {
           phone: "",
           locale: "en",
           hue: 250,
-          autoOpenCalculator: false,
         });
 
         let partyPath = "";

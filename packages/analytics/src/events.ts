@@ -61,10 +61,7 @@ export const analyticsEvents = {
   settings_saved: "The profile and app settings form was saved; no field values are sent.",
   avatar_selected: "An avatar image was prepared and selected in the settings draft.",
   avatar_removed: "An avatar was removed from the settings draft.",
-  calculator_opened:
-    "The calculator was opened manually or by auto-open, not refocused while open.",
-  calculator_auto_open_enabled: "Auto-open was enabled from the expense editor shortcut.",
-  calculator_auto_open_disabled: "Auto-open was disabled from the expense editor shortcut.",
+  calculator_opened: "The calculator was opened from an amount field, not refocused while open.",
   receipt_attachments_added:
     "One batch of receipt attachments was prepared and added to the expense draft.",
   receipt_attachment_removed: "A receipt attachment was removed from the expense draft.",

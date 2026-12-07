@@ -4,6 +4,7 @@ import {
   createPartyFixture,
   defaultParticipants,
 } from "./harness/scenarios";
+import { enterCalculatorValue } from "./harness/calculator";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 
 const scrollTargetParticipant = {
@@ -48,11 +49,9 @@ function createScrollableParticipantFixture() {
 }
 
 async function navigateToAddExpense({
-  autoOpenCalculator,
   fixture = createExpenseLogFixture(1),
   harness,
 }: {
-  autoOpenCalculator: boolean;
   fixture?: MigrationData;
   harness: BrowserHarness;
 }) {
@@ -64,7 +63,6 @@ async function navigateToAddExpense({
   await harness.seedPartyList({
     username: "Harness User",
     phone: "",
-    autoOpenCalculator,
     lastOpenedPartyId: seededParty.partyId,
     parties: {
       [seededParty.partyId]: true,
@@ -84,8 +82,8 @@ test.describe("Expense calculator", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 700, height: 800 });
-    await navigateToAddExpense({ autoOpenCalculator: false, harness });
-    await page.getByRole("button", { name: "Open calculator", exact: true }).click();
+    await navigateToAddExpense({ harness });
+    await page.getByLabel("Amount", { exact: true }).click();
     const calculator = page.getByRole("application", { name: "Calculator" });
     await expect(calculator).toHaveCSS("transform", "none");
 
@@ -125,8 +123,8 @@ test.describe("Expense calculator", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 700, height: 800 });
-    await navigateToAddExpense({ autoOpenCalculator: false, harness });
-    await page.getByRole("button", { name: "Open calculator", exact: true }).click();
+    await navigateToAddExpense({ harness });
+    await page.getByLabel("Amount", { exact: true }).click();
 
     const calculator = page.getByRole("application", { name: "Calculator" });
     await expect(calculator).toBeVisible();
@@ -182,60 +180,7 @@ test.describe("Expense calculator", () => {
       .toBeLessThan(1);
   });
 
-  test("keeps the calculator button aligned when the amount is invalid", async ({
-    harness,
-    page,
-  }) => {
-    await page.setViewportSize({ width: 668, height: 250 });
-
-    const seededParty = await harness.seedJoinedParty({
-      fixture: createExpenseLogFixture(1),
-      memberParticipantId: defaultParticipants.blair.id,
-    });
-
-    await harness.seedPartyList({
-      username: "Harness User",
-      phone: "",
-      lastOpenedPartyId: seededParty.partyId,
-      parties: {
-        [seededParty.partyId]: true,
-      },
-      participantInParties: {
-        [seededParty.partyId]: defaultParticipants.blair.id,
-      },
-    });
-    await harness.navigate(`/party/${seededParty.partyId}/add`);
-
-    const amountField = page.getByLabel("Amount", { exact: true });
-    await page.getByLabel("Title", { exact: true }).fill("Dinner");
-    await amountField.fill("0");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Amount must be greater than 0")).toBeVisible();
-
-    const calculatorButton = page.getByRole("button", {
-      name: "Open calculator",
-      exact: true,
-    });
-
-    await expect(calculatorButton).toBeVisible();
-
-    const amountBox = await amountField.boundingBox();
-    const buttonBox = await calculatorButton.boundingBox();
-
-    if (!amountBox || !buttonBox) {
-      throw new Error("Expected the amount input and calculator button to be visible");
-    }
-
-    const buttonCenterY = buttonBox.y + buttonBox.height / 2;
-
-    expect(buttonCenterY).toBeGreaterThanOrEqual(amountBox.y);
-    expect(buttonCenterY).toBeLessThanOrEqual(amountBox.y + amountBox.height);
-  });
-
-  test("auto-opens without native input and replaces selected amounts", async ({
-    harness,
-    page,
-  }) => {
+  test("opens without native input and replaces selected amounts", async ({ harness, page }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
 
     const seededParty = await harness.seedJoinedParty({
@@ -246,7 +191,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -297,13 +241,13 @@ test.describe("Expense calculator", () => {
 
   test("applies an operator to a selected existing amount", async ({ harness, page }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
-    await navigateToAddExpense({ autoOpenCalculator: false, harness });
+    await navigateToAddExpense({ harness });
 
     const amountField = page.getByLabel("Amount", { exact: true });
     const calculator = page.getByRole("application", { name: "Calculator" });
 
-    await amountField.fill("12");
-    await page.getByRole("button", { name: "Open calculator", exact: true }).click();
+    await enterCalculatorValue(amountField, "12");
+    await amountField.click();
     await expect(calculator).toBeVisible();
 
     await calculator.getByRole("button", { name: "Add", exact: true }).click();
@@ -320,10 +264,7 @@ test.describe("Expense calculator", () => {
       viewport: { width: 390, height: 844 },
     });
 
-    test("amount calculator button does not toggle closed when auto-open is enabled", async ({
-      harness,
-      page,
-    }) => {
+    test("tapping the amount field keeps the calculator open", async ({ harness, page }) => {
       const seededParty = await harness.seedJoinedParty({
         fixture: createExpenseLogFixture(1),
         memberParticipantId: defaultParticipants.blair.id,
@@ -332,7 +273,6 @@ test.describe("Expense calculator", () => {
       await harness.seedPartyList({
         username: "Harness User",
         phone: "",
-        autoOpenCalculator: true,
         lastOpenedPartyId: seededParty.partyId,
         parties: {
           [seededParty.partyId]: true,
@@ -345,7 +285,7 @@ test.describe("Expense calculator", () => {
 
       const calculator = page.getByRole("application", { name: "Calculator" });
 
-      await page.locator("[data-calculator-field-button]").first().tap();
+      await page.getByLabel("Amount", { exact: true }).tap();
       await expect(page).toHaveURL(/\/add\?calculator=amount$/);
       await expect(calculator.getByText("Amount", { exact: true })).toBeVisible();
 
@@ -361,7 +301,6 @@ test.describe("Expense calculator", () => {
       await page.setViewportSize({ width: 390, height: 520 });
       await page.clock.install();
       await navigateToAddExpense({
-        autoOpenCalculator: true,
         fixture: createScrollableParticipantFixture(),
         harness,
       });
@@ -478,7 +417,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -521,7 +459,7 @@ test.describe("Expense calculator", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
-    await navigateToAddExpense({ autoOpenCalculator: true, harness });
+    await navigateToAddExpense({ harness });
 
     const amountField = page.getByLabel("Amount", { exact: true });
     const calculator = page.getByRole("application", { name: "Calculator" });
@@ -551,7 +489,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -603,7 +540,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: false,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -614,7 +550,7 @@ test.describe("Expense calculator", () => {
     });
     await harness.navigate(`/party/${seededParty.partyId}/add`);
 
-    await page.getByLabel("Amount", { exact: true }).fill("90");
+    await enterCalculatorValue(page.getByLabel("Amount", { exact: true }), "90");
 
     const blairCheckbox = page.getByRole("checkbox", {
       name: defaultParticipants.blair.name,
@@ -635,11 +571,7 @@ test.describe("Expense calculator", () => {
     await expect(blairSharesField).toBeVisible();
     await expect(blairAmountField).toHaveValue("90");
 
-    await page
-      .locator(
-        `[data-calculator-field-button][data-presence-proxy-element-id="participant-${defaultParticipants.blair.id}"]`,
-      )
-      .click();
+    await blairAmountField.click();
     await expect(page).toHaveURL(/\/add\?calculator=share-participant-blair$/);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/add$/);
@@ -659,7 +591,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -728,7 +659,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -808,7 +738,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -980,7 +909,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -1013,7 +941,7 @@ test.describe("Expense calculator", () => {
   test("reopens from keyboard focus after close suppression expires", async ({ harness, page }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
     await page.clock.install();
-    await navigateToAddExpense({ autoOpenCalculator: true, harness });
+    await navigateToAddExpense({ harness });
 
     const titleField = page.getByLabel("Title", { exact: true });
     const amountField = page.getByLabel("Amount", { exact: true });
@@ -1053,7 +981,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -1177,7 +1104,6 @@ test.describe("Expense calculator", () => {
     await harness.seedPartyList({
       username: "Harness User",
       phone: "",
-      autoOpenCalculator: true,
       lastOpenedPartyId: seededParty.partyId,
       parties: {
         [seededParty.partyId]: true,
@@ -1217,7 +1143,7 @@ test.describe("Expense calculator", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
-    await navigateToAddExpense({ autoOpenCalculator: true, harness });
+    await navigateToAddExpense({ harness });
 
     const amountField = page.getByLabel("Amount", { exact: true });
     const calculator = page.getByRole("application", { name: "Calculator" });
