@@ -36,6 +36,7 @@ export function AppEmojiField({
         value={value}
         defaultValue={defaultValue}
         onChange={onChange}
+        isDisabled={props.isDisabled}
       />
       {description && (
         <Text className="text-sm text-neutral-600 dark:text-neutral-400" slot="description">

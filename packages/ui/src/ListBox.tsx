@@ -21,10 +21,11 @@ function ListBox<T extends object>({ className, ...props }: AriaListBoxProps<T>)
     <AriaListBox
       className={composeRenderProps(className, (className) =>
         cn(
-          className,
           "surface group overflow-auto rounded-3xl p-2 text-neutral-950 outline-hidden dark:text-neutral-50",
           /* Empty */
           "data-[empty]:p-6 data-[empty]:text-center data-[empty]:text-sm",
+          // Last, so a caller can override the defaults, such as letting a sheet scroll it.
+          className,
         ),
       )}
       {...props}

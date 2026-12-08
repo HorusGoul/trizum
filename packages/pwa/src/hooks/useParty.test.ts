@@ -193,12 +193,56 @@ describe("getPartyHelpers", () => {
       charlie: createParticipant("charlie", "Charlie"),
     };
 
-    helpers.updateParticipants(participants);
+    helpers.updateParticipants({ added: Object.values(participants) });
 
-    expect(partyHandle.doc()).toMatchObject({
-      ...originalDetails,
-      participants,
+    expect(partyHandle.doc()).toMatchObject(originalDetails);
+    expect(partyHandle.doc().participants.charlie).toEqual(participants.charlie);
+  });
+
+  test("renames, archives, and restores participants in place without removing others", () => {
+    const { helpers, partyHandle } = createPartyHelpers();
+
+    helpers.setParticipantDetails("bob", { phone: "+34600000000" });
+
+    // A stale form copy of Bob without his phone must not erase it.
+    helpers.updateParticipants({
+      updated: {
+        alice: { name: "Alicia", isArchived: true },
+        bob: { name: "Bob" },
+      },
     });
+
+    expect(partyHandle.doc().participants.alice).toMatchObject({
+      name: "Alicia",
+      isArchived: true,
+    });
+    expect(partyHandle.doc().participants.bob).toMatchObject({
+      name: "Bob",
+      phone: "+34600000000",
+    });
+
+    // Participants missing from the changes, such as someone who just joined, are kept.
+    helpers.updateParticipants({ updated: { alice: { isArchived: false } } });
+
+    expect(partyHandle.doc().participants.alice?.isArchived).toBeUndefined();
+    expect(Object.keys(partyHandle.doc().participants).sort()).toEqual(["alice", "bob"]);
+  });
+
+  test("never brings back someone removed meanwhile when saving a rename of them", () => {
+    const { helpers, partyHandle } = createPartyHelpers();
+
+    // Another device removed Bob while the form still showed him.
+    partyHandle.change((doc) => {
+      delete doc.participants.bob;
+    });
+
+    helpers.updateParticipants({
+      added: [createParticipant("carol", "Carol")],
+      updated: { bob: { name: "Robert", isArchived: true } },
+    });
+
+    expect(partyHandle.doc().participants.bob).toBeUndefined();
+    expect(partyHandle.doc().participants.carol).toEqual(createParticipant("carol", "Carol"));
   });
 
   test("stores the default-template shortcut as a per-participant preference", () => {

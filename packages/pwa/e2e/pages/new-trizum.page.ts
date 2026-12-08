@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 interface NewPartyDetails {
   name: string;
+  /** The creator first, then anyone else to add now. */
   participants: readonly [string, ...string[]];
 }
 
@@ -9,27 +10,32 @@ export class NewTrizumPage {
   readonly page: Page;
   readonly heading: Locator;
   readonly nameField: Locator;
+  readonly addDescriptionButton: Locator;
+  readonly currencyButton: Locator;
   readonly descriptionField: Locator;
-  readonly participantNames: Locator;
-  readonly newParticipantNameField: Locator;
-  readonly addParticipantButton: Locator;
-  readonly saveButton: Locator;
+  readonly creatorNameField: Locator;
+  /** The empty row at the end of "Who's in?"; typing in it adds a friend. */
+  readonly addFriendField: Locator;
+  readonly friendNameFields: Locator;
+  /** The pinned button that checks the form and opens the review sheet. */
+  readonly nextButton: Locator;
+  readonly confirmSheet: Locator;
+  /** "Create party" in the review sheet. */
+  readonly confirmCreateButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole("heading", { name: "New trizum" });
-    this.nameField = page.getByRole("textbox", { name: /^Name$/ });
+    this.nameField = page.getByRole("textbox", { name: /^Party name$/ });
+    this.addDescriptionButton = page.getByRole("button", { name: /^Description/ });
+    this.currencyButton = page.getByRole("button", { name: /^Currency/ });
     this.descriptionField = page.getByRole("textbox", { name: /^Description$/ });
-    this.participantNames = page.getByRole("textbox", {
-      name: /^Participant name$/,
-    });
-    this.newParticipantNameField = page.getByRole("textbox", {
-      name: /^New participant name$/,
-    });
-    this.addParticipantButton = page.getByRole("button", {
-      name: "Add participant",
-    });
-    this.saveButton = page.getByRole("button", { name: "Save" });
+    this.creatorNameField = page.getByRole("textbox", { name: /^Your name$/ });
+    this.addFriendField = page.getByRole("textbox", { name: /^Add a friend$/ });
+    this.friendNameFields = page.getByRole("textbox", { name: /^Friend name$/ });
+    this.nextButton = page.getByRole("button", { name: "Next", exact: true });
+    this.confirmSheet = page.getByRole("dialog", { name: "Review party" });
+    this.confirmCreateButton = this.confirmSheet.getByRole("button", { name: "Create party" });
   }
 
   async expectLoaded() {
@@ -37,24 +43,69 @@ export class NewTrizumPage {
     await expect(this.heading).toBeVisible();
   }
 
-  async createParty({ name, participants }: NewPartyDetails) {
-    const [creatorName, ...otherParticipants] = participants;
-
-    await this.nameField.fill(name);
-    await this.participantNames.first().fill(creatorName);
-
-    for (const participant of otherParticipants) {
-      const participantCount = await this.participantNames.count();
-
-      await this.newParticipantNameField.fill(participant);
-      await this.addParticipantButton.click();
-      await expect(this.participantNames).toHaveCount(participantCount + 1);
-    }
-
-    await this.saveButton.click();
+  async fillDescription(description: string) {
+    await this.addDescriptionButton.click();
+    await this.descriptionField.fill(description);
   }
 
+  /** Picks a currency through the currency sheet, searching the full list for it. */
+  async selectCurrency(code: string) {
+    await this.currencyButton.click();
+
+    const sheet = this.page.getByRole("dialog", { name: "Currency" });
+
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("searchbox", { name: "Search currencies" }).fill(code);
+    await sheet.getByRole("option", { name: new RegExp(`^${code} `) }).click();
+    await expect(sheet).toBeHidden();
+    await expect(this.currencyButton).toContainText(code);
+  }
+
+  /** Fills in the form, checks the review, and creates the party from it. */
+  async createParty({ name, participants }: NewPartyDetails) {
+    const [creatorName, ...friends] = participants;
+
+    await this.nameField.fill(name);
+    await this.creatorNameField.fill(creatorName);
+
+    // Each name typed in the add row turns it into a friend and opens a new add row below.
+    for (const [index, friend] of friends.entries()) {
+      await this.addFriendField.fill(friend);
+      await expect(this.friendNameFields).toHaveCount(index + 1);
+      await expect(this.friendNameFields.nth(index)).toHaveValue(friend);
+    }
+
+    await this.next();
+    await this.expectReview({ name, participants });
+    await this.confirmCreateButton.click();
+  }
+
+  /** Taps "Next", which opens the review sheet only when every field is valid. */
+  async next() {
+    await this.nextButton.click();
+  }
+
+  /** Checks that the review sheet lists the party and its members. */
+  async expectReview({ name, participants }: NewPartyDetails) {
+    await expect(this.confirmSheet).toBeVisible();
+    await expect(this.confirmSheet).toContainText(name);
+    await expect(this.confirmSheet).toContainText(
+      "Currency can't be changed later. You can update everything else in party settings.",
+    );
+
+    const members = this.confirmSheet.getByRole("list", { name: "Party members" });
+
+    await expect(members.getByRole("listitem")).toHaveCount(participants.length);
+
+    for (const participant of participants) {
+      await expect(members).toContainText(participant);
+    }
+  }
+
+  /** Taps "Next", then "Create party" in the review sheet. */
   async save() {
-    await this.saveButton.click();
+    await this.next();
+    await expect(this.confirmSheet).toBeVisible();
+    await this.confirmCreateButton.click();
   }
 }

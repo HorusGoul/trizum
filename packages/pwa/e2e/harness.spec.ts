@@ -8,6 +8,7 @@ import { PartyPage, balanceCalculationTimeout } from "./pages/party.page";
 import { PayPage } from "./pages/pay.page";
 import { WhoAreYouPage } from "./pages/who-are-you.page";
 import {
+  createCreatorOnlyPartyFixture,
   createPartyActivationScenario,
   createImbalancedPartyFixture,
   createPartyFixture,
@@ -396,13 +397,55 @@ test.describe("Browser harness", () => {
     });
   });
 
-  test("can create a party and complete participant selection from empty state", async ({
-    harness,
-    page,
-  }) => {
-    const newTrizumPage = new NewTrizumPage(page);
+  test("lets an invitee add themselves to a creator-only party", async ({ harness, page }) => {
+    const joinPage = new JoinTrizumPage(page);
     const whoAreYouPage = new WhoAreYouPage(page);
-    let partyId = "";
+    const seededParty = await harness.seedJoinableParty(createCreatorOnlyPartyFixture());
+    const partyPath = `/party/${seededParty.partyId}`;
+    const inviteeName = "Jordan";
+
+    await test.step("open the invite and reach participant selection", async () => {
+      await harness.navigate("/join");
+      await joinPage.expectLoaded();
+      await joinPage.joinWithCode(seededParty.joinCode);
+      await whoAreYouPage.expectLoaded();
+      await expect(whoAreYouPage.participantOption(defaultParticipants.alex.name)).toBeVisible();
+    });
+
+    await test.step("add myself as a new participant", async () => {
+      await whoAreYouPage.addMyself(inviteeName);
+
+      await expect.poll(async () => page.evaluate(() => window.location.pathname)).toBe(partyPath);
+      await expect
+        .poll(async () =>
+          page.evaluate(() => new URLSearchParams(window.location.search).get("tab")),
+        )
+        .toBe("expenses");
+      await expect(page.getByRole("heading", { name: /Weekend trip/ })).toBeVisible();
+    });
+
+    await test.step("remember the new participant and keep the creator", async () => {
+      const partyList = await harness.readPartyList();
+      const participantId = partyList.participantInParties[seededParty.partyId];
+
+      expect(partyList.parties[seededParty.partyId]).toBe(true);
+      expect(participantId).toBeTruthy();
+      expect(participantId).not.toBe(defaultParticipants.alex.id);
+
+      await harness.navigate(`${partyPath}/settings/participants`);
+      const participantNames = page.getByRole("textbox", { name: /^Participant name$/ });
+      await expect(participantNames).toHaveCount(2);
+
+      const names = await Promise.all(
+        (await participantNames.all()).map(async (field) => field.inputValue()),
+      );
+
+      expect([...names].sort()).toEqual([defaultParticipants.alex.name, inviteeName].sort());
+    });
+  });
+
+  test("creates a party from /new and lands in it as the creator", async ({ harness, page }) => {
+    const newTrizumPage = new NewTrizumPage(page);
 
     await test.step("create a new party from /new", async () => {
       await harness.goto("/new");
@@ -413,36 +456,27 @@ test.describe("Browser harness", () => {
       });
     });
 
-    await test.step("redirect through participant selection", async () => {
-      await whoAreYouPage.expectLoaded();
-
-      const partyPageUrl = new URL(page.url());
-      const match = partyPageUrl.pathname.match(/^\/party\/([^/]+)\/who$/);
-
-      expect(match?.[1]).toBeTruthy();
-      partyId = match![1];
-
-      await expect(
-        whoAreYouPage.participantOption(createPartyActivationScenario.selectedParticipantName),
-      ).toBeVisible();
-    });
-
-    await test.step("save the selected participant identity", async () => {
-      await whoAreYouPage.selectParticipant(createPartyActivationScenario.selectedParticipantName);
-    });
-
-    await test.step("land on the party expenses page", async () => {
-      await expect(page).toHaveURL(new RegExp(`/party/${partyId}\\?tab=expenses(?:&.*)?$`));
+    await test.step("land on the party expenses page without choosing who you are", async () => {
+      await expect(page).toHaveURL(/\/party\/[^/?]+\?tab=expenses(?:&.*)?$/);
       await expect(
         page.getByRole("heading", {
           name: new RegExp(createPartyActivationScenario.partyName),
         }),
       ).toBeVisible();
-      await expect(page.getByRole("tab", { name: "Expenses" })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Expenses" })).toHaveAttribute(
         "aria-selected",
         "true",
       );
+      await expect(page.getByRole("heading", { name: "Who are you?" })).toBeHidden();
+    });
+
+    await test.step("remember the creator as the user's participant", async () => {
+      const partyList = await harness.readPartyList();
+      const partyIds = Object.keys(partyList.parties);
+
+      expect(partyIds).toHaveLength(1);
+      expect(page.url()).toContain(`/party/${partyIds[0]}`);
+      expect(Object.keys(partyList.participantInParties)).toEqual(partyIds);
     });
   });
 

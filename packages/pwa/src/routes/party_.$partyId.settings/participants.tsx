@@ -4,7 +4,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute } from "@trizum/router";
-import { Suspense, useId } from "react";
+import { Suspense, useEffect, useId, useRef } from "react";
 import { toast } from "sonner";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
 import { useParty } from "#src/hooks/useParty.js";
@@ -12,7 +12,11 @@ import { IconButton } from "@trizum/ui/IconButton";
 import { NewPartyParticipantInput } from "./-components/NewPartyParticipantInput.js";
 import { PartyParticipantsField } from "./-components/PartyParticipantsField.js";
 import { PartySettingsHeader } from "./-components/PartySettingsHeader.js";
-import { toPartyParticipantRecord } from "./-components/toPartyParticipantRecord.js";
+import {
+  getParticipantChanges,
+  toPartyParticipantRecord,
+  trackUntouchedParticipants,
+} from "./-components/toPartyParticipantRecord.js";
 import type {
   AddPartyParticipantFormValues,
   PartyParticipantsFormValues,
@@ -35,18 +39,35 @@ function PartyParticipantSettings() {
     participants: Object.values(party.participants),
   };
 
+  // What the user's edits started from, so saving writes only the rows they changed.
+  const baselineRef = useRef<PartyParticipantsFormValues["participants"]>(
+    defaultValues.participants,
+  );
+
   const form = useForm({
     defaultValues,
     onSubmit: ({ value }) => {
       const participants = toPartyParticipantRecord(value.participants);
 
-      updateParticipants(participants);
+      updateParticipants(getParticipantChanges(baselineRef.current, value.participants));
       trackEvent("party_participants_updated");
+      baselineRef.current = Object.values(participants);
       form.reset({ participants: Object.values(participants) });
       toast.success(t`Participants saved!`);
       returnToSettings();
     },
   });
+
+  // Until the user edits, the form keeps refreshing from synced participants, and the
+  // baseline must follow it: a rename synced as Bob -> Robert, then renamed back to Bob by the
+  // user, is a change.
+  useEffect(
+    () =>
+      trackUntouchedParticipants(form, (participants) => {
+        baselineRef.current = participants;
+      }),
+    [form],
+  );
 
   const addParticipantForm = useForm({
     defaultValues: {

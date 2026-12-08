@@ -4,7 +4,12 @@ import { FormApi } from "@tanstack/react-form";
 import type { Party, PartyParticipant } from "#src/models/party.ts";
 import type { PaymentMethods } from "#src/models/paymentMethod.ts";
 import type { PartyParticipantsFormValues } from "./types.ts";
-import { toPartyParticipantRecord } from "./toPartyParticipantRecord.js";
+import { createPartyHelperFactory } from "#src/hooks/useParty.ts";
+import {
+  getParticipantChanges,
+  toPartyParticipantRecord,
+  trackUntouchedParticipants,
+} from "./toPartyParticipantRecord.js";
 
 describe("toPartyParticipantRecord", () => {
   test.each<{ label: string; paymentMethods?: PaymentMethods }>([
@@ -89,5 +94,206 @@ describe("toPartyParticipantRecord", () => {
         isArchived: true,
       },
     });
+  });
+});
+
+describe("getParticipantChanges", () => {
+  test("saving a rename keeps a rename and archive synced to an untouched row", async () => {
+    const repo = new Repo({ network: [] });
+
+    try {
+      // SAFETY: The allocated document ID replaces the placeholder right after creation.
+      const handle = repo.create<Party>({
+        id: "" as Party["id"],
+        type: "party",
+        name: "Trip",
+        symbol: "🏝️",
+        description: "",
+        currency: "EUR",
+        participants: {
+          alice: { id: "alice", name: "Alice" },
+          bob: { id: "bob", name: "Bob" },
+        },
+        chunkRefs: [],
+      });
+
+      handle.change((doc) => {
+        doc.id = handle.documentId;
+      });
+
+      // Replica B starts from the same history, as another synced device would.
+      const otherRepo = new Repo({ network: [] });
+      const otherHandle = otherRepo.clone(handle);
+
+      // Replica A opens the participants form, then the user renames Alice.
+      const defaultValues: PartyParticipantsFormValues = {
+        participants: Object.values(handle.doc().participants),
+      };
+
+      const form = new FormApi({ defaultValues });
+      const unmount = form.mount();
+      const baseline = form.state.values.participants;
+
+      // Meanwhile, replica B renames and archives Bob.
+      otherHandle.change((doc) => {
+        doc.participants.bob!.name = "Robert";
+        doc.participants.bob!.isArchived = true;
+      });
+      handle.merge(otherHandle);
+
+      form.setFieldValue("participants[0].name", "Alicia");
+      form.pushFieldValue("participants", { id: "carol", name: "Carol", __isNew: true });
+
+      const changes = getParticipantChanges(baseline, form.state.values.participants);
+
+      expect(changes).toEqual({
+        added: [{ id: "carol", name: "Carol" }],
+        updated: { alice: { name: "Alicia" } },
+      });
+
+      const helpers = createPartyHelperFactory({ recalculateBalances: async () => true })(
+        repo,
+        handle,
+      );
+
+      helpers.updateParticipants(changes);
+      otherHandle.merge(handle);
+      unmount();
+
+      for (const merged of [handle.doc(), otherHandle.doc()]) {
+        expect(merged.participants).toEqual({
+          alice: { id: "alice", name: "Alicia" },
+          bob: { id: "bob", name: "Robert", isArchived: true },
+          carol: { id: "carol", name: "Carol" },
+        });
+      }
+
+      await otherRepo.shutdown();
+    } finally {
+      await repo.shutdown();
+    }
+  });
+
+  test("includes only the archive state when only that changed", () => {
+    expect(
+      getParticipantChanges(
+        [
+          { id: "alice", name: "Alice", isArchived: true },
+          { id: "bob", name: "Bob" },
+        ],
+        [
+          { id: "alice", name: "Alice" },
+          { id: "bob", name: "Bob" },
+        ],
+      ),
+    ).toEqual({ added: [], updated: { alice: { isArchived: false } } });
+  });
+
+  test("renaming back a name synced while the form was untouched is a change", async () => {
+    const repo = new Repo({ network: [] });
+
+    try {
+      // SAFETY: Tests never read the document ID of this party.
+      const handle = repo.create<Party>({
+        id: "" as Party["id"],
+        type: "party",
+        name: "Trip",
+        symbol: "🏝️",
+        description: "",
+        currency: "EUR",
+        participants: { bob: { id: "bob", name: "Bob" } },
+        chunkRefs: [],
+      });
+
+      const toFormValues = (): PartyParticipantsFormValues => ({
+        participants: Object.values(handle.doc().participants),
+      });
+
+      const form = new FormApi({ defaultValues: toFormValues() });
+      const unmount = form.mount();
+      let baseline: readonly PartyParticipant[] = [];
+
+      const stopTracking = trackUntouchedParticipants(form, (participants) => {
+        baseline = participants;
+      });
+
+      // Another device renames Bob; the untouched form refreshes from the synced data, as
+      // `useForm` does on the next render.
+      handle.change((doc) => {
+        doc.participants.bob!.name = "Robert";
+      });
+      form.update({ defaultValues: toFormValues() });
+
+      expect(form.state.values.participants[0]?.name).toBe("Robert");
+
+      form.setFieldValue("participants[0].name", "Bob");
+
+      // Updates synced after the user started editing no longer move the baseline.
+      form.update({
+        defaultValues: { participants: [{ id: "bob", name: "Roberto" }] },
+      });
+
+      const changes = getParticipantChanges(baseline, form.state.values.participants);
+
+      expect(changes).toEqual({ added: [], updated: { bob: { name: "Bob" } } });
+
+      createPartyHelperFactory({ recalculateBalances: async () => true })(
+        repo,
+        handle,
+      ).updateParticipants(changes);
+
+      expect(handle.doc().participants.bob).toEqual({ id: "bob", name: "Bob" });
+
+      stopTracking();
+      unmount();
+    } finally {
+      await repo.shutdown();
+    }
+  });
+
+  test("an edit to a participant removed meanwhile does not bring them back", async () => {
+    const repo = new Repo({ network: [] });
+
+    try {
+      // SAFETY: The allocated document ID replaces the placeholder right after creation.
+      const handle = repo.create<Party>({
+        id: "" as Party["id"],
+        type: "party",
+        name: "Trip",
+        symbol: "🏝️",
+        description: "",
+        currency: "EUR",
+        participants: {
+          alice: { id: "alice", name: "Alice" },
+          bob: { id: "bob", name: "Bob" },
+        },
+        chunkRefs: [],
+      });
+
+      const form = new FormApi({
+        defaultValues: { participants: Object.values(handle.doc().participants) },
+      });
+
+      const unmount = form.mount();
+      const baseline = form.state.values.participants;
+
+      form.setFieldValue("participants[1].name", "Robert");
+
+      // Another device removes Bob before the user saves.
+      handle.change((doc) => {
+        delete doc.participants.bob;
+      });
+
+      createPartyHelperFactory({ recalculateBalances: async () => true })(
+        repo,
+        handle,
+      ).updateParticipants(getParticipantChanges(baseline, form.state.values.participants));
+
+      expect(handle.doc().participants).toEqual({ alice: { id: "alice", name: "Alice" } });
+
+      unmount();
+    } finally {
+      await repo.shutdown();
+    }
   });
 });
