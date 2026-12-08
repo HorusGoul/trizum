@@ -1,27 +1,35 @@
-trizum hace que dividir gastos con amigos y familiares sea muy fácil. Ya sea que estés compartiendo una cena, planificando un viaje o gestionando los gastos del hogar con tus compañeros de piso, trizum lleva el control de quién debe qué.
+trizum hace que compartir gastos sea fácil, ya sea un viaje con amigos, una casa compartida o los gastos del día a día en pareja. Añade gastos con tu gente, mira quién debe qué y salda cuentas sin hacer números a mano.
 
-<b>CARACTERÍSTICAS PRINCIPALES</b>
+<b>MEJOR EN GRUPO</b>
 
-• <b>Sin conexión</b>: Funciona sin internet. Tus gastos se sincronizan automáticamente cuando vuelves a estar conectado.
+• Crea un Grupo en segundos e invita a tus amigos con un enlace o un código QR. No necesitas una cuenta para empezar.
 
-• <b>Sincronización en tiempo real</b>: Comparte gastos al instante con tu grupo. Todos se mantienen al día.
+• Elige quién eres y verás los avatares de tus amigos que estén editando el mismo gasto.
 
-• <b>División inteligente</b>: Divide cuentas de forma equitativa, por porcentaje o por cantidades exactas. trizum calcula quién debe a quién.
+• El modo personal te muestra solo los gastos en los que participas.
 
-• <b>Adjuntar recibos</b>: Haz una foto de tu recibo y adjúntalo a cualquier gasto.
+<b>HERRAMIENTAS PARA VIAJES, GRUPOS Y PAREJAS</b>
 
-• <b>Múltiples grupos</b>: Crea grupos separados para diferentes ocasiones - viajes, compañeros de piso, eventos y más.
+• Calculadora integrada: suma la cena y la propina mientras añades un gasto.
 
-• <b>Sugerencias de liquidación</b>: Obtén sugerencias optimizadas para saldar deudas con el menor número de transacciones.
+• Divide a partes iguales, por partes ponderadas o por importes exactos, y corrige cualquier reparto en segundos.
 
-• <b>Enfocado en la privacidad</b>: Tus datos se guardan en tus dispositivos de forma predeterminada. No necesitas una cuenta para comenzar; inicia sesión solo si quieres usar trizum cloud en varios dispositivos.
+• ¿Pagas en el extranjero? Añade gastos en distintas monedas con tipos de cambio automáticos o personalizados, y el balance se mantiene en la moneda del Grupo.
 
-<b>PERFECTO PARA</b>
+• Guarda plantillas de gastos con emoji, pagador por defecto, moneda y reparto para los gastos que se repiten.
 
-• Compañeros de piso dividiendo alquiler y servicios
-• Amigos compartiendo cenas o copas
-• Viajes en grupo y vacaciones
-• Parejas gestionando gastos compartidos
-• Organizadores de eventos controlando costes
+• Cualquiera puede adjuntar una foto del recibo. Un miembro Premium puede impulsar un Grupo para que quienes hayan iniciado sesión reciban sugerencias de título, total y moneda a partir de sus recibos.
 
-trizum es gratis. ¡Empieza a dividir gastos de forma inteligente hoy!
+• Sigue funcionando cuando no hay señal, para que apuntes ese café en lo alto de la montaña al momento.
+
+<b>SALDA CUENTAS SIN DRAMAS</b>
+
+• Mira quién debe pagar a quién y marca cada deuda como pagada.
+
+• Añade tus datos de pago para que tus amigos abran PayPal, Revolut, Venmo o Cash App y te paguen, o copien tu número de Bizum o tus datos bancarios. Los enlaces compatibles rellenan el importe por ti.
+
+• Pasa una deuda tuya a otro Grupo que use la misma moneda.
+
+• ¿Vienes de Tricount? Importa tus Grupos.
+
+trizum es gratis. Crea y comparte un Grupo sin cuenta. Inicia sesión en trizum cloud solo cuando quieras tener tus Grupos en varios dispositivos, Premium o Party Boost.

@@ -89,8 +89,8 @@ function Support() {
           </h2>
           <div className="flex flex-col gap-4">
             <FAQItem
-              question={t`How does offline sync work?`}
-              answer={t`trizum stores all your data locally on your device. When you're online and share a group with others, changes sync automatically across all devices in real-time.`}
+              question={t`How do I share a group with friends?`}
+              answer={t`Open your group's menu, choose Share party, and send the link or show the QR code. Friends open it, pick who they are, and can add and edit expenses with you. Everyone sees the same expenses and balances, and you can keep adding expenses on a trip even when the signal drops.`}
             />
             <FAQItem
               question={t`Is my data secure?`}

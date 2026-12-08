@@ -84,9 +84,9 @@ export const STORE_SCENES: readonly StoreScene[] = [
         subtitle: "Balances update as expenses are added.",
       },
       es: {
-        eyebrow: "SALDOS",
+        eyebrow: "BALANCE",
         title: "Mira quién debe qué.",
-        subtitle: "Los saldos se actualizan con cada gasto.",
+        subtitle: "El balance se actualiza con cada gasto.",
       },
     },
   },
@@ -128,13 +128,13 @@ export const STORE_SCENES: readonly StoreScene[] = [
     copy: {
       en: {
         eyebrow: "STATS",
-        title: "See what the\ngroup spent.",
-        subtitle: "Compare totals and spending by person.",
+        title: "See who paid\nthe most.",
+        subtitle: "Compare totals and see the group’s podium.",
       },
       es: {
         eyebrow: "ESTADÍSTICAS",
-        title: "Mira cuánto gastó\nel grupo.",
-        subtitle: "Compara el total y el gasto de cada persona.",
+        title: "Mira quién\npagó más.",
+        subtitle: "Compara totales y descubre el podio del Grupo.",
       },
     },
   },
@@ -150,7 +150,7 @@ export const STORE_SCENES: readonly StoreScene[] = [
       es: {
         eyebrow: "GRUPOS",
         title: "Elige quién eres.",
-        subtitle: "Cada persona ve los gastos y saldos que le corresponden.",
+        subtitle: "Cada persona puede consultar sus gastos y su balance.",
       },
     },
   },

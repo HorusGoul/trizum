@@ -1,1 +1,3 @@
-trizum is an offline-first app that still works without user accounts for local groups. No login is required to create a group and start adding expenses. trizum cloud sign-in is optional and is used to load a cloud party list across devices.
+trizum is an expense-splitting app for trips, groups, and couples. No login is required to create a group, share it with a link or QR code, and add expenses or receipt photos.
+
+trizum cloud sign-in is optional and is used to load a cloud party list across devices, as well as for Premium, Party Boost, and smart receipt suggestions.

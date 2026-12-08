@@ -19,7 +19,7 @@ export class HomePage {
       name: "Create a Party",
     });
     this.cloudSyncLink = page.getByRole("link", {
-      name: /Keep every party in sync/,
+      name: /Open your groups on another device/,
     });
     this.joinPartyLink = page.getByRole("link", {
       name: "Join with a code",

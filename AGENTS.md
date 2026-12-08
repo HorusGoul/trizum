@@ -1,7 +1,7 @@
 # trizum
 
-trizum is an offline-first bill-splitting app backed by Automerge, with a PWA,
-mobile wrappers, and a sync server.
+trizum is a collaborative expense-splitting app for trips, groups, and couples.
+The repo holds an Automerge-backed PWA, mobile wrappers, and a sync server.
 
 Use **pnpm through Vite+ (`vp`)**; run `vp install` before starting work and after
 pulling remote changes. From the workspace root, use `vp run check` for formatting,

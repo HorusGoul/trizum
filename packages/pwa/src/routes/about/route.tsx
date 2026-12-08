@@ -51,7 +51,8 @@ function About() {
 
           <p className="text-center text-lg text-neutral-600 dark:text-neutral-400">
             <Trans>
-              Split bills with friends and family. Track, calculate, and settle expenses together.
+              Split expenses for trips, groups, and couples. Add costs together, see who owes what,
+              and settle up easily.
             </Trans>
           </p>
         </section>
@@ -63,19 +64,33 @@ function About() {
           </h3>
           <ul className="flex flex-col gap-3">
             <FeatureItem
-              icon="lucide.wifi-off"
-              title={<Trans>Offline-First</Trans>}
-              description={<Trans>Works seamlessly offline with automatic sync when online</Trans>}
-            />
-            <FeatureItem
-              icon="lucide.refresh-cw"
-              title={<Trans>Real-Time Sync</Trans>}
-              description={<Trans>Changes sync automatically across all your devices</Trans>}
-            />
-            <FeatureItem
               icon="lucide.users"
-              title={<Trans>Multi-Party Splitting</Trans>}
-              description={<Trans>Split expenses fairly among multiple participants</Trans>}
+              title={<Trans>Better Together</Trans>}
+              description={
+                <Trans>
+                  Invite friends with a link or QR code, no account needed, and see who is editing
+                  along with you
+                </Trans>
+              }
+            />
+            <FeatureItem
+              icon="lucide.calculator"
+              title={<Trans>Built-In Calculator</Trans>}
+              description={<Trans>Add up dinner and the tip while entering an expense</Trans>}
+            />
+            <FeatureItem
+              icon="lucide.split"
+              title={<Trans>Flexible Splits</Trans>}
+              description={
+                <Trans>
+                  Split equally, by shares, or by exact amounts, in different currencies
+                </Trans>
+              }
+            />
+            <FeatureItem
+              icon="lucide.handshake"
+              title={<Trans>Easy Settling Up</Trans>}
+              description={<Trans>See who should pay whom, then mark each debt as paid</Trans>}
             />
           </ul>
         </section>
