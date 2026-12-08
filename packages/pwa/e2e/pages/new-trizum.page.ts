@@ -14,9 +14,9 @@ export class NewTrizumPage {
   readonly currencyButton: Locator;
   readonly descriptionField: Locator;
   readonly creatorNameField: Locator;
-  readonly friendNameField: Locator;
-  readonly addFriendButton: Locator;
-  readonly addedPeople: Locator;
+  /** The empty row at the end of "Who's in?"; typing in it adds a friend. */
+  readonly addFriendField: Locator;
+  readonly friendNameFields: Locator;
   readonly createButton: Locator;
 
   constructor(page: Page) {
@@ -27,11 +27,8 @@ export class NewTrizumPage {
     this.currencyButton = page.getByRole("button", { name: /^Currency/ });
     this.descriptionField = page.getByRole("textbox", { name: /^Description$/ });
     this.creatorNameField = page.getByRole("textbox", { name: /^Your name$/ });
-    this.friendNameField = page.getByRole("textbox", { name: /^Add a friend$/ });
-    this.addFriendButton = page.getByRole("button", { name: "Add friend" });
-    this.addedPeople = page
-      .getByRole("list", { name: "People in this party" })
-      .getByRole("listitem");
+    this.addFriendField = page.getByRole("textbox", { name: /^Add a friend$/ });
+    this.friendNameFields = page.getByRole("textbox", { name: /^Friend name$/ });
     this.createButton = page.getByRole("button", { name: "Create party" });
   }
 
@@ -64,10 +61,11 @@ export class NewTrizumPage {
     await this.nameField.fill(name);
     await this.creatorNameField.fill(creatorName);
 
+    // Each name typed in the add row turns it into a friend and opens a new add row below.
     for (const [index, friend] of friends.entries()) {
-      await this.friendNameField.fill(friend);
-      await this.addFriendButton.click();
-      await expect(this.addedPeople).toHaveCount(index + 1);
+      await this.addFriendField.fill(friend);
+      await expect(this.friendNameFields).toHaveCount(index + 1);
+      await expect(this.friendNameFields.nth(index)).toHaveValue(friend);
     }
 
     await this.createButton.click();

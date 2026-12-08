@@ -44,14 +44,17 @@ test.describe("New trizum form", () => {
     expect(partyList.username).toBe("Sam");
   });
 
-  test("adds the name still typed in the friend field when creating", async ({ harness, page }) => {
+  test("adds a friend typed without pressing Enter when creating", async ({ harness, page }) => {
     const newTrizumPage = new NewTrizumPage(page);
 
     await harness.goto("/new");
     await newTrizumPage.expectLoaded();
     await newTrizumPage.nameField.fill("Pending friend trip");
     await newTrizumPage.creatorNameField.fill("Morgan");
-    await newTrizumPage.friendNameField.fill("Riley");
+    await newTrizumPage.addFriendField.fill("Riley");
+    await expect(newTrizumPage.friendNameFields).toHaveCount(1);
+    await expect(newTrizumPage.friendNameFields).toHaveValue("Riley");
+    await expect(newTrizumPage.addFriendField).toHaveValue("");
     await newTrizumPage.save();
 
     await expect(page).toHaveURL(/\/party\/[^/?]+\?tab=expenses(?:&.*)?$/);

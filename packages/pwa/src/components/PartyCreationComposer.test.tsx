@@ -86,6 +86,41 @@ function getInput(label: string) {
   return input;
 }
 
+function getInputs(label: string) {
+  return [...container.querySelectorAll<HTMLInputElement>(`input[aria-label="${label}"]`)];
+}
+
+/** Friend names in row order, including the empty "Add a friend" row at the end. */
+function friendRowValues() {
+  return [
+    ...container.querySelectorAll<HTMLInputElement>('[aria-label="People in this party"] input'),
+  ].map((input) => input.value);
+}
+
+async function focus(input: HTMLInputElement) {
+  await act(async () => input.focus());
+}
+
+async function blur(input: HTMLInputElement) {
+  await act(async () => input.blur());
+}
+
+async function pressEnter(input: HTMLInputElement) {
+  await act(async () => {
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    );
+  });
+}
+
+async function storedNames(onCreated: { mock: { calls: [CreatedPartyResult][] } }) {
+  const party = (await repo.find<Party>(onCreated.mock.calls[0]![0].partyId)).doc();
+
+  return Object.values(party.participants)
+    .map(({ name }) => name)
+    .sort();
+}
+
 async function type(input: HTMLInputElement, value: string) {
   await act(async () => {
     // SAFETY: React listens to the native value setter; HTMLInputElement always defines it.
@@ -200,41 +235,190 @@ test("fills in a profile name short enough to be a participant", async () => {
   expect(getInput("Your name").value).toBe("Ana");
 });
 
-test("adds friends typed with commas and the name still typed when creating", async () => {
+test("turns the add row into a friend as soon as a name is typed", async () => {
   const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
 
   await render(onCreated, "Ana");
+
+  const addInput = getInput("Add a friend");
+
+  await focus(addInput);
+  await type(addInput, "B");
+
+  // The same input stays focused and becomes the friend's row; a new add row follows it.
+  expect(document.activeElement).toBe(addInput);
+  expect(addInput.getAttribute("aria-label")).toBe("Friend name");
+  expect(friendRowValues()).toEqual(["B", ""]);
+  expect(getInputs("Add a friend")).toHaveLength(1);
+  expect(container.querySelector('button[aria-label="Remove B"]')).not.toBeNull();
+
+  await type(addInput, "Ben");
+  expect(friendRowValues()).toEqual(["Ben", ""]);
+  expect(document.activeElement).toBe(addInput);
+
   await type(getInput("Party name"), "Flat");
-  await type(getInput("Add a friend"), "Ben, Cleo");
-
-  const addButton = container.querySelector<HTMLButtonElement>('button[aria-label="Add friend"]')!;
-
-  await act(async () => addButton.click());
-
-  const added = () =>
-    [...container.querySelectorAll('[aria-label="People in this party"] li')].map(
-      (item) => item.textContent,
-    );
-
-  expect(added()).toEqual(["BBen", "CCleo"]);
-  expect(getInput("Add a friend").value).toBe("");
-
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>('button[aria-label="Remove Ben"]')!.click(),
-  );
-  expect(added()).toEqual(["CCleo"]);
-
-  await type(getInput("Add a friend"), "Dani");
   await submit();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Ben"]);
+});
 
-  const party = (await repo.find<Party>(onCreated.mock.calls[0]![0].partyId)).doc();
+test("moves to the next add row when pressing Enter on a friend", async () => {
+  await render(async () => undefined, "Ana");
 
-  expect(
-    Object.values(party.participants)
-      .map(({ name }) => name)
-      .sort(),
-  ).toEqual(["Ana", "Cleo", "Dani"]);
+  const firstInput = getInput("Add a friend");
+
+  await focus(firstInput);
+  await type(firstInput, "Ben");
+  await pressEnter(firstInput);
+
+  const nextInput = getInput("Add a friend");
+
+  expect(nextInput).not.toBe(firstInput);
+  expect(document.activeElement).toBe(nextInput);
+
+  await type(nextInput, "Cleo");
+  await pressEnter(nextInput);
+  expect(friendRowValues()).toEqual(["Ben", "Cleo", ""]);
+  expect(document.activeElement).toBe(getInput("Add a friend"));
+});
+
+test("edits and removes friends in place before creating", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+
+  await render(onCreated, "Ana");
+  await type(getInput("Add a friend"), "Ben");
+  await type(getInput("Add a friend"), "Cleo");
+  await type(getInput("Add a friend"), "Dani");
+
+  const [ben] = getInputs("Friend name");
+
+  await type(ben!, "Benjamin");
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Remove Cleo"]')!.click(),
+  );
+  expect(friendRowValues()).toEqual(["Benjamin", "Dani", ""]);
+
+  await type(getInput("Party name"), "Flat");
+  await submit();
+  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Benjamin", "Dani"]);
+});
+
+test("splits pasted comma-separated names into separate rows", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+
+  await render(onCreated, "Ana");
+
+  const addInput = getInput("Add a friend");
+
+  await focus(addInput);
+  await type(addInput, "Blair, Casey");
+
+  expect(friendRowValues()).toEqual(["Blair", "Casey", ""]);
+  // The caret follows the last pasted name, so typing goes on there.
+  expect(document.activeElement).toBe(getInputs("Friend name")[1]);
+
+  await type(getInput("Add a friend"), "Dev,");
+  expect(friendRowValues()).toEqual(["Blair", "Casey", "Dev", ""]);
+  // A trailing comma ends the name and moves on to the next row.
+  expect(document.activeElement).toBe(getInput("Add a friend"));
+
+  await type(getInput("Party name"), "Flat");
+  await submit();
+  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Blair", "Casey", "Dev"]);
+});
+
+test("drops a friend row cleared and left empty", async () => {
+  await render(async () => undefined, "Ana");
+  await type(getInput("Add a friend"), "Ben");
+  await type(getInput("Add a friend"), "Cleo");
+
+  const [ben, cleo] = getInputs("Friend name");
+
+  // Clearing a row keeps it while it is being edited, hides its remove button from Tab
+  // order, and lets Enter advance to the next row cleanly.
+  await focus(ben!);
+  await type(ben!, "");
+  expect(friendRowValues()).toEqual(["", "Cleo", ""]);
+  expect(document.activeElement).toBe(ben);
+  expect(ben!.closest("li")!.querySelector("button")).toBeNull();
+
+  await act(async () => {
+    ben!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  expect(document.activeElement).toBe(cleo);
+  expect(friendRowValues()).toEqual(["Cleo", ""]);
+
+  // Clearing the last friend leaves a single empty row to add the next one.
+  await focus(cleo!);
+  await type(cleo!, "");
+  expect(friendRowValues()).toEqual(["", ""]);
+
+  await blur(cleo!);
+  expect(friendRowValues()).toEqual([""]);
+  expect(getInputs("Add a friend")).toHaveLength(1);
+});
+
+test("typing a comma after an earlier friend inserts a new row instead of editing the next friend", async () => {
+  await render(async () => undefined, "Ana");
+  await type(getInput("Add a friend"), "Ben");
+  await type(getInput("Add a friend"), "Cleo");
+
+  const [ben, cleo] = getInputs("Friend name");
+
+  await focus(ben!);
+  await type(ben!, "Ben,");
+
+  // Focus lands on a fresh empty row inserted before Cleo, never on Cleo.
+  const [, inserted] = getInputs("Friend name");
+
+  expect(inserted).toBeDefined();
+  expect(inserted).not.toBe(cleo);
+  expect(document.activeElement).toBe(inserted);
+  expect(inserted!.value).toBe("");
+
+  await type(inserted!, "Dani");
+  expect(friendRowValues()).toEqual(["Ben", "Dani", "Cleo", ""]);
+});
+
+test("shows an overlong friend name on its row and does not create the party", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+  const profile = await render(onCreated, "Ana");
+
+  await type(getInput("Party name"), "Flat");
+  await type(getInput("Add a friend"), "Ben");
+  await type(getInput("Add a friend"), "c".repeat(51));
+  await submit();
+
+  const [ben, overlong] = getInputs("Friend name");
+
+  expect(onCreated).not.toHaveBeenCalled();
+  expect(profile.doc().parties).toEqual({});
+  expect(document.activeElement).toBe(overlong);
+  expect(overlong!.getAttribute("aria-invalid")).toBe("true");
+  expect(ben!.getAttribute("aria-invalid")).toBeNull();
+  expect(overlong!.closest("li")!.textContent).toContain("50");
+
+  await type(overlong!, "Cleo");
+  expect(overlong!.getAttribute("aria-invalid")).toBeNull();
+
+  await submit();
+  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Ben", "Cleo"]);
+});
+
+test("shows an overlong friend name once the row is left", async () => {
+  await render(async () => undefined, "Ana");
+
+  const addInput = getInput("Add a friend");
+
+  await focus(addInput);
+  await type(addInput, "c".repeat(51));
+  expect(addInput.getAttribute("aria-invalid")).toBeNull();
+
+  await blur(addInput);
+  expect(addInput.getAttribute("aria-invalid")).toBe("true");
 });
 
 test("adds a description only after opening it", async () => {
@@ -304,7 +488,7 @@ test("locks the fields from the first tap while the party is stored and opened",
   await act(async () => finishNavigation());
 });
 
-test("keeps a name left in the add field when retrying a failed save", async () => {
+test("keeps the friends and their IDs when retrying a failed save", async () => {
   const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
   const profile = await render(onCreated, "Ana");
   const originalFlush = repo.flush.bind(repo);
@@ -323,20 +507,20 @@ test("keeps a name left in the add field when retrying a failed save", async () 
   await type(getInput("Add a friend"), "Ben");
   await submit();
 
-  // The typed name is now in the list, with the ID it was stored under.
   await vi.waitFor(() => expect(getInput("Party name").disabled).toBe(false));
-  expect(getInput("Add a friend").value).toBe("");
-  expect(container.querySelector('[aria-label="People in this party"]')?.textContent).toBe("BBen");
+  expect(friendRowValues()).toEqual(["Ben", ""]);
   expect(onCreated).not.toHaveBeenCalled();
+
+  const randomUUID = vi.spyOn(crypto, "randomUUID");
 
   await submit();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Ben"]);
 
+  // Ben keeps the ID his row got when typed, so the retry stores the same participant.
   const party = (await repo.find<Party>(onCreated.mock.calls[0]![0].partyId)).doc();
+  const ben = Object.values(party.participants).find(({ name }) => name === "Ben")!;
 
-  expect(
-    Object.values(party.participants)
-      .map(({ name }) => name)
-      .sort(),
-  ).toEqual(["Ana", "Ben"]);
+  expect(ben.id).toEqual(expect.any(String));
+  expect(randomUUID.mock.results.map(({ value }) => value)).not.toContain(ben.id);
 });

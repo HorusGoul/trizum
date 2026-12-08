@@ -1,11 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@trizum/ui/Button";
+import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { RowButton } from "@trizum/ui/RowButton";
 import { FieldError } from "@trizum/ui/fields/Field";
 import { Input, TextArea, TextField } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { EmojiPicker } from "#src/components/EmojiPicker.tsx";
 import { InitialAvatar } from "#src/components/InitialAvatar.tsx";
@@ -15,7 +16,6 @@ import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
   createPartyAndJoin,
   CreatePartyValidationError,
-  getParticipantNamesError,
   splitParticipantNames,
   type CreatedPartyResult,
   type PendingPartyCreation,
@@ -33,9 +33,38 @@ import { DEFAULT_PARTY_SYMBOL } from "#src/models/party.ts";
 
 export type { CreatedPartyResult } from "#src/lib/createParty.ts";
 
+/** A friend row. Its ID is the participant ID the friend is stored under. */
 interface DraftFriend {
   id: string;
   name: string;
+}
+
+function createEmptyFriendRow(): DraftFriend {
+  return { id: crypto.randomUUID(), name: "" };
+}
+
+/** Keeps one empty row at the end of the list, where the next friend is typed. */
+function withTrailingEmptyRow(rows: DraftFriend[]): DraftFriend[] {
+  return rows.at(-1)?.name === "" ? rows : [...rows, createEmptyFriendRow()];
+}
+
+/**
+ * Splits a row holding several comma-separated names, as an IME may commit, into one row
+ * per name. The first name keeps the row's ID.
+ */
+function splitFriendRows(rows: DraftFriend[]): DraftFriend[] {
+  return withTrailingEmptyRow(
+    rows.flatMap((row) => {
+      if (!/[,\n]/.test(row.name)) return [row];
+
+      const [first = "", ...rest] = splitParticipantNames(row.name);
+
+      return [
+        { id: row.id, name: first },
+        ...rest.map((friendName) => ({ id: crypto.randomUUID(), name: friendName })),
+      ];
+    }),
+  );
 }
 
 export interface PartyCreationComposerProps {
@@ -65,7 +94,7 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
   const nameInputId = useId();
   const descriptionInputId = useId();
   const creatorNameInputId = useId();
-  const friendInputId = useId();
+  const friendInputIdPrefix = useId();
   const whoHeadingId = useId();
 
   const [name, setName] = useState("");
@@ -85,9 +114,10 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
   });
 
   const [creatorNameTouched, setCreatorNameTouched] = useState(false);
-  const [friends, setFriends] = useState<DraftFriend[]>([]);
-  const [friendDraft, setFriendDraft] = useState("");
-  const [friendError, setFriendError] = useState<string | null>(null);
+  // Every row is a friend as soon as it has a name; the last row is always empty.
+  const [friendRows, setFriendRows] = useState<DraftFriend[]>(() => [createEmptyFriendRow()]);
+  // Rows left or submitted with a name, which show their validation error.
+  const [touchedFriendIds, setTouchedFriendIds] = useState<ReadonlySet<string>>(() => new Set());
   const [isCreating, setIsCreating] = useState(false);
   // Set once the party is stored and only opening it failed: a retry only opens it, so
   // edits would be silently ignored and the fields stay locked instead.
@@ -98,6 +128,23 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
   // navigation into the first one is still pending.
   const submissionRef = useRef(createSubmissionState<CreatedPartyResult>());
   const pendingCreationRef = useRef<PendingPartyCreation | null>(null);
+  // A row to focus once it is rendered, such as the next row after a pasted list.
+  const friendToFocusRef = useRef<string | null>(null);
+  const isComposingRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const id = friendToFocusRef.current;
+
+    if (id === null) return;
+
+    const input = getFriendInput(id);
+
+    if (!input) return;
+
+    friendToFocusRef.current = null;
+    focusInputIntoView(input);
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
 
   const nameError = validatePartyTitle(name);
   const descriptionError = validatePartyDescription(description);
@@ -109,32 +156,112 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
     document.getElementById(id)?.focus();
   }
 
-  /** Adds the typed names, or keeps them with an error when one is too long. */
-  function addFriends() {
-    const names = splitParticipantNames(friendDraft);
-    const error = getParticipantNamesError(friendDraft);
+  function getFriendInputId(id: string) {
+    return `${friendInputIdPrefix}-${id}`;
+  }
 
-    if (error) {
-      setFriendError(error);
+  function getFriendInput(id: string) {
+    const element = document.getElementById(getFriendInputId(id));
+
+    return element instanceof HTMLInputElement ? element : null;
+  }
+
+  function getFriendError(row: DraftFriend) {
+    const trimmed = row.name.trim();
+
+    return trimmed ? validatePartyParticipantName(trimmed) : null;
+  }
+
+  function touchFriends(ids: string[]) {
+    setTouchedFriendIds((current) => new Set([...current, ...ids]));
+  }
+
+  function changeFriendName(id: string, value: string) {
+    if (isComposingRef.current || !/[,\n]/.test(value)) {
+      setFriendRows((current) =>
+        withTrailingEmptyRow(current.map((row) => (row.id === id ? { ...row, name: value } : row))),
+      );
 
       return;
     }
 
-    if (names.length === 0) {
-      focusField(friendInputId);
+    // A comma ends a name: "Blair, Casey" becomes two rows, and the caret moves past them.
+    const [first = "", ...rest] = splitParticipantNames(value);
+    const added = rest.map((friendName) => ({ id: crypto.randomUUID(), name: friendName }));
+    const index = friendRows.findIndex((row) => row.id === id);
 
-      return;
-    }
+    if (index === -1) return;
 
-    setFriends((current) => [
-      ...current,
-      ...names.map((friendName) => ({ id: crypto.randomUUID(), name: friendName })),
+    const endsWithComma = /[,\n]\s*$/.test(value) && first !== "";
+    const trailingRows = friendRows.slice(index + 1);
+    const nextRowAfterSplit = trailingRows[0];
+
+    const needsNewEmptyRow =
+      endsWithComma && (!nextRowAfterSplit || nextRowAfterSplit.name.trim() !== "");
+
+    const insertedEmpty = needsNewEmptyRow ? [{ id: crypto.randomUUID(), name: "" }] : [];
+
+    const next = withTrailingEmptyRow([
+      ...friendRows.slice(0, index),
+      { id, name: first },
+      ...added,
+      ...insertedEmpty,
+      ...trailingRows,
     ]);
-    setFriendDraft("");
+
+    const lastIndex = index + added.length;
+
+    setFriendRows(next);
+    friendToFocusRef.current = (endsWithComma ? next[lastIndex + 1] : next[lastIndex])?.id ?? null;
+  }
+
+  /** Drops a row left empty, except the last one, where the next friend is typed. */
+  function leaveFriendRow(id: string) {
+    const row = friendRows.find((friend) => friend.id === id);
+
+    if (!row) return;
+
+    if (row.name.trim()) {
+      touchFriends([id]);
+
+      return;
+    }
+
+    setFriendRows((current) =>
+      withTrailingEmptyRow(
+        current.filter(
+          (friend, index) => index === current.length - 1 || friend.id !== id || friend.name.trim(),
+        ),
+      ),
+    );
   }
 
   function removeFriend(id: string) {
-    setFriends((current) => current.filter((friend) => friend.id !== id));
+    setFriendRows((current) => withTrailingEmptyRow(current.filter((friend) => friend.id !== id)));
+  }
+
+  function focusNextFriend(index: number) {
+    const next = friendRows[index + 1];
+    const input = next && getFriendInput(next.id);
+
+    if (input) focusInputIntoView(input);
+  }
+
+  /** Points at the first friend whose name cannot be saved, or returns `false`. */
+  function focusInvalidFriend(rows: DraftFriend[]) {
+    const invalid = rows.find((row) => getFriendError(row) !== null);
+
+    if (!invalid) return false;
+
+    touchFriends(rows.flatMap((row) => (row.name.trim() ? [row.id] : [])));
+
+    const input = getFriendInput(invalid.id);
+
+    // A row split from pasted names only exists after the next render.
+    if (input) input.focus();
+    else friendToFocusRef.current = invalid.id;
+
+    return true;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -166,33 +293,19 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
         return;
       }
-
-      const pendingError = getParticipantNamesError(friendDraft);
-
-      if (pendingError) {
-        setFriendError(pendingError);
-        focusField(friendInputId);
-
-        return;
-      }
     }
 
-    // Names still typed in the "add friend" field join the list with their own IDs, so a
-    // retry after a failed save keeps them instead of adding them again under new IDs.
-    const pendingNames = submission.completed ? [] : splitParticipantNames(friendDraft);
+    // Rows keep the IDs they got when typed, so a retry after a failed save stores the same
+    // participants. A row still holding several names, as an IME may commit, is split first.
+    const rows = submission.completed ? friendRows : splitFriendRows(friendRows);
 
-    const submittedFriends =
-      pendingNames.length > 0
-        ? [
-            ...friends,
-            ...pendingNames.map((friendName) => ({ id: crypto.randomUUID(), name: friendName })),
-          ]
-        : friends;
+    if (!submission.completed) setFriendRows(rows);
 
-    if (pendingNames.length > 0) {
-      setFriends(submittedFriends);
-      setFriendDraft("");
-    }
+    if (!submission.completed && focusInvalidFriend(rows)) return;
+
+    const submittedFriends = rows
+      .map((row) => ({ id: row.id, name: row.name.trim() }))
+      .filter((row) => row.name.length > 0);
 
     setIsCreating(true);
 
@@ -222,7 +335,7 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
       if (error instanceof CreatePartyValidationError) {
         if (error.field === "participants") {
-          setFriendError(error.message);
+          if (!focusInvalidFriend(rows)) toast.error(error.message);
         } else if (error.field === "creatorName") {
           setCreatorNameTouched(true);
           focusField(creatorNameInputId);
@@ -322,16 +435,24 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
               >
                 <Trans>Description</Trans>
               </span>
-              <TextArea
-                placeholder={t`Add a note or description…`}
-                // eslint-disable-next-line jsx-a11y/no-autofocus -- The field appears because the user asked to add a description.
-                autoFocus
-                rows={2}
-                className={cn(
-                  framelessInput,
-                  "min-h-11 resize-none py-0 text-base leading-snug text-neutral-950 dark:text-neutral-50",
-                )}
-              />
+              <div className="grid grid-cols-[minmax(0,1fr)]">
+                <span
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1 min-h-11 min-w-0 text-base leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap"
+                >
+                  {`${description}\u00A0`}
+                </span>
+                <TextArea
+                  placeholder={t`Add a note or description…`}
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- The field appears because the user asked to add a description.
+                  autoFocus
+                  rows={1}
+                  className={cn(
+                    framelessInput,
+                    "col-start-1 row-start-1 min-h-11 min-w-0 resize-none overflow-hidden py-0 text-base leading-snug [overflow-wrap:anywhere] text-neutral-950 dark:text-neutral-50",
+                  )}
+                />
+              </div>
               <FieldError>{descriptionError ?? undefined}</FieldError>
             </TextField>
           ) : (
@@ -397,71 +518,82 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
               </FieldError>
             </TextField>
 
-            {friends.length > 0 ? (
-              <ul aria-label={t`People in this party`} className={rowDivider}>
-                {friends.map(({ id, name: friendName }) => (
-                  <li key={id} className="flex items-center gap-3 py-1.5 pr-2 pl-4">
-                    <InitialAvatar name={friendName} className="size-9 text-sm" />
-                    <span className="min-w-0 flex-1 truncate text-base text-neutral-950 dark:text-neutral-50">
-                      {friendName}
-                    </span>
-                    <IconButton
-                      icon="lucide.x"
-                      aria-label={t`Remove ${friendName}`}
-                      className="size-10 shrink-0 text-neutral-500 dark:text-neutral-400"
-                      iconClassName="size-4"
+            <ul aria-label={t`People in this party`} className={rowDivider}>
+              {friendRows.map((row, index) => {
+                const friendName = row.name.trim();
+                const isTrailingEmpty = index === friendRows.length - 1 && row.name === "";
+                const friendError = getFriendError(row);
+                const showFriendError = touchedFriendIds.has(row.id) && friendError !== null;
+
+                return (
+                  <li key={row.id}>
+                    <TextField
+                      id={getFriendInputId(row.id)}
+                      aria-label={isTrailingEmpty ? t`Add a friend` : t`Friend name`}
+                      autoComplete="off"
                       isDisabled={isFormLocked}
-                      onPress={() => removeFriend(id)}
-                    />
+                      value={row.name}
+                      onChange={(value) => changeFriendName(row.id, value)}
+                      onBlur={() => leaveFriendRow(row.id)}
+                      isInvalid={showFriendError}
+                      className="flex flex-col gap-1 py-1.5 pr-2 pl-4"
+                    >
+                      <div className="flex min-h-10 items-center gap-3">
+                        {isTrailingEmpty ? (
+                          <span
+                            aria-hidden="true"
+                            className="flex size-9 shrink-0 items-center justify-center text-neutral-500 dark:text-neutral-400"
+                          >
+                            <Icon icon="lucide.plus" className="size-5" />
+                          </span>
+                        ) : (
+                          <InitialAvatar name={row.name} className="size-9 text-sm" />
+                        )}
+                        <Input
+                          placeholder={isTrailingEmpty ? t`Add friend` : undefined}
+                          enterKeyHint={isTrailingEmpty ? "done" : "next"}
+                          className={cn(
+                            framelessInput,
+                            "min-w-0 flex-1 py-1.5 text-base text-neutral-950 placeholder:text-neutral-500 dark:text-neutral-50 dark:placeholder:text-neutral-400",
+                          )}
+                          onCompositionStart={() => {
+                            isComposingRef.current = true;
+                          }}
+                          onCompositionEnd={(event) => {
+                            isComposingRef.current = false;
+                            changeFriendName(row.id, event.currentTarget.value);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key !== "Enter") return;
+
+                            // Enter confirms an IME composition (such as Japanese input), not the name.
+                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+
+                            event.preventDefault();
+
+                            if (!isTrailingEmpty) focusNextFriend(index);
+                          }}
+                        />
+                        {friendName ? (
+                          <IconButton
+                            icon="lucide.x"
+                            aria-label={t`Remove ${friendName}`}
+                            className="size-10 shrink-0 text-neutral-500 dark:text-neutral-400"
+                            iconClassName="size-4"
+                            slot={null}
+                            isDisabled={isFormLocked}
+                            onPress={() => removeFriend(row.id)}
+                          />
+                        ) : null}
+                      </div>
+                      <FieldError className="pl-12">
+                        {showFriendError ? friendError : undefined}
+                      </FieldError>
+                    </TextField>
                   </li>
-                ))}
-              </ul>
-            ) : null}
-
-            <TextField
-              id={friendInputId}
-              aria-label={t`Add a friend`}
-              isDisabled={isFormLocked}
-              value={friendDraft}
-              onChange={(value) => {
-                setFriendDraft(value);
-                setFriendError(null);
-              }}
-              isInvalid={friendError !== null}
-              className="flex flex-col gap-1 py-1.5 pr-4 pl-2"
-            >
-              <div className="flex items-center gap-1">
-                <IconButton
-                  icon="lucide.plus"
-                  aria-label={t`Add friend`}
-                  className="size-11 shrink-0 text-neutral-600 dark:text-neutral-400"
-                  iconClassName="size-5"
-                  slot={null}
-                  isDisabled={isFormLocked}
-                  onPress={addFriends}
-                />
-                <Input
-                  placeholder={t`Add friend`}
-                  enterKeyHint="done"
-                  className={cn(
-                    framelessInput,
-                    "min-w-0 flex-1 py-1.5 text-base text-neutral-950 dark:text-neutral-50",
-                  )}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-
-                    // Enter confirms an IME composition (such as Japanese input), not the name.
-                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-
-                    event.preventDefault();
-                    const input = event.currentTarget;
-                    addFriends();
-                    window.requestAnimationFrame(() => focusInputIntoView(input));
-                  }}
-                />
-              </div>
-              <FieldError className="pl-12">{friendError ?? undefined}</FieldError>
-            </TextField>
+                );
+              })}
+            </ul>
           </div>
         </section>
       </div>

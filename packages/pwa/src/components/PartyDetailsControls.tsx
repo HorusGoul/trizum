@@ -124,7 +124,7 @@ export function CurrencyPickerRow({
           else close();
         }}
       >
-        <ModalSheetHeader className="pb-0">
+        <ModalSheetHeader className="pb-1">
           <ModalSheetSection className="flex flex-col gap-4">
             <ModalSheetTitle className="text-xl font-bold">
               <Trans>Currency</Trans>
@@ -181,7 +181,7 @@ export function CurrencyPickerRow({
                 else if (isCurrencyCode(key)) select(key);
               }}
               renderEmptyState={() => t`No currencies found`}
-              className="-mx-4 h-[min(50vh,28rem)] rounded-none"
+              className="-mx-4 h-[min(50vh,28rem)] rounded-none bg-transparent dark:bg-transparent"
             >
               {(option) => (
                 <ListBoxItem

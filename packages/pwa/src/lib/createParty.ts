@@ -49,7 +49,7 @@ export class CreatePartyValidationError extends Error {
   }
 }
 
-/** Splits the pending "add someone" text into names, ignoring blanks. */
+/** Splits text typed or pasted as names, such as "Ana, Ben", into names, ignoring blanks. */
 export function splitParticipantNames(value: string | undefined): string[] {
   if (!value) return [];
 
@@ -57,17 +57,6 @@ export function splitParticipantNames(value: string | undefined): string[] {
     .split(/[,\n]/)
     .map((name) => name.trim())
     .filter((name) => name.length > 0);
-}
-
-/** The first error among names typed to add, such as "Ana, Ben", or `null`. */
-export function getParticipantNamesError(value: string | undefined): string | null {
-  for (const name of splitParticipantNames(value)) {
-    const error = validatePartyParticipantName(name);
-
-    if (error) return error;
-  }
-
-  return null;
 }
 
 /**
