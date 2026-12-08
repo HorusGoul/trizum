@@ -29,7 +29,7 @@ const troubleshootingReasons = [
   },
   {
     id: "sync-pending",
-    label: () => t`The party data hasn't synced to the sync server yet.`,
+    label: () => t`The person who shared the group may need to open it while online.`,
   },
   {
     id: "invalid-link",

@@ -52,7 +52,7 @@ export function EmptyState() {
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="font-semibold">
-              <Trans>Keep every party in sync</Trans>
+              <Trans>Open your groups on another device</Trans>
             </span>
             <span className="text-sm leading-snug text-neutral-600 dark:text-neutral-400 [@media(max-height:600px)]:hidden">
               {isSignedIn ? (

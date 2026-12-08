@@ -2,7 +2,7 @@
   "name": "@trizum/pwa",
   "version": "1.17.1",
   "private": true,
-  "description": "Split bills with friends and family. Track, calculate, and settle expenses together.",
+  "description": "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily.",
   "type": "module",
   "imports": {
     "#*": "./*"

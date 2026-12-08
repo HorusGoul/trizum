@@ -2,7 +2,7 @@
 
 [![All Contributors](https://img.shields.io/github/all-contributors/HorusGoul/trizum?color=ee8449&style=flat-square)](#contributors)
 
-**Split bills with friends and family.** Track, calculate, and settle expenses together, with a focus on offline-first, collaborative data synchronization.
+**Split expenses for trips, groups, and couples.** Add costs together, see who owes what, and settle up without the awkward math.
 
 <p>
   <a href="https://apps.apple.com/app/trizum/id6755971747">
@@ -18,14 +18,11 @@
 
 ## ✨ Features
 
-- **Offline-first architecture**. Works without internet, syncs when you're back online
-- **Real-time collaboration**. Changes sync across devices instantly via Automerge CRDTs
-- **Multi-party expense splitting**. Supports equal splits, custom amounts, and weighted percentages
-- **Settlement calculations**. Automatically calculates who owes whom
-- **Receipt attachments**. Attach photos of receipts to expenses
-- **PWA & Native apps**. Available as a Progressive Web App and native Android/iOS apps
-- **Multi-language support**. Internationalized with Lingui (English & Spanish for now)
-- **Migration support**. Import your data from other proprietary apps (currently only Tricount is supported).
+- **Collaborative groups**. Share a link or QR code to add expenses together, with no account needed.
+- **Built for trips, groups & couples**. Split equally, by shares, or exact amounts with a built-in calculator, multi-currency conversion, receipt photos, and reusable templates.
+- **Easy settling up**. See who should pay whom, mark debts paid, share payment details or supported payment links, and move a debt to another same-currency group.
+- **Import from Tricount**. Bring existing groups over in a few taps.
+- **Web & mobile**. Available on iOS, Android, and the web in English and Spanish.
 
 ## 🚀 Getting Started
 
@@ -56,7 +53,7 @@ We welcome contributions! See our [Contributing Guide](./CONTRIBUTING.md) for de
 
 | Package                                         | Description                                                      |
 | ----------------------------------------------- | ---------------------------------------------------------------- |
-| [`@trizum/pwa`](./packages/pwa)                 | Main web application. React + Vite PWA with offline support      |
+| [`@trizum/pwa`](./packages/pwa)                 | Main web application. React + Vite PWA for iOS, Android, and web |
 | [`@trizum/mobile`](./packages/mobile)           | Native mobile apps wrapper using Capacitor (Android & iOS)       |
 | [`@trizum/server`](./packages/server)           | Sync server. Hono + Automerge repo for WebSocket synchronization |
 | [`@trizum/screenshots`](./packages/screenshots) | Automated screenshot generation for app stores using Playwright  |

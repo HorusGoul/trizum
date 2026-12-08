@@ -1,6 +1,6 @@
 # Architecture
 
-trizum is built as a **monorepo** with a local-first architecture. The core principle is that all data lives on the client first, with optional synchronization to a server for cross-device access.
+trizum is built as a **monorepo**. Its architecture is shaped around groups editing expenses together, often on a trip with patchy signal: every change lands on the device first, so the app stays fast, and then syncs to everyone else in the group and across your own devices.
 
 ## Data flow
 
