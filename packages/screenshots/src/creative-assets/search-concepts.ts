@@ -6,19 +6,19 @@ export type SearchConcept = "a" | "b" | "c";
 export const SEARCH_CONCEPT_NAMES = {
   a: "Shared adventures",
   b: "Clear balances",
-  c: "Together offline",
+  c: "Settle together",
 };
 
 const copy = {
   en: {
     a: "Split trip<br>expenses",
     b: "See who<br>owes what",
-    c: "Split expenses<br>Even offline",
+    c: "Split together<br>Settle up easily",
   },
   es: {
     a: "Divide los gastos<br>del viaje",
     b: "Mira quién<br>debe qué",
-    c: "Divide gastos<br>Incluso sin conexión",
+    c: "Divide en grupo<br>Salda cuentas sin líos",
   },
 };
 

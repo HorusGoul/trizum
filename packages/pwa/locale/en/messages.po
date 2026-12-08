@@ -141,7 +141,7 @@ msgstr "@username or Venmo link"
 msgid "© {0} trizum"
 msgstr "© {0} trizum"
 
-#: src/routes/about/route.tsx:153
+#: src/routes/about/route.tsx:168
 msgid "© {currentYear} trizum"
 msgstr "© {currentYear} trizum"
 
@@ -398,6 +398,10 @@ msgstr "Add payment method"
 msgid "Add the ways people can pay you. These details are shared with everyone in your groups."
 msgstr "Add the ways people can pay you. These details are shared with everyone in your groups."
 
+#: src/routes/about/route.tsx:79
+msgid "Add up dinner and the tip while entering an expense"
+msgstr "Add up dinner and the tip while entering an expense"
+
 #: src/routes/index/-components/ProfileSetupCard.tsx:16
 msgid "Add your name so others know who you are and how to pay you"
 msgstr "Add your name so others know who you are and how to pay you"
@@ -422,7 +426,7 @@ msgstr "Advanced"
 msgid "Afghan Afghani"
 msgstr "Afghan Afghani"
 
-#: src/routes/party_.$partyId.continue.tsx:126
+#: src/routes/party_.$partyId.continue.tsx:128
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "After installing, reopen this invite to join your group. No account is needed."
 
@@ -706,6 +710,10 @@ msgstr "Belize Dollar"
 msgid "Bermudan Dollar"
 msgstr "Bermudan Dollar"
 
+#: src/routes/about/route.tsx:68
+msgid "Better Together"
+msgstr "Better Together"
+
 #: src/lib/currencies.ts:272
 msgid "Bhutanese Ngultrum"
 msgstr "Bhutanese Ngultrum"
@@ -771,6 +779,10 @@ msgstr "Bug Reports"
 #: src/routes/about.tsx:90
 msgid "Built With"
 msgstr "Built With"
+
+#: src/routes/about/route.tsx:78
+msgid "Built-In Calculator"
+msgstr "Built-In Calculator"
 
 #: src/lib/currencies.ts:241
 msgid "Bulgarian Lev"
@@ -873,10 +885,6 @@ msgstr "CFA Franc BEAC"
 #: src/lib/currencies.ts:397
 msgid "CFP Franc"
 msgstr "CFP Franc"
-
-#: src/routes/about/route.tsx:73
-msgid "Changes sync automatically across all your devices"
-msgstr "Changes sync automatically across all your devices"
 
 #: src/routes/privacy-policy.tsx:61
 msgid "ChatGPT and other agents"
@@ -1133,7 +1141,7 @@ msgstr "Connections"
 msgid "Contact Us"
 msgstr "Contact Us"
 
-#: src/routes/party_.$partyId.continue.tsx:157
+#: src/routes/party_.$partyId.continue.tsx:159
 msgid "Continue on the web"
 msgstr "Continue on the web"
 
@@ -1149,7 +1157,7 @@ msgstr "Continue with Google"
 msgid "Continue with Premium"
 msgstr "Continue with Premium"
 
-#: src/routes/about/route.tsx:125
+#: src/routes/about/route.tsx:140
 msgid "Contributors"
 msgstr "Contributors"
 
@@ -1170,7 +1178,7 @@ msgstr "Copy code"
 msgid "Copy details"
 msgstr "Copy details"
 
-#: src/routes/party_.$partyId.continue.tsx:173
+#: src/routes/party_.$partyId.continue.tsx:175
 msgid "Copy invite link"
 msgstr "Copy invite link"
 
@@ -1340,7 +1348,7 @@ msgstr "Created with ❤️ by the open source community. Special thanks to all 
 msgid "Creditor"
 msgstr "Creditor"
 
-#: src/routes/about/route.tsx:136
+#: src/routes/about/route.tsx:151
 msgid "Credits"
 msgstr "Credits"
 
@@ -1570,6 +1578,10 @@ msgstr "e.g. Wise · your payment details"
 #: src/lib/currencies.ts:392
 msgid "East Caribbean Dollar"
 msgstr "East Caribbean Dollar"
+
+#: src/routes/about/route.tsx:92
+msgid "Easy Settling Up"
+msgstr "Easy Settling Up"
 
 #: src/components/PaymentMethodEditorRow.tsx:78
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:117
@@ -1913,7 +1925,7 @@ msgstr "Falkland Islands Pound"
 msgid "Feature Requests"
 msgstr "Feature Requests"
 
-#: src/routes/about/route.tsx:62
+#: src/routes/about/route.tsx:63
 msgid "Features"
 msgstr "Features"
 
@@ -1938,6 +1950,10 @@ msgstr "Fixed rate"
 #: src/lib/currencies.ts:184
 msgid "Flatmates"
 msgstr "Flatmates"
+
+#: src/routes/about/route.tsx:83
+msgid "Flexible Splits"
+msgstr "Flexible Splits"
 
 #: src/components/PremiumRedemptionHelp.tsx:92
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
@@ -1988,8 +2004,8 @@ msgid "Get paid"
 msgstr "Get paid"
 
 #: src/routes/party_.$partyId.continue.tsx:115
-msgid "Get the app to track shared expenses with your group, even offline."
-msgstr "Get the app to track shared expenses with your group, even offline."
+msgid "Get the app to add expenses together with your group and settle up in a few taps."
+msgstr "Get the app to add expenses together with your group and settle up in a few taps."
 
 #: src/lib/currencies.ts:296
 msgid "Ghanaian Cedi"
@@ -2136,6 +2152,10 @@ msgstr "Hong Kong Dollar"
 msgid "How do I redeem my code?"
 msgstr "How do I redeem my code?"
 
+#: src/routes/support/route.tsx:92
+msgid "How do I share a group with friends?"
+msgstr "How do I share a group with friends?"
+
 #: src/components/ExpenseEditor.tsx:174
 msgid "How do you want to call this expense ?"
 msgstr "How do you want to call this expense ?"
@@ -2143,10 +2163,6 @@ msgstr "How do you want to call this expense ?"
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:25
 msgid "How do you want to call this party?"
 msgstr "How do you want to call this party?"
-
-#: src/routes/support/route.tsx:92
-msgid "How does offline sync work?"
-msgstr "How does offline sync work?"
 
 #: src/routes/privacy-policy.tsx:464
 msgid "How Google uses information from partner apps"
@@ -2258,7 +2274,11 @@ msgstr "Invalid trizum party code"
 msgid "Invalid trizum party link"
 msgstr "Invalid trizum party link"
 
-#: src/routes/party_.$partyId.continue.tsx:137
+#: src/routes/about/route.tsx:70
+msgid "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
+msgstr "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
+
+#: src/routes/party_.$partyId.continue.tsx:139
 msgid "Invite QR code"
 msgstr "Invite QR code"
 
@@ -2339,10 +2359,6 @@ msgstr "Jump back into the groups you use most"
 #: src/lib/currencies.ts:317
 msgid "Kazakhstani Tenge"
 msgstr "Kazakhstani Tenge"
-
-#: src/routes/index/-components/EmptyState.tsx:55
-msgid "Keep every party in sync"
-msgstr "Keep every party in sync"
 
 #: src/routes/settings_.cloud-sync.tsx:824
 msgid "Keep local data"
@@ -2445,7 +2461,7 @@ msgstr "Liberian Dollar"
 msgid "Libyan Dinar"
 msgstr "Libyan Dinar"
 
-#: src/routes/about/route.tsx:102
+#: src/routes/about/route.tsx:117
 msgid "License"
 msgstr "License"
 
@@ -2457,7 +2473,7 @@ msgstr "Lifetime"
 msgid "Link or code"
 msgstr "Link or code"
 
-#: src/routes/about/route.tsx:86
+#: src/routes/about/route.tsx:101
 msgid "Links"
 msgstr "Links"
 
@@ -2637,10 +2653,6 @@ msgstr "Moved to"
 #: src/lib/currencies.ts:337
 msgid "Mozambican Metical"
 msgstr "Mozambican Metical"
-
-#: src/routes/about/route.tsx:77
-msgid "Multi-Party Splitting"
-msgstr "Multi-Party Splitting"
 
 #: src/components/CalculatorToolbar.tsx:1607
 msgid "Multiply"
@@ -2861,10 +2873,6 @@ msgstr "Offer purchases, restore purchases, verify Premium access across your si
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 msgstr "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 
-#: src/routes/about/route.tsx:67
-msgid "Offline-First"
-msgstr "Offline-First"
-
 #: src/routes/archived.tsx:47
 msgid "Older parties stay tucked away, not gone"
 msgstr "Older parties stay tucked away, not gone"
@@ -2968,7 +2976,7 @@ msgstr "Open parenthesis"
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Open the installed trizum app and sign in to the account you want to use for Premium."
 
-#: src/routes/party_.$partyId.continue.tsx:135
+#: src/routes/party_.$partyId.continue.tsx:137
 msgid "Open this invite on your phone"
 msgstr "Open this invite on your phone"
 
@@ -2999,6 +3007,14 @@ msgstr "Open trizum on your phone and sign in to the account you want to use for
 #: src/components/PremiumCodeRedemption.tsx:167
 msgid "Open trizum on your phone and sign in to your account. Use Restore purchases if Premium has not appeared yet."
 msgstr "Open trizum on your phone and sign in to your account. Use Restore purchases if Premium has not appeared yet."
+
+#: src/routes/support/route.tsx:93
+msgid "Open your group's menu, choose Share party, and send the link or show the QR code. Friends open it, pick who they are, and can add and edit expenses with you. Everyone sees the same expenses and balances, and you can keep adding expenses on a trip even when the signal drops."
+msgstr "Open your group's menu, choose Share party, and send the link or show the QR code. Friends open it, pick who they are, and can add and edit expenses with you. Everyone sees the same expenses and balances, and you can keep adding expenses on a trip even when the signal drops."
+
+#: src/routes/index/-components/EmptyState.tsx:55
+msgid "Open your groups on another device"
+msgstr "Open your groups on another device"
 
 #: src/components/PartyCreationComposer.tsx:347
 msgid "Optional"
@@ -3171,7 +3187,7 @@ msgstr "Party is completely balanced!"
 msgid "Party leaderboard"
 msgstr "Party leaderboard"
 
-#: src/routes/party_.$partyId.continue.tsx:166
+#: src/routes/party_.$partyId.continue.tsx:168
 #: src/routes/party_.$partyId.share.tsx:52
 msgid "Party link copied to clipboard!"
 msgstr "Party link copied to clipboard!"
@@ -3489,7 +3505,7 @@ msgid "Privacy and cookie settings"
 msgstr "Privacy and cookie settings"
 
 #: src/components/PremiumPaywall.tsx:301
-#: src/routes/about/route.tsx:112
+#: src/routes/about/route.tsx:127
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
@@ -3537,10 +3553,6 @@ msgstr "Reading receipt for Premium suggestions…"
 #: src/routes/settings.tsx:498
 msgid "Ready on another device"
 msgstr "Ready on another device"
-
-#: src/routes/about/route.tsx:72
-msgid "Real-Time Sync"
-msgstr "Real-Time Sync"
 
 #: src/routes/about.tsx:79
 msgid "Receipt Attachments"
@@ -3613,7 +3625,7 @@ msgstr "Remove payment method"
 msgid "Remove photo"
 msgstr "Remove photo"
 
-#: src/routes/about/route.tsx:97
+#: src/routes/about/route.tsx:112
 msgid "Report an Issue"
 msgstr "Report an Issue"
 
@@ -3779,6 +3791,10 @@ msgstr "Security"
 msgid "See spending totals and rankings"
 msgstr "See spending totals and rankings"
 
+#: src/routes/about/route.tsx:93
+msgid "See who should pay whom, then mark each debt as paid"
+msgstr "See who should pay whom, then mark each debt as paid"
+
 #: src/components/EmojiPicker.tsx:172
 msgid "Select emoji"
 msgstr "Select emoji"
@@ -3791,7 +3807,7 @@ msgstr "Select everyone now and automatically include new participants."
 msgid "Select the expense currency above to apply this total."
 msgstr "Select the expense currency above to apply this total."
 
-#: src/routes/party_.$partyId.continue.tsx:178
+#: src/routes/party_.$partyId.continue.tsx:180
 msgid "Select this link to copy your invite:"
 msgstr "Select this link to copy your invite:"
 
@@ -4095,10 +4111,6 @@ msgstr "Special Drawing Rights"
 msgid "Split bills with friends and family. Track expenses, calculate balances, and settle up together."
 msgstr "Split bills with friends and family. Track expenses, calculate balances, and settle up together."
 
-#: src/routes/about/route.tsx:53
-msgid "Split bills with friends and family. Track, calculate, and settle expenses together."
-msgstr "Split bills with friends and family. Track, calculate, and settle expenses together."
-
 #: src/lib/partySharePreviewMessages.ts:3
 msgid "Split bills with friends, family, and roommates."
 msgstr "Split bills with friends, family, and roommates."
@@ -4107,13 +4119,17 @@ msgstr "Split bills with friends, family, and roommates."
 msgid "Split defaults"
 msgstr "Split defaults"
 
+#: src/routes/about/route.tsx:85
+msgid "Split equally, by shares, or by exact amounts, in different currencies"
+msgstr "Split equally, by shares, or by exact amounts, in different currencies"
+
 #: src/lib/partySharePreviewMessages.ts:5
 msgid "Split expenses and settle up together on trizum."
 msgstr "Split expenses and settle up together on trizum."
 
-#: src/routes/about/route.tsx:78
-msgid "Split expenses fairly among multiple participants"
-msgstr "Split expenses fairly among multiple participants"
+#: src/routes/about/route.tsx:53
+msgid "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily."
+msgstr "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily."
 
 #: src/routes/index/-components/EmptyState.tsx:23
 msgid "Split expenses, stay even."
@@ -4183,7 +4199,7 @@ msgstr "Sudanese Pound"
 msgid "Suggestions can contain mistakes. Check them against your receipt."
 msgstr "Suggestions can contain mistakes. Check them against your receipt."
 
-#: src/routes/about/route.tsx:107
+#: src/routes/about/route.tsx:122
 #: src/routes/support/route.tsx:22
 msgid "Support"
 msgstr "Support"
@@ -4311,7 +4327,7 @@ msgstr "Terms"
 
 #. Link to the legal terms page
 #. Title of the legal terms page
-#: src/routes/about/route.tsx:117
+#: src/routes/about/route.tsx:132
 #: src/routes/terms/route.tsx:22
 msgid "Terms of Service"
 msgstr "Terms of Service"
@@ -4368,10 +4384,6 @@ msgstr "The new debt is now in <0>{destinationPartyName}</0>, where <1>{destinat
 msgid "The newest version of trizum needs a newer version of iOS."
 msgstr "The newest version of trizum needs a newer version of iOS."
 
-#: src/components/PartyPendingComponent.tsx:32
-msgid "The party data hasn't synced to the sync server yet."
-msgstr "The party data hasn't synced to the sync server yet."
-
 #: src/components/PartyPendingComponent.tsx:36
 msgid "The party link may be invalid or expired."
 msgstr "The party link may be invalid or expired."
@@ -4379,6 +4391,10 @@ msgstr "The party link may be invalid or expired."
 #: src/components/PartyPendingComponent.tsx:24
 msgid "The party may have been deleted by another member."
 msgstr "The party may have been deleted by another member."
+
+#: src/components/PartyPendingComponent.tsx:32
+msgid "The person who shared the group may need to open it while online."
+msgstr "The person who shared the group may need to open it while online."
 
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:146
 msgid "The previous party will lose its boost. You will not be able to move Party Boost again for seven days."
@@ -4474,7 +4490,7 @@ msgstr "This permanently deletes your trizum cloud account, sign-in methods, and
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
-#: src/routes/about/route.tsx:139
+#: src/routes/about/route.tsx:154
 msgid "This project uses various open source libraries and tools."
 msgstr "This project uses various open source libraries and tools."
 
@@ -4530,7 +4546,7 @@ msgstr "To connect Google or Apple, choose an account with the same email addres
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 
-#: src/routes/party_.$partyId.who.tsx:275
+#: src/routes/party_.$partyId.who.tsx:145
 msgid "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "To join the <0>{partyName}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 
@@ -4648,10 +4664,6 @@ msgstr "trizum helps people record shared expenses, calculate balances, and coor
 #: src/components/PremiumPaywall.tsx:145
 msgid "trizum Premium"
 msgstr "trizum Premium"
-
-#: src/routes/support/route.tsx:93
-msgid "trizum stores all your data locally on your device. When you're online and share a group with others, changes sync automatically across all devices in real-time."
-msgstr "trizum stores all your data locally on your device. When you're online and share a group with others, changes sync automatically across all devices in real-time."
 
 #: src/routes/privacy-policy.tsx:380
 msgid "trizum uses a peer-to-peer sharing model. When you create an expense group (party), it is accessible to anyone who has the link to that group. This means that anyone with access to the link can view and modify all information in that expense group, including participant names, expenses, media files, and any optional payment receiving details if shared. Please keep your expense group links secure and only share them with people you trust."
@@ -4912,7 +4924,7 @@ msgstr "Vietnamese Dong"
 msgid "View attachment {attachmentNumber}"
 msgstr "View attachment {attachmentNumber}"
 
-#: src/routes/about/route.tsx:92
+#: src/routes/about/route.tsx:107
 msgid "View on GitHub"
 msgstr "View on GitHub"
 
@@ -4930,7 +4942,7 @@ msgstr "View photo"
 msgid "View Premium options"
 msgstr "View Premium options"
 
-#: src/routes/about/route.tsx:145
+#: src/routes/about/route.tsx:160
 msgid "View Third-Party Licenses"
 msgstr "View Third-Party Licenses"
 
@@ -5066,10 +5078,6 @@ msgstr "WIR Franc"
 #: src/components/OfflineAccountNotice.tsx:13
 msgid "Working offline. Your account will refresh when you reconnect."
 msgstr "Working offline. Your account will refresh when you reconnect."
-
-#: src/routes/about/route.tsx:68
-msgid "Works seamlessly offline with automatic sync when online"
-msgstr "Works seamlessly offline with automatic sync when online"
 
 #: src/lib/currencies.ts:403
 msgid "Yemeni Rial"

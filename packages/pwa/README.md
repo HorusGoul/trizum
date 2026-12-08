@@ -1,6 +1,6 @@
 # trizum PWA
 
-The main React application, with offline-first Automerge state and a Cloudflare Worker API.
+The main React application, with Automerge-backed client state and a Cloudflare Worker API.
 
 ## Start here
 

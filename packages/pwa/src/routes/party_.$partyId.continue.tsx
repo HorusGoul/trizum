@@ -112,7 +112,9 @@ function AiInvite() {
             </h2>
           </div>
           <p className="leading-relaxed text-neutral-600 dark:text-neutral-400">
-            <Trans>Get the app to track shared expenses with your group, even offline.</Trans>
+            <Trans>
+              Get the app to add expenses together with your group and settle up in a few taps.
+            </Trans>
           </p>
         </div>
       </header>

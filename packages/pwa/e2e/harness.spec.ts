@@ -33,7 +33,9 @@ test.describe("Browser harness", () => {
     await expect(page).toHaveURL(/\/\?__internal_offline_only=true$/);
     await expect(page.getByRole("heading", { name: "Split expenses, stay even." })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a Party" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Keep every party in sync/ })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Open your groups on another device/ }),
+    ).toBeVisible();
   });
 
   test("opens cloud sign-in from the home screen", async ({ harness, page }) => {
