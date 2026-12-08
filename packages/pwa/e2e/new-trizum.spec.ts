@@ -8,11 +8,69 @@ test.describe("New trizum form", () => {
 
     await harness.goto("/new");
     await newTrizumPage.expectLoaded();
-    await newTrizumPage.descriptionField.fill(description);
+    await newTrizumPage.fillDescription(description);
     await newTrizumPage.save();
 
     await expect(page).toHaveURL(/\/new(?:\?.*)?$/);
     await expect(newTrizumPage.descriptionField).toHaveValue(description);
     await expect(page.getByText("Title is required")).toBeVisible();
+  });
+
+  test("requires the creator's name when the profile has none", async ({ harness, page }) => {
+    const newTrizumPage = new NewTrizumPage(page);
+
+    await harness.goto("/new");
+    await newTrizumPage.expectLoaded();
+    await newTrizumPage.nameField.fill("Nameless trip");
+    await expect(newTrizumPage.creatorNameField).toHaveValue("");
+    await newTrizumPage.save();
+
+    await expect(page).toHaveURL(/\/new(?:\?.*)?$/);
+    await expect(newTrizumPage.creatorNameField).toBeFocused();
+    await expect(newTrizumPage.creatorNameField).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByText("A name for the participant is required")).toBeVisible();
+    expect(Object.keys((await harness.readPartyList()).parties)).toEqual([]);
+
+    await newTrizumPage.creatorNameField.fill("Sam");
+    await newTrizumPage.selectCurrency("JPY");
+    await newTrizumPage.save();
+
+    await expect(page).toHaveURL(/\/party\/[^/?]+\?tab=expenses(?:&.*)?$/);
+    await expect(page.getByRole("heading", { name: /Nameless trip/ })).toBeVisible();
+
+    const partyList = await harness.readPartyList();
+
+    // The blank profile keeps the creator's name for the next party.
+    expect(partyList.username).toBe("Sam");
+  });
+
+  test("adds the name still typed in the friend field when creating", async ({ harness, page }) => {
+    const newTrizumPage = new NewTrizumPage(page);
+
+    await harness.goto("/new");
+    await newTrizumPage.expectLoaded();
+    await newTrizumPage.nameField.fill("Pending friend trip");
+    await newTrizumPage.creatorNameField.fill("Morgan");
+    await newTrizumPage.friendNameField.fill("Riley");
+    await newTrizumPage.save();
+
+    await expect(page).toHaveURL(/\/party\/[^/?]+\?tab=expenses(?:&.*)?$/);
+    await expect(page.getByRole("heading", { name: /Pending friend trip/ })).toBeVisible();
+
+    const partyList = await harness.readPartyList();
+    const [partyId] = Object.keys(partyList.parties);
+
+    // The creator joined as themselves, so no "who are you?" step was needed.
+    expect(Object.keys(partyList.participantInParties)).toEqual([partyId]);
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+    const participantNames = page.getByRole("textbox", { name: /^Participant name$/ });
+    await expect(participantNames).toHaveCount(2);
+
+    const names = await Promise.all(
+      (await participantNames.all()).map(async (field) => field.inputValue()),
+    );
+
+    expect([...names].sort()).toEqual(["Morgan", "Riley"]);
   });
 });

@@ -15,8 +15,9 @@ export const analyticsEvents = {
   mcp_expense_deleted: "An MCP delete_expense completed.",
   mcp_party_updated: "An MCP update_party completed.",
   mcp_participant_updated: "An MCP participant rename, archive, or restoration completed.",
-  party_created: "A group document was created through the new-group form.",
-  party_joined: "The user selected their participant when joining a group.",
+  party_created:
+    "A group document was created through the new-group form, with its creator joined as a participant.",
+  party_joined: "The user selected their participant or added themselves when joining a group.",
   party_left: "A group was removed from the user's group list.",
   party_pinned: "A group was pinned on the home screen.",
   party_unpinned: "A group was unpinned on the home screen.",

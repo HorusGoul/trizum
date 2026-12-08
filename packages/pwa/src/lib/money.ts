@@ -44,6 +44,9 @@ export function isCurrencyCode(currency: string): currency is CurrencyCode {
   return currency in appCurrencies;
 }
 
+/** Every currency the app supports. */
+export const CURRENCY_CODES = Object.keys(appCurrencies).filter(isCurrencyCode);
+
 export function getDineroCurrency(currency: CurrencyCode): DineroCurrency<number, CurrencyCode> {
   return appCurrencies[currency];
 }

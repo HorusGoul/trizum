@@ -133,6 +133,12 @@ interface EmojiPickerProps {
   onChange?: (emoji: string) => void;
   "aria-label"?: string;
   className?: string;
+  isDisabled?: boolean;
+  /**
+   * `field` (default) is a small tile that sits beside other fields. `hero` is a large tile
+   * that leads a screen, such as the symbol of a party being created.
+   */
+  variant?: "field" | "hero";
 }
 
 export function EmojiPicker({
@@ -141,6 +147,8 @@ export function EmojiPicker({
   onChange,
   "aria-label": ariaLabel,
   className,
+  isDisabled,
+  variant = "field",
 }: EmojiPickerProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [searchQuery, setSearchQuery] = useState("");
@@ -163,12 +171,23 @@ export function EmojiPicker({
       <TileButton
         aria-label={ariaLabel ?? t`Select emoji`}
         color="input-like"
-        className={composeRenderProps(className, (className) => cn("w-10 text-2xl", className))}
+        isDisabled={isDisabled}
+        className={composeRenderProps(className, (className) =>
+          cn(
+            variant === "hero"
+              ? "size-[68px] rounded-3xl text-[2.5rem] leading-none"
+              : "w-10 text-2xl",
+            className,
+          ),
+        )}
       >
         {selectedEmoji}
       </TileButton>
       {/* The grid has a fixed width, so it opts out of the popover's viewport cap rather than being clipped. */}
-      <Popover placement="bottom end" className="max-w-none overflow-hidden">
+      <Popover
+        placement={variant === "hero" ? "bottom start" : "bottom end"}
+        className="max-w-none overflow-hidden"
+      >
         <Dialog className="outline-hidden">
           <div className="flex flex-col" style={{ width: GRID_WIDTH }}>
             <SearchField

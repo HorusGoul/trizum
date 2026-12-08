@@ -108,6 +108,19 @@ export function useCurrentParty() {
   return useParty(partyId);
 }
 
+/**
+ * What the participants settings form changed for one participant. For an existing one, a
+ * field that is left out is not written; `isArchived: false` unarchives.
+ */
+/** An edit to someone already in the party: only the fields the user changed. */
+export type PartyParticipantChange = Partial<Pick<PartyParticipant, "name" | "isArchived">>;
+
+/** What the participants settings form changed. */
+export interface PartyParticipantsUpdate {
+  added?: PartyParticipant[];
+  updated?: Record<PartyParticipant["id"], PartyParticipantChange>;
+}
+
 export function createPartyHelperFactory(
   worker: Pick<typeof appWorker, "recalculateBalances"> = appWorker,
 ) {
@@ -134,9 +147,56 @@ export function createPartyHelperFactory(
       await repo.flush([handle.documentId]);
     }
 
-    function updateParticipants(participants: Party["participants"]) {
+    /**
+     * Saves the participants settings form. Pass only what the user changed:
+     *
+     * - `added`: people the user added in the form, inserted as given.
+     * - `updated`: edits to people who were already in the party. Only the fields present
+     *   (`name`, `isArchived`) are written, so a rename or archive synced from another device
+     *   on anything else is kept. An edit to someone removed meanwhile is dropped rather than
+     *   bringing them back.
+     *
+     * Participants left out are never touched or removed, and profile details such as phone or
+     * payment methods are never written back from a stale copy.
+     */
+    function updateParticipants({ added = [], updated = {} }: PartyParticipantsUpdate) {
       handle.change((doc) => {
-        doc.participants = participants;
+        for (const participant of added) {
+          // Someone with this ID is already there, for example from an earlier save.
+          if (doc.participants[participant.id]) continue;
+
+          const inserted: PartyParticipant = { id: participant.id, name: participant.name };
+
+          if (participant.isArchived) inserted.isArchived = true;
+
+          if (participant.phone) inserted.phone = participant.phone;
+
+          if (participant.avatarId) inserted.avatarId = participant.avatarId;
+
+          if (participant.paymentMethods !== undefined) {
+            inserted.paymentMethods = { ...participant.paymentMethods };
+          }
+
+          doc.participants[participant.id] = inserted;
+        }
+
+        for (const [id, change] of Object.entries(updated)) {
+          const current = doc.participants[id];
+
+          if (!current) continue;
+
+          if (change.name !== undefined && current.name !== change.name) {
+            current.name = change.name;
+          }
+
+          if ("isArchived" in change) {
+            if (change.isArchived) {
+              if (current.isArchived !== true) current.isArchived = true;
+            } else if (current.isArchived !== undefined) {
+              delete current.isArchived;
+            }
+          }
+        }
       });
     }
 

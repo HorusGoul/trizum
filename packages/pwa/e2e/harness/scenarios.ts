@@ -18,7 +18,6 @@ export const defaultParticipants = {
 export const createPartyActivationScenario = {
   partyName: "Harness road trip",
   participants: ["Morgan", "Riley", "Taylor"],
-  selectedParticipantName: "Riley",
 } as const;
 
 export const expenseEntryJourney = {
@@ -72,6 +71,23 @@ export function createPartyFixture() {
     },
     expenses: [],
     photos: [],
+  };
+}
+
+/** A party where only its creator is a participant, as /new makes it when no one else is added. */
+export function createCreatorOnlyPartyFixture() {
+  const fixture = createPartyFixture();
+
+  return {
+    ...fixture,
+    party: {
+      ...fixture.party,
+      participants: {
+        [defaultParticipants.alex.id]: {
+          ...defaultParticipants.alex,
+        },
+      },
+    },
   };
 }
 

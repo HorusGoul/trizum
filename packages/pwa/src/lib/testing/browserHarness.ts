@@ -24,6 +24,7 @@ export interface InternalPartyListSeedResult {
 export interface InternalPartyListSnapshot {
   partyListId: DocumentId;
   lastOpenedPartyId: DocumentId | null;
+  username: string;
   parties: PartyList["parties"];
   pinnedParties: NonNullable<PartyList["pinnedParties"]>;
   archivedParties: NonNullable<PartyList["archivedParties"]>;
@@ -133,6 +134,7 @@ export async function readPartyListState({
   return {
     partyListId: partyListHandle.documentId,
     lastOpenedPartyId: partyList?.lastOpenedPartyId ?? null,
+    username: partyList?.username ?? "",
     parties: { ...(partyList?.parties ?? {}) },
     pinnedParties: { ...(partyList?.pinnedParties ?? {}) },
     archivedParties: { ...(partyList?.archivedParties ?? {}) },

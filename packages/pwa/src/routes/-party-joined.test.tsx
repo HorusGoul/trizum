@@ -31,6 +31,14 @@ beforeEach(() => {
   localStorage.clear();
   repo = new Repo({ network: [] });
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   vi.stubEnv("VITE_APP_ENABLE_ANALYTICS", "true");
   vi.stubEnv("VITE_APP_ANALYTICS_URL", "https://analytics.example");
   // SAFETY: React uses this optional test-only global to check act boundaries.
@@ -155,6 +163,36 @@ async function select(name: string) {
   await act(async () => radio!.click());
 }
 
+function findButton(name: string) {
+  return [...document.querySelectorAll("button")].find((element) => element.textContent === name);
+}
+
+/** Opens the "Join as someone new" sheet and returns its name input. */
+async function openAddSelf() {
+  const button = findButton("Join as someone new");
+
+  expect(button).toBeDefined();
+  await act(async () => button!.click());
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+
+  return document.querySelector<HTMLInputElement>('[role="dialog"] input[autocomplete="name"]')!;
+}
+
+async function typeName(input: HTMLInputElement, value: string) {
+  await act(async () => {
+    // SAFETY: React listens to the native value setter; HTMLInputElement always defines it.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+async function joinParty() {
+  const button = findButton("Join party");
+
+  expect(button).toBeDefined();
+  await act(async () => button!.click());
+}
+
 async function submit() {
   const save = container.querySelector<HTMLButtonElement>('button[aria-label="Save"]');
   expect(save).not.toBeNull();
@@ -242,8 +280,237 @@ it("does not count saving the join form twice while navigation is pending as two
     await submit();
     expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
     expect(router.state.status).toBe("pending");
-    await submit();
+    // The Save button is hidden while navigation is pending, so submit the form directly,
+    // as pressing Enter would.
+    await act(async () => container.querySelector("form")!.requestSubmit());
     await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
+    expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
+  } finally {
+    await act(async () => finishNavigation());
+  }
+});
+
+it("keeps a membership synced while adding myself instead of adding a duplicate", async () => {
+  const { profile, party, router, events } = await setup();
+
+  await openAddSelf();
+
+  const replica = repo.clone(profile);
+  replica.change((doc) => {
+    doc.parties[party.documentId] = true;
+    doc.participantInParties[party.documentId] = "alice";
+  });
+  await act(async () => {
+    profile.merge(replica);
+  });
+
+  await joinParty();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+  expect(events()).toEqual([]);
+});
+
+it("locks the choice once it is saved and only opening the party failed", async () => {
+  const { profile, party, router, events } = await setup();
+  const navigateSpy = vi.spyOn(router, "navigate").mockRejectedValueOnce(new Error("Offline"));
+
+  await select("Alice");
+  await submit();
+  await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+
+  // A retry only opens the party, so changing the choice would be silently ignored.
+  const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+  expect(radios.length).toBeGreaterThan(0);
+  expect(radios.every((radio) => radio.disabled)).toBe(true);
+
+  navigateSpy.mockRestore();
+  await submit();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(events()).toEqual(["party_joined"]);
+});
+
+it("switching to adding myself after a failed save leaves the first choice untouched", async () => {
+  const { profile, party, router, events } = await setup();
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.phone = "+34612345678";
+    }),
+  );
+
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  const flushSpy = vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await select("Alice");
+  await submit();
+  await vi.waitFor(() => expect(flushSpy).toHaveBeenCalled());
+  expect(party.doc().participants.alice?.phone).toBe("+34612345678");
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+
+  const membership = profile.doc().participantInParties[party.documentId];
+
+  expect(membership).not.toBe("alice");
+  expect(party.doc().participants[membership!]?.name).toBe("Dani");
+  expect(party.doc().participants.alice).toEqual({ id: "alice", name: "Alice" });
+  expect(events()).toEqual(["party_joined"]);
+});
+
+it("offers joining as someone new outside the list of participants", async () => {
+  await setup();
+
+  const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+  // The list only holds people already in the party.
+  expect(radios.map((radio) => radio.closest("label")?.textContent)).toEqual(["Alice", "Bob"]);
+  expect(container.textContent).toContain("Not on the list?");
+  expect(findButton("Join as someone new")?.getAttribute("aria-haspopup")).toBe("dialog");
+});
+
+it("requires a name to join as someone new and suggests the profile name", async () => {
+  const { profile, party, router, events } = await setup();
+
+  let nameInput = await openAddSelf();
+
+  expect(nameInput.value).toBe("");
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+    "Everyone in Trip will see this name.",
+  );
+
+  await joinParty();
+
+  expect(nameInput.getAttribute("aria-invalid")).toBe("true");
+  expect(document.activeElement).toBe(nameInput);
+  expect(profile.doc().participantInParties[party.documentId]).toBeUndefined();
+  expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.username = "Carla";
+    }),
+  );
+
+  // Reopening suggests the profile name, as nothing was typed yet.
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+
+  nameInput = await openAddSelf();
+  expect(nameInput.value).toBe("Carla");
+
+  await joinParty();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+
+  const membership = profile.doc().participantInParties[party.documentId];
+
+  expect(party.doc().participants[membership!]?.name).toBe("Carla");
+  expect(events()).toEqual(["party_joined"]);
+});
+
+it("keeps the sheet open with the name locked once joining is saved and only opening failed", async () => {
+  const { profile, party, router, events } = await setup();
+  const navigateSpy = vi.spyOn(router, "navigate").mockRejectedValueOnce(new Error("Offline"));
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Eli");
+  await joinParty();
+  await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
+
+  const membership = profile.doc().participantInParties[party.documentId];
+
+  expect(party.doc().participants[membership!]?.name).toBe("Eli");
+
+  // A retry only opens the party, so editing the name would be silently ignored.
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(true));
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  expect(findButton("Join party")?.disabled).toBe(false);
+
+  navigateSpy.mockRestore();
+  await joinParty();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(profile.doc().participantInParties[party.documentId]).toBe(membership);
+  expect(Object.keys(party.doc().participants)).toHaveLength(3);
+  expect(events()).toEqual(["party_joined"]);
+});
+
+it("does not offer the participant a failed join added as someone to pick", async () => {
+  const { profile, party } = await setup();
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(false));
+
+  // The failed join's participant is still in the party, waiting for a retry.
+  expect(Object.keys(party.doc().participants)).toHaveLength(3);
+
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+
+  const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+  // Picking it would remove it, as picking someone gives up the unfinished join.
+  expect(radios.map((radio) => radio.closest("label")?.textContent)).toEqual(["Alice", "Bob"]);
+});
+
+it("locks the choice from the first tap while it is stored and opened", async () => {
+  let finishNavigation!: () => void;
+
+  const { party, router } = await setup(
+    false,
+    () =>
+      new Promise<void>((resolve) => {
+        finishNavigation = resolve;
+      }),
+  );
+
+  try {
+    await select("Alice");
+    await submit();
+    expect(router.state.status).toBe("pending");
+
+    const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+    expect(radios.length).toBeGreaterThan(0);
+    expect(radios.every((radio) => radio.disabled)).toBe(true);
+    expect(findButton("Join as someone new")?.disabled).toBe(true);
+    expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
   } finally {
     await act(async () => finishNavigation());
   }

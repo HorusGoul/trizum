@@ -13,6 +13,8 @@ export interface AppTextFieldProps extends AriaTextFieldProps {
   description?: string;
   errorMessage?: string | ((validation: AriaValidationResult) => string);
   textArea?: boolean;
+  /** Hint shown inside the empty input. Never a replacement for `label` or `aria-label`. */
+  placeholder?: string;
 }
 
 export function AppTextField({
@@ -20,6 +22,7 @@ export function AppTextField({
   description,
   errorMessage,
   textArea,
+  placeholder,
   className,
   ...props
 }: AppTextFieldProps) {
@@ -31,7 +34,7 @@ export function AppTextField({
       {...props}
     >
       {label ? <Label>{label}</Label> : null}
-      {textArea ? <TextArea /> : <Input />}
+      {textArea ? <TextArea placeholder={placeholder} /> : <Input placeholder={placeholder} />}
       {description && (
         <Text className="text-sm text-neutral-600 dark:text-neutral-400" slot="description">
           {description}
