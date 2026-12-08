@@ -155,7 +155,6 @@ export function usePartyList() {
       | "avatarId"
       | "locale"
       | "openLastPartyOnLaunch"
-      | "autoOpenCalculator"
       | "hue"
     >,
   ) {
@@ -173,7 +172,6 @@ export function usePartyList() {
       }
 
       list.openLastPartyOnLaunch = values.openLastPartyOnLaunch;
-      list.autoOpenCalculator = values.autoOpenCalculator;
       list.hue = values.hue;
     });
 
@@ -240,12 +238,6 @@ export function usePartyList() {
     });
   }
 
-  function setAutoOpenCalculator(value: boolean) {
-    partyListHandle.change((list) => {
-      list.autoOpenCalculator = value;
-    });
-  }
-
   function setUsageAnalyticsEnabled(value: boolean) {
     partyListHandle.change((list) => {
       list.usageAnalyticsEnabled = value;
@@ -261,7 +253,6 @@ export function usePartyList() {
     setLastOpenedPartyId,
     setPartyPinned,
     setPartyArchived,
-    setAutoOpenCalculator,
     setUsageAnalyticsEnabled,
     dismissPremiumBanner,
   };

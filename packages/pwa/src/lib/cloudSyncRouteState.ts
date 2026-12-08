@@ -25,7 +25,6 @@ export function hasLocalPartyListData(partyList: PartyList) {
     Boolean(partyList.avatarId) ||
     Boolean(partyList.locale) ||
     partyList.openLastPartyOnLaunch === true ||
-    partyList.autoOpenCalculator === true ||
     partyList.hue !== undefined
   );
 }

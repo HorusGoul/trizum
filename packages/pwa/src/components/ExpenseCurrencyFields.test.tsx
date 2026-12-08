@@ -48,6 +48,24 @@ beforeEach(() => {
       }),
     ),
   );
+  // The calculator sheet measures itself and picks its layout from a media query.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })),
+  );
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -98,17 +116,33 @@ function field(label: string) {
   return input;
 }
 
-async function enter(input: HTMLInputElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-
-  if (!setter) throw new Error("Input value setter is unavailable");
+async function press(input: HTMLInputElement, key: string) {
   await act(async () => {
-    input.focus();
-    setter.call(input, value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
   });
-  await act(async () => input.blur());
+}
+
+/** Types over the field's selected value in its calculator; an empty value clears it. */
+async function enter(input: HTMLInputElement, value: string) {
+  // A press, unlike a bare focus, opens the calculator again right after it closed.
+  await act(async () => {
+    input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    input.focus();
+  });
+
+  if (!document.querySelector('[aria-label="Calculator"]')) {
+    throw new Error("Expected the calculator to open");
+  }
+
+  if (value === "") {
+    await press(input, "Delete");
+  }
+
+  for (const key of value) {
+    await press(input, key);
+  }
+
+  await press(input, "Enter");
 }
 
 async function choose(currency: string) {
@@ -159,10 +193,10 @@ test("reopening a foreign expense preserves its saved rate through a late refere
 
 test("selects a foreign currency, edits its amount and rate, and switches back to the party currency", async () => {
   await render();
-  expect(field("Amount").readOnly).toBe(false);
+  expect(field("Amount").inputMode).toBe("none");
   await choose("USD");
   expect(field("Converted amount (EUR)").readOnly).toBe(true);
-  expect(field("Original amount (USD)").readOnly).toBe(false);
+  expect(field("Original amount (USD)").inputMode).toBe("none");
   expect(form.state.values).toMatchObject({
     amount: 50,
     originalAmount: { currency: "USD", amount: 10000 },
@@ -177,7 +211,7 @@ test("selects a foreign currency, edits its amount and rate, and switches back t
     exchangeRate: 0.25,
   });
   await choose("EUR");
-  expect(field("Amount").readOnly).toBe(false);
+  expect(field("Amount").inputMode).toBe("none");
   expect(form.state.values).toMatchObject({ amount: 40, originalAmount: null, exchangeRate: null });
 });
 

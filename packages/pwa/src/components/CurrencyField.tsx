@@ -1,4 +1,3 @@
-import { t } from "@lingui/core/macro";
 import { AppCurrencyField } from "@trizum/ui/fields/TextField";
 import React, { use, useEffect, useRef, useState } from "react";
 import { CurrencyContext } from "./CurrencyContext";
@@ -9,41 +8,26 @@ import {
   isCalculatorAutoOpenSuppressed,
   suppressCalculatorAutoOpen,
 } from "./calculatorAutoOpenSuppression.ts";
-import { IconButton } from "@trizum/ui/IconButton";
 import { cn } from "@trizum/ui/utils";
 import { getPresenceElementIdFromTarget } from "./presencePosition.ts";
 import type { MediaFile } from "#src/models/media.ts";
 import { clampCurrencyValue } from "@trizum/ui/fields/currencyValue";
 
-export type CurrencyFieldProps = React.ComponentProps<typeof AppCurrencyField> & {
-  calculator?: boolean;
-  calculatorButtonClassName?: string;
+type CalculatorFieldProps = React.ComponentProps<typeof AppCurrencyField> & {
   calculatorAttachmentPhotoIds?: MediaFile["id"][];
-  autoOpenCalculator?: boolean;
   calculatorId?: string;
   activeCalculatorId?: string;
   onOpenCalculator?: (calculatorId: string) => void;
   onCloseCalculator?: () => void;
 };
 
-type CurrencyFieldWithCalculatorProps = React.ComponentProps<typeof AppCurrencyField> & {
-  calculatorButtonClassName?: string;
-  calculatorAttachmentPhotoIds?: MediaFile["id"][];
-  autoOpenCalculator?: boolean;
-  calculatorId?: string;
-  activeCalculatorId?: string;
-  onOpenCalculator?: (calculatorId: string) => void;
-  onCloseCalculator?: () => void;
-};
+export type CurrencyFieldProps = Omit<CalculatorFieldProps, "currency">;
 
 type CurrencyFieldCalculatorState = {
   requestId: number;
   isClosedFromCalculator: boolean;
   isClosingFromRouteChange: boolean;
 };
-
-const CALCULATOR_FIELD_BUTTON_ATTRIBUTE = "data-calculator-field-button";
-const CALCULATOR_BUTTON_FOCUS_IGNORE_MS = 750;
 
 function getCalculatorFieldLabel(props: React.ComponentProps<typeof AppCurrencyField>) {
   const ariaLabel = props["aria-label"];
@@ -59,36 +43,37 @@ function blurFocusedCalculatorField() {
   }
 }
 
-function isCalculatorFieldButtonTarget(target: EventTarget | null) {
-  return (
-    target instanceof Element && target.closest(`[${CALCULATOR_FIELD_BUTTON_ATTRIBUTE}]`) !== null
-  );
+/**
+ * An amount field in the party's currency, from `CurrencyContext`. It is edited only through the
+ * calculator.
+ */
+export function CurrencyField(props: CurrencyFieldProps) {
+  const currency = use(CurrencyContext);
+
+  return <CalculatorField {...props} currency={currency} />;
 }
 
-export function CurrencyField({
-  calculator = false,
-  calculatorButtonClassName,
+/**
+ * A number field edited only through the calculator: focusing or tapping it opens the calculator,
+ * and the native keyboard and text selection never show. With a `currency`, results round to its
+ * decimals; without one, as for an exchange rate, they keep every decimal.
+ */
+export function CalculatorField({
   calculatorAttachmentPhotoIds,
-  autoOpenCalculator = false,
   calculatorId,
   activeCalculatorId,
   onOpenCalculator,
   onCloseCalculator,
   ...props
-}: CurrencyFieldProps) {
-  const currency = use(CurrencyContext);
-
-  if (!calculator) {
-    return <AppCurrencyField {...props} currency={currency} />;
+}: CalculatorFieldProps) {
+  if (props.isReadOnly || props.isDisabled) {
+    return <AppCurrencyField {...props} />;
   }
 
   return (
-    <CurrencyFieldWithCalculator
+    <EditableCalculatorField
       {...props}
-      currency={currency}
-      calculatorButtonClassName={calculatorButtonClassName}
       calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
-      autoOpenCalculator={autoOpenCalculator}
       calculatorId={calculatorId}
       activeCalculatorId={activeCalculatorId}
       onOpenCalculator={onOpenCalculator}
@@ -102,7 +87,6 @@ export function CurrencyField({
 // SAFETY: This captured DOM focus event targets a node inside or outside the field container.
 function useCurrencyFieldCalculator({
   activeCalculatorId,
-  autoOpenCalculator,
   calculatorId,
   fieldProps,
   onCloseCalculator,
@@ -111,7 +95,6 @@ function useCurrencyFieldCalculator({
   onPointerDownCapture,
 }: {
   activeCalculatorId?: string;
-  autoOpenCalculator: boolean;
   calculatorId?: string;
   fieldProps: React.ComponentProps<typeof AppCurrencyField>;
   onCloseCalculator?: () => void;
@@ -126,7 +109,6 @@ function useCurrencyFieldCalculator({
 
   const fieldContainerRef = useRef<HTMLDivElement>(null);
   const isClosingFromCalculatorRef = useRef(false);
-  const lastCalculatorButtonInteractionTimeRef = useRef<number | null>(null);
   const pendingRouteOpenCalculatorIdRef = useRef<string | null>(null);
   const scheduledOpenTimeoutRef = useRef<number | null>(null);
 
@@ -175,7 +157,6 @@ function useCurrencyFieldCalculator({
       (isCalculatorRouteActive || isClosingFromRouteChange || isRouteClosePending)
     : state.isActive;
 
-  const shouldPreventNativeKeyboard = autoOpenCalculator || isCalculatorActive;
   const fieldLabel = getCalculatorFieldLabel(fieldProps);
 
   useEffect(() => {
@@ -287,13 +268,6 @@ function useCurrencyFieldCalculator({
     onOpenCalculator?.(calculatorFieldId);
   }
 
-  function requestCloseCalculator() {
-    setCalculatorCloseState((currentState) => ({
-      ...currentState,
-      requestId: currentState.requestId + 1,
-    }));
-  }
-
   function closeCalculator({ suppressAutoOpen = false }: { suppressAutoOpen?: boolean } = {}) {
     const shouldCloseRoute = !isClosingFromRouteChange;
     pendingRouteOpenCalculatorIdRef.current = null;
@@ -333,28 +307,13 @@ function useCurrencyFieldCalculator({
   function handleFocus(event: React.FocusEvent<HTMLInputElement>) {
     fieldProps.onFocus?.(event);
 
-    if (
-      autoOpenCalculator &&
-      !isCalculatorActive &&
-      !wasRecentCalculatorButtonInteraction() &&
-      !isCalculatorAutoOpenSuppressed()
-    ) {
+    if (!isCalculatorActive && !isCalculatorAutoOpenSuppressed()) {
       openCalculator();
     }
   }
 
-  function allowCalculatorAutoOpenFromUserInteraction() {
-    if (autoOpenCalculator) {
-      allowCalculatorAutoOpenForUserInteraction();
-    }
-  }
-
   function openCalculatorFromUserInteraction() {
-    if (!autoOpenCalculator) {
-      return;
-    }
-
-    allowCalculatorAutoOpenFromUserInteraction();
+    allowCalculatorAutoOpenForUserInteraction();
 
     const hasActiveCalculatorRoute = new URLSearchParams(window.location.search).has("calculator");
 
@@ -371,7 +330,7 @@ function useCurrencyFieldCalculator({
   }
 
   function scheduleOpenCalculatorFromUserInteraction() {
-    allowCalculatorAutoOpenFromUserInteraction();
+    allowCalculatorAutoOpenForUserInteraction();
     clearScheduledOpenCalculator();
     scheduledOpenTimeoutRef.current = window.setTimeout(() => {
       scheduledOpenTimeoutRef.current = null;
@@ -379,34 +338,7 @@ function useCurrencyFieldCalculator({
     }, 0);
   }
 
-  function wasRecentCalculatorButtonInteraction() {
-    const lastInteractionTime = lastCalculatorButtonInteractionTimeRef.current;
-
-    if (lastInteractionTime === null) {
-      return false;
-    }
-
-    return performance.now() - lastInteractionTime < CALCULATOR_BUTTON_FOCUS_IGNORE_MS;
-  }
-
-  function shouldIgnoreAutoOpenFromTarget(target: EventTarget | null) {
-    if (!isCalculatorFieldButtonTarget(target)) {
-      return false;
-    }
-
-    lastCalculatorButtonInteractionTimeRef.current = performance.now();
-    clearScheduledOpenCalculator();
-
-    return true;
-  }
-
   function handlePointerDownCapture(event: React.PointerEvent<HTMLDivElement>) {
-    if (shouldIgnoreAutoOpenFromTarget(event.target)) {
-      onPointerDownCapture?.(event);
-
-      return;
-    }
-
     if (fieldContainerRef.current?.contains(event.target as Node)) {
       scheduleOpenCalculatorFromUserInteraction();
     }
@@ -415,12 +347,6 @@ function useCurrencyFieldCalculator({
   }
 
   function handleMouseDownCapture(event: React.MouseEvent<HTMLDivElement>) {
-    if (shouldIgnoreAutoOpenFromTarget(event.target)) {
-      onMouseDownCapture?.(event);
-
-      return;
-    }
-
     if (fieldContainerRef.current?.contains(event.target as Node)) {
       scheduleOpenCalculatorFromUserInteraction();
     }
@@ -435,11 +361,7 @@ function useCurrencyFieldCalculator({
       return;
     }
 
-    function handleNativePointerStart(event: PointerEvent | MouseEvent) {
-      if (shouldIgnoreAutoOpenFromTarget(event.target)) {
-        return;
-      }
-
+    function handleNativePointerStart() {
       scheduleOpenCalculatorFromUserInteraction();
     }
 
@@ -468,47 +390,15 @@ function useCurrencyFieldCalculator({
     handleMouseDownCapture,
     handlePointerDownCapture,
     isCalculatorActive,
-    openCalculator,
-    requestCloseCalculator,
     requestId,
-    shouldPreventNativeKeyboard,
     shouldRenderCalculator,
     state,
   };
 }
 /* eslint-enable react-doctor/no-adjust-state-on-prop-change, react-doctor/no-cascading-set-state, react-doctor/no-chain-state-updates, react-doctor/no-event-handler */
 
-function CalculatorFieldButton({
-  configuredPresenceElementId,
-  isCalculatorActive,
-  onOpenCalculator,
-  onRequestCloseCalculator,
-  className,
-}: {
-  configuredPresenceElementId?: string;
-  isCalculatorActive: boolean;
-  onOpenCalculator: () => void;
-  onRequestCloseCalculator: () => void;
-  className?: string;
-}) {
-  return (
-    <IconButton
-      icon={isCalculatorActive ? "lucide.x" : "lucide.calculator"}
-      aria-label={isCalculatorActive ? t`Close calculator` : t`Open calculator`}
-      color="transparent"
-      data-calculator-field-button=""
-      data-presence-proxy-element-id={configuredPresenceElementId}
-      className={className ?? "absolute top-1/2 right-1 h-8 w-8 -translate-y-1/2"}
-      iconClassName="size-4"
-      onPress={isCalculatorActive ? onRequestCloseCalculator : onOpenCalculator}
-    />
-  );
-}
-
-function CurrencyFieldWithCalculator({
-  calculatorButtonClassName,
+function EditableCalculatorField({
   calculatorAttachmentPhotoIds,
-  autoOpenCalculator = false,
   calculatorId,
   activeCalculatorId,
   onOpenCalculator,
@@ -516,7 +406,7 @@ function CurrencyFieldWithCalculator({
   onPointerDownCapture,
   onMouseDownCapture,
   ...props
-}: CurrencyFieldWithCalculatorProps) {
+}: CalculatorFieldProps) {
   const {
     actions,
     calculatorPresenceElementId,
@@ -529,15 +419,11 @@ function CurrencyFieldWithCalculator({
     handleMouseDownCapture,
     handlePointerDownCapture,
     isCalculatorActive,
-    openCalculator,
-    requestCloseCalculator,
     requestId,
-    shouldPreventNativeKeyboard,
     shouldRenderCalculator,
     state,
   } = useCurrencyFieldCalculator({
     activeCalculatorId,
-    autoOpenCalculator,
     calculatorId,
     fieldProps: props,
     onCloseCalculator,
@@ -554,24 +440,14 @@ function CurrencyFieldWithCalculator({
     >
       <AppCurrencyField
         {...props}
-        value={props.value}
-        inputMode={shouldPreventNativeKeyboard ? "none" : props.inputMode}
-        isReadOnly={props.isReadOnly || shouldPreventNativeKeyboard}
+        inputMode="none"
+        isReadOnly
         onFocus={handleFocus}
         inputClassName={cn(
+          "cursor-pointer caret-transparent select-none",
           props.inputClassName,
-          !calculatorButtonClassName && "pr-12",
           isCalculatorActive && "ring-2 ring-accent-500 dark:ring-accent-400",
         )}
-        inputEndAdornment={
-          <CalculatorFieldButton
-            configuredPresenceElementId={configuredPresenceElementId}
-            isCalculatorActive={isCalculatorActive}
-            onOpenCalculator={openCalculator}
-            onRequestCloseCalculator={requestCloseCalculator}
-            className={calculatorButtonClassName}
-          />
-        }
       />
 
       {shouldRenderCalculator && (

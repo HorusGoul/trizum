@@ -104,7 +104,6 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
           phone: "",
           locale,
           hue: locale === "es" ? 150 : 250,
-          autoOpenCalculator: false,
           parties: { [partyId]: true as const },
           participantInParties: { [partyId]: "participant-blair" },
         });
@@ -117,7 +116,6 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
       phone: screen === "user-settings" ? "+34612345678" : "",
       locale,
       hue: locale === "es" ? 150 : 250,
-      autoOpenCalculator: false,
     });
   }
 

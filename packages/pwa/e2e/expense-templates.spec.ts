@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import { enterCalculatorValue } from "./harness/calculator";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 
 async function createExpenseTemplate(
@@ -29,7 +30,7 @@ async function createExpenseTemplate(
   }
 
   if (amount) {
-    await page.getByLabel("Amount").fill(amount);
+    await enterCalculatorValue(page.getByLabel("Amount"), amount);
   }
 
   if (includeEveryone) {
@@ -424,7 +425,7 @@ test.describe("Expense templates", () => {
     await page.getByRole("link", { name: "Add", exact: true }).click();
     await page.getByLabel("Name", { exact: true }).fill("Weekly groceries");
     await page.getByLabel("Title").fill("Groceries");
-    await page.getByLabel("Amount").fill("48.50");
+    await enterCalculatorValue(page.getByLabel("Amount"), "48.50");
 
     const alwaysIncludeEveryone = page.getByRole("switch", {
       name: "Always include everyone",
@@ -711,28 +712,25 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
     const templateName = `USD breakfast ${mode}`;
     await page.getByLabel("Name", { exact: true }).fill(templateName);
     await page.getByLabel("Title", { exact: true }).fill("Foreign breakfast");
-    await page.getByLabel("Amount", { exact: true }).fill("40");
+    await enterCalculatorValue(page.getByLabel("Amount", { exact: true }), "40");
     await page.getByRole("button", { name: /Currency$/ }).click();
     await page.getByRole("option", { name: /^USD/ }).click();
     await page.getByText("Always include everyone", { exact: true }).click();
-    await page.getByLabel("Amount for Alex", { exact: true }).fill("10");
-    await page.getByLabel("Amount for Alex", { exact: true }).blur();
+    await enterCalculatorValue(page.getByLabel("Amount for Alex", { exact: true }), "10");
     const policy = page.getByRole("button", { name: /Exchange rate$/ });
     await policy.click();
     await page.getByRole("option", { name: "Fixed rate", exact: true }).click();
     const rate = page.getByLabel("Exchange rate (EUR/USD)", { exact: true });
 
     if (mode !== "fixed") {
-      await rate.fill("0");
-      await rate.blur();
+      await enterCalculatorValue(rate, "0");
       await expect(
         page.getByText("Exchange rate must be greater than 0", { exact: true }),
       ).toBeVisible();
       await policy.click();
       await page.getByRole("option", { name: "Latest rate", exact: true }).click();
     } else {
-      await rate.fill("0.75");
-      await rate.blur();
+      await enterCalculatorValue(rate, "0.75");
     }
 
     await page.getByRole("button", { name: "Save", exact: true }).click();

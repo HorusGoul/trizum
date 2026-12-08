@@ -23,11 +23,6 @@ import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
 import { RowButton } from "@trizum/ui/RowButton";
 import { TileButton } from "@trizum/ui/TileButton";
-import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
-import { Switch } from "@trizum/ui/Switch";
-import { usePartyList } from "#src/hooks/usePartyList.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
 import { Skeleton } from "@trizum/ui/Skeleton";
 import type { MediaFile } from "#src/models/media.ts";
@@ -123,8 +118,6 @@ export function ExpenseEditor({
   const { i18n } = useLingui();
   const { party } = useCurrentParty();
   const partyCurrency = party.currency;
-  const { partyList, setAutoOpenCalculator } = usePartyList();
-  const autoOpenCalculator = partyList.autoOpenCalculator ?? false;
   const saveInFlightRef = useRef(false);
   const savedValuesRef = useRef(defaultValues);
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
@@ -252,10 +245,10 @@ export function ExpenseEditor({
         const currentFocusedField = focusedFieldRef.current;
 
         for (const key in values) {
-          const isFocused = key === currentFocusedField;
+          const isEditing = key === currentFocusedField || key === activeCalculatorId;
 
-          if (isFocused) {
-            // If the field is focused, we don't want to update the value
+          if (isEditing) {
+            // Keep the value the user is typing or calculating instead of the remote one.
             continue;
           }
 
@@ -271,7 +264,7 @@ export function ExpenseEditor({
         isReceivingUpdatesRef.current = false;
       },
     }),
-    [form],
+    [activeCalculatorId, form],
   );
 
   useEffect(() => {
@@ -306,14 +299,6 @@ export function ExpenseEditor({
   return (
     <div className="flex min-h-full flex-col">
       <ExpenseEditorHeader
-        autoOpenCalculator={autoOpenCalculator}
-        formId={formId}
-        onToggleAutoOpenCalculator={() => {
-          setAutoOpenCalculator(!autoOpenCalculator);
-          trackEvent(
-            autoOpenCalculator ? "calculator_auto_open_disabled" : "calculator_auto_open_enabled",
-          );
-        }}
         submitButton={
           <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) =>
@@ -361,7 +346,6 @@ export function ExpenseEditor({
         <CurrencyContext value={partyCurrency}>
           <ExpenseDetailsFields
             activeCalculatorId={activeCalculatorId}
-            autoOpenCalculator={autoOpenCalculator}
             createFieldFocusHandlers={createFieldFocusHandlers}
             form={form}
             onCloseCalculator={onCloseCalculator}
@@ -376,7 +360,6 @@ export function ExpenseEditor({
           <ExpenseParticipantsSection
             activeCalculatorId={activeCalculatorId}
             amount={participantAmount}
-            autoOpenCalculator={autoOpenCalculator}
             calculatorAttachmentPhotoIds={photos}
             onCloseCalculator={onCloseCalculator}
             onIncludeAllChange={handleIncludeAllChange}
@@ -395,15 +378,9 @@ export function ExpenseEditor({
 }
 
 function ExpenseEditorHeader({
-  autoOpenCalculator,
-  formId,
-  onToggleAutoOpenCalculator,
   submitButton,
   title,
 }: {
-  autoOpenCalculator: boolean;
-  formId: string;
-  onToggleAutoOpenCalculator: () => void;
   submitButton: React.ReactNode;
   title: string;
 }) {
@@ -412,29 +389,6 @@ function ExpenseEditorHeader({
       <BackButton />
       <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>
       <div className="flex-1" />
-      <MenuTrigger>
-        <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
-        <Popover placement="bottom end" offset={8}>
-          <Menu>
-            <MenuItem onAction={onToggleAutoOpenCalculator}>
-              <Icon icon="lucide.calculator" width={20} height={20} className="mr-3 self-start" />
-              <div className="mr-3 flex flex-col">
-                <span className="leading-none">
-                  <Trans>Auto-open calculator</Trans>
-                </span>
-                <span className="mt-2 text-sm leading-none opacity-80">
-                  <Trans>Open calculator when focusing amount fields</Trans>
-                </span>
-              </div>
-              <Switch
-                isSelected={autoOpenCalculator}
-                onChange={onToggleAutoOpenCalculator}
-                isReadOnly
-              />
-            </MenuItem>
-          </Menu>
-        </Popover>
-      </MenuTrigger>
       {submitButton}
     </div>
   );
@@ -442,7 +396,6 @@ function ExpenseEditorHeader({
 
 function ExpenseDetailsFields({
   activeCalculatorId,
-  autoOpenCalculator,
   createFieldFocusHandlers,
   form,
   onCloseCalculator,
@@ -453,7 +406,6 @@ function ExpenseDetailsFields({
   shouldAutoFocus,
 }: {
   activeCalculatorId?: string;
-  autoOpenCalculator: boolean;
   createFieldFocusHandlers: FieldFocusHandlersFactory;
   form: ExpenseEditorFormApi;
   onCloseCalculator?: () => void;
@@ -508,7 +460,6 @@ function ExpenseDetailsFields({
       <ExpenseCurrencyFields
         form={form}
         activeCalculatorId={activeCalculatorId}
-        autoOpenCalculator={autoOpenCalculator}
         onCloseCalculator={onCloseCalculator}
         onOpenCalculator={onOpenCalculator}
         photos={photos}
@@ -565,10 +516,8 @@ function ExpenseDetailsFields({
 export function ExpenseParticipantsSection({
   activeCalculatorId,
   amount,
-  autoOpenCalculator,
   calculatorAttachmentPhotoIds,
   className,
-  enableCalculator = true,
   onCloseCalculator,
   onIncludeAllChange,
   onOpenCalculator,
@@ -578,10 +527,8 @@ export function ExpenseParticipantsSection({
 }: {
   activeCalculatorId?: string;
   amount: number;
-  autoOpenCalculator: boolean;
   calculatorAttachmentPhotoIds: MediaFile["id"][];
   className?: string;
-  enableCalculator?: boolean;
   onCloseCalculator?: () => void;
   onIncludeAllChange?: (include: boolean) => void;
   onOpenCalculator?: (calculatorId: string) => void;
@@ -617,9 +564,7 @@ export function ExpenseParticipantsSection({
             amount={amount}
             shares={shares}
             activeCalculatorId={activeCalculatorId}
-            autoOpenCalculator={autoOpenCalculator}
             calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
-            enableCalculator={enableCalculator}
             onCloseCalculator={onCloseCalculator}
             onOpenCalculator={onOpenCalculator}
             onSharesChange={onSharesChange}
@@ -635,9 +580,7 @@ interface ParticipantItemProps {
   participant: PartyParticipant;
   shares: ExpenseEditorShares;
   activeCalculatorId?: string;
-  autoOpenCalculator?: boolean;
   calculatorAttachmentPhotoIds: MediaFile["id"][];
-  enableCalculator?: boolean;
   onCloseCalculator?: () => void;
   onOpenCalculator?: (calculatorId: string) => void;
   onSharesChange: (shares: ExpenseEditorShares) => void;
@@ -648,9 +591,7 @@ function ParticipantItem({
   shares,
   participant,
   activeCalculatorId,
-  autoOpenCalculator,
   calculatorAttachmentPhotoIds,
-  enableCalculator,
   onCloseCalculator,
   onOpenCalculator,
   onSharesChange,
@@ -842,21 +783,17 @@ function ParticipantItem({
             )}
           </div>
 
-          <div className={enableCalculator ? "pl-8" : undefined}>
-            <ParticipantSplitAmountField
-              amount={amount}
-              shares={shares}
-              participantId={participant.id}
-              activeCalculatorId={activeCalculatorId}
-              autoOpenCalculator={autoOpenCalculator}
-              calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
-              enableCalculator={enableCalculator}
-              onCloseCalculator={onCloseCalculator}
-              onOpenCalculator={onOpenCalculator}
-              onChange={onExactAmountChange}
-              aria-label={t({ message: `Amount for ${participantName}` })}
-            />
-          </div>
+          <ParticipantSplitAmountField
+            amount={amount}
+            shares={shares}
+            participantId={participant.id}
+            activeCalculatorId={activeCalculatorId}
+            calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
+            onCloseCalculator={onCloseCalculator}
+            onOpenCalculator={onOpenCalculator}
+            onChange={onExactAmountChange}
+            aria-label={t({ message: `Amount for ${participantName}` })}
+          />
         </div>
       )}
     </div>
@@ -868,9 +805,7 @@ interface ParticipantSplitAmountFieldProps {
   shares: ExpenseEditorShares;
   participantId: ExpenseUser;
   activeCalculatorId?: string;
-  autoOpenCalculator?: boolean;
   calculatorAttachmentPhotoIds: MediaFile["id"][];
-  enableCalculator?: boolean;
   onCloseCalculator?: () => void;
   onOpenCalculator?: (calculatorId: string) => void;
   onChange: (value: number) => void;
@@ -882,9 +817,7 @@ function ParticipantSplitAmountField({
   shares,
   participantId,
   activeCalculatorId,
-  autoOpenCalculator,
   calculatorAttachmentPhotoIds,
-  enableCalculator = true,
   onCloseCalculator,
   onOpenCalculator,
   onChange,
@@ -895,12 +828,9 @@ function ParticipantSplitAmountField({
 
   return (
     <CurrencyField
-      calculator={enableCalculator}
       calculatorId={`share-${participantId}`}
       calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
       activeCalculatorId={activeCalculatorId}
-      autoOpenCalculator={autoOpenCalculator}
-      calculatorButtonClassName="absolute bottom-0.5 -left-8 h-6 w-6"
       onCloseCalculator={onCloseCalculator}
       onOpenCalculator={onOpenCalculator}
       value={participantAmount / 100}
@@ -908,12 +838,6 @@ function ParticipantSplitAmountField({
       onChange={onChange}
       className="w-20"
       inputClassName="h-7 rounded-lg px-2 text-right"
-      onFocus={(event) => {
-        // Select all text
-        const input = event.currentTarget;
-        input.select();
-      }}
-      inputMode="decimal"
       aria-label={ariaLabel}
       data-presence-proxy-element-id={`participant-${participantId}`}
     />

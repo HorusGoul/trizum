@@ -81,7 +81,6 @@ it("syncs saved methods and removals to existing groups without changing other p
       avatarId: null,
       locale: "en" as const,
       openLastPartyOnLaunch: false,
-      autoOpenCalculator: false,
       hue: 250,
     };
 

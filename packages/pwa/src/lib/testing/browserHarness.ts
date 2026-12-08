@@ -8,7 +8,6 @@ export interface InternalPartyListSeed {
   avatarId?: DocumentId | null;
   locale?: SupportedLocale;
   openLastPartyOnLaunch?: boolean;
-  autoOpenCalculator?: boolean;
   hue?: number;
   lastOpenedPartyId?: DocumentId | null;
   parties?: PartyList["parties"];
@@ -57,12 +56,6 @@ function applyPartyListSeed(partyList: PartyList, seed: InternalPartyListSeed) {
     delete partyList["openLastPartyOnLaunch"];
   } else {
     partyList.openLastPartyOnLaunch = seed.openLastPartyOnLaunch;
-  }
-
-  if (seed.autoOpenCalculator === undefined) {
-    delete partyList["autoOpenCalculator"];
-  } else {
-    partyList.autoOpenCalculator = seed.autoOpenCalculator;
   }
 
   if (seed.hue === undefined) {

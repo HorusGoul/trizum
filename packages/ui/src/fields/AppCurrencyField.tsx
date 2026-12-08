@@ -50,7 +50,9 @@ export function AppCurrencyField({
     setInternalValue(parsedValue.toString());
   }
 
-  const decimalPrecision = getCurrencyDecimalPrecision(currency);
+  // Without a currency, as for an exchange rate, decimals are not limited.
+  const decimalPrecision =
+    currency === undefined ? Number.POSITIVE_INFINITY : getCurrencyDecimalPrecision(currency);
 
   return (
     <TextField

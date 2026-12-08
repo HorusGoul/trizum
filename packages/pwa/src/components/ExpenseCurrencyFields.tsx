@@ -1,11 +1,10 @@
 import { use } from "react";
 import { useStore } from "@tanstack/react-form";
 import { useLingui } from "@lingui/react/macro";
-import { AppNumberField } from "@trizum/ui/fields/TextField";
 import type { ExpenseEditorFormValues } from "./ExpenseEditor";
 import type { AppFormApi } from "../lib/reactFormTypes";
 import { CurrencyContext } from "./CurrencyContext";
-import { CurrencyField } from "./CurrencyField";
+import { CalculatorField, CurrencyField } from "./CurrencyField";
 import type { CurrencyFieldProps } from "./CurrencyField";
 import { CurrencySelect } from "./CurrencySelect";
 import { useExchangeRates } from "../hooks/useExchangeRates";
@@ -16,7 +15,7 @@ import { convertToUnits } from "../lib/expenses";
 
 interface ExpenseCurrencyFieldsProps extends Pick<
   CurrencyFieldProps,
-  "activeCalculatorId" | "autoOpenCalculator" | "onCloseCalculator" | "onOpenCalculator"
+  "activeCalculatorId" | "onCloseCalculator" | "onOpenCalculator"
 > {
   form: AppFormApi<ExpenseEditorFormValues>;
   photos: ExpenseEditorFormValues["photos"];
@@ -56,7 +55,6 @@ export function ExpenseCurrencyFields({
             {(field) => (
               <CurrencyField
                 {...calculatorProps}
-                calculator
                 calculatorId="originalAmount"
                 calculatorAttachmentPhotoIds={photos}
                 label={t({ message: `Original amount (${currency})` })}
@@ -85,7 +83,6 @@ export function ExpenseCurrencyFields({
             {(field) => (
               <CurrencyField
                 {...calculatorProps}
-                calculator
                 calculatorId="amount"
                 calculatorAttachmentPhotoIds={photos}
                 label={t`Amount`}
@@ -100,10 +97,6 @@ export function ExpenseCurrencyFields({
                 data-presence-offset-top={6}
                 data-presence-offset-left={-10}
                 {...createFieldFocusHandlers(field)}
-                onFocus={(event) => {
-                  event.currentTarget.select();
-                  createFieldFocusHandlers(field).onFocus();
-                }}
               />
             )}
           </form.Field>
@@ -126,15 +119,15 @@ export function ExpenseCurrencyFields({
           </form.Field>
           <form.Field name="exchangeRate">
             {(field) => (
-              <AppNumberField
+              <CalculatorField
+                {...calculatorProps}
+                calculatorId="exchangeRate"
+                calculatorAttachmentPhotoIds={photos}
                 label={exchangeRateLabel}
                 name={field.name}
-                value={field.state.value ?? Number.NaN}
-                onChange={(value) =>
-                  updateConversion(original, Number.isFinite(value) ? value : null)
-                }
+                value={field.state.value ?? undefined}
+                onChange={(value) => updateConversion(original, value > 0 ? value : null)}
                 minValue={0}
-                formatOptions={{ maximumSignificantDigits: 17, useGrouping: false }}
                 isInvalid={field.state.value != null && field.state.value <= 0}
                 errorMessage={t`Exchange rate must be greater than 0`}
                 className="min-w-0"

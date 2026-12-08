@@ -3,10 +3,13 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm, useStore } from "@tanstack/react-form";
-import { createFileRoute, notFound } from "@trizum/router";
+import { createFileRoute, notFound, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { CurrencyField } from "#src/components/CurrencyField.tsx";
+import { CalculatorField, CurrencyField } from "#src/components/CurrencyField.tsx";
+import { useRouteCalculator } from "#src/components/useRouteCalculator.ts";
+import { optionalNonemptySearchTextSchema } from "#src/lib/routerSearch.ts";
+import { z } from "zod";
 import { CurrencySelect } from "#src/components/CurrencySelect.tsx";
 import { CurrencyContext } from "#src/components/CurrencyContext.tsx";
 import { useExchangeRates } from "#src/hooks/useExchangeRates.ts";
@@ -25,7 +28,7 @@ import {
 import { Button } from "@trizum/ui/Button";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
 import { Switch } from "@trizum/ui/Switch";
-import { AppNumberField, AppTextField } from "@trizum/ui/fields/TextField";
+import { AppTextField } from "@trizum/ui/fields/TextField";
 import { ArchivedParticipantsAlert } from "./-components/ArchivedParticipantsAlert.tsx";
 import { DeleteExpenseTemplateSheet } from "./-components/DeleteExpenseTemplateSheet.tsx";
 import { ExpenseTemplateEditorHeader } from "./-components/ExpenseTemplateEditorHeader.tsx";
@@ -34,6 +37,16 @@ import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates_/$templateId")({
   parent: ({ params }) => parentAt("/party/$partyId/settings/expense-templates", params),
   component: ExpenseTemplateEditor,
+  validateSearch: (search): ExpenseTemplateEditorSearchParams =>
+    expenseTemplateEditorSearchSchema.parse(search),
+});
+
+interface ExpenseTemplateEditorSearchParams {
+  calculator?: string;
+}
+
+const expenseTemplateEditorSearchSchema = z.object({
+  calculator: optionalNonemptySearchTextSchema,
 });
 
 interface PayerOption {
@@ -75,6 +88,10 @@ function announceTemplateLimit() {
 
 function ExpenseTemplateEditor() {
   const { partyId, templateId } = Route.useParams();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const router = useRouter();
+  const currentLocation = useLocation();
   const isNew = templateId === "new";
   const { i18n, t: translate } = useLingui();
   const { party, deleteExpenseTemplate, saveExpenseTemplate } = useParty(partyId);
@@ -87,6 +104,25 @@ function ExpenseTemplateEditor() {
   }
 
   const returnToTemplates = useBackNavigation();
+
+  const { activeCalculatorId, openCalculator, closeCalculator } = useRouteCalculator({
+    calculatorId: search.calculator,
+    currentLocation,
+    buildLocation: (options) =>
+      router.buildLocation({
+        ...options,
+        search: { ...search, ...options.search },
+        from: Route.fullPath,
+      }),
+    navigate: (options) => void navigate({ ...options, search: { ...search, ...options.search } }),
+    history: router.history,
+  });
+
+  const calculatorProps = {
+    activeCalculatorId,
+    onOpenCalculator: openCalculator,
+    onCloseCalculator: closeCalculator,
+  };
 
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
   const formId = useId();
@@ -320,6 +356,8 @@ function ExpenseTemplateEditor() {
                 <form.Field name="amount">
                   {(field) => (
                     <CurrencyField
+                      {...calculatorProps}
+                      calculatorId="amount"
                       label={t`Amount`}
                       name={field.name}
                       value={field.state.value}
@@ -385,15 +423,15 @@ function ExpenseTemplateEditor() {
                         }}
                       >
                         {(field) => (
-                          <AppNumberField
+                          <CalculatorField
+                            {...calculatorProps}
+                            calculatorId="exchangeRate"
                             label={t({ message: `Exchange rate (${partyCurrency}/${currency})` })}
-                            value={field.state.value ?? Number.NaN}
-                            onChange={(value) =>
-                              field.handleChange(Number.isFinite(value) ? value : null)
-                            }
+                            name={field.name}
+                            value={field.state.value ?? undefined}
+                            onChange={(value) => field.handleChange(value > 0 ? value : null)}
                             onBlur={field.handleBlur}
                             minValue={0}
-                            formatOptions={{ maximumSignificantDigits: 17, useGrouping: false }}
                             isInvalid={field.state.meta.errors.length > 0}
                             errorMessage={field.state.meta.errors.join(", ")}
                             className="min-w-0"
@@ -450,10 +488,9 @@ function ExpenseTemplateEditor() {
 
               <ExpenseParticipantsSection
                 className="mt-0"
+                {...calculatorProps}
                 amount={amount}
-                autoOpenCalculator={false}
                 calculatorAttachmentPhotoIds={[]}
-                enableCalculator={false}
                 onSharesChange={setShares}
                 participants={activeParticipants}
                 shares={shares}

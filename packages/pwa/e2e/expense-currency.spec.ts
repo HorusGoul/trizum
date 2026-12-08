@@ -1,4 +1,5 @@
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import { enterCalculatorValue } from "./harness/calculator";
 import { expect, test } from "./harness/trizum.fixture";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
 
@@ -19,7 +20,7 @@ test("defaults to the party currency when adding and reopening an expense", asyn
 
   await expect(currency).toHaveText(/^USD/);
   await page.getByLabel("Title", { exact: true }).fill("Dinner in dollars");
-  await amount.fill("25");
+  await enterCalculatorValue(amount, "25");
   const includeAll = page.getByRole("checkbox", { name: "Include all", exact: true });
   await includeAll.press("Space");
   await expect(includeAll).toBeChecked();
@@ -78,7 +79,7 @@ for (const width of [390, 1280]) {
 
     const original = page.getByLabel("Original amount (USD)", { exact: true });
     const converted = page.getByLabel("Converted amount (EUR)", { exact: true });
-    await amount.fill("100");
+    await enterCalculatorValue(amount, "100");
 
     for (let cycle = 0; cycle < 2; cycle++) {
       await currency.click();
@@ -97,7 +98,7 @@ for (const width of [390, 1280]) {
     await expect(includeAll).toBeChecked();
     await currency.click();
     await page.getByRole("option", { name: /^USD/ }).click();
-    await original.fill("25");
+    await enterCalculatorValue(original, "25");
     await expect(converted).toHaveJSProperty("readOnly", true);
     await expect(converted).toHaveValue("20");
 
@@ -114,14 +115,11 @@ for (const width of [390, 1280]) {
     expect(Math.abs(selectedCurrencyBox.y - rateBox.y)).toBeLessThan(2);
     expect(selectedCurrencyBox.x).toBeGreaterThan(rateBox.x + rateBox.width);
 
-    await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).fill("0.75");
-    await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).blur();
+    await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.75");
     await expect(converted).toHaveValue("18.75");
 
     if (width === 390) await page.setViewportSize({ width, height: 520 });
-    await page
-      .locator('[data-calculator-field-button][data-presence-proxy-element-id="originalAmount"]')
-      .click();
+    await original.click();
     const calculator = page.getByRole("application", { name: "Calculator" });
     await expect(calculator).toBeVisible();
     await calculator.getByRole("button", { name: "4", exact: true }).click();
@@ -191,7 +189,7 @@ test("edits participant amounts in the expense currency and preserves their orig
 
   await harness.navigate(`/party/${partyId}/add`);
   await page.getByLabel("Title", { exact: true }).fill("Foreign participant amounts");
-  await page.getByLabel("Amount", { exact: true }).fill("120");
+  await enterCalculatorValue(page.getByLabel("Amount", { exact: true }), "120");
   const includeAll = page.getByRole("checkbox", { name: "Include all", exact: true });
   await includeAll.focus();
   await includeAll.press("Space");
@@ -203,21 +201,15 @@ test("edits participant amounts in the expense currency and preserves their orig
   const casey = page.getByLabel("Amount for Casey", { exact: true });
   await expect(alex).toHaveValue("40");
   await expect(blair).toHaveValue("40");
-  await alex.fill("30");
-  await alex.blur();
+  await enterCalculatorValue(alex, "30");
   await expect(blair).toHaveValue("45");
   await page.getByRole("button", { name: "Increase shares for Blair", exact: true }).click();
   await expect(blair).toHaveValue("60");
   await expect(casey).toHaveValue("30");
-  await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).fill("0.75");
-  await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).blur();
+  await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.75");
   await expect(page.getByLabel("Converted amount (EUR)", { exact: true })).toHaveValue("90");
   await expect(alex).toHaveValue("30");
-  await page
-    .locator(
-      '[data-calculator-field-button][data-presence-proxy-element-id="participant-participant-alex"]',
-    )
-    .click();
+  await alex.click();
   const calculator = page.getByRole("application", { name: "Calculator" });
   await calculator.getByRole("button", { name: "2", exact: true }).click();
   await calculator.getByRole("button", { name: "4", exact: true }).click();
@@ -234,8 +226,7 @@ test("edits participant amounts in the expense currency and preserves their orig
   await expect(alex).toHaveValue("24");
   await expect(blair).toHaveValue("64");
   await expect(casey).toHaveValue("32");
-  await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).fill("0.5");
-  await page.getByLabel("Exchange rate (EUR/USD)", { exact: true }).blur();
+  await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.5");
   await expect(alex).toHaveValue("24");
   await expect(page.getByLabel("Converted amount (EUR)", { exact: true })).toHaveValue("60");
   await page.getByRole("button", { name: "Save", exact: true }).click();
