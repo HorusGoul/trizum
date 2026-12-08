@@ -1311,7 +1311,7 @@ msgstr "Crear cuenta"
 msgid "Create one to prefill common expense details and splits."
 msgstr "Crea una para rellenar automáticamente los detalles y repartos habituales."
 
-#: src/components/PartyCreationComposer.tsx:853
+#: src/components/PartyCreationComposer.tsx:867
 msgid "Create party"
 msgstr "Crear Grupo"
 
@@ -1336,7 +1336,7 @@ msgid "Cuban Peso"
 msgstr "Peso Cubano"
 
 #: src/components/CurrencySelect.tsx:29
-#: src/components/PartyCreationComposer.tsx:813
+#: src/components/PartyCreationComposer.tsx:809
 #: src/components/PartyDetailsControls.tsx:109
 #: src/components/PartyDetailsControls.tsx:130
 #: src/components/ReceiptSuggestionsSheet.tsx:121
@@ -2308,7 +2308,7 @@ msgstr "Dinar Jordano"
 msgid "Jump back into the groups you use most"
 msgstr "Vuelve a los grupos que más usas"
 
-#: src/components/PartyCreationComposer.tsx:839
+#: src/components/PartyCreationComposer.tsx:849
 msgid "Just you for now. Invite friends anytime."
 msgstr "Por ahora solo tú. Invita a tus amigos cuando quieras."
 
@@ -3132,7 +3132,7 @@ msgstr "Clasificación del grupo"
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
 
-#: src/components/PartyCreationComposer.tsx:831
+#: src/components/PartyCreationComposer.tsx:828
 msgid "Party members"
 msgstr "Miembros del Grupo"
 
@@ -3635,8 +3635,8 @@ msgstr "Política de privacidad de RevenueCat"
 msgid "Review expense"
 msgstr "Revisar gasto"
 
-#: src/components/PartyCreationComposer.tsx:773
-#: src/components/PartyCreationComposer.tsx:784
+#: src/components/PartyCreationComposer.tsx:759
+#: src/components/PartyCreationComposer.tsx:770
 msgid "Review party"
 msgstr "Revisa el Grupo"
 
@@ -4976,7 +4976,7 @@ msgid "Who is invited to this party? You can add more participants later."
 msgstr "¿Quién está invitado a este grupo? Puedes añadir más participantes más tarde."
 
 #: src/components/PartyCreationComposer.tsx:539
-#: src/components/PartyCreationComposer.tsx:829
+#: src/components/PartyCreationComposer.tsx:825
 msgid "Who's in?"
 msgstr "¿Quién se apunta?"
 
@@ -5005,7 +5005,7 @@ msgid "Yes! Your data is stored locally on your device and only synced with peop
 msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sincronizan con las personas con las que compartes explícitamente tus grupos. No tenemos acceso a tus datos de gastos."
 
 #: src/components/PartyCreationComposer.tsx:587
-#: src/components/PartyCreationComposer.tsx:728
+#: src/components/PartyCreationComposer.tsx:837
 msgid "You"
 msgstr "Tú"
 
@@ -5025,7 +5025,7 @@ msgstr "Eres responsable del Contenido de usuario que añadas o compartas. Debes
 msgid "You can add photos to your expenses for better tracking."
 msgstr "Puedes añadir fotos a tus gastos para un mejor seguimiento."
 
-#: src/components/PartyCreationComposer.tsx:787
+#: src/components/PartyCreationComposer.tsx:773
 msgid "You can change any of these later in party settings."
 msgstr "Puedes cambiar todo esto más tarde en los ajustes del Grupo."
 

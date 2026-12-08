@@ -713,24 +713,7 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
   );
 }
 
-const summaryRow = "flex min-h-14 items-center gap-3 py-3.5";
-
-/** A small pill in the review naming one person, on the sheet surface. */
-function PersonChip({ name, isYou = false }: { name: string; isYou?: boolean }) {
-  return (
-    <li className="flex max-w-full min-w-0 items-center gap-2 rounded-full bg-neutral-100 py-1 pr-3 pl-1 dark:bg-neutral-800">
-      <InitialAvatar name={name} className="size-7 bg-white text-xs dark:bg-neutral-700" />
-      <span className="min-w-0 truncate text-sm font-medium text-neutral-950 dark:text-neutral-50">
-        {name}
-      </span>
-      {isYou ? (
-        <span className="bg-accent-500/15 text-accent-600 dark:text-accent-400 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold">
-          <Trans>You</Trans>
-        </span>
-      ) : null}
-    </li>
-  );
-}
+const summaryRow = "flex min-h-14 items-center gap-3 px-4 py-3";
 
 /**
  * The last step of `/new`: a summary of the party before it is created. It cannot be closed
@@ -768,6 +751,9 @@ function PartyReviewSheet({
   const currencyName = options.find((option) => option.id === currency)?.name;
   const isLocked = isCreating || isStored;
 
+  const memberItem =
+    "inline-flex max-w-full min-w-0 items-baseline after:text-neutral-400 after:content-[','] last:after:content-none dark:after:text-neutral-500";
+
   return (
     <ModalSheet
       aria-label={t`Review party`}
@@ -789,11 +775,21 @@ function PartyReviewSheet({
         </ModalSheetSection>
       </ModalSheetHeader>
 
-      <ModalSheetContent>
-        <ModalSheetSection className="flex flex-col gap-5 pt-2">
-          <div className={rowDivider}>
-            <div className="flex items-center gap-3.5 pt-1 pb-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-3xl dark:bg-neutral-800">
+      <ModalSheetContent className="pb-2">
+        <ModalSheetSection className="pt-3">
+          <div
+            className={cn(
+              "overflow-hidden rounded-3xl bg-neutral-100 dark:bg-neutral-800",
+              rowDivider,
+            )}
+          >
+            <div
+              className={cn(
+                "flex gap-3.5 px-4 py-3.5",
+                description ? "items-start" : "items-center",
+              )}
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl dark:bg-neutral-700">
                 {symbol}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -824,14 +820,28 @@ function PartyReviewSheet({
               </span>
             </div>
 
-            <div className="flex flex-col gap-2.5 pt-3.5 pb-1">
+            <div className="flex flex-col gap-2 px-4 py-3.5">
               <span className="text-base text-neutral-950 dark:text-neutral-50">
                 <Trans>Who's in?</Trans>
               </span>
-              <ul aria-label={t`Party members`} className="flex flex-wrap gap-2">
-                <PersonChip name={creatorName} isYou />
+              <ul
+                aria-label={t`Party members`}
+                className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-base leading-relaxed text-neutral-700 dark:text-neutral-300"
+              >
+                <li className={memberItem}>
+                  <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                    <span className="min-w-0 font-medium [overflow-wrap:anywhere] text-neutral-950 dark:text-neutral-50">
+                      {creatorName}
+                    </span>
+                    <span className="bg-accent-500/15 text-accent-600 dark:text-accent-400 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold">
+                      <Trans>You</Trans>
+                    </span>
+                  </span>
+                </li>
                 {friends.map((friend) => (
-                  <PersonChip key={friend.id} name={friend.name} />
+                  <li key={friend.id} className={memberItem}>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{friend.name}</span>
+                  </li>
                 ))}
               </ul>
               {friends.length === 0 ? (
@@ -841,7 +851,11 @@ function PartyReviewSheet({
               ) : null}
             </div>
           </div>
+        </ModalSheetSection>
+      </ModalSheetContent>
 
+      <div className="px-safe pb-safe-offset-4 shrink-0 pt-3">
+        <ModalSheetSection>
           <Button
             color="accent"
             size="lg"
@@ -853,7 +867,7 @@ function PartyReviewSheet({
             <Trans>Create party</Trans>
           </Button>
         </ModalSheetSection>
-      </ModalSheetContent>
+      </div>
     </ModalSheet>
   );
 }

@@ -659,7 +659,7 @@ test("reviews the party before creating it", async () => {
   expect(sheet.textContent).toContain("Currency");
   expect(
     [...sheet.querySelectorAll('[aria-label="Party members"] li')].map((li) => li.textContent),
-  ).toEqual(["AAnaYou", "BBen"]); // Initial, name, and the "You" badge.
+  ).toEqual(["AnaYou", "Ben"]); // Name and the "You" badge.
   expect(sheet.textContent).not.toContain("Just you for now");
   expect(onCreated).not.toHaveBeenCalled();
 });
