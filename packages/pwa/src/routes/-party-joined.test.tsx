@@ -17,6 +17,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
+import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { bindAnalytics, initializeAnalytics } from "#src/lib/analytics.ts";
 import { getPartyListHandle } from "#src/models/partyList.ts";
 import type { Party } from "#src/models/party.ts";
@@ -26,9 +27,11 @@ let repo: Repo;
 let root: Root;
 let container: HTMLDivElement;
 let unbind: (() => void) | undefined;
+let clearDomTimers: () => void;
 
 beforeEach(() => {
   localStorage.clear();
+  clearDomTimers = trackDomTimers();
   repo = new Repo({ network: [] });
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   vi.stubGlobal(
@@ -54,6 +57,7 @@ afterEach(async () => {
   unbind = undefined;
   container.remove();
   await repo.shutdown();
+  clearDomTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();

@@ -9,6 +9,7 @@ import * as analytics from "#src/lib/analytics.ts";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
+import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { getPartyListHandle } from "#src/models/partyList.ts";
 import type { Party } from "#src/models/party.ts";
 import { PwaUIProvider } from "./PwaUIProvider.tsx";
@@ -17,9 +18,11 @@ import { PartyCreationComposer, type CreatedPartyResult } from "./PartyCreationC
 let repo: Repo;
 let root: Root;
 let container: HTMLDivElement;
+let clearDomTimers: () => void;
 
 beforeEach(() => {
   localStorage.clear();
+  clearDomTimers = trackDomTimers();
   repo = new Repo({ network: [] });
   vi.spyOn(analytics, "trackEvent").mockImplementation(() => undefined);
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
@@ -42,6 +45,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   await repo.shutdown();
+  clearDomTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

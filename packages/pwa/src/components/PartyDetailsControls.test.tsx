@@ -5,14 +5,17 @@ import { createRoot, type Root } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { initializeI18n } from "#src/lib/i18n.ts";
+import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import type { CurrencyCode } from "#src/lib/money.ts";
 import { PwaUIProvider } from "./PwaUIProvider.tsx";
 import { CurrencyPickerRow, PartyPresetChips } from "./PartyDetailsControls.tsx";
 
 let root: Root;
 let container: HTMLDivElement;
+let clearDomTimers: () => void;
 
 beforeEach(() => {
+  clearDomTimers = trackDomTimers();
   // SAFETY: React uses this optional test-only global to check act boundaries.
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
@@ -33,6 +36,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   initializeI18n("en");
+  clearDomTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
