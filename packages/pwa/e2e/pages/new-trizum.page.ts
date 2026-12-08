@@ -90,7 +90,7 @@ export class NewTrizumPage {
     await expect(this.confirmSheet).toBeVisible();
     await expect(this.confirmSheet).toContainText(name);
     await expect(this.confirmSheet).toContainText(
-      "You can change any of these later in party settings.",
+      "Currency can't be changed later. You can update everything else in party settings.",
     );
 
     const members = this.confirmSheet.getByRole("list", { name: "Party members" });
