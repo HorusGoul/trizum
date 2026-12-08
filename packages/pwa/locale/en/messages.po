@@ -1335,7 +1335,7 @@ msgstr "Create account"
 msgid "Create one to prefill common expense details and splits."
 msgstr "Create one to prefill common expense details and splits."
 
-#: src/components/PartyCreationComposer.tsx:867
+#: src/components/PartyCreationComposer.tsx:869
 msgid "Create party"
 msgstr "Create party"
 
@@ -1364,12 +1364,16 @@ msgid "Cuban Peso"
 msgstr "Cuban Peso"
 
 #: src/components/CurrencySelect.tsx:29
-#: src/components/PartyCreationComposer.tsx:809
+#: src/components/PartyCreationComposer.tsx:811
 #: src/components/PartyDetailsControls.tsx:109
 #: src/components/PartyDetailsControls.tsx:130
 #: src/components/ReceiptSuggestionsSheet.tsx:121
 msgid "Currency"
 msgstr "Currency"
+
+#: src/components/PartyCreationComposer.tsx:773
+msgid "Currency can't be changed later. You can update everything else in party settings."
+msgstr "Currency can't be changed later. You can update everything else in party settings."
 
 #: src/components/ReceiptSuggestionsSheet.tsx:133
 msgid "Currency inferred from {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
@@ -2360,7 +2364,7 @@ msgstr "Jordanian Dinar"
 msgid "Jump back into the groups you use most"
 msgstr "Jump back into the groups you use most"
 
-#: src/components/PartyCreationComposer.tsx:849
+#: src/components/PartyCreationComposer.tsx:851
 msgid "Just you for now. Invite friends anytime."
 msgstr "Just you for now. Invite friends anytime."
 
@@ -3200,7 +3204,7 @@ msgstr "Party leaderboard"
 msgid "Party link copied to clipboard!"
 msgstr "Party link copied to clipboard!"
 
-#: src/components/PartyCreationComposer.tsx:828
+#: src/components/PartyCreationComposer.tsx:830
 msgid "Party members"
 msgstr "Party members"
 
@@ -5077,7 +5081,7 @@ msgid "Who is invited to this party? You can add more participants later."
 msgstr "Who is invited to this party? You can add more participants later."
 
 #: src/components/PartyCreationComposer.tsx:539
-#: src/components/PartyCreationComposer.tsx:825
+#: src/components/PartyCreationComposer.tsx:827
 msgid "Who's in?"
 msgstr "Who's in?"
 
@@ -5106,7 +5110,7 @@ msgid "Yes! Your data is stored locally on your device and only synced with peop
 msgstr "Yes! Your data is stored locally on your device and only synced with people you explicitly share your groups with. We don't have access to your expense data."
 
 #: src/components/PartyCreationComposer.tsx:587
-#: src/components/PartyCreationComposer.tsx:837
+#: src/components/PartyCreationComposer.tsx:839
 msgid "You"
 msgstr "You"
 
@@ -5125,10 +5129,6 @@ msgstr "You are responsible for User Content you add or share. You must have the
 #: src/components/PartyPendingComponent.tsx:13
 msgid "You can add photos to your expenses for better tracking."
 msgstr "You can add photos to your expenses for better tracking."
-
-#: src/components/PartyCreationComposer.tsx:773
-msgid "You can change any of these later in party settings."
-msgstr "You can change any of these later in party settings."
 
 #: src/routes/privacy-policy.tsx:64
 msgid "You can create and use shared expense groups through connected agents without signing in. The group and expense details you provide are synchronized through the same service as the app. Anyone with a group link can access and edit that group. The agent provider processes your conversation under its own privacy policy."

@@ -770,7 +770,9 @@ function PartyReviewSheet({
             <Trans>Review party</Trans>
           </ModalSheetTitle>
           <ModalSheetDescription className="text-base">
-            <Trans>You can change any of these later in party settings.</Trans>
+            <Trans>
+              Currency can't be changed later. You can update everything else in party settings.
+            </Trans>
           </ModalSheetDescription>
         </ModalSheetSection>
       </ModalSheetHeader>

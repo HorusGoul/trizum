@@ -654,7 +654,9 @@ test("reviews the party before creating it", async () => {
   const sheet = getReviewSheet()!;
 
   expect(sheet.textContent).toContain("Review party");
-  expect(sheet.textContent).toContain("You can change any of these later in party settings.");
+  expect(sheet.textContent).toContain(
+    "Currency can't be changed later. You can update everything else in party settings.",
+  );
   expect(sheet.textContent).toContain("🍕");
   const symbolNode = [...sheet.querySelectorAll("span")].find((span) => span.textContent === "🍕");
   expect(symbolNode?.getAttribute("aria-hidden")).toBeNull();
