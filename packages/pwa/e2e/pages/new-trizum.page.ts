@@ -17,7 +17,11 @@ export class NewTrizumPage {
   /** The empty row at the end of "Who's in?"; typing in it adds a friend. */
   readonly addFriendField: Locator;
   readonly friendNameFields: Locator;
-  readonly createButton: Locator;
+  /** The pinned button that checks the form and opens the review sheet. */
+  readonly nextButton: Locator;
+  readonly confirmSheet: Locator;
+  /** "Create party" in the review sheet. */
+  readonly confirmCreateButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -29,7 +33,9 @@ export class NewTrizumPage {
     this.creatorNameField = page.getByRole("textbox", { name: /^Your name$/ });
     this.addFriendField = page.getByRole("textbox", { name: /^Add a friend$/ });
     this.friendNameFields = page.getByRole("textbox", { name: /^Friend name$/ });
-    this.createButton = page.getByRole("button", { name: "Create party" });
+    this.nextButton = page.getByRole("button", { name: "Next", exact: true });
+    this.confirmSheet = page.getByRole("dialog", { name: "Review party" });
+    this.confirmCreateButton = this.confirmSheet.getByRole("button", { name: "Create party" });
   }
 
   async expectLoaded() {
@@ -55,6 +61,7 @@ export class NewTrizumPage {
     await expect(this.currencyButton).toContainText(code);
   }
 
+  /** Fills in the form, checks the review, and creates the party from it. */
   async createParty({ name, participants }: NewPartyDetails) {
     const [creatorName, ...friends] = participants;
 
@@ -68,10 +75,37 @@ export class NewTrizumPage {
       await expect(this.friendNameFields.nth(index)).toHaveValue(friend);
     }
 
-    await this.createButton.click();
+    await this.next();
+    await this.expectReview({ name, participants });
+    await this.confirmCreateButton.click();
   }
 
+  /** Taps "Next", which opens the review sheet only when every field is valid. */
+  async next() {
+    await this.nextButton.click();
+  }
+
+  /** Checks that the review sheet lists the party and its members. */
+  async expectReview({ name, participants }: NewPartyDetails) {
+    await expect(this.confirmSheet).toBeVisible();
+    await expect(this.confirmSheet).toContainText(name);
+    await expect(this.confirmSheet).toContainText(
+      "You can change any of these later in party settings.",
+    );
+
+    const members = this.confirmSheet.getByRole("list", { name: "Party members" });
+
+    await expect(members.getByRole("listitem")).toHaveCount(participants.length);
+
+    for (const participant of participants) {
+      await expect(members).toContainText(participant);
+    }
+  }
+
+  /** Taps "Next", then "Create party" in the review sheet. */
   async save() {
-    await this.createButton.click();
+    await this.next();
+    await expect(this.confirmSheet).toBeVisible();
+    await this.confirmCreateButton.click();
   }
 }

@@ -163,50 +163,51 @@ export function CurrencyPickerRow({
           </ModalSheetSection>
         </ModalSheetHeader>
 
-        <ModalSheetContent>
-          <ModalSheetSection>
-            <ListBox
-              aria-label={t`All currencies`}
-              items={filteredOptions}
-              selectionMode="single"
-              selectedKeys={[value]}
-              onSelectionChange={(keys) => {
-                if (keys === "all") return;
+        {/* The ListBox is the one scroller, so keyboard paging (Page Up / Page Down) measures
+            the visible list, rows run to the sheet's bottom edge with safe-area padding inside,
+            and the sheet stays steady while a search narrows the list. */}
+        <ModalSheetContent disableScroll>
+          <ListBox
+            aria-label={t`All currencies`}
+            items={filteredOptions}
+            selectionMode="single"
+            selectedKeys={[value]}
+            onSelectionChange={(keys) => {
+              if (keys === "all") return;
 
-                const key = String([...keys][0] ?? "");
+              const key = String([...keys][0] ?? "");
 
-                // Pressing the current currency deselects it: it is picked again, so the
-                // sheet still closes.
-                if (!key) close();
-                else if (isCurrencyCode(key)) select(key);
-              }}
-              renderEmptyState={() => t`No currencies found`}
-              className="-mx-4 h-[min(50vh,28rem)] rounded-none bg-transparent dark:bg-transparent"
-            >
-              {(option) => (
-                <ListBoxItem
-                  id={option.id}
-                  textValue={`${option.id} ${option.name}`}
-                  className="min-h-14 gap-3 px-2 py-2"
+              // Pressing the current currency deselects it: it is picked again, so the
+              // sheet still closes.
+              if (!key) close();
+              else if (isCurrencyCode(key)) select(key);
+            }}
+            renderEmptyState={() => t`No currencies found`}
+            className="pb-safe-offset-4 h-[min(50vh,28rem)] min-h-0 flex-auto overflow-y-auto rounded-none bg-transparent px-2 pt-2 sm:px-3 dark:bg-transparent"
+          >
+            {(option) => (
+              <ListBoxItem
+                id={option.id}
+                textValue={`${option.id} ${option.name}`}
+                className="min-h-14 gap-3 px-2 py-2"
+              >
+                <span
+                  aria-hidden
+                  className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 px-1.5 text-sm font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
                 >
-                  <span
-                    aria-hidden
-                    className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 px-1.5 text-sm font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
-                  >
-                    {option.symbol}
+                  {option.symbol}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-base font-semibold text-neutral-950 dark:text-neutral-50">
+                    {option.id}
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-base font-semibold text-neutral-950 dark:text-neutral-50">
-                      {option.id}
-                    </span>
-                    <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
-                      {option.name}
-                    </span>
+                  <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
+                    {option.name}
                   </span>
-                </ListBoxItem>
-              )}
-            </ListBox>
-          </ModalSheetSection>
+                </span>
+              </ListBoxItem>
+            )}
+          </ListBox>
         </ModalSheetContent>
       </ModalSheet>
     </>

@@ -343,11 +343,31 @@ export function ModalSheetDescription({ className, ...props }: ComponentPropsWit
   );
 }
 
-export function ModalSheetContent({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+export function ModalSheetContent({
+  className,
+  disableScroll,
+  ...props
+}: ComponentPropsWithoutRef<"div"> & {
+  /**
+   * Turns off the sheet's own scroll area when a child (such as a `ListBox`) scrolls itself.
+   */
+  disableScroll?: boolean;
+}) {
   return (
-    <Sheet.Content className="min-h-0">
+    <Sheet.Content
+      className="min-h-0"
+      disableScroll={disableScroll}
+      disableDrag={disableScroll}
+      scrollClassName={disableScroll ? "flex min-h-0 flex-col" : undefined}
+    >
       <div
-        className={cn("min-h-0 overflow-y-auto px-safe pb-safe-offset-4", className)}
+        className={cn(
+          "min-h-0 px-safe",
+          disableScroll
+            ? "flex flex-auto flex-col overflow-hidden"
+            : "overflow-y-auto pb-safe-offset-4",
+          className,
+        )}
         {...props}
       />
     </Sheet.Content>

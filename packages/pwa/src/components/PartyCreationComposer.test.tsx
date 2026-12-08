@@ -129,8 +129,43 @@ async function type(input: HTMLInputElement, value: string) {
   });
 }
 
+/** Taps "Next", which checks the form and opens the review sheet when it is valid. */
 async function submit() {
   await act(async () => container.querySelector("form")!.requestSubmit());
+}
+
+function getReviewSheet() {
+  return document.querySelector<HTMLElement>('[role="dialog"]');
+}
+
+function getConfirmButton() {
+  const button = [...(getReviewSheet()?.querySelectorAll("button") ?? [])].find(
+    (element) => element.textContent === "Create party",
+  );
+
+  if (!button) throw new Error("No Create party button in the review sheet");
+
+  return button;
+}
+
+async function confirm() {
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+  await act(async () => getConfirmButton().click());
+}
+
+/** Taps "Next", then "Create party" in the review sheet. */
+async function create() {
+  await submit();
+  await confirm();
+}
+
+async function dismissReview() {
+  await act(async () => {
+    getReviewSheet()!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+  });
+  await vi.waitFor(() => expect(getReviewSheet()).toBeNull());
 }
 
 test("locks the form once the party is saved and only opening it failed", async () => {
@@ -146,7 +181,7 @@ test("locks the form once the party is saved and only opening it failed", async 
   await type(nameInput, "Lisbon");
   expect(nameInput.disabled).toBe(false);
 
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
 
   // The party is stored; a retry only opens it, so edits would be silently ignored.
@@ -162,15 +197,19 @@ test("locks the form once the party is saved and only opening it failed", async 
     expect(button?.disabled).toBe(true);
   }
 
-  const createButton = [...container.querySelectorAll("button")].find(
-    (element) => element.textContent === "Create party",
-  );
+  // The review stays open and cannot be dismissed: "Create party" only retries opening it.
+  await vi.waitFor(() => expect(getConfirmButton().disabled).toBe(false));
+  await act(async () => {
+    getReviewSheet()!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+  });
+  expect(getReviewSheet()).not.toBeNull();
 
-  expect(createButton?.disabled).toBe(false);
-
-  await submit();
+  await act(async () => getConfirmButton().click());
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(2));
   expect(onCreated.mock.calls[1]![0]).toEqual(onCreated.mock.calls[0]![0]);
+  expect(Object.keys((await getPartyListHandle(repo)).doc().parties)).toHaveLength(1);
 
   const party = (await repo.find<Party>(onCreated.mock.calls[0]![0].partyId)).doc();
 
@@ -195,7 +234,7 @@ test("requires the creator's name when the profile has none", async () => {
   expect(profile.doc().parties).toEqual({});
 
   await type(creatorInput, "  Bea ");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
 
   const { partyId, creatorParticipantId } = onCreated.mock.calls[0]![0];
@@ -219,7 +258,7 @@ test("leaves out a legacy profile name too long to be a participant", async () =
   expect(document.activeElement).toBe(getInput("Your name"));
 
   await type(getInput("Your name"), "Dani");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
 
   const { partyId, creatorParticipantId } = onCreated.mock.calls[0]![0];
@@ -257,7 +296,7 @@ test("turns the add row into a friend as soon as a name is typed", async () => {
   expect(document.activeElement).toBe(addInput);
 
   await type(getInput("Party name"), "Flat");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   expect(await storedNames(onCreated)).toEqual(["Ana", "Ben"]);
 });
@@ -299,7 +338,7 @@ test("edits and removes friends in place before creating", async () => {
   expect(friendRowValues()).toEqual(["Benjamin", "Dani", ""]);
 
   await type(getInput("Party name"), "Flat");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   expect(await storedNames(onCreated)).toEqual(["Ana", "Benjamin", "Dani"]);
 });
@@ -324,7 +363,7 @@ test("splits pasted comma-separated names into separate rows", async () => {
   expect(document.activeElement).toBe(getInput("Add a friend"));
 
   await type(getInput("Party name"), "Flat");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   expect(await storedNames(onCreated)).toEqual(["Ana", "Blair", "Casey", "Dev"]);
 });
@@ -403,7 +442,7 @@ test("shows an overlong friend name on its row and does not create the party", a
   await type(overlong!, "Cleo");
   expect(overlong!.getAttribute("aria-invalid")).toBeNull();
 
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   expect(await storedNames(onCreated)).toEqual(["Ana", "Ben", "Cleo"]);
 });
@@ -447,7 +486,7 @@ test("adds a description only after opening it", async () => {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await type(getInput("Party name"), "Lisbon");
-  await submit();
+  await create();
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
 
   const party = (await repo.find<Party>(onCreated.mock.calls[0]![0].partyId)).doc();
@@ -471,8 +510,13 @@ test("locks the fields from the first tap while the party is stored and opened",
   expect(getInput("Party name").getAttribute("aria-required")).toBe("true");
   expect(getInput("Your name").getAttribute("aria-required")).toBe("true");
 
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+
+  // A second tap before the first settles does not create a second party.
   await act(async () => {
-    container.querySelector("form")!.requestSubmit();
+    getConfirmButton().click();
+    getConfirmButton().click();
   });
 
   // Locked before storing finishes, not only after: an edit now would be lost.
@@ -482,8 +526,15 @@ test("locks the fields from the first tap while the party is stored and opened",
 
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
 
-  // Still locked while the app moves into the party.
+  // Still locked while the app moves into the party, and the review cannot be dismissed.
   expect(getInput("Party name").disabled).toBe(true);
+  await act(async () => {
+    getReviewSheet()!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+  });
+  expect(getReviewSheet()).not.toBeNull();
+  expect(Object.keys((await getPartyListHandle(repo)).doc().parties)).toHaveLength(1);
 
   await act(async () => finishNavigation());
 });
@@ -505,15 +556,17 @@ test("keeps the friends and their IDs when retrying a failed save", async () => 
 
   await type(getInput("Party name"), "Flat");
   await type(getInput("Add a friend"), "Ben");
-  await submit();
+  await create();
 
   await vi.waitFor(() => expect(getInput("Party name").disabled).toBe(false));
   expect(friendRowValues()).toEqual(["Ben", ""]);
   expect(onCreated).not.toHaveBeenCalled();
+  // The review stays open, so "Create party" can be tapped again.
+  expect(getConfirmButton().disabled).toBe(false);
 
   const randomUUID = vi.spyOn(crypto, "randomUUID");
 
-  await submit();
+  await act(async () => getConfirmButton().click());
   await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
   expect(await storedNames(onCreated)).toEqual(["Ana", "Ben"]);
 
@@ -523,4 +576,183 @@ test("keeps the friends and their IDs when retrying a failed save", async () => 
 
   expect(ben.id).toEqual(expect.any(String));
   expect(randomUUID.mock.results.map(({ value }) => value)).not.toContain(ben.id);
+});
+
+test("moves from your name to the first friend on Enter without creating", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+  const profile = await render(onCreated, "Ana");
+
+  await type(getInput("Party name"), "Lisbon");
+
+  const creatorInput = getInput("Your name");
+
+  expect(creatorInput.getAttribute("enterkeyhint")).toBe("next");
+
+  await focus(creatorInput);
+  await pressEnter(creatorInput);
+
+  expect(document.activeElement).toBe(getInput("Add a friend"));
+  expect(getReviewSheet()).toBeNull();
+  expect(onCreated).not.toHaveBeenCalled();
+  expect(profile.doc().parties).toEqual({});
+});
+
+test("does not open the review while a field is invalid", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+
+  await render(onCreated, "Ana");
+  await submit();
+
+  expect(document.activeElement).toBe(getInput("Party name"));
+  expect(container.textContent).toContain("Title is required");
+  expect(getReviewSheet()).toBeNull();
+
+  await type(getInput("Party name"), "Lisbon");
+  await type(getInput("Add a friend"), "c".repeat(51));
+  await submit();
+
+  expect(document.activeElement).toBe(getInputs("Friend name")[0]);
+  expect(getReviewSheet()).toBeNull();
+  expect(onCreated).not.toHaveBeenCalled();
+});
+
+test("reviews the party before creating it", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+
+  await render(onCreated, "Ana");
+
+  const dinner = [...container.querySelectorAll("button")].find((button) =>
+    button.textContent?.includes("Dinner"),
+  )!;
+
+  await act(async () => dinner.click());
+  await type(getInput("Party name"), "Lisbon");
+
+  const descriptionRow = [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === "DescriptionOptional",
+  )!;
+
+  await act(async () => descriptionRow.click());
+  await act(async () => {
+    const textarea = container.querySelector("textarea")!;
+
+    // SAFETY: React listens to the native value setter; HTMLTextAreaElement always defines it.
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+      textarea,
+      "Sun and seafood",
+    );
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await type(getInput("Add a friend"), "Ben");
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+
+  const sheet = getReviewSheet()!;
+
+  expect(sheet.textContent).toContain("Review party");
+  expect(sheet.textContent).toContain("You can change any of these later in party settings.");
+  expect(sheet.textContent).toContain("🍕");
+  const symbolNode = [...sheet.querySelectorAll("span")].find((span) => span.textContent === "🍕");
+  expect(symbolNode?.getAttribute("aria-hidden")).toBeNull();
+  expect(sheet.textContent).toContain("Lisbon");
+  expect(sheet.textContent).toContain("Sun and seafood");
+  expect(sheet.textContent).toContain("Currency");
+  expect(
+    [...sheet.querySelectorAll('[aria-label="Party members"] li')].map((li) => li.textContent),
+  ).toEqual(["AAnaYou", "BBen"]); // Initial, name, and the "You" badge.
+  expect(sheet.textContent).not.toContain("Just you for now");
+  expect(onCreated).not.toHaveBeenCalled();
+});
+
+test("notes when only you are in the party", async () => {
+  await render(async () => undefined, "Ana");
+  await type(getInput("Party name"), "Solo");
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+
+  expect(getReviewSheet()!.textContent).toContain("Just you for now. Invite friends anytime.");
+});
+
+test("goes back to edit from the review and shows the changes when reopened", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+
+  await render(onCreated, "Ana");
+  await type(getInput("Party name"), "Lisbon");
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+  expect(getReviewSheet()!.textContent).toContain("Lisbon");
+
+  await dismissReview();
+  expect(onCreated).not.toHaveBeenCalled();
+
+  await type(getInput("Party name"), "Porto");
+  await type(getInput("Add a friend"), "Cleo");
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+  expect(getReviewSheet()!.textContent).toContain("Porto");
+  expect(getReviewSheet()!.textContent).toContain("Cleo");
+
+  await confirm();
+  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Cleo"]);
+});
+
+test("updates the same pending party after a failed save, edits, and a new review", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+  const profile = await render(onCreated, "Ana");
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await type(getInput("Party name"), "Flat");
+  await type(getInput("Add a friend"), "Ben");
+  await create();
+  await vi.waitFor(() => expect(getConfirmButton().disabled).toBe(false));
+  expect(onCreated).not.toHaveBeenCalled();
+
+  // The failed save unlocks the review, so it can be dismissed to edit the party.
+  await dismissReview();
+  expect(getInput("Party name").disabled).toBe(false);
+
+  await type(getInput("Party name"), "Flatmates");
+  await create();
+  await vi.waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+
+  const { partyId } = onCreated.mock.calls[0]![0];
+  const party = (await repo.find<Party>(partyId)).doc();
+
+  expect(party.name).toBe("Flatmates");
+  expect(await storedNames(onCreated)).toEqual(["Ana", "Ben"]);
+  expect(Object.keys(profile.doc().parties)).toEqual([partyId]);
+});
+
+test("ignores Create party once review dismissal starts", async () => {
+  const onCreated = vi.fn<(result: CreatedPartyResult) => Promise<void>>(async () => undefined);
+  const profile = await render(onCreated, "Ana");
+
+  await type(getInput("Party name"), "Lisbon");
+  await submit();
+  await vi.waitFor(() => expect(getReviewSheet()).not.toBeNull());
+
+  const sheet = getReviewSheet()!;
+  const confirmButton = getConfirmButton();
+
+  await act(async () => {
+    sheet.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    confirmButton.click();
+  });
+
+  await vi.waitFor(() => expect(getReviewSheet()).toBeNull());
+  expect(onCreated).not.toHaveBeenCalled();
+  expect(profile.doc().parties).toEqual({});
 });
