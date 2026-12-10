@@ -1,0 +1,35 @@
+import type { ComponentType } from "react";
+import type { WrappedSlideId } from "#src/lib/wrappedShare.ts";
+import {
+  AmountsSlide,
+  BalancesSlide,
+  BankerSlide,
+  ChronotypeSlide,
+  CoverSlide,
+  GroupMonthsSlide,
+  PartnersSlide,
+  PodiumSlide,
+  SettledSlide,
+  SummarySlide,
+  UserMonthsSlide,
+  WeekdaysSlide,
+  YearCalendarSlide,
+  type WrappedSlideProps,
+} from "./WrappedSlides.tsx";
+
+export const WRAPPED_SLIDE_COMPONENTS: Record<WrappedSlideId, ComponentType<WrappedSlideProps>> = {
+  cover: CoverSlide,
+  amounts: AmountsSlide,
+  monthsPaid: UserMonthsSlide,
+  monthsOwed: UserMonthsSlide,
+  groupMonths: GroupMonthsSlide,
+  yearCalendar: YearCalendarSlide,
+  partners: PartnersSlide,
+  banker: BankerSlide,
+  weekdays: WeekdaysSlide,
+  chronotype: ChronotypeSlide,
+  balances: BalancesSlide,
+  settled: SettledSlide,
+  podium: PodiumSlide,
+  summary: SummarySlide,
+};

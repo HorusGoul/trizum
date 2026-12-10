@@ -33,6 +33,7 @@ import { Route as PartyPartyIdShareRouteImport } from './routes/party_.$partyId.
 import { Route as PartyPartyIdStatsRouteImport } from './routes/party_.$partyId.stats'
 import { Route as PartyPartyIdTransferDebtRouteRouteImport } from './routes/party_.$partyId.transfer-debt/route'
 import { Route as PartyPartyIdWhoRouteImport } from './routes/party_.$partyId.who'
+import { Route as PartyPartyIdWrappedRouteImport } from './routes/party_.$partyId.wrapped'
 import { Route as PartyPartyIdExpenseExpenseIdRouteRouteImport } from './routes/party_.$partyId.expense.$expenseId/route'
 import { Route as PartyPartyIdSettingsIndexRouteImport } from './routes/party_.$partyId.settings/index'
 import { Route as PartyPartyIdSettingsDetailsRouteImport } from './routes/party_.$partyId.settings/details'
@@ -160,6 +161,11 @@ const PartyPartyIdWhoRoute = PartyPartyIdWhoRouteImport.update({
   path: '/party/$partyId/who',
   getParentRoute: () => rootRouteImport
 } as any)
+const PartyPartyIdWrappedRoute = PartyPartyIdWrappedRouteImport.update({
+  id: '/party_/$partyId/wrapped',
+  path: '/party/$partyId/wrapped',
+  getParentRoute: () => rootRouteImport
+} as any)
 const PartyPartyIdExpenseExpenseIdRouteRoute = PartyPartyIdExpenseExpenseIdRouteRouteImport.update({
   id: '/party_/$partyId/expense/$expenseId',
   path: '/party/$partyId/expense/$expenseId',
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party/$partyId/who': typeof PartyPartyIdWhoRoute
+  '/party/$partyId/wrapped': typeof PartyPartyIdWrappedRoute
   '/party/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
   '/party/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
@@ -251,6 +258,7 @@ export interface FileRoutesByTo {
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party/$partyId/who': typeof PartyPartyIdWhoRoute
+  '/party/$partyId/wrapped': typeof PartyPartyIdWrappedRoute
   '/party/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
   '/party/$partyId/settings': typeof PartyPartyIdSettingsIndexRoute
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
@@ -285,6 +293,7 @@ export interface FileRoutesById {
   '/party_/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party_/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
   '/party_/$partyId/who': typeof PartyPartyIdWhoRoute
+  '/party_/$partyId/wrapped': typeof PartyPartyIdWrappedRoute
   '/party_/$partyId/expense/$expenseId': typeof PartyPartyIdExpenseExpenseIdRouteRoute
   '/party_/$partyId/settings/': typeof PartyPartyIdSettingsIndexRoute
   '/party_/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
@@ -319,6 +328,7 @@ export interface FileRouteTypes {
     | '/party/$partyId/stats'
     | '/party/$partyId/transfer-debt'
     | '/party/$partyId/who'
+    | '/party/$partyId/wrapped'
     | '/party/$partyId/expense/$expenseId'
     | '/party/$partyId/settings/'
     | '/party/$partyId/settings/details'
@@ -350,6 +360,7 @@ export interface FileRouteTypes {
     | '/party/$partyId/stats'
     | '/party/$partyId/transfer-debt'
     | '/party/$partyId/who'
+    | '/party/$partyId/wrapped'
     | '/party/$partyId/expense/$expenseId'
     | '/party/$partyId/settings'
     | '/party/$partyId/settings/details'
@@ -383,6 +394,7 @@ export interface FileRouteTypes {
     | '/party_/$partyId/stats'
     | '/party_/$partyId/transfer-debt'
     | '/party_/$partyId/who'
+    | '/party_/$partyId/wrapped'
     | '/party_/$partyId/expense/$expenseId'
     | '/party_/$partyId/settings/'
     | '/party_/$partyId/settings/details'
@@ -415,6 +427,7 @@ export interface RootRouteChildren {
   PartyPartyIdStatsRoute: typeof PartyPartyIdStatsRoute
   PartyPartyIdTransferDebtRouteRoute: typeof PartyPartyIdTransferDebtRouteRoute
   PartyPartyIdWhoRoute: typeof PartyPartyIdWhoRoute
+  PartyPartyIdWrappedRoute: typeof PartyPartyIdWrappedRoute
   PartyPartyIdExpenseExpenseIdRouteRoute: typeof PartyPartyIdExpenseExpenseIdRouteRoute
   PartyPartyIdExpenseExpenseIdEditRouteRoute: typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
 }
@@ -472,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   PartyPartyIdStatsRoute: PartyPartyIdStatsRoute,
   PartyPartyIdTransferDebtRouteRoute: PartyPartyIdTransferDebtRouteRoute,
   PartyPartyIdWhoRoute: PartyPartyIdWhoRoute,
+  PartyPartyIdWrappedRoute: PartyPartyIdWrappedRoute,
   PartyPartyIdExpenseExpenseIdRouteRoute: PartyPartyIdExpenseExpenseIdRouteRoute,
   PartyPartyIdExpenseExpenseIdEditRouteRoute: PartyPartyIdExpenseExpenseIdEditRouteRoute,
 }
@@ -647,6 +661,13 @@ declare module '@trizum/router' {
           path: '/party/$partyId/who'
           fullPath: '/party/$partyId/who'
           preLoaderRoute: typeof PartyPartyIdWhoRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/party_/$partyId/wrapped': {
+          id: '/party_/$partyId/wrapped'
+          path: '/party/$partyId/wrapped'
+          fullPath: '/party/$partyId/wrapped'
+          preLoaderRoute: typeof PartyPartyIdWrappedRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/party_/$partyId/expense/$expenseId': {

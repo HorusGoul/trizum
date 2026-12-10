@@ -2,9 +2,11 @@ import { endOfWeek, getLocalTimeZone, startOfWeek, today } from "@internationali
 import type { CalendarDate } from "@internationalized/date";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
+import { LazyMotion, domAnimation, m as motion, useReducedMotion } from "motion/react";
 import { Trans } from "@lingui/react/macro";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
+import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
 import { useCurrentParty } from "#src/hooks/useParty.js";
 import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
@@ -15,7 +17,13 @@ import {
   type PartyStatsParticipantStat,
   type PartyStatsTimeframe,
 } from "#src/lib/partyStats.ts";
-import type { PartyExpenseChunk, PartyParticipant } from "#src/models/party.js";
+import {
+  DEFAULT_PARTY_SYMBOL,
+  type PartyExpenseChunk,
+  type PartyParticipant,
+} from "#src/models/party.js";
+import { PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
+import { CardLink } from "@trizum/ui/CardLink";
 import { Avatar } from "@trizum/ui/Avatar";
 import { Button } from "@trizum/ui/Button";
 import {
@@ -252,6 +260,8 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
       }
     : undefined;
 
+  const wrappedEnabled = useFeatureFlag("wrapped2026");
+
   useScrollRestoration({
     cacheKey: `party-${party.id}-stats`,
     scrollElementRef,
@@ -259,6 +269,8 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
 
   return (
     <div className="container flex min-h-full flex-col gap-5 px-4 pt-3 pb-24">
+      {wrappedEnabled ? <WrappedBanner partyId={party.id} symbol={party.symbol} /> : null}
+
       <section className="flex flex-wrap items-center justify-end gap-2">
         <AppSelect<StatsTimeframeOption>
           aria-label={t({
@@ -381,6 +393,95 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
 
       <div aria-hidden="true" className="h-16 shrink-0" />
     </div>
+  );
+}
+
+const BANNER_TWINKLES = [
+  { className: "top-1.5 right-1.5 size-2.5", delay: 0 },
+  { className: "bottom-2 left-1.5 size-2", delay: 1.1 },
+];
+
+function SparkleGlyph() {
+  return (
+    <svg viewBox="0 0 10 10" className="size-full" aria-hidden="true">
+      <path d="M5 0 6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function WrappedBanner({ partyId, symbol }: { partyId: string; symbol?: string }) {
+  const year = PARTY_WRAPPED_YEAR;
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <LazyMotion features={domAnimation}>
+      <CardLink
+        href={{ to: "/party/$partyId/wrapped", params: { partyId } }}
+        className="items-center gap-4 p-3 pr-4"
+      >
+        <span
+          aria-hidden="true"
+          className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-neutral-950 text-2xl dark:bg-neutral-800"
+        >
+          <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.28),transparent_60%)]" />
+          <span className="relative">{symbol || DEFAULT_PARTY_SYMBOL}</span>
+          {BANNER_TWINKLES.map((twinkle) => (
+            <motion.span
+              key={twinkle.className}
+              className={cn("absolute text-white", twinkle.className)}
+              initial={false}
+              animate={
+                reduceMotion ? { opacity: 0.7 } : { opacity: [0, 1, 0], scale: [0.4, 1, 0.4] }
+              }
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 1.6, repeat: Infinity, repeatDelay: 2.4, delay: twinkle.delay }
+              }
+            >
+              <SparkleGlyph />
+            </motion.span>
+          ))}
+        </span>
+
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-center gap-1.5 text-base leading-tight font-semibold">
+            <motion.span
+              className="inline-flex"
+              initial={false}
+              animate={
+                reduceMotion ? { rotate: 0 } : { rotate: [0, -14, 10, 0], scale: [1, 1.15, 1] }
+              }
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.9, ease: "easeInOut", repeat: Infinity, repeatDelay: 3.2 }
+              }
+            >
+              <Icon
+                icon="lucide.sparkles"
+                width={16}
+                height={16}
+                className="text-accent-500 dark:text-accent-400"
+              />
+            </motion.span>
+            <Trans comment="Banner on the stats screen opening the year-in-review story">
+              {year} Wrapped
+            </Trans>
+          </span>
+          <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>Replay your year: biggest bills, partners in crime, and more</Trans>
+          </span>
+        </span>
+
+        <Icon
+          icon="lucide.chevron-right"
+          width={20}
+          height={20}
+          className="shrink-0 text-neutral-400 dark:text-neutral-500"
+        />
+      </CardLink>
+    </LazyMotion>
   );
 }
 

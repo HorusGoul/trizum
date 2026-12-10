@@ -21,6 +21,12 @@ import { defineFeatureFlags } from "./registry.ts";
  * },
  * ```
  */
-export const clientFeatureFlags = defineFeatureFlags({});
+export const clientFeatureFlags = defineFeatureFlags({
+  wrapped2026: {
+    type: "boolean",
+    defaultValue: false,
+    description: "Enables the per-group 2026 Wrapped year-in-review story.",
+  },
+});
 
 export type ClientFeatureFlags = typeof clientFeatureFlags;

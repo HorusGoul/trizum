@@ -115,18 +115,24 @@ export async function createPartyFromMigrationData({
       setTimeout(resolve, 0);
     });
 
+    const paidAt = new Date(expense.paidAt);
+
     await helpers
-      .addExpenseToParty({
-        name: expense.name,
-        isTransfer: expense.isTransfer ?? false,
-        ...getExpenseConversionFields(expense),
-        paidAt: new Date(expense.paidAt),
-        shares: expense.shares,
-        paidBy: expense.paidBy,
-        photos: expense.photos
-          .map((photoId) => photoMap.get(photoId))
-          .filter((photoId): photoId is MediaFile["id"] => !!photoId),
-      })
+      .addExpenseToParty(
+        {
+          name: expense.name,
+          isTransfer: expense.isTransfer ?? false,
+          ...getExpenseConversionFields(expense),
+          paidAt,
+          shares: expense.shares,
+          paidBy: expense.paidBy,
+          photos: expense.photos
+            .map((photoId) => photoMap.get(photoId))
+            .filter((photoId): photoId is MediaFile["id"] => !!photoId),
+        },
+        // Keep the original date in the ULID so imported history reads as logged back then.
+        { idTimestamp: getImportedExpenseIdTimestamp(paidAt) },
+      )
       .catch((error) => {
         logger.error("Failed to import migrated expense", {
           error,
@@ -146,4 +152,11 @@ export async function createPartyFromMigrationData({
   }
 
   return partyId;
+}
+
+/** A ULID needs a non-negative time; invalid or pre-1970 dates fall back to now. */
+function getImportedExpenseIdTimestamp(paidAt: Date) {
+  const time = paidAt.getTime();
+
+  return Number.isFinite(time) && time >= 0 ? time : undefined;
 }
