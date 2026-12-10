@@ -64,6 +64,17 @@ describe("trizum OpenAPI contract", () => {
     expect(appConfig?.get?.operationId).toBe("getAppConfig");
     expect(Object.keys(appConfig?.get?.responses ?? {})).toEqual(["200"]);
 
+    const featureFlags = document.paths?.["/api/flags"];
+    expect(featureFlags?.post?.operationId).toBe("evaluateFeatureFlags");
+    expect(featureFlags?.post?.requestBody?.required).toBe(true);
+    expect(Object.keys(featureFlags?.post?.responses ?? {})).toEqual([
+      "200",
+      "400",
+      "415",
+      "500",
+      "503",
+    ]);
+
     const migration = document.paths?.["/api/migrate"];
     expect(migration?.get?.operationId).toBe("migrateTricount");
     expect(Object.keys(migration?.get?.responses ?? {})).toEqual(["200", "400", "500"]);

@@ -1,0 +1,150 @@
+name: Flagship Sync
+run-name: Sync Cloudflare Flagship flags from ${{ github.ref_name }}
+
+# Applies the flag state in packages/pwa/src/lib/featureFlags to Cloudflare
+# Flagship whenever it changes on main. Flag changes roll out here, without a
+# PWA build or Worker deploy. See packages/pwa/docs/cloudflare.md.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/pwa/src/lib/featureFlags/**"
+      - "packages/pwa/scripts/flagshipSync.ts"
+      - "packages/pwa/scripts/sync-flagship-flags.ts"
+      - "packages/pwa/wrangler.jsonc"
+      - ".github/workflows/flagship-sync.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print main's plan without writing to Flagship"
+        required: false
+        default: false
+        type: boolean
+      prune:
+        description: "Delete flags this sync created that are no longer in code"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# `check-ref` runs first, with no secret and no concurrency group, and stops
+# any run not started on exactly refs/heads/main. GitHub's `==` ignores case,
+# so the check is a case-sensitive shell comparison: a ref like
+# refs/heads/Main never receives a Cloudflare token or joins the
+# `flagship-sync` group. Every job that holds a token checks out and runs
+# main's sync script.
+#
+# Only the `sync` job writes, and only it joins the `flagship-sync` group, so
+# only one writes at a time. GitHub keeps at most one pending job per group
+# and cancels an older pending one when a newer one queues, so a burst of
+# merges doesn't sync once per merge. Nothing is lost: every writing job checks
+# out main's head once it holds the group, so the last one applies the latest
+# state. Dry runs never join it, so they can't replace a pending production sync.
+jobs:
+  # main owns production flag state. Syncing another branch or tag would roll
+  # back flags changed on main since, and prune the ones added there.
+  check-ref:
+    name: Check that the run is on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      is_main: ${{ steps.check.outputs.is_main }}
+    steps:
+      - name: Check that the run is on main
+        id: check
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Flagship Sync only runs on main, but this run was started on ${REF}; open a PR to preview flag diffs via Flagship Preview Sync or run flags:sync:dry-run locally."
+            exit 1
+          fi
+
+          echo "is_main=true" >> "$GITHUB_OUTPUT"
+
+  dry-run:
+    name: Plan Flagship Flags (dry run)
+    runs-on: ubuntu-latest
+    needs: check-ref
+    if: needs.check-ref.outputs.is_main == 'true' && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+    concurrency:
+      group: flagship-sync-dry-run-${{ github.run_id }}
+      cancel-in-progress: false
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: ".node-version"
+          cache: true
+
+      # CLOUDFLARE_FLAGSHIP_READ_API_TOKEN, when set, is a read-only token, so
+      # a dry run never holds one that can write.
+      - name: Plan the Cloudflare Flagship sync
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_FLAGSHIP_READ_API_TOKEN || secrets.CLOUDFLARE_FLAGSHIP_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          PRUNE: ${{ inputs.prune }}
+        run: |
+          set -euo pipefail
+
+          args=(--dry-run)
+
+          if [ "${PRUNE:-false}" = "true" ]; then
+            args+=(--prune)
+          fi
+
+          vp run --filter @trizum/pwa flags:sync -- "${args[@]}"
+
+  sync:
+    name: Sync Flagship Flags
+    runs-on: ubuntu-latest
+    needs: check-ref
+    if: needs.check-ref.outputs.is_main == 'true' && (github.event_name == 'push' || inputs.dry_run != true)
+    concurrency:
+      group: flagship-sync
+      cancel-in-progress: false
+    timeout-minutes: 10
+    steps:
+      # Reconciles main's head as of now, not the commit that triggered the
+      # run, so re-running an old run never restores an older state.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: ".node-version"
+          cache: true
+
+      # CLOUDFLARE_FLAGSHIP_API_TOKEN, when set, is a token that can write
+      # Flagship but not deploy Workers.
+      - name: Sync Cloudflare Flagship flags
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_FLAGSHIP_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          PRUNE: ${{ github.event_name == 'workflow_dispatch' && inputs.prune }}
+        run: |
+          set -euo pipefail
+
+          args=()
+
+          if [ "${PRUNE:-false}" = "true" ]; then
+            args+=(--prune)
+          fi
+
+          vp run --filter @trizum/pwa flags:sync -- "${args[@]}"

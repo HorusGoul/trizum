@@ -6,7 +6,11 @@
     "module": "esnext",
     "lib": ["esnext"],
     "composite": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./node_modules/.tmp/tsconfig-cfworker",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig-cfworker/tsconfig.tsbuildinfo"
   },
   "include": [
     "./api/**/*.ts",
@@ -16,6 +20,9 @@
     "./src/lib/log.ts",
     "./src/lib/partySharePreviewMessages.ts",
     "./src/lib/api/*.ts",
+    "./src/lib/featureFlags/clientFlags.ts",
+    "./src/lib/featureFlags/registry.ts",
+    "./src/lib/featureFlags/serverFlags.ts",
     "./src/lib/money.ts",
     "./src/lib/appVersion.ts",
     "./src/lib/currencyConversion.ts",
@@ -29,6 +36,15 @@
     "./src/lib/exchangeRateTables.ts",
     "./src/lib/tricountMigration.ts",
     "./src/models/migrationData.ts",
-    "./src/models/party.ts"
+    "./src/models/party.ts",
+    "./src/lib/assertNever.ts",
+    "./src/lib/expenseEditor.ts",
+    "./src/lib/expenseEditorCurrency.ts",
+    "./src/lib/expenses.ts",
+    "./src/lib/patchMutate.ts",
+    "./src/lib/reactFormTypes.ts",
+    "./src/models/expenseTemplate.ts",
+    "./src/models/media.ts",
+    "./src/models/paymentMethod.ts"
   ]
 }

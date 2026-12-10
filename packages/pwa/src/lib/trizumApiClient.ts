@@ -1,6 +1,13 @@
 import type { CurrencyCode } from "./money";
 import type { ExchangeRatesRoute } from "../../api/routes/exchange-rates";
 import type { AppConfigRoute } from "../../api/routes/app-config";
+import type { FeatureFlagsRoute } from "../../api/routes/feature-flags";
+import {
+  featureFlagsRequestSchema,
+  lenientFeatureFlagsResponseSchema,
+  type FeatureFlagsRequest,
+  type FeatureFlagsResponse,
+} from "./api/featureFlagsContract";
 import { appConfigSchema, type AppConfig } from "./api/appConfigContract";
 import {
   exchangeRatesSchema,
@@ -56,6 +63,9 @@ interface TrizumApiClientOptions {
 export interface TrizumApiClient {
   appConfig: { get: () => Promise<AppConfig> };
   exchangeRates: { get: (base: CurrencyCode) => Promise<ExchangeRates> };
+  featureFlags: {
+    evaluate: (request: FeatureFlagsRequest, signal?: AbortSignal) => Promise<FeatureFlagsResponse>;
+  };
   cloudSync: {
     getSettings: () => Promise<GetCloudUserSettingsResponse>;
     saveSettings: (settings: CloudUserSettingsInput) => Promise<SaveCloudUserSettingsResponse>;
@@ -171,6 +181,23 @@ export function createTrizumApiClient(options: TrizumApiClientOptions): TrizumAp
           throw new Error("Exchange rate base does not match the party currency");
 
         return table;
+      },
+    },
+    featureFlags: {
+      async evaluate(request, signal) {
+        const json = featureFlagsRequestSchema.parse(request);
+
+        // Authenticated, so the Worker evaluates for the signed-in account on web and native.
+        const transport = hc<FeatureFlagsRoute>(
+          new URL("/api/flags/", options.baseUrl()).toString(),
+          { fetch: options.fetch },
+        );
+
+        const response = await transport.index.$post({ json }, { init: { signal } });
+
+        if (!response.ok) throw new Error("Feature flags are unavailable");
+
+        return lenientFeatureFlagsResponseSchema.parse(await response.json());
       },
     },
     cloudSync: {

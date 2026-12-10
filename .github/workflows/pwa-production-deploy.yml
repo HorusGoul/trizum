@@ -54,6 +54,125 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
+      # Makes sure every flag this ref reads exists before it serves traffic.
+      # Create-only: main owns flag state (flagship-sync.yml), so deploying an
+      # older ref never rolls back a flag change merged after it. Only a ref
+      # whose wrangler.jsonc has no FLAGS binding reads no Flagship flags and
+      # skips it; a ref with the binding must have a working sync script.
+      # Only the top-level `flagship` binding counts, as `wrangler deploy`
+      # (without --env) and the sync script read it.
+      - name: Check for a Flagship binding
+        id: flagship
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node - <<'EOF'
+          const { appendFileSync, readFileSync } = require("node:fs");
+          const { createRequire } = require("node:module");
+          const path = require("node:path");
+
+          /** The index just past the string literal that starts at `start`. */
+          function skipString(text, start) {
+            let index = start + 1;
+
+            while (index < text.length && text[index] !== '"') index += text[index] === "\\" ? 2 : 1;
+
+            if (index >= text.length) throw new Error("wrangler.jsonc has an unterminated string");
+
+            return index + 1;
+          }
+
+          /** `text` without comments or trailing commas, outside of strings. */
+          function stripJsonc(text) {
+            let withoutComments = "";
+
+            for (let index = 0; index < text.length; ) {
+              if (text[index] === '"') {
+                const end = skipString(text, index);
+                withoutComments += text.slice(index, end);
+                index = end;
+              } else if (text.startsWith("//", index)) {
+                while (index < text.length && text[index] !== "\n" && text[index] !== "\r") index++;
+              } else if (text.startsWith("/*", index)) {
+                const end = text.indexOf("*/", index + 2);
+                if (end === -1) throw new Error("wrangler.jsonc has an unterminated comment");
+                withoutComments += " ";
+                index = end + 2;
+              } else {
+                withoutComments += text[index++];
+              }
+            }
+
+            let json = "";
+
+            for (let index = 0; index < withoutComments.length; ) {
+              const char = withoutComments[index];
+
+              if (char === '"') {
+                const end = skipString(withoutComments, index);
+                json += withoutComments.slice(index, end);
+                index = end;
+              } else if (char === "," && /^\s*[}\]]/.test(withoutComments.slice(index + 1))) {
+                index++;
+              } else {
+                json += char;
+                index++;
+              }
+            }
+
+            return json;
+          }
+
+          function readWranglerConfig(file) {
+            const text = readFileSync(file, "utf8");
+            let parse;
+
+            try {
+              ({ parse } = createRequire(path.resolve("packages/pwa/package.json"))("jsonc-parser"));
+            } catch (error) {
+              if (error?.code !== "MODULE_NOT_FOUND") throw error;
+            }
+
+            // Refs from before the sync have no jsonc-parser.
+            if (!parse) return JSON.parse(stripJsonc(text));
+
+            const errors = [];
+            const config = parse(text, errors, { allowTrailingComma: true });
+
+            if (errors.length > 0) throw new Error(`${file} is not valid JSONC`);
+
+            return config;
+          }
+
+          const config = readWranglerConfig("packages/pwa/wrangler.jsonc");
+          const flagship = Array.isArray(config?.flagship) ? config.flagship : [];
+          const bound = flagship.some((binding) => binding?.binding === "FLAGS");
+
+          appendFileSync(process.env.GITHUB_OUTPUT, `bound=${bound}\n`);
+          EOF
+
+      - name: Sync Cloudflare Flagship flags
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_FLAGSHIP_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          FLAGS_BOUND: ${{ steps.flagship.outputs.bound }}
+        run: |
+          set -euo pipefail
+
+          if [ "$FLAGS_BOUND" != "true" ]; then
+            echo "::notice::wrangler.jsonc has no FLAGS Flagship binding, so this ref reads no Flagship flags and none are synced."
+            exit 0
+          fi
+
+          if [ ! -f packages/pwa/scripts/sync-flagship-flags.ts ]; then
+            echo "::error::wrangler.jsonc binds FLAGS, but packages/pwa/scripts/sync-flagship-flags.ts is missing, so this ref's flags can't be created."
+            exit 1
+          fi
+
+          vp run --filter @trizum/pwa flags:sync:create-only
+
       - name: Deploy PWA to Cloudflare
         id: deploy
         uses: cloudflare/wrangler-action@v4

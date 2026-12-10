@@ -21,7 +21,7 @@
   raw requests to Worker routes.
 
 The first-party contract covers Party Boost, receipt extraction, Cloud Sync settings, Tricount
-imports, and the public app config used for [forced updates](./cloudflare.md#forced-updates). Shared runtime schemas live in `src/lib/api`; route definitions live in
+imports, [feature flags](#feature-flags), and the public app config used for [forced updates](./cloudflare.md#forced-updates). Shared runtime schemas live in `src/lib/api`; route definitions live in
 `api/contracts`. Cloud Sync's cache helpers retain the v1 local storage format
 and signed-out read behavior while delegating HTTP to the client. Tricount keeps
 its existing preview/production host selection and plain-text missing-key error.
@@ -155,6 +155,133 @@ and leave attachments and manual expense entry usable. Matching values, manual
 edits protected since upload, and totals that cannot be applied are filtered
 before display. Unusable queued results do not prevent later useful suggestions
 and do not emit a user-discard event.
+
+## Feature flags
+
+Flags are declared once in [`src/lib/featureFlags/clientFlags.ts`](../src/lib/featureFlags/clientFlags.ts)
+(or [`src/lib/featureFlags/serverFlags.ts`](../src/lib/featureFlags/serverFlags.ts) for Worker-only flags)
+with a type (`boolean`, `string`, `number`, or `object`), a default, and a description.
+An `object` flag also declares a Zod `schema` for a JSON object; its TypeScript type
+comes from the schema, and an evaluated value that fails it (an array, a wrong
+field type, a missing field) or makes it throw falls back to the default with
+`TYPE_MISMATCH` on the Worker and in the app, whichever OpenFeature provider the app
+uses. The value served is the schema's output, so it is typed by `z.output` and any
+`.default()`, `.catch()`, or stripped key applies. The Worker sends that output and
+the app parses it again, live and from the cache, so the schema must be idempotent:
+an output that isn't JSON, or that changes when parsed again (such as
+`.transform((s) => s * 1000)`), is a `TYPE_MISMATCH`, and a default that fails
+these rules throws when the registry is defined. Convert units where a value is
+read. The app validates each value it receives once. Object defaults and evaluated object
+values are deeply frozen, so copy one before changing it.
+`clientFeatureFlags` is the allowlist the app may read; flags only Worker code
+reads go in `serverFeatureFlags` in [`src/lib/featureFlags/serverFlags.ts`](../src/lib/featureFlags/serverFlags.ts)
+and never reach a client. Read a client flag with `useFeatureFlag(key)` or
+`useFeatureFlagDetails(key)` from [`src/hooks/useFeatureFlag.ts`](../src/hooks/useFeatureFlag.ts);
+both are typed by the registry. Worker routes evaluate server flags with
+`createFeatureFlagEvaluator(env.FLAGS).evaluate(key, definition, context)`.
+Cloudflare setup is in [Feature flags (Flagship)](./cloudflare.md#feature-flags-flagship).
+
+`POST /api/flags` takes `{ context: { platform, appVersion?, locale?, targetingKey? } }`
+and returns `{ userId, flags }`. `userId` is the account the Worker verified from
+the session, or `null` when signed out. Every client flag has a `value` and an
+optional `variant` and `reason`; a failed evaluation returns the registry default
+with `reason: "ERROR"` and an OpenFeature `errorCode` (such as `FLAG_NOT_FOUND`,
+`TYPE_MISMATCH`, `PARSE_ERROR`, or `GENERAL`), never a provider message. A `reason: "ERROR"`
+without an `errorCode` is treated as a `GENERAL` failure. Each flag is validated
+on its own, on the Worker and in the app's client, so one malformed result or a
+schema that throws never fails its siblings. The
+request cannot name flags: the Worker always evaluates the whole client registry
+and nothing else. Unknown context attributes, an empty body, and malformed JSON
+return 400, a body that isn't `application/json` (optionally with parameters
+such as `charset`; suffixed types such as `application/problem+json` included)
+returns 415, and an unexpected failure returns 500, all as `{ error }`. Every response, errors included, is `Cache-Control: private, no-store`.
+
+The Worker builds the Flagship context itself:
+
+- `targetingKey` is namespaced by the Worker, never by the client:
+  `user:<userId>` for the session's verified account, and `anon:<key>` for the
+  device key a signed-out client sends. Because the prefix is added server-side,
+  a signed-out caller that submits an account's ID gets `anon:<that ID>`, never
+  `user:<that ID>`. A client cannot send a user ID, and its `targetingKey` is
+  used only while signed out.
+- A signed-out request with a `DNT: 1` or `Sec-GPC: 1` header has no
+  `targetingKey`, whatever the body sends, using the same check as the analytics
+  proxy. A signed-in account still targets by `user:<userId>`.
+- `authenticated`, `platform`, and the validated `appVersion` and `locale` hints.
+- `country` from Cloudflare's `request.cf.country`, never from the client.
+
+Signed out, the app sends a random device key kept in local storage. While the
+browser sends Do Not Track or Global Privacy Control, it sends none, deletes any
+stored key, drops snapshots evaluated with it, and discards a keyed response that
+lands after the signal appears, erasing the key and keyed snapshot as soon as that
+response settles. This cleanup runs even with an empty client registry, so a key
+or snapshot stored by an earlier build is still removed. Party and document IDs are never part of a flag
+context. A missing `FLAGS` binding, a binding error, a flag not created in
+Flagship, or a value of the wrong type or shape resolves to the registry default.
+Logs name only the flag key and error code. If the session check fails, the Worker
+returns 503 instead of anonymous flags and logs a fixed `session_lookup_failed`
+reason, never the error: Better Auth's database errors can carry bound SQL
+parameters such as the session token. For the same reason, the Worker's Better
+Auth logger writes every entry with a fixed message and keeps only error names,
+codes, numbers, and booleans from the arguments Better Auth passes it, including
+the first, where Better Auth can pass raw database messages and errors.
+
+The app's OpenFeature provider,
+[`TrizumFeatureFlagsProvider`](../src/lib/featureFlags/trizumFeatureFlagsProvider.ts),
+uses the authenticated client transport, so cookies on the web and native
+bearer tokens both apply. It keeps the last validated response per account (or
+signed out) in local storage under `trizum.feature-flags.v2.<session>`, together
+with the targeting it was evaluated for: the app version, platform, language, and
+whether it was keyed by the device (and by which device key), signed out under a
+privacy signal, or for an account. A keyed snapshot is never served once its device
+key is missing or replaced. It reads the snapshot synchronously only while all of those still match,
+so the first render works offline, one account never sees another's flags, and an
+upgrade or language change serves defaults until its own refresh lands. Values from
+local storage report the `CACHED` reason; failed evaluations, including a value that
+fails its registry entry (`TYPE_MISMATCH`), are kept in memory with their error code
+but never stored. A response is applied only if its `userId`
+is exactly the account the app asked for (`null` when signed out), so an expired
+cookie or another tab's sign-in never writes into this account's snapshot.
+Refreshes run in the background with a ten-second timeout on launch, on session,
+language, or version changes, and on returning to the foreground at most every
+five minutes. A newer refresh cancels an older one, and `ConfigurationChanged` is
+emitted for each flag whose effective value (compared structurally), variant,
+reason, or error code changed. Until the session check has finished and found nobody signed in (while it is
+loading, failed, or skipped because the device is offline), with no remembered
+account, flags use their defaults and no request is made. With an empty client
+registry, the provider stores nothing, creates no device key, and never calls the
+Worker.
+
+[`FeatureFlagsProvider`](../src/components/FeatureFlagsProvider.tsx) registers the
+provider under the `trizum` OpenFeature domain in a layout effect, so a render React
+abandons never leaves it bound, and renders its children, wrapped in
+`@openfeature/react-sdk`'s `OpenFeatureProvider`, in the same commit, before paint.
+The typed hooks are that SDK's own hooks with the registry default, read through the
+same domain client, so OpenFeature hooks, readiness (`PROVIDER_NOT_READY` until that
+provider's own `initialize` settles, even if a replaced provider's settles first;
+`PROVIDER_FATAL` stays fatal through context changes), error handling, and update
+timing are identical to a stock `useFlag` or `useBooleanFlagValue` read on every
+commit. The one intended exception is the commit right after a mounted typed hook
+switches to another flag key: a stock hook still returns the previous key's details
+then, while the typed hook evaluates the new key at once through the same client,
+since the previous key's value may have another type and would read as a false
+`TYPE_MISMATCH`. A new context, provider, or domain is applied in a layout effect.
+With a synchronous `onContextChange`, as the app's provider has, the
+`ContextChanged` event it emits updates every flag hook in a synchronous re-render,
+so the previous session's or language's flags are never painted, though the first
+commit of a switch, and its passive effects, can still see them; a hook that a
+locale-aware descendant mounts during that commit gets that synchronous
+`ContextChanged` event replayed when it subscribes. With an asynchronous
+`onContextChange`, OpenFeature marks the provider `RECONCILING` while reconciling
+and emits `ContextChanged` only once all pending context changes have settled
+(for overlapping async changes, `@openfeature/web-sdk` sets status back to
+`READY` when the first fulfills, or `ERROR` if it rejects, while holding
+`ContextChanged`—or `Error` if the last rejects—until all pending changes
+finish; no replay is emitted while reconciling, and what hooks resolve meanwhile
+depends on the provider, because OpenFeature stores the new context immediately
+when `setContext` starts). Tests and development can render `FeatureFlagsBoundary` with any OpenFeature provider,
+such as `InMemoryProvider`, and an injected registry through
+`createFeatureFlagHooks(registry)`.
 
 ## Exchange rates
 

@@ -5,6 +5,7 @@ import { magicLinkClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { useSyncExternalStore } from "react";
 import { fetchAuth, rememberedSession } from "./authSession.ts";
+import { isRememberedSessionSignedOut } from "./rememberedAuthSession.ts";
 import { AUTH_PROVIDER_CONFIG } from "./authConfig";
 import { getAuthBaseURL } from "./authBaseUrl";
 import {
@@ -79,6 +80,8 @@ export function useAppSession() {
     error: remembered.user && offline ? null : remembered.error,
     isPending: !remembered.user && !remembered.isResolved && !offline && session.isPending,
     isOffline: offline,
+    /** The account check finished and found nobody; false while it or a sign-in is pending, offline, or failed. */
+    isSignedOut: isRememberedSessionSignedOut(remembered),
   };
 }
 
@@ -155,14 +158,19 @@ export async function signInWithSocialAuthAccount(
   apple?: AppleAuthorization,
 ) {
   if (Capacitor.isNativePlatform()) {
-    clearNativeAuthToken();
+    const pendingSignIn = rememberedSession.startSignIn();
 
-    const idToken = await getNativeSocialIdToken(provider, apple);
+    try {
+      const idToken = await getNativeSocialIdToken(provider, apple);
 
-    return authClient.signIn.social({
-      idToken,
-      provider,
-    });
+      return await authClient.signIn.social({
+        idToken,
+        provider,
+      });
+    } catch (error) {
+      pendingSignIn.cancel();
+      throw error;
+    }
   }
 
   return authClient.signIn.social({

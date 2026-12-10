@@ -107,6 +107,76 @@ describe("TrizumApiClient", () => {
     await expect(request).rejects.toBeInstanceOf(PartyBoostApiError);
   });
 
+  test("evaluates feature flags through the authenticated transport", async () => {
+    const controller = new AbortController();
+
+    const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
+      const request = new Request(input, init);
+
+      expect(request.method).toBe("POST");
+      expect(request.url).toBe("https://trizum.app/api/flags");
+      expect(await request.json()).toEqual({ context: { platform: "ios", locale: "es" } });
+
+      return Response.json({ userId: "user-alice", flags: { newBalances: { value: true } } });
+    });
+
+    const publicFetch = vi.fn<typeof globalThis.fetch>(async () =>
+      Response.json({ error: "Wrong transport" }, { status: 500 }),
+    );
+
+    const client = createTrizumApiClient({
+      baseUrl: () => "https://trizum.app",
+      fetch,
+      publicFetch,
+    });
+
+    await expect(
+      client.featureFlags.evaluate(
+        { context: { platform: "ios", locale: "es" } },
+        controller.signal,
+      ),
+    ).resolves.toEqual({ userId: "user-alice", flags: { newBalances: { value: true } } });
+    expect(fetch.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+
+    fetch.mockResolvedValueOnce(Response.json({ flags: {} }));
+    await expect(
+      client.featureFlags.evaluate({ context: { platform: "web" } }),
+    ).rejects.toBeInstanceOf(Error);
+
+    fetch.mockResolvedValueOnce(Response.json({ userId: null, flags: [] }));
+    await expect(
+      client.featureFlags.evaluate({ context: { platform: "web" } }),
+    ).rejects.toBeInstanceOf(Error);
+
+    // One malformed entry is dropped on its own; its healthy siblings still apply.
+    fetch.mockResolvedValueOnce(
+      Response.json({
+        userId: null,
+        flags: {
+          newBalances: { value: true, reason: "SPLIT" },
+          checkoutCopy: { value: ["not", "a", "flag", "value"] },
+          syncBatchSize: { value: 5, errorCode: "NOT_AN_OPENFEATURE_CODE" },
+          receiptLimits: { value: { perMinute: 3 } },
+        },
+      }),
+    );
+    await expect(client.featureFlags.evaluate({ context: { platform: "web" } })).resolves.toEqual({
+      userId: null,
+      flags: {
+        newBalances: { value: true, reason: "SPLIT" },
+        receiptLimits: { value: { perMinute: 3 } },
+      },
+    });
+
+    fetch.mockResolvedValueOnce(Response.json({ error: "Unavailable" }, { status: 503 }));
+    await expect(client.featureFlags.evaluate({ context: { platform: "web" } })).rejects.toThrow(
+      "Feature flags are unavailable",
+    );
+    expect(fetch).toHaveBeenCalledTimes(5);
+    // Signed-in evaluations need the session, which only the authenticated transport carries.
+    expect(publicFetch).not.toHaveBeenCalled();
+  });
+
   test("rejects malformed successful responses", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json({ isPremium: true }));
     const client = createTestClient(fetch);

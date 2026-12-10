@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test";
 import { generateAutomergeUrl, parseAutomergeUrl } from "@automerge/automerge-repo/slim";
-import { getLogger } from "../src/lib/log";
-import { getRedactedPath, workerLogger } from "./log";
+import { configurePwaLogging, getLogger } from "../src/lib/log";
+import { createBetterAuthLogger, getRedactedPath, workerLogger } from "./log";
+import type { ApiEnv } from "./env";
+import { createFeatureFlagsRoute } from "./routes/feature-flags";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -91,6 +93,130 @@ describe("Worker console logging", () => {
       properties: { status: 200 },
     });
   });
+});
+
+describe("Worker session failure logging", () => {
+  const SESSION_TOKEN = "sess_7mQ2xZ9vK4pL8nR3tW6yB1cD5fH0jA";
+
+  /** A Better Auth database failure, whose cause carries the bound SQL parameters. */
+  function createSessionLookupError() {
+    const cause = Object.assign(
+      new Error(`D1_ERROR: no such table: session; params: ["${SESSION_TOKEN}"]`),
+      { query: "select * from session where token = ?", params: [SESSION_TOKEN] },
+    );
+
+    return Object.assign(new Error(`Failed query for ${SESSION_TOKEN}`, { cause }), {
+      code: "INTERNAL_SERVER_ERROR",
+      statusCode: 500,
+      params: [SESSION_TOKEN],
+    });
+  }
+
+  function spyOnConsole() {
+    return (["debug", "info", "warn", "error", "log"] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    );
+  }
+
+  function emitted(spies: ReturnType<typeof spyOnConsole>) {
+    return spies.flatMap((spy) => spy.mock.calls.map((args) => args.map(String).join(" ")));
+  }
+
+  /**
+   * The Worker logs from `info` up, which would drop a debug record before it
+   * could be checked, so these tests let every level through and restore it after.
+   */
+  function logEveryLevel() {
+    configurePwaLogging({ consoleFormat: "json", lowestLevel: "debug", reset: true });
+    onTestFinished(() =>
+      configurePwaLogging({ consoleFormat: "json", lowestLevel: "info", reset: true }),
+    );
+  }
+
+  test("the flags route logs a fixed reason, never the session error", async () => {
+    const spies = spyOnConsole();
+
+    // SAFETY: The route reads nothing else from the environment before authentication fails.
+    const response = await createFeatureFlagsRoute({
+      authenticate: () => Promise.reject(createSessionLookupError()),
+    }).fetch(
+      new Request("https://trizum.test/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: `session=${SESSION_TOKEN}` },
+        body: JSON.stringify({ context: { platform: "web" } }),
+      }),
+      {} as ApiEnv,
+      {
+        waitUntil: vi.fn<ExecutionContext["waitUntil"]>(),
+        passThroughOnException: vi.fn<ExecutionContext["passThroughOnException"]>(),
+        props: {},
+      },
+    );
+
+    expect(response.status).toBe(503);
+
+    const output = emitted(spies);
+
+    expect(output.some((line) => line.includes("Feature flag session check failed"))).toBe(true);
+    expect(output.some((line) => line.includes("session_lookup_failed"))).toBe(true);
+    expect(output.join("\n")).not.toContain(SESSION_TOKEN);
+  });
+
+  test.each(["debug", "info", "warn", "error"] as const)(
+    "Better Auth's %s logs keep only error names and codes",
+    (level) => {
+      logEveryLevel();
+      const spies = spyOnConsole();
+      const error = createSessionLookupError();
+
+      createBetterAuthLogger().log(level, "Failed to get session", error, { error }, SESSION_TOKEN);
+
+      const output = emitted(spies);
+
+      expect(output.join("\n")).not.toContain(SESSION_TOKEN);
+      expect(output).toHaveLength(1);
+      expect(JSON.parse(output[0]!)).toMatchObject({ level: level.toUpperCase() });
+      expect(JSON.parse(output[0]!)).toMatchObject({ message: "Better Auth log" });
+      expect(JSON.parse(output[0]!).properties.args).toEqual([
+        "[REDACTED]",
+        { name: "Error", code: "INTERNAL_SERVER_ERROR", statusCode: 500 },
+        { error: { name: "Error", code: "INTERNAL_SERVER_ERROR", statusCode: 500 } },
+        "[REDACTED]",
+      ]);
+    },
+  );
+
+  test.each(["debug", "info", "warn", "error"] as const)(
+    "Better Auth's %s logs never forward a raw first argument",
+    (level) => {
+      logEveryLevel();
+      const spies = spyOnConsole();
+      const logger = createBetterAuthLogger();
+
+      logger.log(
+        level,
+        `Failed query: select * from session where token = ? params: [${SESSION_TOKEN}]`,
+      );
+      // Better Auth passes raw `Error` instances where its types declare a message.
+      logger.log(level, createSessionLookupError());
+
+      const output = emitted(spies);
+
+      expect(output.join("\n")).not.toContain(SESSION_TOKEN);
+      expect(output.join("\n")).not.toContain("select * from session");
+      expect(output).toHaveLength(2);
+
+      expect(output.map((line) => JSON.parse(line))).toMatchObject([
+        { message: "Better Auth log", properties: { args: ["[REDACTED]"] } },
+        {
+          message: "Better Auth log",
+          properties: {
+            args: [{ name: "Error", code: "INTERNAL_SERVER_ERROR", statusCode: 500 }],
+          },
+        },
+      ]);
+    },
+  );
 });
 
 describe("Worker path redaction", () => {

@@ -211,6 +211,18 @@ export default defineConfig(({ mode }) => {
             output: ["src/generated/iconSprite.svg", "src/generated/iconSprite.gen.ts"],
           },
         },
+        "flags:sync": {
+          command: "node scripts/sync-flagship-flags.ts",
+          cache: false,
+        },
+        "flags:sync:create-only": {
+          command: "node scripts/sync-flagship-flags.ts --create-only",
+          cache: false,
+        },
+        "flags:sync:dry-run": {
+          command: "node scripts/sync-flagship-flags.ts --dry-run",
+          cache: false,
+        },
         preview: {
           command: "vp preview",
           cache: false,
@@ -336,7 +348,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       exclude: [...configDefaults.exclude, "e2e/**"],
-      include: ["api/**/*.test.ts", "src/**/*.test.{ts,tsx}"],
+      include: ["api/**/*.test.ts", "scripts/**/*.test.ts", "src/**/*.test.{ts,tsx}"],
       name: "pwa",
     },
     plugins: [

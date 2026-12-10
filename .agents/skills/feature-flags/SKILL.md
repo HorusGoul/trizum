@@ -1,0 +1,51 @@
+---
+name: feature-flags
+description: Create, configure, toggle, or consume OpenFeature + Cloudflare Flagship feature flags in trizum. Use when adding a new flag, changing a flag's state or targeting rules, or reading a flag in React or Cloudflare Worker code.
+---
+
+# Feature Flags
+
+trizum evaluates flags on the Cloudflare Worker (`env.FLAGS` via `@cloudflare/flagship/server`) and serves allowlisted client flags to the PWA over `POST /api/flags`. Never use `@cloudflare/flagship/web` in client code.
+
+## 1. Declare the flag
+
+Pick one registry (never put Worker-only flags in the client registry):
+
+- **Client-visible (React + Worker):** add an entry to `clientFeatureFlags` in [`packages/pwa/src/lib/featureFlags/clientFlags.ts`](../../../packages/pwa/src/lib/featureFlags/clientFlags.ts).
+- **Worker-only:** add an entry to `serverFeatureFlags` in [`packages/pwa/src/lib/featureFlags/serverFlags.ts`](../../../packages/pwa/src/lib/featureFlags/serverFlags.ts).
+
+Supported types are `"boolean"`, `"number"`, `"string"`, and `"object"`. Object flags require an idempotent Zod `schema` whose output is a plain JSON object. Set `defaultValue` to the safe offline/fallback value.
+
+```ts
+myFeature: {
+  type: "boolean",
+  defaultValue: false,
+  description: "Enables my feature.",
+},
+```
+
+## 2. Configure rollout or toggle state (GitOps)
+
+Edit `flagshipFlagStates` in [`packages/pwa/src/lib/featureFlags/flagshipStates.ts`](../../../packages/pwa/src/lib/featureFlags/flagshipStates.ts).
+
+- Omitting a flag creates it enabled with no rules, serving its registry `defaultValue`.
+- Flip a boolean flag on for everyone: `myFeature: { default_variation: "on" }`.
+- Kill switch (skips rules, serves `default_variation`): `myFeature: { enabled: false }`.
+- Targeting rules match Worker-built context attributes (`targetingKey` as `user:<id>` / `anon:<key>`, `authenticated`, `platform`, `appVersion`, `locale`, `country`).
+- **PR previews** auto-create brand-new flags (`--create-only`) without changing existing flags. **Merging to `main`** applies full state via `flagship-sync.yml` without deploying the PWA or Worker.
+
+## 3. Consume the flag
+
+- **React (PWA):** call `useFeatureFlag("myFeature")` (or `useFeatureFlagDetails("myFeature")`) from [`packages/pwa/src/hooks/useFeatureFlag.ts`](../../../packages/pwa/src/hooks/useFeatureFlag.ts). Object values are deeply frozen; copy before mutating.
+- **Cloudflare Worker:** create an evaluator with `createFeatureFlagEvaluator(c.env.FLAGS)` from [`packages/pwa/api/featureFlags.ts`](../../../packages/pwa/api/featureFlags.ts) and call `evaluate("myFeature", serverFeatureFlags.myFeature, context)` (or `evaluateAll`).
+
+## 4. Validate
+
+Run focused flag tests and workspace checks from the repo root:
+
+```bash
+vp run --filter @trizum/pwa test -- src/lib/featureFlags scripts/flagshipSync.test.ts
+vp run check
+```
+
+For local sync commands (`flags:sync:dry-run`, `--prune`), CI behavior, and Cloudflare token setup, see [`packages/pwa/docs/cloudflare.md`](../../../packages/pwa/docs/cloudflare.md#feature-flags-flagship).

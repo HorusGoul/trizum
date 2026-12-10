@@ -73,6 +73,9 @@ catalogs:
     '@changesets/cli':
       specifier: 3.0.3
       version: 3.0.3
+    '@cloudflare/flagship':
+      specifier: 0.7.0
+      version: 0.7.0
     '@cloudflare/vite-plugin':
       specifier: 1.70.1
       version: 1.70.1
@@ -133,6 +136,18 @@ catalogs:
     '@modelcontextprotocol/sdk':
       specifier: 1.32.2
       version: 1.32.2
+    '@openfeature/core':
+      specifier: 1.12.0
+      version: 1.12.0
+    '@openfeature/react-sdk':
+      specifier: 1.4.1
+      version: 1.4.1
+    '@openfeature/server-sdk':
+      specifier: 1.23.0
+      version: 1.23.0
+    '@openfeature/web-sdk':
+      specifier: 1.10.0
+      version: 1.10.0
     '@oxlint/plugins':
       specifier: 1.89.0
       version: 1.89.0
@@ -298,6 +313,9 @@ catalogs:
     jsdom:
       specifier: 30.1.3
       version: 30.1.3
+    jsonc-parser:
+      specifier: 3.3.1
+      version: 3.3.1
     lucide-static:
       specifier: 1.61.0
       version: 1.61.0
@@ -759,6 +777,9 @@ importers:
       '@capawesome/capacitor-google-sign-in':
         specifier: 'catalog:'
         version: 0.1.4(@capacitor/core@8.5.3)
+      '@cloudflare/flagship':
+        specifier: 'catalog:'
+        version: 0.7.0(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.3(hono@4.13.14)(zod@4.6.7)
@@ -774,6 +795,18 @@ importers:
       '@logtape/sentry':
         specifier: 'catalog:'
         version: 2.4.2(@logtape/logtape@2.4.2)(@sentry/core@10.76.2)
+      '@openfeature/core':
+        specifier: 'catalog:'
+        version: 1.12.0
+      '@openfeature/react-sdk':
+        specifier: 'catalog:'
+        version: 1.4.1(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))(react@19.3.1)
+      '@openfeature/server-sdk':
+        specifier: 'catalog:'
+        version: 1.23.0(@openfeature/core@1.12.0)
+      '@openfeature/web-sdk':
+        specifier: 'catalog:'
+        version: 1.10.0(@openfeature/core@1.12.0)
       '@opentf/obj-diff':
         specifier: jsr:0.11.0
         version: '@jsr/opentf__obj-diff@0.11.0'
@@ -991,6 +1024,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 30.1.3(@noble/hashes@2.4.0)
+      jsonc-parser:
+        specifier: 'catalog:'
+        version: 3.3.1
       rollup:
         specifier: 'catalog:'
         version: 4.65.1
@@ -2426,6 +2462,17 @@ packages:
     resolution: {integrity: sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==}
     engines: {node: '>= 20.12.0'}
 
+  '@cloudflare/flagship@0.7.0':
+    resolution: {integrity: sha512-YAE5kR3Efuwhszzj/NM1BG7wr7cYB3AkWLL44fAJJuCS6riiTfuEyLgzfFs+bFN+X7maqXW9cB9FmbewX027GQ==}
+    peerDependencies:
+      '@openfeature/server-sdk': ^1.20.2
+      '@openfeature/web-sdk': ^1.7.3
+    peerDependenciesMeta:
+      '@openfeature/server-sdk':
+        optional: true
+      '@openfeature/web-sdk':
+        optional: true
+
   '@cloudflare/kv-asset-handler@0.5.1':
     resolution: {integrity: sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww==}
     engines: {node: '>=22.0.0'}
@@ -3702,6 +3749,26 @@ packages:
   '@noble/hashes@2.4.0':
     resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
     engines: {node: '>= 20.19.0'}
+
+  '@openfeature/core@1.12.0':
+    resolution: {integrity: sha512-7PCPzyd1OC19begz30+CRknFB0ChtyaZUhk7YWrk+Bov1fpVw0HYkTXtoxxsvPfDZB9P9WsT7uixN+Z8f9+bcA==}
+
+  '@openfeature/react-sdk@1.4.1':
+    resolution: {integrity: sha512-xKpXBXVT0w9CIrhl6IzGkIuxmsqy7At+eYUW1XtaZbk+odKW424ZnmmjqiQMrbu31pfAhQrzww36QokTQaIf7g==}
+    peerDependencies:
+      '@openfeature/web-sdk': ^1.9.0
+      react: '>=16.8.0'
+
+  '@openfeature/server-sdk@1.23.0':
+    resolution: {integrity: sha512-JWeLvltJIV0AFgOfbw7hK9b9Rw/5wWq+RMhCIU9sJtAqarxr8hSPglG+JAGGhYdElAz3Qwe9W3ApWyPNkQEyqg==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@openfeature/core': ^1.12.0
+
+  '@openfeature/web-sdk@1.10.0':
+    resolution: {integrity: sha512-qf+JmJSnaslhegNwoDDLn2Cf72P6cIobuAQPUb61MSkzJOZuVLU6f9pv/90FlLcK6UDtp6od//xZHW712rBrmg==}
+    peerDependencies:
+      '@openfeature/core': ^1.12.0
 
   '@opentelemetry/api-logs@0.220.0':
     resolution: {integrity: sha512-CmVa4ImJ+ynfrPMNaAXHET6Bhb44SwzmfyVJFq9ni2jgXJR/l7C6gfVFddNmHP+ZOkP9cf4f9DBe68qVLTHc9w==}
@@ -12414,6 +12481,13 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
+  '@cloudflare/flagship@0.7.0(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))':
+    dependencies:
+      lru-cache: 11.5.3
+    optionalDependencies:
+      '@openfeature/server-sdk': 1.23.0(@openfeature/core@1.12.0)
+      '@openfeature/web-sdk': 1.10.0(@openfeature/core@1.12.0)
+
   '@cloudflare/kv-asset-handler@0.5.1': {}
 
   '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261119.1)':
@@ -13662,6 +13736,21 @@ snapshots:
   '@noble/hashes@1.8.0': {}
 
   '@noble/hashes@2.4.0': {}
+
+  '@openfeature/core@1.12.0': {}
+
+  '@openfeature/react-sdk@1.4.1(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))(react@19.3.1)':
+    dependencies:
+      '@openfeature/web-sdk': 1.10.0(@openfeature/core@1.12.0)
+      react: 19.3.1
+
+  '@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0)':
+    dependencies:
+      '@openfeature/core': 1.12.0
+
+  '@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0)':
+    dependencies:
+      '@openfeature/core': 1.12.0
 
   '@opentelemetry/api-logs@0.220.0':
     dependencies:
@@ -15188,11 +15277,16 @@ snapshots:
       '@capawesome/capacitor-app-update': 8.1.1(@capacitor/core@8.5.3)
       '@capawesome/capacitor-apple-sign-in': 0.1.4(@capacitor/core@8.5.3)
       '@capawesome/capacitor-google-sign-in': 0.1.4(@capacitor/core@8.5.3)
+      '@cloudflare/flagship': 0.7.0(@openfeature/server-sdk@1.23.0(@openfeature/core@1.12.0))(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))
       '@hono/zod-openapi': 1.6.3(hono@4.13.14)(zod@4.6.7)
       '@internationalized/date': 3.12.4
       '@lingui/core': 6.10.1(@babel/core@8.0.9)(babel-plugin-macros@3.1.0)
       '@lingui/react': 6.10.1(@babel/core@8.0.9)(babel-plugin-macros@3.1.0)(react@19.3.1)
       '@logtape/sentry': 2.4.2(@logtape/logtape@2.4.2)(@sentry/core@10.76.2)
+      '@openfeature/core': 1.12.0
+      '@openfeature/react-sdk': 1.4.1(@openfeature/web-sdk@1.10.0(@openfeature/core@1.12.0))(react@19.3.1)
+      '@openfeature/server-sdk': 1.23.0(@openfeature/core@1.12.0)
+      '@openfeature/web-sdk': 1.10.0(@openfeature/core@1.12.0)
       '@opentf/obj-diff': '@jsr/opentf__obj-diff@0.11.0'
       '@opentf/std': '@jsr/opentf__std@0.12.0'
       '@revenuecat/purchases-capacitor': 13.7.6(@capacitor/core@8.5.3)

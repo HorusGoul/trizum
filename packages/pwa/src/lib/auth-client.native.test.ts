@@ -5,6 +5,9 @@ import { Capacitor } from "@capacitor/core";
 import { SignInScope, type AppleSignInPlugin } from "@capawesome/capacitor-apple-sign-in";
 import { getAuthSettingsCallbackURL, signInWithSocialAuthAccount } from "./auth-client.ts";
 import { AUTH_PROVIDER_CONFIG } from "./authConfig.ts";
+import { rememberedSession } from "./authSession.ts";
+import { getFeatureFlagsSession } from "./featureFlags/featureFlagsState.ts";
+import { isRememberedSessionSignedOut } from "./rememberedAuthSession.ts";
 
 const initializeApple = vi.fn<AppleSignInPlugin["initialize"]>();
 const appleSignIn = vi.fn<AppleSignInPlugin["signIn"]>();
@@ -64,10 +67,36 @@ test.each(["https://trizum.app", "https://preview.example"])(
   },
 );
 
-test("does not submit a backend sign-in when native Apple authorization is cancelled", async () => {
-  appleSignIn.mockRejectedValue(new Error("Sign in was canceled."));
-  await expect(signInWithSocialAuthAccount("apple", undefined, apple)).rejects.toThrow(
-    "Sign in was canceled.",
+test("keeps the session pending while native Apple authorization is open and clears on cancel", async () => {
+  let rejectAppleSignIn!: (error: Error) => void;
+  appleSignIn.mockImplementation(
+    () =>
+      new Promise((_resolve, reject) => {
+        rejectAppleSignIn = reject;
+      }),
   );
+
+  const signInPromise = signInWithSocialAuthAccount("apple", undefined, apple);
+
+  await vi.waitFor(() => {
+    expect(appleSignIn).toHaveBeenCalledOnce();
+  });
+
+  const whileOpen = rememberedSession.getSnapshot();
+  expect(whileOpen.isSigningIn).toBe(true);
+  expect(isRememberedSessionSignedOut(whileOpen)).toBe(false);
+  expect(
+    getFeatureFlagsSession({
+      data: whileOpen.user ? { user: whileOpen.user } : null,
+      isSignedOut: isRememberedSessionSignedOut(whileOpen),
+    }),
+  ).toEqual({ sessionPending: true });
+
+  rejectAppleSignIn(new Error("Sign in was canceled."));
+  await expect(signInPromise).rejects.toThrow("Sign in was canceled.");
   expect(fetcher).not.toHaveBeenCalled();
+
+  const afterCancel = rememberedSession.getSnapshot();
+  expect(afterCancel.isSigningIn).toBe(false);
+  expect(isRememberedSessionSignedOut(afterCancel)).toBe(true);
 });
