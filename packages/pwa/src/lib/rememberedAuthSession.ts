@@ -10,6 +10,20 @@ interface RememberedSessionState {
   error: Error | null;
   isOffline: boolean;
   isResolved: boolean;
+  /**
+   * A sign-in request cleared the previous account and hasn't answered yet, so
+   * nobody is known to be signed in, but nobody is known to be signed out either.
+   */
+  isSigningIn: boolean;
+}
+
+/**
+ * Whether the account check finished and found nobody signed in. False while it
+ * is pending, skipped because the device is offline, failed, or a sign-in
+ * request is still in flight.
+ */
+export function isRememberedSessionSignedOut(state: RememberedSessionState) {
+  return !state.user && state.isResolved && !state.error && !state.isSigningIn;
 }
 
 /** Owns auth fetches and a remembered display identity, never server authorization. */
@@ -35,12 +49,15 @@ export function createRememberedAuthSession({
   // Explicit sign-out blocks even fresh reads until sign-in succeeds. A server null/401/403
   // only clears the identity, allowing subsequent reads to discover a valid session.
   let sessionReadsBlocked = false;
+  // A sign-in clears the previous token, and on native that notifies `clear` back; it must not end the sign-in.
+  let clearingTokenForSignIn = false;
 
   let state: RememberedSessionState = {
     user: restoreUser(),
     error: isOnline() ? null : new Error("Session network unavailable"),
     isOffline: !isOnline(),
     isResolved: false,
+    isSigningIn: false,
   };
 
   function restoreUser() {
@@ -82,15 +99,51 @@ export function createRememberedAuthSession({
     return requestId >= oldestAcceptedRequestId;
   }
 
-  function confirmUser(user: AuthSessionUser | null) {
+  function confirmUser(user: AuthSessionUser | null, { isSigningIn = false } = {}) {
     persist(user);
-    update({ user, error: null, isOffline: !isOnline(), isResolved: true });
+    update({ user, error: null, isOffline: !isOnline(), isResolved: true, isSigningIn });
   }
 
   function clear() {
+    if (clearingTokenForSignIn) return;
+
     invalidatePendingRequests();
     sessionReadsBlocked = true;
     confirmUser(null);
+  }
+
+  /** Clears the previous account, like `clear`, while a sign-in request decides the next one. */
+  function beginSignIn() {
+    invalidatePendingRequests();
+    sessionReadsBlocked = true;
+    confirmUser(null, { isSigningIn: true });
+  }
+
+  /**
+   * Starts a sign-in flow before any HTTP request is issued (for example, while
+   * a native Apple or Google account picker is open), clearing the prior token
+   * without letting that token-clear listener mark the user as signed out.
+   */
+  function startSignIn() {
+    beginSignIn();
+    clearingTokenForSignIn = true;
+
+    try {
+      clearToken();
+    } finally {
+      clearingTokenForSignIn = false;
+    }
+
+    const requestId = ++nextRequestId;
+
+    return {
+      cancel: () => endSignIn(requestId),
+    };
+  }
+
+  /** A sign-in request ended without confirming an account, so nobody is signed in. */
+  function endSignIn(requestId: number) {
+    if (isCurrent(requestId) && state.isSigningIn) update({ ...state, isSigningIn: false });
   }
 
   function recordFailure(requestId: number, status?: number) {
@@ -116,7 +169,16 @@ export function createRememberedAuthSession({
   const fetchAuth: typeof fetch = async (input, init) => {
     const operation = getAuthOperation(input);
 
-    if (operation === "sign-in" || operation === "sign-out") {
+    if (operation === "sign-in") {
+      beginSignIn();
+      clearingTokenForSignIn = true;
+
+      try {
+        clearToken();
+      } finally {
+        clearingTokenForSignIn = false;
+      }
+    } else if (operation === "sign-out") {
       clear();
       clearToken();
     }
@@ -128,6 +190,9 @@ export function createRememberedAuthSession({
       response = await fetchRequest(input, init);
     } catch (error) {
       if (operation === "session") recordFailure(requestId);
+
+      if (operation === "sign-in") endSignIn(requestId);
+
       throw error;
     }
 
@@ -135,6 +200,8 @@ export function createRememberedAuthSession({
 
     if (!response.ok) {
       if (operation === "session") recordFailure(requestId, response.status);
+
+      if (operation === "sign-in") endSignIn(requestId);
 
       return response;
     }
@@ -168,6 +235,8 @@ export function createRememberedAuthSession({
       // A malformed success body is not evidence that the user signed out.
       if (operation === "session") recordFailure(requestId, 502);
 
+      if (operation === "sign-in") endSignIn(requestId);
+
       return response;
     }
 
@@ -176,12 +245,15 @@ export function createRememberedAuthSession({
     if (operation === "sign-in" && !user) {
       // Magic-link requests and browser OAuth redirects finish authentication later.
       sessionReadsBlocked = false;
+      endSignIn(requestId);
 
       return response;
     }
 
     if (body !== null && !user) {
       recordFailure(requestId, 502);
+
+      if (operation === "sign-in") endSignIn(requestId);
 
       return response;
     }
@@ -215,7 +287,7 @@ export function createRememberedAuthSession({
     }
 
     sessionReadsBlocked = !user;
-    update({ user, error: null, isOffline: !isOnline(), isResolved: true });
+    update({ user, error: null, isOffline: !isOnline(), isResolved: true, isSigningIn: false });
 
     return Boolean(user);
   }
@@ -225,6 +297,7 @@ export function createRememberedAuthSession({
     subscribe,
     getSnapshot: () => state,
     clear,
+    startSignIn,
     connectivityChanged,
     storageChanged,
   };

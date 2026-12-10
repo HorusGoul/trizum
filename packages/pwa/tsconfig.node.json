@@ -4,12 +4,28 @@
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "..",
+    "outDir": "./node_modules/.tmp/tsconfig-node",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig-node/tsconfig.tsbuildinfo"
   },
   "include": [
     "vite.config.ts",
     "lingui.config.ts",
     "iconSprite.config.d.mts",
-    "../icon-sprite/src/vite.ts"
+    "../icon-sprite/src/vite.ts",
+    "../icon-sprite/src/index.ts",
+    "scripts/**/*.ts",
+    "src/lib/featureFlags/clientFlags.ts",
+    "src/lib/featureFlags/registry.ts",
+    "src/lib/featureFlags/serverFlags.ts",
+    "src/lib/featureFlags/flagshipConfig.ts",
+    "src/lib/featureFlags/flagshipStates.ts",
+    "src/lib/api/featureFlagsContract.ts",
+    "src/lib/appVersion.ts",
+    "src/lib/locales.ts"
   ]
 }

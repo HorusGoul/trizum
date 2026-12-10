@@ -1,0 +1,110 @@
+name: Flagship Preview Sync
+run-name: Create Flagship flags for ${{ github.event.workflow_run.display_title }}
+
+# Creates the Flagship flags a pull request adds, so its preview can evaluate
+# them. GitHub runs a `workflow_run` workflow from the default branch, never
+# from the PR, so a PR can't edit this job or the script it runs, even though
+# the PR's own workflow (PWA Preview) produces the flags it reads. The PR's
+# flags arrive only as JSON, which main's sync script validates again.
+#
+# Create-only: a flag main already declares and Flagship lacks is created
+# with main's state; changes the PR makes to existing flags are only reported
+# as deferred, and apply when the PR merges (flagship-sync.yml).
+# See packages/pwa/docs/cloudflare.md.
+on:
+  workflow_run:
+    workflows:
+      - PWA Preview
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  sync-preview-flags:
+    name: Create new Flagship flags (create-only)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    # Shares the `flagship-sync` group with main's sync and production deploys,
+    # so only one Flagship writer runs at a time; `queue: max` keeps every
+    # pending writer instead of dropping older ones.
+    concurrency:
+      group: flagship-sync
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out main's Flagship sync
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      # Until the sync merges, main has no script to apply the flags with, and
+      # a PR that predates it exports none.
+      - name: Check for main's Flagship sync and the PR's flags
+        id: trusted
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+
+          if [ ! -f packages/pwa/scripts/sync-flagship-flags.ts ]; then
+            echo "::notice::main has no Flagship sync yet, so no flags are created."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          artifacts="$(
+            gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/artifacts" --paginate \
+              --jq '.artifacts[] | select(.name == "flagship-desired-flags" and (.expired | not)) | .id'
+          )"
+
+          if [ -z "$artifacts" ]; then
+            echo "::notice::PWA Preview exported no Flagship flags, so none are created."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "available=true" >> "$GITHUB_OUTPUT"
+
+      # No dependency cache: the PR's jobs can write caches this run reads.
+      - uses: voidzero-dev/setup-vp@v1
+        if: steps.trusted.outputs.available == 'true'
+        with:
+          node-version-file: ".node-version"
+          cache: false
+
+      - name: Download the PR's desired flags
+        if: steps.trusted.outputs.available == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: flagship-desired-flags
+          path: ${{ runner.temp }}/flagship-desired-flags
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # CLOUDFLARE_FLAGSHIP_API_TOKEN, when set, is a token that can write
+      # Flagship but not deploy Workers.
+      - name: Create new Cloudflare Flagship flags
+        if: steps.trusted.outputs.available == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_FLAGSHIP_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          DESIRED_FLAGS: ${{ runner.temp }}/flagship-desired-flags/desired-flags.json
+        run: |
+          set -euo pipefail
+
+          vp run --filter @trizum/pwa flags:sync -- --create-only --desired-json "$DESIRED_FLAGS"

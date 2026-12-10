@@ -11,6 +11,8 @@ export interface ApiEnv {
   ASSETS: Fetcher;
   DB: D1Database;
   EMAIL: SendEmail;
+  /** Cloudflare Flagship; unset until the binding is configured, so every flag uses its default. */
+  FLAGS?: Flagship;
   SPYCAT?: Pick<Fetcher, "fetch">;
   MCP_ANALYTICS_ENABLED?: string;
   MCP_WRITE_LIMITER?: RateLimit;

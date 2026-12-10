@@ -13,6 +13,7 @@ import { ANALYTICS_PROXY_PATH } from "../src/lib/api/analyticsConfig";
 import { mcpRoute } from "./routes/mcp";
 import { exchangeRatesRoute } from "./routes/exchange-rates";
 import { appConfigRoute } from "./routes/app-config";
+import { featureFlagsRoute } from "./routes/feature-flags";
 
 export const app = new OpenAPIHono<ApiHonoEnv>();
 
@@ -57,6 +58,8 @@ app.on(["GET", "POST"], "/api/auth/*", (c) =>
 app.route("/api/app-config", appConfigRoute);
 
 app.route("/api/exchange-rates", exchangeRatesRoute);
+
+app.route("/api/flags", featureFlagsRoute);
 
 app.route("/api/cloud-sync", cloudSyncRoute);
 

@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-import { createRememberedAuthSession } from "./rememberedAuthSession";
+import { getFeatureFlagsSession } from "./featureFlags/featureFlagsState";
+import { createRememberedAuthSession, isRememberedSessionSignedOut } from "./rememberedAuthSession";
 
 const alice = { id: "alice", email: "alice@example.com", name: "Alice", emailVerified: true };
 const bob = { id: "bob", email: "bob@example.com", name: "Bob", emailVerified: true };
@@ -216,6 +217,97 @@ describe("remembered account continuity", () => {
     await oldRequest;
     expect(app.session.getSnapshot().user).toMatchObject(bob);
     expect(app.createSession().getSnapshot().user).toMatchObject(bob);
+  });
+
+  test("an in-flight sign-in is not a confirmed sign-out, so flags keep waiting for it", async () => {
+    const app = setup();
+    await app.signIn();
+
+    const flagsSession = () => {
+      const state = app.session.getSnapshot();
+
+      return getFeatureFlagsSession({
+        data: state.user ? { user: state.user } : null,
+        isSignedOut: isRememberedSessionSignedOut(state),
+      });
+    };
+
+    const signInResponse = deferredResponse();
+    app.fetchMock.mockReturnValueOnce(signInResponse.promise);
+    const signingIn = app.request("sign-in/email");
+
+    expect(app.session.getSnapshot().user).toBeNull();
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: true });
+
+    signInResponse.resolve(Response.json({ user: bob }));
+    await signingIn;
+    expect(flagsSession()).toEqual({ userId: "bob", sessionPending: false });
+
+    // A sign-in that fails leaves nobody signed in, which flags can then evaluate for.
+    app.fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    await app.request("sign-in/email");
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: false });
+
+    // So does an explicit sign-out, even before its request answers.
+    app.fetchMock.mockResolvedValueOnce(Response.json({ user: alice }));
+    await app.request("sign-in/email");
+    expect(flagsSession()).toEqual({ userId: "alice", sessionPending: false });
+    const signOutResponse = deferredResponse();
+    app.fetchMock.mockReturnValueOnce(signOutResponse.promise);
+    const signingOut = app.request("sign-out");
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: false });
+    signOutResponse.resolve(Response.json({ success: true }));
+    await signingOut;
+  });
+
+  test("clearing the native token during sign-in does not end the sign-in", async () => {
+    const app = setup();
+    await app.signIn();
+    // In the app, clearing the native token notifies `clear`, as `authSession.ts` subscribes it.
+    app.clearToken.mockImplementation(() => app.session.clear());
+
+    const states: boolean[] = [];
+
+    const unsubscribe = app.session.subscribe(() => {
+      states.push(app.session.getSnapshot().isSigningIn);
+    });
+
+    const flagsSession = () => {
+      const state = app.session.getSnapshot();
+
+      return getFeatureFlagsSession({
+        data: state.user ? { user: state.user } : null,
+        isSignedOut: isRememberedSessionSignedOut(state),
+      });
+    };
+
+    const signInResponse = deferredResponse();
+    app.fetchMock.mockReturnValueOnce(signInResponse.promise);
+    const signingIn = app.request("sign-in/email");
+
+    expect(app.clearToken).toHaveBeenCalledOnce();
+    expect(app.session.getSnapshot().isSigningIn).toBe(true);
+    expect(isRememberedSessionSignedOut(app.session.getSnapshot())).toBe(false);
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: true });
+    // No subscriber ever saw the sign-in end before its request answered.
+    expect(states).toEqual([true]);
+
+    signInResponse.resolve(Response.json({ user: bob }));
+    await signingIn;
+    expect(flagsSession()).toEqual({ userId: "bob", sessionPending: false });
+
+    // A failed sign-in still ends it, leaving nobody signed in.
+    app.fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const failing = app.request("sign-in/email");
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: true });
+    await failing;
+    expect(flagsSession()).toEqual({ userId: undefined, sessionPending: false });
+
+    // Outside a sign-in, a native token clear still signs out.
+    await app.signIn();
+    app.session.clear();
+    expect(isRememberedSessionSignedOut(app.session.getSnapshot())).toBe(true);
+    unsubscribe();
   });
 
   test("failed account switching cannot restore the previous cached account", async () => {

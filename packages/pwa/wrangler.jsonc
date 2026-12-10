@@ -35,6 +35,12 @@
   "send_email": [{ "name": "EMAIL" }],
   "ai": { "binding": "AI" },
   "images": { "binding": "IMAGES" },
+  "flagship": [
+    {
+      "binding": "FLAGS",
+      "app_id": "c97c000e-bdbe-43d8-a6a0-279aff17c780",
+    },
+  ],
   "ratelimits": [
     {
       "name": "RECEIPT_RATE_LIMITER",
