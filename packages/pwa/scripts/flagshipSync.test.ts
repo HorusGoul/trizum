@@ -86,7 +86,11 @@ interface RecordedRequest {
   url: string;
   authorization: string | null;
   body: RemoteFlagshipFlag | undefined;
+  /** The raw JSON body of a `PATCH`, exactly as sent. */
+  patch?: unknown;
 }
+
+const flagPatchSchema = z.strictObject({ metadata: z.record(z.string(), z.json()) });
 
 /**
  * An in-memory Flagship flags API. It serves `pageSize` flags per page,
@@ -120,11 +124,14 @@ function createFakeFlagship(
         ? remoteFlagshipFlagSchema.parse(await request.json())
         : undefined;
 
+    const patch: unknown = method === "PATCH" ? await request.json() : undefined;
+
     requests.push({
       method,
       url: url.toString(),
       authorization: request.headers.get("authorization"),
       body,
+      patch,
     });
 
     const key = decodeURIComponent(url.pathname.split("/flags/")[1] ?? "");
@@ -171,6 +178,19 @@ function createFakeFlagship(
       flags.set(key, body);
 
       return respond({ success: true, result: body });
+    }
+
+    if (method === "PATCH") {
+      const existing = flags.get(key);
+
+      const changed = remoteFlagshipFlagSchema.parse({
+        ...existing,
+        ...flagPatchSchema.parse(patch),
+      });
+
+      flags.set(key, changed);
+
+      return respond({ success: true, result: changed });
     }
 
     flags.delete(key);
@@ -615,6 +635,30 @@ describe("runFlagshipSync", () => {
     expect(second.plan.actions).toContainEqual({ type: "orphan", key: "theme", managed: false });
     expect(fake.flags.has("theme")).toBe(true);
     expect(fake.requests.some((request) => request.method === "DELETE")).toBe(false);
+  });
+
+  test("keeps a dashboard flag's own preview metadata when updating it", async () => {
+    const fake = createFakeFlagship(
+      syncedRemote().map((flag) =>
+        flag.key === "theme"
+          ? { ...flag, description: "Old.", metadata: { scope: "client", preview: "sales-demo" } }
+          : flag,
+      ),
+    );
+
+    const result = await sync(fake, NORMAL);
+
+    expect(result.plan.actions).toContainEqual(
+      expect.objectContaining({ type: "update", key: "theme", changes: ["description"] }),
+    );
+    expect(fake.flags.get("theme")).toMatchObject({
+      description: "Theme.",
+      metadata: { scope: "client", preview: "sales-demo" },
+    });
+
+    const again = await sync(fake, NORMAL);
+
+    expect(again.plan.actions).toContainEqual({ type: "unchanged", key: "theme" });
   });
 
   test("keeps managedBy on flags it created when updating them", async () => {
@@ -1129,6 +1173,486 @@ describe("pull request previews", () => {
     });
 
     expect(fake.flags.size).toBe(0);
+  });
+});
+
+describe("draft preview flags", () => {
+  const released = defineFeatureFlags({
+    released: { type: "boolean", defaultValue: false, description: "Released." },
+  });
+
+  const mainBefore = { client: released, server: defineFeatureFlags({}) };
+
+  const withNumberDraft = {
+    client: released,
+    server: defineFeatureFlags({
+      draftLimit: { type: "number", defaultValue: 5, description: "Draft." },
+    }),
+  };
+
+  const withObjectDraft = {
+    client: released,
+    server: defineFeatureFlags({
+      draftLimit: {
+        type: "object",
+        schema: z.object({ perMinute: z.number() }),
+        defaultValue: { perMinute: 5 },
+        description: "Draft.",
+      },
+    }),
+  };
+
+  const desiredOf = (registries: FeatureFlagRegistries) =>
+    buildDesiredFlagshipFlags(registries, defineFlagshipFlagStates(registries, {}));
+
+  const releasedOnMain = desiredOf(mainBefore);
+  const mainTrusted = new Map(releasedOnMain.map((flag) => [flag.key, flag]));
+  const managed = { managedBy: "trizum-flagship-sync" } as const;
+
+  function remoteReleased() {
+    return remoteFlag({
+      key: "released",
+      description: "Released.",
+      default_variation: "off",
+      variations: { off: false, on: true },
+      metadata: { ...managed, scope: "client" },
+    });
+  }
+
+  /** The number draft an earlier preview of the PR created. */
+  function numberDraft(overrides: Partial<RemoteFlagshipFlag> = {}) {
+    return remoteFlag({
+      key: "draftLimit",
+      description: "Draft.",
+      default_variation: "default",
+      variations: { default: 5 },
+      metadata: { ...managed, scope: "server", preview: true },
+      ...overrides,
+    });
+  }
+
+  function run(
+    fake: ReturnType<typeof createFakeFlagship>,
+    desired: ReturnType<typeof desiredOf>,
+    options: FlagshipSyncOptions,
+    {
+      trustedForCreate,
+      dryRun = false,
+    }: { trustedForCreate?: typeof mainTrusted; dryRun?: boolean } = {},
+  ) {
+    return runFlagshipSync({
+      client: createFlagshipApiClient({
+        accountId: ACCOUNT_ID,
+        appId: APP_ID,
+        apiToken: API_TOKEN,
+        fetch: fake.fetch,
+      }),
+      desired,
+      options,
+      dryRun,
+      trustedForCreate,
+    });
+  }
+
+  const preview = (
+    fake: ReturnType<typeof createFakeFlagship>,
+    registries: FeatureFlagRegistries,
+  ) => run(fake, desiredOf(registries), CREATE_ONLY, { trustedForCreate: mainTrusted });
+
+  test("a preview marks the flags it creates for keys main doesn't declare as drafts", async () => {
+    const fake = createFakeFlagship([]);
+
+    await preview(fake, withNumberDraft);
+
+    expect(fake.flags.get("draftLimit")?.metadata).toEqual({
+      ...managed,
+      scope: "server",
+      preview: true,
+    });
+    expect(fake.flags.get("released")?.metadata).toEqual({ ...managed, scope: "client" });
+
+    // Another run of the same preview leaves the draft alone.
+    const again = await preview(fake, withNumberDraft);
+
+    expect(again.plan.actions).toContainEqual({ type: "unchanged", key: "draftLimit" });
+    expect(fake.flags.get("draftLimit")?.metadata?.preview).toBe(true);
+  });
+
+  test("a preview recreates its draft when the PR changes the draft's type", async () => {
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()]);
+
+    const dryRun = await run(fake, desiredOf(withObjectDraft), CREATE_ONLY, {
+      trustedForCreate: mainTrusted,
+      dryRun: true,
+    });
+
+    expect(formatFlagshipSyncSummary(dryRun, true)).toContain(
+      "± draftLimit: would recreate draft preview flag (was number)",
+    );
+    expect(fake.requests.map(({ method }) => method)).toEqual(["GET"]);
+
+    const result = await preview(fake, withObjectDraft);
+
+    expect(result.plan.conflicts).toEqual([]);
+    expect(result.plan.actions).toContainEqual(
+      expect.objectContaining({ type: "recreate", key: "draftLimit", previousType: "number" }),
+    );
+    expect(fake.requests.slice(1).map(({ method }) => method)).toEqual([
+      "GET",
+      "GET",
+      "DELETE",
+      "POST",
+    ]);
+    expect(fake.flags.get("draftLimit")).toMatchObject({
+      variations: { default: { perMinute: 5 } },
+      metadata: { ...managed, scope: "server", preview: true },
+    });
+    expect(formatFlagshipSyncSummary(result, false)).toContain(
+      "± draftLimit: recreated draft preview flag (was number)",
+    );
+  });
+
+  test("main promotes a draft of the right type, keeping other metadata", async () => {
+    const fake = createFakeFlagship([
+      remoteReleased(),
+      numberDraft({ metadata: { ...managed, scope: "server", preview: true, note: "Ask Ana." } }),
+    ]);
+
+    const result = await run(fake, desiredOf(withNumberDraft), NORMAL);
+
+    expect(result.plan.actions).toContainEqual({
+      type: "update",
+      key: "draftLimit",
+      flag: expect.anything(),
+      changes: ["metadata"],
+    });
+    expect(fake.flags.get("draftLimit")?.metadata).toEqual({
+      ...managed,
+      scope: "server",
+      note: "Ask Ana.",
+    });
+
+    const again = await run(fake, desiredOf(withNumberDraft), NORMAL);
+
+    expect(again.plan.actions.every(({ type }) => type === "unchanged")).toBe(true);
+  });
+
+  test("main recreates a draft of another type without blocking other flags", async () => {
+    const fake = createFakeFlagship([
+      remoteReleased(),
+      numberDraft(),
+      remoteFlag({ key: "orphan", metadata: { ...managed, scope: "client" } }),
+    ]);
+
+    const desired = buildDesiredFlagshipFlags(
+      withObjectDraft,
+      defineFlagshipFlagStates(withObjectDraft, { released: { default_variation: "on" } }),
+    );
+
+    const result = await run(fake, desired, NORMAL);
+
+    expect(result.plan.conflicts).toEqual([]);
+    expect(fake.flags.get("released")?.default_variation).toBe("on");
+    expect(fake.flags.get("draftLimit")).toMatchObject({
+      variations: { default: { perMinute: 5 } },
+      metadata: { ...managed, scope: "server" },
+    });
+    expect(fake.flags.get("draftLimit")?.metadata).not.toHaveProperty("preview");
+    expect(formatFlagshipSyncSummary(result, false)).toContain(
+      "± draftLimit: recreated draft preview flag (was number), promoted",
+    );
+  });
+
+  test("a production deploy promotes a draft without rolling back main's state", async () => {
+    // main has changed the draft since the release being deployed declared it.
+    const onMain = numberDraft({
+      enabled: false,
+      variations: { default: 5, large: 50 },
+      default_variation: "large",
+      rules: [
+        {
+          priority: 1,
+          conditions: [{ attribute: "platform", operator: "equals", value: "ios" }],
+          serve_variation: "default",
+        },
+      ],
+      metadata: { ...managed, scope: "server", preview: true, note: "Ask Ana." },
+    });
+
+    const fake = createFakeFlagship([remoteReleased(), onMain]);
+
+    const result = await run(fake, desiredOf(withNumberDraft), CREATE_ONLY);
+
+    expect(result.plan.actions).toContainEqual({
+      type: "promote",
+      key: "draftLimit",
+      metadata: { ...managed, scope: "server", note: "Ask Ana." },
+    });
+    expect(fake.flags.get("draftLimit")).toEqual({
+      ...onMain,
+      metadata: { ...managed, scope: "server", note: "Ask Ana." },
+    });
+    expect(fake.flags.get("released")).toEqual(remoteReleased());
+    expect(formatFlagshipSyncSummary(result, false)).toContain(
+      "~ draftLimit: promoted draft preview flag (metadata only)",
+    );
+
+    // Only the metadata is sent, never a full replace.
+    const writes = fake.requests.filter(({ method }) => method !== "GET");
+
+    expect(writes).toEqual([
+      expect.objectContaining({ method: "PATCH", url: `${FLAGS_URL}/draftLimit` }),
+    ]);
+    expect(writes[0]?.patch).toEqual({
+      metadata: { ...managed, scope: "server", note: "Ask Ana." },
+    });
+  });
+
+  test("a production promotion never overwrites a rule or variation main adds right before it", async () => {
+    const rule = {
+      priority: 1,
+      conditions: [{ attribute: "platform", operator: "equals", value: "ios" }],
+      serve_variation: "large",
+    };
+
+    let added = false;
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()]);
+
+    // main's sync adds a rule and a variation after the promotion's re-read,
+    // right before its write.
+    const fetch: typeof globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init);
+
+      if (request.method === "PATCH" && !added) {
+        added = true;
+        const current = fake.flags.get("draftLimit");
+
+        if (current) {
+          fake.flags.set("draftLimit", {
+            ...current,
+            variations: { ...current.variations, large: 50 },
+            rules: [rule],
+          });
+        }
+      }
+
+      return fake.fetch(request);
+    };
+
+    await run({ ...fake, fetch }, desiredOf(withNumberDraft), CREATE_ONLY);
+
+    expect(added).toBe(true);
+    expect(fake.requests.some(({ method }) => method === "PUT")).toBe(false);
+    expect(fake.requests.find(({ method }) => method === "PATCH")?.patch).toEqual({
+      metadata: { ...managed, scope: "server" },
+    });
+    expect(fake.flags.get("draftLimit")).toEqual(
+      numberDraft({
+        variations: { default: 5, large: 50 },
+        rules: [rule],
+        metadata: { ...managed, scope: "server" },
+      }),
+    );
+  });
+
+  test("a production promotion creates a draft deleted before it, and re-plans one promoted since", async () => {
+    const gone = createFakeFlagship([remoteReleased(), numberDraft()], {
+      afterList: (flags) => {
+        flags.delete("draftLimit");
+      },
+    });
+
+    const created = await run(gone, desiredOf(withNumberDraft), CREATE_ONLY);
+
+    expect(created.plan.actions).toContainEqual(
+      expect.objectContaining({ type: "create", key: "draftLimit" }),
+    );
+    expect(gone.flags.get("draftLimit")?.metadata).toEqual({ ...managed, scope: "server" });
+
+    const promoted = createFakeFlagship([remoteReleased(), numberDraft()], {
+      afterList: (flags) => {
+        flags.set(
+          "draftLimit",
+          numberDraft({ enabled: false, metadata: { ...managed, scope: "server" } }),
+        );
+      },
+    });
+
+    const result = await run(promoted, desiredOf(withNumberDraft), CREATE_ONLY);
+
+    expect(result.plan.actions).toContainEqual({
+      type: "deferred-update",
+      key: "draftLimit",
+      changes: ["enabled"],
+    });
+    expect(promoted.requests.some(({ method }) => method !== "GET")).toBe(false);
+  });
+
+  test("a production deploy re-reads a draft before promoting it", async () => {
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()], {
+      afterList: (flags) => {
+        flags.set("draftLimit", numberDraft({ enabled: false }));
+      },
+    });
+
+    await run(fake, desiredOf(withNumberDraft), CREATE_ONLY);
+
+    expect(fake.flags.get("draftLimit")).toEqual(
+      numberDraft({ enabled: false, metadata: { ...managed, scope: "server" } }),
+    );
+  });
+
+  test("a production deploy recreates a draft of another type as a released flag", async () => {
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()]);
+
+    const result = await run(fake, desiredOf(withObjectDraft), CREATE_ONLY);
+
+    expect(result.plan.conflicts).toEqual([]);
+    expect(fake.flags.get("draftLimit")).toMatchObject({
+      variations: { default: { perMinute: 5 } },
+      metadata: { ...managed, scope: "server" },
+    });
+    expect(fake.flags.get("draftLimit")?.metadata).not.toHaveProperty("preview");
+  });
+
+  test("never deletes a draft promoted between the listing and its recreate", async () => {
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()], {
+      afterList: (flags) => {
+        flags.set("draftLimit", numberDraft({ metadata: { ...managed, scope: "server" } }));
+      },
+    });
+
+    const result = await run(fake, desiredOf(withObjectDraft), NORMAL);
+
+    expect(result.plan.conflicts).toEqual([
+      { type: "type-mismatch", key: "draftLimit", expected: "object", actual: "number" },
+    ]);
+    expect(fake.requests.some(({ method }) => method === "DELETE")).toBe(false);
+    expect(fake.flags.get("draftLimit")?.variations).toEqual({ default: 5 });
+  });
+
+  /** The object draft another PR's preview creates for the same key. */
+  function objectDraft() {
+    return remoteFlag({
+      key: "draftLimit",
+      description: "Draft.",
+      default_variation: "default",
+      variations: { default: { perMinute: 5 } },
+      metadata: { ...managed, scope: "server", preview: true },
+    });
+  }
+
+  test("main recreates a draft of another type created between its listing and its create", async () => {
+    const fake = createFakeFlagship([remoteReleased()], {
+      afterList: (flags) => {
+        flags.set("draftLimit", objectDraft());
+      },
+    });
+
+    const result = await run(fake, desiredOf(withNumberDraft), NORMAL);
+
+    expect(result.plan.conflicts).toEqual([]);
+    expect(result.plan.actions).toContainEqual(
+      expect.objectContaining({ type: "recreate", key: "draftLimit", previousType: "object" }),
+    );
+    expect(
+      fake.requests
+        .filter(({ method, url }) => method !== "GET" || url === `${FLAGS_URL}/draftLimit`)
+        .map(({ method }) => method),
+    ).toEqual(["POST", "GET", "DELETE", "POST"]);
+    expect(fake.flags.get("draftLimit")).toMatchObject({
+      variations: { default: 5 },
+      metadata: { ...managed, scope: "server" },
+    });
+    expect(fake.flags.get("draftLimit")?.metadata).not.toHaveProperty("preview");
+  });
+
+  test("main reports a conflict when a draft of another type reappears after recreating one it raced", async () => {
+    let deletes = 0;
+
+    const fake = createFakeFlagship([remoteReleased()], {
+      afterList: (flags) => {
+        flags.set("draftLimit", objectDraft());
+      },
+    });
+
+    const fetch: typeof globalThis.fetch = async (input, init) => {
+      const response = await fake.fetch(input, init);
+
+      if (new Request(input, init).method === "DELETE") {
+        deletes++;
+        fake.flags.set("draftLimit", objectDraft());
+      }
+
+      return response;
+    };
+
+    const result = await run({ ...fake, fetch }, desiredOf(withNumberDraft), NORMAL);
+
+    expect(result.plan.conflicts).toEqual([
+      { type: "type-mismatch", key: "draftLimit", expected: "number", actual: "object" },
+    ]);
+    expect(deletes).toBe(1);
+    expect(fake.flags.get("draftLimit")?.variations).toEqual({ default: { perMinute: 5 } });
+  });
+
+  test("a draft of another type that reappears after its recreate is a conflict", async () => {
+    let deletes = 0;
+    const fake = createFakeFlagship([remoteReleased(), numberDraft()]);
+
+    const fetch: typeof globalThis.fetch = async (input, init) => {
+      const response = await fake.fetch(input, init);
+
+      // Another preview creates the number draft again right after the delete.
+      if (new Request(input, init).method === "DELETE" && deletes++ === 0) {
+        fake.flags.set("draftLimit", numberDraft());
+      }
+
+      return response;
+    };
+
+    const result = await run({ ...fake, fetch }, desiredOf(withObjectDraft), NORMAL);
+
+    expect(result.plan.conflicts).toEqual([
+      { type: "type-mismatch", key: "draftLimit", expected: "object", actual: "number" },
+    ]);
+    expect(deletes).toBe(1);
+  });
+
+  test("keeps the type-mismatch guard for released, dashboard, and main-declared flags", () => {
+    const desired = desiredOf(withObjectDraft);
+
+    const conflict = {
+      type: "type-mismatch",
+      key: "draftLimit",
+      expected: "object",
+      actual: "number",
+    };
+
+    // Promoted: main or a production deploy released it.
+    expect(
+      planFlagshipSync(
+        desired,
+        [numberDraft({ metadata: { ...managed, scope: "server" } })],
+        NORMAL,
+      ).conflicts,
+    ).toEqual([conflict]);
+
+    // Created in the dashboard, even with a preview marker.
+    expect(
+      planFlagshipSync(
+        desired,
+        [numberDraft({ metadata: { scope: "server", preview: true } })],
+        NORMAL,
+      ).conflicts,
+    ).toEqual([conflict]);
+
+    // A preview never replaces a key main declares, even a draft.
+    const mainDeclares = new Map(desiredOf(withNumberDraft).map((flag) => [flag.key, flag]));
+
+    expect(planFlagshipSync(desired, [numberDraft()], CREATE_ONLY, mainDeclares).conflicts).toEqual(
+      [conflict],
+    );
   });
 });
 

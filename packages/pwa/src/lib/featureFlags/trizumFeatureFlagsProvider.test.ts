@@ -152,6 +152,63 @@ describe("TrizumFeatureFlagsProvider", () => {
     expect(client.getStringValue("checkoutCopy", "control")).toBe("control");
   });
 
+  test("retries once when a refresh asks to and the identical request it joined fails", async () => {
+    const worker = createDeferredWorker();
+    const provider = createProvider({ evaluate: worker.evaluate });
+    const { client } = await register(provider, signedOut);
+    const initial = provider.refresh(signedOut);
+
+    expect(worker.requests).toHaveLength(1);
+
+    const joined = provider.refresh(signedOut);
+    const retried = provider.refresh(signedOut, { retryOnInFlightFailure: true });
+    const retriedAgain = provider.refresh(signedOut, { retryOnInFlightFailure: true });
+
+    expect(worker.requests).toHaveLength(1);
+
+    worker.requests[0]?.reject(new Error("offline"));
+    await Promise.all([initial, joined]);
+    await vi.waitFor(() => expect(worker.requests).toHaveLength(2));
+
+    worker.requests[1]?.resolve({ userId: null, flags: { newBalances: { value: true } } });
+    await Promise.all([retried, retriedAgain]);
+
+    expect(worker.requests).toHaveLength(2);
+    expect(client.getBooleanValue("newBalances", false)).toBe(true);
+  });
+
+  test("doesn't retry a joined request that succeeds, or one superseded or closed", async () => {
+    const worker = createDeferredWorker();
+    const provider = createProvider({ evaluate: worker.evaluate });
+
+    await register(provider, signedOut);
+
+    const initial = provider.refresh(signedOut);
+    const succeeded = provider.refresh(signedOut, { retryOnInFlightFailure: true });
+
+    worker.requests[0]?.resolve({ userId: null, flags: {} });
+    await Promise.all([initial, succeeded]);
+    expect(worker.requests).toHaveLength(1);
+
+    // A newer refresh for another context supersedes the failed one.
+    const superseded = provider.refresh(alice);
+    const waiting = provider.refresh(alice, { retryOnInFlightFailure: true });
+
+    expect(worker.requests).toHaveLength(2);
+    void provider.refresh(bob);
+    worker.requests[1]?.reject(new Error("offline"));
+    await Promise.all([superseded, waiting]);
+    expect(worker.requests).toHaveLength(3);
+
+    // Closing stops a pending retry.
+    const closing = provider.refresh(bob, { retryOnInFlightFailure: true });
+
+    await provider.onClose();
+    worker.requests[2]?.reject(new Error("offline"));
+    await closing;
+    expect(worker.requests).toHaveLength(3);
+  });
+
   test("hydrates synchronously from the cache before any request", async () => {
     const { storage } = createStorage({
       [ALICE_CACHE_KEY]: cachedSnapshot({

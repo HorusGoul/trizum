@@ -249,6 +249,19 @@ delete re-reads it and skips a flag that is gone or no longer tagged
   its registry default on the preview until this workflow finishes, usually
   within a minute.
 
+  A flag a preview creates for a key `main` doesn't declare is a **draft**,
+  tagged `preview: true` next to `managedBy`. No release reads a draft, so its
+  type can still change: when a later push changes the type of the PR's new
+  flag, the preview deletes and recreates the draft instead of failing on a
+  type mismatch. `main`'s sync recreates a draft of another type the same way,
+  so an abandoned draft never blocks it. Merging promotes the draft:
+  `main`'s sync drops the `preview` marker along with its other changes, and a
+  production deploy of a ref that declares it drops only the marker, keeping
+  the flag's current state. Before deleting a draft, the sync reads it again
+  and leaves it alone if it was promoted in the meantime. A promoted flag, a
+  flag created in the dashboard, and, in a preview, any key `main` declares
+  keep the type-mismatch guard.
+
   By default, every Flagship sync and preview job falls back to
   `CLOUDFLARE_API_TOKEN` when the optional dedicated secrets are unset. For
   strict isolation of Flagship write credentials from same-repository PRs:
@@ -265,12 +278,14 @@ delete re-reads it and skips a flag that is gone or no longer tagged
      `flagship-preview-sync.yml` and to `sync` (and `dry-run`, unless you store
      a read-only `CLOUDFLARE_FLAGSHIP_READ_API_TOKEN` separately) in
      `flagship-sync.yml`.
-  3. Also store `CLOUDFLARE_FLAGSHIP_API_TOKEN` in the `pwa-production`
-     environment for `pwa-production-deploy.yml`, keeping `pwa-production`
-     eligible for both `@trizum/pwa@*` and `@trizum/mcp@*` release tags (plus
-     `main` for manual `workflow_dispatch` runs). Do not restrict
-     `pwa-production` to `main` alone, or tag-triggered production releases in
-     `release.yml` will be blocked.
+  3. For `sync-flags` in `pwa-production-deploy.yml`, create a separate
+     environment (for example `flagship-deploy`) holding
+     `CLOUDFLARE_FLAGSHIP_API_TOKEN`, eligible for `@trizum/pwa@*` and
+     `@trizum/mcp@*` release tags plus `main` (for manual `workflow_dispatch`
+     runs), and attach `environment: flagship-deploy` to `sync-flags`. Keep
+     `pwa-production` exclusively on the `deploy` job (eligible for both
+     release tag patterns plus `main`) so `sync-flags` never records a
+     `pwa-production` deployment before the build succeeds.
 
   Setting `CLOUDFLARE_PREVIEW_API_TOKEN` to a Wrangler-only deploy token (with
   no Flagship write access) is also recommended to narrow preview permissions;
@@ -282,18 +297,30 @@ delete re-reads it and skips a flag that is gone or no longer tagged
   ([`flagship-sync.yml`](../../../.github/workflows/flagship-sync.yml)) when the
   flag files change. It applies the full state, so a PR that only edits
   `flagshipStates.ts` turns a flag on, changes its default, or updates its rules
-  without a PWA build or Worker deploy. Only one writing run executes at a
-  time, and GitHub keeps at most one more pending, replacing an older pending
-  run with a newer one, so a burst of merges may not run once per merge.
-  Nothing is lost: every writing run checks out `main`'s head when it starts,
-  not the commit that triggered it, so the last run applies the latest state,
-  and re-running an old run never restores an older one.
-- **Production deploys** run the create-only sync before `wrangler deploy`, so
-  every flag the deployed ref reads exists. They never change existing flags,
-  so deploying an older ref can't roll back state merged to `main` after it.
+  without a PWA build or Worker deploy. Every run checks out `main`'s head
+  when it starts, not the commit that triggered it, so the last run applies
+  the latest state, and re-running an old run never restores an older one.
+- **Production deploys** run the create-only sync in the `sync-flags` job of
+  [`pwa-production-deploy.yml`](../../../.github/workflows/pwa-production-deploy.yml),
+  before the `deploy` job runs `wrangler deploy`, so
+  every flag the deployed ref reads exists. They never change the state of
+  existing flags, so deploying an older ref can't roll back state merged to
+  `main` after it; they only promote drafts the ref declares, or recreate a
+  draft whose type the ref changed.
   A ref whose `wrangler.jsonc` has no `FLAGS` Flagship binding reads no flags
   and skips this step; a ref with the binding fails the deploy if its sync
   script is missing or fails.
+
+Every job that writes Flagship (`sync` in `flagship-sync.yml`,
+`sync-preview-flags` in `flagship-preview-sync.yml`, and `sync-flags` in
+`pwa-production-deploy.yml`) joins the same `flagship-sync` concurrency group
+with `cancel-in-progress: false` and `queue: max`. Only one Flagship writer runs
+at a time, and every pending writer waits its turn in order instead of GitHub
+dropping an older pending run when a newer one queues, so a preview's
+create-only run or a production deploy's sync is never discarded by a later
+`main` sync, and two writers never interleave their reads and writes. The
+production deploy workflow also keeps its own workflow-level `pwa-production`
+group, which serializes it with PWA production migrations.
 
 Run the sync locally with a token in `CLOUDFLARE_API_TOKEN`:
 
@@ -319,11 +346,13 @@ runs with a Cloudflare token:
 - `check-ref` runs first, with no secret and no concurrency group. It compares
   the ref to exactly `refs/heads/main` in the shell, because GitHub's `==` is
   case-insensitive, and fails any other ref at once, so a ref like
-  `refs/heads/Main` never receives a token or replaces a pending sync. To
+  `refs/heads/Main` never receives a token or joins the `flagship-sync`
+  group. To
   preview another branch's flag changes, open a PR (Flagship Preview Sync
   reports them as deferred) or run `flags:sync:dry-run` locally.
 - `sync` runs on a merge to `main`, or a manual non-dry run on `main`. It is
-  the only job in the `flagship-sync` concurrency group, and uses
+  this workflow's only job in the shared `flagship-sync` concurrency group,
+  and uses
   `CLOUDFLARE_FLAGSHIP_API_TOKEN` when set, and `CLOUDFLARE_API_TOKEN`
   otherwise.
 - A manual dry run runs `dry-run`, in a group of its own, against `main`'s

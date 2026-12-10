@@ -67,8 +67,30 @@ export interface FlagshipFlagInput {
   readonly metadata: FlagshipMetadata;
 }
 
+/**
+ * The body of a partial update (`PATCH`). Only `metadata` is ever sent, so a
+ * promotion never touches the state, variations, or rules another writer may
+ * have changed since the flag was read.
+ */
+export interface FlagshipFlagPatch {
+  readonly metadata: FlagshipMetadata;
+}
+
+/**
+ * Metadata marking a draft: a flag a pull request preview created for a key
+ * `main` doesn't declare yet. Nothing released reads a draft, so a later
+ * preview or `main` may recreate it with another type. `main`'s sync, or a
+ * production deploy, promotes it by dropping the marker; from then on a type
+ * change is a conflict like any other.
+ */
+export const FLAGSHIP_PREVIEW_METADATA_KEY = "preview";
+
 export interface FlagshipSyncOptions {
-  /** Create missing flags only; report changes to existing ones as deferred. */
+  /**
+   * Create missing flags, recreate a draft whose type changed, and, outside a
+   * preview, promote drafts with a metadata-only `PATCH`; report other changes
+   * to existing flags as deferred.
+   */
   readonly createOnly: boolean;
   /** Delete flags this sync created that are no longer in the registries. */
   readonly prune: boolean;
@@ -92,9 +114,25 @@ export type FlagshipSyncAction =
       readonly changes: readonly FlagshipManagedField[];
     }
   | {
+      /**
+       * Promotes a draft by dropping only its draft marker, with a
+       * metadata-only `PATCH`, so the flag's state stays exactly as it is.
+       */
+      readonly type: "promote";
+      readonly key: string;
+      readonly metadata: FlagshipMetadata;
+    }
+  | {
       readonly type: "deferred-update";
       readonly key: string;
       readonly changes: readonly FlagshipManagedField[];
+    }
+  | {
+      /** Deletes a draft whose type changed and creates it again with the new one. */
+      readonly type: "recreate";
+      readonly key: string;
+      readonly previousType: string;
+      readonly flag: FlagshipFlagInput;
     }
   | { readonly type: "unchanged"; readonly key: string }
   | { readonly type: "orphan"; readonly key: string; readonly managed: boolean }
@@ -127,6 +165,13 @@ export type FlagshipTrustedFlags = ReadonlyMap<string, DesiredFlagshipFlag>;
  * created, with their `trustedForCreate` spec when it has one; changed ones are
  * updated, or deferred with `createOnly`; remote flags not in code are deleted
  * with `prune` when this sync manages them, and reported as orphans otherwise.
+ *
+ * A preview (`trustedForCreate` given) marks the flags it creates for keys
+ * `main` doesn't declare as drafts. A draft whose type changed is recreated
+ * rather than reported as a mismatch, unless `main` declares its key; outside
+ * a preview, a draft of the right type is promoted. Under `createOnly` that
+ * promotion keeps the flag's remote state and only drops the marker, so an
+ * older release never rolls back `main`'s.
  */
 export function planFlagshipSync(
   desired: readonly DesiredFlagshipFlag[],
@@ -177,29 +222,56 @@ function planFlag(
   options: FlagshipSyncOptions,
   trustedForCreate: FlagshipTrustedFlags | undefined,
 ): FlagshipSyncAction | FlagshipTypeMismatch {
-  if (!existing) {
-    const created = trustedForCreate?.get(flag.key) ?? flag;
+  const isPreview = trustedForCreate !== undefined;
 
-    return { type: "create", key: flag.key, flag: toFlagInput(created, undefined) };
+  if (!existing) {
+    const trusted = trustedForCreate?.get(flag.key);
+    const draft = isPreview && trusted === undefined;
+
+    return { type: "create", key: flag.key, flag: toFlagInput(trusted ?? flag, undefined, draft) };
   }
 
   const actual = inferVariationType(existing.variations);
+  const draft = isDraftFlag(existing);
 
   if (actual !== flag.type) {
+    // A key main declares may be released, so its type is never replaced.
+    if (draft && !trustedForCreate?.has(flag.key)) {
+      return {
+        type: "recreate",
+        key: flag.key,
+        previousType: actual,
+        flag: toFlagInput(flag, existing, isPreview),
+      };
+    }
+
     return { type: "type-mismatch", key: flag.key, expected: flag.type, actual };
   }
 
+  const promote = draft && !isPreview;
+
+  if (options.createOnly && promote) {
+    return { type: "promote", key: flag.key, metadata: toPromotedMetadata(existing) };
+  }
+
   const changes = diffManagedFields(flag, existing);
+
+  if (promote && !changes.includes("metadata")) changes.push("metadata");
 
   if (changes.length === 0) return { type: "unchanged", key: flag.key };
 
   if (options.createOnly) return { type: "deferred-update", key: flag.key, changes };
 
-  return { type: "update", key: flag.key, flag: toFlagInput(flag, existing), changes };
+  return { type: "update", key: flag.key, flag: toFlagInput(flag, existing, false), changes };
 }
 
 function isManagedFlag(flag: RemoteFlagshipFlag) {
   return flag.metadata?.managedBy === FLAGSHIP_MANAGED_BY;
+}
+
+/** A flag a preview created for a key `main` didn't declare, not promoted since. */
+function isDraftFlag(flag: RemoteFlagshipFlag) {
+  return isManagedFlag(flag) && flag.metadata?.[FLAGSHIP_PREVIEW_METADATA_KEY] === true;
 }
 
 /** A remote flag not in code: deleted with `prune` when this sync created it. */
@@ -213,7 +285,9 @@ function planOrphan(flag: RemoteFlagshipFlag, options: FlagshipSyncOptions): Fla
 
 export function assertCompatibleOptions(options: FlagshipSyncOptions) {
   if (options.createOnly && options.prune) {
-    throw new Error("--create-only and --prune can't be combined: previews never delete flags");
+    throw new Error(
+      "--create-only and --prune can't be combined: --create-only never prunes orphan flags",
+    );
   }
 }
 
@@ -264,15 +338,27 @@ function managedMetadata(
 }
 
 /**
- * The full body for a create or replace. Remote metadata keys the sync doesn't
- * own are kept, so a `PUT` never drops a note added in the dashboard. Throws
- * when the merged metadata breaks Flagship's limits.
+ * The full body for a create or replace, marked as a draft when `draft`.
+ * Remote metadata keys the sync doesn't own are kept, so a `PUT` or a
+ * recreate never drops a note added in the dashboard. Only a draft's own
+ * marker is dropped: a `preview` key on a flag that isn't a draft, such as a
+ * dashboard note, is kept like any other. Throws when the merged metadata
+ * breaks Flagship's limits.
  */
 function toFlagInput(
   flag: DesiredFlagshipFlag,
   existing: RemoteFlagshipFlag | undefined,
+  draft: boolean,
 ): FlagshipFlagInput {
-  const metadata = { ...existing?.metadata, ...managedMetadata(flag, existing) };
+  const existingDraft = existing !== undefined && isDraftFlag(existing);
+  // A recreated flag is created again, so it takes all of the managed metadata.
+  const managed = existingDraft ? flag.metadata : managedMetadata(flag, existing);
+  const kept = existingDraft ? withoutDraftMarker(existing.metadata) : existing?.metadata;
+
+  const metadata = Object.fromEntries([
+    ...Object.entries({ ...kept, ...managed }),
+    ...(draft ? [[FLAGSHIP_PREVIEW_METADATA_KEY, true] as const] : []),
+  ]);
 
   assertValidFlagshipMetadata(flag.key, metadata);
 
@@ -285,6 +371,21 @@ function toFlagInput(
     rules: flag.rules,
     metadata,
   };
+}
+
+/** A draft's metadata, promoted: only the draft marker is dropped. */
+function toPromotedMetadata(existing: RemoteFlagshipFlag): FlagshipMetadata {
+  const metadata = withoutDraftMarker(existing.metadata);
+
+  assertValidFlagshipMetadata(existing.key, metadata);
+
+  return metadata;
+}
+
+function withoutDraftMarker(metadata: FlagshipMetadata | null | undefined): FlagshipMetadata {
+  return Object.fromEntries(
+    Object.entries(metadata ?? {}).filter(([name]) => name !== FLAGSHIP_PREVIEW_METADATA_KEY),
+  );
 }
 
 function diffManagedFields(
@@ -399,6 +500,8 @@ export interface FlagshipApiClient {
   getFlag(key: string): Promise<RemoteFlagshipFlag | undefined>;
   createFlag(flag: FlagshipFlagInput): Promise<void>;
   updateFlag(key: string, flag: FlagshipFlagInput): Promise<void>;
+  /** Changes only the fields in `patch`, leaving every other field as Flagship has it. */
+  patchFlag(key: string, patch: FlagshipFlagPatch): Promise<void>;
   deleteFlag(key: string): Promise<void>;
 }
 
@@ -456,7 +559,10 @@ export function createFlagshipApiClient({
     return redactSecret(text, apiToken);
   }
 
-  function toRequestInit(method: string, body: FlagshipFlagInput | undefined): RequestInit {
+  function toRequestInit(
+    method: string,
+    body: FlagshipFlagInput | FlagshipFlagPatch | undefined,
+  ): RequestInit {
     const headers = new Headers({ Authorization: `Bearer ${apiToken}` });
 
     if (!body) return { method, headers };
@@ -466,7 +572,11 @@ export function createFlagshipApiClient({
     return { method, headers, body: JSON.stringify(body) };
   }
 
-  async function request(method: string, path: string, body?: FlagshipFlagInput) {
+  async function request(
+    method: string,
+    path: string,
+    body?: FlagshipFlagInput | FlagshipFlagPatch,
+  ) {
     const label = `${method} ${path.split("?")[0]}`;
     let response: Response;
 
@@ -579,6 +689,9 @@ export function createFlagshipApiClient({
     async updateFlag(key, flag) {
       await request("PUT", `${flagsPath}/${encodeURIComponent(key)}`, flag);
     },
+    async patchFlag(key, { metadata }) {
+      await request("PATCH", `${flagsPath}/${encodeURIComponent(key)}`, { metadata });
+    },
     async deleteFlag(key) {
       try {
         await request("DELETE", `${flagsPath}/${encodeURIComponent(key)}`);
@@ -618,6 +731,18 @@ export interface FlagshipSyncResult {
  * - An update reads the flag right before its `PUT`, keeping metadata added
  *   since the list, and skips the write when nothing differs any more. If the
  *   flag is gone (`404`), it is created instead, with the same `409` handling.
+ * - A promotion under `createOnly` reads the draft right before writing, and
+ *   sends a `PATCH` with only its metadata, minus the draft marker, so a rule
+ *   or variation another writer added since is never overwritten. If the flag
+ *   is gone it is created; if it is no longer a draft of the right type it is
+ *   planned again.
+ * - A recreate reads the draft right before its `DELETE`, and plans it again
+ *   unless it is still a draft of another type: a draft promoted since is
+ *   never deleted. The create that follows has the same `409` handling, except
+ *   that a draft of another type found then is a conflict, not another recreate.
+ *   A first create's `409` that finds a draft of another type recreates it
+ *   once, so another PR's abandoned draft created after the list never blocks
+ *   `main`.
  * - A delete reads the flag right before its `DELETE`, and skips flags already
  *   gone or no longer tagged as managed by this sync.
  *
@@ -648,13 +773,25 @@ export async function runFlagshipSync({
   const actions = new Map(plan.actions.map((action) => [action.key, action]));
   const conflicts = [...plan.conflicts];
 
-  /** Records the outcome of a re-planned flag, writing it if it needs a write. */
-  async function settle(flag: DesiredFlagshipFlag, fresh: RemoteFlagshipFlag | undefined) {
+  /**
+   * Records the outcome of a re-planned flag, writing it if it needs a write.
+   * Without `allowRecreate`, a draft of another type is a conflict.
+   */
+  async function settle(
+    flag: DesiredFlagshipFlag,
+    fresh: RemoteFlagshipFlag | undefined,
+    { allowRecreate = true }: { allowRecreate?: boolean } = {},
+  ) {
     const planned = planFlag(flag, fresh, options, trustedForCreate);
 
-    if (planned.type === "type-mismatch") {
+    if (planned.type === "type-mismatch" || (planned.type === "recreate" && !allowRecreate)) {
       actions.delete(flag.key);
-      conflicts.push(planned);
+      conflicts.push({
+        type: "type-mismatch",
+        key: flag.key,
+        expected: flag.type,
+        actual: planned.type === "recreate" ? planned.previousType : planned.actual,
+      });
 
       return;
     }
@@ -665,6 +802,15 @@ export async function runFlagshipSync({
       await createWithConflictHandling(planned);
     } else if (planned.type === "update") {
       await client.updateFlag(planned.key, planned.flag);
+    } else if (planned.type === "promote") {
+      await client.patchFlag(planned.key, { metadata: planned.metadata });
+    } else if (planned.type === "recreate") {
+      await client.deleteFlag(planned.key);
+      // A draft of another type that reappears after the delete is a conflict, so this never loops.
+      await createWithConflictHandling(
+        { type: "create", key: planned.key, flag: planned.flag },
+        { allowRecreate: false },
+      );
     }
   }
 
@@ -672,10 +818,13 @@ export async function runFlagshipSync({
    * Creates a flag. On a `409`, re-reads it and plans it again; when the
    * competing flag is already gone by then (`404`), retries the create once.
    * A `409` on the retry means the key keeps flipping between taken and free,
-   * so it fails the sync even if the flag exists by now.
+   * so it fails the sync even if the flag exists by now. With `allowRecreate`,
+   * a draft of another type found on a `409` is recreated once; without it,
+   * that draft is a conflict.
    */
   async function createWithConflictHandling(
     action: Extract<FlagshipSyncAction, { type: "create" }>,
+    { allowRecreate = true }: { allowRecreate?: boolean } = {},
   ) {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -690,9 +839,10 @@ export async function runFlagshipSync({
 
         const fresh = await client.getFlag(action.key);
 
-        // `settle` only creates when the flag is missing, so this never loops.
+        // `settle` only creates when the flag is missing, and its recreate never
+        // recreates again, so this never loops.
         if (fresh) {
-          await settle(desiredFlag(desiredByKey, action.key), fresh);
+          await settle(desiredFlag(desiredByKey, action.key), fresh, { allowRecreate });
 
           return;
         }
@@ -700,7 +850,7 @@ export async function runFlagshipSync({
     }
   }
 
-  for (const type of ["create", "update", "delete"] as const) {
+  for (const type of ["create", "recreate", "update", "promote", "delete"] as const) {
     for (const action of plan.actions) {
       if (action.type !== type) continue;
 
@@ -709,7 +859,9 @@ export async function runFlagshipSync({
           await createWithConflictHandling(action);
           break;
 
+        case "recreate":
         case "update":
+        case "promote":
           await settle(desiredFlag(desiredByKey, action.key), await client.getFlag(action.key));
           break;
         case "delete": {
@@ -758,6 +910,16 @@ export function formatFlagshipSyncSummary({ plan, applied }: FlagshipSyncResult,
           `~ ${action.key}: ${verb("updated", "would update")} ${action.changes.join(", ")}`,
         );
         break;
+      case "recreate":
+        lines.push(
+          `± ${action.key}: ${verb("recreated", "would recreate")} draft preview flag (was ${action.previousType})${action.flag.metadata[FLAGSHIP_PREVIEW_METADATA_KEY] === true ? "" : ", promoted"}`,
+        );
+        break;
+      case "promote":
+        lines.push(
+          `~ ${action.key}: ${verb("promoted", "would promote")} draft preview flag (metadata only)`,
+        );
+        break;
       case "deferred-update":
         lines.push(
           `~ ${action.key}: would update ${action.changes.join(", ")} on merge to main (deferred)`,
@@ -785,7 +947,7 @@ export function formatFlagshipSyncSummary({ plan, applied }: FlagshipSyncResult,
   const prefix = dryRun ? "Dry run: " : "";
 
   lines.push(
-    `${prefix}${count("create")} created, ${count("update")} updated, ${count("deferred-update")} deferred, ${count("unchanged")} unchanged, ${count("orphan")} orphaned, ${count("delete")} deleted, ${plan.conflicts.length} type mismatches${applied || dryRun ? "" : " (nothing written)"}`,
+    `${prefix}${count("create")} created, ${count("recreate")} recreated, ${count("update")} updated, ${count("promote")} promoted, ${count("deferred-update")} deferred, ${count("unchanged")} unchanged, ${count("orphan")} orphaned, ${count("delete")} deleted, ${plan.conflicts.length} type mismatches${applied || dryRun ? "" : " (nothing written)"}`,
   );
 
   return lines.join("\n");
@@ -883,8 +1045,12 @@ export const FLAGSHIP_SYNC_USAGE = `Usage: sync-flagship-flags [--dry-run] [--cr
 Syncs the feature flag registries and flagshipStates.ts to Cloudflare Flagship.
 
   --dry-run                List remote flags and print the plan without writing.
-  --create-only            Create missing flags; report changes to existing ones as
-                           deferred. Pull request previews use this.
+  --create-only            Create missing flags, recreate a sync-owned draft preview
+                           flag whose type changed, and promote sync-owned draft
+                           flags (dropping only the draft marker) unless
+                           --desired-json is given; report other changes to
+                           existing flags as deferred. Pull request previews and
+                           production deploys use this.
   --prune                  Delete flags this sync created that are no longer in code.
   --export-desired <path>  Validate the desired flags and write them to <path> as
                            JSON. Needs no token and never contacts Cloudflare.

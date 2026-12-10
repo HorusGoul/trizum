@@ -133,6 +133,19 @@ interface InFlightRequest {
   sequence: number;
   controller: AbortController;
   promise: Promise<void>;
+  /** The request failed, so its snapshot is still the one from before it. */
+  failed: boolean;
+}
+
+export interface FeatureFlagsRefreshOptions {
+  /** Keeps a snapshot fetched for the same context less than this long ago. */
+  maxAgeMs?: number;
+  /**
+   * When an identical request is already out and then fails, refreshes once
+   * more after it, unless a newer refresh or `onClose` came first. For a signal
+   * that the network is back, which an earlier offline request can't see.
+   */
+  retryOnInFlightFailure?: boolean;
 }
 
 /**
@@ -198,6 +211,15 @@ export class TrizumFeatureFlagsProvider implements Provider {
     this.#now = now;
   }
 
+  /** Cancels the refresh in flight, so nothing it or a retry fetches lands after closing. */
+  onClose(): Promise<void> {
+    this.#sequence++;
+    this.#inFlight?.controller.abort();
+    this.#inFlight = undefined;
+
+    return Promise.resolve();
+  }
+
   /** Switches snapshots at once and refreshes in the background, so flags never wait on the network. */
   onContextChange(_oldContext: EvaluationContext, newContext: EvaluationContext): void {
     void this.refresh(newContext);
@@ -227,8 +249,13 @@ export class TrizumFeatureFlagsProvider implements Provider {
    * Asks the Worker for the flags of `context`. A newer refresh cancels an older
    * one and an identical one joins it. With `maxAgeMs`, a snapshot fetched for
    * the same context that recently is kept. Failures keep the current snapshot.
+   * With `retryOnInFlightFailure`, an identical refresh that is still out and
+   * then fails is retried once.
    */
-  refresh(rawContext: EvaluationContext, { maxAgeMs = 0 }: { maxAgeMs?: number } = {}) {
+  refresh(
+    rawContext: EvaluationContext,
+    { maxAgeMs = 0, retryOnInFlightFailure = false }: FeatureFlagsRefreshOptions = {},
+  ): Promise<void> {
     const context = featureFlagsAppContextSchema.parse(rawContext);
 
     this.#activeContext = context;
@@ -254,7 +281,18 @@ export class TrizumFeatureFlagsProvider implements Provider {
     const request = this.#buildRequest(context, target);
     const key = JSON.stringify([target.key, request]);
 
-    if (this.#inFlight?.key === key) return this.#inFlight.promise;
+    const pending = this.#inFlight;
+
+    if (pending?.key === key) {
+      if (!retryOnInFlightFailure) return pending.promise;
+
+      return pending.promise.then(() => {
+        // Only one retry: the first waiter's refresh bumps the sequence, so later ones skip.
+        if (!pending.failed || this.#sequence !== pending.sequence) return;
+
+        return this.refresh(this.#activeContext ?? rawContext, { maxAgeMs });
+      });
+    }
 
     const refreshedAt = this.#lastRefreshedAt.get(key);
 
@@ -268,7 +306,15 @@ export class TrizumFeatureFlagsProvider implements Provider {
     const controller = new AbortController();
     const expectedUserId = context.userId ?? null;
 
-    const promise = this.#request(request, controller)
+    const inFlight: InFlightRequest = {
+      key,
+      sequence,
+      controller,
+      promise: Promise.resolve(),
+      failed: false,
+    };
+
+    inFlight.promise = this.#request(request, controller)
       .then((response) => {
         // A privacy signal that turned on while the request was out erases the device key now.
         this.#retireAnonymousTargetingUnderPrivacySignal(this.#activeContext ?? context);
@@ -298,6 +344,7 @@ export class TrizumFeatureFlagsProvider implements Provider {
         this.#apply(target, response);
       })
       .catch((error) => {
+        inFlight.failed = true;
         this.#retireAnonymousTargetingUnderPrivacySignal(this.#activeContext ?? context);
 
         if (sequence !== this.#sequence) return;
@@ -309,9 +356,9 @@ export class TrizumFeatureFlagsProvider implements Provider {
         if (this.#inFlight?.sequence === sequence) this.#inFlight = undefined;
       });
 
-    this.#inFlight = { key, sequence, controller, promise };
+    this.#inFlight = inFlight;
 
-    return promise;
+    return inFlight.promise;
   }
 
   async #request(request: FeatureFlagsRequest, controller: AbortController) {

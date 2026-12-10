@@ -256,11 +256,31 @@ export function FeatureFlagsBoundary({
   useEffect(() => {
     if (!(provider instanceof TrizumFeatureFlagsProvider)) return;
 
-    return listenForForeground(() => {
+    const refresh = () => {
       void provider.refresh(OpenFeature.getContext(domain), {
         maxAgeMs: foregroundRefreshIntervalMs,
       });
-    });
+    };
+
+    // An offline request may still be out when the network returns; retry once it fails.
+    const refreshOnline = () => {
+      void provider.refresh(OpenFeature.getContext(domain), {
+        maxAgeMs: foregroundRefreshIntervalMs,
+        retryOnInFlightFailure: true,
+      });
+    };
+
+    const stopListeningForForeground = listenForForeground(refresh);
+
+    if (typeof window === "undefined") return stopListeningForForeground;
+
+    // Flags that failed to load offline would otherwise wait for the next foreground.
+    window.addEventListener("online", refreshOnline);
+
+    return () => {
+      stopListeningForForeground();
+      window.removeEventListener("online", refreshOnline);
+    };
   }, [domain, foregroundRefreshIntervalMs, listenForForeground, provider]);
 
   // Nothing is bound until the first layout effect, which renders the children before paint.

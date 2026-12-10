@@ -428,7 +428,7 @@ describe("feature flags Worker route", () => {
     });
   });
 
-  test("serves defaults for missing, disabled, and wrongly typed flags", async () => {
+  test("serves defaults for missing and wrongly typed flags, and disabled flags' variation", async () => {
     const { binding } = createFakeFlagship({
       newBalances: { value: "yes", variant: "on" },
       checkoutCopy: { value: "treatment", variant: "b", reason: "DISABLED" },
@@ -439,13 +439,82 @@ describe("feature flags Worker route", () => {
 
     expect(flags).toEqual({
       newBalances: { value: false, reason: "ERROR", errorCode: "TYPE_MISMATCH" },
-      checkoutCopy: { value: "control", reason: "DISABLED" },
+      checkoutCopy: { value: "treatment", variant: "b", reason: "DISABLED" },
       syncBatchSize: { value: 10, reason: "ERROR", errorCode: "TYPE_MISMATCH" },
       receiptLimits: {
         value: { perMinute: 1, models: ["base"] },
         reason: "ERROR",
         errorCode: "FLAG_NOT_FOUND",
       },
+    });
+  });
+
+  test("serves a disabled flag's default variation over the registry default", async () => {
+    const registry = defineFeatureFlags({
+      killSwitch: { type: "boolean", defaultValue: true, description: "On unless disabled." },
+    });
+
+    const { binding } = createFakeFlagship({
+      killSwitch: { value: false, variant: "off", reason: "DISABLED" },
+    });
+
+    expect(
+      await createFeatureFlagEvaluator(binding).evaluateAll(registry, { authenticated: false }),
+    ).toEqual({ killSwitch: { value: false, variant: "off", reason: "DISABLED" } });
+  });
+
+  test("validates a disabled flag's variation like any other value", async () => {
+    const { binding } = createFakeFlagship({
+      ...allFlagsOn,
+      newBalances: { value: "off", variant: "off", reason: "DISABLED" },
+      receiptLimits: { value: { perMinute: "5" }, variant: "off", reason: "DISABLED" },
+      syncBatchSize: { value: 0, variant: 7, reason: "DISABLED" },
+    });
+
+    const { flags } = await readFlags(await postFlags({ env: { FLAGS: binding } }));
+
+    expect(flags).toEqual({
+      newBalances: { value: false, reason: "ERROR", errorCode: "TYPE_MISMATCH" },
+      checkoutCopy: { value: "treatment", variant: "b", reason: "SPLIT" },
+      syncBatchSize: { value: 10, reason: "ERROR", errorCode: "PARSE_ERROR" },
+      receiptLimits: {
+        value: { perMinute: 1, models: ["base"] },
+        reason: "ERROR",
+        errorCode: "TYPE_MISMATCH",
+      },
+    });
+  });
+
+  test("serves the registry default for a disabled flag without a value", async () => {
+    const { binding } = createFakeFlagship({
+      ...allFlagsOn,
+      checkoutCopy: { value: undefined, reason: "DISABLED" },
+    });
+
+    const { flags } = await readFlags(await postFlags({ env: { FLAGS: binding } }));
+
+    expect(flags.checkoutCopy).toEqual({ value: "control", reason: "DISABLED" });
+  });
+
+  test("keeps concurrent disabled evaluations on one binding apart", async () => {
+    const registry = defineFeatureFlags({
+      first: { type: "string", defaultValue: "default", description: "Disabled." },
+      second: { type: "string", defaultValue: "default", description: "Disabled." },
+      third: { type: "string", defaultValue: "default", description: "Enabled." },
+    });
+
+    const { binding } = createFakeFlagship({
+      first: { value: "first-off", variant: "a", reason: "DISABLED" },
+      second: { value: "second-off", variant: "b", reason: "DISABLED" },
+      third: { value: "on", variant: "c", reason: "STATIC" },
+    });
+
+    expect(
+      await createFeatureFlagEvaluator(binding).evaluateAll(registry, { authenticated: false }),
+    ).toEqual({
+      first: { value: "first-off", variant: "a", reason: "DISABLED" },
+      second: { value: "second-off", variant: "b", reason: "DISABLED" },
+      third: { value: "on", variant: "c", reason: "STATIC" },
     });
   });
 

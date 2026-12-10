@@ -4,6 +4,8 @@ import {
   assertValidFlagshipMetadata,
   buildDesiredFlagshipFlags,
   defineFlagshipFlagStates,
+  parseDesiredFlagshipFlags,
+  serializeDesiredFlagshipFlags,
 } from "./flagshipConfig.ts";
 import { featureFlagRegistries, flagshipFlagStates } from "./flagshipStates.ts";
 import { defineFeatureFlags, type FeatureFlagJson } from "./registry.ts";
@@ -229,6 +231,85 @@ describe("Flagship limits", () => {
     );
   });
 
+  const invalidOperands: Array<[string, FeatureFlagJson]> = [
+    ["equals", ["ES", "US"]],
+    ["equals", { code: "ES" }],
+    ["not_equals", ["ES"]],
+    ["contains", { code: "ES" }],
+    ["starts_with", ["E"]],
+    ["ends_with", { code: "S" }],
+    ["greater_than", ["1"]],
+    ["less_than_or_equals", { version: 1 }],
+    ["greater_than_or_equals", null],
+    ["has", { code: "ES" }],
+    ["not_has", ["ES"]],
+    ["in", "ES"],
+    ["in", [{ code: "ES" }]],
+    ["not_in", [["ES"]]],
+  ];
+
+  const validOperands: Array<[string, FeatureFlagJson]> = [
+    ["equals", "ES"],
+    ["not_equals", null],
+    ["contains", "S"],
+    ["greater_than", 10],
+    ["less_than", "2026-01-01T00:00:00Z"],
+    ["has", "admin"],
+    ["in", ["ES", "US", 1, true, null]],
+    ["not_in", []],
+  ];
+
+  test.each(invalidOperands)("rejects a %s condition on %j when exported", (operator, value) => {
+    expect(() => withRules(condition("country", operator, value))).toThrow(
+      "not a valid Flagship rule",
+    );
+  });
+
+  test.each(validOperands)("accepts a %s condition on %j when exported", (operator, value) => {
+    expect(() => withRules(condition("country", operator, value))).not.toThrow();
+  });
+
+  /** A desired-flags file whose only rule has `value` as its operand, as untrusted code could write. */
+  function desiredWithOperand(operator: string, value: FeatureFlagJson) {
+    const desired = buildDesiredFlagshipFlags(
+      registries,
+      defineFlagshipFlagStates(registries, {
+        newBalances: {
+          rules: [
+            {
+              conditions: [{ attribute: "country", operator: "equals", value: "ES" }],
+              serve_variation: "on",
+            },
+          ],
+        },
+      }),
+    );
+
+    return JSON.stringify({
+      ...JSON.parse(serializeDesiredFlagshipFlags([])),
+      flags: desired.map((flag) =>
+        flag.key === "newBalances"
+          ? {
+              ...flag,
+              rules: [
+                { ...flag.rules[0], conditions: [{ attribute: "country", operator, value }] },
+              ],
+            }
+          : flag,
+      ),
+    });
+  }
+
+  test.each(invalidOperands)("rejects a %s condition on %j when imported", (operator, value) => {
+    expect(() => parseDesiredFlagshipFlags(desiredWithOperand(operator, value))).toThrow(
+      "Desired flags are not valid",
+    );
+  });
+
+  test.each(validOperands)("accepts a %s condition on %j when imported", (operator, value) => {
+    expect(() => parseDesiredFlagshipFlags(desiredWithOperand(operator, value))).not.toThrow();
+  });
+
   test("limits condition and rollout attributes to 1-64 characters", () => {
     expect(() => withRules(condition("a".repeat(64), "equals", 1))).not.toThrow();
     expect(() => withRules(condition("a".repeat(65), "equals", 1))).toThrow(
@@ -351,7 +432,8 @@ describe("Flagship limits", () => {
           newBalances: {
             rules: [
               {
-                conditions: [{ attribute: "plan", operator: "equals", value }],
+                // SAFETY: Untyped config can pass an object operand the types forbid.
+                conditions: [{ attribute: "plan", operator: "equals", value: value as never }],
                 serve_variation: "on",
               },
             ],

@@ -226,6 +226,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  vi.unstubAllGlobals();
 });
 
 describe("FeatureFlagsProvider", () => {
@@ -393,6 +394,121 @@ describe("FeatureFlagsProvider", () => {
       worker.pending[1]?.({ userId: null, flags: { syncBatchSize: { value: 99 } } }),
     );
     expect(rendered().syncBatchSize).toBe(99);
+  });
+
+  test("refreshes flags that failed offline once the browser is back online", async () => {
+    let online = false;
+    let requests = 0;
+
+    const harness = createHarness({
+      evaluate: async () => {
+        requests += 1;
+
+        if (!online) throw new TypeError("Failed to fetch");
+
+        return { userId: null, flags: { syncBatchSize: { value: 99 } } };
+      },
+    });
+
+    await harness.render({});
+    expect(requests).toBe(1);
+    expect(rendered().syncBatchSize).toBe(10);
+
+    // The auth client also revalidates its session when the browser comes back online.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () => Response.json(null)),
+    );
+    online = true;
+    await act(async () => window.dispatchEvent(new Event("online")));
+
+    expect(requests).toBe(2);
+    expect(rendered().syncBatchSize).toBe(99);
+  });
+
+  describe("when the browser comes back online while an offline request is still out", () => {
+    /** A Worker whose requests each wait for the test to resolve or reject them. */
+    function createSettlableWorker() {
+      const pending: Array<{
+        resolve: (response: FeatureFlagsResponse) => void;
+        reject: (error: Error) => void;
+      }> = [];
+
+      const evaluate: EvaluateFeatureFlags = () =>
+        new Promise((resolve, reject) => {
+          pending.push({ resolve, reject });
+        });
+
+      return { evaluate, pending };
+    }
+
+    function stubAuthRevalidation() {
+      // The auth client also revalidates its session when the browser comes back online.
+      vi.stubGlobal(
+        "fetch",
+        vi.fn<typeof fetch>(async () => Response.json(null)),
+      );
+    }
+
+    test("retries once after the offline request fails", async () => {
+      const worker = createSettlableWorker();
+      const harness = createHarness({ evaluate: worker.evaluate });
+
+      await harness.render({});
+      expect(worker.pending).toHaveLength(1);
+
+      stubAuthRevalidation();
+      await act(async () => window.dispatchEvent(new Event("online")));
+      // The identical request is still out, so the event joins it.
+      expect(worker.pending).toHaveLength(1);
+
+      await act(async () => worker.pending[0]?.reject(new TypeError("Failed to fetch")));
+      expect(worker.pending).toHaveLength(2);
+
+      await act(async () =>
+        worker.pending[1]?.resolve({ userId: null, flags: { syncBatchSize: { value: 99 } } }),
+      );
+      expect(rendered().syncBatchSize).toBe(99);
+      expect(worker.pending).toHaveLength(2);
+    });
+
+    test("doesn't retry when the offline request succeeds after all", async () => {
+      const worker = createSettlableWorker();
+      const harness = createHarness({ evaluate: worker.evaluate });
+
+      await harness.render({});
+      stubAuthRevalidation();
+      await act(async () => window.dispatchEvent(new Event("online")));
+
+      await act(async () =>
+        worker.pending[0]?.resolve({ userId: null, flags: { syncBatchSize: { value: 42 } } }),
+      );
+
+      expect(worker.pending).toHaveLength(1);
+      expect(rendered().syncBatchSize).toBe(42);
+    });
+
+    test("retries only once for several online events", async () => {
+      const worker = createSettlableWorker();
+      const harness = createHarness({ evaluate: worker.evaluate });
+
+      await harness.render({});
+      stubAuthRevalidation();
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("online"));
+      });
+      expect(worker.pending).toHaveLength(1);
+
+      await act(async () => worker.pending[0]?.reject(new TypeError("Failed to fetch")));
+      expect(worker.pending).toHaveLength(2);
+
+      await act(async () =>
+        worker.pending[1]?.resolve({ userId: null, flags: { syncBatchSize: { value: 99 } } }),
+      );
+      expect(worker.pending).toHaveLength(2);
+      expect(rendered().syncBatchSize).toBe(99);
+    });
   });
 
   test("accepts a standard OpenFeature provider for tests and development", async () => {

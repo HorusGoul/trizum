@@ -127,14 +127,17 @@ export function jsonByteLength(value: FeatureFlagJson) {
   return new TextEncoder().encode(JSON.stringify(value)).byteLength;
 }
 
+/** A scalar a condition compares a context attribute with. */
+export type FlagshipConditionScalar = string | number | boolean | null;
+
 /**
- * Matches one context attribute. `in` and `not_in` take a list; `has` and
- * `not_has` take a scalar.
+ * Matches one context attribute. `in` and `not_in` take a list of scalars;
+ * every other operator takes one scalar, and the comparisons a non-null one.
  */
 export interface FlagshipAttributeCondition {
   readonly attribute: string;
   readonly operator: FlagshipOperator;
-  readonly value: FeatureFlagJson;
+  readonly value: FlagshipConditionScalar | readonly FlagshipConditionScalar[];
 }
 
 /** Matches when all (`AND`) or any (`OR`) of its clauses match. */
@@ -172,23 +175,35 @@ export interface FlagshipRule extends FlagshipRuleInput {
 
 const tooLongConditionStringSchema = z.string().min(MAX_CONDITION_STRING_LENGTH + 1);
 
+const LIST_OPERATORS: ReadonlySet<FlagshipOperator> = new Set(["in", "not_in"]);
+
+const COMPARISON_OPERATORS: ReadonlySet<FlagshipOperator> = new Set([
+  "greater_than",
+  "less_than",
+  "greater_than_or_equals",
+  "less_than_or_equals",
+]);
+
+const flagshipConditionScalarSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
+// Flagship never matches an operand of the wrong shape, so a rule with one would silently serve nobody.
 const flagshipAttributeConditionSchema = z
   .strictObject({
     attribute: flagshipAttributeSchema,
     operator: z.enum(FLAGSHIP_OPERATORS),
-    value: z.json(),
+    value: z.union([flagshipConditionScalarSchema, z.array(flagshipConditionScalarSchema)]),
   })
   .refine(
-    (condition) =>
-      (condition.operator !== "in" && condition.operator !== "not_in") ||
-      Array.isArray(condition.value),
-    { message: "`in` and `not_in` conditions need a list value" },
+    (condition) => LIST_OPERATORS.has(condition.operator) === Array.isArray(condition.value),
+    {
+      message: "`in` and `not_in` conditions need a list of scalars, and other operators a scalar",
+    },
   )
   .refine(
-    (condition) =>
-      (condition.operator !== "has" && condition.operator !== "not_has") ||
-      !(condition.value instanceof Object),
-    { message: "`has` and `not_has` conditions need a scalar value" },
+    (condition) => !COMPARISON_OPERATORS.has(condition.operator) || condition.value !== null,
+    {
+      message: "Comparison conditions need a string, number, or boolean value",
+    },
   )
   .refine(
     (condition) =>

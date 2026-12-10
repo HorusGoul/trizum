@@ -29,6 +29,13 @@ jobs:
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
+    # Shares the `flagship-sync` group with main's sync and production deploys,
+    # so only one Flagship writer runs at a time; `queue: max` keeps every
+    # pending writer instead of dropping older ones.
+    concurrency:
+      group: flagship-sync
+      cancel-in-progress: false
+      queue: max
     timeout-minutes: 10
     permissions:
       contents: read

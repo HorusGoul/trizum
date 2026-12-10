@@ -68,7 +68,7 @@ export type CreateFlagshipProvider = (binding: Flagship) => Provider;
 export function createFeatureFlagEvaluator(
   binding: Flagship | undefined,
   {
-    createProvider = (flags) => new FlagshipServerProvider({ binding: flags }),
+    createProvider = (flags) => new DisabledVariationProvider(flags),
   }: { createProvider?: CreateFlagshipProvider } = {},
 ): FeatureFlagEvaluator {
   const provider = binding ? createProvider(binding) : undefined;
@@ -115,6 +115,127 @@ export function createFeatureFlagEvaluator(
       // SAFETY: Each registry key was evaluated with its own definition above.
       return Object.fromEntries(entries) as FeatureFlagResults<typeof registry>;
     },
+  };
+}
+
+/**
+ * `FlagshipServerProvider` answers a disabled flag with the caller's default,
+ * dropping the `default_variation` the binding resolved. A kill switch must
+ * serve its configured off value, so this keeps the binding's value and
+ * variant; `toResult` still validates them like any other value.
+ */
+class DisabledVariationProvider implements Provider {
+  readonly metadata = { name: "trizum Flagship with disabled variations" };
+  readonly runsOn = "server";
+
+  constructor(private readonly binding: Flagship) {}
+
+  resolveBooleanEvaluation(
+    flagKey: string,
+    defaultValue: boolean,
+    context: EvaluationContext,
+    logger: Logger,
+  ) {
+    return this.resolve((provider) =>
+      provider.resolveBooleanEvaluation(flagKey, defaultValue, context, logger),
+    );
+  }
+
+  resolveStringEvaluation(
+    flagKey: string,
+    defaultValue: string,
+    context: EvaluationContext,
+    logger: Logger,
+  ) {
+    return this.resolve((provider) =>
+      provider.resolveStringEvaluation(flagKey, defaultValue, context, logger),
+    );
+  }
+
+  resolveNumberEvaluation(
+    flagKey: string,
+    defaultValue: number,
+    context: EvaluationContext,
+    logger: Logger,
+  ) {
+    return this.resolve((provider) =>
+      provider.resolveNumberEvaluation(flagKey, defaultValue, context, logger),
+    );
+  }
+
+  resolveObjectEvaluation<T extends JsonValue>(
+    flagKey: string,
+    defaultValue: T,
+    context: EvaluationContext,
+    logger: Logger,
+  ) {
+    return this.resolve((provider) =>
+      provider.resolveObjectEvaluation(flagKey, defaultValue, context, logger),
+    );
+  }
+
+  /**
+   * Each evaluation records into its own binding wrapper and provider, so
+   * concurrent evaluations on one binding never see each other's details.
+   */
+  private async resolve<Value>(
+    evaluate: (provider: Provider) => Promise<ResolutionDetails<Value>>,
+  ): Promise<ResolutionDetails<Value>> {
+    let disabled: FlagshipEvaluationDetails<unknown> | undefined;
+
+    const binding = recordDisabledDetails(this.binding, (details) => {
+      disabled = details;
+    });
+
+    const resolution = await evaluate(new FlagshipServerProvider({ binding }));
+
+    if (
+      resolution.reason !== DISABLED_REASON ||
+      resolution.errorCode !== undefined ||
+      disabled?.value === undefined
+    ) {
+      return resolution;
+    }
+
+    // SAFETY: `toResult` validates the disabled value against the flag's definition.
+    const result: ResolutionDetails<Value> = { ...resolution, value: disabled.value as Value };
+
+    if (disabled.variant !== undefined) result.variant = disabled.variant;
+
+    return result;
+  }
+}
+
+const DISABLED_REASON = StandardResolutionReasons.DISABLED;
+
+function recordDisabledDetails(
+  binding: Flagship,
+  record: (details: FlagshipEvaluationDetails<unknown>) => void,
+): Flagship {
+  function observe<T>(details: FlagshipEvaluationDetails<T>) {
+    if (details.reason === DISABLED_REASON && details.errorCode === undefined) record(details);
+
+    return details;
+  }
+
+  return {
+    get: (flagKey, defaultValue, context) => binding.get(flagKey, defaultValue, context),
+    getBooleanValue: (flagKey, defaultValue, context) =>
+      binding.getBooleanValue(flagKey, defaultValue, context),
+    getStringValue: (flagKey, defaultValue, context) =>
+      binding.getStringValue(flagKey, defaultValue, context),
+    getNumberValue: (flagKey, defaultValue, context) =>
+      binding.getNumberValue(flagKey, defaultValue, context),
+    getObjectValue: (flagKey, defaultValue, context) =>
+      binding.getObjectValue(flagKey, defaultValue, context),
+    getBooleanDetails: async (flagKey, defaultValue, context) =>
+      observe(await binding.getBooleanDetails(flagKey, defaultValue, context)),
+    getStringDetails: async (flagKey, defaultValue, context) =>
+      observe(await binding.getStringDetails(flagKey, defaultValue, context)),
+    getNumberDetails: async (flagKey, defaultValue, context) =>
+      observe(await binding.getNumberDetails(flagKey, defaultValue, context)),
+    getObjectDetails: async (flagKey, defaultValue, context) =>
+      observe(await binding.getObjectDetails(flagKey, defaultValue, context)),
   };
 }
 

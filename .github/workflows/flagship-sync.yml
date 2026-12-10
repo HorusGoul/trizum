@@ -37,12 +37,13 @@ permissions:
 # `flagship-sync` group. Every job that holds a token checks out and runs
 # main's sync script.
 #
-# Only the `sync` job writes, and only it joins the `flagship-sync` group, so
-# only one writes at a time. GitHub keeps at most one pending job per group
-# and cancels an older pending one when a newer one queues, so a burst of
-# merges doesn't sync once per merge. Nothing is lost: every writing job checks
-# out main's head once it holds the group, so the last one applies the latest
-# state. Dry runs never join it, so they can't replace a pending production sync.
+# Only the `sync` job writes here, and it joins the `flagship-sync` group, which
+# Flagship Preview Sync and PWA Production Deploy's `sync-flags` job join too,
+# so only one Flagship writer runs at a time. `queue: max` keeps every pending
+# writer queued in order instead of dropping older pending ones, so a preview
+# or production create-only run is never discarded by a newer main sync. Every
+# `sync` job checks out main's head once it holds the group, so the last one
+# applies the latest state. Dry runs never join it.
 jobs:
   # main owns production flag state. Syncing another branch or tag would roll
   # back flags changed on main since, and prune the ones added there.
@@ -116,6 +117,7 @@ jobs:
     concurrency:
       group: flagship-sync
       cancel-in-progress: false
+      queue: max
     timeout-minutes: 10
     steps:
       # Reconciles main's head as of now, not the commit that triggered the
