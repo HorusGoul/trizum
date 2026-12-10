@@ -278,14 +278,14 @@ delete re-reads it and skips a flag that is gone or no longer tagged
      `flagship-preview-sync.yml` and to `sync` (and `dry-run`, unless you store
      a read-only `CLOUDFLARE_FLAGSHIP_READ_API_TOKEN` separately) in
      `flagship-sync.yml`.
-  3. For `sync-flags` in `pwa-production-deploy.yml`, create a separate
-     environment (for example `flagship-deploy`) holding
-     `CLOUDFLARE_FLAGSHIP_API_TOKEN`, eligible for `@trizum/pwa@*` and
-     `@trizum/mcp@*` release tags plus `main` (for manual `workflow_dispatch`
-     runs), and attach `environment: flagship-deploy` to `sync-flags`. Keep
-     `pwa-production` exclusively on the `deploy` job (eligible for both
-     release tag patterns plus `main`) so `sync-flags` never records a
-     `pwa-production` deployment before the build succeeds.
+  3. Also store `CLOUDFLARE_FLAGSHIP_API_TOKEN` in the `pwa-production`
+     environment, keeping `pwa-production` eligible for both `@trizum/pwa@*`
+     and `@trizum/mcp@*` release tags plus `main` (for manual
+     `workflow_dispatch` runs). `sync-flags` in `pwa-production-deploy.yml`
+     references `pwa-production` with `deployment: false` so it uses the same
+     approval gate and secrets without recording a deployment before `deploy`
+     runs. Do not restrict `pwa-production` to `main` alone, or tag-triggered
+     production releases in `release.yml` will be blocked.
 
   Setting `CLOUDFLARE_PREVIEW_API_TOKEN` to a Wrangler-only deploy token (with
   no Flagship write access) is also recommended to narrow preview permissions;

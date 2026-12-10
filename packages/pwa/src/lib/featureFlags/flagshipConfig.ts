@@ -186,6 +186,21 @@ const COMPARISON_OPERATORS: ReadonlySet<FlagshipOperator> = new Set([
 
 const flagshipConditionScalarSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 
+/** The exact ISO-8601 datetime format Flagship's ordering operators parse. */
+const flagshipIsoDateTimePattern =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+const flagshipComparisonOperandSchema = z.union([
+  z.number().refine(Number.isFinite),
+  z
+    .string()
+    .refine(
+      (value) =>
+        (flagshipIsoDateTimePattern.test(value) && !Number.isNaN(Date.parse(value))) ||
+        (value.trim() !== "" && Number.isFinite(Number(value))),
+    ),
+]);
+
 // Flagship never matches an operand of the wrong shape, so a rule with one would silently serve nobody.
 const flagshipAttributeConditionSchema = z
   .strictObject({
@@ -200,9 +215,11 @@ const flagshipAttributeConditionSchema = z
     },
   )
   .refine(
-    (condition) => !COMPARISON_OPERATORS.has(condition.operator) || condition.value !== null,
+    (condition) =>
+      !COMPARISON_OPERATORS.has(condition.operator) ||
+      flagshipComparisonOperandSchema.safeParse(condition.value).success,
     {
-      message: "Comparison conditions need a string, number, or boolean value",
+      message: "Comparison conditions need a finite number, numeric string, or ISO-8601 datetime",
     },
   )
   .refine(

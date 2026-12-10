@@ -280,7 +280,7 @@ describe("runFlagshipSync", () => {
                   logical_operator: "AND",
                   clauses: [
                     { attribute: "platform", operator: "equals", value: "ios" },
-                    { attribute: "appVersion", operator: "greater_than_or_equals", value: "2.0.0" },
+                    { attribute: "appVersion", operator: "starts_with", value: "2." },
                   ],
                 },
               ],

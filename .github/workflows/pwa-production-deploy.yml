@@ -32,6 +32,9 @@ jobs:
   sync-flags:
     name: Sync Flagship Flags (create-only)
     runs-on: ubuntu-latest
+    environment:
+      name: pwa-production
+      deployment: false
     outputs:
       commit: ${{ steps.checkout.outputs.commit }}
     concurrency:
