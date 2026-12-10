@@ -37,7 +37,7 @@ const logger = getLogger("lib", "featureFlags");
 export const FEATURE_FLAGS_DOMAIN = "trizum";
 
 const CACHE_KEY_PREFIX = "trizum.feature-flags.v2.";
-const ANONYMOUS_ID_KEY = "trizum.feature-flags.anonymous-id.v1";
+export const ANONYMOUS_ID_KEY = "trizum.feature-flags.anonymous-id.v1";
 const ANONYMOUS_BUCKET = "anonymous";
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -243,6 +243,24 @@ export class TrizumFeatureFlagsProvider implements Provider {
     context: EvaluationContext,
   ) {
     return this.#resolve("object", flagKey, defaultValue, context);
+  }
+
+  /**
+   * The targeting key the Worker evaluates `rawContext` with, as Flagship rules
+   * see it: `user:<id>` for an account, `anon:<key>` for a signed-out device.
+   * Without an account, it is `undefined` while the session is unknown, under a
+   * privacy signal, or before a device key exists. Reading it never creates a device key.
+   */
+  getTargetingKey(rawContext: EvaluationContext): string | undefined {
+    const context = featureFlagsAppContextSchema.parse(rawContext);
+
+    if (context.userId !== undefined) return `user:${context.userId}`;
+
+    if (context.sessionPending || this.#hasPrivacySignal()) return undefined;
+
+    const anonymousId = this.#readAnonymousId();
+
+    return anonymousId === undefined ? undefined : `anon:${anonymousId}`;
   }
 
   /**

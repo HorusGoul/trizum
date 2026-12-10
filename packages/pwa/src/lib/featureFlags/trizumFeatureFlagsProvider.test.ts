@@ -136,6 +136,26 @@ afterEach(() => {
 });
 
 describe("TrizumFeatureFlagsProvider", () => {
+  test("reports the targeting key the Worker uses without creating a device key", async () => {
+    const { storage, values } = createStorage();
+    let privacySignal = false;
+    const provider = createProvider({ storage, hasPrivacySignal: () => privacySignal });
+
+    expect(provider.getTargetingKey(alice)).toBe("user:user-alice");
+    expect(provider.getTargetingKey({ ...signedOut, sessionPending: true })).toBeUndefined();
+    expect(provider.getTargetingKey(signedOut)).toBeUndefined();
+    expect(values.has(ANONYMOUS_ID_KEY)).toBe(false);
+
+    await provider.refresh(signedOut);
+
+    expect(provider.getTargetingKey(signedOut)).toBe(`anon:${ANONYMOUS_ID}`);
+
+    privacySignal = true;
+
+    expect(provider.getTargetingKey(signedOut)).toBeUndefined();
+    expect(provider.getTargetingKey(alice)).toBe("user:user-alice");
+  });
+
   test("serves registry defaults on an offline cold start without a cache", async () => {
     const evaluate = vi.fn<EvaluateFeatureFlags>(() => Promise.reject(new Error("offline")));
     const provider = createProvider({ evaluate });

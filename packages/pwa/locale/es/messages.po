@@ -141,7 +141,7 @@ msgstr "@usuario o enlace de Venmo"
 msgid "© {0} trizum"
 msgstr "© {0} trizum"
 
-#: src/routes/about/route.tsx:168
+#: src/routes/about/route.tsx:170
 msgid "© {currentYear} trizum"
 msgstr "© {currentYear} trizum"
 
@@ -276,7 +276,7 @@ msgid "A template with this name already exists"
 msgstr "Ya existe una plantilla con este nombre"
 
 #: src/routes/_home/route.tsx:150
-#: src/routes/about/route.tsx:26
+#: src/routes/about/route.tsx:27
 msgid "About"
 msgstr "Acerca de"
 
@@ -393,7 +393,7 @@ msgstr "Añadir método de pago"
 msgid "Add the ways people can pay you. These details are shared with everyone in your groups."
 msgstr "Añade las formas en las que pueden pagarte. Estos datos se comparten con todos los participantes de tus Grupos."
 
-#: src/routes/about/route.tsx:79
+#: src/routes/about/route.tsx:80
 msgid "Add up dinner and the tip while entering an expense"
 msgstr "Suma la cena y la propina mientras añades un gasto"
 
@@ -697,7 +697,7 @@ msgstr "Dólar Beliceño"
 msgid "Bermudan Dollar"
 msgstr "Dólar Bermudeño"
 
-#: src/routes/about/route.tsx:68
+#: src/routes/about/route.tsx:69
 msgid "Better Together"
 msgstr "Mejor en grupo"
 
@@ -763,7 +763,7 @@ msgstr "Dólar de Brunéi"
 msgid "Bug Reports"
 msgstr "Reportar errores"
 
-#: src/routes/about/route.tsx:78
+#: src/routes/about/route.tsx:79
 msgid "Built-In Calculator"
 msgstr "Calculadora integrada"
 
@@ -1132,7 +1132,7 @@ msgstr "Continuar con Google"
 msgid "Continue with Premium"
 msgstr "Continuar con Premium"
 
-#: src/routes/about/route.tsx:140
+#: src/routes/about/route.tsx:142
 msgid "Contributors"
 msgstr "Colaboradores"
 
@@ -1160,6 +1160,10 @@ msgstr "Copiar enlace de invitación"
 #: src/routes/party_.$partyId.share.tsx:104
 msgid "Copy party link"
 msgstr "Copiar enlace del grupo"
+
+#: src/routes/about/-components/SupportIdRow.tsx:27
+msgid "Copy support ID"
+msgstr "Copiar ID de soporte"
 
 #: src/routes/party_.$partyId.pay/-components/PaymentMethodItem.tsx:33
 msgid "Copy the phone number and pay through Bizum using your bank app."
@@ -1204,6 +1208,10 @@ msgstr "No se han podido copiar los datos de pago. Puedes seleccionarlos y copia
 #: src/components/PremiumCodeRedemption.tsx:60
 msgid "Could not copy the code. Select and copy it from the field above."
 msgstr "No se pudo copiar el código. Selecciónalo y cópialo del campo de arriba."
+
+#: src/routes/about/-components/SupportIdRow.tsx:21
+msgid "Could not copy the support ID."
+msgstr "No se pudo copiar el ID de soporte."
 
 #: src/components/PartyCreationComposer.tsx:413
 msgid "Could not create the party"
@@ -1319,7 +1327,7 @@ msgstr "Crear Grupo"
 msgid "Creditor"
 msgstr "Acreedor"
 
-#: src/routes/about/route.tsx:151
+#: src/routes/about/route.tsx:153
 msgid "Credits"
 msgstr "Créditos"
 
@@ -1555,7 +1563,7 @@ msgstr "p. ej. Wise · tus datos de pago"
 msgid "East Caribbean Dollar"
 msgstr "Dólar del Caribe Oriental"
 
-#: src/routes/about/route.tsx:92
+#: src/routes/about/route.tsx:93
 msgid "Easy Settling Up"
 msgstr "Saldar cuentas sin líos"
 
@@ -1885,7 +1893,7 @@ msgstr "Libra Malvinense"
 msgid "Feature Requests"
 msgstr "Sugerencias"
 
-#: src/routes/about/route.tsx:63
+#: src/routes/about/route.tsx:64
 msgid "Features"
 msgstr "Características"
 
@@ -1911,7 +1919,7 @@ msgstr "Tipo de cambio fijo"
 msgid "Flatmates"
 msgstr "Piso compartido"
 
-#: src/routes/about/route.tsx:83
+#: src/routes/about/route.tsx:84
 msgid "Flexible Splits"
 msgstr "Repartos flexibles"
 
@@ -2234,7 +2242,7 @@ msgstr "Código de grupo de trizum no válido"
 msgid "Invalid trizum party link"
 msgstr "Enlace de grupo de trizum no válido"
 
-#: src/routes/about/route.tsx:70
+#: src/routes/about/route.tsx:71
 msgid "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 msgstr "Invita a tus amigos con un enlace o un código QR, sin necesidad de cuenta, y mira quién está editando contigo"
 
@@ -2421,7 +2429,7 @@ msgstr "Dólar Liberiano"
 msgid "Libyan Dinar"
 msgstr "Dinar Libio"
 
-#: src/routes/about/route.tsx:117
+#: src/routes/about/route.tsx:118
 msgid "License"
 msgstr "Licencia"
 
@@ -2433,7 +2441,7 @@ msgstr "De por vida"
 msgid "Link or code"
 msgstr "Enlace o código"
 
-#: src/routes/about/route.tsx:101
+#: src/routes/about/route.tsx:102
 msgid "Links"
 msgstr "Enlaces"
 
@@ -3453,7 +3461,7 @@ msgid "Privacy and cookie settings"
 msgstr "Privacidad y configuración de cookies"
 
 #: src/components/PremiumPaywall.tsx:301
-#: src/routes/about/route.tsx:127
+#: src/routes/about/route.tsx:129
 msgid "Privacy Policy"
 msgstr "Política de Privacidad"
 
@@ -3569,7 +3577,7 @@ msgstr "Eliminar método de pago"
 msgid "Remove photo"
 msgstr "Eliminar foto"
 
-#: src/routes/about/route.tsx:112
+#: src/routes/about/route.tsx:113
 msgid "Report an Issue"
 msgstr "Reportar un Problema"
 
@@ -3740,7 +3748,7 @@ msgstr "Seguridad"
 msgid "See spending totals and rankings"
 msgstr "Ver totales y clasificación de gasto"
 
-#: src/routes/about/route.tsx:93
+#: src/routes/about/route.tsx:94
 msgid "See who should pay whom, then mark each debt as paid"
 msgstr "Mira quién debe pagar a quién y marca cada deuda como pagada"
 
@@ -4064,7 +4072,7 @@ msgstr "Divide gastos con amigos, familiares y compañeros de piso."
 msgid "Split defaults"
 msgstr "Reparto predeterminado"
 
-#: src/routes/about/route.tsx:85
+#: src/routes/about/route.tsx:86
 msgid "Split equally, by shares, or by exact amounts, in different currencies"
 msgstr "Divide a partes iguales, por partes o por importes exactos, en distintas monedas"
 
@@ -4072,7 +4080,7 @@ msgstr "Divide a partes iguales, por partes o por importes exactos, en distintas
 msgid "Split expenses and settle up together on trizum."
 msgstr "Divide gastos y salda cuentas juntos en trizum."
 
-#: src/routes/about/route.tsx:53
+#: src/routes/about/route.tsx:54
 msgid "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily."
 msgstr "Divide gastos de viajes, en grupo o en pareja. Añade gastos con tu gente, mira quién debe qué y salda cuentas fácilmente."
 
@@ -4144,10 +4152,18 @@ msgstr "Libra Sudanesa"
 msgid "Suggestions can contain mistakes. Check them against your receipt."
 msgstr "Las sugerencias pueden contener errores. Compáralas con el recibo."
 
-#: src/routes/about/route.tsx:122
+#: src/routes/about/route.tsx:123
 #: src/routes/support/route.tsx:22
 msgid "Support"
 msgstr "Soporte"
+
+#: src/routes/about/-components/SupportIdRow.tsx:35
+msgid "Support ID"
+msgstr "ID de soporte"
+
+#: src/routes/about/-components/SupportIdRow.tsx:19
+msgid "Support ID copied"
+msgstr "ID de soporte copiado"
 
 #: src/lib/currencies.ts:359
 msgid "Surinamese Dollar"
@@ -4272,7 +4288,7 @@ msgstr "Términos"
 
 #. Link to the legal terms page
 #. Title of the legal terms page
-#: src/routes/about/route.tsx:132
+#: src/routes/about/route.tsx:134
 #: src/routes/terms/route.tsx:22
 msgid "Terms of Service"
 msgstr "Términos del servicio"
@@ -4435,7 +4451,7 @@ msgstr "Esto elimina permanentemente tu cuenta de trizum cloud, los métodos de 
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "Esto elimina permanentemente tu cuenta de trizum cloud, los métodos de inicio de sesión y la configuración en la nube. Tus datos locales permanecerán en este dispositivo. Eliminar tu cuenta no cancela una suscripción de la tienda y las compras de Premium no se pueden mover a una nueva cuenta de trizum. Gestiona cualquier suscripción activa antes de continuar."
 
-#: src/routes/about/route.tsx:154
+#: src/routes/about/route.tsx:156
 msgid "This project uses various open source libraries and tools."
 msgstr "Este proyecto utiliza varias bibliotecas y herramientas de código abierto."
 
@@ -4832,7 +4848,7 @@ msgstr "Bolívar Soberano Venezolano"
 msgid "Venmo"
 msgstr "Venmo"
 
-#: src/routes/about/route.tsx:37
+#: src/routes/about/route.tsx:38
 msgid "Version"
 msgstr "Versión"
 
@@ -4848,7 +4864,7 @@ msgstr "Dong Vietnamita"
 msgid "View attachment {attachmentNumber}"
 msgstr "Ver adjunto {attachmentNumber}"
 
-#: src/routes/about/route.tsx:107
+#: src/routes/about/route.tsx:108
 msgid "View on GitHub"
 msgstr "Ver en GitHub"
 
@@ -4866,7 +4882,7 @@ msgstr "Ver foto"
 msgid "View Premium options"
 msgstr "Ver opciones de Premium"
 
-#: src/routes/about/route.tsx:160
+#: src/routes/about/route.tsx:162
 msgid "View Third-Party Licenses"
 msgstr "Ver Licencias de Terceros"
 

@@ -5,6 +5,7 @@ import { createFileRoute } from "@trizum/router";
 import { AboutLink } from "./-components/AboutLink.js";
 import { Contributor } from "./-components/Contributor.js";
 import { FeatureItem } from "./-components/FeatureItem.js";
+import { SupportIdRow } from "./-components/SupportIdRow.tsx";
 import { useState } from "react";
 
 export const Route = createFileRoute("/about")({
@@ -121,6 +122,7 @@ function About() {
               icon="lucide.circle-help"
               label={<Trans>Support</Trans>}
             />
+            <SupportIdRow />
             <AboutLink
               href={{ to: "/privacy-policy" }}
               icon="lucide.shield"
