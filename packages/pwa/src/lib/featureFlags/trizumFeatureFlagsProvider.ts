@@ -37,7 +37,7 @@ const logger = getLogger("lib", "featureFlags");
 export const FEATURE_FLAGS_DOMAIN = "trizum";
 
 const CACHE_KEY_PREFIX = "trizum.feature-flags.v2.";
-const ANONYMOUS_ID_KEY = "trizum.feature-flags.anonymous-id.v1";
+export const ANONYMOUS_ID_KEY = "trizum.feature-flags.anonymous-id.v1";
 const ANONYMOUS_BUCKET = "anonymous";
 const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -246,17 +246,10 @@ export class TrizumFeatureFlagsProvider implements Provider {
   }
 
   /**
-   * Asks the Worker for the flags of `context`. A newer refresh cancels an older
-   * one and an identical one joins it. With `maxAgeMs`, a snapshot fetched for
-   * the same context that recently is kept. Failures keep the current snapshot.
-   * With `retryOnInFlightFailure`, an identical refresh that is still out and
-   * then fails is retried once.
-   */
-  /**
    * The targeting key the Worker evaluates `rawContext` with, as Flagship rules
    * see it: `user:<id>` for an account, `anon:<key>` for a signed-out device.
-   * `undefined` while the session is unknown, under a privacy signal, or before
-   * a device key exists. Reading it never creates a device key.
+   * Without an account, it is `undefined` while the session is unknown, under a
+   * privacy signal, or before a device key exists. Reading it never creates a device key.
    */
   getTargetingKey(rawContext: EvaluationContext): string | undefined {
     const context = featureFlagsAppContextSchema.parse(rawContext);
@@ -270,6 +263,13 @@ export class TrizumFeatureFlagsProvider implements Provider {
     return anonymousId === undefined ? undefined : `anon:${anonymousId}`;
   }
 
+  /**
+   * Asks the Worker for the flags of `context`. A newer refresh cancels an older
+   * one and an identical one joins it. With `maxAgeMs`, a snapshot fetched for
+   * the same context that recently is kept. Failures keep the current snapshot.
+   * With `retryOnInFlightFailure`, an identical refresh that is still out and
+   * then fails is retried once.
+   */
   refresh(
     rawContext: EvaluationContext,
     { maxAgeMs = 0, retryOnInFlightFailure = false }: FeatureFlagsRefreshOptions = {},

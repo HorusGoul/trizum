@@ -1161,7 +1161,7 @@ msgstr "Copiar enlace de invitación"
 msgid "Copy party link"
 msgstr "Copiar enlace del grupo"
 
-#: src/routes/about/-components/SupportIdRow.tsx:25
+#: src/routes/about/-components/SupportIdRow.tsx:27
 msgid "Copy support ID"
 msgstr "Copiar ID de soporte"
 
@@ -1209,7 +1209,7 @@ msgstr "No se han podido copiar los datos de pago. Puedes seleccionarlos y copia
 msgid "Could not copy the code. Select and copy it from the field above."
 msgstr "No se pudo copiar el código. Selecciónalo y cópialo del campo de arriba."
 
-#: src/routes/about/-components/SupportIdRow.tsx:19
+#: src/routes/about/-components/SupportIdRow.tsx:21
 msgid "Could not copy the support ID."
 msgstr "No se pudo copiar el ID de soporte."
 
@@ -4157,11 +4157,11 @@ msgstr "Las sugerencias pueden contener errores. Compáralas con el recibo."
 msgid "Support"
 msgstr "Soporte"
 
-#: src/routes/about/-components/SupportIdRow.tsx:32
+#: src/routes/about/-components/SupportIdRow.tsx:35
 msgid "Support ID"
 msgstr "ID de soporte"
 
-#: src/routes/about/-components/SupportIdRow.tsx:17
+#: src/routes/about/-components/SupportIdRow.tsx:19
 msgid "Support ID copied"
 msgstr "ID de soporte copiado"
 

@@ -1,6 +1,9 @@
 import { OpenFeature, ProviderEvents, useOpenFeatureClient } from "@openfeature/react-sdk";
 import { useSyncExternalStore } from "react";
-import { TrizumFeatureFlagsProvider } from "#src/lib/featureFlags/trizumFeatureFlagsProvider.ts";
+import {
+  ANONYMOUS_ID_KEY,
+  TrizumFeatureFlagsProvider,
+} from "#src/lib/featureFlags/trizumFeatureFlagsProvider.ts";
 
 const UPDATE_EVENTS = [
   ProviderEvents.Ready,
@@ -11,7 +14,7 @@ const UPDATE_EVENTS = [
 /**
  * The targeting key Flagship rules see for this device, such as `user:<id>`
  * or `anon:<key>`, read from the nearest `FeatureFlagsProvider`. `undefined`
- * when flags aren't targeted by a key, for example under a privacy signal.
+ * if no account or device key is used for targeting.
  */
 export function useFeatureFlagTargetingKey() {
   const client = useOpenFeatureClient();
@@ -24,6 +27,14 @@ export function useFeatureFlagTargetingKey() {
       for (const event of UPDATE_EVENTS) {
         client.addHandler(event, onChange, { signal: controller.signal });
       }
+
+      window.addEventListener(
+        "storage",
+        ({ key }) => {
+          if (key === ANONYMOUS_ID_KEY || key === null) onChange();
+        },
+        { signal: controller.signal },
+      );
 
       return () => controller.abort();
     },

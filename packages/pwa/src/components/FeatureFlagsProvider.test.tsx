@@ -37,11 +37,13 @@ import {
 } from "#src/lib/rememberedAuthSession.ts";
 import { defineFeatureFlags } from "#src/lib/featureFlags/registry.ts";
 import {
+  ANONYMOUS_ID_KEY,
   TrizumFeatureFlagsProvider,
   type EvaluateFeatureFlags,
   type FeatureFlagsStorage,
 } from "#src/lib/featureFlags/trizumFeatureFlagsProvider.ts";
 import { createFeatureFlagHooks } from "#src/hooks/useFeatureFlag.ts";
+import { useFeatureFlagTargetingKey } from "#src/hooks/useFeatureFlagTargetingKey.ts";
 import { FeatureFlagsBoundary } from "./FeatureFlagsProvider.tsx";
 
 const testFlags = defineFeatureFlags({
@@ -153,9 +155,11 @@ function createStorage(entries: Record<string, string> = {}): FeatureFlagsStorag
 function createHarness({
   evaluate,
   storage = createStorage(),
+  privacySignal = true,
 }: {
   evaluate: EvaluateFeatureFlags;
   storage?: FeatureFlagsStorage;
+  privacySignal?: boolean;
 }) {
   const domain = `trizum-react-test-${++domainCount}`;
   const foregroundListeners = new Set<() => void>();
@@ -164,7 +168,7 @@ function createHarness({
     evaluate,
     registry: testFlags,
     storage,
-    hasPrivacySignal: () => true,
+    hasPrivacySignal: () => privacySignal,
   });
 
   function render({
@@ -230,6 +234,38 @@ afterEach(async () => {
 });
 
 describe("FeatureFlagsProvider", () => {
+  test("updates the support ID when another tab replaces or clears the device key", async () => {
+    const originalId = "0123456789abcdef0123456789abcdef";
+    const replacementId = "fedcba9876543210fedcba9876543210";
+    const storage = createStorage({ [ANONYMOUS_ID_KEY]: originalId });
+
+    const harness = createHarness({
+      evaluate: createDeferredWorker().evaluate,
+      storage,
+      privacySignal: false,
+    });
+
+    function SupportId() {
+      return <span data-support-id>{useFeatureFlagTargetingKey()}</span>;
+    }
+
+    await harness.render({ extra: <SupportId /> });
+    const supportId = container.querySelector("[data-support-id]");
+    expect(supportId?.textContent).toBe(`anon:${originalId}`);
+
+    await act(async () => {
+      storage.setItem(ANONYMOUS_ID_KEY, replacementId);
+      window.dispatchEvent(new StorageEvent("storage", { key: ANONYMOUS_ID_KEY }));
+    });
+    expect(supportId?.textContent).toBe(`anon:${replacementId}`);
+
+    await act(async () => {
+      storage.removeItem(ANONYMOUS_ID_KEY);
+      window.dispatchEvent(new StorageEvent("storage", { key: null }));
+    });
+    expect(supportId?.textContent).toBe("");
+  });
+
   test("renders cached flags on first paint and updates when the refresh lands", async () => {
     const worker = createDeferredWorker();
 
