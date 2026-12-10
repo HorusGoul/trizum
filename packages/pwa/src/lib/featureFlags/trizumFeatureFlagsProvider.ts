@@ -252,6 +252,24 @@ export class TrizumFeatureFlagsProvider implements Provider {
    * With `retryOnInFlightFailure`, an identical refresh that is still out and
    * then fails is retried once.
    */
+  /**
+   * The targeting key the Worker evaluates `rawContext` with, as Flagship rules
+   * see it: `user:<id>` for an account, `anon:<key>` for a signed-out device.
+   * `undefined` while the session is unknown, under a privacy signal, or before
+   * a device key exists. Reading it never creates a device key.
+   */
+  getTargetingKey(rawContext: EvaluationContext): string | undefined {
+    const context = featureFlagsAppContextSchema.parse(rawContext);
+
+    if (context.userId !== undefined) return `user:${context.userId}`;
+
+    if (context.sessionPending || this.#hasPrivacySignal()) return undefined;
+
+    const anonymousId = this.#readAnonymousId();
+
+    return anonymousId === undefined ? undefined : `anon:${anonymousId}`;
+  }
+
   refresh(
     rawContext: EvaluationContext,
     { maxAgeMs = 0, retryOnInFlightFailure = false }: FeatureFlagsRefreshOptions = {},
