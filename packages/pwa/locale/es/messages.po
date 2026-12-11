@@ -20,7 +20,7 @@ msgstr ""
 msgid "(me)"
 msgstr "(yo)"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:193
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:199
 msgid "[DEV] Create expenses"
 msgstr "[DEV] Crear gastos"
 
@@ -100,6 +100,22 @@ msgstr "Los datos de {methodName} deben tener 1000 caracteres como máximo."
 #: src/routes/migrate_.tricount.tsx:321
 msgid "{name}"
 msgstr "{name}"
+
+#: src/routes/party.$partyId/-components/Balances.tsx:165
+msgid "{name} is debt free!"
+msgstr "¡{name} no tiene deudas!"
+
+#: src/routes/party.$partyId/-components/Balances.tsx:142
+msgid "{name} owes money to people"
+msgstr "{name} debe dinero a otras personas"
+
+#: src/routes/party_.$partyId.who.tsx:693
+msgid "{name} will be the default payer for new expenses."
+msgstr "{name} aparecerá por defecto en «Pagado por» en los nuevos gastos."
+
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:51
+msgid "{name}'s balance:"
+msgstr "Balance de {name}:"
 
 #: src/components/ExpenseCurrencyFields.tsx:50
 msgid "{partyCurrency} per 1 {currency}"
@@ -308,7 +324,7 @@ msgstr "Titular · IBAN o número de cuenta"
 msgid "Account holder, IBAN or account number, and any other details needed for a transfer."
 msgstr "Titular, IBAN o número de cuenta y cualquier otro dato necesario para la transferencia."
 
-#: src/components/PartyStatsView.tsx:318
+#: src/components/PartyStatsView.tsx:315
 msgid "Across the selected timeframe"
 msgstr "En el período seleccionado"
 
@@ -342,8 +358,8 @@ msgstr "Añadir a alguien"
 msgid "Add a note or description…"
 msgstr "Añade una nota o descripción…"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:121
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:134
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:127
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:140
 msgid "Add an expense"
 msgstr "Añadir un gasto"
 
@@ -355,7 +371,7 @@ msgstr "Añadir Apple como método de inicio de sesión"
 msgid "Add expense details to get started"
 msgstr "Añade los detalles del gasto para empezar"
 
-#: src/components/PartyStatsView.tsx:850
+#: src/components/PartyStatsView.tsx:814
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Añade gastos a este grupo para desbloquear totales, rankings y gasto individual."
 
@@ -449,7 +465,7 @@ msgstr "Todas las monedas"
 msgid "All expense checks passed"
 msgstr "Todas las comprobaciones del gasto se han superado"
 
-#: src/components/PartyStatsView.tsx:188
+#: src/components/PartyStatsView.tsx:185
 msgid "All time"
 msgstr "Todo el tiempo"
 
@@ -470,7 +486,7 @@ msgstr "Incluir siempre a todos"
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:140
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:144
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:155
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:148
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:154
 msgid "Always use default template"
 msgstr "Usar siempre la plantilla predeterminada"
 
@@ -636,9 +652,17 @@ msgstr "Avatar actualizado correctamente"
 msgid "Azerbaijani Manat"
 msgstr "Manat Azerbaiyano"
 
+#: src/routes/party.$partyId/route.tsx:400
+msgid "Back to {myName}"
+msgstr "Volver a {myName}"
+
 #: src/routes/archived.tsx:106
 msgid "Back to home"
 msgstr "Volver al inicio"
+
+#: src/routes/party_.$partyId.who.tsx:659
+msgid "Back to my view ({myName})"
+msgstr "Volver a mi vista ({myName})"
 
 #: src/routes/reset-password.tsx:109
 msgid "Back to settings"
@@ -660,16 +684,16 @@ msgstr "Dólar Bahameño"
 msgid "Bahraini Dinar"
 msgstr "Dinar Bareiní"
 
-#: src/routes/party.$partyId/route.tsx:195
+#: src/routes/party.$partyId/route.tsx:212
 msgid "Balance, Highest First"
 msgstr "Balance, Mayor Primero"
 
-#: src/routes/party.$partyId/route.tsx:179
+#: src/routes/party.$partyId/route.tsx:196
 msgid "Balance, Lowest First"
 msgstr "Balance, Menor Primero"
 
 #: src/lib/mcpMessages.ts:5
-#: src/routes/party.$partyId/route.tsx:323
+#: src/routes/party.$partyId/route.tsx:353
 msgid "Balances"
 msgstr "Balance"
 
@@ -714,7 +738,7 @@ msgid "Bizum"
 msgstr "Bizum"
 
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:78
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:208
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:214
 msgid "Blank"
 msgstr "En blanco"
 
@@ -826,6 +850,7 @@ msgstr "Dólar Canadiense"
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
+#: src/routes/party_.$partyId.who.tsx:718
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1226,7 +1251,7 @@ msgstr "No se pudo eliminar la cuenta"
 msgid "Could not import attachment (HTTP {status})"
 msgstr "No se pudo importar el adjunto (HTTP {status})"
 
-#: src/routes/party_.$partyId.who.tsx:155
+#: src/routes/party_.$partyId.who.tsx:168
 msgid "Could not join the party"
 msgstr "No se pudo unir al Grupo"
 
@@ -1250,7 +1275,7 @@ msgid "Could not open Premium. Please try again."
 msgstr "No se ha podido abrir Premium. Inténtalo de nuevo."
 
 #: src/components/PartyCreationComposer.tsx:413
-#: src/routes/party_.$partyId.who.tsx:155
+#: src/routes/party_.$partyId.who.tsx:166
 msgid "Could not open the party"
 msgstr "No se pudo abrir el Grupo"
 
@@ -1273,6 +1298,10 @@ msgstr "No se pudo guardar la configuración en la nube"
 #: src/routes/party_.$partyId.settings/details.tsx:59
 msgid "Could not save party details. Please try again."
 msgstr "No se han podido guardar los detalles del Grupo. Inténtalo de nuevo."
+
+#: src/routes/party_.$partyId.who.tsx:173
+msgid "Could not save your identity change"
+msgstr "No se ha podido guardar el cambio de identidad"
 
 #: src/components/CloudSyncSettingsView.tsx:607
 msgid "Could not send password email"
@@ -1359,7 +1388,7 @@ msgstr "La moneda no se puede cambiar después. Puedes editar todo lo demás en 
 msgid "Currency inferred from {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 msgstr "Moneda deducida a partir de {evidence}. Moneda del Grupo: {partyCurrency}. Cambia solo este gasto y revisa el tipo de cambio en el editor."
 
-#: src/components/PartyStatsView.tsx:189
+#: src/components/PartyStatsView.tsx:186
 msgid "Current month"
 msgstr "Mes actual"
 
@@ -1367,14 +1396,14 @@ msgstr "Mes actual"
 msgid "Current participant"
 msgstr "Participante actual"
 
-#: src/components/PartyStatsView.tsx:190
+#: src/components/PartyStatsView.tsx:187
 msgid "Current year"
 msgstr "Año actual"
 
 #. Label for the custom range calendar popover on the party stats screen
 #. Timeframe option on the party stats screen for choosing any start and end dates
-#: src/components/PartyStatsView.tsx:197
-#: src/components/PartyStatsView.tsx:805
+#: src/components/PartyStatsView.tsx:194
+#: src/components/PartyStatsView.tsx:769
 msgid "Custom range"
 msgstr "Rango personalizado"
 
@@ -1737,7 +1766,7 @@ msgstr "Unidad de Cuenta Europea 9"
 msgid "Event"
 msgstr "Evento"
 
-#: src/routes/party_.$partyId.who.tsx:389
+#: src/routes/party_.$partyId.who.tsx:410
 msgid "Everyone in {partyName} will see this name."
 msgstr "Todos en {partyName} verán este nombre."
 
@@ -1785,7 +1814,7 @@ msgstr "Valores predeterminados del gasto"
 msgid "Expense deleted"
 msgstr "Gasto eliminado"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:219
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:225
 msgid "Expense template"
 msgstr "Plantilla de gasto"
 
@@ -1797,7 +1826,7 @@ msgstr "Plantilla de gasto creada"
 msgid "Expense template deleted"
 msgstr "Plantilla de gasto eliminada"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:140
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:146
 msgid "Expense template options"
 msgstr "Opciones de plantilla de gasto"
 
@@ -1823,11 +1852,11 @@ msgid "Expense updated"
 msgstr "Gasto actualizado"
 
 #: src/routes/party_.$partyId.settings/index.tsx:52
-#: src/routes/party.$partyId/route.tsx:317
+#: src/routes/party.$partyId/route.tsx:347
 msgid "Expenses"
 msgstr "Gastos"
 
-#: src/components/PartyStatsView.tsx:325
+#: src/components/PartyStatsView.tsx:322
 msgid "Expenses counted"
 msgstr "Gastos contabilizados"
 
@@ -1955,6 +1984,10 @@ msgstr "Preguntas frecuentes"
 msgid "Friend name"
 msgstr "Nombre de la persona"
 
+#: src/routes/party_.$partyId.who.tsx:688
+msgid "Future changes to your payment details and avatar will sync to {name}."
+msgstr "Los cambios que hagas en tus datos de pago y tu avatar se sincronizarán con {name}."
+
 #: src/lib/currencies.ts:298
 msgid "Gambian Dalasi"
 msgstr "Dalasi Gambiano"
@@ -2076,7 +2109,7 @@ msgstr "¡Atención!"
 msgid "Help us understand how trizum is used."
 msgstr "Ayúdanos a entender cómo se usa trizum."
 
-#: src/routes/party.$partyId/-components/Balances.tsx:117
+#: src/routes/party.$partyId/-components/Balances.tsx:125
 msgid "Here is a list of operations you and other party members can do to balance your position."
 msgstr "Aquí tienes una lista de operaciones que tú y otros miembros del grupo podéis hacer para equilibrar vuestra posición."
 
@@ -2132,7 +2165,11 @@ msgstr "¿Cómo quieres llamar a este grupo?"
 msgid "How Google uses information from partner apps"
 msgstr "Cómo utiliza Google la información de aplicaciones asociadas"
 
-#: src/routes/party.$partyId/-components/Balances.tsx:113
+#: src/routes/party.$partyId/-components/Balances.tsx:115
+msgid "How should {name} balance?"
+msgstr "¿Cómo puede {name} saldar sus cuentas?"
+
+#: src/routes/party.$partyId/-components/Balances.tsx:117
 msgid "How should I balance?"
 msgstr "¿Cómo debería equilibrar?"
 
@@ -2171,6 +2208,10 @@ msgstr "Si tienes preguntas sobre estos Términos, ponte en contacto con nosotro
 #: src/components/AvatarPicker.tsx:59
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
+
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:53
+msgid "Impact on my balance:"
+msgstr "Impacto en mi balance:"
 
 #: src/routes/party.$partyId.tsx:505
 msgid "Impact on my balance: <0/>"
@@ -2298,13 +2339,13 @@ msgstr "Unirse a un Grupo"
 msgid "Join a trizum"
 msgstr "Unirse a un trizum"
 
-#: src/routes/party_.$partyId.who.tsx:365
-#: src/routes/party_.$partyId.who.tsx:386
+#: src/routes/party_.$partyId.who.tsx:387
+#: src/routes/party_.$partyId.who.tsx:407
 msgid "Join as someone new"
 msgstr "Unirme como alguien nuevo"
 
 #: src/lib/partySharePreviewMessages.ts:6
-#: src/routes/party_.$partyId.who.tsx:432
+#: src/routes/party_.$partyId.who.tsx:453
 msgid "Join party"
 msgstr "Unirse"
 
@@ -2409,7 +2450,7 @@ msgstr "Último tipo de cambio"
 msgid "Leave at zero for an empty amount"
 msgstr "Déjalo en cero para que el importe quede vacío"
 
-#: src/routes/party.$partyId/route.tsx:301
+#: src/routes/party.$partyId/route.tsx:330
 msgid "Leave party"
 msgstr "Dejar el grupo"
 
@@ -2457,6 +2498,10 @@ msgstr "Cargando opciones de Premium"
 msgid "Loading sign-in…"
 msgstr "Cargando inicio de sesión…"
 
+#: src/routes/party.$partyId/route.tsx:272
+msgid "Local filter only"
+msgstr "Filtro solo en este dispositivo"
+
 #: src/components/PartyListCard.tsx:71
 msgid "Long press for party actions"
 msgstr "Mantén pulsado para abrir las acciones del grupo"
@@ -2493,7 +2538,7 @@ msgstr "ID de grupo mal formado"
 msgid "Manage"
 msgstr "Gestionar"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:180
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:186
 msgid "Manage expense templates"
 msgstr "Gestionar plantillas de gasto"
 
@@ -2531,15 +2576,12 @@ msgstr "Ouguiya Mauritano"
 msgid "Mauritian Rupee"
 msgstr "Rupia de Mauricio"
 
-#: src/components/PartyStatsView.tsx:617
-#: src/components/PartyStatsView.tsx:697
-#: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:24
-#: src/routes/party_.$partyId.expense.$expenseId/-components/Shares.tsx:46
+#: src/components/ParticipantBadge.tsx:20
 msgid "Me"
 msgstr "Yo"
 
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:102
-#: src/routes/party.$partyId/route.tsx:207
+#: src/routes/party.$partyId/route.tsx:224
 msgid "Menu"
 msgstr "Menú"
 
@@ -2632,7 +2674,7 @@ msgstr "Kyat Birmano"
 
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:24
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:299
-#: src/routes/party.$partyId/route.tsx:163
+#: src/routes/party.$partyId/route.tsx:180
 msgid "Name"
 msgstr "Nombre"
 
@@ -2756,6 +2798,10 @@ msgstr "No se encontraron emojis"
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
 
+#: src/routes/party_.$partyId.who.tsx:597
+msgid "No matching participants"
+msgstr "No se han encontrado participantes"
+
 #: src/components/ReceiptSuggestionsSheet.tsx:126
 msgid "No new title or total could be suggested. Your edits are kept."
 msgstr "No hay nuevas sugerencias de título o importe total. Se mantienen tus cambios."
@@ -2772,11 +2818,11 @@ msgstr "No hay un tipo de cambio de referencia disponible. Introduce uno para co
 msgid "No spending in this timeframe"
 msgstr "No hay gastos en este período"
 
-#: src/components/PartyStatsView.tsx:840
+#: src/components/PartyStatsView.tsx:804
 msgid "No spending stats for this timeframe"
 msgstr "No hay estadísticas de gastos para este período"
 
-#: src/components/PartyStatsView.tsx:842
+#: src/components/PartyStatsView.tsx:806
 msgid "No spending stats yet"
 msgstr "Aún no hay estadísticas de gastos"
 
@@ -2784,7 +2830,11 @@ msgstr "Aún no hay estadísticas de gastos"
 msgid "Nobody else is available in this party"
 msgstr "No hay nadie más disponible en este grupo"
 
-#: src/routes/party.$partyId/-components/Balances.tsx:180
+#: src/routes/party.$partyId/-components/Balances.tsx:203
+msgid "Nobody owes {name} money!"
+msgstr "¡Nadie le debe dinero a {name}!"
+
+#: src/routes/party.$partyId/-components/Balances.tsx:205
 msgid "Nobody owes you money!"
 msgstr "¡Nadie te debe dinero!"
 
@@ -2792,7 +2842,7 @@ msgstr "¡Nadie te debe dinero!"
 msgid "Nobody yet"
 msgstr "Todavía nadie"
 
-#: src/components/PartyStatsView.tsx:331
+#: src/components/PartyStatsView.tsx:328
 msgid "Non-transfer expenses in this timeframe"
 msgstr "Gastos no asociados a transferencias en este período"
 
@@ -2813,7 +2863,7 @@ msgstr "No es un código de grupo de trizum válido"
 msgid "Not connected"
 msgstr "No conectado"
 
-#: src/routes/party_.$partyId.who.tsx:350
+#: src/routes/party_.$partyId.who.tsx:372
 msgid "Not on the list?"
 msgstr "¿No estás en la lista?"
 
@@ -2825,7 +2875,7 @@ msgstr "No configurada"
 msgid "Not signed in"
 msgstr "No has iniciado sesión"
 
-#: src/components/PartyStatsView.tsx:707
+#: src/components/PartyStatsView.tsx:679
 msgid "of total spending"
 msgstr "del gasto total"
 
@@ -2869,11 +2919,15 @@ msgstr "pago único"
 msgid "One-time codes"
 msgstr "Códigos de un solo uso"
 
+#: src/routes/party.$partyId/route.tsx:264
+msgid "Only {participantName}'s expenses"
+msgstr "Solo los gastos de {participantName}"
+
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:88
 msgid "Only affects you. Skip the template picker when you add an expense."
 msgstr "Solo te afecta a ti. Omite el selector de plantillas al añadir un gasto."
 
-#: src/routes/party.$partyId/route.tsx:246
+#: src/routes/party.$partyId/route.tsx:274
 msgid "Only show your expenses"
 msgstr "Mostrar solo tus gastos"
 
@@ -2935,6 +2989,10 @@ msgstr "Abrir el último grupo al abrir la app"
 #: src/components/CalculatorToolbar.tsx:1567
 msgid "Open parenthesis"
 msgstr "Abrir paréntesis"
+
+#: src/routes/party_.$partyId.who.tsx:604
+msgid "Open party"
+msgstr "Abrir Grupo"
 
 #: src/components/PremiumBrowserHelp.tsx:38
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
@@ -3000,9 +3058,13 @@ msgstr "Importe original ({currency})"
 msgid "Other"
 msgstr "Otro"
 
-#: src/routes/party.$partyId/-components/Balances.tsx:191
+#: src/routes/party.$partyId/-components/Balances.tsx:217
 msgid "Other operations"
 msgstr "Otras operaciones"
+
+#: src/routes/party_.$partyId.who.tsx:696
+msgid "Others will see you as {name} when you edit an expense."
+msgstr "Los demás te verán como {name} cuando edites un gasto."
 
 #: src/routes/privacy-policy.tsx:520
 msgid "Our infrastructure, sign-in, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
@@ -3026,7 +3088,7 @@ msgid "Paid at"
 msgstr "Pagado el"
 
 #: src/components/ExpenseEditor.tsx:472
-#: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:49
+#: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:43
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:449
 msgid "Paid by"
 msgstr "Pagado por"
@@ -3067,11 +3129,11 @@ msgstr "participante"
 msgid "Participant name"
 msgstr "Nombre del participante"
 
-#: src/components/PartyStatsView.tsx:345
+#: src/components/PartyStatsView.tsx:342
 msgid "participants"
 msgstr "participantes"
 
-#: src/components/PartyStatsView.tsx:341
+#: src/components/PartyStatsView.tsx:338
 #: src/routes/party_.$partyId.settings/index.tsx:47
 #: src/routes/party_.$partyId.settings/participants.tsx:102
 msgid "Participants"
@@ -3263,7 +3325,11 @@ msgstr "Personas"
 msgid "People in this party"
 msgstr "Personas en este Grupo"
 
-#: src/routes/party.$partyId/-components/Balances.tsx:162
+#: src/routes/party.$partyId/-components/Balances.tsx:180
+msgid "People that owe {name} money"
+msgstr "Personas que le deben dinero a {name}"
+
+#: src/routes/party.$partyId/-components/Balances.tsx:182
 msgid "People that owe you money"
 msgstr "Personas que te deben dinero"
 
@@ -3283,7 +3349,7 @@ msgstr "Eliminar permanentemente tu cuenta de trizum cloud"
 msgid "Personal"
 msgstr "Personal"
 
-#: src/routes/party.$partyId/route.tsx:242
+#: src/routes/party.$partyId/route.tsx:266
 msgid "Personal mode"
 msgstr "Modo personal"
 
@@ -3311,7 +3377,7 @@ msgstr "Se requiere el número de teléfono"
 msgid "Phone number must be less than 20 characters"
 msgstr "El número de teléfono debe tener menos de 20 caracteres"
 
-#: src/routes/party_.$partyId.who.tsx:300
+#: src/routes/party_.$partyId.who.tsx:331
 msgid "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
 msgstr "Elige tu nombre para unirte a <0>{partyName}</0> y ver los gastos y balances que te importan."
 
@@ -3615,6 +3681,7 @@ msgid "Restore to home"
 msgstr "Restaurar al inicio"
 
 #: src/components/PartyPendingComponent.tsx:139
+#: src/routes/party_.$partyId.who.tsx:646
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -3701,7 +3768,7 @@ msgstr "Riyal Saudí"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:112
-#: src/routes/party_.$partyId.who.tsx:278
+#: src/routes/party_.$partyId.who.tsx:310
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:114
 msgid "Save"
@@ -3736,6 +3803,10 @@ msgstr "Buscar emoji"
 msgid "Search emoji..."
 msgstr "Buscar emoji..."
 
+#: src/routes/party_.$partyId.who.tsx:576
+msgid "Search participants"
+msgstr "Buscar participantes"
+
 #: src/routes/index/-components/EmptyState.tsx:61
 msgid "Securely access your data on all your devices."
 msgstr "Accede de forma segura a tus datos en todos tus dispositivos."
@@ -3744,7 +3815,7 @@ msgstr "Accede de forma segura a tus datos en todos tus dispositivos."
 msgid "Security"
 msgstr "Seguridad"
 
-#: src/routes/party.$partyId/route.tsx:269
+#: src/routes/party.$partyId/route.tsx:298
 msgid "See spending totals and rankings"
 msgstr "Ver totales y clasificación de gasto"
 
@@ -3805,7 +3876,7 @@ msgid "Set up your username, avatar, and preferences"
 msgstr "Configura tu nombre de usuario, avatar y preferencias"
 
 #: src/routes/_home/route.tsx:104
-#: src/routes/party.$partyId/route.tsx:294
+#: src/routes/party.$partyId/route.tsx:323
 #: src/routes/settings.tsx:138
 msgid "Settings"
 msgstr "Configuración"
@@ -3828,7 +3899,7 @@ msgstr "Rupia de Seychelles"
 
 #: src/routes/party_.$partyId.share.tsx:64
 #: src/routes/party_.$partyId.share.tsx:99
-#: src/routes/party.$partyId/route.tsx:282
+#: src/routes/party.$partyId/route.tsx:311
 msgid "Share party"
 msgstr "Compartir grupo"
 
@@ -3852,7 +3923,7 @@ msgstr "Compartido con todos los miembros de este grupo"
 msgid "Shared with everyone in your groups."
 msgstr "Se comparte con todos los participantes de tus Grupos."
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/Shares.tsx:19
+#: src/routes/party_.$partyId.expense.$expenseId/-components/Shares.tsx:18
 msgid "Shares"
 msgstr "Partes"
 
@@ -4008,7 +4079,7 @@ msgstr "Omite el selector de plantillas al añadir un gasto"
 msgid "Skip the template picker when you add an expense."
 msgstr "Omite el selector de plantillas al añadir un gasto."
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:151
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:157
 msgid "Skip this picker next time"
 msgstr "Omitir este selector la próxima vez"
 
@@ -4040,7 +4111,7 @@ msgstr "Algo no está funcionando correctamente. Reinicia trizum para recuperarl
 msgid "Something went wrong"
 msgstr "Algo salió mal"
 
-#: src/routes/party.$partyId/route.tsx:155
+#: src/routes/party.$partyId/route.tsx:172
 msgid "Sort balances"
 msgstr "Ordenar balances"
 
@@ -4109,11 +4180,11 @@ msgstr "Iniciar prueba gratuita"
 msgid "Start tracking expenses with your group"
 msgstr "Comienza a registrar gastos con tu grupo"
 
-#: src/routes/party.$partyId/-components/ExpenseLog.tsx:209
+#: src/routes/party.$partyId/-components/ExpenseLog.tsx:215
 msgid "Start with empty expense values"
 msgstr "Empezar con los valores del gasto vacíos"
 
-#: src/routes/party.$partyId/route.tsx:265
+#: src/routes/party.$partyId/route.tsx:294
 msgid "Stats"
 msgstr "Estadísticas"
 
@@ -4130,7 +4201,7 @@ msgstr "Enviar sugerencia"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:112
-#: src/routes/party_.$partyId.who.tsx:278
+#: src/routes/party_.$partyId.who.tsx:310
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:114
 msgid "Submitting..."
@@ -4185,6 +4256,23 @@ msgstr "Desliza entre las pestañas de gastos y balance."
 msgid "Swiss Franc"
 msgstr "Franco Suizo"
 
+#: src/routes/party_.$partyId.who.tsx:709
+msgid "Switch identity to {name}"
+msgstr "Cambiar identidad a {name}"
+
+#: src/routes/party_.$partyId.who.tsx:669
+#: src/routes/party_.$partyId.who.tsx:677
+msgid "Switch identity to {name}?"
+msgstr "¿Cambiar tu identidad a {name}?"
+
+#: src/routes/party_.$partyId.who.tsx:630
+msgid "Switch my identity to {name}"
+msgstr "Cambiar mi identidad a {name}"
+
+#: src/routes/party_.$partyId.who.tsx:566
+msgid "Switch perspective"
+msgstr "Cambiar de perspectiva"
+
 #: src/components/ExpenseEditor.tsx:779
 msgid "Switch to a set amount"
 msgstr "Cambiar a una cantidad fija"
@@ -4193,6 +4281,10 @@ msgstr "Cambiar a una cantidad fija"
 #: src/components/ExpenseEditor.tsx:780
 msgid "Switch to fractional split"
 msgstr "Cambiar a división fraccional"
+
+#: src/routes/party_.$partyId.who.tsx:634
+msgid "Switching identity changes the default payer and who receives your payment details."
+msgstr "Al cambiar de identidad, cambia quién paga por defecto y con quién se sincronizan tus datos de pago."
 
 #: src/components/PartyCreationComposer.tsx:425
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:47
@@ -4238,7 +4330,7 @@ msgstr "Hacer foto"
 msgid "Tanzanian Shilling"
 msgstr "Chelín Tanzano"
 
-#: src/routes/party.$partyId/route.tsx:228
+#: src/routes/party.$partyId/route.tsx:248
 msgid "Tap to change"
 msgstr "Toca para cambiar"
 
@@ -4377,6 +4469,10 @@ msgstr "El Servicio depende de servicios de terceros o incluye enlaces a ellos, 
 msgid "The Service, its branding, and its original content are protected by intellectual property laws. Subject to these Terms, we grant you a limited, personal, non-exclusive, non-transferable right to use the Service."
 msgstr "El Servicio, su marca y su contenido original están protegidos por las leyes de propiedad intelectual. Con sujeción a estos Términos, te concedemos un derecho limitado, personal, no exclusivo e intransferible para utilizar el Servicio."
 
+#: src/routes/party.$partyId/-components/Balances.tsx:123
+msgid "These payments settle {name}’s balance."
+msgstr "Con estos pagos se saldan las cuentas de {name}."
+
 #: src/routes/terms/-components/LegalTerms.tsx:34
 msgid "These Terms are governed by the laws of Spain. If you are a consumer, you also keep the protections of mandatory consumer law in the country where you live, and you may bring a claim in any court available to you under that law. Before starting formal proceedings, we encourage you to contact us so we can try to resolve the issue."
 msgstr "Estos Términos se rigen por las leyes de España. Si eres consumidor, también conservas la protección de las normas imperativas de consumo del país en el que resides y puedes presentar una reclamación ante cualquier tribunal que esté disponible para ti conforme a dicha legislación. Antes de iniciar un procedimiento formal, te animamos a ponerte en contacto con nosotros para intentar resolver el problema."
@@ -4402,6 +4498,10 @@ msgstr "Licencias de Terceros"
 #: src/routes/about_.third-party-licenses.tsx:81
 msgid "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 msgstr "Esta aplicación utiliza las siguientes bibliotecas y herramientas de código abierto. A continuación se muestran sus licencias y atribuciones."
+
+#: src/routes/party_.$partyId.who.tsx:680
+msgid "This changes who you are in this party across your devices."
+msgstr "Tu identidad en este Grupo cambiará en todos tus dispositivos."
 
 #: src/routes/party_.$partyId.transfer-debt/route.tsx:313
 msgid "This debt is no longer available"
@@ -4476,7 +4576,7 @@ msgid "This version of trizum is no longer supported. Update to the latest versi
 msgstr "Esta versión de trizum ya no es compatible. Actualiza a la última versión para seguir usando la app."
 
 #. Label for the timeframe filter on the party stats screen
-#: src/components/PartyStatsView.tsx:264
+#: src/components/PartyStatsView.tsx:261
 msgid "Timeframe"
 msgstr "Período"
 
@@ -4535,7 +4635,7 @@ msgstr "Total"
 msgid "Total paid by each participant in the selected timeframe."
 msgstr "Total pagado por cada participante en el período seleccionado."
 
-#: src/components/PartyStatsView.tsx:305
+#: src/components/PartyStatsView.tsx:302
 msgid "Total spent"
 msgstr "Total gastado"
 
@@ -4635,7 +4735,7 @@ msgstr "Reintentar"
 msgid "Try another email"
 msgstr "Probar con otro email"
 
-#: src/components/PartyStatsView.tsx:848
+#: src/components/PartyStatsView.tsx:812
 msgid "Try another timeframe to compare a different period of your party."
 msgstr "Prueba otro período para comparar otra etapa de tu grupo."
 
@@ -4860,6 +4960,10 @@ msgstr "vía"
 msgid "Vietnamese Dong"
 msgstr "Dong Vietnamita"
 
+#: src/routes/party_.$partyId.who.tsx:617
+msgid "View as <0>{name}</0> (read-only)"
+msgstr "Ver como <0>{name}</0> (solo lectura)"
+
 #: src/components/CalculatorToolbar.tsx:36
 msgid "View attachment {attachmentNumber}"
 msgstr "Ver adjunto {attachmentNumber}"
@@ -4886,13 +4990,26 @@ msgstr "Ver opciones de Premium"
 msgid "View Third-Party Licenses"
 msgstr "Ver Licencias de Terceros"
 
+#: src/components/ParticipantBadge.tsx:28
+msgid "Viewing"
+msgstr "Viendo"
+
 #: src/routes/party.$partyId.tsx:245
 msgid "Viewing as {0}"
 msgstr "Viendo como {0}"
 
-#: src/routes/party.$partyId/route.tsx:224
+#: src/routes/party_.$partyId.who.tsx:554
+msgid "Viewing as {name}"
+msgstr "Viendo como {name}"
+
+#: src/routes/party.$partyId/route.tsx:241
+#: src/routes/party.$partyId/route.tsx:390
 msgid "Viewing as {participantName}"
 msgstr "Viendo como {participantName}"
+
+#: src/routes/party_.$partyId.who.tsx:664
+msgid "Viewing as yourself ({myName})"
+msgstr "Estás en tu vista ({myName})"
 
 #: src/routes/redeem.tsx:84
 msgid "We couldn’t check your account."
@@ -4942,8 +5059,8 @@ msgstr "Enviaremos un enlace para configurar la contraseña a {email}. El inicio
 msgid "Welcome to the party, {0}!"
 msgstr "¡Bienvenido al grupo, {0}!"
 
-#: src/routes/party_.$partyId.who.tsx:209
-#: src/routes/party_.$partyId.who.tsx:241
+#: src/routes/party_.$partyId.who.tsx:227
+#: src/routes/party_.$partyId.who.tsx:259
 msgid "Welcome to the party, {participantName}!"
 msgstr "¡Bienvenido al grupo, {participantName}!"
 
@@ -4987,7 +5104,7 @@ msgstr "Cuando usas Premium en la aplicación instalada para Android o iOS, prop
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Cuando la legislación aplicable exige consentimiento, usamos la Plataforma de Gestión del Consentimiento de Google para solicitarlo antes de usar el almacenamiento local o datos personales para publicidad personalizada. Puedes retirar ese consentimiento mediante Privacidad y configuración de cookies cuando ese control sea obligatorio. Cuando esté permitido sin consentimiento, la entrega de anuncios no personalizados, el control de frecuencia, la medición, la seguridad y la prevención del fraude pueden basarse en nuestro interés legítimo en financiar y proteger el Servicio, sin perjuicio de tus derechos y opciones aplicables."
 
-#: src/routes/party_.$partyId.who.tsx:296
+#: src/routes/party_.$partyId.who.tsx:328
 msgid "Who are you?"
 msgstr "¿Quién eres?"
 
@@ -5024,10 +5141,15 @@ msgstr "Rial Yemení"
 msgid "Yes! Your data is stored locally on your device and only synced with people you explicitly share your groups with. We don't have access to your expense data."
 msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sincronizan con las personas con las que compartes explícitamente tus grupos. No tenemos acceso a tus datos de gastos."
 
+#: src/components/ParticipantBadge.tsx:20
 #: src/components/PartyCreationComposer.tsx:587
 #: src/components/PartyCreationComposer.tsx:839
 msgid "You"
 msgstr "Tú"
+
+#: src/routes/party.$partyId/route.tsx:246
+msgid "You are {myName} · Tap to switch"
+msgstr "Eres {myName} · Toca para cambiar"
 
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:45
 msgid "You are responsible for checking expense entries, balances, exchange rates, and settlement instructions before relying on them or making a payment. trizum does not guarantee that information entered by you or another participant is accurate or complete."
@@ -5062,7 +5184,7 @@ msgstr "Puedes gestionar o cancelar una suscripción mediante el Centro de atenc
 msgid "You can only transfer debt from actions where you are the one who owes the money."
 msgstr "Solo puedes transferir deudas de acciones en las que tú eres quien debe el dinero."
 
-#: src/routes/party.$partyId/route.tsx:119
+#: src/routes/party.$partyId/route.tsx:129
 msgid "You left the party!"
 msgstr "¡Has dejado el grupo!"
 
@@ -5094,7 +5216,7 @@ msgstr "Debes proporcionar información exacta sobre tu cuenta y actualizarla de
 msgid "You need another active party with the same currency to transfer this debt."
 msgstr "Necesitas otro grupo activo con la misma moneda para transferir esta deuda."
 
-#: src/routes/party.$partyId/-components/Balances.tsx:132
+#: src/routes/party.$partyId/-components/Balances.tsx:144
 msgid "You owe money to people"
 msgstr "Debes dinero a personas"
 
@@ -5106,14 +5228,22 @@ msgstr "Conservas la titularidad de la información y los archivos que añadas a
 msgid "You seem to be offline."
 msgstr "Parece que no tienes conexión."
 
-#: src/routes/party_.$partyId.who.tsx:211
-#: src/routes/party_.$partyId.who.tsx:243
+#: src/routes/party_.$partyId.who.tsx:569
+msgid "You're {myName} in {partyName}. Pick someone to view their balances and expenses."
+msgstr "Eres {myName} en {partyName}. Elige a alguien para ver sus balances y gastos."
+
+#: src/routes/party_.$partyId.who.tsx:229
+#: src/routes/party_.$partyId.who.tsx:261
 msgid "You're already in this party as {participantName}"
 msgstr "Ya estás en este Grupo como {participantName}"
 
-#: src/routes/party.$partyId/-components/Balances.tsx:151
+#: src/routes/party.$partyId/-components/Balances.tsx:167
 msgid "You're debt free!"
 msgstr "¡Estás libre de deudas!"
+
+#: src/routes/party_.$partyId.who.tsx:263
+msgid "You're now {participantName} in this party"
+msgstr "Ahora eres {participantName} en este Grupo"
 
 #: src/routes/party_.$partyId.who.tsx:66
 msgid "You're now seeing the party as {0}"
@@ -5154,7 +5284,7 @@ msgstr "Guardamos tu enlace y las opciones de importación para que puedas volve
 
 #: src/components/PartyCreationComposer.tsx:549
 #: src/components/PartyCreationComposer.tsx:565
-#: src/routes/party_.$partyId.who.tsx:405
+#: src/routes/party_.$partyId.who.tsx:426
 msgid "Your name"
 msgstr "Tu nombre"
 
