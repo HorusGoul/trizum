@@ -25,7 +25,7 @@ import {
   Drop,
   ExpensePosterWall,
   ExpenseReceiptBackdrop,
-  ExpenseWaveRibbons,
+  ExpenseVerticalColumns,
   FitText,
   Halftone,
   HourDial,
@@ -423,7 +423,7 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
         {isPaid ? (
           <ExpensePosterWall items={visual.tickers} />
         ) : (
-          <ExpenseWaveRibbons items={visual.tickers} />
+          <ExpenseVerticalColumns items={visual.tickers} />
         )}
         <Halftone
           color={ink}
