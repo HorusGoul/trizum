@@ -23,9 +23,9 @@ import {
   DottedRow,
   DottedRule,
   Drop,
-  ExpenseLedgerGrid,
   ExpensePosterWall,
   ExpenseReceiptBackdrop,
+  ExpenseWaveRibbons,
   FitText,
   Halftone,
   HourDial,
@@ -423,7 +423,7 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
         {isPaid ? (
           <ExpensePosterWall items={visual.tickers} />
         ) : (
-          <ExpenseLedgerGrid items={visual.tickers} />
+          <ExpenseWaveRibbons items={visual.tickers} />
         )}
         <Halftone
           color={ink}

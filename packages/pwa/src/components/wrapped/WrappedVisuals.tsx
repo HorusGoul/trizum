@@ -1339,100 +1339,191 @@ export function ExpensePosterWall({
   );
 }
 
-const LEDGER_GRID_ROWS = [
-  { reverse: false, drift: 46, offset: 0 },
-  { reverse: true, drift: 52, offset: 2 },
-  { reverse: false, drift: 48, offset: 4 },
-  { reverse: true, drift: 54, offset: 1 },
-  { reverse: false, drift: 50, offset: 3 },
-  { reverse: true, drift: 46, offset: 5 },
-  { reverse: false, drift: 52, offset: 2 },
-  { reverse: true, drift: 48, offset: 4 },
-  { reverse: false, drift: 54, offset: 0 },
-  { reverse: true, drift: 50, offset: 3 },
-  { reverse: false, drift: 46, offset: 1 },
-  { reverse: true, drift: 52, offset: 4 },
+const WAVE_RIBBON_ROWS = [
+  { top: "26%", variant: "tone" as const, drift: 32, reverse: false, offset: 0 },
+  { top: "50%", variant: "outlined" as const, drift: 28, reverse: true, offset: 2 },
+  { top: "79%", variant: "tone" as const, drift: 36, reverse: false, offset: 4 },
 ] as const;
 
+/** Builds a smooth periodic sine-wave SVG path across `cycles` periods starting at `startX`. */
+function buildWavePath(
+  startX: number,
+  cycles: number,
+  period: number,
+  midY: number,
+  controlAmplitude: number,
+) {
+  const parts: string[] = [`M ${startX} ${midY}`];
+  const half = period / 2;
+  const q = period / 4;
+
+  for (let i = 0; i < cycles; i++) {
+    const x0 = startX + i * period;
+
+    parts.push(
+      `Q ${x0 + q} ${midY - controlAmplitude} ${x0 + half} ${midY}`,
+      `Q ${x0 + half + q} ${midY + controlAmplitude} ${x0 + period} ${midY}`,
+    );
+  }
+
+  return parts.join(" ");
+}
+
+/** Builds a fixed-budget uppercase label run so each periodic wave half fits cleanly without collision. */
+function buildWaveHalfText(items: readonly string[], targetChars: number): string {
+  const clean: string[] = [];
+
+  for (const item of items) {
+    const normalized = item.trim().toUpperCase();
+
+    if (normalized.length > 0) {
+      clean.push(normalized.length > 22 ? `${normalized.slice(0, 21).trimEnd()}…` : normalized);
+    }
+  }
+
+  if (clean.length === 0) return "";
+
+  const parts: string[] = [];
+  let total = 0;
+  let index = 0;
+
+  while (total < targetChars && index < 24) {
+    const segment = `${clean[index % clean.length]}  ·`;
+    const nextTotal = total + (parts.length > 0 ? 2 : 0) + segment.length;
+
+    if (parts.length > 0 && nextTotal > targetChars + 4) {
+      break;
+    }
+
+    parts.push(segment);
+    total = nextTotal;
+    index += 1;
+  }
+
+  return parts.join("  ");
+}
+
 /**
- * Full-bleed Swiss accounting-ledger grid: crisp hairline cells alternating tone-on-tone fills
- * and cleanly printed uppercase expense names drifting row-by-row across the backdrop.
+ * Undulating risograph wave ribbons carrying uppercase expense names across the poster backdrop.
+ * Each SVG holds two identical periodic halves so translating `0% -> -50%` loops seamlessly.
  */
-export function ExpenseLedgerGrid({
+export function ExpenseWaveRibbons({
   items,
-  cellColor = WRAPPED_TONES.limeDeep,
+  ribbonColor = WRAPPED_TONES.limeDeep,
   inkColor = WRAPPED_TONES.limeDark,
 }: {
   items: readonly string[] | undefined;
-  cellColor?: string;
+  ribbonColor?: string;
   inkColor?: string;
 }) {
+  const rawId = useId();
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
 
   if (!items || items.length === 0) return null;
 
-  const lineColor = withAlpha(inkColor, 0.22);
-  const fillColor = withAlpha(cellColor, 0.82);
-  const textColor = withAlpha(inkColor, 0.62);
+  // One periodic half = 3 full wave cycles (width 1200, arc length ~1223), repeated twice = 6 cycles (width 2400).
+  const period = 400;
+  const halfCycles = 3;
+  const halfWidth = period * halfCycles;
+  const totalWidth = halfWidth * 2;
+  const viewHeight = 112;
+  const heightCqw = 23;
+  const widthCqw = ((totalWidth / viewHeight) * heightCqw).toFixed(2);
+  const midY = viewHeight / 2;
+  const controlAmplitude = 32;
+  const halfArcLength = 1222;
+  const fullWaveD = buildWavePath(0, halfCycles * 2, period, midY, controlAmplitude);
+  const firstHalfD = buildWavePath(0, halfCycles, period, midY, controlAmplitude);
+  const secondHalfD = buildWavePath(halfWidth, halfCycles, period, midY, controlAmplitude);
 
   return (
-    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden">
-      {LEDGER_GRID_ROWS.map((row, rowIndex) => {
+    <>
+      {WAVE_RIBBON_ROWS.map((row, rowIndex) => {
+        const firstPathId = `${svgId(rawId)}-wave-a-${rowIndex}`;
+        const secondPathId = `${svgId(rawId)}-wave-b-${rowIndex}`;
         const rotated = rotateTickerItems(items, row.offset);
-        const run = getWrappedTickerRun(rotated, 96);
-        const seen = new Map<string, number>();
-
-        const cells = run.map((name, cellIndex) => {
-          const repeat = seen.get(name) ?? 0;
-
-          seen.set(name, repeat + 1);
-
-          return {
-            name,
-            key: `${name}:${repeat}`,
-            filled: (rowIndex + cellIndex) % 2 === 0,
-          };
-        });
-
-        const half = (
-          <div className="flex shrink-0 items-stretch">
-            {cells.map((cell) => (
-              <span
-                key={cell.key}
-                className="flex shrink-0 items-center border-r px-4 font-mono text-[10.5px] leading-none font-black tracking-[0.08em] whitespace-nowrap uppercase"
-                style={{
-                  borderColor: lineColor,
-                  backgroundColor: cell.filled ? fillColor : "transparent",
-                  color: textColor,
-                }}
-              >
-                {cell.name}
-              </span>
-            ))}
-          </div>
-        );
+        const halfText = buildWaveHalfText(rotated, 76);
+        const isOutlined = row.variant === "outlined";
 
         return (
           <div
-            key={`ledger-row-${rowIndex}`}
-            className="relative flex flex-1 overflow-hidden border-b last:border-b-0"
-            style={{ borderColor: lineColor }}
+            key={row.top}
+            className="pointer-events-none absolute inset-x-0 -translate-y-1/2 overflow-hidden"
+            style={{ top: row.top, height: `${heightCqw}cqw` }}
           >
-            <m.div
-              className="flex h-full w-max items-stretch"
+            <m.svg
+              viewBox={`0 0 ${totalWidth} ${viewHeight}`}
+              preserveAspectRatio="xMinYMid meet"
+              className="h-full max-w-none overflow-visible"
+              style={{ width: `${widthCqw}cqw` }}
+              aria-hidden="true"
               animate={
                 reduceMotion ? undefined : { x: row.reverse ? ["-50%", "0%"] : ["0%", "-50%"] }
               }
               transition={{ duration: row.drift, repeat: Infinity, ease: "linear" }}
             >
-              {half}
-              {half}
-            </m.div>
+              <defs>
+                <path id={firstPathId} d={firstHalfD} />
+                <path id={secondPathId} d={secondHalfD} />
+              </defs>
+
+              {isOutlined ? (
+                <>
+                  <path
+                    d={fullWaveD}
+                    fill="none"
+                    stroke={withAlpha(inkColor, 0.42)}
+                    strokeWidth={44}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={fullWaveD}
+                    fill="none"
+                    stroke={lime}
+                    strokeWidth={38}
+                    strokeLinecap="round"
+                  />
+                </>
+              ) : (
+                <path
+                  d={fullWaveD}
+                  fill="none"
+                  stroke={withAlpha(ribbonColor, 0.96)}
+                  strokeWidth={42}
+                  strokeLinecap="round"
+                />
+              )}
+
+              <text
+                fill={withAlpha(inkColor, isOutlined ? 0.72 : 0.74)}
+                fontSize="18"
+                fontWeight="900"
+                letterSpacing="0.04em"
+                dominantBaseline="central"
+              >
+                <textPath
+                  href={`#${firstPathId}`}
+                  startOffset="0%"
+                  textLength={halfArcLength - 22}
+                  lengthAdjust="spacing"
+                >
+                  {halfText}
+                </textPath>
+                <textPath
+                  href={`#${secondPathId}`}
+                  startOffset="0%"
+                  textLength={halfArcLength - 22}
+                  lengthAdjust="spacing"
+                >
+                  {halfText}
+                </textPath>
+              </text>
+            </m.svg>
           </div>
         );
       })}
-    </div>
+    </>
   );
 }
 
