@@ -17,10 +17,12 @@ import {
   WRAPPED_INK,
   WRAPPED_TICKER_ANGLE,
   WRAPPED_TICKER_METRICS,
+  WRAPPED_TONES,
   createWrappedRandom,
   getStarburstPoints,
   getWrappedBarcode,
   getWrappedTickerRun,
+  withAlpha,
   type WrappedPalette,
   type WrappedTickerBand,
 } from "#src/lib/wrappedShare.ts";
@@ -1192,6 +1194,14 @@ export function ExpenseTickerBand({
   );
 }
 
+function rotateTickerItems(items: readonly string[], offset: number): string[] {
+  if (items.length <= 1) return [...items];
+
+  const shift = ((offset % items.length) + items.length) % items.length;
+
+  return [...items.slice(shift), ...items.slice(0, shift)];
+}
+
 /** A slide's ticker bands, placed from the layout the share card prints too. */
 export function WrappedTickerBands({
   items,
@@ -1204,10 +1214,10 @@ export function WrappedTickerBands({
 
   return (
     <>
-      {bands.map((band) => (
+      {bands.map((band, index) => (
         <ExpenseTickerBand
           key={`${band.variant}-${band.top}`}
-          items={items}
+          items={rotateTickerItems(items, index * 2)}
           variant={band.variant}
           bandColor={band.bandColor}
           textColor={band.textColor}
@@ -1218,6 +1228,231 @@ export function WrappedTickerBands({
         />
       ))}
     </>
+  );
+}
+
+const POSTER_WALL_ROWS = [
+  { top: "26%", style: "solid" as const, drift: 42, reverse: false },
+  { top: "40%", style: "outline" as const, drift: 36, reverse: true },
+  { top: "55%", style: "solid" as const, drift: 46, reverse: false },
+  { top: "71%", style: "outline" as const, drift: 38, reverse: true },
+] as const;
+
+/**
+ * Oversized horizontal screenprint typography wallpaper: alternates solid tone-on-tone and
+ * hollow outline display rows running edge-to-edge behind the foreground chart.
+ */
+export function ExpensePosterWall({
+  items,
+  fillColor = WRAPPED_TONES.vermilionDeep,
+  strokeColor = WRAPPED_TONES.vermilionLight,
+}: {
+  items: readonly string[] | undefined;
+  fillColor?: string;
+  strokeColor?: string;
+}) {
+  const isStatic = useWrappedStatic();
+  const reduceMotion = useReducedMotion() || isStatic;
+
+  if (!items || items.length === 0) return null;
+
+  return (
+    <>
+      {POSTER_WALL_ROWS.map((row, rowIndex) => {
+        const run = getWrappedTickerRun(rotateTickerItems(items, rowIndex * 2), 64);
+        const isOutline = row.style === "outline";
+        const seen = new Map<string, number>();
+
+        const entries = run.map((name) => {
+          const repeat = seen.get(name) ?? 0;
+
+          seen.set(name, repeat + 1);
+
+          return { name, key: `${name}:${repeat}` };
+        });
+
+        const half = (
+          <span className="flex shrink-0 items-center">
+            {entries.map(({ name, key }) => (
+              <Fragment key={key}>
+                <span className="px-[0.35em] opacity-65">·</span>
+                <span>{name}</span>
+              </Fragment>
+            ))}
+          </span>
+        );
+
+        return (
+          <div
+            key={row.top}
+            className="pointer-events-none absolute inset-x-0 -translate-y-1/2 overflow-hidden"
+            style={{ top: row.top }}
+          >
+            <m.div
+              className="flex w-max items-center text-[11.5cqw] leading-[0.92] font-black tracking-[-0.045em] whitespace-pre uppercase"
+              style={
+                isOutline
+                  ? {
+                      color: "transparent",
+                      WebkitTextStroke: `1.5px ${withAlpha(strokeColor, 0.52)}`,
+                    }
+                  : {
+                      color: withAlpha(fillColor, 0.78),
+                    }
+              }
+              animate={
+                reduceMotion ? undefined : { x: row.reverse ? ["-50%", "0%"] : ["0%", "-50%"] }
+              }
+              transition={{ duration: row.drift, repeat: Infinity, ease: "linear" }}
+            >
+              {half}
+              {half}
+            </m.div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+const STAMP_FIELD_SLOTS = [
+  { top: "27%", right: "-4%", tilt: -8, variant: "pill" as const, delay: 0 },
+  { top: "33%", left: "-5%", tilt: 6, variant: "tag" as const, delay: 0.6 },
+  { top: "45%", right: "-5%", tilt: 9, variant: "tag" as const, delay: 1.1 },
+  { bottom: "21%", right: "-3%", tilt: -7, variant: "pill" as const, delay: 0.3 },
+  { bottom: "13%", left: "14%", tilt: 5, variant: "tag" as const, delay: 0.9 },
+  { top: "22%", left: "2%", tilt: -5, variant: "pill" as const, delay: 1.4 },
+] as const;
+
+/**
+ * Scattered tone-on-tone price tags and rubber-stamped expense labels framing the perimeter of
+ * the poster so individual party bills peek out like collage ephemera.
+ */
+export function ExpenseStampField({
+  items,
+  fillColor = WRAPPED_TONES.limeDeep,
+  inkColor = WRAPPED_TONES.limeDark,
+}: {
+  items: readonly string[] | undefined;
+  fillColor?: string;
+  inkColor?: string;
+}) {
+  const isStatic = useWrappedStatic();
+  const reduceMotion = useReducedMotion() || isStatic;
+
+  if (!items || items.length === 0) return null;
+
+  const displayed = items.slice(0, STAMP_FIELD_SLOTS.length);
+
+  return (
+    <>
+      {displayed.map((name, index) => {
+        const slot = STAMP_FIELD_SLOTS[index];
+        const isPill = slot.variant === "pill";
+
+        return (
+          <m.div
+            key={name}
+            className={cn(
+              "pointer-events-none absolute flex max-w-[54%] items-center gap-1.5 border-[2px] px-3 py-1 font-mono text-[10.5px] leading-none font-black tracking-[0.04em] uppercase",
+              isPill ? "rounded-full" : "rounded-md border-dashed",
+            )}
+            style={{
+              top: "top" in slot ? slot.top : undefined,
+              bottom: "bottom" in slot ? slot.bottom : undefined,
+              left: "left" in slot ? slot.left : undefined,
+              right: "right" in slot ? slot.right : undefined,
+              rotate: `${slot.tilt}deg`,
+              backgroundColor: withAlpha(fillColor, 0.92),
+              borderColor: withAlpha(inkColor, 0.55),
+              color: withAlpha(inkColor, 0.85),
+            }}
+            animate={reduceMotion ? undefined : { y: [0, index % 2 === 0 ? -5 : 5, 0] }}
+            transition={{
+              duration: 4.2 + (index % 3) * 0.7,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: slot.delay,
+            }}
+          >
+            <span className="shrink-0 opacity-65">#{String(index + 1).padStart(2, "0")}</span>
+            <span className="truncate">{name}</span>
+          </m.div>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * Ghosted thermal receipt paper tape running vertically down the poster backdrop, printing
+ * numbered group expenses with dotted leaders like an endless cash-register feed.
+ */
+export function ExpenseReceiptBackdrop({
+  items,
+  paperColor = WRAPPED_TONES.cobaltDeep,
+  inkColor = WRAPPED_TONES.cobaltLight,
+}: {
+  items: readonly string[] | undefined;
+  paperColor?: string;
+  inkColor?: string;
+}) {
+  const isStatic = useWrappedStatic();
+  const reduceMotion = useReducedMotion() || isStatic;
+
+  if (!items || items.length === 0) return null;
+
+  // Repeat enough lines so one vertical pass comfortably exceeds the stage height.
+  const rows: Array<{ key: string; code: string; name: string }> = [];
+  const minRows = 14;
+
+  while (rows.length < minRows) {
+    for (let index = 0; index < items.length; index++) {
+      const code = String((rows.length % items.length) + 1).padStart(2, "0");
+
+      rows.push({ key: `${rows.length}-${items[index]}`, code, name: items[index] });
+    }
+  }
+
+  const block = (
+    <div className="flex flex-col gap-3 py-1.5">
+      {rows.map((row) => (
+        <div
+          key={row.key}
+          className="flex items-baseline gap-2 font-mono text-[11px] leading-none font-bold tracking-[0.06em] uppercase"
+        >
+          <span className="shrink-0 opacity-55">{row.code}</span>
+          <span className="max-w-[74%] truncate">{row.name}</span>
+          <span
+            aria-hidden="true"
+            className="min-w-3 flex-1 border-b border-dotted opacity-45"
+            style={{ borderColor: inkColor }}
+          />
+          <span className="shrink-0 opacity-55">••</span>
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <div
+      className="pointer-events-none absolute -top-[10%] right-[4%] h-[122%] w-[64%] overflow-hidden border-x-[2px] border-dashed px-4"
+      style={{
+        rotate: "4deg",
+        backgroundColor: withAlpha(paperColor, 0.72),
+        borderColor: withAlpha(inkColor, 0.35),
+        color: withAlpha(inkColor, 0.62),
+      }}
+    >
+      <m.div
+        className="flex flex-col"
+        animate={reduceMotion ? undefined : { y: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+      >
+        {block}
+        {block}
+      </m.div>
+    </div>
   );
 }
 

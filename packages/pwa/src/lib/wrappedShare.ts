@@ -102,7 +102,7 @@ export const WRAPPED_TICKER_METRICS = {
 
 const tones = WRAPPED_TONES;
 
-/** The ticker bands each slide prints behind its content. Slides not listed have none. */
+/** The ticker bands each slide prints behind its content. Slides not listed use other motifs. */
 export const WRAPPED_TICKER_BANDS = {
   weekdays: [
     {
@@ -128,36 +128,6 @@ export const WRAPPED_TICKER_BANDS = {
       drift: 26,
       reverse: true,
     },
-  ],
-  monthsPaid: [
-    {
-      variant: "tone",
-      top: 0.34,
-      bandColor: tones.vermilionDeep,
-      textColor: tones.vermilionLight,
-      drift: 28,
-    },
-    { variant: "ruled", top: 0.56, ruleColor: paper, textColor: ink, drift: 24, reverse: true },
-  ],
-  monthsOwed: [
-    {
-      variant: "tone",
-      top: 0.34,
-      bandColor: tones.limeDeep,
-      textColor: tones.limeDark,
-      drift: 28,
-    },
-    { variant: "ruled", top: 0.56, ruleColor: ink, textColor: ink, drift: 24, reverse: true },
-  ],
-  groupMonths: [
-    {
-      variant: "tone",
-      top: 0.24,
-      bandColor: tones.cobaltDeep,
-      textColor: tones.cobaltLight,
-      drift: 28,
-    },
-    { variant: "ruled", top: 0.44, ruleColor: paper, textColor: paper, drift: 24, reverse: true },
   ],
 } as const satisfies Record<string, readonly WrappedTickerBand[]>;
 
@@ -526,6 +496,17 @@ export type WrappedShareVisual =
       /** Optional secondary line calling out cross-group debt transfers separately from direct paybacks. */
       crossGroupNote?: string | null;
       slip: { label: string; fromName: string; toName: string; amount: string } | null;
+      /** Purpose-built group-to-group flow card when the slide is about cross-group debt transfers. */
+      transferFlow?: {
+        label: string;
+        badge: string;
+        direction: "out" | "in" | "both";
+        thisGroupLabel: string;
+        otherGroupLabel: string;
+        inRow: { label: string; value: string } | null;
+        outRow: { label: string; value: string } | null;
+        footer: string | null;
+      } | null;
       /** Ranked leaderboard of who flipped across zero most in running-tab mode. */
       flipsRanking: { label: string; rows: WrappedShareRankRow[] } | null;
       sticker: string | null;

@@ -23,6 +23,9 @@ import {
   DottedRow,
   DottedRule,
   Drop,
+  ExpensePosterWall,
+  ExpenseReceiptBackdrop,
+  ExpenseStampField,
   FitText,
   Halftone,
   HourDial,
@@ -409,7 +412,6 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
 
   const isPaid = visual.mode === "paid";
   const hasData = visual.bars.some((bar) => bar.value > 0);
-  const tickerBands = isPaid ? WRAPPED_TICKER_BANDS.monthsPaid : WRAPPED_TICKER_BANDS.monthsOwed;
   const peakFill = isPaid ? lime : cobalt;
   const stickerFill = isPaid ? cobalt : pink;
   const stickerText = isPaid ? paper : ink;
@@ -418,7 +420,11 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
   return (
     <>
       <PosterLayer>
-        <WrappedTickerBands items={visual.tickers} bands={tickerBands} />
+        {isPaid ? (
+          <ExpensePosterWall items={visual.tickers} />
+        ) : (
+          <ExpenseStampField items={visual.tickers} />
+        )}
         <Halftone color={ink} origin="100% 0%" dot={9} className="top-0 right-0 h-[28%] w-[60%]" />
         <Halftone color={ink} origin="0% 100%" dot={9} className="bottom-0 left-0 h-1/4 w-1/2" />
       </PosterLayer>
@@ -485,7 +491,7 @@ export function GroupMonthsSlide({ card, party }: WrappedSlideProps) {
   return (
     <>
       <PosterLayer>
-        <WrappedTickerBands items={visual.tickers} bands={WRAPPED_TICKER_BANDS.groupMonths} />
+        <ExpenseReceiptBackdrop items={visual.tickers} />
         <Halftone color={ink} origin="0% 100%" dot={10} className="bottom-0 left-0 h-1/3 w-2/3" />
       </PosterLayer>
 
@@ -1397,6 +1403,60 @@ export function BalancesSlide({ wrapped, card, party }: WrappedSlideProps) {
 
 // 8 · Debts settled ----------------------------------------------------------------------
 
+function CrossGroupBadge({ symbol }: { symbol?: string }) {
+  if (symbol) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "relative z-10 flex size-12 shrink-0 items-center justify-center rounded-2xl text-2xl",
+          INK_OUTLINE,
+        )}
+        style={{
+          backgroundColor: lime,
+          filter: "drop-shadow(2px 2px 0 #111111)",
+        }}
+      >
+        {symbol}
+      </span>
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="relative z-10 flex size-12 shrink-0 items-center justify-center"
+    >
+      <span
+        className={cn("absolute inset-1 rounded-xl", INK_OUTLINE)}
+        style={{
+          backgroundColor: pink,
+          transform: "translate(4px, -4px) rotate(8deg)",
+        }}
+      />
+      <span
+        className={cn("relative flex size-10 items-center justify-center rounded-xl", INK_OUTLINE)}
+        style={{
+          backgroundColor: cobalt,
+          color: paper,
+          filter: "drop-shadow(2px 2px 0 #111111)",
+        }}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.4}
+        >
+          <rect x="3" y="4" width="12" height="14" rx="2" />
+          <path d="M9 20h10a2 2 0 0 0 2-2V8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps) {
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
@@ -1405,7 +1465,6 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
   const hasSettlements = settlements.count > 0;
   const hasCrossGroupOnly = !hasSettlements && settlements.crossGroupCount > 0;
   const biggest = settlements.biggestSettlement;
-  const biggestCrossGroup = settlements.biggestCrossGroup;
   const topSettler = settlements.topSettler;
 
   const heroAmount = hasSettlements
@@ -1414,17 +1473,9 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
       ? settlements.crossGroupTotalAmount
       : balanceTimeline.openTabAmount;
 
-  const slipFromId = hasSettlements
-    ? biggest?.fromId
-    : hasCrossGroupOnly
-      ? biggestCrossGroup?.fromId
-      : balanceTimeline.nextPayer?.participantId;
+  const slipFromId = hasSettlements ? biggest?.fromId : balanceTimeline.nextPayer?.participantId;
 
-  const slipToId = hasSettlements
-    ? biggest?.toId
-    : hasCrossGroupOnly
-      ? biggestCrossGroup?.toId
-      : balanceTimeline.topCreditor?.participantId;
+  const slipToId = hasSettlements ? biggest?.toId : balanceTimeline.topCreditor?.participantId;
 
   const stickerParticipant = hasSettlements
     ? topSettler
@@ -1433,6 +1484,21 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
       : balanceTimeline.nextPayer;
 
   if (!visual) return null;
+
+  const transferFlow = visual.transferFlow;
+  const isIncomingOnly = transferFlow?.direction === "in";
+
+  const leftNodeLabel = transferFlow
+    ? isIncomingOnly
+      ? transferFlow.otherGroupLabel
+      : transferFlow.thisGroupLabel
+    : "";
+
+  const rightNodeLabel = transferFlow
+    ? isIncomingOnly
+      ? transferFlow.thisGroupLabel
+      : transferFlow.otherGroupLabel
+    : "";
 
   return (
     <>
@@ -1483,7 +1549,155 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
             ) : null}
           </div>
 
-          {visual.flipsRanking ? (
+          {transferFlow ? (
+            <div className="relative mt-[min(2.5rem,5cqh)] pb-2">
+              <Drop tilt={2} delay={0.9}>
+                <ReceiptCard bodyClassName="px-4 py-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <FitText
+                      minPx={9}
+                      className="min-w-0 flex-1 font-mono text-[11px] font-bold uppercase"
+                    >
+                      {transferFlow.label}
+                    </FitText>
+                    <FitText
+                      minPx={10}
+                      className="max-w-[52%] shrink-0 text-right font-mono text-sm leading-none font-bold uppercase"
+                    >
+                      {transferFlow.badge}
+                    </FitText>
+                  </div>
+                  <DashedRule />
+
+                  <div className="flex items-center py-1">
+                    <CrossGroupBadge symbol={isIncomingOnly ? undefined : party.symbol} />
+
+                    {transferFlow.direction === "both" ? (
+                      <div className="-mx-2 flex flex-1 flex-col gap-2.5">
+                        <div className="relative h-3 overflow-hidden">
+                          <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-[3px] border-dotted border-[#111111]" />
+                          {reduceMotion ? null : (
+                            <m.span
+                              className="absolute top-1/2 left-0 h-[9px] w-1/4 -translate-y-1/2 rounded-[9999px] border-2 border-[#111111]"
+                              style={{ backgroundColor: lime }}
+                              animate={{ x: ["-100%", "420%"] }}
+                              transition={{
+                                duration: 1.7,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                                delay: 1.1,
+                              }}
+                            />
+                          )}
+                        </div>
+                        <div className="relative h-3 overflow-hidden">
+                          <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-[3px] border-dotted border-[#111111]" />
+                          {reduceMotion ? null : (
+                            <m.span
+                              className="absolute top-1/2 left-0 h-[9px] w-1/4 -translate-y-1/2 rounded-[9999px] border-2 border-[#111111]"
+                              style={{ backgroundColor: pink }}
+                              animate={{ x: ["420%", "-100%"] }}
+                              transition={{
+                                duration: 1.7,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                                delay: 1.9,
+                              }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="relative -mx-2 h-4 flex-1 overflow-hidden">
+                        <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-[3px] border-dotted border-[#111111]" />
+                        {reduceMotion ? null : (
+                          <m.span
+                            className="absolute top-1/2 left-0 h-[10px] w-1/4 -translate-y-1/2 rounded-[9999px] border-2 border-[#111111]"
+                            style={{ backgroundColor: isIncomingOnly ? cobalt : lime }}
+                            animate={{ x: ["-100%", "420%"] }}
+                            transition={{
+                              duration: 1.6,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: 1.15,
+                            }}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    <CrossGroupBadge symbol={isIncomingOnly ? party.symbol : undefined} />
+                  </div>
+
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                    <FitText
+                      maxLines={2}
+                      minPx={10}
+                      className="text-left text-sm leading-[1.08] font-black tracking-tight uppercase"
+                    >
+                      {leftNodeLabel}
+                    </FitText>
+                    <span aria-hidden="true" className="text-sm font-black">
+                      {transferFlow.direction === "both" ? "⇄" : "→"}
+                    </span>
+                    <FitText
+                      maxLines={2}
+                      minPx={10}
+                      className="text-right text-sm leading-[1.08] font-black tracking-tight uppercase"
+                    >
+                      {rightNodeLabel}
+                    </FitText>
+                  </div>
+
+                  {transferFlow.inRow && transferFlow.outRow ? (
+                    <>
+                      <DashedRule />
+                      <div className="grid grid-cols-2 gap-2">
+                        <div
+                          className="rounded-lg border-[1.5px] border-[#111111] px-2.5 py-1.5"
+                          style={{ backgroundColor: pink, color: ink }}
+                        >
+                          <p className="font-mono text-[9.5px] leading-none font-bold uppercase opacity-80">
+                            ↙ {transferFlow.inRow.label}
+                          </p>
+                          <FitText
+                            minPx={10}
+                            className="mt-1 font-mono text-xs leading-none font-black tabular-nums"
+                          >
+                            {transferFlow.inRow.value}
+                          </FitText>
+                        </div>
+                        <div
+                          className="rounded-lg border-[1.5px] border-[#111111] px-2.5 py-1.5"
+                          style={{ backgroundColor: lime, color: ink }}
+                        >
+                          <p className="font-mono text-[9.5px] leading-none font-bold uppercase opacity-80">
+                            ↗ {transferFlow.outRow.label}
+                          </p>
+                          <FitText
+                            minPx={10}
+                            className="mt-1 font-mono text-xs leading-none font-black tabular-nums"
+                          >
+                            {transferFlow.outRow.value}
+                          </FitText>
+                        </div>
+                      </div>
+                    </>
+                  ) : transferFlow.footer ? (
+                    <>
+                      <DashedRule />
+                      <FitText
+                        minPx={9.5}
+                        className="text-center font-mono text-[11px] font-bold uppercase opacity-80"
+                      >
+                        {transferFlow.footer}
+                      </FitText>
+                    </>
+                  ) : null}
+                </ReceiptCard>
+              </Drop>
+            </div>
+          ) : visual.flipsRanking ? (
             <div className="relative mt-[min(2.25rem,4.5cqh)] pb-3">
               <Drop tilt={2} delay={0.9}>
                 <ReceiptCard bodyClassName={cn("px-4 pt-3", visual.sticker ? "pb-6" : "pb-3")}>
@@ -1849,9 +2063,9 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
                     <div className={cn("relative w-full overflow-hidden pr-[3px]", slot.height)}>
                       <m.div
                         className={cn(
-                          "absolute inset-0 right-[3px] flex flex-col items-center justify-start rounded-t-lg border-b-0 pt-2.5",
+                          "absolute inset-0 right-[3px] flex flex-col items-center justify-start rounded-t-lg pt-2.5",
                           INK_OUTLINE,
-                          INK_SHADOW_SM,
+                          "border-b-0 shadow-[3px_0_0_#111111]",
                         )}
                         style={{ backgroundColor: slot.fill, color: slot.textColor }}
                         initial={isStatic ? false : { y: reduceMotion ? "0%" : "104%" }}

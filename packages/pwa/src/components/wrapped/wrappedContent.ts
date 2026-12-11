@@ -1094,6 +1094,92 @@ export function buildWrappedShareCards({
     };
   }
 
+  // Dedicated group-to-group transfer flow graphic when the slide is about cross-group debt transfers.
+  let transferFlow: {
+    label: string;
+    badge: string;
+    direction: "out" | "in" | "both";
+    thisGroupLabel: string;
+    otherGroupLabel: string;
+    inRow: { label: string; value: string } | null;
+    outRow: { label: string; value: string } | null;
+    footer: string | null;
+  } | null = null;
+
+  if (hasCrossGroupOnly) {
+    const outCount = settlements.crossGroupOutCount;
+    const inCount = settlements.crossGroupInCount;
+
+    const direction: "out" | "in" | "both" =
+      outCount > 0 && inCount > 0 ? "both" : outCount > 0 ? "out" : "in";
+
+    const biggestTransferMoney = biggestCrossGroup ? format.money(biggestCrossGroup.amount) : null;
+
+    transferFlow = {
+      label:
+        direction === "both"
+          ? t({
+              comment: "Wrapped card header when debts moved both into and out of this group",
+              message: "Group-to-group flow",
+            })
+          : direction === "out"
+            ? t({
+                comment: "Wrapped card header when debts were carried over to another group",
+                message: "Carried over",
+              })
+            : t({
+                comment: "Wrapped card header when debts were brought in from another group",
+                message: "Brought in",
+              }),
+      badge:
+        crossGroupCount > 1 && biggestTransferMoney
+          ? t({
+              comment: "Wrapped badge showing the largest single cross-group debt transfer",
+              message: `Max ${biggestTransferMoney}`,
+            })
+          : format.money(settlements.crossGroupTotalAmount),
+      direction,
+      thisGroupLabel: party.name,
+      otherGroupLabel:
+        crossGroupCount > 1
+          ? t({
+              comment: "Wrapped transfer graphic label for other groups debts moved to or from",
+              message: "Other groups",
+            })
+          : t({
+              comment: "Wrapped transfer graphic label for another group a debt moved to or from",
+              message: "Another group",
+            }),
+      inRow:
+        inCount > 0
+          ? {
+              label: t({
+                comment: "Wrapped row label for debts brought in from another group",
+                message: "Brought in",
+              }),
+              value: `${format.number(inCount)}× · ${format.moneyRounded(settlements.crossGroupInAmount)}`,
+            }
+          : null,
+      outRow:
+        outCount > 0
+          ? {
+              label: t({
+                comment: "Wrapped row label for debts moved out to another group",
+                message: "Moved out",
+              }),
+              value: `${format.number(outCount)}× · ${format.moneyRounded(settlements.crossGroupOutAmount)}`,
+            }
+          : null,
+      footer:
+        direction !== "both" && crossGroupCount > 1 && biggestTransferMoney
+          ? t({
+              comment: "Wrapped footer showing the largest single cross-group transfer amount",
+              message: `Largest transfer · ${biggestTransferMoney}`,
+            })
+          : null,
+    };
+  }
+
   const settledCard = card("settled", {
     eyebrow: hasSettlements
       ? t({
@@ -1171,30 +1257,19 @@ export function buildWrappedShareCards({
               amount: format.money(biggest.amount),
             }
           : null
-        : hasCrossGroupOnly
-          ? biggestCrossGroup
-            ? {
-                label: t({
-                  comment: "Wrapped transfer slip: the largest cross-group debt transfer",
-                  message: "Biggest debt transfer",
-                }),
-                fromName: biggestCrossGroup.fromName,
-                toName: biggestCrossGroup.toName,
-                amount: format.money(biggestCrossGroup.amount),
-              }
-            : null
-          : !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
-            ? {
-                label: t({
-                  comment:
-                    "Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor",
-                  message: "Largest open tab",
-                }),
-                fromName: nextPayer.name,
-                toName: topCreditor.name,
-                amount: format.money(openTabSlipAmount),
-              }
-            : null,
+        : !hasCrossGroupOnly && !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
+          ? {
+              label: t({
+                comment:
+                  "Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor",
+                message: "Largest open tab",
+              }),
+              fromName: nextPayer.name,
+              toName: topCreditor.name,
+              amount: format.money(openTabSlipAmount),
+            }
+          : null,
+      transferFlow,
       flipsRanking: flipsLeaderboard,
       sticker: hasSettlements
         ? topSettler

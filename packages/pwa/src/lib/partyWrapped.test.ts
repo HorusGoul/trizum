@@ -801,38 +801,53 @@ describe("ticker expenses", () => {
     expect(result.tickerExpenses.notable).toEqual(["Groceries", "Hotel"]);
   });
 
-  test("leads each slide's list with names from its own story", () => {
-    // 2026-03-07 and 2026-03-14 are Saturdays; 2026-01-05 is a Monday.
-    const saturday = new Date(2026, 2, 7, 20);
-    const nextSaturday = new Date(2026, 2, 14, 20);
-    const monday = new Date(2026, 0, 5, 9);
-    const aliceBob = split("alice", "bob");
+  test("avoids repeating decorative expense titles across slides when the party has enough bills", () => {
+    const bills = [
+      // Peak paid month for Alice: Jan (4 unique paid bills)
+      bill("Ski passes", 32000, new Date(2026, 0, 10), "alice", split("alice", "bob")),
+      bill("Chalet deposit", 48000, new Date(2026, 0, 11), "alice", split("alice", "bob")),
+      bill("Fondue night", 9500, new Date(2026, 0, 12), "alice", split("alice", "bob")),
+      bill("Cable car", 7000, new Date(2026, 0, 13), "alice", split("alice", "bob")),
+      // Peak owed month for Alice: Mar (4 unique bills paid by Bob)
+      bill("Flight tickets", 52000, new Date(2026, 2, 7), "bob", split("alice", "bob")),
+      bill("Boutique hotel", 41000, new Date(2026, 2, 8), "bob", split("alice", "bob")),
+      bill("Airport shuttle", 5400, new Date(2026, 2, 9), "bob", split("alice", "bob")),
+      bill("City museum", 4200, new Date(2026, 2, 10), "bob", split("alice", "bob")),
+      // Peak group month: Jul (5 unique group bills on mixed days)
+      bill("Boat charter", 60000, new Date(2026, 6, 4), "carol", split("alice", "bob", "carol")),
+      bill("Beach club", 18000, new Date(2026, 6, 5), "carol", split("alice", "bob", "carol")),
+      bill("Seafood lunch", 14000, new Date(2026, 6, 6), "dave", split("bob", "carol", "dave")),
+      bill("Sunset drinks", 8500, new Date(2026, 6, 7), "dave", split("bob", "carol", "dave")),
+      bill("Gelato stop", 2100, new Date(2026, 6, 8), "carol", split("alice", "carol")),
+      // Peak weekday: Saturdays (2026-09-05, 09-12, 09-19, 09-26 are Saturdays)
+      bill("Tapas crawl", 7600, new Date(2026, 8, 5), "bob", split("alice", "bob")),
+      bill("Vinyl bar", 4800, new Date(2026, 8, 12), "carol", split("bob", "carol")),
+      bill("Late churros", 1900, new Date(2026, 8, 19), "dave", split("carol", "dave")),
+      bill("Night taxi", 3100, new Date(2026, 8, 26), "alice", split("alice", "bob")),
+    ];
 
-    const result = wrapped([
-      bill("Hotel", 90000, monday, "alice", split("alice", "carol")),
-      bill("Tapas", 3000, saturday, "carol", aliceBob),
-      bill("Cocktails", 2500, saturday, "carol", aliceBob),
-      bill("Late kebab", 1200, nextSaturday, "carol", aliceBob),
-      bill("Tapas", 3200, nextSaturday, "carol", split("alice", "carol")),
-      bill("Bus", 400, monday, "dave", split("dave", "carol")),
-    ]);
+    const { tickerExpenses } = wrapped(bills);
 
-    const { tickerExpenses } = result;
+    const decorativeLists = [
+      tickerExpenses.months,
+      tickerExpenses.monthsOwed,
+      tickerExpenses.groupMonths,
+      tickerExpenses.weekdays,
+    ];
 
-    expect(tickerExpenses.notable).toEqual(["Tapas", "Hotel", "Cocktails", "Late kebab", "Bus"]);
-    expect(result.weekdays.peakDay?.weekday).toBe(5);
-    expect(tickerExpenses.weekdays).toEqual(["Tapas", "Cocktails", "Late kebab", "Hotel", "Bus"]);
-    // Alice paid most in January, which only has one of her bills: not enough for a story.
-    expect(result.months.peakPaidMonth?.month).toBe(0);
-    expect(tickerExpenses.months).toEqual(tickerExpenses.notable);
-    // Carol is Alice's top partner (five shared bills).
-    expect(result.partners[0].participantId).toBe("carol");
-    expect(tickerExpenses.partners).toEqual(["Tapas", "Hotel", "Cocktails", "Late kebab", "Bus"]);
-    expect(result.payers[0].participantId).toBe("carol");
-    expect(tickerExpenses.banker).toEqual(["Tapas", "Cocktails", "Late kebab", "Hotel", "Bus"]);
+    for (const list of decorativeLists) {
+      expect(list.length).toBeGreaterThanOrEqual(4);
+    }
+
+    const flattened = decorativeLists.flat().map((name) => name.toLocaleLowerCase());
+
+    expect(new Set(flattened).size).toBe(flattened.length);
+    expect(tickerExpenses.months).toContain("Chalet deposit");
+    expect(tickerExpenses.monthsOwed).toContain("Flight tickets");
+    expect(tickerExpenses.groupMonths).toContain("Boat charter");
   });
 
-  test("falls back to the group-wide names when a story has fewer than three", () => {
+  test("reuses group-wide names only when a party has very few distinct bills", () => {
     const result = wrapped([
       bill("Rent", 100000, new Date(2026, 0, 5), "alice"),
       bill("Rent", 100000, new Date(2026, 1, 2), "alice"),
@@ -842,7 +857,8 @@ describe("ticker expenses", () => {
 
     expect(result.tickerExpenses.notable).toEqual(["Rent", "Museum", "Snacks"]);
     expect(result.tickerExpenses.banker).toEqual(result.tickerExpenses.notable);
-    expect(result.tickerExpenses.weekdays).toEqual(result.tickerExpenses.notable);
+    expect(result.tickerExpenses.weekdays).toHaveLength(3);
+    expect(new Set(result.tickerExpenses.weekdays)).toEqual(new Set(["Rent", "Museum", "Snacks"]));
   });
 
   test("is empty when the year has no expenses", () => {
@@ -1056,7 +1072,9 @@ describe("group monthly activity and podium", () => {
 
     expect(result.settlements.crossGroupCount).toBe(2);
     expect(result.settlements.crossGroupOutCount).toBe(1);
+    expect(result.settlements.crossGroupOutAmount).toBe(4000);
     expect(result.settlements.crossGroupInCount).toBe(1);
+    expect(result.settlements.crossGroupInAmount).toBe(6000);
     expect(result.settlements.crossGroupTotalAmount).toBe(10000);
     // Biggest cross-group transfer is the 6000 incoming one: normalized to debtor (carol) -> creditor (alice).
     expect(result.settlements.biggestCrossGroup?.fromId).toBe("carol");

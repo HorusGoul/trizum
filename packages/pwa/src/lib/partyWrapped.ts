@@ -196,7 +196,9 @@ export interface PartyWrappedSettlements {
   crossGroupCount: number;
   crossGroupTotalAmount: number;
   crossGroupOutCount: number;
+  crossGroupOutAmount: number;
   crossGroupInCount: number;
+  crossGroupInAmount: number;
   /** Largest single cross-group debt transfer, normalized so `from` is debtor and `to` is creditor. */
   biggestCrossGroup: PartyWrappedSettlement | null;
 }
@@ -411,6 +413,7 @@ export function calculatePartyWrapped({
     tickerExpenses: calculateTickerExpenses({
       groupExpenses,
       yourExpenses,
+      currentParticipantId,
       months,
       groupMonths,
       partners,
@@ -544,9 +547,80 @@ function withTickerContext(slice: Expense[], notable: string[]) {
   return padded;
 }
 
+const DECORATIVE_EXPENSE_SLIDE_COUNT = 4;
+
+/**
+ * Reserves up to `targetCount` expense names for one decorative slide without repeating titles
+ * already claimed by earlier slides. Falls back to reusing names only when a party has too few
+ * distinct expense titles to fill `minCount`.
+ */
+function reserveSlideExpenseNames({
+  preferred,
+  secondary = [],
+  allGroupNames,
+  usedKeys,
+  targetCount,
+}: {
+  preferred: Expense[];
+  secondary?: Expense[];
+  allGroupNames: readonly string[];
+  usedKeys: Set<string>;
+  targetCount: number;
+}): string[] {
+  if (allGroupNames.length === 0) return [];
+
+  const picked: string[] = [];
+  const slideSeen = new Set<string>();
+
+  const takeUnused = (candidates: readonly string[]) => {
+    for (const name of candidates) {
+      if (picked.length >= targetCount) break;
+
+      const key = name.toLocaleLowerCase();
+
+      if (usedKeys.has(key) || slideSeen.has(key)) continue;
+
+      slideSeen.add(key);
+      usedKeys.add(key);
+      picked.push(name);
+    }
+  };
+
+  const preferredNames = pickNotableExpenseNames(preferred, Number.POSITIVE_INFINITY);
+
+  const secondaryNames =
+    secondary.length > 0 ? pickNotableExpenseNames(secondary, Number.POSITIVE_INFINITY) : [];
+
+  takeUnused(preferredNames);
+  takeUnused(secondaryNames);
+  takeUnused(allGroupNames);
+
+  // Small-party fallback: only repeat titles already used on another slide when the party has
+  // too few unique expense names to reach `minCount`.
+  const minCount = Math.min(TICKER_CONTEXT_MIN, allGroupNames.length);
+
+  if (picked.length < minCount) {
+    for (const pool of [preferredNames, secondaryNames, allGroupNames]) {
+      for (const name of pool) {
+        if (picked.length >= minCount) break;
+
+        const key = name.toLocaleLowerCase();
+
+        if (slideSeen.has(key)) continue;
+
+        slideSeen.add(key);
+        picked.push(name);
+      }
+    }
+  }
+
+  return picked;
+}
+
 function calculateTickerExpenses({
   groupExpenses,
   yourExpenses,
+  currentParticipantId,
   months,
   groupMonths,
   partners,
@@ -555,19 +629,33 @@ function calculateTickerExpenses({
 }: {
   groupExpenses: InvolvedExpense[];
   yourExpenses: InvolvedExpense[];
+  currentParticipantId: ParticipantId;
   months: PartyWrappedMonths;
   groupMonths: PartyWrappedGroupMonths;
   partners: PartyWrappedPartner[];
   payers: PartyWrappedPayerRank[];
   weekdays: PartyWrappedWeekdays;
 }): PartyWrappedTickerExpenses {
-  const notable = pickNotableExpenseNames(groupExpenses.map((entry) => entry.expense));
+  const allGroupNames = pickNotableExpenseNames(
+    groupExpenses.map((entry) => entry.expense),
+    Number.POSITIVE_INFINITY,
+  );
+
+  const notable = allGroupNames.slice(0, WRAPPED_TICKER_NAME_LIMIT);
+  const usedKeys = new Set<string>();
+
+  // Divide the available unique titles fairly across the 4 decorative slides so medium-sized
+  // parties still avoid repeating any title across the entire Wrapped experience.
+  const perSlideTarget = Math.min(
+    WRAPPED_TICKER_NAME_LIMIT,
+    Math.max(TICKER_CONTEXT_MIN, Math.floor(allGroupNames.length / DECORATIVE_EXPENSE_SLIDE_COUNT)),
+  );
+
+  const filterExpenses = (entries: InvolvedExpense[], keep: (entry: InvolvedExpense) => boolean) =>
+    entries.flatMap((entry) => (keep(entry) ? [entry.expense] : []));
 
   const slice = (entries: InvolvedExpense[], keep: (entry: InvolvedExpense) => boolean) =>
-    withTickerContext(
-      entries.flatMap((entry) => (keep(entry) ? [entry.expense] : [])),
-      notable,
-    );
+    withTickerContext(filterExpenses(entries, keep), notable);
 
   const peakDay = weekdays.peakDay;
   const peakPaidMonth = months.peakPaidMonth;
@@ -576,20 +664,78 @@ function calculateTickerExpenses({
   const topPartner = partners.at(0);
   const topPayer = payers.at(0);
 
+  // Reserve in story order: 03 Paid Most -> 04 Owed Most -> 05 Group Month -> 09 Weekdays.
+  const monthsPaidNames = reserveSlideExpenseNames({
+    preferred: peakPaidMonth
+      ? filterExpenses(
+          yourExpenses,
+          (entry) =>
+            entry.expense.paidAt.getMonth() === peakPaidMonth.month &&
+            (entry.expense.paidBy[currentParticipantId] ?? 0) > 0,
+        )
+      : [],
+    secondary: peakPaidMonth
+      ? filterExpenses(
+          yourExpenses,
+          (entry) => entry.expense.paidAt.getMonth() === peakPaidMonth.month,
+        )
+      : [],
+    allGroupNames,
+    usedKeys,
+    targetCount: perSlideTarget,
+  });
+
+  const monthsOwedNames = reserveSlideExpenseNames({
+    preferred: peakOwedMonth
+      ? filterExpenses(
+          yourExpenses,
+          (entry) =>
+            entry.expense.paidAt.getMonth() === peakOwedMonth.month &&
+            (entry.unitShares[currentParticipantId] ?? 0) >
+              (entry.expense.paidBy[currentParticipantId] ?? 0),
+        )
+      : [],
+    secondary: peakOwedMonth
+      ? filterExpenses(
+          yourExpenses,
+          (entry) => entry.expense.paidAt.getMonth() === peakOwedMonth.month,
+        )
+      : [],
+    allGroupNames,
+    usedKeys,
+    targetCount: perSlideTarget,
+  });
+
+  const groupMonthsNames = reserveSlideExpenseNames({
+    preferred: peakGroupMonth
+      ? filterExpenses(
+          groupExpenses,
+          (entry) => entry.expense.paidAt.getMonth() === peakGroupMonth.month,
+        )
+      : [],
+    allGroupNames,
+    usedKeys,
+    targetCount: perSlideTarget,
+  });
+
+  const weekdaysNames = reserveSlideExpenseNames({
+    preferred: peakDay
+      ? filterExpenses(
+          groupExpenses,
+          (entry) => getWrappedWeekday(entry.expense.paidAt) === peakDay.weekday,
+        )
+      : [],
+    allGroupNames,
+    usedKeys,
+    targetCount: perSlideTarget,
+  });
+
   return {
     notable,
-    weekdays: peakDay
-      ? slice(groupExpenses, (entry) => getWrappedWeekday(entry.expense.paidAt) === peakDay.weekday)
-      : notable,
-    months: peakPaidMonth
-      ? slice(yourExpenses, (entry) => entry.expense.paidAt.getMonth() === peakPaidMonth.month)
-      : notable,
-    monthsOwed: peakOwedMonth
-      ? slice(yourExpenses, (entry) => entry.expense.paidAt.getMonth() === peakOwedMonth.month)
-      : notable,
-    groupMonths: peakGroupMonth
-      ? slice(groupExpenses, (entry) => entry.expense.paidAt.getMonth() === peakGroupMonth.month)
-      : notable,
+    weekdays: weekdaysNames,
+    months: monthsPaidNames,
+    monthsOwed: monthsOwedNames,
+    groupMonths: groupMonthsNames,
     partners: topPartner
       ? slice(yourExpenses, (entry) => isParticipantInvolved(entry, topPartner.participantId))
       : notable,
@@ -1506,7 +1652,9 @@ function calculateSettlements(
   let crossGroupCount = 0;
   let crossGroupTotalAmount = 0;
   let crossGroupOutCount = 0;
+  let crossGroupOutAmount = 0;
   let crossGroupInCount = 0;
+  let crossGroupInAmount = 0;
   let biggestCrossGroup: PartyWrappedSettlement | null = null;
 
   for (const transfer of transfers) {
@@ -1521,8 +1669,10 @@ function calculateSettlements(
 
       if (category === "cross-group-out") {
         crossGroupOutCount += 1;
+        crossGroupOutAmount += amount;
       } else {
         crossGroupInCount += 1;
+        crossGroupInAmount += amount;
       }
 
       // On the destination party (`cross-group-in`), `paidBy` holds the creditor and `shares`
@@ -1619,7 +1769,9 @@ function calculateSettlements(
     crossGroupCount,
     crossGroupTotalAmount,
     crossGroupOutCount,
+    crossGroupOutAmount,
     crossGroupInCount,
+    crossGroupInAmount,
     biggestCrossGroup,
   };
 }
