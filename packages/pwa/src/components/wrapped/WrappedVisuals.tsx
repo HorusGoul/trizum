@@ -1268,10 +1268,12 @@ const POSTER_WALL_ROWS = [
  */
 export function ExpensePosterWall({
   items,
+  canvasColor = vermilion,
   fillColor = WRAPPED_TONES.vermilionDeep,
   strokeColor = WRAPPED_TONES.vermilionLight,
 }: {
   items: readonly string[] | undefined;
+  canvasColor?: string;
   fillColor?: string;
   strokeColor?: string;
 }) {
@@ -1317,8 +1319,9 @@ export function ExpensePosterWall({
               style={
                 isOutline
                   ? {
-                      color: "transparent",
-                      WebkitTextStroke: `1.5px ${withAlpha(strokeColor, 0.52)}`,
+                      color: canvasColor,
+                      paintOrder: "stroke fill",
+                      WebkitTextStroke: `0.72cqw ${withAlpha(strokeColor, 0.52)}`,
                     }
                   : {
                       color: withAlpha(fillColor, 0.78),
@@ -1369,7 +1372,7 @@ export function ExpenseVerticalColumns({
       className="pointer-events-none absolute inset-0 grid grid-cols-6 overflow-hidden"
       aria-hidden="true"
     >
-      {VERTICAL_COLUMN_LANES.map((lane, laneIndex) => {
+      {VERTICAL_COLUMN_LANES.map((lane) => {
         const run = getWrappedTickerRun(rotateTickerItems(items, lane.offset), 72);
         const isOutline = lane.style === "outline";
         const seen = new Map<string, number>();
@@ -1387,15 +1390,21 @@ export function ExpenseVerticalColumns({
             {entries.map(({ name, key }) => (
               <Fragment key={key}>
                 <span
-                  className="py-[0.35em] text-[8.4cqw] leading-none font-black opacity-65"
-                  style={{ writingMode: "vertical-rl" }}
-                >
-                  ·
-                </span>
+                  className="my-[2.8cqw] size-[1.35cqw] shrink-0 rounded-full"
+                  style={
+                    isOutline
+                      ? {
+                          border: `0.32cqw solid ${withAlpha(inkColor, 0.36)}`,
+                        }
+                      : {
+                          backgroundColor: withAlpha(inkColor, 0.22),
+                        }
+                  }
+                />
                 <span
                   className={cn(
                     "text-[8.4cqw] leading-none font-black tracking-[-0.04em] whitespace-pre uppercase",
-                    !lane.reverse && "rotate-180",
+                    lane.reverse ? "-translate-x-[0.025em]" : "translate-x-[0.025em] rotate-180",
                   )}
                   style={{ writingMode: "vertical-rl" }}
                 >
@@ -1410,19 +1419,15 @@ export function ExpenseVerticalColumns({
           <div
             key={`${lane.style}-${lane.offset}`}
             className="relative flex justify-center overflow-hidden"
-            style={
-              laneIndex > 0
-                ? { borderLeft: `0.26cqw solid ${withAlpha(inkColor, 0.14)}` }
-                : undefined
-            }
           >
             <m.div
               className="flex h-max flex-col items-center"
               style={
                 isOutline
                   ? {
-                      color: "transparent",
-                      WebkitTextStroke: `0.36cqw ${withAlpha(inkColor, 0.34)}`,
+                      color: lime,
+                      paintOrder: "stroke fill",
+                      WebkitTextStroke: `0.68cqw ${withAlpha(inkColor, 0.34)}`,
                     }
                   : {
                       color: withAlpha(inkColor, 0.2),
@@ -1439,6 +1444,17 @@ export function ExpenseVerticalColumns({
           </div>
         );
       })}
+      {VERTICAL_COLUMN_LANES.slice(1).map((lane, index) => (
+        <div
+          key={`rule-${lane.style}-${lane.offset}`}
+          className="pointer-events-none absolute inset-y-0 -translate-x-1/2"
+          style={{
+            left: `${((index + 1) / VERTICAL_COLUMN_LANES.length) * 100}%`,
+            width: "0.26cqw",
+            backgroundColor: withAlpha(inkColor, 0.14),
+          }}
+        />
+      ))}
     </div>
   );
 }
