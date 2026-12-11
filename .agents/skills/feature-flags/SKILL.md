@@ -34,6 +34,14 @@ Edit `flagshipFlagStates` in [`packages/pwa/src/lib/featureFlags/flagshipStates.
 - Targeting rules match Worker-built context attributes (`targetingKey` as `user:<id>` / `anon:<key>`, `authenticated`, `platform`, `appVersion`, `locale`, `country`).
 - **PR previews** auto-create brand-new flags (`--create-only`) without changing existing flags. **Merging to `main`** applies full state via `flagship-sync.yml` without deploying the PWA or Worker.
 
+### Shipping a flag ahead of a feature PR
+
+Because PR previews run `--create-only` and defer targeting/rollout changes until merge, whenever an in-progress feature branch needs live targeting or rollout rules before the feature PR is ready:
+
+1. Delegate a subagent in an isolated worktree branched from `origin/main` to declare the flag (`clientFlags.ts` / `serverFlags.ts`) and configure its rules (`flagshipStates.ts`).
+2. Validate, open a standalone flag-only PR against `main`, and merge it first (via `@mergifyio queue`) so `flagship-sync.yml` publishes the live state.
+3. Sync the feature branch with `main` once the flag PR lands.
+
 ## 3. Consume the flag
 
 - **React (PWA):** call `useFeatureFlag("myFeature")` (or `useFeatureFlagDetails("myFeature")`) from [`packages/pwa/src/hooks/useFeatureFlag.ts`](../../../packages/pwa/src/hooks/useFeatureFlag.ts). Object values are deeply frozen; copy before mutating.
