@@ -1460,16 +1460,16 @@ export function ExpenseVerticalColumns({
 }
 
 /**
- * Ghosted thermal receipt paper tape running vertically down the poster backdrop, printing
- * numbered group expenses with dotted leaders like an endless cash-register feed.
+ * Full-bleed Swiss exhibition tracklist / index backdrop: alternating tone-on-tone cobalt bands
+ * carrying numbered uppercase display expense titles scrolling smoothly upward in a seamless loop.
  */
-export function ExpenseReceiptBackdrop({
+export function ExpenseEditorialIndex({
   items,
-  paperColor = WRAPPED_TONES.cobaltDeep,
+  bandColor = WRAPPED_TONES.cobaltDeep,
   inkColor = WRAPPED_TONES.cobaltLight,
 }: {
   items: readonly string[] | undefined;
-  paperColor?: string;
+  bandColor?: string;
   inkColor?: string;
 }) {
   const isStatic = useWrappedStatic();
@@ -1477,16 +1477,23 @@ export function ExpenseReceiptBackdrop({
 
   if (!items || items.length === 0) return null;
 
-  // Fill one full half taller than the tallest phone viewport (~1300px) so the twin-half
-  // `y: 0% -> -50%` marquee is 100% seamlessly circular with zero empty space or jump.
-  const rows: Array<{ key: string; code: string; name: string }> = [];
-  const minRows = 56;
+  // Each row is 12cqw tall; >= 24 rows (and even count) = >= 288cqw per half (> tallest
+  // 9:19.5 mobile viewport), so both the 01..N sequence and alternating zebra bands loop
+  // continuously across the `0% -> -50%` seam with zero gap or jump.
+  const rows: Array<{ key: string; code: string; name: string; shaded: boolean }> = [];
+  const minRows = 24;
 
-  while (rows.length < minRows) {
+  while (rows.length < minRows || rows.length % 2 === 1) {
     for (let index = 0; index < items.length; index++) {
-      const code = String((rows.length % items.length) + 1).padStart(2, "0");
+      const rowIndex = rows.length;
+      const code = String((rowIndex % items.length) + 1).padStart(2, "0");
 
-      rows.push({ key: `${rows.length}-${items[index]}`, code, name: items[index] });
+      rows.push({
+        key: `${rowIndex}-${items[index]}`,
+        code,
+        name: items[index],
+        shaded: rowIndex % 2 === 1,
+      });
     }
   }
 
@@ -1495,35 +1502,42 @@ export function ExpenseReceiptBackdrop({
       {rows.map((row) => (
         <div
           key={row.key}
-          className="flex items-baseline gap-2 pb-3 font-mono text-[11px] leading-none font-bold tracking-[0.06em] uppercase"
+          className="flex h-[12cqw] items-center gap-[3.5cqw] px-[5cqw]"
+          style={{
+            backgroundColor: row.shaded ? withAlpha(bandColor, 0.42) : undefined,
+            borderBottom: `0.26cqw solid ${withAlpha(inkColor, 0.2)}`,
+          }}
         >
-          <span className="shrink-0 opacity-55">{row.code}</span>
-          <span className="max-w-[74%] truncate">{row.name}</span>
+          <span
+            className="w-[7cqw] shrink-0 font-mono text-[3.5cqw] leading-none font-bold tracking-[0.06em] tabular-nums"
+            style={{ color: withAlpha(inkColor, 0.46) }}
+          >
+            {row.code}
+          </span>
+          <span
+            className="min-w-0 flex-1 truncate text-[5.6cqw] leading-none font-black tracking-[-0.035em] uppercase"
+            style={{ color: withAlpha(inkColor, row.shaded ? 0.44 : 0.34) }}
+          >
+            {row.name}
+          </span>
           <span
             aria-hidden="true"
-            className="min-w-3 flex-1 border-b border-dotted opacity-45"
-            style={{ borderColor: inkColor }}
-          />
-          <span className="shrink-0 opacity-55">••</span>
+            className="shrink-0 font-mono text-[3.2cqw] leading-none font-bold"
+            style={{ color: withAlpha(inkColor, 0.34) }}
+          >
+            +
+          </span>
         </div>
       ))}
     </div>
   );
 
   return (
-    <div
-      className="pointer-events-none absolute -top-[10%] right-[4%] h-[122%] w-[64%] overflow-hidden border-x-[2px] border-dashed px-4"
-      style={{
-        rotate: "4deg",
-        backgroundColor: withAlpha(paperColor, 0.72),
-        borderColor: withAlpha(inkColor, 0.35),
-        color: withAlpha(inkColor, 0.62),
-      }}
-    >
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <m.div
         className="flex flex-col"
         animate={reduceMotion ? undefined : { y: ["0%", "-50%"] }}
-        transition={{ duration: 48, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 54, repeat: Infinity, ease: "linear" }}
       >
         {block}
         {block}

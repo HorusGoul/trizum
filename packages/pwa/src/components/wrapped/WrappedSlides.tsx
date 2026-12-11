@@ -24,7 +24,7 @@ import {
   DottedRule,
   Drop,
   ExpensePosterWall,
-  ExpenseReceiptBackdrop,
+  ExpenseEditorialIndex,
   ExpenseVerticalColumns,
   FitText,
   Halftone,
@@ -503,13 +503,20 @@ export function GroupMonthsSlide({ card, party }: WrappedSlideProps) {
   return (
     <>
       <PosterLayer>
-        <ExpenseReceiptBackdrop items={visual.tickers} />
+        <ExpenseEditorialIndex items={visual.tickers} />
+        <Halftone
+          color={ink}
+          fadeColor={cobalt}
+          origin="100% 0%"
+          dot={10}
+          className="top-0 right-0 h-[34%] w-[68%]"
+        />
         <Halftone
           color={ink}
           fadeColor={cobalt}
           origin="0% 100%"
           dot={10}
-          className="bottom-0 left-0 h-[38%] w-[74%]"
+          className="bottom-0 left-0 h-[36%] w-[72%]"
         />
       </PosterLayer>
 
@@ -528,7 +535,7 @@ export function GroupMonthsSlide({ card, party }: WrappedSlideProps) {
                 key: index,
                 label: bar.label,
                 value: bar.value,
-                fill: bar.tone === "peak" ? lime : index % 2 === 0 ? paper : pink,
+                fill: bar.tone === "peak" ? lime : paper,
                 badge:
                   bar.tone === "peak" && visual.sticker ? (
                     <StarburstSticker
