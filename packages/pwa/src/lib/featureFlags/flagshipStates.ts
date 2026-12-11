@@ -56,4 +56,20 @@ export const featureFlagRegistries = {
  * },
  * ```
  */
-export const flagshipFlagStates = defineFlagshipFlagStates(featureFlagRegistries, {});
+export const flagshipFlagStates = defineFlagshipFlagStates(featureFlagRegistries, {
+  wrapped2026: {
+    default_variation: "off",
+    rules: [
+      {
+        conditions: [
+          {
+            attribute: "targetingKey",
+            operator: "equals",
+            value: "user:eUp1LzjynR4aMrmxyb8TfjSQLKJwUWj4",
+          },
+        ],
+        serve_variation: "on",
+      },
+    ],
+  },
+});

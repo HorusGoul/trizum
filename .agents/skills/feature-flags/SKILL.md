@@ -32,7 +32,15 @@ Edit `flagshipFlagStates` in [`packages/pwa/src/lib/featureFlags/flagshipStates.
 - Flip a boolean flag on for everyone: `myFeature: { default_variation: "on" }`.
 - Kill switch (skips rules, serves `default_variation`): `myFeature: { enabled: false }`.
 - Targeting rules match Worker-built context attributes (`targetingKey` as `user:<id>` / `anon:<key>`, `authenticated`, `platform`, `appVersion`, `locale`, `country`).
-- **PR previews** auto-create brand-new flags (`--create-only`) without changing existing flags. **Merging to `main`** applies full state via `flagship-sync.yml` without deploying the PWA or Worker.
+- **PR previews** (`--create-only`) create brand-new flags (including their initial PR rules) as drafts when absent from both `main` and Flagship, while deferring subsequent edits to any existing flag of the same type until merge. **Merging to `main`** applies full state via `flagship-sync.yml` without deploying the PWA or Worker.
+
+### Shipping a flag ahead of a feature PR
+
+When an in-progress feature branch needs live flag configuration on `main` (or updates to an existing flag of the same type that `--create-only` previews defer) before the feature PR is ready:
+
+1. Delegate a subagent in an isolated worktree branched from `origin/main` to declare the flag (`clientFlags.ts` / `serverFlags.ts`) and configure its rules (`flagshipStates.ts`).
+2. Validate, open a standalone flag-only PR against `main`, and — as an explicit exception to the general merge-approval rule in [`docs/agents/git-workflow.md`](../../../docs/agents/git-workflow.md) — once CI and AI review pass with all feedback addressed, queue it automatically via `@mergifyio queue` (through the `land` skill) so `flagship-sync.yml` publishes the live state.
+3. Sync the feature branch with `main` once the flag PR lands.
 
 ## 3. Consume the flag
 
