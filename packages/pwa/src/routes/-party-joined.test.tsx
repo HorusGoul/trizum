@@ -955,3 +955,57 @@ it("removes a failed new-participant join when another device syncs before enabl
   expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(beforeView);
   expect(events()).toEqual([]);
 });
+
+it("keeps the synced member's copied details when both devices join as the same participant", async () => {
+  const { profile, party, router, events } = await setup(false, undefined, PerspectiveProbe);
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.phone = "+34612345678";
+    }),
+  );
+
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(party.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated party storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await select("Bob");
+  await submit();
+  await vi.waitFor(() => expect(party.doc().participants.bob?.phone).toBe("+34612345678"));
+  expect(profile.doc().participantInParties[party.documentId]).toBeUndefined();
+
+  // Another device joins as Bob with the same profile details and syncs membership.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "bob";
+    });
+  });
+
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  // Wait for cleanup to retire the pending join and unlock switcher actions.
+  await vi.waitFor(() => {
+    const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+    expect(radios.length).toBeGreaterThan(0);
+    expect(radios.every((radio) => !radio.disabled)).toBe(true);
+  });
+
+  expect(party.doc().participants.bob?.phone).toBe("+34612345678");
+
+  await select("Alice");
+  await press("View as Alice (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Bob/Alice/false");
+  expect(party.doc().participants.bob?.phone).toBe("+34612345678");
+  expect(events()).toEqual([]);
+});

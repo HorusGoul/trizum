@@ -170,11 +170,17 @@ function Who() {
         }
 
         if (pendingSelectionRef.current?.isJoining) {
+          const syncedMembershipId = getLiveMembership(
+            partyListHandle.doc(),
+            partyHandle.doc(),
+          )?.id;
+
           await abandonPendingSelection({
             repo,
             partyHandle,
             partyListHandle,
             pendingSelectionRef,
+            keepDetailsForParticipantId: syncedMembershipId,
           });
         }
 
@@ -319,11 +325,14 @@ function Who() {
 
     await submitThenLeave(async () => {
       if (!needsToJoin && pendingSelectionRef.current?.isJoining) {
+        const syncedMembershipId = getLiveMembership(partyListHandle.doc(), partyHandle.doc())?.id;
+
         await abandonPendingSelection({
           repo,
           partyHandle,
           partyListHandle,
           pendingSelectionRef,
+          keepDetailsForParticipantId: syncedMembershipId,
         });
       }
 
