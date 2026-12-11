@@ -1,29 +1,23 @@
+import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { t } from "@lingui/core/macro";
 import { Fragment } from "react";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import type { Expense } from "#src/models/expense.js";
 import { Icon } from "@trizum/ui/Icon";
 
 export function PaidBy({ paidBy }: Pick<Expense, "paidBy">) {
   const { party } = useCurrentParty();
-  const currentParticipant = useCurrentParticipant();
   const hasMultiple = Object.keys(paidBy).length > 1;
 
   const paidByElements = Object.entries(paidBy).map(([userId, amount]) => {
     const participant = party.participants[userId];
-    const isMe = participant.id === currentParticipant.id;
 
     const nameNode = (
       <div className="inline-flex items-center gap-1">
         {participant.name}
 
-        {isMe ? (
-          <span className="bg-accent-500 text-accent-50 h-4 rounded-full px-1.5 text-xs font-semibold uppercase">
-            {t`Me`}
-          </span>
-        ) : null}
+        <ParticipantBadge participantId={userId} />
       </div>
     );
 
