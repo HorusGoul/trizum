@@ -222,6 +222,8 @@ export class PartyExpenses {
 
     if (expense.exchangeRate !== undefined) view.exchangeRate = expense.exchangeRate;
 
+    if (expense.transferKind !== undefined) view.transferKind = expense.transferKind;
+
     return view;
   }
 

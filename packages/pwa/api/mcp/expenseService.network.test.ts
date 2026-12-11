@@ -552,7 +552,27 @@ it("requires explicit custom-split conversion, rejects transfers, and scopes exp
   await f.docs.change<PartyExpenseChunk>(f.chunk.id, (doc) => {
     doc.expenses[0].isTransfer = true;
   });
+  const legacyTransfer = await f.api.getExpense(input);
+  expect(legacyTransfer.isTransfer).toBe(true);
+  expect(legacyTransfer).not.toHaveProperty("transferKind");
+  await expect(
+    f.api.updateExpense({
+      ...input,
+      version: legacyTransfer.version,
+      name: "Legacy transfer",
+    }),
+  ).rejects.toThrow("transfers");
+  await expect(f.api.deleteExpense({ ...input, version: legacyTransfer.version })).rejects.toThrow(
+    "transfers",
+  );
+
+  await f.docs.change<PartyExpenseChunk>(f.chunk.id, (doc) => {
+    doc.expenses[0].transferKind = "settlement";
+  });
   const transfer = await f.api.getExpense(input);
+  expect(transfer.isTransfer).toBe(true);
+  expect(transfer.transferKind).toBe("settlement");
+  expect(transfer.version).not.toBe(legacyTransfer.version);
   await expect(
     f.api.updateExpense({
       ...input,

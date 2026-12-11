@@ -6,6 +6,7 @@ import {
   type Expense,
 } from "#src/models/expense.ts";
 import type { Party } from "#src/models/party.ts";
+import { migrationDataSchema } from "./api/migrationContract.ts";
 import { parseTricountData, type TricountResponse } from "./tricountMigration.ts";
 
 const warningRecords = vi.hoisted(
@@ -205,10 +206,18 @@ describe("parseTricountData", () => {
     });
   });
 
-  test("marks balance transactions as transfers while preserving parsed amounts", () => {
+  test("marks balance transactions as settlement transfers and omits transferKind on regular expenses", () => {
     const data = createTricountResponse({
       memberships: [createMembership(1, "Alice"), createMembership(2, "Bob")],
       entries: [
+        createEntry({
+          id: 103,
+          amount: "-10.00",
+          description: "coffee",
+          paidBy: "Alice",
+          typeTransaction: "NORMAL",
+          allocations: [createAmountAllocation("Bob", "-10.00")],
+        }),
         createEntry({
           id: 104,
           amount: "-25.50",
@@ -220,14 +229,18 @@ describe("parseTricountData", () => {
       ],
     });
 
-    const migrationData = parseTricountData(data);
-    const expense = migrationData.expenses[0]!;
+    const migrationData = migrationDataSchema.parse(parseTricountData(data));
+    const [regularExpense, settlementExpense] = migrationData.expenses;
     const aliceId = getParticipantIdByName(migrationData.party.participants, "Alice");
     const bobId = getParticipantIdByName(migrationData.party.participants, "Bob");
 
-    expect(expense.isTransfer).toBe(true);
-    expect(expense.paidBy).toStrictEqual({ [bobId]: 2550 });
-    expect(expense.shares).toStrictEqual({
+    expect(regularExpense!.isTransfer).toBe(false);
+    expect(Object.hasOwn(regularExpense!, "transferKind")).toBe(false);
+
+    expect(settlementExpense!.isTransfer).toBe(true);
+    expect(settlementExpense!.transferKind).toBe("settlement");
+    expect(settlementExpense!.paidBy).toStrictEqual({ [bobId]: 2550 });
+    expect(settlementExpense!.shares).toStrictEqual({
       [aliceId]: { type: "exact", value: 2550 },
     });
   });

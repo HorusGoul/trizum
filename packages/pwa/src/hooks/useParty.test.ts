@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
-import { decodeExpenseId, type Expense } from "#src/models/expense.ts";
+import {
+  calculateExpenseHash,
+  createSettlementExpense,
+  decodeExpenseId,
+  type Expense,
+} from "#src/models/expense.ts";
 import type { Party, PartyExpenseChunk, PartyParticipant } from "#src/models/party.ts";
 import {
   getExpenseTemplateEditorValues,
@@ -18,7 +23,11 @@ import {
 } from "#src/lib/expenseEditorCurrency.ts";
 import { FormApi } from "@tanstack/react-form";
 import type { ExpenseEditorFormValues } from "#src/components/ExpenseEditor.tsx";
-import { getExpenseEditValues } from "#src/routes/party_.$partyId.expense.$expenseId_.edit/-expenseEditValues.ts";
+import {
+  applyExpenseEditDraftChange,
+  createExpenseFromEditValues,
+  getExpenseEditValues,
+} from "#src/routes/party_.$partyId.expense.$expenseId_.edit/-expenseEditValues.ts";
 import { applyReceiptSuggestions } from "#src/lib/receiptSuggestionEdits.ts";
 import { getReceiptDraftValues, getReceiptSuggestions } from "#src/lib/receiptSuggestions.ts";
 import type { Receipt } from "#src/lib/api/receiptContract.ts";
@@ -758,6 +767,356 @@ describe("getPartyHelpers", () => {
       }
     },
   );
+
+  test("persists settlement transferKind and preserves it through live edit copies and repeated saves", async () => {
+    const { helpers, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const created = await helpers.addExpenseToParty(
+        createSettlementExpense({
+          name: "Paid debt to Bob",
+          paidAt: new Date("2026-06-01T10:00:00.000Z"),
+          fromId: "alice",
+          toId: "bob",
+          amount: 2500,
+        }),
+      );
+
+      const chunkHandle = await repo.find<PartyExpenseChunk>(decodeExpenseId(created.id).chunkId);
+      const initialSaved = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+
+      expect(initialSaved.isTransfer).toBe(true);
+      expect(initialSaved.transferKind).toBe("settlement");
+      expect(initialSaved.__hash).toBe(calculateExpenseHash(initialSaved));
+
+      for (const nextName of ["Paid debt to Bob (Bank)", "Paid debt to Bob (Final)"]) {
+        const saved = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+        const defaults: ExpenseEditorFormValues = getExpenseEditValues(saved);
+        const form = new FormApi({ defaultValues: getExpenseEditorDraftValues(defaults) });
+        const unmount = form.mount();
+
+        try {
+          const previousValues = getExpenseEditorStoredValues(form.state.values, defaults);
+          form.setFieldValue("name", nextName);
+          const currentValues = getExpenseEditorStoredValues(form.state.values, defaults);
+
+          applyExpenseEditDraftChange(chunkHandle, created.id, previousValues, currentValues);
+
+          const withEditCopy = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+          expect(withEditCopy.__editCopy?.isTransfer).toBe(true);
+          expect(withEditCopy.__editCopy?.transferKind).toBe("settlement");
+          expect(withEditCopy.__editCopy?.__hash).toBe(
+            calculateExpenseHash(createExpenseFromEditValues(saved, currentValues)),
+          );
+
+          const updatedExpense = createExpenseFromEditValues(withEditCopy, currentValues);
+          await helpers.updateExpense({
+            ...updatedExpense,
+            __hash: calculateExpenseHash(updatedExpense),
+          });
+
+          const persisted = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+          expect(persisted.name).toBe(nextName);
+          expect(persisted.isTransfer).toBe(true);
+          expect(persisted.transferKind).toBe("settlement");
+          expect(persisted.__hash).toBe(calculateExpenseHash(persisted));
+          expect(persisted.__editCopy).toBeUndefined();
+        } finally {
+          unmount();
+        }
+      }
+    } finally {
+      await repo.shutdown();
+    }
+  });
+
+  test("persists cross-group transferKind across real origin and destination parties and preserves it on edit", async () => {
+    const { helpers: originHelpers, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const destinationHandle = repo.create<Party>({
+        ...createParty(),
+        name: "Destination party",
+        participants: {
+          "alice-dest": createParticipant("alice-dest", "Alice"),
+          "bob-dest": createParticipant("bob-dest", "Bob"),
+        },
+      });
+
+      destinationHandle.change((party) => {
+        party.id = destinationHandle.documentId;
+      });
+
+      const destinationHelpers = getPartyHelpers(repo, destinationHandle);
+
+      const { originExpense, destinationExpense } = await originHelpers.transferDebtToParty({
+        destinationPartyId: destinationHandle.documentId,
+        originDebtorId: "alice",
+        originCreditorId: "bob",
+        destinationDebtorId: "alice-dest",
+        destinationCreditorId: "bob-dest",
+        amount: 4000,
+        paidAt: new Date("2026-06-02T12:00:00.000Z"),
+        originExpenseName: "Debt transfer to Destination party",
+        destinationExpenseName: "Debt transfer from Test party",
+      });
+
+      const originChunk = await repo.find<PartyExpenseChunk>(
+        decodeExpenseId(originExpense.id).chunkId,
+      );
+
+      const destinationChunk = await repo.find<PartyExpenseChunk>(
+        decodeExpenseId(destinationExpense.id).chunkId,
+      );
+
+      const savedOrigin = originChunk
+        .doc()
+        .expenses.find((entry) => entry.id === originExpense.id)!;
+
+      const savedDestination = destinationChunk
+        .doc()
+        .expenses.find((entry) => entry.id === destinationExpense.id)!;
+
+      expect(savedOrigin.isTransfer).toBe(true);
+      expect(savedOrigin.transferKind).toBe("cross-group-out");
+      expect(savedOrigin.__hash).toBe(calculateExpenseHash(savedOrigin));
+
+      expect(savedDestination.isTransfer).toBe(true);
+      expect(savedDestination.transferKind).toBe("cross-group-in");
+      expect(savedDestination.__hash).toBe(calculateExpenseHash(savedDestination));
+
+      for (const { chunk, expenseId, expectedKind, partyHelpers, renamedTitle } of [
+        {
+          chunk: originChunk,
+          expenseId: originExpense.id,
+          expectedKind: "cross-group-out" as const,
+          partyHelpers: originHelpers,
+          renamedTitle: "Moved debt out",
+        },
+        {
+          chunk: destinationChunk,
+          expenseId: destinationExpense.id,
+          expectedKind: "cross-group-in" as const,
+          partyHelpers: destinationHelpers,
+          renamedTitle: "Moved debt in",
+        },
+      ]) {
+        const saved = chunk.doc().expenses.find((entry) => entry.id === expenseId)!;
+        const defaults: ExpenseEditorFormValues = getExpenseEditValues(saved);
+        const form = new FormApi({ defaultValues: getExpenseEditorDraftValues(defaults) });
+        const unmount = form.mount();
+
+        try {
+          form.setFieldValue("name", renamedTitle);
+          const storedValues = getExpenseEditorStoredValues(form.state.values, defaults);
+          const updatedExpense = createExpenseFromEditValues(saved, storedValues);
+          await partyHelpers.updateExpense({
+            ...updatedExpense,
+            __hash: calculateExpenseHash(updatedExpense),
+          });
+
+          const persisted = chunk.doc().expenses.find((entry) => entry.id === expenseId)!;
+          expect(persisted.name).toBe(renamedTitle);
+          expect(persisted.isTransfer).toBe(true);
+          expect(persisted.transferKind).toBe(expectedKind);
+          expect(persisted.__hash).toBe(calculateExpenseHash(persisted));
+        } finally {
+          unmount();
+        }
+      }
+    } finally {
+      await repo.shutdown();
+    }
+  });
+
+  test.each([
+    { label: "regular", isTransfer: undefined },
+    { label: "migrated-regular", isTransfer: false },
+    { label: "legacy-transfer", isTransfer: true },
+  ] as const)(
+    "preserves absent transferKind without writing undefined when editing a $label expense",
+    async ({ isTransfer }) => {
+      const { helpers, repo } = createPartyHelpers();
+      appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+      try {
+        const input = createExpenseInput();
+
+        if (isTransfer !== undefined) {
+          input.isTransfer = isTransfer;
+        }
+
+        const created = await helpers.addExpenseToParty(input);
+        const chunkHandle = await repo.find<PartyExpenseChunk>(decodeExpenseId(created.id).chunkId);
+        const saved = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+
+        expect(Object.hasOwn(saved, "transferKind")).toBe(false);
+
+        const defaults: ExpenseEditorFormValues = getExpenseEditValues(saved);
+        const form = new FormApi({ defaultValues: getExpenseEditorDraftValues(defaults) });
+        const unmount = form.mount();
+
+        try {
+          form.setFieldValue("name", "Edited title");
+          const storedValues = getExpenseEditorStoredValues(form.state.values, defaults);
+          const updatedExpense = createExpenseFromEditValues(saved, storedValues);
+          await helpers.updateExpense({
+            ...updatedExpense,
+            __hash: calculateExpenseHash(updatedExpense),
+          });
+
+          const persisted = chunkHandle.doc().expenses.find((entry) => entry.id === created.id)!;
+          expect(persisted.name).toBe("Edited title");
+          expect(persisted.isTransfer).toBe(isTransfer);
+          expect(Object.hasOwn(persisted, "isTransfer")).toBe(isTransfer !== undefined);
+          expect(Object.hasOwn(persisted, "transferKind")).toBe(false);
+          expect(persisted.__hash).toBe(calculateExpenseHash(persisted));
+        } finally {
+          unmount();
+        }
+      } finally {
+        await repo.shutdown();
+      }
+    },
+  );
+
+  test("omits explicitly undefined transfer keys during Automerge insertion and diff updates", async () => {
+    const { helpers, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const inserted = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        isTransfer: undefined,
+        transferKind: undefined,
+      });
+
+      const insertedChunk = await repo.find<PartyExpenseChunk>(
+        decodeExpenseId(inserted.id).chunkId,
+      );
+
+      const savedInserted = insertedChunk.doc().expenses.find((entry) => entry.id === inserted.id)!;
+
+      expect(Object.hasOwn(savedInserted, "isTransfer")).toBe(false);
+      expect(Object.hasOwn(savedInserted, "transferKind")).toBe(false);
+      expect(savedInserted.__hash).toBe(calculateExpenseHash(savedInserted));
+
+      const settlement = await helpers.addExpenseToParty(
+        createSettlementExpense({
+          name: "Paid debt to Bob",
+          paidAt: new Date("2026-06-03T10:00:00.000Z"),
+          fromId: "alice",
+          toId: "bob",
+          amount: 1500,
+        }),
+      );
+
+      const settlementChunk = await repo.find<PartyExpenseChunk>(
+        decodeExpenseId(settlement.id).chunkId,
+      );
+
+      const savedSettlement = settlementChunk
+        .doc()
+        .expenses.find((entry) => entry.id === settlement.id)!;
+
+      expect(savedSettlement.transferKind).toBe("settlement");
+
+      const cleared: Expense = {
+        ...savedSettlement,
+        transferKind: undefined,
+      };
+
+      cleared.__hash = calculateExpenseHash(cleared);
+      await helpers.updateExpense(cleared);
+
+      const persistedCleared = settlementChunk
+        .doc()
+        .expenses.find((entry) => entry.id === settlement.id)!;
+
+      expect(persistedCleared.isTransfer).toBe(true);
+      expect(Object.hasOwn(persistedCleared, "transferKind")).toBe(false);
+      expect(persistedCleared.__hash).toBe(calculateExpenseHash(persistedCleared));
+    } finally {
+      await repo.shutdown();
+    }
+  });
+
+  test("rejects transferKind without isTransfer: true or unsupported kinds on insert and update without mutating documents", async () => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      await expect(
+        helpers.addExpenseToParty({
+          ...createExpenseInput(),
+          transferKind: "settlement",
+        }),
+      ).rejects.toThrow("transferKind requires isTransfer to be true");
+
+      await expect(
+        helpers.addExpenseToParty({
+          ...createExpenseInput(),
+          isTransfer: false,
+          transferKind: "cross-group-out",
+        }),
+      ).rejects.toThrow("transferKind requires isTransfer to be true");
+
+      await expect(
+        helpers.addExpenseToParty({
+          ...createExpenseInput(),
+          isTransfer: true,
+          // SAFETY: Deliberately passing an unsupported runtime value to verify write-boundary validation.
+          transferKind: "bogus" as Expense["transferKind"],
+        }),
+      ).rejects.toThrow("Unsupported transferKind");
+
+      expect(partyHandle.doc().chunkRefs).toEqual([]);
+
+      const legacyTransfer = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        isTransfer: true,
+      });
+
+      const chunkHandle = await repo.find<PartyExpenseChunk>(
+        decodeExpenseId(legacyTransfer.id).chunkId,
+      );
+
+      const savedLegacy = chunkHandle
+        .doc()
+        .expenses.find((entry) => entry.id === legacyTransfer.id)!;
+
+      expect(savedLegacy.isTransfer).toBe(true);
+      expect(Object.hasOwn(savedLegacy, "transferKind")).toBe(false);
+
+      await expect(
+        helpers.updateExpense({
+          ...savedLegacy,
+          isTransfer: false,
+          transferKind: "cross-group-out",
+        }),
+      ).rejects.toThrow("transferKind requires isTransfer to be true");
+
+      await expect(
+        helpers.updateExpense({
+          ...savedLegacy,
+          isTransfer: true,
+          // SAFETY: Deliberately passing an unsupported runtime value to verify update-boundary validation.
+          transferKind: "bogus" as Expense["transferKind"],
+        }),
+      ).rejects.toThrow("Unsupported transferKind");
+
+      const stillSaved = chunkHandle
+        .doc()
+        .expenses.find((entry) => entry.id === legacyTransfer.id)!;
+
+      expect(stillSaved.isTransfer).toBe(true);
+      expect(Object.hasOwn(stillSaved, "transferKind")).toBe(false);
+    } finally {
+      await repo.shutdown();
+    }
+  });
 });
 
 function createPartyHelpers(storage?: StorageAdapterInterface) {

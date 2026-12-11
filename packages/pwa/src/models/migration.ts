@@ -6,6 +6,7 @@ import { getMediaFileHelpers } from "#src/hooks/useMediaFileActions.ts";
 import type { MediaFile } from "./media";
 import { compressionPresets } from "#src/lib/imageCompression.ts";
 import { getLogger } from "#src/lib/log.ts";
+import { assertValidExpenseTransferFields } from "./expense";
 import type { MigrationData } from "./migrationData";
 import { t } from "@lingui/core/macro";
 
@@ -26,6 +27,16 @@ export async function createPartyFromMigrationData({
   importAttachments = false,
   onProgress,
 }: CreatePartyFromMigrationDataParams) {
+  for (const expense of data.expenses) {
+    try {
+      assertValidExpenseTransferFields(expense);
+    } catch (error) {
+      throw new Error(
+        `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
+    }
+  }
+
   const { createMediaFile } = getMediaFileHelpers(repo);
 
   // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder before the handle is exposed.
@@ -115,27 +126,31 @@ export async function createPartyFromMigrationData({
       setTimeout(resolve, 0);
     });
 
-    await helpers
-      .addExpenseToParty({
-        name: expense.name,
-        isTransfer: expense.isTransfer ?? false,
-        ...getExpenseConversionFields(expense),
-        paidAt: new Date(expense.paidAt),
-        shares: expense.shares,
-        paidBy: expense.paidBy,
-        photos: expense.photos
-          .map((photoId) => photoMap.get(photoId))
-          .filter((photoId): photoId is MediaFile["id"] => !!photoId),
-      })
-      .catch((error) => {
-        logger.error("Failed to import migrated expense", {
-          error,
-          expenseName: expense.name,
-        });
-        throw new Error(
-          `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
-        );
+    const expenseToAdd: Parameters<typeof helpers.addExpenseToParty>[0] = {
+      name: expense.name,
+      isTransfer: expense.isTransfer ?? false,
+      ...getExpenseConversionFields(expense),
+      paidAt: new Date(expense.paidAt),
+      shares: expense.shares,
+      paidBy: expense.paidBy,
+      photos: expense.photos
+        .map((photoId) => photoMap.get(photoId))
+        .filter((photoId): photoId is MediaFile["id"] => !!photoId),
+    };
+
+    if (expense.transferKind !== undefined) {
+      expenseToAdd.transferKind = expense.transferKind;
+    }
+
+    await helpers.addExpenseToParty(expenseToAdd).catch((error) => {
+      logger.error("Failed to import migrated expense", {
+        error,
+        expenseName: expense.name,
       });
+      throw new Error(
+        `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
+    });
 
     onProgress?.({
       name: `Imported ${expense.name} (${index + 1} of ${data.expenses.length})`,

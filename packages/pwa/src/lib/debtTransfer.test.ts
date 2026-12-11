@@ -30,6 +30,7 @@ describe("createDebtTransferExpenses", () => {
       },
       photos: [],
       isTransfer: true,
+      transferKind: "cross-group-out",
     });
 
     expect(destinationExpense).toEqual({
@@ -46,6 +47,7 @@ describe("createDebtTransferExpenses", () => {
       },
       photos: [],
       isTransfer: true,
+      transferKind: "cross-group-in",
     });
   });
 
