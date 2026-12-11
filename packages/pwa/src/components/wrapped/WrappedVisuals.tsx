@@ -34,7 +34,7 @@ import { useWrappedStatic } from "./wrappedStaticContext.ts";
 
 export { FitText, ReceiptRows };
 
-const { paper, ink, lime, cobalt, pink } = WRAPPED_INK;
+const { paper, ink, vermilion, lime, cobalt, pink } = WRAPPED_INK;
 
 /** Stickers and stamps land with a little overshoot; bars rise with less. */
 const POP_SPRING = { type: "spring", duration: 0.55, bounce: 0.42 } as const;
@@ -1232,10 +1232,13 @@ export function WrappedTickerBands({
 }
 
 const POSTER_WALL_ROWS = [
-  { top: "26%", style: "solid" as const, drift: 42, reverse: false },
-  { top: "40%", style: "outline" as const, drift: 36, reverse: true },
-  { top: "55%", style: "solid" as const, drift: 46, reverse: false },
-  { top: "71%", style: "outline" as const, drift: 38, reverse: true },
+  { top: "10%", style: "outline" as const, drift: 44, reverse: true },
+  { top: "23%", style: "solid" as const, drift: 40, reverse: false },
+  { top: "36%", style: "outline" as const, drift: 36, reverse: true },
+  { top: "49%", style: "solid" as const, drift: 46, reverse: false },
+  { top: "62%", style: "outline" as const, drift: 38, reverse: true },
+  { top: "75%", style: "solid" as const, drift: 42, reverse: false },
+  { top: "88%", style: "outline" as const, drift: 48, reverse: true },
 ] as const;
 
 /**
@@ -1315,72 +1318,132 @@ export function ExpensePosterWall({
   );
 }
 
-const STAMP_FIELD_SLOTS = [
-  { top: "27%", right: "-4%", tilt: -8, variant: "pill" as const, delay: 0 },
-  { top: "33%", left: "-5%", tilt: 6, variant: "tag" as const, delay: 0.6 },
-  { top: "45%", right: "-5%", tilt: 9, variant: "tag" as const, delay: 1.1 },
-  { bottom: "21%", right: "-3%", tilt: -7, variant: "pill" as const, delay: 0.3 },
-  { bottom: "13%", left: "14%", tilt: 5, variant: "tag" as const, delay: 0.9 },
-  { top: "22%", left: "2%", tilt: -5, variant: "pill" as const, delay: 1.4 },
-] as const;
+function buildOrbitCirclePath(cx: number, cy: number, radius: number) {
+  return `M ${cx} ${cy - radius} A ${radius} ${radius} 0 1 1 ${cx - 0.01} ${cy - radius}`;
+}
+
+function formatOrbitText(items: readonly string[], maxChars: number) {
+  const names = items.flatMap((name) => (name ? [name.toUpperCase()] : []));
+
+  if (names.length === 0) return "";
+
+  const sep = "  •  ";
+  let result = "";
+  let index = 0;
+
+  while (index < 40) {
+    const chunk = `${names[index % names.length]}${sep}`;
+
+    if (result.length > 0 && result.length + chunk.length > maxChars) break;
+
+    result += chunk;
+    index += 1;
+  }
+
+  return result;
+}
 
 /**
- * Scattered tone-on-tone price tags and rubber-stamped expense labels framing the perimeter of
- * the poster so individual party bills peek out like collage ephemera.
+ * Giant concentric risograph typography seal printed across the poster backdrop: two circular
+ * rings of party expense titles counter-rotating slowly like a vinyl record or vintage stamp.
  */
-export function ExpenseStampField({
+export function ExpenseOrbitRing({
   items,
-  fillColor = WRAPPED_TONES.limeDeep,
+  bandColor = WRAPPED_TONES.limeDeep,
   inkColor = WRAPPED_TONES.limeDark,
 }: {
   items: readonly string[] | undefined;
-  fillColor?: string;
+  bandColor?: string;
   inkColor?: string;
 }) {
+  const rawId = useId();
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
 
   if (!items || items.length === 0) return null;
 
-  const displayed = items.slice(0, STAMP_FIELD_SLOTS.length);
+  const outerId = `${svgId(rawId)}-orbit-outer`;
+  const innerId = `${svgId(rawId)}-orbit-inner`;
+  const outerText = formatOrbitText(items, 96);
+  const innerText = formatOrbitText(rotateTickerItems(items, Math.ceil(items.length / 2)), 86);
 
   return (
-    <>
-      {displayed.map((name, index) => {
-        const slot = STAMP_FIELD_SLOTS[index];
-        const isPill = slot.variant === "pill";
+    <div className="pointer-events-none absolute top-[50%] left-1/2 size-[138cqw] -translate-x-1/2 -translate-y-1/2">
+      <svg viewBox="0 0 500 500" className="size-full overflow-visible" aria-hidden="true">
+        <defs>
+          <path id={outerId} d={buildOrbitCirclePath(250, 250, 206)} />
+          <path id={innerId} d={buildOrbitCirclePath(250, 250, 146)} />
+        </defs>
 
-        return (
-          <m.div
-            key={name}
-            className={cn(
-              "pointer-events-none absolute flex max-w-[54%] items-center gap-1.5 border-[2px] px-3 py-1 font-mono text-[10.5px] leading-none font-black tracking-[0.04em] uppercase",
-              isPill ? "rounded-full" : "rounded-md border-dashed",
-            )}
-            style={{
-              top: "top" in slot ? slot.top : undefined,
-              bottom: "bottom" in slot ? slot.bottom : undefined,
-              left: "left" in slot ? slot.left : undefined,
-              right: "right" in slot ? slot.right : undefined,
-              rotate: `${slot.tilt}deg`,
-              backgroundColor: withAlpha(fillColor, 0.92),
-              borderColor: withAlpha(inkColor, 0.55),
-              color: withAlpha(inkColor, 0.85),
-            }}
-            animate={reduceMotion ? undefined : { y: [0, index % 2 === 0 ? -5 : 5, 0] }}
-            transition={{
-              duration: 4.2 + (index % 3) * 0.7,
-              repeat: Infinity,
-              ease: "easeInOut",
-              delay: slot.delay,
-            }}
+        {/* Tonal outer ring band + crisp concentric hairline rules */}
+        <circle
+          cx={250}
+          cy={250}
+          r={206}
+          fill="none"
+          stroke={withAlpha(bandColor, 0.92)}
+          strokeWidth={44}
+        />
+        <circle
+          cx={250}
+          cy={250}
+          r={228}
+          fill="none"
+          stroke={withAlpha(inkColor, 0.32)}
+          strokeWidth={1.75}
+        />
+        <circle
+          cx={250}
+          cy={250}
+          r={184}
+          fill="none"
+          stroke={withAlpha(inkColor, 0.32)}
+          strokeWidth={1.75}
+        />
+        <circle
+          cx={250}
+          cy={250}
+          r={126}
+          fill="none"
+          stroke={withAlpha(inkColor, 0.22)}
+          strokeWidth={1.25}
+          strokeDasharray="4 6"
+        />
+
+        <m.g
+          style={{ transformBox: "view-box", transformOrigin: "50% 50%" }}
+          animate={reduceMotion ? undefined : { rotate: 360 }}
+          transition={{ duration: 96, repeat: Infinity, ease: "linear" }}
+        >
+          <text
+            fill={withAlpha(inkColor, 0.72)}
+            fontSize="17"
+            fontWeight="900"
+            letterSpacing="0.06em"
+            dominantBaseline="central"
           >
-            <span className="shrink-0 opacity-65">#{String(index + 1).padStart(2, "0")}</span>
-            <span className="truncate">{name}</span>
-          </m.div>
-        );
-      })}
-    </>
+            <textPath href={`#${outerId}`}>{outerText}</textPath>
+          </text>
+        </m.g>
+
+        <m.g
+          style={{ transformBox: "view-box", transformOrigin: "50% 50%" }}
+          animate={reduceMotion ? undefined : { rotate: -360 }}
+          transition={{ duration: 76, repeat: Infinity, ease: "linear" }}
+        >
+          <text
+            fill={withAlpha(inkColor, 0.5)}
+            fontSize="13"
+            fontWeight="800"
+            letterSpacing="0.1em"
+            dominantBaseline="central"
+            className="font-mono"
+          >
+            <textPath href={`#${innerId}`}>{innerText}</textPath>
+          </text>
+        </m.g>
+      </svg>
+    </div>
   );
 }
 
@@ -1402,9 +1465,10 @@ export function ExpenseReceiptBackdrop({
 
   if (!items || items.length === 0) return null;
 
-  // Repeat enough lines so one vertical pass comfortably exceeds the stage height.
+  // Fill one full half taller than the tallest phone viewport (~1300px) so the twin-half
+  // `y: 0% -> -50%` marquee is 100% seamlessly circular with zero empty space or jump.
   const rows: Array<{ key: string; code: string; name: string }> = [];
-  const minRows = 14;
+  const minRows = 56;
 
   while (rows.length < minRows) {
     for (let index = 0; index < items.length; index++) {
@@ -1415,11 +1479,11 @@ export function ExpenseReceiptBackdrop({
   }
 
   const block = (
-    <div className="flex flex-col gap-3 py-1.5">
+    <div className="flex flex-col">
       {rows.map((row) => (
         <div
           key={row.key}
-          className="flex items-baseline gap-2 font-mono text-[11px] leading-none font-bold tracking-[0.06em] uppercase"
+          className="flex items-baseline gap-2 pb-3 font-mono text-[11px] leading-none font-bold tracking-[0.06em] uppercase"
         >
           <span className="shrink-0 opacity-55">{row.code}</span>
           <span className="max-w-[74%] truncate">{row.name}</span>
@@ -1447,7 +1511,7 @@ export function ExpenseReceiptBackdrop({
       <m.div
         className="flex flex-col"
         animate={reduceMotion ? undefined : { y: ["0%", "-50%"] }}
-        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: 48, repeat: Infinity, ease: "linear" }}
       >
         {block}
         {block}
@@ -1604,7 +1668,11 @@ export function PosterBars({
             <div key={datum.key} className="relative h-full min-w-0 flex-1">
               <div className="absolute inset-0 -right-[3px] overflow-hidden pr-[3px]">
                 <m.div
-                  className={cn("absolute right-[3px] bottom-0 left-0", INK_OUTLINE, INK_SHADOW_SM)}
+                  className={cn(
+                    "absolute right-[3px] bottom-0 left-0",
+                    INK_OUTLINE,
+                    "border-b-0 shadow-[3px_0_0_#111111]",
+                  )}
                   style={{
                     height: `${ratio * 100}%`,
                     minHeight: "8px",
@@ -1696,12 +1764,14 @@ export function BarTag({
 const DIAL = 300;
 const DIAL_CENTER = DIAL / 2;
 const DIAL_RADIUS = 136;
-const DIAL_INNER = 29;
-const DIAL_LABEL = DIAL_RADIUS - 16;
+const DIAL_INNER = 26;
+const DIAL_LABEL = DIAL_RADIUS - 18;
+const DIAL_SPOKE_MAX = DIAL_LABEL - DIAL_INNER - 24;
 
 /**
- * A 24-hour dial: one ink-outlined spoke per hour on a paper face. The lime needle swings to
- * the busiest hour once the spokes land.
+ * A 24-hour clock dial: radial activity bars sit inside a precision 24-hour tick ring, while a
+ * slender vermilion-tipped clock hand sweeps past the bars to point squarely at the peak hour
+ * on the outer rim.
  */
 export function HourDial({
   hourCounts,
@@ -1715,6 +1785,7 @@ export function HourDial({
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
   const max = Math.max(1, ...hourCounts);
+  const peakAngle = peakHour !== null ? (peakHour / 24) * 360 : 0;
 
   return (
     <div className={cn("relative aspect-square", className)}>
@@ -1723,6 +1794,7 @@ export function HourDial({
         className="relative size-full"
         aria-hidden="true"
       >
+        {/* Hard risograph drop shadow & paper dial face */}
         <circle cx={DIAL_CENTER + 6} cy={DIAL_CENTER + 6} r={DIAL_RADIUS} fill={ink} />
         <circle
           cx={DIAL_CENTER}
@@ -1732,39 +1804,93 @@ export function HourDial({
           stroke={ink}
           strokeWidth={3}
         />
-        {hourCounts.map((count, hour) => {
-          const length = 8 + (count / max) * (DIAL_LABEL - DIAL_INNER - 22);
+
+        {/* Subtle inner guide rings */}
+        <circle
+          cx={DIAL_CENTER}
+          cy={DIAL_CENTER}
+          r={DIAL_INNER + DIAL_SPOKE_MAX * 0.55}
+          fill="none"
+          stroke={withAlpha(ink, 0.08)}
+          strokeWidth={1.25}
+          strokeDasharray="3 4"
+        />
+        <circle
+          cx={DIAL_CENTER}
+          cy={DIAL_CENTER}
+          r={DIAL_INNER + DIAL_SPOKE_MAX}
+          fill="none"
+          stroke={withAlpha(ink, 0.12)}
+          strokeWidth={1.25}
+        />
+
+        {/* Precision 24-hour outer rim ticks */}
+        {hourCounts.map((_, hour) => {
+          const isQuarter = hour % 6 === 0;
           const isPeak = hour === peakHour;
+          const tickLength = isPeak ? 8 : isQuarter ? 7 : 4;
+
+          return (
+            <line
+              key={`tick-${hour}`}
+              x1={DIAL_CENTER}
+              y1={DIAL_CENTER - DIAL_RADIUS + 2}
+              x2={DIAL_CENTER}
+              y2={DIAL_CENTER - DIAL_RADIUS + 2 + tickLength}
+              stroke={isPeak ? vermilion : isQuarter ? ink : withAlpha(ink, 0.32)}
+              strokeWidth={isPeak ? 3.5 : isQuarter ? 2.5 : 1.5}
+              strokeLinecap="round"
+              transform={`rotate(${(hour / 24) * 360} ${DIAL_CENTER} ${DIAL_CENTER})`}
+            />
+          );
+        })}
+
+        {/* Radial hour activity bars (inactive hours stay subtle stubs so peaks read clearly) */}
+        {hourCounts.map((count, hour) => {
+          const isPeak = hour === peakHour;
+          const hasActivity = count > 0;
+          const length = hasActivity ? 10 + (count / max) * (DIAL_SPOKE_MAX - 10) : 4;
 
           return (
             <g key={hour} transform={`rotate(${(hour / 24) * 360} ${DIAL_CENTER} ${DIAL_CENTER})`}>
-              <m.rect
-                x={DIAL_CENTER - 5}
-                y={DIAL_CENTER - DIAL_INNER - length}
-                width={10}
-                height={length}
-                rx={2}
-                fill={isPeak ? lime : count === 0 ? paper : hour % 2 === 0 ? cobalt : pink}
-                stroke={ink}
-                strokeWidth={2}
-                style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
-                initial={
-                  isStatic
-                    ? false
-                    : { scaleY: reduceMotion ? 1 : 0.1, opacity: reduceMotion ? 0 : 1 }
-                }
-                animate={{ scaleY: 1, opacity: 1 }}
-                transition={
-                  isStatic
-                    ? { duration: 0 }
-                    : reduceMotion
-                      ? { duration: 0.2 }
-                      : { ...BAR_SPRING, delay: 0.35 + ((hour + 18) % 24) * 0.022 }
-                }
-              />
+              {hasActivity ? (
+                <m.rect
+                  x={DIAL_CENTER - 5}
+                  y={DIAL_CENTER - DIAL_INNER - length}
+                  width={10}
+                  height={length}
+                  rx={2.5}
+                  fill={isPeak ? lime : hour % 2 === 0 ? cobalt : pink}
+                  stroke={ink}
+                  strokeWidth={2}
+                  style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
+                  initial={
+                    isStatic
+                      ? false
+                      : { scaleY: reduceMotion ? 1 : 0.1, opacity: reduceMotion ? 0 : 1 }
+                  }
+                  animate={{ scaleY: 1, opacity: 1 }}
+                  transition={
+                    isStatic
+                      ? { duration: 0 }
+                      : reduceMotion
+                        ? { duration: 0.2 }
+                        : { ...BAR_SPRING, delay: 0.35 + ((hour + 18) % 24) * 0.022 }
+                  }
+                />
+              ) : (
+                <circle
+                  cx={DIAL_CENTER}
+                  cy={DIAL_CENTER - DIAL_INNER - 4}
+                  r={2}
+                  fill={withAlpha(ink, 0.2)}
+                />
+              )}
             </g>
           );
         })}
+
+        {/* Cardinal 24-hour clock numerals */}
         {[0, 6, 12, 18].map((hour) => {
           const angle = (hour / 24) * Math.PI * 2 - Math.PI / 2;
           const radius = DIAL_LABEL;
@@ -1776,47 +1902,66 @@ export function HourDial({
               y={DIAL_CENTER + Math.sin(angle) * radius}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize="14"
-              fontWeight="700"
-              fill={ink}
+              fontSize="13.5"
+              fontWeight="800"
+              fill={hour === peakHour ? vermilion : ink}
               className="font-mono"
             >
               {String(hour).padStart(2, "0")}
             </text>
           );
         })}
-      </svg>
-      {peakHour !== null ? (
-        <m.div
-          aria-hidden="true"
-          className="absolute h-[33%] w-[3.4%] origin-bottom -translate-x-1/2 -translate-y-full rounded-full border-2 border-[#111111]"
-          style={{
-            left: `${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
-            top: `${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
-            backgroundColor: lime,
-          }}
-          initial={
-            isStatic ? false : { rotate: reduceMotion ? (peakHour / 24) * 360 : 0, opacity: 0 }
-          }
-          animate={{ rotate: (peakHour / 24) * 360, opacity: 1 }}
-          transition={
-            isStatic
-              ? { duration: 0 }
-              : reduceMotion
-                ? { duration: 0.2 }
-                : { type: "spring", duration: 1.2, bounce: 0.35, delay: 1 }
-          }
+
+        {/* Sleek Swiss clock hand: slender ink shaft + vermilion pointer extending past the bars to the rim */}
+        {peakHour !== null ? (
+          <m.g
+            style={{
+              transformBox: "view-box",
+              transformOrigin: `${(DIAL_CENTER / (DIAL + 8)) * 100}% ${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
+            }}
+            initial={isStatic ? false : { rotate: reduceMotion ? peakAngle : 0, opacity: 0 }}
+            animate={{ rotate: peakAngle, opacity: 1 }}
+            transition={
+              isStatic
+                ? { duration: 0 }
+                : reduceMotion
+                  ? { duration: 0.2 }
+                  : { type: "spring", duration: 1.15, bounce: 0.28, delay: 0.95 }
+            }
+          >
+            {/* Counterweight tail below center */}
+            <line
+              x1={DIAL_CENTER}
+              y1={DIAL_CENTER + 16}
+              x2={DIAL_CENTER}
+              y2={DIAL_CENTER - DIAL_RADIUS + 14}
+              stroke={ink}
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+            <circle cx={DIAL_CENTER} cy={DIAL_CENTER + 16} r={4.5} fill={ink} />
+            {/* Vermilion pointer diamond near the outer rim — clearly beyond every activity bar */}
+            <polygon
+              points={`${DIAL_CENTER},${DIAL_CENTER - DIAL_RADIUS + 4} ${DIAL_CENTER - 6},${DIAL_CENTER - DIAL_RADIUS + 19} ${DIAL_CENTER},${DIAL_CENTER - DIAL_RADIUS + 15} ${DIAL_CENTER + 6},${DIAL_CENTER - DIAL_RADIUS + 19}`}
+              fill={vermilion}
+              stroke={ink}
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          </m.g>
+        ) : null}
+
+        {/* Center mechanical pivot hub */}
+        <circle
+          cx={DIAL_CENTER}
+          cy={DIAL_CENTER}
+          r={11}
+          fill={vermilion}
+          stroke={ink}
+          strokeWidth={2.5}
         />
-      ) : null}
-      <span
-        aria-hidden="true"
-        className="absolute size-[7%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#111111]"
-        style={{
-          left: `${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
-          top: `${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
-          backgroundColor: pink,
-        }}
-      />
+        <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r={3.5} fill={paper} />
+      </svg>
     </div>
   );
 }

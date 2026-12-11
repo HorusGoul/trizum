@@ -944,10 +944,10 @@ export function buildWrappedShareCards({
   const topCreditor = balanceTimeline.topCreditor;
   const nextPayerName = nextPayer?.name ?? "";
   const crossGroupCount = settlements.crossGroupCount;
+  const hasCrossGroupTransfers = crossGroupCount > 0;
   const crossGroupTotal = format.moneyRounded(settlements.crossGroupTotalAmount);
   const biggestCrossGroup = settlements.biggestCrossGroup;
-  const hasCrossGroupOnly = !hasSettlements && crossGroupCount > 0;
-  const isOpenTab = !hasSettlements && !hasCrossGroupOnly && openTabAmount > 0;
+  const isOpenTab = !hasSettlements && openTabAmount > 0;
 
   const paidBack = t({
     comment: "Wrapped: label under the total amount settled",
@@ -980,7 +980,6 @@ export function buildWrappedShareCards({
       : 0;
 
   let yourSettledSummary: string | null = null;
-  let crossGroupNote: string | null = null;
 
   if (hasSettlements) {
     if (settlements.userSettledCount > 0) {
@@ -995,37 +994,6 @@ export function buildWrappedShareCards({
         comment:
           "Wrapped subtitle under total settled amount when none of the transfers involved the viewer",
         message: "None were yours",
-      });
-    }
-
-    if (crossGroupCount > 0) {
-      crossGroupNote = plural(crossGroupCount, {
-        one: `Plus # moved between groups · ${crossGroupTotal}`,
-        other: `Plus # moved between groups · ${crossGroupTotal}`,
-      });
-    }
-  } else if (hasCrossGroupOnly) {
-    const outCount = settlements.crossGroupOutCount;
-    const inCount = settlements.crossGroupInCount;
-
-    if (outCount > 0 && inCount > 0) {
-      const inCountStr = format.number(inCount);
-      const outCountStr = format.number(outCount);
-
-      yourSettledSummary = t({
-        comment:
-          "Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers",
-        message: `${inCountStr} brought in · ${outCountStr} moved out`,
-      });
-    } else if (outCount > 0) {
-      yourSettledSummary = t({
-        comment: "Wrapped subtitle when debts were only transferred out to another group",
-        message: "Carried over to another group",
-      });
-    } else {
-      yourSettledSummary = t({
-        comment: "Wrapped subtitle when debts were only transferred in from another group",
-        message: "Brought in from another group",
       });
     }
   } else if (yourBalance) {
@@ -1056,7 +1024,7 @@ export function buildWrappedShareCards({
   // Ranked leaderboard of balance flips for running-tab groups (top 3, pinning viewer if outside top 3).
   let flipsLeaderboard: { label: string; rows: WrappedShareRankRow[] } | null = null;
 
-  if (!hasSettlements && !hasCrossGroupOnly && flipRanking.length > 0) {
+  if (!hasSettlements && flipRanking.length > 0) {
     const maxFlips = flipRanking[0].flipCount;
 
     const rows = flipRanking.slice(0, 3).map((entry, index) => ({
@@ -1094,157 +1062,48 @@ export function buildWrappedShareCards({
     };
   }
 
-  // Dedicated group-to-group transfer flow graphic when the slide is about cross-group debt transfers.
-  let transferFlow: {
-    label: string;
-    badge: string;
-    direction: "out" | "in" | "both";
-    thisGroupLabel: string;
-    otherGroupLabel: string;
-    inRow: { label: string; value: string } | null;
-    outRow: { label: string; value: string } | null;
-    footer: string | null;
-  } | null = null;
-
-  if (hasCrossGroupOnly) {
-    const outCount = settlements.crossGroupOutCount;
-    const inCount = settlements.crossGroupInCount;
-
-    const direction: "out" | "in" | "both" =
-      outCount > 0 && inCount > 0 ? "both" : outCount > 0 ? "out" : "in";
-
-    const biggestTransferMoney = biggestCrossGroup ? format.money(biggestCrossGroup.amount) : null;
-
-    transferFlow = {
-      label:
-        direction === "both"
-          ? t({
-              comment: "Wrapped card header when debts moved both into and out of this group",
-              message: "Group-to-group flow",
-            })
-          : direction === "out"
-            ? t({
-                comment: "Wrapped card header when debts were carried over to another group",
-                message: "Carried over",
-              })
-            : t({
-                comment: "Wrapped card header when debts were brought in from another group",
-                message: "Brought in",
-              }),
-      badge:
-        crossGroupCount > 1 && biggestTransferMoney
-          ? t({
-              comment: "Wrapped badge showing the largest single cross-group debt transfer",
-              message: `Max ${biggestTransferMoney}`,
-            })
-          : format.money(settlements.crossGroupTotalAmount),
-      direction,
-      thisGroupLabel: party.name,
-      otherGroupLabel:
-        crossGroupCount > 1
-          ? t({
-              comment: "Wrapped transfer graphic label for other groups debts moved to or from",
-              message: "Other groups",
-            })
-          : t({
-              comment: "Wrapped transfer graphic label for another group a debt moved to or from",
-              message: "Another group",
-            }),
-      inRow:
-        inCount > 0
-          ? {
-              label: t({
-                comment: "Wrapped row label for debts brought in from another group",
-                message: "Brought in",
-              }),
-              value: `${format.number(inCount)}× · ${format.moneyRounded(settlements.crossGroupInAmount)}`,
-            }
-          : null,
-      outRow:
-        outCount > 0
-          ? {
-              label: t({
-                comment: "Wrapped row label for debts moved out to another group",
-                message: "Moved out",
-              }),
-              value: `${format.number(outCount)}× · ${format.moneyRounded(settlements.crossGroupOutAmount)}`,
-            }
-          : null,
-      footer:
-        direction !== "both" && crossGroupCount > 1 && biggestTransferMoney
-          ? t({
-              comment: "Wrapped footer showing the largest single cross-group transfer amount",
-              message: `Largest transfer · ${biggestTransferMoney}`,
-            })
-          : null,
-    };
-  }
-
   const settledCard = card("settled", {
     eyebrow: hasSettlements
       ? t({
           comment: "Wrapped slide eyebrow for transfers that settled debts",
           message: "Debts settled",
         })
-      : hasCrossGroupOnly
-        ? t({
-            comment:
-              "Wrapped slide eyebrow when debts were moved between groups instead of settled",
-            message: "Debts moved",
-          })
-        : t({
-            comment:
-              "Wrapped slide eyebrow when a group plays the running-tab game without settling",
-            message: "The debt game",
-          }),
+      : t({
+          comment: "Wrapped slide eyebrow when a group plays the running-tab game without settling",
+          message: "The debt game",
+        }),
     headline: hasSettlements
       ? t({
           comment: "Wrapped poster headline when debts were settled",
           message: "All squared up",
         })
-      : hasCrossGroupOnly
+      : isOpenTab
         ? t({
-            comment:
-              "Wrapped poster headline when debts were transferred between groups with no direct paybacks",
-            message: "Moved to another tab",
+            comment: "Wrapped poster headline when no debts were settled and a running tab remains",
+            message: "The tab stays open",
           })
-        : isOpenTab
-          ? t({
-              comment:
-                "Wrapped poster headline when no debts were settled and a running tab remains",
-              message: "The tab stays open",
-            })
-          : t({
-              comment: "Wrapped poster headline when balances ended at zero without any transfers",
-              message: "Naturally even",
-            }),
+        : t({
+            comment: "Wrapped poster headline when balances ended at zero without any transfers",
+            message: "Naturally even",
+          }),
     visual: {
       kind: "settled",
       stamp: hasSettlements
         ? plural(settledCount, { one: "# debt settled ✓", other: "# debts settled ✓" })
-        : hasCrossGroupOnly
-          ? plural(crossGroupCount, { one: "# group transfer ⇄", other: "# group transfers ⇄" })
-          : balanceFlipCount > 0
-            ? balanceFlipsStamp
-            : isOpenTab
-              ? t({
-                  comment: "Rubber stamp when no debts were settled and a tab is still open",
-                  message: "Tab still open",
-                })
-              : t({
-                  comment: "Rubber stamp when balances ended even with zero transfers",
-                  message: "0 transfers ✓",
-                }),
-      amount: hasSettlements ? settledTotal : hasCrossGroupOnly ? crossGroupTotal : openTabTotal,
-      amountLabel: hasSettlements
-        ? paidBack
-        : hasCrossGroupOnly
-          ? movedBetweenGroups
+        : balanceFlipCount > 0
+          ? balanceFlipsStamp
           : isOpenTab
-            ? stillOnTab
-            : owedAtEnd,
+            ? t({
+                comment: "Rubber stamp when no debts were settled and a tab is still open",
+                message: "Tab still open",
+              })
+            : t({
+                comment: "Rubber stamp when balances ended even with zero transfers",
+                message: "0 transfers ✓",
+              }),
+      amount: hasSettlements ? settledTotal : openTabTotal,
+      amountLabel: hasSettlements ? paidBack : isOpenTab ? stillOnTab : owedAtEnd,
       yourSummary: yourSettledSummary,
-      crossGroupNote,
       slip: hasSettlements
         ? biggest
           ? {
@@ -1257,7 +1116,7 @@ export function buildWrappedShareCards({
               amount: format.money(biggest.amount),
             }
           : null
-        : !hasCrossGroupOnly && !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
+        : !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
           ? {
               label: t({
                 comment:
@@ -1269,7 +1128,6 @@ export function buildWrappedShareCards({
               amount: format.money(openTabSlipAmount),
             }
           : null,
-      transferFlow,
       flipsRanking: flipsLeaderboard,
       sticker: hasSettlements
         ? topSettler
@@ -1278,7 +1136,7 @@ export function buildWrappedShareCards({
               message: `Top settler: ${topSettlerName}`,
             })
           : null
-        : !hasCrossGroupOnly && isOpenTab && nextPayer
+        : isOpenTab && nextPayer
           ? t({
               comment:
                 "Wrapped sticker naming who owes the most right now and should grab the next bill",
@@ -1292,30 +1150,151 @@ export function buildWrappedShareCards({
           plural(settledCount, { one: "# debt settled", other: "# debts settled" }),
           `${settledTotal} ${paidBack}`,
           yourSettledSummary ?? "",
-          crossGroupNote ?? "",
         ]
-      : hasCrossGroupOnly
+      : isOpenTab
         ? [
-            plural(crossGroupCount, { one: "# group transfer", other: "# group transfers" }),
-            `${crossGroupTotal} ${movedBetweenGroups}`,
+            balanceFlipCount > 0
+              ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
+              : "",
+            `${openTabTotal} ${stillOnTab}`,
             yourSettledSummary ?? "",
+            nextPayer ? t`Next round: ${nextPayerName}` : "",
           ]
-        : isOpenTab
-          ? [
-              balanceFlipCount > 0
-                ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
-                : "",
-              `${openTabTotal} ${stillOnTab}`,
-              yourSettledSummary ?? "",
-              nextPayer ? t`Next round: ${nextPayerName}` : "",
-            ]
-          : [
-              balanceFlipCount > 0
-                ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
-                : "",
-              `${openTabTotal} ${owedAtEnd}`,
-            ],
+        : [
+            balanceFlipCount > 0
+              ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
+              : "",
+            `${openTabTotal} ${owedAtEnd}`,
+          ],
   });
+
+  // 8b · Dedicated cross-group debt transfers slide (shown whenever a party moved debts between groups)
+  let debtTransfersCard: WrappedShareCard | null = null;
+
+  if (hasCrossGroupTransfers) {
+    const outCount = settlements.crossGroupOutCount;
+    const inCount = settlements.crossGroupInCount;
+
+    const direction: "out" | "in" | "both" =
+      outCount > 0 && inCount > 0 ? "both" : outCount > 0 ? "out" : "in";
+
+    const biggestTransferMoney = biggestCrossGroup ? format.money(biggestCrossGroup.amount) : null;
+
+    let transferSummary: string;
+
+    if (outCount > 0 && inCount > 0) {
+      const inCountStr = format.number(inCount);
+      const outCountStr = format.number(outCount);
+
+      transferSummary = t({
+        comment:
+          "Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers",
+        message: `${inCountStr} brought in · ${outCountStr} moved out`,
+      });
+    } else if (outCount > 0) {
+      transferSummary = t({
+        comment: "Wrapped subtitle when debts were only transferred out to another group",
+        message: "Carried over to another group",
+      });
+    } else {
+      transferSummary = t({
+        comment: "Wrapped subtitle when debts were only transferred in from another group",
+        message: "Brought in from another group",
+      });
+    }
+
+    debtTransfersCard = card("debtTransfers", {
+      eyebrow: t({
+        comment: "Wrapped slide eyebrow when debts were moved between groups instead of settled",
+        message: "Debts moved",
+      }),
+      headline: t({
+        comment:
+          "Wrapped poster headline when debts were transferred between groups with no direct paybacks",
+        message: "Moved to another tab",
+      }),
+      visual: {
+        kind: "debtTransfers",
+        stamp: plural(crossGroupCount, {
+          one: "# group transfer ⇄",
+          other: "# group transfers ⇄",
+        }),
+        amount: crossGroupTotal,
+        amountLabel: movedBetweenGroups,
+        summary: transferSummary,
+        flow: {
+          label:
+            direction === "both"
+              ? t({
+                  comment: "Wrapped card header when debts moved both into and out of this group",
+                  message: "Group-to-group flow",
+                })
+              : direction === "out"
+                ? t({
+                    comment: "Wrapped card header when debts were carried over to another group",
+                    message: "Carried over",
+                  })
+                : t({
+                    comment: "Wrapped card header when debts were brought in from another group",
+                    message: "Brought in",
+                  }),
+          badge:
+            crossGroupCount > 1 && biggestTransferMoney
+              ? t({
+                  comment: "Wrapped badge showing the largest single cross-group debt transfer",
+                  message: `Max ${biggestTransferMoney}`,
+                })
+              : format.money(settlements.crossGroupTotalAmount),
+          direction,
+          thisGroupLabel: party.name,
+          otherGroupLabel:
+            crossGroupCount > 1
+              ? t({
+                  comment: "Wrapped transfer graphic label for other groups debts moved to or from",
+                  message: "Other groups",
+                })
+              : t({
+                  comment:
+                    "Wrapped transfer graphic label for another group a debt moved to or from",
+                  message: "Another group",
+                }),
+          inRow:
+            inCount > 0
+              ? {
+                  label: t({
+                    comment: "Wrapped row label for debts brought in from another group",
+                    message: "Brought in",
+                  }),
+                  value: `${format.number(inCount)}× · ${format.moneyRounded(settlements.crossGroupInAmount)}`,
+                }
+              : null,
+          outRow:
+            outCount > 0
+              ? {
+                  label: t({
+                    comment: "Wrapped row label for debts moved out to another group",
+                    message: "Moved out",
+                  }),
+                  value: `${format.number(outCount)}× · ${format.moneyRounded(settlements.crossGroupOutAmount)}`,
+                }
+              : null,
+          footer:
+            direction !== "both" && crossGroupCount > 1 && biggestTransferMoney
+              ? t({
+                  comment: "Wrapped footer showing the largest single cross-group transfer amount",
+                  message: `Largest transfer · ${biggestTransferMoney}`,
+                })
+              : null,
+        },
+        empty: t`No debts were moved between groups this year.`,
+      },
+      lines: [
+        plural(crossGroupCount, { one: "# group transfer", other: "# group transfers" }),
+        `${crossGroupTotal} ${movedBetweenGroups}`,
+        transferSummary,
+      ],
+    });
+  }
 
   // 10 · Podium (everyone who participated + final spending podium matching Stats & your position)
   const podiumEntries = podium.entries;
@@ -1474,7 +1453,7 @@ export function buildWrappedShareCards({
     ],
   });
 
-  return [
+  const activeCards: WrappedShareCard[] = [
     cover,
     amountsCard,
     monthsPaidCard,
@@ -1486,8 +1465,11 @@ export function buildWrappedShareCards({
     weekdaysCard,
     chronotypeCard,
     balancesCard,
-    settledCard,
+    ...(hasSettlements || !hasCrossGroupTransfers ? [settledCard] : []),
+    ...(debtTransfersCard ? [debtTransfersCard] : []),
     podiumCard,
     summaryCard,
   ];
+
+  return activeCards.map((item, slideIndex) => ({ ...item, slideIndex }));
 }

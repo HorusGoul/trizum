@@ -36,13 +36,12 @@ import { calculatePartyWrapped, PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped
 import {
   WRAPPED_INK,
   WRAPPED_PALETTES,
-  WRAPPED_SLIDE_COUNT,
-  WRAPPED_SLIDE_IDS,
   getWrappedChromeInk,
   getWrappedShareFileName,
   warmWrappedShareFonts,
   type WrappedPalette,
   type WrappedShareCard,
+  type WrappedSlideId,
 } from "#src/lib/wrappedShare.ts";
 import { DEFAULT_PARTY_SYMBOL, type PartyExpenseChunk } from "#src/models/party.ts";
 import { buildWrappedShareCards, createWrappedFormatters } from "./wrappedContent.ts";
@@ -76,8 +75,6 @@ const HOLD_THRESHOLD_MS = 280;
 const SWIPE_COMMIT_RATIO = 0.22;
 const SWIPE_COMMIT_VELOCITY = 420;
 
-const LAST_SLIDE = WRAPPED_SLIDE_COUNT - 1;
-
 interface PartyWrappedViewProps {
   initialSlide: number;
   startPaused: boolean;
@@ -99,8 +96,8 @@ function subscribeToVisibility(onChange: () => void) {
   return () => document.removeEventListener("visibilitychange", onChange);
 }
 
-function clampSlide(index: number) {
-  return Math.min(Math.max(index, 0), LAST_SLIDE);
+function clampSlide(index: number, lastSlide: number) {
+  return Math.min(Math.max(index, 0), lastSlide);
 }
 
 function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProps) {
@@ -129,14 +126,17 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   const format = createWrappedFormatters(i18n.locale, party.currency);
   const partyInfo = { name: party.name, symbol: party.symbol ?? DEFAULT_PARTY_SYMBOL };
   const cards = buildWrappedShareCards({ wrapped, party: partyInfo, format });
+  const lastSlide = Math.max(0, cards.length - 1);
 
-  const [slide, setSlide] = useState(() => clampSlide(initialSlide));
+  const [rawSlide, setSlide] = useState(() => clampSlide(initialSlide, lastSlide));
+  const slide = clampSlide(rawSlide, lastSlide);
   /**
    * Coordinate origin for the horizontal track (`left: (index - anchor) * 100%`).
    * Keeping the origin at the settled slide ensures `trackX` only ever travels ±1 screen width
    * instead of growing to 14× width on high-DPI mobile GPUs.
    */
-  const [anchor, setAnchor] = useState(() => clampSlide(initialSlide));
+  const [rawAnchor, setAnchor] = useState(() => clampSlide(initialSlide, lastSlide));
+  const anchor = clampSlide(rawAnchor, lastSlide);
   /** Additional slide indices kept mounted on the horizontal track while dragging or settling. */
   const [extraMounted, setExtraMounted] = useState<number[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -180,7 +180,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   const card = cards[slide];
   const palette = hasActivity ? card.palette : WRAPPED_PALETTES.cover;
   const chrome = getWrappedChromeInk(palette);
-  const slideId = WRAPPED_SLIDE_IDS[slide];
+  const slideId = card.slideId;
 
   function getStageWidth() {
     return stageRef.current?.clientWidth || window.innerWidth || 390;
@@ -229,8 +229,8 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
 
   function getIndicesInViewport(width: number, currentAnchor: number) {
     const currentPos = currentAnchor - trackX.get() / Math.max(1, width);
-    const low = clampSlide(Math.floor(currentPos));
-    const high = clampSlide(Math.ceil(currentPos));
+    const low = clampSlide(Math.floor(currentPos), lastSlide);
+    const high = clampSlide(Math.ceil(currentPos), lastSlide);
 
     return low === high ? [low] : [low, high];
   }
@@ -247,7 +247,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   }
 
   function goTo(index: number) {
-    const next = clampSlide(index);
+    const next = clampSlide(index, lastSlide);
     const width = getStageWidth();
 
     stopTrackAnimation();
@@ -293,7 +293,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   }
 
   const advance = useEffectEvent(() => {
-    if (slide < LAST_SLIDE) goTo(slide + 1);
+    if (slide < lastSlide) goTo(slide + 1);
   });
 
   useEffect(() => {
@@ -413,9 +413,9 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
 
       // Mount both immediate neighbors once for the entire drag so reversing direction never remounts.
       const windowIndices = [
-        clampSlide(origin - 1),
+        clampSlide(origin - 1, lastSlide),
         origin,
-        clampSlide(origin + 1),
+        clampSlide(origin + 1, lastSlide),
         ...getIndicesInViewport(width, currentAnchor),
       ];
 
@@ -423,15 +423,15 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
     }
 
     const rawX = dragStartTrackXRef.current + info.offset.x;
-    const minSlideX = -(clampSlide(origin + 1) - currentAnchor) * width;
-    const maxSlideX = -(clampSlide(origin - 1) - currentAnchor) * width;
+    const minSlideX = -(clampSlide(origin + 1, lastSlide) - currentAnchor) * width;
+    const maxSlideX = -(clampSlide(origin - 1, lastSlide) - currentAnchor) * width;
     const firstSlideX = -(0 - currentAnchor) * width;
-    const lastSlideX = -(LAST_SLIDE - currentAnchor) * width;
+    const lastSlideX = -(lastSlide - currentAnchor) * width;
 
     // Rubber-band past the first or last slide; clamp cleanly within the mounted neighbor window.
     if (origin === 0 && rawX > firstSlideX) {
       trackX.set(firstSlideX + (rawX - firstSlideX) * 0.22);
-    } else if (origin === LAST_SLIDE && rawX < lastSlideX) {
+    } else if (origin === lastSlide && rawX < lastSlideX) {
       trackX.set(lastSlideX + (rawX - lastSlideX) * 0.22);
     } else {
       trackX.set(Math.min(maxSlideX, Math.max(minSlideX, rawX)));
@@ -461,7 +461,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
     let target = origin;
 
     if (
-      origin < LAST_SLIDE &&
+      origin < lastSlide &&
       (delta < -threshold || (delta < -16 && vx < -SWIPE_COMMIT_VELOCITY))
     ) {
       target = origin + 1;
@@ -492,12 +492,15 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   }
 
   const visibleIndices = hasActivity
-    ? Array.from(new Set([slide, ...extraMounted])).sort((a, b) => a - b)
+    ? Array.from(
+        new Set([slide, ...extraMounted.map((index) => clampSlide(index, lastSlide))]),
+      ).sort((a, b) => a - b)
     : [];
 
   const partyLabel = [partyInfo.symbol, partyInfo.name].join(" ");
   const year = wrapped.year;
-  const slideTotal = String(WRAPPED_SLIDE_COUNT).padStart(2, "0");
+  const slideTotal = String(cards.length).padStart(2, "0");
+  const slideIds = cards.map((item) => item.slideId);
   const hideChrome = isHolding && !isDragging;
 
   return (
@@ -551,8 +554,8 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
           >
             <m.div ref={trackRef} className="relative size-full" style={{ x: trackX }}>
               {visibleIndices.map((index) => {
-                const slotSlideId = WRAPPED_SLIDE_IDS[index];
                 const slotCard = cards[index];
+                const slotSlideId = slotCard.slideId;
                 const SlotSlide = WRAPPED_SLIDE_COMPONENTS[slotSlideId];
                 const slotNumber = String(index + 1).padStart(2, "0");
 
@@ -609,7 +612,12 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
           >
             <div className="pt-safe pointer-events-auto px-3">
               {hasActivity ? (
-                <StoryProgress slide={slide} progress={progress} chrome={chrome} />
+                <StoryProgress
+                  slideIds={slideIds}
+                  slide={slide}
+                  progress={progress}
+                  chrome={chrome}
+                />
               ) : null}
               <div className="mt-2.5 flex items-center gap-2 pl-1">
                 <div
@@ -647,7 +655,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
             </div>
           </m.div>
 
-          {hasActivity && slide < LAST_SLIDE ? (
+          {hasActivity && slide < lastSlide ? (
             <m.div
               className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
               animate={{ opacity: hideChrome ? 0 : 1 }}
@@ -676,7 +684,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
             icon="lucide.chevron-right"
             aria-label={t`Next slide`}
             className={cn(WRAPPED_PILL.paper, "relative z-10 hidden size-12 shrink-0 sm:flex")}
-            isDisabled={slide === LAST_SLIDE}
+            isDisabled={slide === lastSlide}
             onPress={() => goTo(slide + 1)}
           />
         ) : null}
@@ -698,17 +706,19 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
 
 /** Outlined progress pills; the active one fills with a transform so it never touches layout. */
 function StoryProgress({
+  slideIds,
   slide,
   progress,
   chrome,
 }: {
+  slideIds: readonly WrappedSlideId[];
   slide: number;
   progress: MotionValue<number>;
   chrome: string;
 }) {
   return (
     <div className="flex gap-1 px-1 pt-2" aria-hidden="true">
-      {WRAPPED_SLIDE_IDS.map((id, index) => (
+      {slideIds.map((id, index) => (
         <div
           key={id}
           className="h-[7px] flex-1 overflow-hidden rounded-full border-[1.5px]"

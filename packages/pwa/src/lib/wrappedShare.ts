@@ -27,6 +27,7 @@ export const WRAPPED_SLIDE_IDS = [
   "chronotype",
   "balances",
   "settled",
+  "debtTransfers",
   "podium",
   "summary",
 ] as const;
@@ -306,6 +307,16 @@ export const WRAPPED_PALETTES = {
     secondary: cobalt,
     tertiary: lime,
   },
+  debtTransfers: {
+    scheme: "dark",
+    canvas: cobalt,
+    text: paper,
+    eyebrow: paper,
+    shadowText: true,
+    accent: lime,
+    secondary: pink,
+    tertiary: paper,
+  },
   podium: {
     scheme: "light",
     canvas: pink,
@@ -493,11 +504,19 @@ export type WrappedShareVisual =
       amountLabel: string;
       /** Compact personal callout directly under the hero amount (your transfers or your balance). */
       yourSummary: string | null;
-      /** Optional secondary line calling out cross-group debt transfers separately from direct paybacks. */
-      crossGroupNote?: string | null;
       slip: { label: string; fromName: string; toName: string; amount: string } | null;
-      /** Purpose-built group-to-group flow card when the slide is about cross-group debt transfers. */
-      transferFlow?: {
+      /** Ranked leaderboard of who flipped across zero most in running-tab mode. */
+      flipsRanking: { label: string; rows: WrappedShareRankRow[] } | null;
+      sticker: string | null;
+      empty: string;
+    }
+  | {
+      kind: "debtTransfers";
+      stamp: string;
+      amount: string;
+      amountLabel: string;
+      summary: string;
+      flow: {
         label: string;
         badge: string;
         direction: "out" | "in" | "both";
@@ -506,10 +525,7 @@ export type WrappedShareVisual =
         inRow: { label: string; value: string } | null;
         outRow: { label: string; value: string } | null;
         footer: string | null;
-      } | null;
-      /** Ranked leaderboard of who flipped across zero most in running-tab mode. */
-      flipsRanking: { label: string; rows: WrappedShareRankRow[] } | null;
-      sticker: string | null;
+      };
       empty: string;
     }
   | {
