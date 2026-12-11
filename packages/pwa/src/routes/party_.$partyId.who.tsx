@@ -23,7 +23,7 @@ import {
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useNavigate } from "@trizum/router";
+import { createFileRoute, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
@@ -89,6 +89,7 @@ function Who() {
 
   const { partyList, partyListHandle } = usePartyList();
   const navigate = useNavigate();
+  const router = useRouter();
   const goBack = useBackNavigation();
   const partyName = party.name;
   const headingId = useId();
@@ -115,6 +116,11 @@ function Who() {
   // existing participant: it is the user's own unfinished join, which picking someone else
   // removes.
   const [pendingJoinParticipantId, setPendingJoinParticipantId] = useState<string | null>(null);
+
+  const [pendingSelectionParticipantId, setPendingSelectionParticipantId] = useState<string | null>(
+    null,
+  );
+
   // From the first tap until storing or opening the party fails, so nothing changes while
   // either is in flight.
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -127,7 +133,16 @@ function Who() {
   // Read live, so a membership synced from another device while this page is open counts.
   const liveMembership = getLiveMembership(partyList, party);
   const hasLiveMembership = liveMembership !== undefined;
-  const needsToJoin = !hasLiveMembership || isJoinRetained;
+
+  const isOwnPendingMembership =
+    liveMembership !== undefined &&
+    (liveMembership.id === pendingJoinParticipantId ||
+      liveMembership.id === pendingSelectionParticipantId);
+
+  const hasSyncedOtherMembership = liveMembership !== undefined && !isOwnPendingMembership;
+
+  const needsToJoin =
+    !hasLiveMembership || (isJoinRetained && (isLocked || !hasSyncedOtherMembership));
 
   async function leave() {
     if (search.redirectTo) {
@@ -136,7 +151,7 @@ function Who() {
       return;
     }
 
-    if (!needsToJoin) {
+    if (!needsToJoin && router.canGoBack()) {
       goBack();
 
       return;
@@ -174,6 +189,7 @@ function Who() {
       }
     } finally {
       setPendingJoinParticipantId(pendingJoinRef.current?.participantId ?? null);
+      setPendingSelectionParticipantId(pendingSelectionRef.current?.writtenParticipantId ?? null);
     }
   }
 

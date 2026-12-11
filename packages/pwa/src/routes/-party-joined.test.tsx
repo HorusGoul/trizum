@@ -73,7 +73,12 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-async function setup(joined = false, loader?: () => Promise<void>, component?: () => ReactElement) {
+async function setup(
+  joined = false,
+  loader?: () => Promise<void>,
+  component?: () => ReactElement,
+  initialEntry?: (partyId: Party["id"]) => string,
+) {
   const profile = await getPartyListHandle(repo);
 
   const party = repo.create<Party>({
@@ -139,7 +144,9 @@ async function setup(joined = false, loader?: () => Promise<void>, component?: (
     ]),
     history: createMemoryHistory({
       initialEntries: [
-        `/party/${party.documentId}/who?redirectTo=${encodeURIComponent(`/party/${party.documentId}`)}`,
+        initialEntry
+          ? initialEntry(party.documentId)
+          : `/party/${party.documentId}/who?redirectTo=${encodeURIComponent(`/party/${party.documentId}`)}`,
       ],
     }),
   });
@@ -751,7 +758,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await select("Bob");
   await press("View as Bob (read-only)");
   const content = (id: string) => container.querySelector("#" + id)?.textContent;
-  await vi.waitFor(() => expect(content("expenses")).toContain("Bob's balance:"));
+  await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
   expect(content("expenses")).toContain("-40,00");
   expect(content("expenses")).toContain("Taxi");
   expect(content("balances")).toContain("How should Bob balance?");
@@ -777,4 +784,76 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("balances")).toContain("Mark as paid");
   expect(content("stats")).not.toContain("Viewing");
   expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(before);
+});
+
+it("requires identity confirmation when another device joins after a failed new-participant flush", async () => {
+  const { profile, party, router } = await setup();
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(false));
+
+  // Another device joins as Alice while the failed join's provisional participant is still in memory.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  // Dismiss the add-self sheet: the screen should recognize Alice's synced membership
+  // and render the perspective switcher instead of silently switching without confirmation.
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  await select("Bob");
+  await press("Switch my identity to Bob");
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+
+  // Confirming switches to Bob and removes the abandoned provisional Dani participant.
+  await act(async () => {
+    const dialog = document.querySelector('[role="dialog"]')!;
+
+    const confirmButton = [...dialog.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Switch identity to Bob"),
+    );
+
+    confirmButton!.click();
+  });
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("bob");
+  expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]);
+});
+
+it("opens the party after selecting a viewed participant when /who was opened directly", async () => {
+  const { party, router } = await setup(
+    true,
+    undefined,
+    PerspectiveProbe,
+    (partyId) => `/party/${partyId}/who`,
+  );
+
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Alice/Bob/false");
 });

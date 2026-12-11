@@ -48,7 +48,7 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
         </span>
         <span className="text-sm">
           {isViewingAsOther ? (
-            <Trans>{name}'s balance:</Trans>
+            <Trans>Impact on {name}&apos;s balance:</Trans>
           ) : (
             <Trans>Impact on my balance:</Trans>
           )}
