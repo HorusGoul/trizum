@@ -939,7 +939,7 @@ export function Halftone({
     const ryPct = oyFrac === 0 || oyFrac === 1 ? 100 : Math.max(oyFrac, 1 - oyFrac) * 100;
 
     fadeStyle = {
-      backgroundImage: `radial-gradient(ellipse ${rxPct}% ${ryPct}% at ${origin}, ${fadeColor} 0%, ${withAlpha(fadeColor, 0.96)} 32%, ${withAlpha(fadeColor, 0.72)} 58%, ${withAlpha(fadeColor, 0)} 96%)`,
+      backgroundImage: `radial-gradient(ellipse ${rxPct}% ${ryPct}% at ${origin}, ${fadeColor} 0%, ${fadeColor} 58%, ${withAlpha(fadeColor, 0.84)} 74%, ${withAlpha(fadeColor, 0.24)} 88%, ${withAlpha(fadeColor, 0)} 98%)`,
     };
   }
 
