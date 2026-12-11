@@ -857,3 +857,101 @@ it("opens the party after selecting a viewed participant when /who was opened di
   await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
   expect(container.textContent).toContain("Alice/Bob/false");
 });
+
+it("abandons a failed existing-participant join when another device syncs so switching starts fresh", async () => {
+  const { profile, party, router, events } = await setup();
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.phone = "+34612345678";
+    }),
+  );
+
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await select("Bob");
+  await submit();
+  await vi.waitFor(() => expect(party.doc().participants.bob?.phone).toBe("+34612345678"));
+
+  // Another device joins as Alice while Bob's failed join is still pending.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  // Accepting the synced membership cleans up Bob's copied profile details before enabling actions.
+  await vi.waitFor(() => expect(party.doc().participants.bob).toEqual({ id: "bob", name: "Bob" }));
+
+  await select("Bob");
+  await confirmSwitch();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("bob");
+  expect(party.doc().participants.bob).toEqual({ id: "bob", name: "Bob" });
+  expect(events()).toEqual(["party_participant_switched"]);
+});
+
+it("removes a failed new-participant join when another device syncs before enabling read-only view", async () => {
+  const { profile, party, router, events } = await setup(false, undefined, PerspectiveProbe);
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(false));
+  expect(Object.keys(party.doc().participants)).toHaveLength(3);
+
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+  await vi.waitFor(() =>
+    expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]),
+  );
+
+  const beforeView = [getHeads(profile.doc()), getHeads(party.doc())];
+
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Alice/Bob/false");
+  expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]);
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+  expect(profile.doc().username).toBe("");
+  expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(beforeView);
+  expect(events()).toEqual([]);
+});

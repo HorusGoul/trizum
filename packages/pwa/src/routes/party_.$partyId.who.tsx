@@ -28,6 +28,8 @@ import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
+  abandonPendingJoin,
+  abandonPendingSelection,
   getLiveMembership,
   joinPartyAsNewParticipant,
   JoinPartyValidationError,
@@ -38,7 +40,7 @@ import {
 import { createSubmissionState, submitThenNavigate } from "#src/lib/submitThenNavigate.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.ts";
 import type { Party, PartyParticipant } from "#src/models/party.ts";
-import { Suspense, useId, useRef, type ReactNode, useState } from "react";
+import { Suspense, useEffect, useId, useRef, type ReactNode, useState } from "react";
 import { Radio, RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
 
@@ -121,6 +123,9 @@ function Who() {
     null,
   );
 
+  const [hasPendingJoiningSelection, setHasPendingJoiningSelection] = useState(false);
+  const [isPendingJoinCleanupFailed, setIsPendingJoinCleanupFailed] = useState(false);
+
   // From the first tap until storing or opening the party fails, so nothing changes while
   // either is in flight.
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -144,6 +149,57 @@ function Who() {
   const needsToJoin =
     !hasLiveMembership || (isJoinRetained && (isLocked || !hasSyncedOtherMembership));
 
+  const hasPendingJoinAttempt = pendingJoinParticipantId !== null || hasPendingJoiningSelection;
+
+  const shouldAbandonJoinOnSync =
+    hasSyncedOtherMembership && !isAddSelfOpen && !isLocked && hasPendingJoinAttempt;
+
+  const isWaitingForJoinCleanup = shouldAbandonJoinOnSync && !isPendingJoinCleanupFailed;
+
+  useEffect(() => {
+    if (!shouldAbandonJoinOnSync) return;
+
+    let cancelled = false;
+
+    async function cleanupAbandonedJoin() {
+      setIsPendingJoinCleanupFailed(false);
+
+      try {
+        if (pendingJoinRef.current) {
+          await abandonPendingJoin({ repo, partyHandle, partyListHandle, pendingJoinRef });
+        }
+
+        if (pendingSelectionRef.current?.isJoining) {
+          await abandonPendingSelection({
+            repo,
+            partyHandle,
+            partyListHandle,
+            pendingSelectionRef,
+          });
+        }
+
+        if (!cancelled) setIsJoinRetained(false);
+      } catch {
+        // Leave cleanup refs intact if storage is still failing so a later switch can retry.
+        if (!cancelled) setIsPendingJoinCleanupFailed(true);
+      } finally {
+        if (!cancelled) {
+          setPendingJoinParticipantId(pendingJoinRef.current?.participantId ?? null);
+          setPendingSelectionParticipantId(
+            pendingSelectionRef.current?.writtenParticipantId ?? null,
+          );
+          setHasPendingJoiningSelection(pendingSelectionRef.current?.isJoining === true);
+        }
+      }
+    }
+
+    void cleanupAbandonedJoin();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldAbandonJoinOnSync, repo, partyHandle, partyListHandle]);
+
   async function leave() {
     if (search.redirectTo) {
       await navigate({ href: search.redirectTo, replace: true });
@@ -161,6 +217,7 @@ function Who() {
   }
 
   async function submitThenLeave(submit: () => Promise<void>) {
+    setIsPendingJoinCleanupFailed(false);
     setIsSubmitting(true);
 
     try {
@@ -190,6 +247,7 @@ function Who() {
     } finally {
       setPendingJoinParticipantId(pendingJoinRef.current?.participantId ?? null);
       setPendingSelectionParticipantId(pendingSelectionRef.current?.writtenParticipantId ?? null);
+      setHasPendingJoiningSelection(pendingSelectionRef.current?.isJoining === true);
     }
   }
 
@@ -257,9 +315,18 @@ function Who() {
     const pendingSelection = pendingSelectionRef.current;
 
     // A retry after a failed flush still counts as joining, so "add myself" stays available.
-    if (!hasLiveMembership || pendingSelection?.isJoining) setIsJoinRetained(true);
+    if (needsToJoin && (!hasLiveMembership || pendingSelection?.isJoining)) setIsJoinRetained(true);
 
     await submitThenLeave(async () => {
+      if (!needsToJoin && pendingSelectionRef.current?.isJoining) {
+        await abandonPendingSelection({
+          repo,
+          partyHandle,
+          partyListHandle,
+          pendingSelectionRef,
+        });
+      }
+
       const selected = await selectExistingPartyParticipant({
         repo,
         partyHandle,
@@ -306,7 +373,7 @@ function Who() {
         leave={leave}
         switchIdentity={selectExistingParticipant}
         failedSwitchId={failedSwitchId}
-        isLocked={isLocked}
+        isLocked={isLocked || isWaitingForJoinCleanup}
         isStored={isStored}
       />
     );
