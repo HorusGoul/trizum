@@ -943,11 +943,20 @@ export function buildWrappedShareCards({
   const nextPayer = balanceTimeline.nextPayer;
   const topCreditor = balanceTimeline.topCreditor;
   const nextPayerName = nextPayer?.name ?? "";
-  const isOpenTab = !hasSettlements && openTabAmount > 0;
+  const crossGroupCount = settlements.crossGroupCount;
+  const crossGroupTotal = format.moneyRounded(settlements.crossGroupTotalAmount);
+  const biggestCrossGroup = settlements.biggestCrossGroup;
+  const hasCrossGroupOnly = !hasSettlements && crossGroupCount > 0;
+  const isOpenTab = !hasSettlements && !hasCrossGroupOnly && openTabAmount > 0;
 
   const paidBack = t({
     comment: "Wrapped: label under the total amount settled",
     message: "paid back",
+  });
+
+  const movedBetweenGroups = t({
+    comment: "Wrapped: label under the total amount moved via cross-group debt transfers",
+    message: "moved between groups",
   });
 
   const stillOnTab = t({
@@ -971,6 +980,7 @@ export function buildWrappedShareCards({
       : 0;
 
   let yourSettledSummary: string | null = null;
+  let crossGroupNote: string | null = null;
 
   if (hasSettlements) {
     if (settlements.userSettledCount > 0) {
@@ -985,6 +995,37 @@ export function buildWrappedShareCards({
         comment:
           "Wrapped subtitle under total settled amount when none of the transfers involved the viewer",
         message: "None were yours",
+      });
+    }
+
+    if (crossGroupCount > 0) {
+      crossGroupNote = plural(crossGroupCount, {
+        one: `Plus # moved between groups · ${crossGroupTotal}`,
+        other: `Plus # moved between groups · ${crossGroupTotal}`,
+      });
+    }
+  } else if (hasCrossGroupOnly) {
+    const outCount = settlements.crossGroupOutCount;
+    const inCount = settlements.crossGroupInCount;
+
+    if (outCount > 0 && inCount > 0) {
+      const inCountStr = format.number(inCount);
+      const outCountStr = format.number(outCount);
+
+      yourSettledSummary = t({
+        comment:
+          "Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers",
+        message: `${inCountStr} brought in · ${outCountStr} moved out`,
+      });
+    } else if (outCount > 0) {
+      yourSettledSummary = t({
+        comment: "Wrapped subtitle when debts were only transferred out to another group",
+        message: "Carried over to another group",
+      });
+    } else {
+      yourSettledSummary = t({
+        comment: "Wrapped subtitle when debts were only transferred in from another group",
+        message: "Brought in from another group",
       });
     }
   } else if (yourBalance) {
@@ -1015,7 +1056,7 @@ export function buildWrappedShareCards({
   // Ranked leaderboard of balance flips for running-tab groups (top 3, pinning viewer if outside top 3).
   let flipsLeaderboard: { label: string; rows: WrappedShareRankRow[] } | null = null;
 
-  if (!hasSettlements && flipRanking.length > 0) {
+  if (!hasSettlements && !hasCrossGroupOnly && flipRanking.length > 0) {
     const maxFlips = flipRanking[0].flipCount;
 
     const rows = flipRanking.slice(0, 3).map((entry, index) => ({
@@ -1059,42 +1100,65 @@ export function buildWrappedShareCards({
           comment: "Wrapped slide eyebrow for transfers that settled debts",
           message: "Debts settled",
         })
-      : t({
-          comment: "Wrapped slide eyebrow when a group plays the running-tab game without settling",
-          message: "The debt game",
-        }),
+      : hasCrossGroupOnly
+        ? t({
+            comment:
+              "Wrapped slide eyebrow when debts were moved between groups instead of settled",
+            message: "Debts moved",
+          })
+        : t({
+            comment:
+              "Wrapped slide eyebrow when a group plays the running-tab game without settling",
+            message: "The debt game",
+          }),
     headline: hasSettlements
       ? t({
           comment: "Wrapped poster headline when debts were settled",
           message: "All squared up",
         })
-      : isOpenTab
+      : hasCrossGroupOnly
         ? t({
-            comment: "Wrapped poster headline when no debts were settled and a running tab remains",
-            message: "The tab stays open",
+            comment:
+              "Wrapped poster headline when debts were transferred between groups with no direct paybacks",
+            message: "Moved to another tab",
           })
-        : t({
-            comment: "Wrapped poster headline when balances ended at zero without any transfers",
-            message: "Naturally even",
-          }),
+        : isOpenTab
+          ? t({
+              comment:
+                "Wrapped poster headline when no debts were settled and a running tab remains",
+              message: "The tab stays open",
+            })
+          : t({
+              comment: "Wrapped poster headline when balances ended at zero without any transfers",
+              message: "Naturally even",
+            }),
     visual: {
       kind: "settled",
       stamp: hasSettlements
         ? plural(settledCount, { one: "# debt settled ✓", other: "# debts settled ✓" })
-        : balanceFlipCount > 0
-          ? balanceFlipsStamp
+        : hasCrossGroupOnly
+          ? plural(crossGroupCount, { one: "# group transfer ⇄", other: "# group transfers ⇄" })
+          : balanceFlipCount > 0
+            ? balanceFlipsStamp
+            : isOpenTab
+              ? t({
+                  comment: "Rubber stamp when no debts were settled and a tab is still open",
+                  message: "Tab still open",
+                })
+              : t({
+                  comment: "Rubber stamp when balances ended even with zero transfers",
+                  message: "0 transfers ✓",
+                }),
+      amount: hasSettlements ? settledTotal : hasCrossGroupOnly ? crossGroupTotal : openTabTotal,
+      amountLabel: hasSettlements
+        ? paidBack
+        : hasCrossGroupOnly
+          ? movedBetweenGroups
           : isOpenTab
-            ? t({
-                comment: "Rubber stamp when no debts were settled and a tab is still open",
-                message: "Tab still open",
-              })
-            : t({
-                comment: "Rubber stamp when balances ended even with zero transfers",
-                message: "0 transfers ✓",
-              }),
-      amount: hasSettlements ? settledTotal : openTabTotal,
-      amountLabel: hasSettlements ? paidBack : isOpenTab ? stillOnTab : owedAtEnd,
+            ? stillOnTab
+            : owedAtEnd,
       yourSummary: yourSettledSummary,
+      crossGroupNote,
       slip: hasSettlements
         ? biggest
           ? {
@@ -1107,18 +1171,30 @@ export function buildWrappedShareCards({
               amount: format.money(biggest.amount),
             }
           : null
-        : !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
-          ? {
-              label: t({
-                comment:
-                  "Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor",
-                message: "Largest open tab",
-              }),
-              fromName: nextPayer.name,
-              toName: topCreditor.name,
-              amount: format.money(openTabSlipAmount),
-            }
-          : null,
+        : hasCrossGroupOnly
+          ? biggestCrossGroup
+            ? {
+                label: t({
+                  comment: "Wrapped transfer slip: the largest cross-group debt transfer",
+                  message: "Biggest debt transfer",
+                }),
+                fromName: biggestCrossGroup.fromName,
+                toName: biggestCrossGroup.toName,
+                amount: format.money(biggestCrossGroup.amount),
+              }
+            : null
+          : !flipsLeaderboard && isOpenTab && nextPayer && topCreditor
+            ? {
+                label: t({
+                  comment:
+                    "Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor",
+                  message: "Largest open tab",
+                }),
+                fromName: nextPayer.name,
+                toName: topCreditor.name,
+                amount: format.money(openTabSlipAmount),
+              }
+            : null,
       flipsRanking: flipsLeaderboard,
       sticker: hasSettlements
         ? topSettler
@@ -1127,7 +1203,7 @@ export function buildWrappedShareCards({
               message: `Top settler: ${topSettlerName}`,
             })
           : null
-        : isOpenTab && nextPayer
+        : !hasCrossGroupOnly && isOpenTab && nextPayer
           ? t({
               comment:
                 "Wrapped sticker naming who owes the most right now and should grab the next bill",
@@ -1141,22 +1217,29 @@ export function buildWrappedShareCards({
           plural(settledCount, { one: "# debt settled", other: "# debts settled" }),
           `${settledTotal} ${paidBack}`,
           yourSettledSummary ?? "",
+          crossGroupNote ?? "",
         ]
-      : isOpenTab
+      : hasCrossGroupOnly
         ? [
-            balanceFlipCount > 0
-              ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
-              : "",
-            `${openTabTotal} ${stillOnTab}`,
+            plural(crossGroupCount, { one: "# group transfer", other: "# group transfers" }),
+            `${crossGroupTotal} ${movedBetweenGroups}`,
             yourSettledSummary ?? "",
-            nextPayer ? t`Next round: ${nextPayerName}` : "",
           ]
-        : [
-            balanceFlipCount > 0
-              ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
-              : "",
-            `${openTabTotal} ${owedAtEnd}`,
-          ],
+        : isOpenTab
+          ? [
+              balanceFlipCount > 0
+                ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
+                : "",
+              `${openTabTotal} ${stillOnTab}`,
+              yourSettledSummary ?? "",
+              nextPayer ? t`Next round: ${nextPayerName}` : "",
+            ]
+          : [
+              balanceFlipCount > 0
+                ? plural(balanceFlipCount, { one: "# balance flip", other: "# balance flips" })
+                : "",
+              `${openTabTotal} ${owedAtEnd}`,
+            ],
   });
 
   // 10 · Podium (everyone who participated + final spending podium matching Stats & your position)

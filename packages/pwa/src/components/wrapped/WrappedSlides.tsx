@@ -1403,13 +1403,34 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
   const visual = visualOf(card, "settled");
   const { settlements, balanceTimeline } = wrapped;
   const hasSettlements = settlements.count > 0;
+  const hasCrossGroupOnly = !hasSettlements && settlements.crossGroupCount > 0;
   const biggest = settlements.biggestSettlement;
+  const biggestCrossGroup = settlements.biggestCrossGroup;
   const topSettler = settlements.topSettler;
 
-  const heroAmount = hasSettlements ? settlements.totalAmount : balanceTimeline.openTabAmount;
-  const slipFromId = hasSettlements ? biggest?.fromId : balanceTimeline.nextPayer?.participantId;
-  const slipToId = hasSettlements ? biggest?.toId : balanceTimeline.topCreditor?.participantId;
-  const stickerParticipant = hasSettlements ? topSettler : balanceTimeline.nextPayer;
+  const heroAmount = hasSettlements
+    ? settlements.totalAmount
+    : hasCrossGroupOnly
+      ? settlements.crossGroupTotalAmount
+      : balanceTimeline.openTabAmount;
+
+  const slipFromId = hasSettlements
+    ? biggest?.fromId
+    : hasCrossGroupOnly
+      ? biggestCrossGroup?.fromId
+      : balanceTimeline.nextPayer?.participantId;
+
+  const slipToId = hasSettlements
+    ? biggest?.toId
+    : hasCrossGroupOnly
+      ? biggestCrossGroup?.toId
+      : balanceTimeline.topCreditor?.participantId;
+
+  const stickerParticipant = hasSettlements
+    ? topSettler
+    : hasCrossGroupOnly
+      ? null
+      : balanceTimeline.nextPayer;
 
   if (!visual) return null;
 
@@ -1447,6 +1468,16 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
                   className="w-full font-mono text-xs leading-snug font-bold uppercase opacity-65"
                 >
                   {visual.yourSummary}
+                </FitText>
+              </Reveal>
+            ) : null}
+            {visual.crossGroupNote ? (
+              <Reveal delay={0.92} distance={6} className="mt-1 w-full">
+                <FitText
+                  minPx={9}
+                  className="w-full font-mono text-[11px] leading-snug font-bold uppercase opacity-55"
+                >
+                  {visual.crossGroupNote}
                 </FitText>
               </Reveal>
             ) : null}

@@ -1033,4 +1033,34 @@ describe("group monthly activity and podium", () => {
     // Transfers are excluded from the expense calendar.
     expect(result.calendar.months[7].activeDays).toEqual({ 15: 1 });
   });
+
+  test("separates localized cross-group debt transfers from direct settlements and normalizes incoming direction", () => {
+    const result = wrapped([
+      bill("Dinner", 10000, new Date(2026, 2, 1), "alice", split("alice", "bob")),
+      transfer("bob", "alice", 2500, new Date(2026, 2, 5)),
+      {
+        ...transfer("bob", "alice", 4000, new Date(2026, 3, 1)),
+        name: "Debt transfer to another party",
+      },
+      {
+        // Destination cross-group transfer stores creditor in paidBy and debtor in shares.
+        ...transfer("alice", "carol", 6000, new Date(2026, 4, 1)),
+        name: "Transferencia de deuda desde otro grupo",
+      },
+    ]);
+
+    expect(result.settlements.count).toBe(1);
+    expect(result.settlements.totalAmount).toBe(2500);
+    expect(result.settlements.biggestSettlement?.fromId).toBe("bob");
+    expect(result.settlements.biggestSettlement?.toId).toBe("alice");
+
+    expect(result.settlements.crossGroupCount).toBe(2);
+    expect(result.settlements.crossGroupOutCount).toBe(1);
+    expect(result.settlements.crossGroupInCount).toBe(1);
+    expect(result.settlements.crossGroupTotalAmount).toBe(10000);
+    // Biggest cross-group transfer is the 6000 incoming one: normalized to debtor (carol) -> creditor (alice).
+    expect(result.settlements.biggestCrossGroup?.fromId).toBe("carol");
+    expect(result.settlements.biggestCrossGroup?.toId).toBe("alice");
+    expect(result.settlements.biggestCrossGroup?.amount).toBe(6000);
+  });
 });

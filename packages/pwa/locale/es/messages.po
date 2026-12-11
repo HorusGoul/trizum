@@ -65,7 +65,7 @@ msgid "{0, plural, one {# transfer} other {# transfers}}"
 msgstr "{0, plural, one {# transferencia} other {# transferencias}}"
 
 #. placeholder {0}: settlements.userSettledCount
-#: src/components/wrapped/wrappedContent.ts:979
+#: src/components/wrapped/wrappedContent.ts:989
 msgid "{0, plural, one {# was yours · {yourSettledMoney}} other {# were yours · {yourSettledMoney}}}"
 msgstr "{0, plural, one {# fue tuya · {yourSettledMoney}} other {# fueron tuyas · {yourSettledMoney}}}"
 
@@ -86,7 +86,7 @@ msgid "{0, plural, one {and # other} other {and # others}}"
 msgstr "{0, plural, one {y # más} other {y # más}}"
 
 #. placeholder {0}: summary.expenseCount
-#: src/components/wrapped/wrappedContent.ts:1305
+#: src/components/wrapped/wrappedContent.ts:1388
 msgid "{0, plural, one {bill} other {bills}}"
 msgstr "{0, plural, one {gasto} other {gastos}}"
 
@@ -132,12 +132,12 @@ msgstr "{archivedParticipantCount, plural, one {# archivado} other {# archivados
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archivados"
 
-#: src/components/wrapped/wrappedContent.ts:963
+#: src/components/wrapped/wrappedContent.ts:972
 msgid "{balanceFlipCount, plural, one {# balance flip ↺} other {# balance flips ↺}}"
 msgstr "{balanceFlipCount, plural, one {# giro de balance ↺} other {# giros de balance ↺}}"
 
-#: src/components/wrapped/wrappedContent.ts:1148
-#: src/components/wrapped/wrappedContent.ts:1156
+#: src/components/wrapped/wrappedContent.ts:1231
+#: src/components/wrapped/wrappedContent.ts:1239
 msgid "{balanceFlipCount, plural, one {# balance flip} other {# balance flips}}"
 msgstr "{balanceFlipCount, plural, one {# giro de balance} other {# giros de balance}}"
 
@@ -145,8 +145,25 @@ msgstr "{balanceFlipCount, plural, one {# giro de balance} other {# giros de bal
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# día} other {# días}}"
 
+#: src/components/wrapped/wrappedContent.ts:1140
+msgid "{crossGroupCount, plural, one {# group transfer ⇄} other {# group transfers ⇄}}"
+msgstr "{crossGroupCount, plural, one {# traspaso entre grupos ⇄} other {# traspasos entre grupos ⇄}}"
+
+#: src/components/wrapped/wrappedContent.ts:1224
+msgid "{crossGroupCount, plural, one {# group transfer} other {# group transfers}}"
+msgstr "{crossGroupCount, plural, one {# traspaso entre grupos} other {# traspasos entre grupos}}"
+
+#: src/components/wrapped/wrappedContent.ts:1002
+msgid "{crossGroupCount, plural, one {Plus # moved between groups · {crossGroupTotal}} other {Plus # moved between groups · {crossGroupTotal}}}"
+msgstr "{crossGroupCount, plural, one {Y # movida entre grupos · {crossGroupTotal}} other {Y # movidas entre grupos · {crossGroupTotal}}}"
+
 msgid "{expenseCount} expenses · {totalSpent}"
 msgstr "{expenseCount} gastos · {totalSpent}"
+
+#. Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers
+#: src/components/wrapped/wrappedContent.ts:1015
+msgid "{inCountStr} brought in · {outCountStr} moved out"
+msgstr "{inCountStr} entrantes · {outCountStr} salientes"
 
 #: src/components/ExpenseEditorValidationStatus.tsx:138
 msgid "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
@@ -302,11 +319,11 @@ msgstr "Se cobrarán {price} automáticamente hasta que canceles."
 msgid "{pricePerMonth} per month"
 msgstr "{pricePerMonth} al mes"
 
-#: src/components/wrapped/wrappedContent.ts:1083
+#: src/components/wrapped/wrappedContent.ts:1138
 msgid "{settledCount, plural, one {# debt settled ✓} other {# debts settled ✓}}"
 msgstr "{settledCount, plural, one {# deuda saldada ✓} other {# deudas saldadas ✓}}"
 
-#: src/components/wrapped/wrappedContent.ts:1141
+#: src/components/wrapped/wrappedContent.ts:1217
 msgid "{settledCount, plural, one {# debt settled} other {# debts settled}}"
 msgstr "{settledCount, plural, one {# deuda saldada} other {# deudas saldadas}}"
 
@@ -385,7 +402,7 @@ msgstr "{topTimes, plural, one {Pagó # vez} other {Pagó # veces}}"
 msgid "{topTotal} fronted"
 msgstr "{topTotal} adelantados"
 
-#: src/components/wrapped/wrappedContent.ts:1222
+#: src/components/wrapped/wrappedContent.ts:1305
 msgid "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
 msgstr "{totalCrew, plural, one {# persona en acción} other {# personas en acción}}"
 
@@ -395,12 +412,12 @@ msgid "{year} activity"
 msgstr "Actividad {year}"
 
 #. Rubber stamp on the Wrapped summary receipt when balances naturally ended at zero
-#: src/components/wrapped/wrappedContent.ts:1298
+#: src/components/wrapped/wrappedContent.ts:1381
 msgid "{year} even ✓"
 msgstr "{year} en paz ✓"
 
 #. Rubber stamp on the Wrapped summary receipt
-#: src/components/wrapped/wrappedContent.ts:1288
+#: src/components/wrapped/wrappedContent.ts:1371
 msgid "{year} settled ✓"
 msgstr "{year} saldado ✓"
 
@@ -446,7 +463,7 @@ msgid "<0>{fromName}</0> stops owing <1>{toName}</1>"
 msgstr "<0>{fromName}</0> deja de deber dinero a <1>{toName}</1>"
 
 #. Header of the Wrapped summary receipt; trizum is the app name
-#: src/components/wrapped/wrappedContent.ts:1252
+#: src/components/wrapped/wrappedContent.ts:1335
 msgid "★ trizum {year} Wrapped ★"
 msgstr "★ trizum Wrapped {year} ★"
 
@@ -455,7 +472,7 @@ msgid "$Cashtag or Cash App link"
 msgstr "$Cashtag o enlace de Cash App"
 
 #. Rubber stamp when balances ended even with zero transfers
-#: src/components/wrapped/wrappedContent.ts:1091
+#: src/components/wrapped/wrappedContent.ts:1148
 msgid "0 transfers ✓"
 msgstr "0 transferencias ✓"
 
@@ -776,7 +793,7 @@ msgid "All expense checks passed"
 msgstr "Todas las comprobaciones del gasto se han superado"
 
 #. Wrapped poster headline when debts were settled
-#: src/components/wrapped/wrappedContent.ts:1067
+#: src/components/wrapped/wrappedContent.ts:1115
 msgid "All squared up"
 msgstr "Todo saldado"
 
@@ -1013,7 +1030,7 @@ msgstr "Balance, Mayor Primero"
 msgid "Balance, Lowest First"
 msgstr "Balance, Menor Primero"
 
-#: src/components/wrapped/wrappedContent.ts:1243
+#: src/components/wrapped/wrappedContent.ts:1326
 msgid "Balanced ⏱️"
 msgstr "Equilibrado ⏱️"
 
@@ -1063,11 +1080,16 @@ msgstr "Ngultrum Butanés"
 msgid "Big spender energy"
 msgstr "Energía de gran gastador"
 
+#. Wrapped transfer slip: the largest cross-group debt transfer
+#: src/components/wrapped/wrappedContent.ts:1177
+msgid "Biggest debt transfer"
+msgstr "Mayor traspaso de deuda"
+
 msgid "Biggest expense"
 msgstr "Gasto más grande"
 
 #. Wrapped transfer slip: the largest single settlement
-#: src/components/wrapped/wrappedContent.ts:1101
+#: src/components/wrapped/wrappedContent.ts:1165
 msgid "Biggest payback"
 msgstr "Mayor devolución"
 
@@ -1121,6 +1143,11 @@ msgstr "Infringir la ley o los derechos de otra persona"
 msgid "British Pound"
 msgstr "Libra Esterlina"
 
+#. Wrapped subtitle when debts were only transferred in from another group
+#: src/components/wrapped/wrappedContent.ts:1026
+msgid "Brought in from another group"
+msgstr "Traídas desde otro grupo"
+
 #: src/lib/currencies.ts:268
 msgid "Brunei Dollar"
 msgstr "Dólar de Brunéi"
@@ -1141,7 +1168,7 @@ msgstr "Lev Búlgaro"
 msgid "Burundian Franc"
 msgstr "Franco Burundés"
 
-#: src/components/wrapped/wrappedContent.ts:1263
+#: src/components/wrapped/wrappedContent.ts:1346
 msgid "Busiest day"
 msgstr "Día con más actividad"
 
@@ -1219,6 +1246,11 @@ msgstr "Texto copiado"
 #: src/lib/currencies.ts:393
 msgid "Caribbean Guilder"
 msgstr "Florín del Caribe"
+
+#. Wrapped subtitle when debts were only transferred out to another group
+#: src/components/wrapped/wrappedContent.ts:1021
+msgid "Carried over to another group"
+msgstr "Llevadas a otro grupo"
 
 #: src/lib/paymentMethods.ts:15
 msgid "Cash App"
@@ -1821,9 +1853,14 @@ msgstr "Transferencia de deuda a otro grupo"
 msgid "Debt transferred"
 msgstr "Deuda transferida"
 
+#. Wrapped slide eyebrow when debts were moved between groups instead of settled
+#: src/components/wrapped/wrappedContent.ts:1104
+msgid "Debts moved"
+msgstr "Deudas movidas"
+
 #. Wrapped slide eyebrow for transfers that settled debts
-#: src/components/wrapped/wrappedContent.ts:1058
-#: src/components/wrapped/wrappedContent.ts:1269
+#: src/components/wrapped/wrappedContent.ts:1099
+#: src/components/wrapped/wrappedContent.ts:1352
 msgid "Debts settled"
 msgstr "Deudas saldadas"
 
@@ -1975,7 +2012,7 @@ msgstr "Registro más temprano"
 msgid "Earliest log · {highlightTime}"
 msgstr "Primer registro · {highlightTime}"
 
-#: src/components/wrapped/wrappedContent.ts:1242
+#: src/components/wrapped/wrappedContent.ts:1325
 msgid "Early bird 🐦"
 msgstr "Madrugador 🐦"
 
@@ -2165,7 +2202,7 @@ msgstr "en paz"
 msgid "Event"
 msgstr "Evento"
 
-#: src/components/wrapped/wrappedContent.ts:1137
+#: src/components/wrapped/wrappedContent.ts:1213
 msgid "Every bill balanced out on its own — not a single transfer needed."
 msgstr "Los gastos se equilibraron solos, sin una sola transferencia."
 
@@ -2487,7 +2524,7 @@ msgstr "Entendido"
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "El acceso a los grupos se comparte mediante enlaces. Cualquier persona que tenga un enlace válido de un grupo podría acceder a él y modificarlo, por lo que solo debes compartir enlaces con personas de confianza."
 
-#: src/components/wrapped/wrappedContent.ts:1260
+#: src/components/wrapped/wrappedContent.ts:1343
 msgid "Group banker"
 msgstr "Banquero del Grupo"
 
@@ -2847,7 +2884,7 @@ msgid "Laotian Kip"
 msgstr "Kip Laosiano"
 
 #. Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor
-#: src/components/wrapped/wrappedContent.ts:1112
+#: src/components/wrapped/wrappedContent.ts:1188
 msgid "Largest open tab"
 msgstr "Mayor deuda abierta"
 
@@ -3128,7 +3165,7 @@ msgid "Most active in {peakGroupMonthShort} · {peakGroupMonthTotal}"
 msgstr "Más activos en {peakGroupMonthShort} · {peakGroupMonthTotal}"
 
 #. Wrapped receipt header ranking who flipped across zero balance the most
-#: src/components/wrapped/wrappedContent.ts:1048
+#: src/components/wrapped/wrappedContent.ts:1089
 msgid "Most balance flips"
 msgstr "Más giros de balance"
 
@@ -3153,9 +3190,19 @@ msgstr "Mover Party Boost aquí"
 msgid "Move Party Boost here?"
 msgstr "¿Mover Party Boost aquí?"
 
+#. Wrapped: label under the total amount moved via cross-group debt transfers
+#: src/components/wrapped/wrappedContent.ts:957
+msgid "moved between groups"
+msgstr "movidos entre grupos"
+
 #: src/routes/party_.$partyId.transfer-debt/-components/TransferReviewCard.tsx:56
 msgid "Moved to"
 msgstr "Movida a"
+
+#. Wrapped poster headline when debts were transferred between groups with no direct paybacks
+#: src/components/wrapped/wrappedContent.ts:1120
+msgid "Moved to another tab"
+msgstr "Pasadas a otra cuenta"
 
 #: src/lib/currencies.ts:337
 msgid "Mozambican Metical"
@@ -3203,7 +3250,7 @@ msgid "Namibian Dollar"
 msgstr "Dólar Namibio"
 
 #. Wrapped poster headline when balances ended at zero without any transfers
-#: src/components/wrapped/wrappedContent.ts:1076
+#: src/components/wrapped/wrappedContent.ts:1131
 msgid "Naturally even"
 msgstr "En paz sin saldar"
 
@@ -3256,8 +3303,8 @@ msgid "Next"
 msgstr "Siguiente"
 
 #. Wrapped sticker naming who owes the most right now and should grab the next bill
-#: src/components/wrapped/wrappedContent.ts:1131
-#: src/components/wrapped/wrappedContent.ts:1152
+#: src/components/wrapped/wrappedContent.ts:1207
+#: src/components/wrapped/wrappedContent.ts:1235
 msgid "Next round: {nextPayerName}"
 msgstr "Próxima ronda: {nextPayerName}"
 
@@ -3273,7 +3320,7 @@ msgstr "Córdoba Nicaragüense"
 msgid "Nigerian Naira"
 msgstr "Naira Nigeriano"
 
-#: src/components/wrapped/wrappedContent.ts:1240
+#: src/components/wrapped/wrappedContent.ts:1323
 msgid "Night owl 🦉"
 msgstr "Noctámbulo 🦉"
 
@@ -3390,7 +3437,7 @@ msgid "Non-transfer expenses in this timeframe"
 msgstr "Gastos no asociados a transferencias en este período"
 
 #. Wrapped subtitle under total settled amount when none of the transfers involved the viewer
-#: src/components/wrapped/wrappedContent.ts:984
+#: src/components/wrapped/wrappedContent.ts:994
 msgid "None were yours"
 msgstr "Ninguna fue tuya"
 
@@ -3458,7 +3505,7 @@ msgstr "Rial Omaní"
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "En un teclado, pulsa Ctrl+C o Comando+C para copiar."
 
-#: src/components/wrapped/wrappedContent.ts:1227
+#: src/components/wrapped/wrappedContent.ts:1310
 msgid "Once people split bills this year, everyone takes the stage here."
 msgstr "Cuando el Grupo divida gastos este año, todos saldrán al escenario aquí."
 
@@ -3565,7 +3612,7 @@ msgid "Open parenthesis"
 msgstr "Abrir paréntesis"
 
 #. Wrapped receipt row when no debts were settled: total still riding on the open tab
-#: src/components/wrapped/wrappedContent.ts:1271
+#: src/components/wrapped/wrappedContent.ts:1354
 msgid "Open tab"
 msgstr "Cuenta abierta"
 
@@ -3652,7 +3699,7 @@ msgid "Owed"
 msgstr "Debiste"
 
 #. Wrapped: label under 0 when balances ended even without any settlement transfers
-#: src/components/wrapped/wrappedContent.ts:958
+#: src/components/wrapped/wrappedContent.ts:967
 msgid "owed at year's end"
 msgstr "pendientes al cierre"
 
@@ -3684,7 +3731,7 @@ msgid "Paid at"
 msgstr "Pagado el"
 
 #. Wrapped: label under the total amount settled
-#: src/components/wrapped/wrappedContent.ts:948
+#: src/components/wrapped/wrappedContent.ts:952
 msgid "paid back"
 msgstr "devueltos"
 
@@ -3703,7 +3750,7 @@ msgid "Paid debt to {toName}"
 msgstr "Deuda pagada a {toName}"
 
 #. Footer line of the Wrapped summary receipt; trizum.app is the website
-#: src/components/wrapped/wrappedContent.ts:1307
+#: src/components/wrapped/wrappedContent.ts:1390
 msgid "Paid in good times · trizum.app"
 msgstr "Pagado en buena compañía · trizum.app"
 
@@ -4295,7 +4342,7 @@ msgstr "Eliminar método de pago"
 msgid "Remove photo"
 msgstr "Eliminar foto"
 
-#: src/components/wrapped/WrappedSlides.tsx:2022
+#: src/components/wrapped/WrappedSlides.tsx:2053
 msgid "Replay"
 msgstr "Volver a ver"
 
@@ -4589,7 +4636,7 @@ msgstr "Compartir imagen"
 msgid "Share party"
 msgstr "Compartir grupo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2012
+#: src/components/wrapped/WrappedSlides.tsx:2043
 msgid "Share receipt"
 msgstr "Compartir ticket"
 
@@ -4916,7 +4963,7 @@ msgid "Stats"
 msgstr "Estadísticas"
 
 #. Wrapped: label under the total open tab when no debts were settled by transfer
-#: src/components/wrapped/wrappedContent.ts:953
+#: src/components/wrapped/wrappedContent.ts:962
 msgid "still on the tab"
 msgstr "aún en juego"
 
@@ -5032,12 +5079,12 @@ msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "Sistema (por defecto {DEFAULT_LOCALE})"
 
 #. Rubber stamp on the Wrapped summary receipt when the group keeps a running tab without settling
-#: src/components/wrapped/wrappedContent.ts:1293
+#: src/components/wrapped/wrappedContent.ts:1376
 msgid "Tab open · {year}"
 msgstr "Cuenta abierta · {year}"
 
 #. Rubber stamp when no debts were settled and a tab is still open
-#: src/components/wrapped/wrappedContent.ts:1087
+#: src/components/wrapped/wrappedContent.ts:1144
 msgid "Tab still open"
 msgstr "Cuenta abierta"
 
@@ -5127,12 +5174,12 @@ msgid "Thank you for using trizum. Your feedback helps us improve!"
 msgstr "Gracias por usar trizum. ¡Tus comentarios nos ayudan a mejorar!"
 
 #. Wrapped summary headline
-#: src/components/wrapped/wrappedContent.ts:1249
+#: src/components/wrapped/wrappedContent.ts:1332
 msgid "That's a wrap on {year}"
 msgstr "Y así fue tu {year}"
 
 #. Wrapped poster headline above the year-end spending podium
-#: src/components/wrapped/wrappedContent.ts:1202
+#: src/components/wrapped/wrappedContent.ts:1285
 msgid "The {year} podium"
 msgstr "El podio de {year}"
 
@@ -5158,7 +5205,7 @@ msgid "The caption could not be copied"
 msgstr "No se ha podido copiar el texto"
 
 #. Wrapped slide eyebrow when a group plays the running-tab game without settling
-#: src/components/wrapped/wrappedContent.ts:1062
+#: src/components/wrapped/wrappedContent.ts:1109
 msgid "The debt game"
 msgstr "El juego de las deudas"
 
@@ -5167,7 +5214,7 @@ msgid "The free installed Android and iOS apps may display advertising. Premium 
 msgstr "Las aplicaciones gratuitas instaladas en Android e iOS pueden mostrar publicidad. Premium puede eliminar la publicidad para su titular según se describe en la pantalla de compra. La publicidad y las opciones de privacidad relacionadas se explican en nuestra Política de privacidad."
 
 #. Wrapped slide eyebrow for the year-end spending podium
-#: src/components/wrapped/wrappedContent.ts:1196
+#: src/components/wrapped/wrappedContent.ts:1279
 msgid "The full crew"
 msgstr "Todo el equipo"
 
@@ -5262,7 +5309,7 @@ msgid "The Service, its branding, and its original content are protected by inte
 msgstr "El Servicio, su marca y su contenido original están protegidos por las leyes de propiedad intelectual. Con sujeción a estos Términos, te concedemos un derecho limitado, personal, no exclusivo e intransferible para utilizar el Servicio."
 
 #. Wrapped poster headline when no debts were settled and a running tab remains
-#: src/components/wrapped/wrappedContent.ts:1072
+#: src/components/wrapped/wrappedContent.ts:1126
 msgid "The tab stays open"
 msgstr "La cuenta sigue abierta"
 
@@ -5425,11 +5472,11 @@ msgstr "En la medida permitida por la ley, no respondemos de pérdidas indirecta
 msgid "Tongan Paʻanga"
 msgstr "Paʻanga Tongano"
 
-#: src/components/wrapped/wrappedContent.ts:1258
+#: src/components/wrapped/wrappedContent.ts:1341
 msgid "Top partner"
 msgstr "Compañero principal"
 
-#: src/components/wrapped/wrappedContent.ts:1314
+#: src/components/wrapped/wrappedContent.ts:1397
 msgid "Top partner: {topPartnerName}"
 msgstr "Compañero principal: {topPartnerName}"
 
@@ -5437,7 +5484,7 @@ msgid "Top settler"
 msgstr "Quien más saldó"
 
 #. Wrapped sticker naming who settled the most debts
-#: src/components/wrapped/wrappedContent.ts:1125
+#: src/components/wrapped/wrappedContent.ts:1201
 msgid "Top settler: {topSettlerName}"
 msgstr "Quien más saldó: {topSettlerName}"
 
@@ -5454,7 +5501,7 @@ msgid "Total paid by each participant in the selected timeframe."
 msgstr "Total pagado por cada participante en el período seleccionado."
 
 #: src/components/PartyStatsView.tsx:317
-#: src/components/wrapped/wrappedContent.ts:1286
+#: src/components/wrapped/wrappedContent.ts:1369
 msgid "Total spent"
 msgstr "Total gastado"
 
@@ -5785,11 +5832,11 @@ msgid "via"
 msgstr "vía"
 
 #. Wrapped receipt row: the user's chronotype
-#: src/components/wrapped/wrappedContent.ts:1265
+#: src/components/wrapped/wrappedContent.ts:1348
 msgid "Vibe"
 msgstr "Rollo"
 
-#: src/components/wrapped/wrappedContent.ts:1315
+#: src/components/wrapped/wrappedContent.ts:1398
 msgid "Vibe: {chronotypeLabel}"
 msgstr "Rollo: {chronotypeLabel}"
 
@@ -5836,7 +5883,7 @@ msgstr "Viendo como {participantName}"
 msgid "VIP payer"
 msgstr "Pagador VIP"
 
-#: src/components/wrapped/wrappedContent.ts:1206
+#: src/components/wrapped/wrappedContent.ts:1289
 msgid "Waiting on the first bill"
 msgstr "Esperando el primer gasto"
 
@@ -6049,7 +6096,7 @@ msgid "You finished #{rankStr} of {totalStr} · {yourBills}"
 msgstr "Quedaste #{rankStr} de {totalStr} · {yourBills}"
 
 #. Wrapped podium ticket when the viewer finished outside the top 3 spenders
-#: src/components/wrapped/wrappedContent.ts:1181
+#: src/components/wrapped/wrappedContent.ts:1264
 msgid "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
 msgstr "Quedaste #{rankStr} de {totalStr} · {yourPaidAmount}"
 
@@ -6058,7 +6105,7 @@ msgid "You left the party!"
 msgstr "¡Has dejado el grupo!"
 
 #. Wrapped podium ticket when the viewer finished in the top 3 spenders
-#: src/components/wrapped/wrappedContent.ts:1176
+#: src/components/wrapped/wrappedContent.ts:1259
 msgid "You made the podium · #{rankStr} of {totalStr}"
 msgstr "Subiste al podio · #{rankStr} de {totalStr}"
 
@@ -6124,7 +6171,7 @@ msgid "You retain ownership of information and files you add to the Service, inc
 msgstr "Conservas la titularidad de la información y los archivos que añadas al Servicio, incluidos los datos de los grupos, la información de los participantes, los gastos, las descripciones, los recibos y las imágenes (el «Contenido de usuario»). Nos concedes una licencia limitada, mundial y no exclusiva para alojar, procesar, reproducir y transmitir el Contenido de usuario únicamente en la medida necesaria para operar, proteger, mantener y mejorar el Servicio."
 
 #. Wrapped podium ticket when the viewer joined zero bills during the year
-#: src/components/wrapped/wrappedContent.ts:1189
+#: src/components/wrapped/wrappedContent.ts:1272
 msgid "You sat this one out · {zeroAmount}"
 msgstr "Esta vez miraste desde la banda · {zeroAmount}"
 
@@ -6204,7 +6251,7 @@ msgid "Your {year} story starts with one expense"
 msgstr "Tu historia de {year} empieza con un gasto"
 
 #. Wrapped summary eyebrow
-#: src/components/wrapped/wrappedContent.ts:1248
+#: src/components/wrapped/wrappedContent.ts:1331
 msgid "Your {year} Wrapped"
 msgstr "Tu Wrapped {year}"
 
@@ -6218,17 +6265,17 @@ msgid "Your account could not be checked. Connect to the internet and try again.
 msgstr "No se pudo comprobar tu cuenta. Conéctate a internet y vuelve a intentarlo."
 
 #. Wrapped subtitle in running-tab mode when the viewer owes the group money
-#: src/components/wrapped/wrappedContent.ts:1003
+#: src/components/wrapped/wrappedContent.ts:1044
 msgid "Your balance: -{youOwe}"
 msgstr "Tu balance: -{youOwe}"
 
 #. Wrapped subtitle in running-tab mode when the group owes the viewer money
-#: src/components/wrapped/wrappedContent.ts:996
+#: src/components/wrapped/wrappedContent.ts:1037
 msgid "Your balance: +{owedToYou}"
 msgstr "Tu balance: +{owedToYou}"
 
 #. Wrapped subtitle in running-tab mode when the viewer's balance is zero
-#: src/components/wrapped/wrappedContent.ts:1008
+#: src/components/wrapped/wrappedContent.ts:1049
 msgid "Your balance: even"
 msgstr "Tu balance: en paz"
 
@@ -6321,7 +6368,7 @@ msgid "Your ride or die"
 msgstr "Tu inseparable"
 
 #. Wrapped summary receipt row: the viewer's total share across the year
-#: src/components/wrapped/wrappedContent.ts:1279
+#: src/components/wrapped/wrappedContent.ts:1362
 msgid "Your share"
 msgstr "Tu parte"
 

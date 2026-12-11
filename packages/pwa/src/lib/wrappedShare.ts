@@ -523,6 +523,8 @@ export type WrappedShareVisual =
       amountLabel: string;
       /** Compact personal callout directly under the hero amount (your transfers or your balance). */
       yourSummary: string | null;
+      /** Optional secondary line calling out cross-group debt transfers separately from direct paybacks. */
+      crossGroupNote?: string | null;
       slip: { label: string; fromName: string; toName: string; amount: string } | null;
       /** Ranked leaderboard of who flipped across zero most in running-tab mode. */
       flipsRanking: { label: string; rows: WrappedShareRankRow[] } | null;
