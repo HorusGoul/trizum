@@ -26,6 +26,7 @@ import {
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
+import { cancelIdleCallback, requestIdleCallback } from "@trizum/ui/requestIdleCallback";
 import { cn } from "@trizum/ui/utils";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
@@ -39,12 +40,13 @@ import {
   WRAPPED_SLIDE_IDS,
   getWrappedChromeInk,
   getWrappedShareFileName,
+  warmWrappedShareFonts,
   type WrappedPalette,
   type WrappedShareCard,
 } from "#src/lib/wrappedShare.ts";
 import { DEFAULT_PARTY_SYMBOL, type PartyExpenseChunk } from "#src/models/party.ts";
 import { buildWrappedShareCards, createWrappedFormatters } from "./wrappedContent.ts";
-import { WrappedShareSheet } from "./WrappedShareSheet.tsx";
+import { WrappedShareSheet, type WrappedCachedShareImage } from "./WrappedShareSheet.tsx";
 import { WRAPPED_SLIDE_COMPONENTS } from "./wrappedSlideRegistry.ts";
 import { WRAPPED_EASE_OUT } from "./wrappedMotion.ts";
 import {
@@ -142,6 +144,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   const [isHolding, setIsHolding] = useState(false);
   const [shareCard, setShareCard] = useState<WrappedShareCard | null>(null);
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [shareCache] = useState(() => new Map<string, WrappedCachedShareImage>());
 
   const isDocumentHidden = useSyncExternalStore(
     subscribeToVisibility,
@@ -199,6 +202,30 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   }, [anchor, trackX]);
 
   useEffect(() => () => stopTrackAnimation(), []);
+
+  useEffect(
+    () => () => {
+      for (const entry of shareCache.values()) {
+        URL.revokeObjectURL(entry.url);
+      }
+
+      shareCache.clear();
+    },
+    [shareCache],
+  );
+
+  useEffect(() => {
+    if (!hasActivity) return;
+
+    const handle = requestIdleCallback(
+      () => {
+        warmWrappedShareFonts();
+      },
+      { timeout: 2000 },
+    );
+
+    return () => cancelIdleCallback(handle);
+  }, [hasActivity]);
 
   function getIndicesInViewport(width: number, currentAnchor: number) {
     const currentPos = currentAnchor - trackX.get() / Math.max(1, width);
@@ -663,6 +690,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
         fileName={getWrappedShareFileName(party.name, shareCard?.slideId ?? slideId, year)}
         isOpen={isShareOpen}
         onOpenChange={setIsShareOpen}
+        shareCache={shareCache}
       />
     </div>
   );

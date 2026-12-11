@@ -637,10 +637,229 @@ export function withAlpha(color: string, alpha: number) {
 
 // DOM-to-PNG capture ----------------------------------------------------------------------
 
+const CSS_URL_PATTERN = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+const fontDataUrlCache = new Map<string, Promise<string>>();
+const embeddedFontCssCache = new Map<string, Promise<string | null>>();
+
 function nextFrame() {
   return new Promise<void>((resolve) => {
     requestAnimationFrame(() => resolve());
   });
+}
+
+function normalizeFontFamily(family: string) {
+  return family.replace(/['"]/g, "").trim().toLowerCase();
+}
+
+function normalizeUnicodeRange(range: string) {
+  return range
+    .toUpperCase()
+    .replace(/\s+/g, "")
+    .replace(/(U\+|-)0+([0-9A-F])/g, "$1$2");
+}
+
+function readBlobAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.addEventListener("load", () => {
+      const result = reader.result;
+
+      if (result !== null && !(result instanceof ArrayBuffer)) {
+        resolve(result);
+      } else {
+        reject(new Error("Unexpected FileReader result for font asset"));
+      }
+    });
+    reader.addEventListener("error", () => {
+      reject(reader.error ?? new Error("Failed to read font asset"));
+    });
+    reader.readAsDataURL(blob);
+  });
+}
+
+function fetchFontAsDataUrl(url: string): Promise<string> {
+  const existing = fontDataUrlCache.get(url);
+
+  if (existing) return existing;
+
+  const pending = fetch(url, { cache: "force-cache" })
+    .then(async (response) => {
+      if (!response.ok) {
+        throw new Error(`Font fetch failed (${response.status}) for ${url}`);
+      }
+
+      return readBlobAsDataUrl(await response.blob());
+    })
+    .catch((error) => {
+      fontDataUrlCache.delete(url);
+      throw error;
+    });
+
+  fontDataUrlCache.set(url, pending);
+
+  return pending;
+}
+
+function collectFontFaceRules(rules: CSSRuleList, out: CSSFontFaceRule[]) {
+  for (const rule of Array.from(rules)) {
+    if (typeof CSSFontFaceRule !== "undefined" && rule instanceof CSSFontFaceRule) {
+      out.push(rule);
+    } else if (typeof CSSGroupingRule !== "undefined" && rule instanceof CSSGroupingRule) {
+      try {
+        collectFontFaceRules(rule.cssRules, out);
+      } catch {
+        // Ignore unreadable nested rules.
+      }
+    }
+  }
+}
+
+async function inlineFontRuleUrls(rule: CSSFontFaceRule): Promise<string> {
+  const cssText = rule.cssText;
+  const baseHref = rule.parentStyleSheet?.href ?? window.location.href;
+  const matches = Array.from(cssText.matchAll(CSS_URL_PATTERN));
+
+  if (matches.length === 0) return cssText;
+
+  let result = "";
+  let lastIndex = 0;
+
+  for (const match of matches) {
+    const start = match.index;
+    const rawUrl = match[2];
+
+    result += cssText.slice(lastIndex, start);
+
+    if (rawUrl.startsWith("data:")) {
+      result += match[0];
+    } else {
+      const resolvedUrl = new URL(rawUrl, baseHref).href;
+      const dataUrl = await fetchFontAsDataUrl(resolvedUrl);
+
+      result += `url("${dataUrl}")`;
+    }
+
+    lastIndex = start + match[0].length;
+  }
+
+  result += cssText.slice(lastIndex);
+
+  return result;
+}
+
+async function getCachedWrappedFontCss(): Promise<string | null> {
+  if (typeof document === "undefined" || !document.styleSheets) return null;
+
+  if ("fonts" in document) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Proceed even if font loading rejects.
+    }
+  }
+
+  const loadedFamilies = new Set<string>();
+  const loadedSubsetKeys = new Set<string>();
+
+  if ("fonts" in document) {
+    for (const face of document.fonts) {
+      if (face.status !== "loaded") continue;
+
+      const family = normalizeFontFamily(face.family);
+
+      if (!family) continue;
+
+      loadedFamilies.add(family);
+      loadedSubsetKeys.add(`${family}|${normalizeUnicodeRange(face.unicodeRange)}`);
+    }
+  }
+
+  const cacheKey = Array.from(loadedSubsetKeys).sort().join(";");
+  const cached = embeddedFontCssCache.get(cacheKey);
+
+  if (cached) return cached;
+
+  const pending = (async (): Promise<string | null> => {
+    try {
+      const allFontRules: CSSFontFaceRule[] = [];
+
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          if (sheet.cssRules.length > 0) {
+            collectFontFaceRules(sheet.cssRules, allFontRules);
+          }
+        } catch {
+          // Ignore cross-origin stylesheets whose cssRules cannot be inspected.
+        }
+      }
+
+      const urlFontRules = allFontRules.filter((rule) =>
+        rule.style.getPropertyValue("src").includes("url("),
+      );
+
+      if (urlFontRules.length === 0) return null;
+
+      let selectedRules: CSSFontFaceRule[];
+
+      if (loadedFamilies.size > 0) {
+        const matchedByFamily = new Map<string, CSSFontFaceRule[]>();
+        const allByFamily = new Map<string, CSSFontFaceRule[]>();
+
+        for (const rule of urlFontRules) {
+          const family = normalizeFontFamily(rule.style.getPropertyValue("font-family"));
+
+          if (!loadedFamilies.has(family)) continue;
+
+          const existingAll = allByFamily.get(family) ?? [];
+
+          existingAll.push(rule);
+          allByFamily.set(family, existingAll);
+
+          const range = normalizeUnicodeRange(rule.style.getPropertyValue("unicode-range"));
+
+          if (!range || loadedSubsetKeys.has(`${family}|${range}`)) {
+            const existingMatched = matchedByFamily.get(family) ?? [];
+
+            existingMatched.push(rule);
+            matchedByFamily.set(family, existingMatched);
+          }
+        }
+
+        selectedRules = [];
+
+        for (const [family, familyRules] of allByFamily) {
+          const matched = matchedByFamily.get(family);
+
+          selectedRules.push(...(matched && matched.length > 0 ? matched : familyRules));
+        }
+      } else {
+        selectedRules = urlFontRules;
+      }
+
+      if (selectedRules.length === 0) return null;
+
+      const inlinedRules = await Promise.all(selectedRules.map(inlineFontRuleUrls));
+
+      return inlinedRules.join("\n");
+    } catch {
+      embeddedFontCssCache.delete(cacheKey);
+
+      return null;
+    }
+  })();
+
+  embeddedFontCssCache.set(cacheKey, pending);
+
+  return pending;
+}
+
+/**
+ * Pre-fetches and caches the inlined `@font-face` CSS used by Wrapped exports during idle time,
+ * avoiding repeated Tailwind stylesheet scans and `.woff2` base64 encoding when Share opens.
+ */
+export function warmWrappedShareFonts() {
+  void getCachedWrappedFontCss();
 }
 
 async function waitForImages(root: HTMLElement, timeoutMs = 1500) {
@@ -684,15 +903,8 @@ export async function captureWrappedShareElement(
   element: HTMLElement,
   backgroundColor: string,
 ): Promise<Blob> {
-  if ("fonts" in document) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // Proceed with fallback fonts if font loading throws.
-    }
-  }
+  const [fontCssText] = await Promise.all([getCachedWrappedFontCss(), waitForImages(element)]);
 
-  await waitForImages(element);
   await nextFrame();
   await nextFrame();
 
@@ -702,6 +914,10 @@ export async function captureWrappedShareElement(
     scale: WRAPPED_CARD_WIDTH / WRAPPED_STAGE_WIDTH,
     backgroundColor,
     type: "image/png",
+    features: {
+      copyScrollbar: false,
+    },
+    font: fontCssText ? { cssText: fontCssText } : { preferredFormat: "woff2" },
     onCloneEachNode(cloned) {
       if (!(cloned instanceof HTMLElement)) return;
 

@@ -16,6 +16,8 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { Skeleton } from "@trizum/ui/Skeleton";
+import { TrizumSpinner } from "@trizum/ui/TrizumSpinner";
+import { cn } from "@trizum/ui/utils";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { getLogger } from "#src/lib/log.js";
 import type { PartyWrappedResult } from "#src/lib/partyWrapped.ts";
@@ -35,6 +37,17 @@ import { WrappedShareStage } from "./WrappedShareStage.tsx";
 
 const logger = getLogger("ui", "wrappedShare");
 
+/**
+ * Safety fallback slightly longer than `sheetTweenConfig.duration` (500ms) so image capture
+ * still kicks off if `onOpenEnd` is skipped (e.g. under reduced motion).
+ */
+const SHEET_SETTLE_FALLBACK_MS = 600;
+
+export interface WrappedCachedShareImage {
+  blob: Blob;
+  url: string;
+}
+
 interface WrappedShareSheetProps {
   wrapped: PartyWrappedResult;
   /** The card captured when Share was pressed; stays fixed while the sheet is open. */
@@ -44,6 +57,8 @@ interface WrappedShareSheetProps {
   fileName: string;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** Per-visit cache of rendered PNG images keyed by slide fingerprint. */
+  shareCache?: Map<string, WrappedCachedShareImage>;
 }
 
 export function WrappedShareSheet({
@@ -54,9 +69,35 @@ export function WrappedShareSheet({
   fileName,
   isOpen,
   onOpenChange,
+  shareCache,
 }: WrappedShareSheetProps) {
+  const [isSheetSettled, setIsSheetSettled] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = setTimeout(() => {
+      setIsSheetSettled(true);
+    }, SHEET_SETTLE_FALLBACK_MS);
+
+    return () => {
+      clearTimeout(timer);
+      setIsSheetSettled(false);
+    };
+  }, [isOpen]);
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) setIsSheetSettled(false);
+
+    onOpenChange(nextOpen);
+  }
+
   return (
-    <ModalSheet isOpen={isOpen} onOpenChange={onOpenChange}>
+    <ModalSheet
+      isOpen={isOpen}
+      onOpenChange={handleOpenChange}
+      onOpenEnd={() => setIsSheetSettled(true)}
+    >
       <ModalSheetHeader>
         <ModalSheetSection>
           <ModalSheetTitle>
@@ -76,17 +117,14 @@ export function WrappedShareSheet({
             format={format}
             party={party}
             fileName={fileName}
-            onShared={() => onOpenChange(false)}
+            canCapture={isOpen && isSheetSettled}
+            shareCache={shareCache}
+            onShared={() => handleOpenChange(false)}
           />
         ) : null}
       </ModalSheetContent>
     </ModalSheet>
   );
-}
-
-interface RenderedCard {
-  blob: Blob;
-  url: string;
 }
 
 function WrappedSharePreview({
@@ -95,6 +133,8 @@ function WrappedSharePreview({
   format,
   party,
   fileName,
+  canCapture,
+  shareCache,
   onShared,
 }: {
   wrapped: PartyWrappedResult;
@@ -102,30 +142,53 @@ function WrappedSharePreview({
   format: WrappedFormatters;
   party: Pick<Party, "name" | "symbol" | "participants">;
   fileName: string;
+  canCapture: boolean;
+  shareCache?: Map<string, WrappedCachedShareImage>;
   onShared: () => void;
 }) {
+  const cacheKey = `${card.slideId}:${fileName}:${wrapped.summary.expenseCount}:${card.shareText}`;
   const stageRef = useRef<HTMLDivElement>(null);
   const savedResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [rendered, setRendered] = useState<RenderedCard | null>(null);
+
+  const [rendered, setRendered] = useState<WrappedCachedShareImage | null>(
+    () => shareCache?.get(cacheKey) ?? null,
+  );
+
+  const [isImageLoaded, setIsImageLoaded] = useState(() => Boolean(shareCache?.has(cacheKey)));
   const [hasFailed, setHasFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [savedOutcome, setSavedOutcome] = useState<WrappedSaveOutcome | null>(null);
 
+  const shouldMountStage = !rendered && !hasFailed && canCapture;
+
   useEffect(() => {
+    if (!shouldMountStage) return;
+
     const node = stageRef.current;
 
     if (!node) return;
 
     let isCurrent = true;
-    let url: string | null = null;
+    let localUrl: string | null = null;
 
     captureWrappedShareElement(node, card.palette.canvas).then(
       (blob) => {
         if (!isCurrent) return;
 
-        url = URL.createObjectURL(blob);
-        setRendered({ blob, url });
+        const url = URL.createObjectURL(blob);
+        const next = { blob, url };
+
+        if (shareCache) {
+          const previous = shareCache.get(cacheKey);
+
+          if (previous) URL.revokeObjectURL(previous.url);
+          shareCache.set(cacheKey, next);
+        } else {
+          localUrl = url;
+        }
+
+        setRendered(next);
       },
       (error) => {
         logger.error("Failed to render Wrapped share image", {
@@ -140,9 +203,9 @@ function WrappedSharePreview({
     return () => {
       isCurrent = false;
 
-      if (url) URL.revokeObjectURL(url);
+      if (localUrl) URL.revokeObjectURL(localUrl);
     };
-  }, [attempt, card]);
+  }, [attempt, cacheKey, card, shareCache, shouldMountStage]);
 
   useEffect(
     () => () => {
@@ -154,6 +217,7 @@ function WrappedSharePreview({
   function retryCapture() {
     setHasFailed(false);
     setRendered(null);
+    setIsImageLoaded(false);
     setAttempt((count) => count + 1);
   }
 
@@ -240,10 +304,10 @@ function WrappedSharePreview({
     }
   }
 
-  // Portal the capture stage directly to `document.body` at (0, 0) so ModalSheet's transform and
-  // overflow clipping never hide or break layout/font rasterization in mobile WebViews.
+  // Wait until the ModalSheet entrance finishes before mounting the off-screen export stage so
+  // React rendering and DOM-to-PNG cloning never compete with the sheet's slide-up animation.
   const capturePortal =
-    !rendered && !hasFailed && typeof document !== "undefined"
+    shouldMountStage && typeof document !== "undefined"
       ? createPortal(
           <div
             aria-hidden="true"
@@ -284,15 +348,7 @@ function WrappedSharePreview({
 
       <ModalSheetSection>
         <div className="flex justify-center rounded-3xl bg-neutral-100 p-4 dark:bg-neutral-800">
-          {rendered ? (
-            <img
-              src={rendered.url}
-              alt={card.headline}
-              width={WRAPPED_STAGE_WIDTH}
-              height={WRAPPED_STAGE_HEIGHT}
-              className="shadow-overlay aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 rounded-2xl object-cover"
-            />
-          ) : hasFailed ? (
+          {hasFailed ? (
             <div className="flex aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
               <Icon icon="lucide.image-off" width={24} height={24} />
               <p>
@@ -305,7 +361,39 @@ function WrappedSharePreview({
               </Button>
             </div>
           ) : (
-            <Skeleton className="aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 rounded-2xl" />
+            <div className="relative aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 rounded-2xl">
+              {!isImageLoaded ? (
+                <output
+                  aria-live="polite"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                >
+                  <Skeleton className="absolute inset-0 size-full rounded-2xl" />
+                  <TrizumSpinner
+                    size={34}
+                    className="relative z-10 text-neutral-700 dark:text-neutral-200"
+                  />
+                  <span className="relative z-10 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+                    <Trans comment="Status label inside the Wrapped share preview skeleton while the PNG is being generated">
+                      Preparing image…
+                    </Trans>
+                  </span>
+                </output>
+              ) : null}
+
+              {rendered ? (
+                <img
+                  src={rendered.url}
+                  alt={card.headline}
+                  width={WRAPPED_STAGE_WIDTH}
+                  height={WRAPPED_STAGE_HEIGHT}
+                  onLoad={() => setIsImageLoaded(true)}
+                  className={cn(
+                    "shadow-overlay relative z-10 size-full rounded-2xl object-cover transition-opacity duration-200 ease-out",
+                    isImageLoaded ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ) : null}
+            </div>
           )}
         </div>
       </ModalSheetSection>
