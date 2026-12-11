@@ -215,8 +215,8 @@ styles. It is a review aid, not a test: nothing compares the screenshots.
   `--grep <screen id>` to limit it, or `--grep light` for one mode.
 
 Screenshots land in `packages/pwa/visual-review/`, which is not committed. The
-capture suite builds and previews the app like `test:e2e`; without Cloudflare
-credentials, prefix either command with `CI=1`.
+capture suite builds and previews the app like `test:e2e`, with remote
+Cloudflare bindings disabled by default so no Cloudflare credentials are needed.
 
 [`review/screens.ts`](./review/screens.ts) lists the screens and their order, and
 [`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach
