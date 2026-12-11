@@ -39,7 +39,7 @@ Edit `flagshipFlagStates` in [`packages/pwa/src/lib/featureFlags/flagshipStates.
 When an in-progress feature branch needs live flag configuration on `main` (or updates to an existing flag of the same type that `--create-only` previews defer) before the feature PR is ready:
 
 1. Delegate a subagent in an isolated worktree branched from `origin/main` to declare the flag (`clientFlags.ts` / `serverFlags.ts`) and configure its rules (`flagshipStates.ts`).
-2. Validate and open a standalone flag-only PR against `main`. Only if the user explicitly requests merging, queue it via `@mergifyio queue` (through the `land` skill) so `flagship-sync.yml` publishes the live state once merged.
+2. Validate, open a standalone flag-only PR against `main`, and — as an explicit exception to the general merge-approval rule in [`docs/agents/git-workflow.md`](../../../docs/agents/git-workflow.md) — once CI and AI review pass with all feedback addressed, queue it automatically via `@mergifyio queue` (through the `land` skill) so `flagship-sync.yml` publishes the live state.
 3. Sync the feature branch with `main` once the flag PR lands.
 
 ## 3. Consume the flag
