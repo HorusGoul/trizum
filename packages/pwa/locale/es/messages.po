@@ -199,7 +199,7 @@ msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} por 1 {currency}"
 
 #. Title of a shared Wrapped image: party label and year
-#: src/components/wrapped/PartyWrappedView.tsx:476
+#: src/components/wrapped/PartyWrappedView.tsx:500
 #: src/components/wrapped/wrappedContent.ts:206
 msgid "{partyLabel} · {year} Wrapped"
 msgstr "{partyLabel} · Wrapped {year}"
@@ -321,6 +321,10 @@ msgstr "{settledTotal} devueltos"
 msgid "{slideNumber} of {slideTotal}"
 msgstr "{slideNumber} de {slideTotal}"
 
+#: src/components/wrapped/PartyWrappedView.tsx:540
+msgid "{slotNumber} of {slideTotal}"
+msgstr ""
+
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:239
 msgid "{templateCount} of {MAX_EXPENSE_TEMPLATES} custom templates"
 msgstr "{templateCount} de {MAX_EXPENSE_TEMPLATES} plantillas personalizadas"
@@ -404,7 +408,7 @@ msgstr "{year} saldado ✓"
 #. Banner on the stats screen opening the year-in-review story
 #. Wrapped cover eyebrow
 #: src/components/PartyStatsView.tsx:468
-#: src/components/wrapped/PartyWrappedView.tsx:951
+#: src/components/wrapped/PartyWrappedView.tsx:765
 #: src/components/wrapped/wrappedContent.ts:258
 msgid "{year} Wrapped"
 msgstr "Wrapped {year}"
@@ -981,7 +985,7 @@ msgstr "Volver a configuración"
 msgid "Back to sign in"
 msgstr "Volver a iniciar sesión"
 
-#: src/components/wrapped/PartyWrappedView.tsx:971
+#: src/components/wrapped/PartyWrappedView.tsx:785
 msgid "Back to the group"
 msgstr "Volver al Grupo"
 
@@ -1349,7 +1353,7 @@ msgid "Clear search"
 msgstr "Borrar búsqueda"
 
 #: src/components/RouteQRScanner.tsx:72
-#: src/components/wrapped/PartyWrappedView.tsx:575
+#: src/components/wrapped/PartyWrappedView.tsx:615
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3258,7 +3262,7 @@ msgstr "Siguiente"
 msgid "Next round: {nextPayerName}"
 msgstr "Próxima ronda: {nextPayerName}"
 
-#: src/components/wrapped/PartyWrappedView.tsx:610
+#: src/components/wrapped/PartyWrappedView.tsx:650
 msgid "Next slide"
 msgstr "Siguiente diapositiva"
 
@@ -3420,7 +3424,7 @@ msgstr "No configurada"
 msgid "Not signed in"
 msgstr "No has iniciado sesión"
 
-#: src/components/wrapped/PartyWrappedView.tsx:958
+#: src/components/wrapped/PartyWrappedView.tsx:772
 msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 msgstr "Todavía no se ha registrado nada en {partyName} este año. Añade gastos y vuelve para revivir lo más destacado."
 
@@ -3911,7 +3915,7 @@ msgstr "Contraseña actualizada"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Pega el mensaje de compartir de Tricount, la URL (p. ej., https://tricount.com/abc123), o la clave directa"
 
-#: src/components/wrapped/PartyWrappedView.tsx:567
+#: src/components/wrapped/PartyWrappedView.tsx:607
 msgid "Pause"
 msgstr "Pausar"
 
@@ -4036,7 +4040,7 @@ msgstr "Los grupos fijados se quedan arriba y el resto sigue tu actividad más r
 msgid "Platinum (troy ounce)"
 msgstr "Platino (onza troy)"
 
-#: src/components/wrapped/PartyWrappedView.tsx:567
+#: src/components/wrapped/PartyWrappedView.tsx:607
 msgid "Play"
 msgstr "Reproducir"
 
@@ -4160,7 +4164,7 @@ msgstr "Ver enlace de pago"
 msgid "Previous"
 msgstr "Anterior"
 
-#: src/components/wrapped/PartyWrappedView.tsx:463
+#: src/components/wrapped/PartyWrappedView.tsx:487
 msgid "Previous slide"
 msgstr "Diapositiva anterior"
 
@@ -4572,7 +4576,7 @@ msgstr "Saldada en"
 msgid "Seychellois Rupee"
 msgstr "Rupia de Seychelles"
 
-#: src/components/wrapped/PartyWrappedView.tsx:599
+#: src/components/wrapped/PartyWrappedView.tsx:639
 msgid "Share"
 msgstr "Compartir"
 
@@ -4783,7 +4787,7 @@ msgid "Skip this picker next time"
 msgstr "Omitir este selector la próxima vez"
 
 #. Accessible role description for one Wrapped slide
-#: src/components/wrapped/PartyWrappedView.tsx:795
+#: src/components/wrapped/PartyWrappedView.tsx:536
 msgid "slide"
 msgstr "diapositiva"
 
@@ -4922,7 +4926,7 @@ msgid "Stop trizum cloud on this device"
 msgstr "Detener trizum cloud en este dispositivo"
 
 #. Accessible role description for the Wrapped story
-#: src/components/wrapped/PartyWrappedView.tsx:472
+#: src/components/wrapped/PartyWrappedView.tsx:496
 msgid "story"
 msgstr "historia"
 
@@ -6186,7 +6190,7 @@ msgstr "Ahora estás viendo el grupo como {0}"
 msgid "You're now seeing the party as {participantName}"
 msgstr "Ahora estás viendo el grupo como {participantName}"
 
-#: src/components/wrapped/PartyWrappedView.tsx:954
+#: src/components/wrapped/PartyWrappedView.tsx:768
 msgid "Your {year} story starts with one expense"
 msgstr "Tu historia de {year} empieza con un gasto"
 

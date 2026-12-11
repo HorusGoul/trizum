@@ -1641,7 +1641,7 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
           fill: cobalt,
           textColor: paper,
           avatarFill: paper,
-          delay: 0.9,
+          delay: 0.45,
           bounce: 0.24,
         }
       : null,
@@ -1652,7 +1652,7 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
           fill: lime,
           textColor: ink,
           avatarFill: lime,
-          delay: 1.15,
+          delay: 0.62,
           bounce: 0.34,
         }
       : null,
@@ -1663,7 +1663,7 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
           fill: paper,
           textColor: ink,
           avatarFill: cobalt,
-          delay: 0.72,
+          delay: 0.3,
           bounce: 0.2,
         }
       : null,
@@ -1853,7 +1853,7 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
 
             {/* Beat 3: Your settled rank ticket. */}
             {visual.yourPosition ? (
-              <Drop tilt={-1.5} delay={1.45}>
+              <Drop tilt={-1.5} delay={0.9}>
                 <TicketStub className="py-2 text-center">
                   <FitText
                     minPx={9.5}

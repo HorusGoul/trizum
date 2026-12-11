@@ -747,25 +747,42 @@ export function PosterLayer({ children }: { children: ReactNode }) {
   );
 }
 
-/** Fine screenprint grain over the whole stage. Static, so it costs one raster. */
+const PAPER_GRAIN_SPECKLES = (() => {
+  const random = createWrappedRandom("paper-grain-v1");
+
+  return Array.from({ length: 120 }, () => ({
+    x: Number((random() * 96).toFixed(1)),
+    y: Number((random() * 96).toFixed(1)),
+    r: Number((0.45 + random() * 0.65).toFixed(2)),
+    light: random() > 0.5,
+  }));
+})();
+
+/**
+ * Fine screenprint paper grain over the stage. Uses a lightweight tiled vector speckle pattern
+ * instead of `<feTurbulence>` + `mix-blend-overlay` so Android WebView never drops GPU tiles
+ * during horizontal swipes, while exporting crisply through `modern-screenshot`.
+ */
 export function PaperGrain() {
   const id = svgId(useId());
 
   return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[5] size-full opacity-[0.09] mix-blend-overlay"
-    >
-      <filter id={id}>
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.85"
-          numOctaves="3"
-          stitchTiles="stitch"
-        />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
-      <rect width="100%" height="100%" filter={`url(#${id})`} />
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] size-full">
+      <defs>
+        <pattern id={id} width="96" height="96" patternUnits="userSpaceOnUse">
+          {PAPER_GRAIN_SPECKLES.map((dot, index) => (
+            <circle
+              key={index}
+              cx={dot.x}
+              cy={dot.y}
+              r={dot.r}
+              fill={dot.light ? paper : ink}
+              fillOpacity={dot.light ? 0.055 : 0.065}
+            />
+          ))}
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   );
 }
