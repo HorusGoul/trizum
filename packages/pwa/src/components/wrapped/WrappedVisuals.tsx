@@ -1318,131 +1318,99 @@ export function ExpensePosterWall({
   );
 }
 
-function buildOrbitCirclePath(cx: number, cy: number, radius: number) {
-  return `M ${cx} ${cy - radius} A ${radius} ${radius} 0 1 1 ${cx - 0.01} ${cy - radius}`;
-}
-
-function formatOrbitText(items: readonly string[], maxChars: number) {
-  const names = items.flatMap((name) => (name ? [name.toUpperCase()] : []));
-
-  if (names.length === 0) return "";
-
-  const sep = "  •  ";
-  let result = "";
-  let index = 0;
-
-  while (index < 40) {
-    const chunk = `${names[index % names.length]}${sep}`;
-
-    if (result.length > 0 && result.length + chunk.length > maxChars) break;
-
-    result += chunk;
-    index += 1;
-  }
-
-  return result;
-}
+const LEDGER_GRID_ROWS = [
+  { reverse: false, drift: 46, offset: 0 },
+  { reverse: true, drift: 52, offset: 2 },
+  { reverse: false, drift: 48, offset: 4 },
+  { reverse: true, drift: 54, offset: 1 },
+  { reverse: false, drift: 50, offset: 3 },
+  { reverse: true, drift: 46, offset: 5 },
+  { reverse: false, drift: 52, offset: 2 },
+  { reverse: true, drift: 48, offset: 4 },
+  { reverse: false, drift: 54, offset: 0 },
+  { reverse: true, drift: 50, offset: 3 },
+  { reverse: false, drift: 46, offset: 1 },
+  { reverse: true, drift: 52, offset: 4 },
+] as const;
 
 /**
- * Giant concentric risograph typography seal printed across the poster backdrop: two circular
- * rings of party expense titles counter-rotating slowly like a vinyl record or vintage stamp.
+ * Full-bleed Swiss accounting-ledger grid: crisp hairline cells alternating tone-on-tone fills
+ * and cleanly printed uppercase expense names drifting row-by-row across the backdrop.
  */
-export function ExpenseOrbitRing({
+export function ExpenseLedgerGrid({
   items,
-  bandColor = WRAPPED_TONES.limeDeep,
+  cellColor = WRAPPED_TONES.limeDeep,
   inkColor = WRAPPED_TONES.limeDark,
 }: {
   items: readonly string[] | undefined;
-  bandColor?: string;
+  cellColor?: string;
   inkColor?: string;
 }) {
-  const rawId = useId();
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
 
   if (!items || items.length === 0) return null;
 
-  const outerId = `${svgId(rawId)}-orbit-outer`;
-  const innerId = `${svgId(rawId)}-orbit-inner`;
-  const outerText = formatOrbitText(items, 96);
-  const innerText = formatOrbitText(rotateTickerItems(items, Math.ceil(items.length / 2)), 86);
+  const lineColor = withAlpha(inkColor, 0.22);
+  const fillColor = withAlpha(cellColor, 0.82);
+  const textColor = withAlpha(inkColor, 0.62);
 
   return (
-    <div className="pointer-events-none absolute top-[50%] left-1/2 size-[138cqw] -translate-x-1/2 -translate-y-1/2">
-      <svg viewBox="0 0 500 500" className="size-full overflow-visible" aria-hidden="true">
-        <defs>
-          <path id={outerId} d={buildOrbitCirclePath(250, 250, 206)} />
-          <path id={innerId} d={buildOrbitCirclePath(250, 250, 146)} />
-        </defs>
+    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between overflow-hidden">
+      {LEDGER_GRID_ROWS.map((row, rowIndex) => {
+        const rotated = rotateTickerItems(items, row.offset);
+        const run = getWrappedTickerRun(rotated, 96);
+        const seen = new Map<string, number>();
 
-        {/* Tonal outer ring band + crisp concentric hairline rules */}
-        <circle
-          cx={250}
-          cy={250}
-          r={206}
-          fill="none"
-          stroke={withAlpha(bandColor, 0.92)}
-          strokeWidth={44}
-        />
-        <circle
-          cx={250}
-          cy={250}
-          r={228}
-          fill="none"
-          stroke={withAlpha(inkColor, 0.32)}
-          strokeWidth={1.75}
-        />
-        <circle
-          cx={250}
-          cy={250}
-          r={184}
-          fill="none"
-          stroke={withAlpha(inkColor, 0.32)}
-          strokeWidth={1.75}
-        />
-        <circle
-          cx={250}
-          cy={250}
-          r={126}
-          fill="none"
-          stroke={withAlpha(inkColor, 0.22)}
-          strokeWidth={1.25}
-          strokeDasharray="4 6"
-        />
+        const cells = run.map((name, cellIndex) => {
+          const repeat = seen.get(name) ?? 0;
 
-        <m.g
-          style={{ transformBox: "view-box", transformOrigin: "50% 50%" }}
-          animate={reduceMotion ? undefined : { rotate: 360 }}
-          transition={{ duration: 96, repeat: Infinity, ease: "linear" }}
-        >
-          <text
-            fill={withAlpha(inkColor, 0.72)}
-            fontSize="17"
-            fontWeight="900"
-            letterSpacing="0.06em"
-            dominantBaseline="central"
+          seen.set(name, repeat + 1);
+
+          return {
+            name,
+            key: `${name}:${repeat}`,
+            filled: (rowIndex + cellIndex) % 2 === 0,
+          };
+        });
+
+        const half = (
+          <div className="flex shrink-0 items-stretch">
+            {cells.map((cell) => (
+              <span
+                key={cell.key}
+                className="flex shrink-0 items-center border-r px-4 font-mono text-[10.5px] leading-none font-black tracking-[0.08em] whitespace-nowrap uppercase"
+                style={{
+                  borderColor: lineColor,
+                  backgroundColor: cell.filled ? fillColor : "transparent",
+                  color: textColor,
+                }}
+              >
+                {cell.name}
+              </span>
+            ))}
+          </div>
+        );
+
+        return (
+          <div
+            key={`ledger-row-${rowIndex}`}
+            className="relative flex flex-1 overflow-hidden border-b last:border-b-0"
+            style={{ borderColor: lineColor }}
           >
-            <textPath href={`#${outerId}`}>{outerText}</textPath>
-          </text>
-        </m.g>
-
-        <m.g
-          style={{ transformBox: "view-box", transformOrigin: "50% 50%" }}
-          animate={reduceMotion ? undefined : { rotate: -360 }}
-          transition={{ duration: 76, repeat: Infinity, ease: "linear" }}
-        >
-          <text
-            fill={withAlpha(inkColor, 0.5)}
-            fontSize="13"
-            fontWeight="800"
-            letterSpacing="0.1em"
-            dominantBaseline="central"
-            className="font-mono"
-          >
-            <textPath href={`#${innerId}`}>{innerText}</textPath>
-          </text>
-        </m.g>
-      </svg>
+            <m.div
+              className="flex h-full w-max items-stretch"
+              animate={
+                reduceMotion ? undefined : { x: row.reverse ? ["-50%", "0%"] : ["0%", "-50%"] }
+              }
+              transition={{ duration: row.drift, repeat: Infinity, ease: "linear" }}
+            >
+              {half}
+              {half}
+            </m.div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1912,43 +1880,45 @@ export function HourDial({
           );
         })}
 
-        {/* Sleek Swiss clock hand: slender ink shaft + vermilion pointer extending past the bars to the rim */}
+        {/* Sleek Swiss clock hand: translated to dial center with a symmetric bounding circle so
+            both fill-box and local-origin rotations pivot on exact (0, 0) across every browser. */}
         {peakHour !== null ? (
-          <m.g
-            style={{
-              transformBox: "view-box",
-              transformOrigin: `${(DIAL_CENTER / (DIAL + 8)) * 100}% ${(DIAL_CENTER / (DIAL + 8)) * 100}%`,
-            }}
-            initial={isStatic ? false : { rotate: reduceMotion ? peakAngle : 0, opacity: 0 }}
-            animate={{ rotate: peakAngle, opacity: 1 }}
-            transition={
-              isStatic
-                ? { duration: 0 }
-                : reduceMotion
-                  ? { duration: 0.2 }
-                  : { type: "spring", duration: 1.15, bounce: 0.28, delay: 0.95 }
-            }
-          >
-            {/* Counterweight tail below center */}
-            <line
-              x1={DIAL_CENTER}
-              y1={DIAL_CENTER + 16}
-              x2={DIAL_CENTER}
-              y2={DIAL_CENTER - DIAL_RADIUS + 14}
-              stroke={ink}
-              strokeWidth={3}
-              strokeLinecap="round"
-            />
-            <circle cx={DIAL_CENTER} cy={DIAL_CENTER + 16} r={4.5} fill={ink} />
-            {/* Vermilion pointer diamond near the outer rim — clearly beyond every activity bar */}
-            <polygon
-              points={`${DIAL_CENTER},${DIAL_CENTER - DIAL_RADIUS + 4} ${DIAL_CENTER - 6},${DIAL_CENTER - DIAL_RADIUS + 19} ${DIAL_CENTER},${DIAL_CENTER - DIAL_RADIUS + 15} ${DIAL_CENTER + 6},${DIAL_CENTER - DIAL_RADIUS + 19}`}
-              fill={vermilion}
-              stroke={ink}
-              strokeWidth={2}
-              strokeLinejoin="round"
-            />
-          </m.g>
+          <g transform={`translate(${DIAL_CENTER} ${DIAL_CENTER})`}>
+            <m.g
+              style={{ transformOrigin: "0px 0px" }}
+              initial={isStatic ? false : { rotate: reduceMotion ? peakAngle : 0, opacity: 0 }}
+              animate={{ rotate: peakAngle, opacity: 1 }}
+              transition={
+                isStatic
+                  ? { duration: 0 }
+                  : reduceMotion
+                    ? { duration: 0.2 }
+                    : { type: "spring", duration: 1.15, bounce: 0.28, delay: 0.95 }
+              }
+            >
+              {/* Symmetric invisible ring locks the group's fill-box center to exact (0, 0). */}
+              <circle cx={0} cy={0} r={DIAL_RADIUS} fill="none" stroke="none" />
+              {/* Slender ink shaft + counterweight tail below center */}
+              <line
+                x1={0}
+                y1={16}
+                x2={0}
+                y2={-(DIAL_RADIUS - 14)}
+                stroke={ink}
+                strokeWidth={3}
+                strokeLinecap="round"
+              />
+              <circle cx={0} cy={16} r={4.5} fill={ink} />
+              {/* Vermilion pointer diamond near the outer rim — clearly beyond every activity bar */}
+              <polygon
+                points={`0,${-(DIAL_RADIUS - 4)} -6,${-(DIAL_RADIUS - 19)} 0,${-(DIAL_RADIUS - 15)} 6,${-(DIAL_RADIUS - 19)}`}
+                fill={vermilion}
+                stroke={ink}
+                strokeWidth={2}
+                strokeLinejoin="round"
+              />
+            </m.g>
+          </g>
         ) : null}
 
         {/* Center mechanical pivot hub */}

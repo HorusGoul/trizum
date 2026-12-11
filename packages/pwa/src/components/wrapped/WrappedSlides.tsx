@@ -23,7 +23,7 @@ import {
   DottedRow,
   DottedRule,
   Drop,
-  ExpenseOrbitRing,
+  ExpenseLedgerGrid,
   ExpensePosterWall,
   ExpenseReceiptBackdrop,
   FitText,
@@ -423,7 +423,7 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
         {isPaid ? (
           <ExpensePosterWall items={visual.tickers} />
         ) : (
-          <ExpenseOrbitRing items={visual.tickers} />
+          <ExpenseLedgerGrid items={visual.tickers} />
         )}
         <Halftone color={ink} origin="100% 0%" dot={9} className="top-0 right-0 h-[28%] w-[60%]" />
         <Halftone color={ink} origin="0% 100%" dot={9} className="bottom-0 left-0 h-1/4 w-1/2" />
@@ -492,6 +492,20 @@ export function GroupMonthsSlide({ card, party }: WrappedSlideProps) {
     <>
       <PosterLayer>
         <ExpenseReceiptBackdrop items={visual.tickers} />
+        {/* Soft feathered blur + cobalt wash directly behind the bottom-left halftone dots */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            maskImage:
+              "radial-gradient(ellipse 75% 42% at 0% 100%, black 0%, black 48%, transparent 82%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 42% at 0% 100%, black 0%, black 48%, transparent 82%)",
+            background:
+              "radial-gradient(ellipse 70% 38% at 0% 100%, rgba(38, 72, 255, 0.42) 0%, transparent 78%)",
+          }}
+        />
         <Halftone color={ink} origin="0% 100%" dot={10} className="bottom-0 left-0 h-1/3 w-2/3" />
       </PosterLayer>
 
