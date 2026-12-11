@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
@@ -16,17 +17,23 @@ import {
 } from "@trizum/ui/ModalSheet";
 import { Skeleton } from "@trizum/ui/Skeleton";
 import { trackEvent } from "#src/lib/analytics.ts";
+import { getLogger } from "#src/lib/log.js";
 import type { PartyWrappedResult } from "#src/lib/partyWrapped.ts";
 import {
+  WRAPPED_STAGE_HEIGHT,
+  WRAPPED_STAGE_WIDTH,
   captureWrappedShareElement,
   copyWrappedText,
-  downloadWrappedImage,
+  saveWrappedImage,
   shareWrappedImage,
+  type WrappedSaveOutcome,
   type WrappedShareCard,
 } from "#src/lib/wrappedShare.ts";
 import type { Party } from "#src/models/party.ts";
 import type { WrappedFormatters } from "./wrappedContent.ts";
 import { WrappedShareStage } from "./WrappedShareStage.tsx";
+
+const logger = getLogger("ui", "wrappedShare");
 
 interface WrappedShareSheetProps {
   wrapped: PartyWrappedResult;
@@ -98,8 +105,12 @@ function WrappedSharePreview({
   onShared: () => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const savedResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [rendered, setRendered] = useState<RenderedCard | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [savedOutcome, setSavedOutcome] = useState<WrappedSaveOutcome | null>(null);
 
   useEffect(() => {
     const node = stageRef.current;
@@ -116,7 +127,12 @@ function WrappedSharePreview({
         url = URL.createObjectURL(blob);
         setRendered({ blob, url });
       },
-      () => {
+      (error) => {
+        logger.error("Failed to render Wrapped share image", {
+          slideId: card.slideId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+
         if (isCurrent) setHasFailed(true);
       },
     );
@@ -126,7 +142,20 @@ function WrappedSharePreview({
 
       if (url) URL.revokeObjectURL(url);
     };
-  }, [card]);
+  }, [attempt, card]);
+
+  useEffect(
+    () => () => {
+      if (savedResetTimerRef.current) clearTimeout(savedResetTimerRef.current);
+    },
+    [],
+  );
+
+  function retryCapture() {
+    setHasFailed(false);
+    setRendered(null);
+    setAttempt((count) => count + 1);
+  }
 
   async function share() {
     if (!rendered) return;
@@ -150,26 +179,57 @@ function WrappedSharePreview({
           copied
             ? t({
                 comment: "Toast after the Wrapped image downloaded and its caption was copied",
-                message: "Image saved and caption copied",
+                message: "Image downloaded and caption copied",
               })
-            : t`Image saved`,
+            : t`Image downloaded`,
         );
 
         return;
       }
 
       onShared();
-    } catch {
+    } catch (error) {
+      logger.error("Failed to share Wrapped image", {
+        slideId: card.slideId,
+        error: error instanceof Error ? error.message : String(error),
+      });
       toast.error(t`The image could not be shared. Try saving it instead.`);
     }
   }
 
-  function save() {
-    if (!rendered) return;
+  async function save() {
+    if (!rendered || saveState === "saving") return;
 
-    downloadWrappedImage(rendered.blob, fileName);
-    trackEvent("party_wrapped_share_requested");
-    toast.success(t`Image saved`);
+    setSaveState("saving");
+
+    try {
+      const outcome = await saveWrappedImage({ blob: rendered.blob, fileName });
+
+      trackEvent("party_wrapped_share_requested");
+      setSavedOutcome(outcome);
+      setSaveState("saved");
+
+      if (savedResetTimerRef.current) clearTimeout(savedResetTimerRef.current);
+      savedResetTimerRef.current = setTimeout(() => {
+        setSaveState("idle");
+      }, 2500);
+
+      toast.success(
+        outcome === "saved-to-photos"
+          ? t({
+              comment: "Toast after saving a Wrapped image into the phone's photo gallery",
+              message: "Saved to Photos",
+            })
+          : t`Image downloaded`,
+      );
+    } catch (error) {
+      logger.error("Failed to save Wrapped image", {
+        slideId: card.slideId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      setSaveState("idle");
+      toast.error(t`The image could not be saved.`);
+    }
   }
 
   async function copy() {
@@ -180,21 +240,47 @@ function WrappedSharePreview({
     }
   }
 
+  // Portal the capture stage directly to `document.body` at (0, 0) so ModalSheet's transform and
+  // overflow clipping never hide or break layout/font rasterization in mobile WebViews.
+  const capturePortal =
+    !rendered && !hasFailed && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 left-0 -z-10 overflow-hidden opacity-0"
+            style={{ width: WRAPPED_STAGE_WIDTH, height: WRAPPED_STAGE_HEIGHT }}
+          >
+            <WrappedShareStage
+              key={attempt}
+              stageRef={stageRef}
+              wrapped={wrapped}
+              card={card}
+              format={format}
+              party={party}
+            />
+          </div>,
+          document.body,
+        )
+      : null;
+
+  const saveLabel =
+    saveState === "saving" ? (
+      <Trans>Saving…</Trans>
+    ) : saveState === "saved" ? (
+      savedOutcome === "saved-to-photos" ? (
+        <Trans>Saved to Photos</Trans>
+      ) : (
+        <Trans>Image downloaded</Trans>
+      )
+    ) : (
+      <Trans>Save image</Trans>
+    );
+
+  const saveIcon = saveState === "saved" ? "lucide.check" : "lucide.download";
+
   return (
     <div className="flex flex-col gap-4 pt-2">
-      {/* Off-screen 9:16 React slide stage captured to 1080×1920 PNG. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 -left-[9999px] overflow-hidden"
-      >
-        <WrappedShareStage
-          stageRef={stageRef}
-          wrapped={wrapped}
-          card={card}
-          format={format}
-          party={party}
-        />
-      </div>
+      {capturePortal}
 
       <ModalSheetSection>
         <div className="flex justify-center rounded-3xl bg-neutral-100 p-4 dark:bg-neutral-800">
@@ -202,15 +288,24 @@ function WrappedSharePreview({
             <img
               src={rendered.url}
               alt={card.headline}
-              className="shadow-overlay aspect-[9/16] h-[min(52dvh,26rem)] rounded-2xl object-cover"
+              width={WRAPPED_STAGE_WIDTH}
+              height={WRAPPED_STAGE_HEIGHT}
+              className="shadow-overlay aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 rounded-2xl object-cover"
             />
           ) : hasFailed ? (
-            <div className="flex aspect-[9/16] h-[min(52dvh,26rem)] flex-col items-center justify-center gap-2 rounded-2xl p-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
+            <div className="flex aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
               <Icon icon="lucide.image-off" width={24} height={24} />
-              <Trans>This browser could not draw the image. You can still copy the caption.</Trans>
+              <p>
+                <Trans>
+                  Could not generate the preview image. You can retry or copy the caption.
+                </Trans>
+              </p>
+              <Button color="neutral" size="sm" onPress={retryCapture}>
+                <Trans>Try again</Trans>
+              </Button>
             </div>
           ) : (
-            <Skeleton className="aspect-[9/16] h-[min(52dvh,26rem)] rounded-2xl" />
+            <Skeleton className="aspect-[9/16] h-[min(50dvh,25rem)] w-auto shrink-0 rounded-2xl" />
           )}
         </div>
       </ModalSheetSection>
@@ -229,8 +324,12 @@ function WrappedSharePreview({
       </ModalSheetSection>
 
       <ModalSheetActions>
-        <ModalSheetAction icon="lucide.download" isDisabled={!rendered} onPress={save}>
-          <Trans>Save image</Trans>
+        <ModalSheetAction
+          icon={saveIcon}
+          isDisabled={!rendered || saveState === "saving"}
+          onPress={() => void save()}
+        >
+          {saveLabel}
         </ModalSheetAction>
         <ModalSheetAction icon="lucide.copy" onPress={() => void copy()}>
           <Trans>Copy caption</Trans>

@@ -159,13 +159,13 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
         >
+          <ScallopBand color={cobalt} drift={14} className="inset-x-0 top-0 h-[10%] rotate-180" />
           <Squiggle
             color={vermilion}
             thickness={16}
             drift={7}
-            className="top-[8%] -left-6 h-16 w-[115%] -rotate-6"
+            className="top-[8%] -left-[12%] h-16 w-[124%] -rotate-6"
           />
-          <ScallopBand color={cobalt} drift={11} className="top-[15%] right-0 h-12 w-[62%]" />
           <SpinBurst color={pink} points={12} spin={18} className="top-[10%] left-[3%] size-20" />
           <SpinBurst
             color={vermilion}
@@ -174,17 +174,16 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
             inner={0.6}
             spin={22}
             direction={-1}
-            className="top-[11%] -right-2 size-32"
+            className="top-[11%] -right-4 size-32"
           />
           <SpinBurst color={lime} points={18} spin={15} className="top-[34%] -right-7 size-20" />
           <SpinBurst color={pink} points={12} spin={24} className="top-[42%] -left-12 size-32" />
-          <CheckerBand className="top-[44%] -right-10 h-14 w-32 -rotate-12" />
-          <ScallopBand color={cobalt} className="top-[55%] -left-2 h-10 w-1/3" drift={10} />
-          <CheckerBand className="bottom-[19%] -left-10 h-12 w-[70%] -rotate-12" cell={12} />
+          <CheckerBand className="top-[44%] -right-14 h-14 w-36 -rotate-12" />
+          <CheckerBand className="bottom-[19%] -left-14 h-12 w-[78%] -rotate-12" cell={12} />
           <Squiggle
             color={pink}
             drift={8}
-            className="right-[-12%] bottom-[23%] h-14 w-[70%] rotate-3"
+            className="bottom-[23%] -left-[12%] h-14 w-[124%] rotate-3"
           />
           <ScallopBand color={cobalt} className="inset-x-0 bottom-0 h-[18%]" drift={13} />
           <SpinBurst
@@ -325,7 +324,7 @@ export function AmountsSlide({ wrapped, card, format }: WrappedSlideProps) {
           color={vermilion}
           count={18}
           spin={160}
-          className="top-[60%] left-1/2 size-[280%] -translate-x-1/2 -translate-y-1/2"
+          className="top-[60%] left-1/2 size-[260cqmax] -translate-x-1/2 -translate-y-1/2"
         />
       </PosterLayer>
 
@@ -809,7 +808,7 @@ export function PartnersSlide({ wrapped, card, party }: WrappedSlideProps) {
   return (
     <>
       <PosterLayer>
-        <CheckerBand className="top-[5%] -right-16 h-14 w-64 rotate-[35deg]" />
+        <CheckerBand className="top-2 -right-24 h-14 w-80 rotate-[35deg]" />
         <Halftone color={ink} origin="0% 100%" dot={9} className="bottom-0 left-0 h-1/3 w-2/3" />
         <SpinBurst color={cobalt} points={10} className="top-[40%] -left-9 size-20" />
       </PosterLayer>
@@ -1163,7 +1162,7 @@ export function ChronotypeSlide({ wrapped, card }: WrappedSlideProps) {
             color={vermilion}
             count={22}
             spin={200}
-            className="top-full left-1/2 size-[260%] -translate-x-1/2 -translate-y-1/2"
+            className="top-full left-1/2 size-[260cqmax] -translate-x-1/2 -translate-y-1/2"
           />
         )}
       </PosterLayer>
@@ -1417,11 +1416,7 @@ export function SettledSlide({ wrapped, card, format, party }: WrappedSlideProps
   return (
     <>
       <PosterLayer>
-        <CheckerBand
-          dark={cobalt}
-          cell={12}
-          className="top-[5%] -right-16 h-11 w-64 rotate-[35deg]"
-        />
+        <CheckerBand dark={cobalt} cell={12} className="top-2 -right-24 h-11 w-80 rotate-[35deg]" />
         <SpinBurst color={lime} points={16} shadow className="top-[44%] -right-16 size-40" />
       </PosterLayer>
 

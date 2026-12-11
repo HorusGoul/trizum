@@ -9,6 +9,8 @@ import {
   m,
   useMotionValue,
   useReducedMotion,
+  useTransform,
+  type AnimationPlaybackControls,
   type MotionValue,
   type PanInfo,
   type TapInfo,
@@ -62,8 +64,15 @@ const SLIDE_DURATION = 7.5;
 /** A press longer than this is a hold to pause, not a tap to navigate. */
 const HOLD_THRESHOLD_MS = 280;
 
-/** Horizontal travel, with a little velocity projection, that turns a drag into a swipe. */
-const SWIPE_THRESHOLD = 70;
+/** Distance ratio or flick velocity (px/s) that commits a swipe to the next or previous slide. */
+const SWIPE_COMMIT_RATIO = 0.22;
+const SWIPE_COMMIT_VELOCITY = 450;
+
+/** Parallax & depth ratios for the card resting behind the moving front poster card. */
+const DECK_PARALLAX = 0.26;
+const DECK_BACK_SCALE = 0.94;
+const DECK_DIM_MAX = 0.26;
+
 const LAST_SLIDE = WRAPPED_SLIDE_COUNT - 1;
 
 interface PartyWrappedViewProps {
@@ -85,6 +94,12 @@ function subscribeToVisibility(onChange: () => void) {
   document.addEventListener("visibilitychange", onChange);
 
   return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+interface SlideTransitionMeta {
+  direction: number;
+  /** Drag commits leave the outgoing card already behind/offscreen, so exit unmounts at once. */
+  instant: boolean;
 }
 
 function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProps) {
@@ -114,12 +129,19 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   const partyInfo = { name: party.name, symbol: party.symbol ?? DEFAULT_PARTY_SYMBOL };
   const cards = buildWrappedShareCards({ wrapped, party: partyInfo, format });
 
-  const [{ index: slide, direction, hasNavigated }, setPosition] = useState({
+  const [{ index: slide, direction, hasNavigated, instantTransition }, setPosition] = useState({
     index: Math.min(Math.max(initialSlide, 0), LAST_SLIDE),
     direction: 1,
     hasNavigated: false,
+    instantTransition: false,
   });
 
+  /**
+   * Non-zero only while the user is actively dragging or a drag release spring is settling:
+   *  1 = dragging left toward `slide + 1`, -1 = dragging right toward `slide - 1`.
+   */
+  const [dragDir, setDragDir] = useState<-1 | 0 | 1>(0);
+  const [dragStageWidth, setDragStageWidth] = useState(390);
   const [isUserPaused, setIsUserPaused] = useState(startPaused);
   const [isHolding, setIsHolding] = useState(false);
   const [shareCard, setShareCard] = useState<WrappedShareCard | null>(null);
@@ -132,28 +154,54 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   );
 
   const progress = useMotionValue(0);
+  const dragX = useMotionValue(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const pressStartedAtRef = useRef(0);
-  // Motion reports the release of a drag as a tap too; a swipe must not also navigate.
+  // Motion reports the release of a pan as a tap too; a swipe must not also tap-navigate.
   const didDragRef = useRef(false);
+  const panLockedAxisRef = useRef<"x" | "y" | null>(null);
+  const dragAnimRef = useRef<AnimationPlaybackControls | null>(null);
 
   const hasActivity = wrapped.hasActivity;
-  const isPaused = isUserPaused || isHolding || isShareOpen || isDocumentHidden || !hasActivity;
+  const isDragging = dragDir !== 0;
+
+  const isPaused =
+    isUserPaused || isHolding || isDragging || isShareOpen || isDocumentHidden || !hasActivity;
+
   const card = cards[slide];
   const palette = hasActivity ? card.palette : WRAPPED_PALETTES.cover;
   const chrome = getWrappedChromeInk(palette);
   const slideId = WRAPPED_SLIDE_IDS[slide];
-  const Slide = WRAPPED_SLIDE_COMPONENTS[slideId];
 
-  function goTo(index: number) {
+  const dragTargetIndex =
+    dragDir === 1 && slide < LAST_SLIDE
+      ? slide + 1
+      : dragDir === -1 && slide > 0
+        ? slide - 1
+        : null;
+
+  function stopDragAnimation() {
+    dragAnimRef.current?.stop();
+    dragAnimRef.current = null;
+  }
+
+  function goTo(index: number, { instant = false } = {}) {
     const next = Math.min(Math.max(index, 0), LAST_SLIDE);
 
+    stopDragAnimation();
+    dragX.jump(0);
+    setDragDir(0);
     // `jump` also stops the running fill, so it cannot overwrite the reset.
     progress.jump(0);
 
     if (next === slide) return;
 
-    setPosition({ index: next, direction: next > slide ? 1 : -1, hasNavigated: true });
+    setPosition({
+      index: next,
+      direction: next > slide ? 1 : -1,
+      hasNavigated: true,
+      instantTransition: instant,
+    });
   }
 
   function openShare() {
@@ -183,6 +231,8 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
 
     return () => controls.stop();
   }, [isPaused, progress, slide]);
+
+  useEffect(() => () => stopDragAnimation(), []);
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (isShareOpen || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
@@ -227,6 +277,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   function onTapStart() {
     pressStartedAtRef.current = performance.now();
     didDragRef.current = false;
+    panLockedAxisRef.current = null;
     setIsHolding(true);
   }
 
@@ -248,32 +299,154 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
     goTo(x < rect.width * 0.3 ? slide - 1 : slide + 1);
   }
 
-  function onDragEnd(_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
-    setIsHolding(false);
+  function onPanStart(event: PointerEvent) {
+    const target = event.target instanceof Element ? event.target : null;
 
-    const travel = info.offset.x + info.velocity.x * 0.15;
+    if (target?.closest("button, a, [role='button'], input")) {
+      panLockedAxisRef.current = "y";
 
-    if (travel < -SWIPE_THRESHOLD) goTo(slide + 1);
-    else if (travel > SWIPE_THRESHOLD) goTo(slide - 1);
+      return;
+    }
+
+    stopDragAnimation();
+    panLockedAxisRef.current = null;
+    const width = stageRef.current?.offsetWidth || 390;
+
+    setDragStageWidth(width);
   }
 
-  const slideVariants = {
-    enter: (dir: number) => ({
-      opacity: 0,
-      x: reduceMotion ? 0 : dir * 56,
-      scale: reduceMotion ? 1 : 0.97,
-    }),
-    center: { opacity: 1, x: 0, scale: 1 },
-    exit: (dir: number) => ({
-      opacity: 0,
-      x: reduceMotion ? 0 : dir * -56,
-      scale: reduceMotion ? 1 : 0.97,
-    }),
-  };
+  function onPan(_: PointerEvent, info: PanInfo) {
+    if (!hasActivity) return;
+
+    if (panLockedAxisRef.current === null) {
+      if (Math.abs(info.offset.x) < 6 && Math.abs(info.offset.y) < 6) return;
+
+      panLockedAxisRef.current = Math.abs(info.offset.x) >= Math.abs(info.offset.y) ? "x" : "y";
+    }
+
+    if (panLockedAxisRef.current !== "x") return;
+
+    didDragRef.current = true;
+    setIsHolding(true);
+
+    const width = stageRef.current?.offsetWidth || dragStageWidth || 390;
+    const raw = info.offset.x;
+
+    if (raw < 0) {
+      if (slide >= LAST_SLIDE) {
+        if (dragDir !== 0) setDragDir(0);
+        dragX.set(raw * 0.22);
+      } else {
+        if (dragDir !== 1) setDragDir(1);
+        dragX.set(Math.max(-width, raw));
+      }
+    } else if (raw > 0) {
+      if (slide <= 0) {
+        if (dragDir !== 0) setDragDir(0);
+        dragX.set(raw * 0.22);
+      } else {
+        if (dragDir !== -1) setDragDir(-1);
+        dragX.set(Math.min(width, raw));
+      }
+    } else {
+      dragX.set(0);
+    }
+  }
+
+  function onPanEnd(_: PointerEvent, info: PanInfo) {
+    setIsHolding(false);
+
+    if (panLockedAxisRef.current !== "x") {
+      panLockedAxisRef.current = null;
+
+      return;
+    }
+
+    panLockedAxisRef.current = null;
+    const width = stageRef.current?.offsetWidth || dragStageWidth || 390;
+    const currentX = dragX.get();
+    const vx = info.velocity.x;
+    const threshold = width * SWIPE_COMMIT_RATIO;
+
+    const commitForward =
+      slide < LAST_SLIDE &&
+      (currentX < -threshold || (currentX < -16 && vx < -SWIPE_COMMIT_VELOCITY));
+
+    const commitBackward =
+      slide > 0 && (currentX > threshold || (currentX > 16 && vx > SWIPE_COMMIT_VELOCITY));
+
+    if (commitForward) {
+      setDragDir(1);
+      dragAnimRef.current = animate(dragX, -width, {
+        type: "spring",
+        stiffness: 380,
+        damping: 38,
+        velocity: vx,
+        restDelta: 1,
+        restSpeed: 10,
+        onComplete: () => {
+          dragAnimRef.current = null;
+          goTo(slide + 1, { instant: true });
+        },
+      });
+
+      return;
+    }
+
+    if (commitBackward) {
+      setDragDir(-1);
+      dragAnimRef.current = animate(dragX, width, {
+        type: "spring",
+        stiffness: 380,
+        damping: 38,
+        velocity: vx,
+        restDelta: 1,
+        restSpeed: 10,
+        onComplete: () => {
+          dragAnimRef.current = null;
+          goTo(slide - 1, { instant: true });
+        },
+      });
+
+      return;
+    }
+
+    // Snap back crisply to the current card.
+    dragAnimRef.current = animate(dragX, 0, {
+      type: "spring",
+      stiffness: 520,
+      damping: 42,
+      velocity: vx,
+      restDelta: 0.5,
+      onComplete: () => {
+        dragAnimRef.current = null;
+        setDragDir(0);
+      },
+    });
+  }
+
+  const transitionMeta: SlideTransitionMeta = { direction, instant: instantTransition };
+
+  // Build ordered visible deck slots: back card first (z-[1]), front card on top (z-[2]).
+  const deckSlots: Array<{
+    index: number;
+    role: "active" | "front-enter" | "back-reveal";
+  }> = [];
+
+  if (hasActivity) {
+    if (dragTargetIndex !== null && dragDir === -1) {
+      deckSlots.push({ index: dragTargetIndex, role: "back-reveal" });
+      deckSlots.push({ index: slide, role: "active" });
+    } else if (dragTargetIndex !== null && dragDir === 1) {
+      deckSlots.push({ index: slide, role: "active" });
+      deckSlots.push({ index: dragTargetIndex, role: "front-enter" });
+    } else {
+      deckSlots.push({ index: slide, role: "active" });
+    }
+  }
 
   const partyLabel = [partyInfo.symbol, partyInfo.name].join(" ");
   const year = wrapped.year;
-  const slideNumber = String(slide + 1).padStart(2, "0");
   const slideTotal = String(WRAPPED_SLIDE_COUNT).padStart(2, "0");
 
   return (
@@ -306,13 +479,13 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
             "sm:aspect-[9/16] sm:h-[min(100%,58rem)] sm:w-auto sm:max-w-[430px] sm:rounded-[2rem]",
             "sm:ring-2 sm:ring-white/15",
           )}
-          style={{ color: palette.text }}
+          style={{ backgroundColor: palette.canvas, color: palette.text }}
         >
-          <StageBackground palette={palette} />
-          <PaperGrain />
-
           {hasActivity ? null : (
-            <WrappedEmptyState palette={palette} partyName={party.name} year={year} />
+            <>
+              <PaperGrain />
+              <WrappedEmptyState palette={palette} partyName={party.name} year={year} />
+            </>
           )}
 
           <m.div
@@ -320,53 +493,52 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
               "absolute inset-0 touch-pan-y",
               hasActivity ? "cursor-pointer" : "hidden",
             )}
-            drag={hasActivity ? "x" : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.32}
-            dragMomentum={false}
-            onDragStart={() => {
-              didDragRef.current = true;
-              setIsHolding(true);
-            }}
-            onDragEnd={onDragEnd}
+            onPanStart={onPanStart}
+            onPan={onPan}
+            onPanEnd={onPanEnd}
             onTapStart={onTapStart}
             onTap={onTap}
             onTapCancel={() => setIsHolding(false)}
           >
-            <AnimatePresence custom={direction}>
-              {hasActivity ? (
-                <m.article
-                  key={slideId}
-                  aria-roledescription={t({
-                    comment: "Accessible role description for one Wrapped slide",
-                    message: "slide",
-                  })}
-                  aria-label={t`${slideNumber} of ${slideTotal}`}
-                  className="pt-safe-offset-20 pb-safe absolute inset-0 z-[1]"
-                  custom={direction}
-                  variants={slideVariants}
-                  initial={hasNavigated ? "enter" : "center"}
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.45, ease: WRAPPED_EASE_OUT }}
-                >
-                  <Slide
-                    wrapped={wrapped}
-                    card={card}
-                    format={format}
-                    party={{ ...party, symbol: partyInfo.symbol }}
-                    onReplay={replay}
-                    onShare={openShare}
-                  />
-                </m.article>
-              ) : null}
+            <AnimatePresence custom={transitionMeta} initial={false}>
+              {deckSlots.map((slot) => {
+                const slotSlideId = WRAPPED_SLIDE_IDS[slot.index];
+                const slotCard = cards[slot.index];
+                const SlotSlide = WRAPPED_SLIDE_COMPONENTS[slotSlideId];
+                const slotNumber = String(slot.index + 1).padStart(2, "0");
+
+                return (
+                  <PosterDeckCard
+                    key={slotSlideId}
+                    slideNumber={slotNumber}
+                    slideTotal={slideTotal}
+                    palette={slotCard.palette}
+                    role={slot.role}
+                    dragDir={dragDir}
+                    dragX={dragX}
+                    stageWidth={dragStageWidth}
+                    hasNavigated={hasNavigated}
+                    transitionMeta={transitionMeta}
+                    reduceMotion={Boolean(reduceMotion)}
+                  >
+                    <SlotSlide
+                      wrapped={wrapped}
+                      card={slotCard}
+                      format={format}
+                      party={{ ...party, symbol: partyInfo.symbol }}
+                      onReplay={replay}
+                      onShare={openShare}
+                    />
+                  </PosterDeckCard>
+                );
+              })}
             </AnimatePresence>
           </m.div>
 
           <m.div
             className="pointer-events-none absolute inset-x-0 top-0 z-10"
-            animate={{ opacity: isHolding ? 0 : 1 }}
-            transition={{ duration: 0.2, delay: isHolding ? 0.3 : 0 }}
+            animate={{ opacity: isHolding || isDragging ? 0 : 1 }}
+            transition={{ duration: 0.2, delay: isHolding && !isDragging ? 0.3 : 0 }}
           >
             <div className="pt-safe pointer-events-auto px-3">
               {hasActivity ? (
@@ -411,8 +583,8 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
           {hasActivity && slide < LAST_SLIDE ? (
             <m.div
               className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
-              animate={{ opacity: isHolding ? 0 : 1 }}
-              transition={{ duration: 0.2, delay: isHolding ? 0.3 : 0 }}
+              animate={{ opacity: isHolding || isDragging ? 0 : 1 }}
+              transition={{ duration: 0.2, delay: isHolding && !isDragging ? 0.3 : 0 }}
             >
               <div className="pb-safe pointer-events-auto flex items-center justify-center px-5 pt-3">
                 <Button
@@ -456,7 +628,233 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
   );
 }
 
-/** Ten outlined pills; the active one fills with a transform so it never touches layout. */
+/**
+ * One full-bleed opaque poster card inside the Wrapped deck.
+ *
+ * Each card owns its canvas color and grain, so dragging or transitioning slides an entire
+ * printed poster sheet rather than slicing shapes across a mismatched backdrop:
+ * - Forward: new poster glides in from the right edge over a receding, dimmed previous poster.
+ * - Backward: top poster peels off to the right, revealing the previous poster rising from depth.
+ * - Drag: tracks the finger 1:1 with the exact same deck geometry and hands off seamlessly on release.
+ */
+function PosterDeckCard({
+  children,
+  slideNumber,
+  slideTotal,
+  palette,
+  role,
+  dragDir,
+  dragX,
+  stageWidth,
+  hasNavigated,
+  transitionMeta,
+  reduceMotion,
+}: {
+  children: React.ReactNode;
+  slideNumber: string;
+  slideTotal: string;
+  palette: WrappedPalette;
+  role: "active" | "front-enter" | "back-reveal";
+  dragDir: -1 | 0 | 1;
+  dragX: MotionValue<number>;
+  stageWidth: number;
+  hasNavigated: boolean;
+  transitionMeta: SlideTransitionMeta;
+  reduceMotion: boolean;
+}) {
+  const width = Math.max(1, stageWidth);
+  const isFrontDuringDrag = role === "front-enter" || (role === "active" && dragDir === -1);
+  const isBackDuringDrag = role === "back-reveal" || (role === "active" && dragDir === 1);
+
+  // Inner drag motion: identity when idle (`dragDir === 0`), 1:1 finger tracking while dragging.
+  const innerX = useTransform(dragX, (latest) => {
+    if (reduceMotion) return 0;
+
+    if (role === "front-enter") return width + latest;
+
+    if (role === "back-reveal") return -width * DECK_PARALLAX + latest * DECK_PARALLAX;
+
+    // Active card
+    if (dragDir === 1) return latest * DECK_PARALLAX;
+
+    return latest;
+  });
+
+  const innerScale = useTransform(dragX, (latest) => {
+    if (reduceMotion) return 1;
+
+    if (role === "back-reveal") {
+      const progress = Math.min(1, Math.max(0, latest / width));
+
+      return DECK_BACK_SCALE + progress * (1 - DECK_BACK_SCALE);
+    }
+
+    if (role === "active" && dragDir === 1) {
+      const progress = Math.min(1, Math.max(0, -latest / width));
+
+      return 1 - progress * (1 - DECK_BACK_SCALE);
+    }
+
+    return 1;
+  });
+
+  const dragDimOpacity = useTransform(dragX, (latest) => {
+    if (reduceMotion) return 0;
+
+    if (role === "back-reveal") {
+      const progress = Math.min(1, Math.max(0, latest / width));
+
+      return (1 - progress) * DECK_DIM_MAX;
+    }
+
+    if (role === "active" && dragDir === 1) {
+      const progress = Math.min(1, Math.max(0, -latest / width));
+
+      return progress * DECK_DIM_MAX;
+    }
+
+    return 0;
+  });
+
+  const deckVariants = {
+    enter: ({ direction, instant }: SlideTransitionMeta) => {
+      if (instant) {
+        return { x: "0%", scale: 1, opacity: 1, zIndex: 2 };
+      }
+
+      if (reduceMotion) {
+        return { opacity: 0, x: "0%", scale: 1, zIndex: 2 };
+      }
+
+      return direction > 0
+        ? { x: "100%", scale: 1, opacity: 1, zIndex: 2 }
+        : { x: `${-DECK_PARALLAX * 100}%`, scale: DECK_BACK_SCALE, opacity: 1, zIndex: 1 };
+    },
+    center: {
+      x: "0%",
+      scale: 1,
+      opacity: 1,
+      zIndex: isFrontDuringDrag ? 2 : isBackDuringDrag ? 1 : 2,
+      transition: {
+        duration: transitionMeta.instant ? 0 : reduceMotion ? 0.2 : 0.42,
+        ease: WRAPPED_EASE_OUT,
+      },
+    },
+    exit: ({ direction, instant }: SlideTransitionMeta) => {
+      if (instant) {
+        return { opacity: 0, zIndex: 0, transition: { duration: 0 } };
+      }
+
+      if (reduceMotion) {
+        return { opacity: 0, zIndex: 1, transition: { duration: 0.2, ease: "easeOut" as const } };
+      }
+
+      return direction > 0
+        ? {
+            x: `${-DECK_PARALLAX * 100}%`,
+            scale: DECK_BACK_SCALE,
+            opacity: 1,
+            zIndex: 1,
+            transition: { duration: 0.42, ease: WRAPPED_EASE_OUT },
+          }
+        : {
+            x: "100%",
+            scale: 1,
+            opacity: 1,
+            zIndex: 3,
+            transition: { duration: 0.38, ease: WRAPPED_EASE_OUT },
+          };
+    },
+  };
+
+  const exitScrimVariants = {
+    enter: ({ direction, instant }: SlideTransitionMeta) => ({
+      opacity: !instant && !reduceMotion && direction < 0 ? DECK_DIM_MAX : 0,
+    }),
+    center: {
+      opacity: 0,
+      transition: {
+        duration: transitionMeta.instant ? 0 : reduceMotion ? 0 : 0.42,
+        ease: WRAPPED_EASE_OUT,
+      },
+    },
+    exit: ({ direction, instant }: SlideTransitionMeta) => ({
+      opacity: !instant && !reduceMotion && direction > 0 ? DECK_DIM_MAX : 0,
+      transition: {
+        duration: instant ? 0 : reduceMotion ? 0 : 0.42,
+        ease: WRAPPED_EASE_OUT,
+      },
+    }),
+  };
+
+  // Neighbor cards introduced mid-drag must start settled at their outer wrapper so `innerX` owns position.
+  const shouldAnimateEnter = role === "active" && hasNavigated && !transitionMeta.instant;
+
+  return (
+    <m.article
+      aria-roledescription={t({
+        comment: "Accessible role description for one Wrapped slide",
+        message: "slide",
+      })}
+      aria-label={t`${slideNumber} of ${slideTotal}`}
+      className="absolute inset-0"
+      custom={transitionMeta}
+      variants={deckVariants}
+      initial={shouldAnimateEnter ? "enter" : false}
+      animate="center"
+      exit="exit"
+      style={{
+        zIndex: isFrontDuringDrag ? 3 : isBackDuringDrag ? 1 : undefined,
+      }}
+    >
+      <m.div
+        className="relative size-full shadow-[-10px_0_28px_rgba(17,17,17,0.34)]"
+        style={{
+          x: innerX,
+          scale: innerScale,
+        }}
+      >
+        {/* Crisp printed leading edge: hidden outside stage at x=0, visible the instant a card slides. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-[3px] z-20 w-[3px]"
+          style={{ backgroundColor: ink }}
+        />
+
+        <div
+          className="pt-safe-offset-20 pb-safe relative size-full overflow-hidden"
+          style={{
+            backgroundColor: palette.canvas,
+            color: palette.text,
+          }}
+        >
+          <PaperGrain />
+          {children}
+
+          {/* Depth scrim for the card receding behind the sliding poster (tap/auto transitions). */}
+          <m.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20"
+            style={{ backgroundColor: ink }}
+            custom={transitionMeta}
+            variants={exitScrimVariants}
+          />
+
+          {/* Depth scrim during interactive drag (1:1 linked to dragX). */}
+          {isBackDuringDrag ? (
+            <m.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20"
+              style={{ backgroundColor: ink, opacity: dragDimOpacity }}
+            />
+          ) : null}
+        </div>
+      </m.div>
+    </m.article>
+  );
+}
+
+/** Outlined progress pills; the active one fills with a transform so it never touches layout. */
 function StoryProgress({
   slide,
   progress,
@@ -484,19 +882,6 @@ function StoryProgress({
         </div>
       ))}
     </div>
-  );
-}
-
-/** The slide's flat canvas ink, crossfaded so color changes never slide with the content. */
-function StageBackground({ palette }: { palette: WrappedPalette }) {
-  return (
-    <m.div
-      aria-hidden="true"
-      className="absolute inset-0 -z-10"
-      initial={false}
-      animate={{ backgroundColor: palette.canvas }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-    />
   );
 }
 
@@ -556,7 +941,7 @@ function WrappedEmptyState({
         <Squiggle
           color={vermilion}
           thickness={16}
-          className="top-[62%] -left-6 h-16 w-[115%] -rotate-6"
+          className="top-[62%] -left-[12%] h-16 w-[124%] -rotate-6"
         />
         <SpinBurst color={pink} points={12} className="-right-10 bottom-[10%] size-40" />
         <SpinBurst color={cobalt} points={16} className="bottom-[22%] -left-10 size-28" />

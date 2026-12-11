@@ -178,7 +178,7 @@ msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} per 1 {currency}"
 
 #. Title of a shared Wrapped image: party label and year
-#: src/components/wrapped/PartyWrappedView.tsx:303
+#: src/components/wrapped/PartyWrappedView.tsx:476
 #: src/components/wrapped/wrappedContent.ts:206
 msgid "{partyLabel} · {year} Wrapped"
 msgstr "{partyLabel} · {year} Wrapped"
@@ -257,7 +257,7 @@ msgstr "{settledCount, plural, one {# debt settled ✓} other {# debts settled �
 msgid "{settledCount, plural, one {# debt settled} other {# debts settled}}"
 msgstr "{settledCount, plural, one {# debt settled} other {# debts settled}}"
 
-#: src/components/wrapped/PartyWrappedView.tsx:344
+#: src/components/wrapped/PartyWrappedView.tsx:799
 msgid "{slideNumber} of {slideTotal}"
 msgstr "{slideNumber} of {slideTotal}"
 
@@ -317,7 +317,7 @@ msgstr "{year} settled ✓"
 #. Banner on the stats screen opening the year-in-review story
 #. Wrapped cover eyebrow
 #: src/components/PartyStatsView.tsx:468
-#: src/components/wrapped/PartyWrappedView.tsx:566
+#: src/components/wrapped/PartyWrappedView.tsx:951
 #: src/components/wrapped/wrappedContent.ts:258
 msgid "{year} Wrapped"
 msgstr "{year} Wrapped"
@@ -495,7 +495,7 @@ msgstr "A quiet year for the group"
 msgid "A solo mission this year"
 msgstr "A solo mission this year"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:59
+#: src/components/wrapped/WrappedShareSheet.tsx:66
 msgid "A story-sized image, ready for your group chat."
 msgstr "A story-sized image, ready for your group chat."
 
@@ -894,7 +894,7 @@ msgstr "Back to settings"
 msgid "Back to sign in"
 msgstr "Back to sign in"
 
-#: src/components/wrapped/PartyWrappedView.tsx:586
+#: src/components/wrapped/PartyWrappedView.tsx:971
 msgid "Back to the group"
 msgstr "Back to the group"
 
@@ -1118,7 +1118,7 @@ msgstr "Cancellation normally takes effect at the end of the current paid billin
 msgid "Cape Verdean Escudo"
 msgstr "Cape Verdean Escudo"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:177
+#: src/components/wrapped/WrappedShareSheet.tsx:237
 msgid "Caption copied"
 msgstr "Caption copied"
 
@@ -1253,7 +1253,7 @@ msgid "Clear search"
 msgstr "Clear search"
 
 #: src/components/RouteQRScanner.tsx:72
-#: src/components/wrapped/PartyWrappedView.tsx:403
+#: src/components/wrapped/PartyWrappedView.tsx:575
 msgid "Close"
 msgstr "Close"
 
@@ -1439,7 +1439,7 @@ msgstr "Converted amount ({partyCurrency})"
 msgid "Copy {methodName} details"
 msgstr "Copy {methodName} details"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:236
+#: src/components/wrapped/WrappedShareSheet.tsx:335
 msgid "Copy caption"
 msgstr "Copy caption"
 
@@ -1519,6 +1519,10 @@ msgstr "Could not create the party"
 #: src/components/CloudSyncSettingsView.tsx:727
 msgid "Could not delete account"
 msgstr "Could not delete account"
+
+#: src/components/wrapped/WrappedShareSheet.tsx:299
+msgid "Could not generate the preview image. You can retry or copy the caption."
+msgstr "Could not generate the preview image. You can retry or copy the caption."
 
 #. Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.
 #: src/models/migration.ts:65
@@ -2541,6 +2545,17 @@ msgstr "If the Service is discontinued, we will provide notice and any remedy re
 msgid "If you have questions about these Terms, please contact us:"
 msgstr "If you have questions about these Terms, please contact us:"
 
+#: src/components/wrapped/WrappedShareSheet.tsx:184
+#: src/components/wrapped/WrappedShareSheet.tsx:223
+#: src/components/wrapped/WrappedShareSheet.tsx:273
+msgid "Image downloaded"
+msgstr "Image downloaded"
+
+#. Toast after the Wrapped image downloaded and its caption was copied
+#: src/components/wrapped/WrappedShareSheet.tsx:180
+msgid "Image downloaded and caption copied"
+msgstr "Image downloaded and caption copied"
+
 #: src/components/AvatarPicker.tsx:59
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
@@ -3142,7 +3157,7 @@ msgstr "Next"
 msgid "Next round: {nextPayerName}"
 msgstr "Next round: {nextPayerName}"
 
-#: src/components/wrapped/PartyWrappedView.tsx:438
+#: src/components/wrapped/PartyWrappedView.tsx:610
 msgid "Next slide"
 msgstr "Next slide"
 
@@ -3302,7 +3317,7 @@ msgstr "Not set up"
 msgid "Not signed in"
 msgstr "Not signed in"
 
-#: src/components/wrapped/PartyWrappedView.tsx:573
+#: src/components/wrapped/PartyWrappedView.tsx:958
 msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 msgstr "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 
@@ -3778,7 +3793,7 @@ msgstr "Password updated"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 
-#: src/components/wrapped/PartyWrappedView.tsx:395
+#: src/components/wrapped/PartyWrappedView.tsx:567
 msgid "Pause"
 msgstr "Pause"
 
@@ -3897,7 +3912,7 @@ msgstr "Pinned parties stay on top, then the rest follow your latest activity."
 msgid "Platinum (troy ounce)"
 msgstr "Platinum (troy ounce)"
 
-#: src/components/wrapped/PartyWrappedView.tsx:395
+#: src/components/wrapped/PartyWrappedView.tsx:567
 msgid "Play"
 msgstr "Play"
 
@@ -4018,7 +4033,7 @@ msgstr "Preview payment link"
 msgid "Previous"
 msgstr "Previous"
 
-#: src/components/wrapped/PartyWrappedView.tsx:290
+#: src/components/wrapped/PartyWrappedView.tsx:463
 msgid "Previous slide"
 msgstr "Previous slide"
 
@@ -4151,7 +4166,7 @@ msgstr "Remove payment method"
 msgid "Remove photo"
 msgstr "Remove photo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2023
+#: src/components/wrapped/WrappedSlides.tsx:2018
 msgid "Replay"
 msgstr "Replay"
 
@@ -4298,13 +4313,23 @@ msgstr "Saudi Riyal"
 msgid "Save"
 msgstr "Save"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:233
+#: src/components/wrapped/WrappedShareSheet.tsx:276
 msgid "Save image"
 msgstr "Save image"
 
 #: src/routes/settings.tsx:653
 msgid "Save to cloud"
 msgstr "Save to cloud"
+
+#. Toast after saving a Wrapped image into the phone's photo gallery
+#: src/components/wrapped/WrappedShareSheet.tsx:219
+#: src/components/wrapped/WrappedShareSheet.tsx:271
+msgid "Saved to Photos"
+msgstr "Saved to Photos"
+
+#: src/components/wrapped/WrappedShareSheet.tsx:268
+msgid "Saving…"
+msgstr "Saving…"
 
 #: src/components/RouteQRScanner.tsx:78
 #: src/routes/join.tsx:137
@@ -4421,11 +4446,11 @@ msgstr "Settled in"
 msgid "Seychellois Rupee"
 msgstr "Seychellois Rupee"
 
-#: src/components/wrapped/PartyWrappedView.tsx:427
+#: src/components/wrapped/PartyWrappedView.tsx:599
 msgid "Share"
 msgstr "Share"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:227
+#: src/components/wrapped/WrappedShareSheet.tsx:322
 msgid "Share image"
 msgstr "Share image"
 
@@ -4435,7 +4460,7 @@ msgstr "Share image"
 msgid "Share party"
 msgstr "Share party"
 
-#: src/components/wrapped/WrappedSlides.tsx:2013
+#: src/components/wrapped/WrappedSlides.tsx:2008
 msgid "Share receipt"
 msgstr "Share receipt"
 
@@ -4443,7 +4468,7 @@ msgstr "Share receipt"
 msgid "Share the party link so others can join."
 msgstr "Share the party link so others can join."
 
-#: src/components/wrapped/WrappedShareSheet.tsx:56
+#: src/components/wrapped/WrappedShareSheet.tsx:63
 msgid "Share this slide"
 msgstr "Share this slide"
 
@@ -4633,7 +4658,7 @@ msgid "Skip this picker next time"
 msgstr "Skip this picker next time"
 
 #. Accessible role description for one Wrapped slide
-#: src/components/wrapped/PartyWrappedView.tsx:340
+#: src/components/wrapped/PartyWrappedView.tsx:795
 msgid "slide"
 msgstr "slide"
 
@@ -4760,7 +4785,7 @@ msgid "Stop trizum cloud on this device"
 msgstr "Stop trizum cloud on this device"
 
 #. Accessible role description for the Wrapped story
-#: src/components/wrapped/PartyWrappedView.tsx:299
+#: src/components/wrapped/PartyWrappedView.tsx:472
 msgid "story"
 msgstr "story"
 
@@ -4903,7 +4928,7 @@ msgstr "Tap to copy the phone number and pay through Bizum using your bank app."
 msgid "Tap to open {methodName} and pay."
 msgstr "Tap to open {methodName} and pay."
 
-#: src/components/wrapped/WrappedSlides.tsx:296
+#: src/components/wrapped/WrappedSlides.tsx:295
 msgid "Tap to start"
 msgstr "Tap to start"
 
@@ -4985,7 +5010,7 @@ msgstr "The big one: {highestName} · {highestAmount}"
 msgid "The Bizum phone number must be 20 characters or fewer."
 msgstr "The Bizum phone number must be 20 characters or fewer."
 
-#: src/components/wrapped/WrappedShareSheet.tsx:179
+#: src/components/wrapped/WrappedShareSheet.tsx:239
 msgid "The caption could not be copied"
 msgstr "The caption could not be copied"
 
@@ -5018,7 +5043,11 @@ msgstr "The group peaked in {peakGroupMonthName}"
 msgid "The group's bank"
 msgstr "The group's bank"
 
-#: src/components/wrapped/WrappedShareSheet.tsx:163
+#: src/components/wrapped/WrappedShareSheet.tsx:231
+msgid "The image could not be saved."
+msgstr "The image could not be saved."
+
+#: src/components/wrapped/WrappedShareSheet.tsx:196
 msgid "The image could not be shared. Try saving it instead."
 msgstr "The image could not be shared. Try saving it instead."
 
@@ -5385,6 +5414,7 @@ msgid "trizum will open Google so you can add it as a sign-in method for this ac
 msgstr "trizum will open Google so you can add it as a sign-in method for this account."
 
 #: src/components/PremiumPaywall.tsx:204
+#: src/components/wrapped/WrappedShareSheet.tsx:304
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:285
 msgid "Try again"
 msgstr "Try again"
@@ -5972,7 +6002,7 @@ msgstr "You're now seeing the party as {0}"
 msgid "You're now seeing the party as {participantName}"
 msgstr "You're now seeing the party as {participantName}"
 
-#: src/components/wrapped/PartyWrappedView.tsx:569
+#: src/components/wrapped/PartyWrappedView.tsx:954
 msgid "Your {year} story starts with one expense"
 msgstr "Your {year} story starts with one expense"
 

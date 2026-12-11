@@ -1,4 +1,11 @@
+import { Capacitor } from "@capacitor/core";
+import { Share } from "@capacitor/share";
 import { domToBlob } from "modern-screenshot";
+import {
+  isNativeMediaShareAvailable,
+  saveImageToNativeGallery,
+  writeNativeShareImage,
+} from "./nativeMediaShare.ts";
 
 /**
  * Shared palettes, data contracts, geometry helpers, and DOM-to-PNG export for Wrapped.
@@ -81,7 +88,7 @@ export const WRAPPED_TICKER_ANGLE = -10;
 /** Band metrics as fractions of the stage width. */
 export const WRAPPED_TICKER_METRICS = {
   /** The band overhangs the stage on both sides so its ends never show when rotated. */
-  overhang: 0.15,
+  overhang: 0.22,
   toneHeight: 0.072,
   ruledHeight: 0.092,
   fontSize: 0.044,
@@ -634,10 +641,42 @@ function nextFrame() {
   });
 }
 
+async function waitForImages(root: HTMLElement, timeoutMs = 1500) {
+  const images = Array.from(root.querySelectorAll("img"));
+
+  if (images.length === 0) return;
+
+  const waitAll = Promise.all(
+    images.map(async (img) => {
+      if (!img.complete) {
+        await new Promise<void>((resolve) => {
+          const finish = () => resolve();
+
+          img.addEventListener("load", finish, { once: true });
+          img.addEventListener("error", finish, { once: true });
+        });
+      }
+
+      try {
+        await img.decode();
+      } catch {
+        // Ignore decode errors; screenshot capture will still proceed with available pixels.
+      }
+    }),
+  );
+
+  await Promise.race([
+    waitAll,
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, timeoutMs);
+    }),
+  ]);
+}
+
 /**
  * Captures a rendered `WrappedShareStage` DOM node (`405×720`) into a crisp `1080×1920` PNG
- * Blob using `modern-screenshot`. Waits for fonts and two layout frames so `useFitText`,
- * `TicketStub`, and `Halftone` SVG paths finish measuring before rasterization.
+ * Blob using `modern-screenshot`. Waits for fonts, descendant images, and two layout frames
+ * so `useFitText`, `TicketStub`, and `Halftone` SVG paths finish measuring before rasterization.
  */
 export async function captureWrappedShareElement(
   element: HTMLElement,
@@ -651,10 +690,11 @@ export async function captureWrappedShareElement(
     }
   }
 
+  await waitForImages(element);
   await nextFrame();
   await nextFrame();
 
-  return domToBlob(element, {
+  const blob = await domToBlob(element, {
     width: WRAPPED_STAGE_WIDTH,
     height: WRAPPED_STAGE_HEIGHT,
     scale: WRAPPED_CARD_WIDTH / WRAPPED_STAGE_WIDTH,
@@ -679,6 +719,12 @@ export async function captureWrappedShareElement(
       }
     },
   });
+
+  if (!blob || blob.size === 0) {
+    throw new Error("Captured Wrapped image was empty");
+  }
+
+  return blob;
 }
 
 export function getWrappedShareFileName(partyName: string, slideId: WrappedSlideId, year: number) {
@@ -696,27 +742,90 @@ export function getWrappedShareFileName(partyName: string, slideId: WrappedSlide
 
 export type WrappedShareOutcome = "shared" | "cancelled" | "downloaded";
 
-/** Uses the native share sheet with the image when it can, or downloads the PNG. */
-export async function shareWrappedImage({
-  blob,
-  fileName,
-  title,
-  text,
-}: {
-  blob: Blob;
-  fileName: string;
-  title: string;
-  text: string;
-}): Promise<WrappedShareOutcome> {
-  const file = new File([blob], fileName, { type: "image/png" });
+export type WrappedSaveOutcome = "saved-to-photos" | "downloaded";
 
-  if (navigator.canShare?.({ files: [file] })) {
+export interface WrappedSharePlatformDeps {
+  isNativePlatform: () => boolean;
+  isNativeMediaShareAvailable: () => boolean;
+  writeNativeShareImage: (blob: Blob, fileName: string) => Promise<string>;
+  saveImageToNativeGallery: (blob: Blob, fileName: string) => Promise<void>;
+  nativeShare: (options: {
+    title: string;
+    text: string;
+    files: string[];
+    dialogTitle: string;
+  }) => Promise<void>;
+  webShare: {
+    canShare?: (data?: ShareData) => boolean;
+    share?: (data?: ShareData) => Promise<void>;
+  } | null;
+  download: (blob: Blob, fileName: string) => void;
+}
+
+function getDefaultSharePlatformDeps(): WrappedSharePlatformDeps {
+  return {
+    isNativePlatform: () => Capacitor.isNativePlatform(),
+    isNativeMediaShareAvailable,
+    writeNativeShareImage,
+    saveImageToNativeGallery,
+    nativeShare: async (options) => {
+      await Share.share(options);
+    },
+    webShare: typeof navigator === "undefined" ? null : navigator,
+    download: downloadWrappedImage,
+  };
+}
+
+function isCancellationError(error: Error | null): boolean {
+  if (!error) return false;
+
+  if (error.name === "AbortError") return true;
+
+  const message = error.message.toLowerCase();
+
+  return message.includes("cancel") || message.includes("dismissed");
+}
+
+/**
+ * Shares a rendered Wrapped PNG using the platform's native share sheet:
+ * - Capacitor native (Android/iOS): writes a temporary cache file and invokes `@capacitor/share`.
+ * - Web: uses the Web Share API (`navigator.share`) when file sharing is supported.
+ * - Desktop web fallback: downloads the PNG so the user can attach it manually.
+ */
+export async function shareWrappedImage(
+  {
+    blob,
+    fileName,
+    title,
+    text,
+  }: {
+    blob: Blob;
+    fileName: string;
+    title: string;
+    text: string;
+  },
+  overrides?: Partial<WrappedSharePlatformDeps>,
+): Promise<WrappedShareOutcome> {
+  const deps = { ...getDefaultSharePlatformDeps(), ...overrides };
+
+  if (deps.isNativePlatform()) {
+    if (!deps.isNativeMediaShareAvailable()) {
+      throw new Error("Native media sharing is unavailable in this app build");
+    }
+
+    const fileUri = await deps.writeNativeShareImage(blob, fileName);
+
     try {
-      await navigator.share({ files: [file], title, text });
+      await deps.nativeShare({
+        title,
+        text,
+        files: [fileUri],
+        dialogTitle: title,
+      });
 
       return "shared";
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (isCancellationError(error instanceof Error ? error : null)) {
         return "cancelled";
       }
 
@@ -724,7 +833,55 @@ export async function shareWrappedImage({
     }
   }
 
-  downloadWrappedImage(blob, fileName);
+  const file = new File([blob], fileName, { type: "image/png" });
+
+  if (deps.webShare?.canShare?.({ files: [file] }) && deps.webShare.share) {
+    try {
+      await deps.webShare.share({ files: [file], title, text });
+
+      return "shared";
+    } catch (error) {
+      if (isCancellationError(error instanceof Error ? error : null)) {
+        return "cancelled";
+      }
+
+      throw error;
+    }
+  }
+
+  deps.download(blob, fileName);
+
+  return "downloaded";
+}
+
+/**
+ * Saves a rendered Wrapped PNG to the device:
+ * - Capacitor native (Android/iOS): saves directly to the system Photos/Gallery (`Pictures/trizum` on Android, Photos on iOS).
+ * - Web: triggers a browser file download.
+ */
+export async function saveWrappedImage(
+  {
+    blob,
+    fileName,
+  }: {
+    blob: Blob;
+    fileName: string;
+  },
+  overrides?: Partial<WrappedSharePlatformDeps>,
+): Promise<WrappedSaveOutcome> {
+  const deps = { ...getDefaultSharePlatformDeps(), ...overrides };
+
+  if (deps.isNativePlatform()) {
+    if (!deps.isNativeMediaShareAvailable()) {
+      throw new Error("Native gallery saving is unavailable in this app build");
+    }
+
+    await deps.saveImageToNativeGallery(blob, fileName);
+
+    return "saved-to-photos";
+  }
+
+  deps.download(blob, fileName);
 
   return "downloaded";
 }
