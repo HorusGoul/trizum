@@ -851,21 +851,27 @@ function parseHalftoneOrigin(origin: string): [number, number] {
   return [toFraction(tokens[0], 1), toFraction(tokens[1], 0)];
 }
 
-/** Builds a single SVG path of shrinking screenprint halftone dots, matching `drawHalftone`. */
+/**
+ * Builds a single SVG path of shrinking screenprint halftone dots whose radius tapers smoothly to
+ * zero before every open edge of the box (never chopping off large dots in a flat rectangle).
+ */
 function buildHalftoneDotsPath(width: number, height: number, step: number, origin: string) {
   const [oxFrac, oyFrac] = parseHalftoneOrigin(origin);
   const ox = width * oxFrac;
   const oy = height * oyFrac;
-  const reach = Math.hypot(width, height);
+  const rx = Math.max(1, oxFrac === 0 || oxFrac === 1 ? width : Math.max(ox, width - ox));
+  const ry = Math.max(1, oyFrac === 0 || oyFrac === 1 ? height : Math.max(oy, height - oy));
   const parts: string[] = [];
 
   for (let row = 0; row * step < height + step; row++) {
     for (let col = 0; col * step < width + step; col++) {
       const cx = col * step + (row % 2 ? step / 2 : 0);
       const cy = row * step;
-      const r = (step / 2.3) * (1 - Math.hypot(cx - ox, cy - oy) / reach);
+      const t = Math.hypot((cx - ox) / rx, (cy - oy) / ry);
+      const falloff = Math.max(0, 1 - t);
+      const r = (step / 2.2) * falloff;
 
-      if (r < 0.6) continue;
+      if (r < 0.45) continue;
 
       const d = (r * 2).toFixed(2);
       const rFixed = r.toFixed(2);
@@ -879,14 +885,17 @@ function buildHalftoneDotsPath(width: number, height: number, step: number, orig
   return parts.join("");
 }
 
-/** True screenprint halftone dots whose radius shrinks away from `origin`, matching Canvas. */
+/** True screenprint halftone dots whose radius shrinks smoothly away from `origin`. */
 export function Halftone({
   color,
+  fadeColor,
   className,
   origin = "100% 0%",
   dot = 10,
 }: {
   color: string;
+  /** Optional canvas color gradient painted under the dots so backdrop motifs dissolve behind them. */
+  fadeColor?: string;
   className?: string;
   /** Where the dots are largest, as a CSS position. */
   origin?: string;
@@ -922,8 +931,20 @@ export function Halftone({
     return () => observer.disconnect();
   }, [dot, origin]);
 
+  let fadeStyle: CSSProperties | undefined;
+
+  if (fadeColor) {
+    const [oxFrac, oyFrac] = parseHalftoneOrigin(origin);
+    const rxPct = oxFrac === 0 || oxFrac === 1 ? 100 : Math.max(oxFrac, 1 - oxFrac) * 100;
+    const ryPct = oyFrac === 0 || oyFrac === 1 ? 100 : Math.max(oyFrac, 1 - oyFrac) * 100;
+
+    fadeStyle = {
+      backgroundImage: `radial-gradient(ellipse ${rxPct}% ${ryPct}% at ${origin}, ${fadeColor} 0%, ${withAlpha(fadeColor, 0.96)} 32%, ${withAlpha(fadeColor, 0.72)} 58%, ${withAlpha(fadeColor, 0)} 96%)`,
+    };
+  }
+
   return (
-    <div ref={boxRef} className={cn("absolute overflow-hidden", className)}>
+    <div ref={boxRef} className={cn("absolute overflow-hidden", className)} style={fadeStyle}>
       <svg ref={svgRef} aria-hidden="true" className="block size-full">
         <path ref={pathRef} fill={color} />
       </svg>

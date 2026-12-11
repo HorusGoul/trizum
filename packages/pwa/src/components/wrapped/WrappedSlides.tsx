@@ -425,8 +425,20 @@ export function UserMonthsSlide({ card }: WrappedSlideProps) {
         ) : (
           <ExpenseLedgerGrid items={visual.tickers} />
         )}
-        <Halftone color={ink} origin="100% 0%" dot={9} className="top-0 right-0 h-[28%] w-[60%]" />
-        <Halftone color={ink} origin="0% 100%" dot={9} className="bottom-0 left-0 h-1/4 w-1/2" />
+        <Halftone
+          color={ink}
+          fadeColor={card.palette.canvas}
+          origin="100% 0%"
+          dot={9}
+          className="top-0 right-0 h-[32%] w-[68%]"
+        />
+        <Halftone
+          color={ink}
+          fadeColor={card.palette.canvas}
+          origin="0% 100%"
+          dot={9}
+          className="bottom-0 left-0 h-[28%] w-[58%]"
+        />
       </PosterLayer>
 
       <SlideFrame>
@@ -492,21 +504,13 @@ export function GroupMonthsSlide({ card, party }: WrappedSlideProps) {
     <>
       <PosterLayer>
         <ExpenseReceiptBackdrop items={visual.tickers} />
-        {/* Soft feathered blur + cobalt wash directly behind the bottom-left halftone dots */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backdropFilter: "blur(6px)",
-            WebkitBackdropFilter: "blur(6px)",
-            maskImage:
-              "radial-gradient(ellipse 75% 42% at 0% 100%, black 0%, black 48%, transparent 82%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 75% 42% at 0% 100%, black 0%, black 48%, transparent 82%)",
-            background:
-              "radial-gradient(ellipse 70% 38% at 0% 100%, rgba(38, 72, 255, 0.42) 0%, transparent 78%)",
-          }}
+        <Halftone
+          color={ink}
+          fadeColor={cobalt}
+          origin="0% 100%"
+          dot={10}
+          className="bottom-0 left-0 h-[38%] w-[74%]"
         />
-        <Halftone color={ink} origin="0% 100%" dot={10} className="bottom-0 left-0 h-1/3 w-2/3" />
       </PosterLayer>
 
       <SlideFrame>
@@ -1166,7 +1170,7 @@ export function ChronotypeSlide({ wrapped, card }: WrappedSlideProps) {
               color={cobalt}
               origin="50% 100%"
               dot={11}
-              className="inset-x-0 bottom-0 h-[37%]"
+              className="-inset-x-[22%] bottom-0 h-[44%]"
             />
             <SpinBurst color={lime} points={10} className="top-[38%] -left-10 size-24" />
             <SpinBurst
