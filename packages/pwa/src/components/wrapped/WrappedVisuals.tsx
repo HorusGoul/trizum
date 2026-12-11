@@ -1791,8 +1791,8 @@ const DIAL = 300;
 const DIAL_CENTER = DIAL / 2;
 const DIAL_RADIUS = 136;
 const DIAL_INNER = 26;
-const DIAL_LABEL = DIAL_RADIUS - 18;
-const DIAL_SPOKE_MAX = DIAL_LABEL - DIAL_INNER - 24;
+const DIAL_LABEL = DIAL_RADIUS - 23;
+const DIAL_SPOKE_MAX = DIAL_LABEL - DIAL_INNER - 20;
 
 /**
  * A 24-hour clock dial: radial activity bars sit inside a precision 24-hour tick ring, while a

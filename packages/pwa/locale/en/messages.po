@@ -4267,7 +4267,7 @@ msgstr "Remove payment method"
 msgid "Remove photo"
 msgstr "Remove photo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2332
+#: src/components/wrapped/WrappedSlides.tsx:2347
 msgid "Replay"
 msgstr "Replay"
 
@@ -4561,7 +4561,7 @@ msgstr "Share image"
 msgid "Share party"
 msgstr "Share party"
 
-#: src/components/wrapped/WrappedSlides.tsx:2322
+#: src/components/wrapped/WrappedSlides.tsx:2337
 msgid "Share receipt"
 msgstr "Share receipt"
 

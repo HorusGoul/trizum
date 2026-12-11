@@ -1009,7 +1009,7 @@ export function BankerSlide({ wrapped, card, format, party }: WrappedSlideProps)
                 <InkStamp
                   tilt={10}
                   delay={0.95}
-                  className="absolute -top-5 right-1 max-w-[60%] text-base"
+                  className="absolute -top-5 right-5 max-w-[60%] text-base"
                 >
                   {visual.stamp}
                 </InkStamp>
@@ -1109,6 +1109,20 @@ export function WeekdaysSlide({ card }: WrappedSlideProps) {
     <>
       <PosterLayer>
         <WrappedTickerBands items={visual.tickers} bands={WRAPPED_TICKER_BANDS.weekdays} />
+        <Halftone
+          color={ink}
+          fadeColor={cobalt}
+          origin="100% 0%"
+          dot={10}
+          className="top-0 right-0 h-[32%] w-[66%]"
+        />
+        <Halftone
+          color={ink}
+          fadeColor={cobalt}
+          origin="0% 100%"
+          dot={10}
+          className="bottom-0 left-0 h-[32%] w-[66%]"
+        />
       </PosterLayer>
 
       <SlideFrame>
@@ -1125,7 +1139,7 @@ export function WeekdaysSlide({ card }: WrappedSlideProps) {
               key: index,
               label: bar.label,
               value: bar.value,
-              fill: bar.tone === "peak" ? lime : index % 2 === 0 ? paper : pink,
+              fill: bar.tone === "peak" ? lime : paper,
               badge:
                 bar.tone === "peak" && visual.sticker ? (
                   <StarburstSticker color={pink} size={78} tilt={-10} delay={1.05} fontScale={0.28}>
@@ -1372,6 +1386,7 @@ export function BalancesSlide({ wrapped, card, party }: WrappedSlideProps) {
             shadow={false}
             maxLines={2}
             size="text-[min(10cqw,5.2cqh)]"
+            className="pr-12"
           >
             {visual.positive.label}
           </PosterHeadline>
@@ -2286,7 +2301,7 @@ export function SummarySlide({
             <InkStamp
               tilt={-12}
               delay={1.1}
-              className="absolute bottom-[4.75rem] -left-3 max-w-[70%] text-base"
+              className="absolute bottom-[3.3rem] -left-3 max-w-[70%] bg-[#F6F2E9]/95 text-base"
             >
               {visual.stamp}
             </InkStamp>
