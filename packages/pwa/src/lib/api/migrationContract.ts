@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isCurrencyCode, type CurrencyCode } from "../money";
+import { expenseTransferKinds } from "../../models/expenseTransferKind";
 
 export const migrationParticipantSchema = z.object({
   avatarId: z.string().nullable().optional(),
@@ -34,16 +35,24 @@ export const originalExpenseAmountSchema = z.object({
     .transform((value) => value as CurrencyCode),
 });
 
-export const migrationExpenseSchema = z.object({
-  isTransfer: z.boolean().optional(),
-  originalAmount: originalExpenseAmountSchema.optional(),
-  exchangeRate: z.number().positive().optional(),
-  name: z.string(),
-  paidAt: z.iso.datetime(),
-  paidBy: z.record(z.string(), z.number()),
-  photos: z.array(z.string()),
-  shares: z.record(z.string(), migrationExpenseShareSchema),
-});
+export const expenseTransferKindSchema = z.enum(expenseTransferKinds);
+
+export const migrationExpenseSchema = z
+  .object({
+    isTransfer: z.boolean().optional(),
+    transferKind: expenseTransferKindSchema.optional(),
+    originalAmount: originalExpenseAmountSchema.optional(),
+    exchangeRate: z.number().positive().optional(),
+    name: z.string(),
+    paidAt: z.iso.datetime(),
+    paidBy: z.record(z.string(), z.number()),
+    photos: z.array(z.string()),
+    shares: z.record(z.string(), migrationExpenseShareSchema),
+  })
+  .refine((expense) => expense.transferKind === undefined || expense.isTransfer === true, {
+    message: "transferKind requires isTransfer to be true",
+    path: ["transferKind"],
+  });
 
 // SAFETY: The preceding refine has validated this string against the supported currency codes.
 export const migrationDataSchema = z.object({

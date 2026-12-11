@@ -1,9 +1,13 @@
 import { describe, test, expect } from "vite-plus/test";
 import {
+  applyExpenseDiff,
   calculateBalancesByParticipant,
+  calculateExpenseHash,
   createExpenseId,
+  createSettlementExpense,
   exportIntoInput,
   findExpenseById,
+  getExpenseTransferFields,
   getImpactOnBalanceForUser,
   getExpenseUnitShares,
   type Expense,
@@ -497,6 +501,134 @@ describe("calculateBalancesByParticipant", () => {
     expect(balances.bob.stats.balance).toBe(-3);
     expect(balances.alice.stats.diffs.bob.diffUnsplitted).toBe(3);
     expect(balances.bob.stats.diffs.alice.diffUnsplitted).toBe(-3);
+  });
+});
+
+describe("transferKind hashing, diffing, and helpers", () => {
+  test("preserves legacy hashes when transferKind is absent and distinguishes each transferKind", () => {
+    const base: Expense = {
+      id: "01J00000000000000000000000:chunk-fixed",
+      name: "Paid debt to Bob",
+      paidAt: new Date("2026-01-15T10:30:00.000Z"),
+      paidBy: { alice: 2500 },
+      shares: { bob: { type: "divide", value: 1 } },
+      photos: [],
+      __hash: "",
+    };
+
+    const legacyTransfer: Expense = {
+      ...base,
+      isTransfer: true,
+    };
+
+    const settlement: Expense = {
+      ...legacyTransfer,
+      transferKind: "settlement",
+    };
+
+    const crossGroupOut: Expense = {
+      ...legacyTransfer,
+      transferKind: "cross-group-out",
+    };
+
+    const crossGroupIn: Expense = {
+      ...legacyTransfer,
+      transferKind: "cross-group-in",
+    };
+
+    // Pinned pre-change MD5 digest for this fixed fixture without transferKind.
+    expect(calculateExpenseHash(base)).toBe("76debc4d5b10072d9cfd2b64557e14f6");
+    expect(calculateExpenseHash(legacyTransfer)).toBe("76debc4d5b10072d9cfd2b64557e14f6");
+    expect(calculateExpenseHash(settlement)).not.toBe(calculateExpenseHash(legacyTransfer));
+    expect(calculateExpenseHash(crossGroupOut)).not.toBe(calculateExpenseHash(settlement));
+    expect(calculateExpenseHash(crossGroupIn)).not.toBe(calculateExpenseHash(crossGroupOut));
+    expect(calculateExpenseHash(crossGroupIn)).not.toBe(calculateExpenseHash(settlement));
+  });
+
+  test("applies transferKind additions, updates, preservation, and removals via applyExpenseDiff", () => {
+    const base = createExpense({
+      paidBy: { alice: 2500 },
+      shares: { bob: { type: "divide", value: 1 } },
+    });
+
+    const withSettlement: Expense = {
+      ...base,
+      isTransfer: true,
+      transferKind: "settlement",
+    };
+
+    applyExpenseDiff(base, withSettlement);
+    expect(base.isTransfer).toBe(true);
+    expect(base.transferKind).toBe("settlement");
+
+    applyExpenseDiff(base, {
+      ...base,
+      name: "Renamed settlement",
+    });
+    expect(base.name).toBe("Renamed settlement");
+    expect(base.isTransfer).toBe(true);
+    expect(base.transferKind).toBe("settlement");
+
+    applyExpenseDiff(base, {
+      ...base,
+      transferKind: "cross-group-out",
+    });
+    expect(base.transferKind).toBe("cross-group-out");
+
+    applyExpenseDiff(base, {
+      ...base,
+      transferKind: undefined,
+    });
+    expect(Object.hasOwn(base, "transferKind")).toBe(false);
+    expect(base.isTransfer).toBe(true);
+
+    expect(() =>
+      applyExpenseDiff(base, {
+        ...base,
+        isTransfer: false,
+        transferKind: "cross-group-out",
+      }),
+    ).toThrow("transferKind requires isTransfer to be true");
+    expect(base.isTransfer).toBe(true);
+    expect(Object.hasOwn(base, "transferKind")).toBe(false);
+  });
+
+  test("omits unset transfer fields rather than producing undefined keys", () => {
+    expect(getExpenseTransferFields({})).toStrictEqual({});
+    expect(
+      getExpenseTransferFields({ isTransfer: undefined, transferKind: undefined }),
+    ).toStrictEqual({});
+    expect(getExpenseTransferFields({ isTransfer: false })).toStrictEqual({ isTransfer: false });
+    expect(getExpenseTransferFields({ isTransfer: true })).toStrictEqual({ isTransfer: true });
+    expect(
+      getExpenseTransferFields({ isTransfer: true, transferKind: "cross-group-in" }),
+    ).toStrictEqual({
+      isTransfer: true,
+      transferKind: "cross-group-in",
+    });
+  });
+
+  test("creates settlement expenses with isTransfer and transferKind settlement", () => {
+    const paidAt = new Date("2026-05-01T14:30:00.000Z");
+
+    const settlement = createSettlementExpense({
+      name: "Paid debt to Bob",
+      paidAt,
+      fromId: "alice",
+      toId: "bob",
+      amount: 3200,
+    });
+
+    expect(settlement).toEqual({
+      name: "Paid debt to Bob",
+      paidAt,
+      paidBy: { alice: 3200 },
+      shares: { bob: { type: "divide", value: 1 } },
+      photos: [],
+      isTransfer: true,
+      transferKind: "settlement",
+    });
+    expect(settlement.paidAt).not.toBe(paidAt);
   });
 });
 

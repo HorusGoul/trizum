@@ -1,10 +1,12 @@
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import {
+  assertValidExpenseTransferFields,
   createExpenseId,
   calculateExpenseHash,
   type Expense,
   decodeExpenseId,
   applyExpenseDiff,
+  omitUndefinedTransferFields,
 } from "#src/models/expense.js";
 import type {
   Party,
@@ -375,6 +377,9 @@ export function createPartyHelperFactory(
     }
 
     async function addExpenseToParty(expense: Omit<Expense, "id" | "__hash">): Promise<Expense> {
+      const normalizedExpense = omitUndefinedTransferFields(expense);
+      assertValidExpenseTransferFields(normalizedExpense);
+
       const party = handle.doc();
 
       if (!party) {
@@ -410,7 +415,7 @@ export function createPartyHelperFactory(
       }
 
       const expenseWithId = {
-        ...expense,
+        ...normalizedExpense,
         id: createExpenseId(lastChunkRef.chunkId),
       };
 
@@ -443,6 +448,8 @@ export function createPartyHelperFactory(
     }
 
     async function updateExpense(expense: Expense) {
+      assertValidExpenseTransferFields(expense);
+
       const party = handle.doc();
 
       if (!party) {

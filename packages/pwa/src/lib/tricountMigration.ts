@@ -248,6 +248,10 @@ export function parseTricountData(data: TricountResponse): MigrationData {
       ...getTricountConversion(transaction, registry.currency),
     };
 
+    if (isTransfer) {
+      expense.transferKind = "settlement";
+    }
+
     expenses.push(expense);
   }
 

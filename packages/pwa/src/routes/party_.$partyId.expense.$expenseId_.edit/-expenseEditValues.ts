@@ -1,4 +1,16 @@
-import { getExpenseTotalAmount, type Expense } from "#src/models/expense.ts";
+import type { ExpenseEditorFormValues } from "#src/components/ExpenseEditor.tsx";
+import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
+import { convertToUnits } from "#src/lib/expenses.ts";
+import { patchMutate } from "#src/lib/patchMutate.ts";
+import {
+  calculateExpenseHash,
+  getExpenseTotalAmount,
+  getExpenseTransferFields,
+  type Expense,
+} from "#src/models/expense.ts";
+import type { PartyExpenseChunk } from "#src/models/party.ts";
+import type { DocHandle } from "@automerge/automerge-repo/slim";
+import { diff } from "@opentf/obj-diff";
 import { clone } from "@opentf/std";
 
 const TIME_TO_DISCARD_EDIT_COPY = 1000 * 60 * 5;
@@ -16,6 +28,58 @@ export function getExpenseEditValues(expense: Expense, now = Date.now()) {
     originalAmount: currentExpense.originalAmount ?? null,
     exchangeRate: currentExpense.exchangeRate ?? null,
   };
+}
+
+export function createExpenseFromEditValues(
+  expense: Pick<Expense, "id" | "isTransfer" | "transferKind">,
+  values: ExpenseEditorFormValues,
+): Omit<Expense, "__hash"> {
+  const shares: Expense["shares"] = {};
+
+  Object.entries(values.shares).forEach(([participantId, share]) => {
+    shares[participantId] = share;
+  });
+
+  return {
+    id: expense.id,
+    name: values.name,
+    paidAt: values.paidAt,
+    paidBy: { [values.paidBy]: convertToUnits(values.amount) },
+    ...getExpenseConversionFields(values),
+    ...getExpenseTransferFields(expense),
+    shares,
+    photos: values.photos,
+  };
+}
+
+export function applyExpenseEditDraftChange(
+  handle: DocHandle<PartyExpenseChunk>,
+  expenseId: Expense["id"],
+  previousValues: ExpenseEditorFormValues,
+  currentValues: ExpenseEditorFormValues,
+  now = new Date(),
+) {
+  handle.change((chunk) => {
+    const entry = chunk.expenses.find((e) => e.id === expenseId);
+
+    if (!entry) {
+      return;
+    }
+
+    const patches = diff(
+      createExpenseFromEditValues(entry, previousValues),
+      createExpenseFromEditValues(entry, currentValues),
+    );
+
+    if (patches.length === 0) {
+      return;
+    }
+
+    const editCopy = getOrCreateExpenseEditCopy(entry, now.getTime());
+    patchMutate(editCopy, patches);
+    editCopy.__hash = calculateExpenseHash(editCopy);
+    entry.__editCopyLastUpdatedAt = now;
+  });
 }
 
 export function getExpenseEditHash(expense: Expense, now = Date.now()) {
