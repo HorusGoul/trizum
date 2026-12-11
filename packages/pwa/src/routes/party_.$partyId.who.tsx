@@ -1,3 +1,6 @@
+import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
+import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -20,11 +23,13 @@ import {
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, useNavigate } from "@trizum/router";
+import { createFileRoute, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
+  abandonPendingJoin,
+  abandonPendingSelection,
   getLiveMembership,
   joinPartyAsNewParticipant,
   JoinPartyValidationError,
@@ -34,8 +39,8 @@ import {
 } from "#src/lib/joinParty.ts";
 import { createSubmissionState, submitThenNavigate } from "#src/lib/submitThenNavigate.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.ts";
-import type { Party } from "#src/models/party.ts";
-import { Suspense, useId, useRef, useState } from "react";
+import type { Party, PartyParticipant } from "#src/models/party.ts";
+import { Suspense, useEffect, useId, useRef, type ReactNode, useState } from "react";
 import { Radio, RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
 
@@ -86,6 +91,8 @@ function Who() {
 
   const { partyList, partyListHandle } = usePartyList();
   const navigate = useNavigate();
+  const router = useRouter();
+  const goBack = useBackNavigation();
   const partyName = party.name;
   const headingId = useId();
   const newNameInputId = useId();
@@ -111,9 +118,18 @@ function Who() {
   // existing participant: it is the user's own unfinished join, which picking someone else
   // removes.
   const [pendingJoinParticipantId, setPendingJoinParticipantId] = useState<string | null>(null);
+
+  const [pendingSelectionParticipantId, setPendingSelectionParticipantId] = useState<string | null>(
+    null,
+  );
+
+  const [hasPendingJoiningSelection, setHasPendingJoiningSelection] = useState(false);
+  const [isPendingJoinCleanupFailed, setIsPendingJoinCleanupFailed] = useState(false);
+
   // From the first tap until storing or opening the party fails, so nothing changes while
   // either is in flight.
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [failedSwitchId, setFailedSwitchId] = useState<string>();
   // Set once the choice is stored and only opening the party failed: a retry only opens it,
   // so the choice can no longer be changed.
   const [isStored, setIsStored] = useState(false);
@@ -122,7 +138,73 @@ function Who() {
   // Read live, so a membership synced from another device while this page is open counts.
   const liveMembership = getLiveMembership(partyList, party);
   const hasLiveMembership = liveMembership !== undefined;
-  const needsToJoin = !hasLiveMembership || isJoinRetained;
+
+  const isOwnPendingMembership =
+    liveMembership !== undefined &&
+    (liveMembership.id === pendingJoinParticipantId ||
+      liveMembership.id === pendingSelectionParticipantId);
+
+  const hasSyncedOtherMembership = liveMembership !== undefined && !isOwnPendingMembership;
+
+  const needsToJoin =
+    !hasLiveMembership || (isJoinRetained && (isLocked || !hasSyncedOtherMembership));
+
+  const hasPendingJoinAttempt = pendingJoinParticipantId !== null || hasPendingJoiningSelection;
+
+  const shouldAbandonJoinOnSync =
+    hasSyncedOtherMembership && !isAddSelfOpen && !isLocked && hasPendingJoinAttempt;
+
+  const isWaitingForJoinCleanup = shouldAbandonJoinOnSync && !isPendingJoinCleanupFailed;
+
+  useEffect(() => {
+    if (!shouldAbandonJoinOnSync) return;
+
+    let cancelled = false;
+
+    async function cleanupAbandonedJoin() {
+      setIsPendingJoinCleanupFailed(false);
+
+      try {
+        if (pendingJoinRef.current) {
+          await abandonPendingJoin({ repo, partyHandle, partyListHandle, pendingJoinRef });
+        }
+
+        if (pendingSelectionRef.current?.isJoining) {
+          const syncedMembershipId = getLiveMembership(
+            partyListHandle.doc(),
+            partyHandle.doc(),
+          )?.id;
+
+          await abandonPendingSelection({
+            repo,
+            partyHandle,
+            partyListHandle,
+            pendingSelectionRef,
+            keepDetailsForParticipantId: syncedMembershipId,
+          });
+        }
+
+        if (!cancelled) setIsJoinRetained(false);
+      } catch {
+        // Leave cleanup refs intact if storage is still failing so a later switch can retry.
+        if (!cancelled) setIsPendingJoinCleanupFailed(true);
+      } finally {
+        if (!cancelled) {
+          setPendingJoinParticipantId(pendingJoinRef.current?.participantId ?? null);
+          setPendingSelectionParticipantId(
+            pendingSelectionRef.current?.writtenParticipantId ?? null,
+          );
+          setHasPendingJoiningSelection(pendingSelectionRef.current?.isJoining === true);
+        }
+      }
+    }
+
+    void cleanupAbandonedJoin();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldAbandonJoinOnSync, repo, partyHandle, partyListHandle]);
 
   async function leave() {
     if (search.redirectTo) {
@@ -131,10 +213,17 @@ function Who() {
       return;
     }
 
+    if (!needsToJoin && router.canGoBack()) {
+      goBack();
+
+      return;
+    }
+
     await navigate({ to: "..", replace: true });
   }
 
   async function submitThenLeave(submit: () => Promise<void>) {
+    setIsPendingJoinCleanupFailed(false);
     setIsSubmitting(true);
 
     try {
@@ -151,11 +240,20 @@ function Who() {
         return;
       }
 
-      toast.error(
-        submissionRef.current.completed ? t`Could not open the party` : t`Could not join the party`,
-      );
+      if (submissionRef.current.completed) {
+        toast.error(t`Could not open the party`);
+      } else if (needsToJoin) {
+        toast.error(t`Could not join the party`);
+      } else {
+        // A failed flush can leave the new identity selected in memory. Keep a retry
+        // available even though that row now represents the current participant.
+        setFailedSwitchId(pendingSelectionRef.current?.writtenParticipantId);
+        toast.error(t`Could not save your identity change`);
+      }
     } finally {
       setPendingJoinParticipantId(pendingJoinRef.current?.participantId ?? null);
+      setPendingSelectionParticipantId(pendingSelectionRef.current?.writtenParticipantId ?? null);
+      setHasPendingJoiningSelection(pendingSelectionRef.current?.isJoining === true);
     }
   }
 
@@ -223,9 +321,21 @@ function Who() {
     const pendingSelection = pendingSelectionRef.current;
 
     // A retry after a failed flush still counts as joining, so "add myself" stays available.
-    if (!hasLiveMembership || pendingSelection?.isJoining) setIsJoinRetained(true);
+    if (needsToJoin && (!hasLiveMembership || pendingSelection?.isJoining)) setIsJoinRetained(true);
 
     await submitThenLeave(async () => {
+      if (!needsToJoin && pendingSelectionRef.current?.isJoining) {
+        const syncedMembershipId = getLiveMembership(partyListHandle.doc(), partyHandle.doc())?.id;
+
+        await abandonPendingSelection({
+          repo,
+          partyHandle,
+          partyListHandle,
+          pendingSelectionRef,
+          keepDetailsForParticipantId: syncedMembershipId,
+        });
+      }
+
       const selected = await selectExistingPartyParticipant({
         repo,
         partyHandle,
@@ -242,7 +352,7 @@ function Who() {
       } else if (selected.status === "already-member") {
         toast.success(t({ message: `You're already in this party as ${participantName}` }));
       } else {
-        toast.success(t({ message: `You're now seeing the party as ${participantName}` }));
+        toast.success(t`You're now ${participantName} in this party`);
       }
     });
   }
@@ -263,6 +373,20 @@ function Who() {
   const participants = activeParticipants.filter(
     (participant) => participant.id !== pendingJoinParticipantId,
   );
+
+  if (!needsToJoin && !isAddSelfOpen) {
+    return (
+      <PerspectiveSwitcher
+        partyName={partyName}
+        participants={participants}
+        leave={leave}
+        switchIdentity={selectExistingParticipant}
+        failedSwitchId={failedSwitchId}
+        isLocked={isLocked || isWaitingForJoinCleanup}
+        isStored={isStored}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-full flex-col">
@@ -296,20 +420,11 @@ function Who() {
             <Trans>Who are you?</Trans>
           </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
-            {needsToJoin ? (
-              <Trans>
-                Pick your name to join{" "}
-                <span className="font-medium text-neutral-950 dark:text-neutral-50">
-                  {partyName}
-                </span>
-                , so you see the expenses and balances that matter to you.
-              </Trans>
-            ) : (
-              <Trans>
-                Update who you are in this party so that we can show you the expenses and stats that
-                matter to you.
-              </Trans>
-            )}
+            <Trans>
+              Pick your name to join{" "}
+              <span className="font-medium text-neutral-950 dark:text-neutral-50">{partyName}</span>
+              , so you see the expenses and balances that matter to you.
+            </Trans>
           </p>
         </div>
 
@@ -342,35 +457,33 @@ function Who() {
           </form.Field>
         </form>
 
-        {needsToJoin ? (
-          <div className="mt-auto flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
-              <span className="text-sm text-neutral-500 dark:text-neutral-400">
-                <Trans>Not on the list?</Trans>
-              </span>
-              <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
-            </div>
-
-            <Button
-              color="neutral"
-              size="lg"
-              className="gap-3 px-5 font-semibold"
-              aria-haspopup="dialog"
-              isDisabled={isLocked}
-              onPress={openAddSelf}
-            >
-              <Icon icon="lucide.user-plus" className="size-5 shrink-0" />
-              <span className="flex-1 text-start">
-                <Trans>Join as someone new</Trans>
-              </span>
-              <Icon
-                icon="lucide.chevron-right"
-                className="size-5 shrink-0 text-neutral-400 dark:text-neutral-500"
-              />
-            </Button>
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
+            <span className="text-sm text-neutral-500 dark:text-neutral-400">
+              <Trans>Not on the list?</Trans>
+            </span>
+            <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
           </div>
-        ) : null}
+
+          <Button
+            color="neutral"
+            size="lg"
+            className="gap-3 px-5 font-semibold"
+            aria-haspopup="dialog"
+            isDisabled={isLocked}
+            onPress={openAddSelf}
+          >
+            <Icon icon="lucide.user-plus" className="size-5 shrink-0" />
+            <span className="flex-1 text-start">
+              <Trans>Join as someone new</Trans>
+            </span>
+            <Icon
+              icon="lucide.chevron-right"
+              className="size-5 shrink-0 text-neutral-400 dark:text-neutral-500"
+            />
+          </Button>
+        </div>
       </div>
 
       <ModalSheet
@@ -439,7 +552,15 @@ function Who() {
   );
 }
 
-function ParticipantRadio({ value, name }: { value: string; name: string }) {
+function ParticipantRadio({
+  value,
+  name,
+  children,
+}: {
+  value: string;
+  name: string;
+  children?: ReactNode;
+}) {
   return (
     <Radio
       value={value}
@@ -462,6 +583,7 @@ function ParticipantRadio({ value, name }: { value: string; name: string }) {
           <span className="min-w-0 flex-1 truncate text-base font-medium text-neutral-950 dark:text-neutral-50">
             {name}
           </span>
+          {children}
           <Icon
             icon={isSelected ? "lucide.circle-check" : "lucide.circle"}
             className={cn(
@@ -474,5 +596,222 @@ function ParticipantRadio({ value, name }: { value: string; name: string }) {
         </div>
       )}
     </Radio>
+  );
+}
+
+function PerspectiveSwitcher({
+  partyName,
+  participants,
+  leave,
+  switchIdentity,
+  failedSwitchId,
+  isLocked,
+  isStored,
+}: {
+  partyName: string;
+  participants: PartyParticipant[];
+  leave: () => Promise<void>;
+  switchIdentity: (id: string) => Promise<void>;
+  failedSwitchId?: string;
+  isLocked: boolean;
+  isStored: boolean;
+}) {
+  const { t } = useLingui();
+  const headingId = useId();
+
+  const {
+    currentParticipant: me,
+    viewingParticipant,
+    isViewingAsOther,
+    setViewingParticipant,
+    clearViewingParticipant,
+  } = useViewingParticipant();
+
+  const [selectedId, setSelectedId] = useState(viewingParticipant.id);
+  const [query, setQuery] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const selected = participants.find((person) => person.id === selectedId) ?? me;
+  const name = selected.name;
+  const myName = me.name;
+  const showSearch = participants.length > 6;
+
+  const visible = showSearch
+    ? participants.filter((person) =>
+        person.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+      )
+    : participants;
+
+  function view() {
+    setViewingParticipant(selected.id);
+    toast.success(t`Viewing as ${name}`);
+    void leave();
+  }
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="mt-safe container flex h-16 items-center px-2">
+        <BackButton />
+      </div>
+      <div className="container flex flex-1 flex-col gap-5 px-4">
+        <div className="flex flex-col gap-2 px-1 pt-2">
+          <h1 id={headingId} className="text-3xl font-bold tracking-tight">
+            <Trans>Switch perspective</Trans>
+          </h1>
+          <p className="text-neutral-600 dark:text-neutral-400">
+            <Trans>
+              You're {myName} in {partyName}. Pick someone to view their balances and expenses.
+            </Trans>
+          </p>
+        </div>
+        {showSearch ? (
+          <AppTextField
+            label={t`Search participants`}
+            value={query}
+            onChange={setQuery}
+            className="[&_input]:text-base"
+          />
+        ) : null}
+        <RadioGroup
+          aria-labelledby={headingId}
+          value={selected.id}
+          onChange={setSelectedId}
+          isDisabled={isLocked}
+          className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10"
+        >
+          {visible.map((person) => (
+            <ParticipantRadio key={person.id} value={person.id} name={person.name}>
+              <ParticipantBadge participantId={person.id} showYou />
+            </ParticipantRadio>
+          ))}
+        </RadioGroup>
+        {visible.length === 0 ? (
+          <output>
+            <Trans>No matching participants</Trans>
+          </output>
+        ) : null}
+      </div>
+      <div className="pb-safe-offset-4 sticky bottom-0 container mt-4 flex flex-col gap-2 bg-neutral-100 px-4 pt-3 text-center dark:bg-black">
+        {isStored ? (
+          <Button color="accent" size="lg" onPress={() => void leave()}>
+            <Trans>Open party</Trans>
+          </Button>
+        ) : selected.id !== me.id ? (
+          <>
+            <Button
+              color="accent"
+              size="lg"
+              className="gap-2 font-semibold"
+              onPress={view}
+              isDisabled={isLocked}
+            >
+              <Icon icon="lucide.eye" className="size-5 shrink-0" />
+              <span className="flex min-w-0 items-center whitespace-pre">
+                <Trans>
+                  View as <span className="truncate">{name}</span> (read-only)
+                </Trans>
+              </span>
+            </Button>
+            <Button
+              color="neutral"
+              size="lg"
+              aria-haspopup="dialog"
+              isDisabled={isLocked}
+              onPress={() => setConfirming(true)}
+            >
+              <span className="truncate">
+                <Trans>Switch my identity to {name}</Trans>
+              </span>
+            </Button>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              <Trans>
+                Switching identity changes the default payer and who receives your payment details.
+              </Trans>
+            </p>
+          </>
+        ) : failedSwitchId === me.id ? (
+          <Button
+            color="accent"
+            size="lg"
+            isPending={isLocked}
+            onPress={() => void switchIdentity(me.id)}
+          >
+            <Trans>Retry</Trans>
+          </Button>
+        ) : isViewingAsOther ? (
+          <Button
+            color="accent"
+            size="lg"
+            isDisabled={isLocked}
+            onPress={() => {
+              clearViewingParticipant();
+              void leave();
+            }}
+          >
+            <span className="truncate">
+              <Trans>Back to my view ({myName})</Trans>
+            </span>
+          </Button>
+        ) : (
+          <p className="py-3 text-neutral-600 dark:text-neutral-400">
+            <Trans>Viewing as yourself ({myName})</Trans>
+          </p>
+        )}
+      </div>
+      <ModalSheet
+        aria-label={t`Switch identity to ${name}?`}
+        isOpen={confirming && selected.id !== me.id}
+        onOpenChange={setConfirming}
+        isDismissable={!isLocked}
+      >
+        <ModalSheetHeader>
+          <ModalSheetSection>
+            <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
+              <Trans>Switch identity to {name}?</Trans>
+            </ModalSheetTitle>
+            <ModalSheetDescription>
+              <Trans>This changes who you are in this party across your devices.</Trans>
+            </ModalSheetDescription>
+          </ModalSheetSection>
+        </ModalSheetHeader>
+        <ModalSheetContent>
+          <ModalSheetSection className="flex flex-col gap-3 pt-3">
+            <ul className="mb-2 list-disc space-y-2 ps-5 wrap-anywhere">
+              <li>
+                <Trans>
+                  Future changes to your payment details and avatar will sync to {name}.
+                </Trans>
+              </li>
+              <li>
+                <Trans>{name} will be the default payer for new expenses.</Trans>
+              </li>
+              <li>
+                <Trans>Others will see you as {name} when you edit an expense.</Trans>
+              </li>
+            </ul>
+            <Button
+              color="accent"
+              size="lg"
+              isPending={isLocked}
+              onPress={() => {
+                setConfirming(false);
+                void switchIdentity(selected.id);
+              }}
+            >
+              <span className="truncate">
+                <Trans>Switch identity to {name}</Trans>
+              </span>
+            </Button>
+            <Button
+              color="neutral"
+              size="lg"
+              isDisabled={isLocked}
+              onPress={() => setConfirming(false)}
+            >
+              <Trans>Cancel</Trans>
+            </Button>
+          </ModalSheetSection>
+        </ModalSheetContent>
+      </ModalSheet>
+    </div>
   );
 }

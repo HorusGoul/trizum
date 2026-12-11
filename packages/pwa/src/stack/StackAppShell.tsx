@@ -1,3 +1,4 @@
+import { ViewingAsProvider } from "#src/components/ViewingAsProvider.tsx";
 // The pieces every screen shares. Each screen has its own router, so anything in the root
 // route would mount once per screen: these mount once here, above the stack.
 
@@ -28,7 +29,7 @@ export function StackAppShell({
 
   return (
     <AdvertisingController protectedFlow={protectedFlow}>
-      {children}
+      <ViewingAsProvider>{children}</ViewingAsProvider>
       <AppRecoveryDialog />
     </AdvertisingController>
   );

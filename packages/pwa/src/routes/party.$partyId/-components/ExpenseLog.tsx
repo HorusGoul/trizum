@@ -5,7 +5,7 @@ import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { RowButton } from "@trizum/ui/RowButton";
 import { useState } from "react";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
 import { useCurrentParty } from "#src/hooks/useParty.js";
 import {
@@ -29,7 +29,13 @@ import { VirtualizedExpenseList } from "./VirtualizedExpenseList.js";
 export function ExpenseLog() {
   const { party, dev, setParticipantDetails } = useCurrentParty();
   const { expenses, hasNext, isLoadingNext, loadNext } = usePartyPaginatedExpenses(party.id);
-  const participant = useCurrentParticipant();
+
+  const {
+    currentParticipant: participant,
+    viewingParticipant,
+    personalMode,
+  } = useViewingParticipant();
+
   const navigate = useNavigate();
   const [isAddExpenseSheetOpen, setIsAddExpenseSheetOpen] = useState(false);
 
@@ -88,12 +94,12 @@ export function ExpenseLog() {
   }
 
   const filteredExpenses = expenses.filter((expense) => {
-    if (participant.personalMode) {
-      if (expense.paidBy[participant.id]) {
+    if (personalMode) {
+      if (expense.paidBy[viewingParticipant.id]) {
         return true;
       }
 
-      if (expense.shares[participant.id]) {
+      if (expense.shares[viewingParticipant.id]) {
         return true;
       }
 

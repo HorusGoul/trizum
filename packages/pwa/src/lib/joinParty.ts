@@ -520,24 +520,34 @@ function writeProfileDetails(
  * Gives up a choice of an existing participant that did not finish: gives the participant it
  * copied profile details onto its own details back and undoes the membership it wrote, then
  * stores both documents. Does nothing without a pending choice.
+ *
+ * `keepDetailsForParticipantId` preserves copied details when that participant is the synced
+ * membership being adopted, matching `adoptSyncedMembership`.
  */
 export async function abandonPendingSelection({
   repo,
   partyHandle,
   partyListHandle,
   pendingSelectionRef,
+  keepDetailsForParticipantId,
 }: {
   repo: Repo;
   partyHandle: DocHandle<Party>;
   partyListHandle: DocHandle<PartyList>;
   pendingSelectionRef: PendingPartySelectionRef;
+  keepDetailsForParticipantId?: PartyParticipant["id"];
 }) {
   const selection = pendingSelectionRef.current;
   const partyId = partyHandle.documentId;
 
   if (selection?.partyId !== partyId) return;
 
-  await restoreDetailsTarget(repo, partyHandle, selection);
+  if (
+    selection.detailsTarget &&
+    selection.detailsTarget.participantId !== keepDetailsForParticipantId
+  ) {
+    await restoreDetailsTarget(repo, partyHandle, selection);
+  }
 
   if (selection.writtenParticipantId !== undefined) {
     revertMembership(
@@ -548,8 +558,11 @@ export async function abandonPendingSelection({
     );
     await repo.flush([partyListHandle.documentId]);
     selection.writtenParticipantId = undefined;
+  } else if (keepDetailsForParticipantId !== undefined) {
+    await repo.flush([partyListHandle.documentId]);
   }
 
+  selection.detailsTarget = undefined;
   pendingSelectionRef.current = null;
 }
 
