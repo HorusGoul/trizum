@@ -35,7 +35,6 @@ msgstr "{0, plural, one {# active day} other {# active days}}"
 #: src/components/wrapped/wrappedContent.ts:251
 #: src/components/wrapped/wrappedContent.ts:528
 #: src/components/wrapped/wrappedContent.ts:636
-#: src/components/wrapped/wrappedContent.ts:1179
 msgid "{0, plural, one {# bill} other {# bills}}"
 msgstr "{0, plural, one {# bill} other {# bills}}"
 
@@ -81,7 +80,7 @@ msgid "{0, plural, one {and # other} other {and # others}}"
 msgstr "{0, plural, one {and # other} other {and # others}}"
 
 #. placeholder {0}: summary.expenseCount
-#: src/components/wrapped/wrappedContent.ts:1306
+#: src/components/wrapped/wrappedContent.ts:1305
 msgid "{0, plural, one {bill} other {bills}}"
 msgstr "{0, plural, one {bill} other {bills}}"
 
@@ -299,7 +298,7 @@ msgstr "{topPayerTimes, plural, one {{topPayerName} paid # time} other {{topPaye
 msgid "{topPayerTotal} fronted"
 msgstr "{topPayerTotal} fronted"
 
-#: src/components/wrapped/wrappedContent.ts:1223
+#: src/components/wrapped/wrappedContent.ts:1222
 msgid "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
 msgstr "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
 
@@ -309,12 +308,12 @@ msgid "{year} activity"
 msgstr "{year} activity"
 
 #. Rubber stamp on the Wrapped summary receipt when balances naturally ended at zero
-#: src/components/wrapped/wrappedContent.ts:1299
+#: src/components/wrapped/wrappedContent.ts:1298
 msgid "{year} even ✓"
 msgstr "{year} even ✓"
 
 #. Rubber stamp on the Wrapped summary receipt
-#: src/components/wrapped/wrappedContent.ts:1289
+#: src/components/wrapped/wrappedContent.ts:1288
 msgid "{year} settled ✓"
 msgstr "{year} settled ✓"
 
@@ -364,7 +363,7 @@ msgid "<0>{fromName}</0> stops owing <1>{toName}</1>"
 msgstr "<0>{fromName}</0> stops owing <1>{toName}</1>"
 
 #. Header of the Wrapped summary receipt; trizum is the app name
-#: src/components/wrapped/wrappedContent.ts:1253
+#: src/components/wrapped/wrappedContent.ts:1252
 msgid "★ trizum {year} Wrapped ★"
 msgstr "★ trizum {year} Wrapped ★"
 
@@ -927,7 +926,7 @@ msgstr "Balance, Highest First"
 msgid "Balance, Lowest First"
 msgstr "Balance, Lowest First"
 
-#: src/components/wrapped/wrappedContent.ts:1244
+#: src/components/wrapped/wrappedContent.ts:1243
 msgid "Balanced ⏱️"
 msgstr "Balanced ⏱️"
 
@@ -1047,7 +1046,7 @@ msgstr "Bulgarian Lev"
 msgid "Burundian Franc"
 msgstr "Burundian Franc"
 
-#: src/components/wrapped/wrappedContent.ts:1264
+#: src/components/wrapped/wrappedContent.ts:1263
 msgid "Busiest day"
 msgstr "Busiest day"
 
@@ -1732,7 +1731,7 @@ msgstr "Debt transferred"
 
 #. Wrapped slide eyebrow for transfers that settled debts
 #: src/components/wrapped/wrappedContent.ts:1058
-#: src/components/wrapped/wrappedContent.ts:1270
+#: src/components/wrapped/wrappedContent.ts:1269
 msgid "Debts settled"
 msgstr "Debts settled"
 
@@ -1881,7 +1880,7 @@ msgstr "e.g. Wise · your payment details"
 msgid "Earliest log · {highlightTime}"
 msgstr "Earliest log · {highlightTime}"
 
-#: src/components/wrapped/wrappedContent.ts:1243
+#: src/components/wrapped/wrappedContent.ts:1242
 msgid "Early bird 🐦"
 msgstr "Early bird 🐦"
 
@@ -2403,7 +2402,7 @@ msgstr "Got it"
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 
-#: src/components/wrapped/wrappedContent.ts:1261
+#: src/components/wrapped/wrappedContent.ts:1260
 msgid "Group banker"
 msgstr "Group banker"
 
@@ -3173,7 +3172,7 @@ msgstr "Nicaraguan Córdoba"
 msgid "Nigerian Naira"
 msgstr "Nigerian Naira"
 
-#: src/components/wrapped/wrappedContent.ts:1241
+#: src/components/wrapped/wrappedContent.ts:1240
 msgid "Night owl 🦉"
 msgstr "Night owl 🦉"
 
@@ -3353,7 +3352,7 @@ msgstr "Omani Rial"
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
-#: src/components/wrapped/wrappedContent.ts:1228
+#: src/components/wrapped/wrappedContent.ts:1227
 msgid "Once people split bills this year, everyone takes the stage here."
 msgstr "Once people split bills this year, everyone takes the stage here."
 
@@ -3457,7 +3456,7 @@ msgid "Open parenthesis"
 msgstr "Open parenthesis"
 
 #. Wrapped receipt row when no debts were settled: total still riding on the open tab
-#: src/components/wrapped/wrappedContent.ts:1272
+#: src/components/wrapped/wrappedContent.ts:1271
 msgid "Open tab"
 msgstr "Open tab"
 
@@ -3584,7 +3583,7 @@ msgid "Paid debt to {toName}"
 msgstr "Paid debt to {toName}"
 
 #. Footer line of the Wrapped summary receipt; trizum.app is the website
-#: src/components/wrapped/wrappedContent.ts:1308
+#: src/components/wrapped/wrappedContent.ts:1307
 msgid "Paid in good times · trizum.app"
 msgstr "Paid in good times · trizum.app"
 
@@ -4170,7 +4169,7 @@ msgstr "Remove payment method"
 msgid "Remove photo"
 msgstr "Remove photo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2018
+#: src/components/wrapped/WrappedSlides.tsx:2022
 msgid "Replay"
 msgstr "Replay"
 
@@ -4464,7 +4463,7 @@ msgstr "Share image"
 msgid "Share party"
 msgstr "Share party"
 
-#: src/components/wrapped/WrappedSlides.tsx:2008
+#: src/components/wrapped/WrappedSlides.tsx:2012
 msgid "Share receipt"
 msgstr "Share receipt"
 
@@ -4896,7 +4895,7 @@ msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "System (fallbacks to {DEFAULT_LOCALE})"
 
 #. Rubber stamp on the Wrapped summary receipt when the group keeps a running tab without settling
-#: src/components/wrapped/wrappedContent.ts:1294
+#: src/components/wrapped/wrappedContent.ts:1293
 msgid "Tab open · {year}"
 msgstr "Tab open · {year}"
 
@@ -4988,12 +4987,12 @@ msgid "Thank you for using trizum. Your feedback helps us improve!"
 msgstr "Thank you for using trizum. Your feedback helps us improve!"
 
 #. Wrapped summary headline
-#: src/components/wrapped/wrappedContent.ts:1250
+#: src/components/wrapped/wrappedContent.ts:1249
 msgid "That's a wrap on {year}"
 msgstr "That's a wrap on {year}"
 
-#. Wrapped poster headline above the year-end participation podium
-#: src/components/wrapped/wrappedContent.ts:1203
+#. Wrapped poster headline above the year-end spending podium
+#: src/components/wrapped/wrappedContent.ts:1202
 msgid "The {year} podium"
 msgstr "The {year} podium"
 
@@ -5027,8 +5026,8 @@ msgstr "The debt game"
 msgid "The free installed Android and iOS apps may display advertising. Premium may remove advertising for the Premium owner as described on the purchase screen. Advertising and related privacy choices are explained in our Privacy Policy."
 msgstr "The free installed Android and iOS apps may display advertising. Premium may remove advertising for the Premium owner as described on the purchase screen. Advertising and related privacy choices are explained in our Privacy Policy."
 
-#. Wrapped slide eyebrow for the year-end participation podium
-#: src/components/wrapped/wrappedContent.ts:1197
+#. Wrapped slide eyebrow for the year-end spending podium
+#: src/components/wrapped/wrappedContent.ts:1196
 msgid "The full crew"
 msgstr "The full crew"
 
@@ -5283,11 +5282,11 @@ msgstr "To the extent permitted by law, we are not liable for indirect, incident
 msgid "Tongan Paʻanga"
 msgstr "Tongan Paʻanga"
 
-#: src/components/wrapped/wrappedContent.ts:1259
+#: src/components/wrapped/wrappedContent.ts:1258
 msgid "Top partner"
 msgstr "Top partner"
 
-#: src/components/wrapped/wrappedContent.ts:1315
+#: src/components/wrapped/wrappedContent.ts:1314
 msgid "Top partner: {topPartnerName}"
 msgstr "Top partner: {topPartnerName}"
 
@@ -5309,7 +5308,7 @@ msgid "Total paid by each participant in the selected timeframe."
 msgstr "Total paid by each participant in the selected timeframe."
 
 #: src/components/PartyStatsView.tsx:317
-#: src/components/wrapped/wrappedContent.ts:1287
+#: src/components/wrapped/wrappedContent.ts:1286
 msgid "Total spent"
 msgstr "Total spent"
 
@@ -5658,11 +5657,11 @@ msgid "via"
 msgstr "via"
 
 #. Wrapped receipt row: the user's chronotype
-#: src/components/wrapped/wrappedContent.ts:1266
+#: src/components/wrapped/wrappedContent.ts:1265
 msgid "Vibe"
 msgstr "Vibe"
 
-#: src/components/wrapped/wrappedContent.ts:1316
+#: src/components/wrapped/wrappedContent.ts:1315
 msgid "Vibe: {chronotypeLabel}"
 msgstr "Vibe: {chronotypeLabel}"
 
@@ -5709,7 +5708,7 @@ msgstr "Viewing as {participantName}"
 msgid "VIP payer"
 msgstr "VIP payer"
 
-#: src/components/wrapped/wrappedContent.ts:1207
+#: src/components/wrapped/wrappedContent.ts:1206
 msgid "Waiting on the first bill"
 msgstr "Waiting on the first bill"
 
@@ -5910,12 +5909,17 @@ msgstr "You covered every bill you joined this year — nothing owed."
 msgid "You finished #{rankStr} of {totalStr} · {yourBills}"
 msgstr "You finished #{rankStr} of {totalStr} · {yourBills}"
 
+#. Wrapped podium ticket when the viewer finished outside the top 3 spenders
+#: src/components/wrapped/wrappedContent.ts:1181
+msgid "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
+msgstr "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
+
 #: src/routes/party.$partyId/route.tsx:122
 msgid "You left the party!"
 msgstr "You left the party!"
 
-#. Wrapped podium ticket when the viewer finished in the top 3
-#: src/components/wrapped/wrappedContent.ts:1174
+#. Wrapped podium ticket when the viewer finished in the top 3 spenders
+#: src/components/wrapped/wrappedContent.ts:1176
 msgid "You made the podium · #{rankStr} of {totalStr}"
 msgstr "You made the podium · #{rankStr} of {totalStr}"
 
@@ -5966,6 +5970,11 @@ msgid "You retain ownership of information and files you add to the Service, inc
 msgstr "You retain ownership of information and files you add to the Service, including group details, participant information, expenses, descriptions, receipts, and images (\"User Content\"). You grant us a limited, worldwide, non-exclusive license to host, process, reproduce, and transmit User Content only as needed to operate, secure, support, and improve the Service."
 
 #. Wrapped podium ticket when the viewer joined zero bills during the year
+#: src/components/wrapped/wrappedContent.ts:1189
+msgid "You sat this one out · {zeroAmount}"
+msgstr "You sat this one out · {zeroAmount}"
+
+#. Wrapped podium ticket when the viewer joined zero bills during the year
 #: src/components/wrapped/wrappedContent.ts:1190
 msgid "You sat this one out · 0 bills"
 msgstr "You sat this one out · 0 bills"
@@ -6011,7 +6020,7 @@ msgid "Your {year} story starts with one expense"
 msgstr "Your {year} story starts with one expense"
 
 #. Wrapped summary eyebrow
-#: src/components/wrapped/wrappedContent.ts:1249
+#: src/components/wrapped/wrappedContent.ts:1248
 msgid "Your {year} Wrapped"
 msgstr "Your {year} Wrapped"
 
@@ -6122,7 +6131,7 @@ msgid "Your ride or die"
 msgstr "Your ride or die"
 
 #. Wrapped summary receipt row: the viewer's total share across the year
-#: src/components/wrapped/wrappedContent.ts:1280
+#: src/components/wrapped/wrappedContent.ts:1279
 msgid "Your share"
 msgstr "Your share"
 

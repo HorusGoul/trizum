@@ -1159,8 +1159,9 @@ export function buildWrappedShareCards({
           ],
   });
 
-  // 10 · Podium (everyone who participated + final podium & your position)
+  // 10 · Podium (everyone who participated + final spending podium matching Stats & your position)
   const podiumEntries = podium.entries;
+  const podiumSpenders = podiumEntries.filter((entry) => entry.totalPaid > 0);
   const yourPodium = podium.currentParticipant;
   const totalCrew = podium.totalParticipants;
 
@@ -1169,49 +1170,47 @@ export function buildWrappedShareCards({
   if (yourPodium && totalCrew > 0) {
     const rankStr = format.number(yourPodium.rank);
     const totalStr = format.number(totalCrew);
+    const yourPaidAmount = format.money(yourPodium.totalPaid);
 
-    if (yourPodium.rank <= 3) {
+    if (yourPodium.rank <= 3 && yourPodium.totalPaid > 0) {
       yourPodiumPosition = t({
-        comment: "Wrapped podium ticket when the viewer finished in the top 3",
+        comment: "Wrapped podium ticket when the viewer finished in the top 3 spenders",
         message: `You made the podium · #${rankStr} of ${totalStr}`,
       });
     } else {
-      const yourBills = plural(yourPodium.expenseCount, {
-        one: "# bill",
-        other: "# bills",
-      });
-
       yourPodiumPosition = t({
-        comment: "Wrapped podium ticket when the viewer finished outside the top 3",
-        message: `You finished #${rankStr} of ${totalStr} · ${yourBills}`,
+        comment: "Wrapped podium ticket when the viewer finished outside the top 3 spenders",
+        message: `You finished #${rankStr} of ${totalStr} · ${yourPaidAmount}`,
       });
     }
   } else if (totalCrew > 0) {
+    const zeroAmount = format.money(0);
+
     yourPodiumPosition = t({
       comment: "Wrapped podium ticket when the viewer joined zero bills during the year",
-      message: "You sat this one out · 0 bills",
+      message: `You sat this one out · ${zeroAmount}`,
     });
   }
 
   const podiumCard = card("podium", {
     eyebrow: t({
-      comment: "Wrapped slide eyebrow for the year-end participation podium",
+      comment: "Wrapped slide eyebrow for the year-end spending podium",
       message: "The full crew",
     }),
     headline:
-      podiumEntries.length > 0
+      podiumSpenders.length > 0
         ? t({
-            comment: "Wrapped poster headline above the year-end participation podium",
+            comment: "Wrapped poster headline above the year-end spending podium",
             message: `The ${year} podium`,
           })
         : t`Waiting on the first bill`,
     visual: {
       kind: "podium",
-      topThree: podiumEntries.slice(0, 3).map((entry, index) => ({
+      topThree: podiumSpenders.slice(0, 3).map((entry, index) => ({
         rank: index === 0 ? 1 : index === 1 ? 2 : 3,
         participantId: entry.participantId,
         name: entry.name,
-        countLabel: `${format.number(entry.expenseCount)}×`,
+        amountLabel: format.money(entry.totalPaid),
         youTag: entry.participantId === currentParticipantId ? youTag : undefined,
       })),
       crowd: podiumEntries.map((entry) => ({
@@ -1228,9 +1227,9 @@ export function buildWrappedShareCards({
       empty: t`Once people split bills this year, everyone takes the stage here.`,
     },
     lines: [
-      ...podiumEntries
+      ...podiumSpenders
         .slice(0, 3)
-        .map((entry) => `#${entry.rank} ${entry.name} (${format.number(entry.expenseCount)}×)`),
+        .map((entry) => `#${entry.rank} ${entry.name} (${format.money(entry.totalPaid)})`),
       yourPodiumPosition ?? "",
     ],
   });

@@ -1841,9 +1841,13 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
                         <span className="text-2xl leading-none font-black tracking-[-0.05em]">
                           #{slot.winner.rank}
                         </span>
-                        <span className="mt-1 font-mono text-[11px] leading-none font-bold opacity-85">
-                          {slot.winner.countLabel}
-                        </span>
+                        <FitText
+                          as="span"
+                          minPx={8.5}
+                          className="mt-1.5 max-w-full px-1.5 font-mono text-xs leading-none font-bold tabular-nums opacity-90"
+                        >
+                          {slot.winner.amountLabel}
+                        </FitText>
                       </m.div>
                     </div>
                   </div>

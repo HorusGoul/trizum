@@ -416,7 +416,7 @@ export interface WrappedSharePodiumWinner {
   rank: 1 | 2 | 3;
   participantId: string;
   name: string;
-  countLabel: string;
+  amountLabel: string;
   youTag?: string;
 }
 

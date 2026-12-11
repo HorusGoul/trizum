@@ -975,11 +975,7 @@ function calculatePodium(
   }
 
   const sorted = Array.from(stats.values()).sort(
-    (left, right) =>
-      right.expenseCount - left.expenseCount ||
-      right.timesPaid - left.timesPaid ||
-      right.totalPaid - left.totalPaid ||
-      left.name.localeCompare(right.name),
+    (left, right) => right.totalPaid - left.totalPaid || left.name.localeCompare(right.name),
   );
 
   const entries: PartyWrappedPodiumEntry[] = sorted.map((entry, index) => ({

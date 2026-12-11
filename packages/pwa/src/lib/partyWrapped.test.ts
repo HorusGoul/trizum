@@ -985,7 +985,7 @@ describe("group monthly activity and podium", () => {
     ]);
   });
 
-  test("ranks every active participant on the year-end podium and tracks the viewer's rank", () => {
+  test("ranks every active participant on the year-end podium by amount paid and tracks the viewer's rank", () => {
     const result = wrapped([
       bill("B1", 1000, new Date(2026, 0, 10), "bob", split("bob", "carol")),
       bill("B2", 2000, new Date(2026, 1, 10), "bob", split("bob", "carol", "dave")),
@@ -995,12 +995,12 @@ describe("group monthly activity and podium", () => {
 
     expect(result.podium.totalParticipants).toBe(4);
     expect(
-      result.podium.entries.map((entry) => [entry.rank, entry.participantId, entry.expenseCount]),
+      result.podium.entries.map((entry) => [entry.rank, entry.participantId, entry.totalPaid]),
     ).toEqual([
-      [1, "bob", 4],
-      [2, "dave", 3],
-      [3, "carol", 3],
-      [4, "alice", 1],
+      [1, "dave", 4000],
+      [2, "bob", 3000],
+      [3, "carol", 3000],
+      [4, "alice", 0],
     ]);
     expect(result.podium.currentParticipant?.rank).toBe(4);
     expect(result.podium.currentParticipant?.participantId).toBe("alice");
