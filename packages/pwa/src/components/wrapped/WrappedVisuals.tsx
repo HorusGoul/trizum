@@ -729,18 +729,24 @@ export function InkBar({
     >
       <div
         className="absolute inset-[1px] overflow-hidden rounded-[9999px]"
-        style={{ backgroundColor: track }}
+        style={{ backgroundColor: ink }}
       >
         <m.div
-          className={cn(
-            "absolute -inset-y-[2px] left-0 w-full",
-            target < 0.995 && color !== ink && "border-r-[2.5px] border-[#111111]",
-          )}
+          className="absolute -inset-y-[2px] left-0 w-full"
           style={{ backgroundColor: color }}
           initial={isStatic ? false : { x: `${((reduceMotion ? target : 0) - 1) * 100}%` }}
           animate={{ x: `${(target - 1) * 100}%` }}
           transition={reduceMotion ? { duration: 0 } : { ...BAR_SPRING, delay }}
         />
+        {target < 0.995 ? (
+          <m.div
+            className="absolute -inset-y-[2px] left-0 w-full border-l-[2.5px] border-[#111111]"
+            style={{ backgroundColor: track }}
+            initial={isStatic ? false : { x: `${(reduceMotion ? target : 0) * 100}%` }}
+            animate={{ x: `${target * 100}%` }}
+            transition={reduceMotion ? { duration: 0 } : { ...BAR_SPRING, delay }}
+          />
+        ) : null}
       </div>
       <div
         aria-hidden="true"
