@@ -1009,7 +1009,7 @@ export function BankerSlide({ wrapped, card, format, party }: WrappedSlideProps)
                 <InkStamp
                   tilt={10}
                   delay={0.95}
-                  className="absolute -top-5 right-5 max-w-[60%] text-base"
+                  className="absolute -top-5 right-5 max-w-[60%] bg-[#F6F2E9]/95 text-base"
                 >
                   {visual.stamp}
                 </InkStamp>
@@ -1359,7 +1359,7 @@ export function BalancesSlide({ wrapped, card, party }: WrappedSlideProps) {
           )}
         >
           <path
-            d={`M0 10 ${Array.from({ length: 20 }, (_, i) => `L${i * 10 + 5} 0 L${i * 10 + 10} 10`).join(" ")} Z`}
+            d={`M0 12 L0 10 ${Array.from({ length: 20 }, (_, i) => `L${i * 10 + 5} 0 L${i * 10 + 10} 10`).join(" ")} L200 12 Z`}
             fill={vermilion}
           />
           <path

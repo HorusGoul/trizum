@@ -403,7 +403,7 @@ function ZigEdge({ side, color, teeth }: { side: "top" | "bottom"; color: string
         side === "top" ? "-mb-px" : "-mt-px rotate-180",
       )}
     >
-      <path d={`${outline} Z`} fill={color} />
+      <path d={`M0 11.5 L${outline.slice(1)} L${width} 11.5 Z`} fill={color} />
       <path
         d={outline}
         fill="none"
@@ -724,15 +724,27 @@ export function InkBar({
 
   return (
     <div
-      className={cn("relative h-5 overflow-hidden rounded-[9999px]", INK_OUTLINE, className)}
-      style={{ backgroundColor: track, filter: "drop-shadow(2px 2px 0 #111111)" }}
+      className={cn("relative h-5 rounded-[9999px]", className)}
+      style={{ filter: "drop-shadow(2px 2px 0 #111111)" }}
     >
-      <m.div
-        className="absolute inset-0 border-r-[2.5px] border-[#111111]"
-        style={{ backgroundColor: color }}
-        initial={isStatic ? false : { x: `${((reduceMotion ? target : 0) - 1) * 100}%` }}
-        animate={{ x: `${(target - 1) * 100}%` }}
-        transition={reduceMotion ? { duration: 0 } : { ...BAR_SPRING, delay }}
+      <div
+        className="absolute inset-[1px] overflow-hidden rounded-[9999px]"
+        style={{ backgroundColor: track }}
+      >
+        <m.div
+          className={cn(
+            "absolute -inset-y-[2px] left-0 w-full",
+            target < 0.995 && color !== ink && "border-r-[2.5px] border-[#111111]",
+          )}
+          style={{ backgroundColor: color }}
+          initial={isStatic ? false : { x: `${((reduceMotion ? target : 0) - 1) * 100}%` }}
+          animate={{ x: `${(target - 1) * 100}%` }}
+          transition={reduceMotion ? { duration: 0 } : { ...BAR_SPRING, delay }}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className={cn("pointer-events-none absolute inset-0 rounded-[9999px]", INK_OUTLINE)}
       />
     </div>
   );
