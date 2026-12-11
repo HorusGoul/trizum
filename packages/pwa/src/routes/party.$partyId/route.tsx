@@ -23,7 +23,9 @@ import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { Suspense, useEffect, useRef, type Key } from "react";
 import { Switch } from "@trizum/ui/Switch";
 import { useBalancesSortedBy } from "#src/hooks/useBalancesSortBy.ts";
+import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
+import { PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
 import { Balances } from "./-components/Balances.js";
 import { ExpenseLog } from "./-components/ExpenseLog.js";
 
@@ -75,6 +77,7 @@ function PartyById() {
   const participant = useCurrentParticipant();
   const balancesTabPanelRef = useRef<HTMLDivElement>(null);
   const [balancesSortedBy, setBalancesSortedBy] = useBalancesSortedBy();
+  const wrappedEnabled = useFeatureFlag("wrapped2026");
 
   function changeBalancesSort(value: typeof balancesSortedBy) {
     if (value === balancesSortedBy) return;
@@ -252,6 +255,28 @@ function PartyById() {
                   isReadOnly={true}
                 />
               </MenuItem>
+
+              {wrappedEnabled ? (
+                <MenuItem
+                  href={{
+                    to: "/party/$partyId/wrapped",
+                    params: { partyId },
+                  }}
+                >
+                  <Icon icon="lucide.sparkles" width={20} height={20} className="mr-3 self-start" />
+                  <div className="flex flex-col">
+                    <span className="leading-none">
+                      <Trans comment="Party menu item opening the year-in-review story">
+                        {PARTY_WRAPPED_YEAR} Wrapped
+                      </Trans>
+                    </span>
+
+                    <span className="mt-2 text-sm leading-none opacity-80">
+                      <Trans>Replay the group's year</Trans>
+                    </span>
+                  </div>
+                </MenuItem>
+              ) : null}
 
               <MenuItem
                 href={{

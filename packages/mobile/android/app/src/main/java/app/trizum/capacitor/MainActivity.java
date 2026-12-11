@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeUpdateEnvironmentPlugin.class);
         registerPlugin(NativeAppOpenAdPlugin.class);
+        registerPlugin(NativeMediaSharePlugin.class);
         registerPlugin(PredictiveBackPlugin.class);
         super.onCreate(savedInstanceState);
     }

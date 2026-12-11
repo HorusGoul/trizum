@@ -322,6 +322,9 @@ catalogs:
     mathjs:
       specifier: 15.2.0
       version: 15.2.0
+    modern-screenshot:
+      specifier: 4.7.0
+      version: 4.7.0
     motion:
       specifier: 14.6.0
       version: 14.6.0
@@ -909,6 +912,9 @@ importers:
       mathjs:
         specifier: 'catalog:'
         version: 15.2.0
+      modern-screenshot:
+        specifier: 'catalog:'
+        version: 4.7.0
       motion:
         specifier: 'catalog:'
         version: 14.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -9174,6 +9180,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  modern-screenshot@4.7.0:
+    resolution: {integrity: sha512-9YxN+ddPSMMlhylOv25VHzXrl9u67QRxoh7+SEewGtgUw7t6hHTrjptSDJUSne9oG4Xk/h2cwG15nIt4Hc9ujg==}
+
   modify-values@1.0.1:
     resolution: {integrity: sha512-xV2bxeN6F7oYjZWTe/YPAy6MN2M+sL4u/Rlm2AHCIVGfo2p1yGmBHQ6vHehl4bRTZBdHu3TSkWdYgkwpYzAGSw==}
     engines: {node: '>=0.10.0'}
@@ -15321,6 +15330,7 @@ snapshots:
       hono: 4.13.14
       jose: 6.2.13
       mathjs: 15.2.0
+      modern-screenshot: 4.7.0
       motion: 14.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-aria: 3.52.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -18577,6 +18587,8 @@ snapshots:
   mkdirp-classic@0.5.3: {}
 
   mkdirp@1.0.4: {}
+
+  modern-screenshot@4.7.0: {}
 
   modify-values@1.0.1: {}
 
