@@ -5,6 +5,7 @@ import {
   defaultParticipants,
 } from "./harness/scenarios";
 import { enterCalculatorValue } from "./harness/calculator";
+import { visibleSheetBounds } from "./harness/sheet-surface";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 
 const scrollTargetParticipant = {
@@ -156,15 +157,15 @@ test.describe("Expense calculator", () => {
     await expect
       .poll(async () => {
         const containerBox = await calculator.boundingBox();
-        const surfaceBox = await surface.boundingBox();
+        const surfaceBox = await visibleSheetBounds(surface);
 
-        if (!containerBox || !surfaceBox) return Infinity;
+        if (!containerBox) return Infinity;
 
         return Math.max(
           Math.abs(containerBox.x - surfaceBox.x),
           Math.abs(containerBox.width - surfaceBox.width),
           Math.abs(containerBox.y - surfaceBox.y),
-          Math.abs(surfaceBox.y + surfaceBox.height - 800),
+          Math.abs(surfaceBox.bottom - 800),
         );
       })
       .toBeLessThan(1);

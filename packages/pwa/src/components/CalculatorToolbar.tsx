@@ -1069,6 +1069,7 @@ export function CalculatorToolbar({
         // The focused amount field never opens a virtual keyboard (inputmode="none"), but the
         // sheet would count it as one and stop dragging.
         avoidKeyboard={false}
+        className="overflow-clip!"
         detent="content"
         disableScrollLocking
         isOpen={isMobileSheetOpen}

@@ -252,32 +252,34 @@ export function PullToRefresh({
 
   return (
     <LazyMotion features={domAnimation}>
-      <motion.div ref={rootRef} className="flex min-h-full flex-col">
-        <motion.div
-          aria-hidden={true}
-          className="flex shrink-0 items-end justify-center overflow-hidden"
-          style={{ height: pullDistance }}
-        >
-          <motion.div
-            className="surface-overlay shadow-raised mb-3 flex size-10 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
-            style={{
-              opacity: indicatorOpacity,
-              scale: indicatorScale,
-            }}
+      <div ref={rootRef} className="min-h-full">
+        {/* Keep the touch target still. The scrollport reveals the indicator as the list moves. */}
+        <motion.div className="relative flex flex-col" style={{ y: pullDistance }}>
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-full flex h-24 items-end justify-center overflow-hidden"
           >
-            <motion.span className="flex" style={{ rotate: isRefreshing ? 0 : iconRotate }}>
-              <Icon
-                icon={isRefreshing ? "lucide.loader-circle" : "lucide.refresh-cw"}
-                width={20}
-                height={20}
-                className={cn(isRefreshing && "animate-spin")}
-              />
-            </motion.span>
-          </motion.div>
-        </motion.div>
+            <motion.div
+              className="surface-overlay shadow-raised mb-3 flex size-10 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
+              style={{
+                opacity: indicatorOpacity,
+                scale: indicatorScale,
+              }}
+            >
+              <motion.span className="flex" style={{ rotate: isRefreshing ? 0 : iconRotate }}>
+                <Icon
+                  icon={isRefreshing ? "lucide.loader-circle" : "lucide.refresh-cw"}
+                  width={20}
+                  height={20}
+                  className={cn(isRefreshing && "animate-spin")}
+                />
+              </motion.span>
+            </motion.div>
+          </div>
 
-        {children}
-      </motion.div>
+          {children}
+        </motion.div>
+      </div>
     </LazyMotion>
   );
 }
