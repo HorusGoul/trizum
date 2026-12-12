@@ -1,5 +1,14 @@
 # @trizum/screenshots
 
+## 1.2.1
+
+### Patch Changes
+
+- [#706](https://github.com/HorusGoul/trizum/pull/706) [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Shift product copy, store listings, and app screens toward collaborative expense management
+
+  - Rewrote iOS App Store and Google Play listings (English and Spanish) and store screenshot copy to focus on trips, groups, couples, practical expense tools, and settling up instead of offline-first and real-time technical framing.
+  - Updated the About screen, Support FAQ, home cloud card, loading screen, AI invite handoff screen, PWA manifest description, and Spanish translations to match the customer-focused messaging.
+
 ## 1.2.0
 
 ### Minor Changes

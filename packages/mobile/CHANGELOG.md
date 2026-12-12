@@ -1,5 +1,35 @@
 # @trizum/mobile
 
+## 1.18.0
+
+### Minor Changes
+
+- [#705](https://github.com/HorusGoul/trizum/pull/705) [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Edit every amount with the calculator
+
+  - Tapping or focusing an amount field always opens the calculator. The native keyboard and text selection no longer appear, and the calculator button inside each field is gone.
+  - The calculator now also edits the exchange rate, keeping every decimal, and the amounts on the expense template screen.
+  - The "Auto-open calculator" setting is removed from Settings and from the expense editor menu. Analytics drops `calculator_auto_open_enabled` and `calculator_auto_open_disabled`.
+  - The calculator sheet can be dragged while its amount field has focus.
+  - While its calculator is open, an amount keeps what you are entering when another device edits the same expense.
+
+- [#702](https://github.com/HorusGoul/trizum/pull/702) [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add a version-based forced update
+
+  - New `FORCE_UPDATE_UP_TO_VERSION` Worker variable and public `GET /api/app-config` endpoint. Clients at or below the configured version see a full-screen screen they can't dismiss, but only when a newer version actually reaches them. An empty value turns it off.
+  - Only the launch check can show the screen, so it never interrupts a form in progress. Later checks can only clear it.
+  - Android installs from outside Google Play are asked to download the newest version from wherever they got the app, with a link to GitHub. This applies only once that release has an APK attached. Play installs that cannot run the in-app flow, or have no Play services, open the Play listing. These updates also appear in the existing "Update available" button.
+  - iPhones whose iOS is too old for the newest version are asked to update iOS first, and are no longer offered an App Store update they can't install.
+  - Analytics adds `forced_update_shown` and `forced_update_requested`, which send only the app version and platform.
+
+### Patch Changes
+
+- [#706](https://github.com/HorusGoul/trizum/pull/706) [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Shift product copy, store listings, and app screens toward collaborative expense management
+
+  - Rewrote iOS App Store and Google Play listings (English and Spanish) and store screenshot copy to focus on trips, groups, couples, practical expense tools, and settling up instead of offline-first and real-time technical framing.
+  - Updated the About screen, Support FAQ, home cloud card, loading screen, AI invite handoff screen, PWA manifest description, and Spanish translations to match the customer-focused messaging.
+
+- Updated dependencies [[`0369266`](https://github.com/HorusGoul/trizum/commit/03692660d38ea3b21136261f4a562e3e84a3402d), [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d), [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3), [`a2bfe27`](https://github.com/HorusGoul/trizum/commit/a2bfe27d8d20770b2f100bda1f806493c39215e9), [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44), [`8fa2950`](https://github.com/HorusGoul/trizum/commit/8fa295054f6844034c36dd3572740bd8c1e66f84), [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b), [`66b1f11`](https://github.com/HorusGoul/trizum/commit/66b1f118dd35a0102cf89be48aff16eb65bfe8c9), [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981), [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2)]:
+  - @trizum/pwa@1.18.0
+
 ## 1.17.1
 
 ### Patch Changes

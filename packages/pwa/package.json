@@ -1,6 +1,6 @@
 {
   "name": "@trizum/pwa",
-  "version": "1.17.1",
+  "version": "1.18.0",
   "private": true,
   "description": "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily.",
   "type": "module",
