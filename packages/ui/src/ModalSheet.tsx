@@ -39,6 +39,7 @@ import { useSheetBackGesture, type SheetPosition } from "./sheetBackGesture.js";
 import { cn, type ClassName } from "./utils.js";
 
 interface ModalSheetContextValue {
+  scrollRef: RefObject<HTMLDivElement | null>;
   descriptionId: string;
   setHasDescription: (hasDescription: boolean) => void;
   setHasTitle: (hasTitle: boolean) => void;
@@ -54,7 +55,7 @@ interface ModalSheetProps extends Omit<
   "aria-label"?: string;
   children: ReactNode;
   className?: ClassName;
-  /** Open at content height (up to 65%), then fill the viewport on an upward scroll. */
+  /** Use the first part of the body scroll to grow from 65% to full height. */
   expandOnScroll?: boolean;
   isDismissable?: boolean;
   isOpen: boolean;
@@ -73,17 +74,12 @@ export function ModalSheet({
   isDismissable = true,
   isOpen,
   onContextMenu,
-  onCloseEnd,
-  onDragEnd,
   onOpenChange,
   onOpenEnd,
   overlayClassName,
   ...props
 }: ModalSheetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const expandable = expandOnScroll && detent === "content";
-  const fullScreen = expandable && expanded;
 
   const close = () => {
     onOpenChange?.(false);
@@ -116,18 +112,9 @@ export function ModalSheet({
       />
       <Sheet
         disableDismiss={disableDismiss ?? !isDismissable}
-        detent={fullScreen ? "full" : detent}
+        detent={detent}
         isOpen={isOpen}
         onClose={close}
-        onCloseEnd={() => {
-          setExpanded(false);
-          onCloseEnd?.();
-        }}
-        onDragEnd={(event, info) => {
-          // A short body has no native scroll events. Let the handle and body lift it too.
-          if (expandable && info.offset.y < -10 && info.velocity.y <= 0) setExpanded(true);
-          onDragEnd?.(event, info);
-        }}
         onOpenEnd={() => {
           takeFocus();
           onOpenEnd?.();
@@ -150,8 +137,7 @@ export function ModalSheet({
               className={className}
               close={close}
               containerRef={containerRef}
-              expand={expandable && !expanded ? () => setExpanded(true) : undefined}
-              fullScreen={fullScreen}
+              expandOnScroll={expandOnScroll && detent === "content"}
               animateResize={detent === "content" && !props.prefersReducedMotion}
               isDismissable={isDismissable}
               isOpen={isOpen}
@@ -236,8 +222,7 @@ function AccessibleSheetContainer({
   className,
   close,
   containerRef,
-  expand,
-  fullScreen,
+  expandOnScroll,
   isDismissable,
   isOpen,
 }: {
@@ -247,17 +232,18 @@ function AccessibleSheetContainer({
   className?: ClassName;
   close: () => void;
   containerRef: RefObject<HTMLDivElement | null>;
-  expand?: () => void;
-  fullScreen: boolean;
+  expandOnScroll: boolean;
   isDismissable: boolean;
   isOpen: boolean;
 }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const [hasDescription, setHasDescription] = useState(false);
   const [hasTitle, setHasTitle] = useState(false);
 
   const [contextValue] = useState<ModalSheetContextValue>(() => ({
+    scrollRef,
     descriptionId,
     setHasDescription,
     setHasTitle,
@@ -282,20 +268,17 @@ function AccessibleSheetContainer({
       <Sheet.Container
         className={cn(
           "right-0 mx-auto mt-12 w-full max-w-xl sm:mt-0",
-          expand && "max-h-[65%]!",
+          expandOnScroll && "max-h-full!",
           className,
         )}
       >
-        <SheetSurface animateResize={animateResize} contentClassName={fullScreen && "pt-safe"}>
+        <SheetSurface
+          animateResize={animateResize}
+          expandFrom={expandOnScroll ? scrollRef : undefined}
+        >
           <div
             {...mergeProps(overlayProps, modalProps, dialogProps)}
             ref={containerRef}
-            onScrollCapture={(event) => {
-              if (event.target instanceof HTMLElement && event.target.scrollTop > 0) expand?.();
-            }}
-            onWheel={(event) => {
-              if (!event.ctrlKey && event.deltaY > Math.abs(event.deltaX)) expand?.();
-            }}
             aria-describedby={hasDescription ? descriptionId : undefined}
             aria-labelledby={hasTitle ? titleId : undefined}
             className="flex min-h-0 flex-1 flex-col outline-hidden"
@@ -391,8 +374,11 @@ export function ModalSheetContent({
    */
   disableScroll?: boolean;
 }) {
+  const { scrollRef } = useModalSheetContext();
+
   return (
     <Sheet.Content
+      scrollRef={disableScroll ? undefined : scrollRef}
       className="min-h-0"
       // Unstyled sheets share a mutable base style. A previous non-scrolling
       // sheet (e.g. the calculator) may have left its overflow set to clip.

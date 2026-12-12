@@ -1,41 +1,100 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { Sheet } from "react-modal-sheet";
 import { cn, type ClassName } from "./utils.js";
 
-/** Stretches the sheet's decoration during overdrag without changing content or snap measurements. */
+const compactFraction = 0.65;
+
+// Match new space with padding so the scroll range stays constant. The first
+// row moves with the header until the sheet is full, then scrolls beneath it.
+function followSheetScroll(surface: HTMLElement, body: HTMLElement, scroller: HTMLElement) {
+  let travel = 0;
+  let growth = 0;
+
+  function update() {
+    const nextTravel = window.innerHeight * (1 - compactFraction);
+    const next = Math.min(nextTravel, Math.max(0, scroller.scrollTop));
+
+    if (next === growth && nextTravel === travel) return;
+    travel = nextTravel;
+    growth = next;
+    surface.style.maxHeight = `calc(${compactFraction * 100}dvh + ${growth}px)`;
+
+    // As the top edge reaches the safe area, transfer that part of the
+    // padding above the header so the controls stay clear of the notch.
+    body.style.paddingTop = `max(0px, calc(var(--safe-area-inset-top) - ${travel - growth}px))`;
+    scroller.style.paddingTop = `min(${growth}px, calc(${travel}px - var(--safe-area-inset-top)))`;
+  }
+
+  scroller.style.overflowAnchor = "none";
+  update();
+  scroller.addEventListener("scroll", update);
+  window.addEventListener("resize", update);
+
+  return {
+    growth: () => growth,
+    disconnect: () => {
+      scroller.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      scroller.style.overflowAnchor = "";
+      scroller.style.paddingTop = "";
+      body.style.paddingTop = "";
+      surface.style.maxHeight = "";
+    },
+  };
+}
+
 export function SheetSurface({
   animateResize = false,
   children,
   contentClassName,
+  expandFrom,
 }: {
   animateResize?: boolean;
   children: ReactNode;
   contentClassName?: ClassName;
+  expandFrom?: RefObject<HTMLDivElement | null>;
 }) {
   const { y } = Sheet.useContext();
   const surface = useRef<HTMLDivElement>(null);
+  const background = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const offset = useMotionValue(0);
   const reduceMotion = useReducedMotion();
-  const bottom = useTransform(() => Math.min(0, y.get() + offset.get()));
+
+  // Paint the extension in the same frame as the translation, including the
+  // first frame of a shrink, before Motion's next scheduled render.
+  function extendBackground() {
+    if (background.current) {
+      background.current.style.bottom = `${Math.min(0, y.get() + offset.get())}px`;
+    }
+  }
+
+  useMotionValueEvent(y, "change", extendBackground);
+  useMotionValueEvent(offset, "change", (value) => {
+    if (surface.current) surface.current.style.transform = value ? `translateY(${value}px)` : "";
+    extendBackground();
+  });
 
   useLayoutEffect(() => {
     const element = surface.current;
+    const body = content.current;
+    const scroller = expandFrom?.current;
 
-    if (!element || !animateResize || reduceMotion) return;
+    if (!element || !body) return;
 
-    // Layout takes the new size immediately. Keep the top edge at its previous screen
-    // position before paint, then spring the difference away independently of drag.
-    let height = element.getBoundingClientRect().height;
+    const scroll = scroller && followSheetScroll(element, body, scroller);
 
-    const unsubscribe = offset.on("change", (value) => {
-      element.style.transform = value ? `translateY(${value}px)` : "";
-    });
+    if (!animateResize || reduceMotion) return scroll?.disconnect;
+
+    // Only spring changes in intrinsic height. Scroll already carries the
+    // user's velocity, including momentum and reversals.
+    let height = element.getBoundingClientRect().height - (scroll?.growth() ?? 0);
 
     const observer = new ResizeObserver(([entry]) => {
-      const next = entry.contentRect.height;
+      const next = entry.contentRect.height - (scroll?.growth() ?? 0);
 
-      if (next === height) return;
+      if (Math.abs(next - height) < 0.5) return;
       const velocity = offset.getVelocity();
       offset.jump(offset.get() + next - height);
       height = next;
@@ -47,19 +106,20 @@ export function SheetSurface({
     return () => {
       observer.disconnect();
       offset.jump(0);
-      unsubscribe();
+      scroll?.disconnect();
     };
-  }, [animateResize, offset, reduceMotion]);
+  }, [animateResize, expandFrom, offset, reduceMotion]);
 
   return (
     <div ref={surface} className="relative flex min-h-0 flex-1 flex-col">
-      <motion.div
+      <div
+        ref={background}
         aria-hidden="true"
         data-sheet-surface=""
-        className="surface shadow-overlay pointer-events-none absolute inset-x-0 top-0 rounded-t-[2rem]"
-        style={{ bottom }}
+        className="surface shadow-overlay pointer-events-none absolute inset-0 rounded-t-[2rem]"
       />
       <div
+        ref={content}
         className={cn(
           "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[2rem] [--field-fill:var(--color-neutral-100)] text-neutral-950 dark:text-neutral-50",
           contentClassName,

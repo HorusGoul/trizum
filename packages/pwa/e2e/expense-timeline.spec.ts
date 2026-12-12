@@ -8,6 +8,8 @@ import { PartyPage } from "./pages/party.page";
 test.use({ hasTouch: true, viewport: { width: 390, height: 720 }, reducedMotion: "no-preference" });
 
 test.beforeEach(async ({ harness, page }) => {
+  // Motion captures requestAnimationFrame when the app loads.
+  await page.clock.install();
   const fixture = createImbalancedPartyFixture();
   const expense = fixture.expenses[0];
 
@@ -49,12 +51,15 @@ test("expense history grows with edit details, expands on scroll and reopens com
     .toBeCloseTo(720, 0);
   const initial = await top();
 
-  const frames = await sheet.evaluateHandle((dialog) => {
-    const positions: number[] = [];
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+
+  const frames = await page.locator("[data-sheet-surface]").evaluateHandle((surface) => {
+    const positions: { top: number; bottom: number }[] = [];
     let frame = requestAnimationFrame(record);
 
     function record() {
-      positions.push(dialog.getBoundingClientRect().top);
+      const { top, bottom } = surface.getBoundingClientRect();
+      positions.push({ top, bottom });
       frame = requestAnimationFrame(record);
     }
 
@@ -65,33 +70,81 @@ test("expense history grows with edit details, expands on scroll and reopens com
     };
   });
 
-  await edit.click();
+  // Wait for native layout before advancing the spring frame by frame.
+  // Use the keyboard while the save toast can still cover the row.
+  async function toggleEdit() {
+    await edit.press("Enter");
+    await sheet.evaluate(
+      (dialog) =>
+        new Promise<void>((resolve) => {
+          const observer = new ResizeObserver(() => {
+            observer.disconnect();
+            resolve();
+          });
+
+          observer.observe(dialog);
+        }),
+    );
+    await page.clock.runFor(1000);
+  }
+
+  await toggleEdit();
   await expect(sheet.getByText("Split · Friend 30")).toBeAttached();
-  await expect.poll(top).toBeCloseTo(720 * 0.35, 0);
-  const positions = await frames.evaluate((stop) => stop());
   const compact = await top();
-  expect(positions.some((position) => position < initial - 1 && position > compact + 1)).toBe(true);
+  expect(compact).toBeCloseTo(720 * 0.35, 0);
+  await toggleEdit();
+  expect(await top()).toBeCloseTo(initial, 0);
+  await page.clock.resume();
+  const positions = await frames.evaluate((stop) => stop());
+  expect(positions.some(({ top }) => top < initial - 1 && top > compact + 1)).toBe(true);
+  expect(Math.min(...positions.map(({ bottom }) => bottom))).toBeGreaterThanOrEqual(719);
+
+  await edit.click();
+  await expect.poll(top).toBeCloseTo(compact, 0);
 
   await test.info().attach("Timeline before scrolling", {
     body: await page.screenshot(),
     contentType: "image/png",
   });
 
+  // A small scroll should lift the header by the same amount, with the
+  // first row still in place beneath it. Reversing the scroll lowers both.
+  await edit.hover();
+  const rowOffset = () => edit.evaluate((row) => row.getBoundingClientRect().top);
+  const initialRow = await rowOffset();
+  await page.mouse.wheel(0, 40);
+  await expect.poll(top).toBeCloseTo(compact - 40, 0);
+  expect(await rowOffset()).toBeCloseTo(initialRow - 40, 0);
+  await page.mouse.wheel(0, -20);
+  await expect.poll(top).toBeCloseTo(compact - 20, 0);
+
   if (browserName === "chromium") {
     const session = await page.context().newCDPSession(page);
 
-    for (let step = 0; step <= 8; step++) {
+    for (let step = 0; step <= 16; step++) {
       await session.send("Input.dispatchTouchEvent", {
         type: step === 0 ? "touchStart" : "touchMove",
         touchPoints: [{ x: 195, y: 620 - step * 20 }],
       });
+
+      if (step === 5) {
+        await expect.poll(top).toBeLessThan(compact - 60);
+        expect(await top()).toBeGreaterThan(compact - 140);
+      }
     }
 
+    // Let native momentum finish before switching from touch to the mouse wheel.
+    const settled = await sheet.evaluateHandle((dialog) => ({
+      done: new Promise<void>((resolve) => {
+        dialog.addEventListener("scrollend", () => resolve(), { capture: true, once: true });
+      }),
+    }));
+
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await settled.evaluate(({ done }) => done);
     await session.detach();
   } else {
-    await edit.hover();
-    await page.mouse.wheel(0, 100);
+    await page.mouse.wheel(0, 300);
   }
 
   await expect.poll(top).toBeLessThan(1);
@@ -104,6 +157,8 @@ test("expense history grows with edit details, expands on scroll and reopens com
     contentType: "image/png",
   });
 
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(top).toBeCloseTo(compact, 0);
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await expect(sheet).toHaveCount(0);
   await history.click();
