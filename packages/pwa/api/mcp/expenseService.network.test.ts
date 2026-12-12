@@ -826,6 +826,13 @@ it("bounds reconciliation when another writer keeps replacing the balance projec
     "change reached trizum",
   );
   expect(projectionWrites).toHaveBeenCalledTimes(4);
+  const party = await server.find<Party>(f.partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  expect(history.doc().entries[0]).toMatchObject({
+    type: "expense.updated",
+    expenseId: input.expenseId,
+    changes: { paidBy: { before: { [f.alice]: 1000 }, after: { [f.alice]: 1200 } } },
+  });
   const expense = await service().getExpense(input);
   expect(expense.amount).toBe("12.00");
 });

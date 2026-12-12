@@ -9,7 +9,6 @@ import {
   partyChanges,
   restoreSnapshot,
   retractTimelineEntry,
-  shouldUseEditCopy,
   type ExpenseSnapshot,
   type TimelineEvent,
 } from "#src/models/timeline.ts";
@@ -510,7 +509,7 @@ export function createPartyHelperFactory(
       return expenseWithHash;
     }
 
-    async function updateExpense(expense: Expense) {
+    async function updateExpense(expense: Expense, draftContributorIds: string[] = []) {
       assertValidExpenseTransferFields(expense);
 
       const party = handle.doc();
@@ -529,12 +528,7 @@ export function createPartyHelperFactory(
 
       const [previous] = findExpenseById(chunk.expenses, expense.id);
 
-      const usesDraft =
-        previous &&
-        shouldUseEditCopy(previous, Date.now()) &&
-        calculateExpenseHash(previous.__editCopy) === calculateExpenseHash(expense);
-
-      const event = previous && expenseUpdate(previous, expense, actorId, usesDraft);
+      const event = previous && expenseUpdate(previous, expense, actorId, draftContributorIds);
       chunkHandle.change((doc) => {
         const expenseEntry = doc.expenses.find((e) => e.id === expense.id);
 
@@ -579,17 +573,18 @@ export function createPartyHelperFactory(
       try {
         if (history) await repo.flush([history.chunk.documentId, handle.documentId]);
 
+        // Writable proxies can enumerate split keys differently from immutable snapshots.
+        const [current, index] = findExpenseById(chunkHandle.doc().expenses, expenseId);
+
+        if (current?.id !== expenseId) return false;
+
+        if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
+          throw new Error("Expense changed during deletion");
+
         chunkHandle.change((doc) => {
-          const [current, index] = findExpenseById(doc.expenses, expenseId);
-
-          if (current?.id !== expenseId) return;
-
-          if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
-            throw new Error("Expense changed during deletion");
-
           deleteAt(doc.expenses, index);
-          removed = true;
         });
+        removed = true;
       } finally {
         if (!removed && history) {
           history.chunk.change((doc) => retractTimelineEntry(doc, history.entry.id));
@@ -597,7 +592,6 @@ export function createPartyHelperFactory(
         }
       }
 
-      if (!removed) return false;
       scheduleRecalculateBalances();
 
       return true;

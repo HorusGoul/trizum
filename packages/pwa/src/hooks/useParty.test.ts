@@ -1,5 +1,9 @@
 import { save, getObjectId } from "@automerge/automerge";
-import { timelineRefs, type PartyTimelineChunk } from "#src/models/timeline.ts";
+import {
+  editSessionDuration,
+  timelineRefs,
+  type PartyTimelineChunk,
+} from "#src/models/timeline.ts";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
@@ -28,6 +32,7 @@ import type { ExpenseEditorFormValues } from "#src/components/ExpenseEditor.tsx"
 import {
   applyExpenseEditDraftChange,
   createExpenseFromEditValues,
+  getExpenseEditSession,
   getExpenseEditValues,
 } from "#src/routes/party_.$partyId.expense.$expenseId_.edit/-expenseEditValues.ts";
 import { applyReceiptSuggestions } from "#src/lib/receiptSuggestionEdits.ts";
@@ -1260,6 +1265,34 @@ describe("Timeline persistence", () => {
     });
   });
 
+  test("deletes a Bob-only split after adding Alice and snapshots both shares", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, repo, partyHandle } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+    const input = createExpenseInput();
+
+    const expense = await helpers.addExpenseToParty({
+      ...input,
+      shares: { bob: input.shares.bob },
+    });
+
+    const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+    const saved = chunk.doc().expenses[0];
+    const updated = { ...saved, shares: { ...saved.shares, alice: input.shares.alice } };
+    await helpers.updateExpense({ ...updated, __hash: calculateExpenseHash(updated) });
+
+    expect(Object.keys(chunk.doc().expenses[0].shares)).toEqual(["bob", "alice"]);
+    await expect(helpers.removeExpense(expense.id)).resolves.toBe(true);
+    expect(chunk.doc().expenses).toEqual([]);
+    const history = await repo.find<PartyTimelineChunk>(timelineRefs(partyHandle.doc())[0].chunkId);
+    expect(history.doc().entries[0]).toMatchObject({
+      type: "expense.deleted",
+      snapshot: { id: expense.id, shares: input.shares },
+    });
+  });
+
   test("retracts a rejected deletion from durable history after an intervening edit", async ({
     onTestFinished,
   }) => {
@@ -1291,6 +1324,70 @@ describe("Timeline persistence", () => {
     expect(history.doc().entries.map((entry) => entry.type)).toEqual(["expense.created"]);
   });
 
+  test.for(["idle", "reordered"] as const)(
+    "credits Bob for the draft loaded into the editor (%s)",
+    async (scenario, { onTestFinished }) => {
+      const { repo, partyHandle } = createPartyHelpers();
+      onTestFinished(() => repo.shutdown());
+      appWorkerMock.recalculateBalances.mockResolvedValue(true);
+      const helpers = getPartyHelpers(repo, partyHandle, { actorId: "alice" });
+      const expense = await helpers.addExpenseToParty(createExpenseInput());
+      const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+      const opened = new Date(Date.now() - (scenario === "idle" ? editSessionDuration + 1000 : 0));
+      const values = getExpenseEditValues(chunk.doc().expenses[0]);
+      applyExpenseEditDraftChange(
+        chunk,
+        expense.id,
+        values,
+        { ...values, name: "Dinner" },
+        opened,
+        "bob",
+      );
+      const saved = chunk.doc().expenses[0];
+      const session = getExpenseEditSession(saved, opened.getTime());
+      const form = new FormApi({ defaultValues: session.values });
+      onTestFinished(form.mount());
+
+      if (scenario === "idle") {
+        form.setFieldValue("amount", 12);
+        applyExpenseEditDraftChange(
+          chunk,
+          expense.id,
+          session.values,
+          form.state.values,
+          opened,
+          "alice",
+        );
+      } else {
+        form.setFieldValue(
+          "shares",
+          Object.fromEntries(Object.entries(session.values.shares).reverse()),
+        );
+      }
+
+      const updated = createExpenseFromEditValues(saved, form.state.values);
+      const hash = calculateExpenseHash(updated);
+      expect(hash).not.toBe(calculateExpenseHash(saved.__editCopy!));
+      expect(getExpenseEditSession(chunk.doc().expenses[0]).draftContributorIds).toEqual(
+        scenario === "idle" ? [] : ["bob"],
+      );
+      await helpers.updateExpense({ ...updated, __hash: hash }, session.draftContributorIds);
+      expect(chunk.doc().expenses[0]).toMatchObject({
+        name: "Dinner",
+        paidBy: { alice: scenario === "idle" ? 1200 : 1000 },
+      });
+
+      const history = await repo.find<PartyTimelineChunk>(
+        timelineRefs(partyHandle.doc())[0].chunkId,
+      );
+
+      expect(history.doc().entries[0]).toMatchObject({
+        type: "expense.updated",
+        coActorIds: ["bob"],
+      });
+    },
+  );
+
   test.for([true, false])(
     "ignores discarded draft contributors (expired = %s)",
     async (expired, { onTestFinished }) => {
@@ -1308,8 +1405,12 @@ describe("Timeline persistence", () => {
         expired ? new Date(0) : new Date(),
         "bob",
       );
-      const updated = { ...expense, name: expired ? "Draft" : "Independent edit" };
-      await helpers.updateExpense({ ...updated, __hash: calculateExpenseHash(updated) });
+      const session = getExpenseEditSession(chunk.doc().expenses[0]);
+      const updated = { ...expense, name: "Draft" };
+      await helpers.updateExpense(
+        { ...updated, __hash: calculateExpenseHash(updated) },
+        expired ? session.draftContributorIds : undefined,
+      );
 
       const history = await repo.find<PartyTimelineChunk>(
         timelineRefs(partyHandle.doc())[0].chunkId,
@@ -1367,8 +1468,12 @@ describe("Timeline persistence", () => {
     const merged = chunk.doc().expenses[0];
     expect(merged.__editCopyContributors).toEqual({ alice: true, bob: true, carol: true });
     expect(calculateExpenseHash(merged)).toBe(calculateExpenseHash(original));
-    const updated = createExpenseFromEditValues(merged, getExpenseEditValues(merged));
-    await helpers.updateExpense({ ...updated, __hash: calculateExpenseHash(updated) });
+    const session = getExpenseEditSession(merged);
+    const updated = createExpenseFromEditValues(merged, session.values);
+    await helpers.updateExpense(
+      { ...updated, __hash: calculateExpenseHash(updated) },
+      session.draftContributorIds,
+    );
     expect(chunk.doc().expenses[0].__editCopyContributors).toBeUndefined();
     expect(chunk.doc().expenses[0].__editCopy).toBeUndefined();
     const edit = history.doc().entries[0];

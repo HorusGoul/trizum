@@ -1739,7 +1739,7 @@ msgstr "Editado {time} por {actor}"
 msgid "Editing {0}"
 msgstr "Editando {0}"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:200
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:198
 msgid "Editing {expenseName}"
 msgstr "Editando {expenseName}"
 
@@ -5072,7 +5072,7 @@ msgstr "Actualización necesaria"
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gastos y estadísticas que te importan."
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:144
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:141
 msgid "Updating expense..."
 msgstr "Actualizando gasto..."
 

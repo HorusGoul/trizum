@@ -303,9 +303,11 @@ export class PartyExpenses {
       applyExpenseDiff(current, updated);
     });
 
-    await this.reconcile(party, reference, input.expenseId);
-
-    if (event) await recordTimeline(this.documents, party, [event]);
+    try {
+      await this.reconcile(party, reference, input.expenseId);
+    } finally {
+      if (event) await recordTimeline(this.documents, party, [event]);
+    }
   }
 
   async delete(party: Party, input: DeleteExpenseInput) {

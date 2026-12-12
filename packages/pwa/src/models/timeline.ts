@@ -189,7 +189,7 @@ function photoChanges(before: Expense["photos"], after: Expense["photos"]) {
   };
 }
 
-function draftContributors(before: Expense, actorId?: string) {
+export function draftContributors(before: Expense) {
   // Concurrent first edits may have initialized independent maps on a legacy expense.
   const contributors = new Set(Object.keys(before.__editCopyContributors ?? {}));
 
@@ -197,14 +197,14 @@ function draftContributors(before: Expense, actorId?: string) {
     if (map) for (const id of Object.keys(map)) contributors.add(id);
   }
 
-  return [...contributors].filter((id) => id !== actorId);
+  return [...contributors];
 }
 
 export function expenseUpdate(
   before: Expense,
   after: Expense,
   actorId?: string,
-  includeDraftContributors = false,
+  draftContributorIds: string[] = [],
 ): ExpenseEvent | undefined {
   const changes: ExpenseChanges = photoChanges(before.photos, after.photos);
   const name = change(before.name, after.name);
@@ -227,7 +227,7 @@ export function expenseUpdate(
   if (exchangeRate) changes.exchangeRate = exchangeRate;
 
   if (!Object.keys(changes).length) return;
-  const coActorIds = includeDraftContributors ? draftContributors(before, actorId) : [];
+  const coActorIds = draftContributorIds.filter((id) => id !== actorId);
 
   return {
     type: "expense.updated",

@@ -29,7 +29,7 @@ import {
   applyExpenseEditDraftChange,
   createExpenseFromEditValues,
   getExpenseEditHash,
-  getExpenseEditValues,
+  getExpenseEditSession,
 } from "./-expenseEditValues.ts";
 import { hasExpenseEditOpenedFromDetailState } from "./-expenseEditRouteState.ts";
 import { useAdvertising } from "#src/lib/advertising/AdvertisingContext.ts";
@@ -112,16 +112,13 @@ function EditExpense() {
   }
 
   const savedExpense = expense;
-  const formValues = getExpenseEditValues(savedExpense);
+  const session = getExpenseEditSession(savedExpense);
+  const formValues = session.values;
+  const draftContributorIds = useRef(session.draftContributorIds);
   const photos = formValues.photos;
 
   const editorRef = useRef<ExpenseEditorRef>(null);
-  const currentHashRef = useRef<string | null>(null);
-
-  if (currentHashRef.current === null) {
-    // oxlint-disable-next-line react-doctor/no-ref-current-in-render -- Guarded deterministic initial dirty-state baseline; follow-up: https://github.com/HorusGoul/trizum/issues/508
-    currentHashRef.current = getExpenseEditHash(savedExpense);
-  }
+  const currentHashRef = useRef(session.hash);
 
   const onChange = (
     previousValues: ExpenseEditorFormValues,
@@ -147,10 +144,13 @@ function EditExpense() {
 
       const updatedExpense = createExpenseFromEditValues(savedExpense, values);
 
-      await onUpdateExpense({
-        ...updatedExpense,
-        __hash: calculateExpenseHash(updatedExpense),
-      });
+      await onUpdateExpense(
+        {
+          ...updatedExpense,
+          __hash: calculateExpenseHash(updatedExpense),
+        },
+        draftContributorIds.current,
+      );
 
       if (hasExpenseEditOpenedFromDetailState(currentLocation.state)) {
         router.history.go(-1);
@@ -181,12 +181,10 @@ function EditExpense() {
 
   useEffect(() => {
     return subscribeToExpenseChanges((updatedExpense) => {
-      const raw = clone(updatedExpense);
-
-      const currentHash = getExpenseEditHash(raw);
-      currentHashRef.current = currentHash;
-
-      editorRef.current?.setValues(getExpenseEditValues(raw));
+      const next = getExpenseEditSession(updatedExpense);
+      currentHashRef.current = next.hash;
+      draftContributorIds.current = next.draftContributorIds;
+      editorRef.current?.setValues(clone(next.values));
     });
   }, [subscribeToExpenseChanges]);
 
@@ -231,8 +229,8 @@ function useExpense() {
 
   const [expense] = findExpenseById(chunk.expenses, expenseId);
 
-  async function onUpdateExpense(expense: Expense) {
-    const result = await updateExpense(expense);
+  async function onUpdateExpense(expense: Expense, draftContributorIds: string[]) {
+    const result = await updateExpense(expense, draftContributorIds);
     trackEvent("expense_updated");
 
     return result;

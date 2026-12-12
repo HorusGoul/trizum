@@ -13,7 +13,15 @@ import type { DocHandle } from "@automerge/automerge-repo/slim";
 import { diff } from "@opentf/obj-diff";
 import { clone } from "@opentf/std";
 
-import { shouldUseEditCopy } from "#src/models/timeline.ts";
+import { draftContributors, shouldUseEditCopy } from "#src/models/timeline.ts";
+
+export function getExpenseEditSession(expense: Expense, now = Date.now()) {
+  return {
+    values: getExpenseEditValues(expense, now),
+    hash: getExpenseEditHash(expense, now),
+    draftContributorIds: shouldUseEditCopy(expense, now) ? draftContributors(expense) : [],
+  };
+}
 
 export function getExpenseEditValues(expense: Expense, now = Date.now()) {
   const currentExpense = shouldUseEditCopy(expense, now) ? expense.__editCopy : expense;
