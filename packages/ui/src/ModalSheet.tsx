@@ -39,6 +39,7 @@ import { useSheetBackGesture, type SheetPosition } from "./sheetBackGesture.js";
 import { cn, type ClassName } from "./utils.js";
 
 interface ModalSheetContextValue {
+  expandOnScroll: boolean;
   descriptionId: string;
   setHasDescription: (hasDescription: boolean) => void;
   setHasTitle: (hasTitle: boolean) => void;
@@ -54,6 +55,8 @@ interface ModalSheetProps extends Omit<
   "aria-label"?: string;
   children: ReactNode;
   className?: ClassName;
+  /** Use the first part of the body scroll to grow from 65% to full height. */
+  expandOnScroll?: boolean;
   isDismissable?: boolean;
   isOpen: boolean;
   onContextMenu?: ComponentPropsWithoutRef<"div">["onContextMenu"];
@@ -67,15 +70,35 @@ export function ModalSheet({
   className,
   detent = "content",
   disableDismiss,
+  dragCloseThreshold,
+  expandOnScroll = false,
   isDismissable = true,
   isOpen,
   onContextMenu,
+  onDragStart,
   onOpenChange,
   onOpenEnd,
   overlayClassName,
   ...props
 }: ModalSheetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const expands = expandOnScroll && detent === "content";
+  const [visibleFraction, setVisibleFraction] = useState(1);
+
+  // The library measures the whole scrollport. Only the visible panel
+  // should count toward its dismissal threshold, frozen at drag start.
+  const startDrag: NonNullable<SheetProps["onDragStart"]> = (event, info) => {
+    const frame = frameRef.current?.getBoundingClientRect();
+    const panel = containerRef.current?.getBoundingClientRect();
+
+    if (frame?.height && panel) {
+      const visible = frame.bottom - Math.max(frame.top, panel.top);
+      setVisibleFraction(Math.max(0, visible) / frame.height);
+    }
+
+    onDragStart?.(event, info);
+  };
 
   const close = () => {
     onOpenChange?.(false);
@@ -107,8 +130,14 @@ export function ModalSheet({
         backGesture={backGesture}
       />
       <Sheet
+        // Keep focus changes from scrolling the overlay into the overdrag fill.
+        className={expands ? "overflow-clip!" : undefined}
         disableDismiss={disableDismiss ?? !isDismissable}
         detent={detent}
+        dragCloseThreshold={
+          expands ? (dragCloseThreshold ?? 0.6) * visibleFraction : dragCloseThreshold
+        }
+        onDragStart={expands ? startDrag : onDragStart}
         isOpen={isOpen}
         onClose={close}
         onOpenEnd={() => {
@@ -133,6 +162,9 @@ export function ModalSheet({
               className={className}
               close={close}
               containerRef={containerRef}
+              expandOnScroll={expands}
+              frameRef={frameRef}
+              animateResize={detent === "content" && !props.prefersReducedMotion}
               isDismissable={isDismissable}
               isOpen={isOpen}
             >
@@ -210,19 +242,25 @@ function SheetBackNavigation({
 }
 
 function AccessibleSheetContainer({
+  animateResize,
   ariaLabel,
   children,
   className,
   close,
   containerRef,
+  expandOnScroll,
+  frameRef,
   isDismissable,
   isOpen,
 }: {
+  animateResize: boolean;
   ariaLabel?: string;
   children: ReactNode;
   className?: ClassName;
   close: () => void;
   containerRef: RefObject<HTMLDivElement | null>;
+  expandOnScroll: boolean;
+  frameRef: RefObject<HTMLDivElement | null>;
   isDismissable: boolean;
   isOpen: boolean;
 }) {
@@ -231,12 +269,13 @@ function AccessibleSheetContainer({
   const [hasDescription, setHasDescription] = useState(false);
   const [hasTitle, setHasTitle] = useState(false);
 
-  const [contextValue] = useState<ModalSheetContextValue>(() => ({
+  const contextValue: ModalSheetContextValue = {
+    expandOnScroll,
     descriptionId,
     setHasDescription,
     setHasTitle,
     titleId,
-  }));
+  };
 
   const { overlayProps } = useOverlay(
     {
@@ -253,8 +292,15 @@ function AccessibleSheetContainer({
 
   return (
     <ModalSheetContext value={contextValue}>
-      <Sheet.Container className={cn("right-0 mx-auto mt-12 w-full max-w-xl sm:mt-0", className)}>
-        <SheetSurface>
+      <Sheet.Container
+        ref={frameRef}
+        className={cn(
+          "right-0 mx-auto mt-12 w-full max-w-xl sm:mt-0",
+          expandOnScroll && "pointer-events-none! h-full! max-h-full!",
+          className,
+        )}
+      >
+        <SheetSurface animateResize={animateResize} expandOnScroll={expandOnScroll}>
           <div
             {...mergeProps(overlayProps, modalProps, dialogProps)}
             ref={containerRef}
@@ -281,8 +327,17 @@ export function ModalSheetHeader({
   children?: ReactNode;
   hideDragIndicator?: boolean;
 }) {
+  const { expandOnScroll } = useModalSheetContext();
+
   return (
-    <Sheet.Header className={cn("pb-2 pt-3 px-safe", className)}>
+    <Sheet.Header
+      className={cn(
+        "shrink-0 pb-2 pt-3 px-safe",
+        expandOnScroll &&
+          "surface sticky top-(--safe-area-inset-top) z-10 before:absolute before:inset-x-0 before:bottom-full before:h-(--safe-area-inset-top) before:bg-inherit",
+        className,
+      )}
+    >
       <div data-modal-sheet-drag-handle="" className="flex flex-col gap-3">
         {hideDragIndicator ? null : (
           <div className="flex justify-center">
@@ -300,19 +355,19 @@ export function ModalSheetHeader({
 }
 
 export function ModalSheetTitle({ className, ...props }: HeadingProps) {
-  const context = useModalSheetContext();
+  const { titleId, setHasTitle } = useModalSheetContext();
 
   useEffect(() => {
-    context.setHasTitle(true);
+    setHasTitle(true);
 
     return () => {
-      context.setHasTitle(false);
+      setHasTitle(false);
     };
-  }, [context]);
+  }, [setHasTitle]);
 
   return (
     <Heading
-      id={context.titleId}
+      id={titleId}
       slot="title"
       className={cn(
         "text-base font-semibold tracking-tight text-neutral-950 dark:text-neutral-50",
@@ -324,19 +379,19 @@ export function ModalSheetTitle({ className, ...props }: HeadingProps) {
 }
 
 export function ModalSheetDescription({ className, ...props }: ComponentPropsWithoutRef<"p">) {
-  const context = useModalSheetContext();
+  const { descriptionId, setHasDescription } = useModalSheetContext();
 
   useEffect(() => {
-    context.setHasDescription(true);
+    setHasDescription(true);
 
     return () => {
-      context.setHasDescription(false);
+      setHasDescription(false);
     };
-  }, [context]);
+  }, [setHasDescription]);
 
   return (
     <p
-      id={context.descriptionId}
+      id={descriptionId}
       className={cn("text-sm text-neutral-600 dark:text-neutral-400", className)}
       {...props}
     />
@@ -353,23 +408,32 @@ export function ModalSheetContent({
    */
   disableScroll?: boolean;
 }) {
+  const { expandOnScroll } = useModalSheetContext();
+
+  const body = (
+    <div
+      className={cn(
+        "min-h-0 px-safe",
+        disableScroll ? "flex flex-auto flex-col overflow-hidden" : "pb-safe-offset-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+
+  if (expandOnScroll) return body;
+
   return (
     <Sheet.Content
       className="min-h-0"
+      // Unstyled sheets share a mutable base style. A previous non-scrolling
+      // sheet (e.g. the calculator) may have left its overflow set to clip.
+      scrollStyle={{ overflowY: disableScroll ? "clip" : "auto" }}
       disableScroll={disableScroll}
       disableDrag={disableScroll}
-      scrollClassName={disableScroll ? "flex min-h-0 flex-col" : undefined}
+      scrollClassName={disableScroll ? "flex min-h-0 flex-col" : "min-h-0"}
     >
-      <div
-        className={cn(
-          "min-h-0 px-safe",
-          disableScroll
-            ? "flex flex-auto flex-col overflow-hidden"
-            : "overflow-y-auto pb-safe-offset-4",
-          className,
-        )}
-        {...props}
-      />
+      {body}
     </Sheet.Content>
   );
 }

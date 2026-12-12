@@ -345,12 +345,14 @@ export function TimelineRail({
 }
 
 export function TimelineSheet({
+  expandOnScroll,
   title,
   subtitle,
   children,
   open,
   close,
 }: {
+  expandOnScroll?: boolean;
   title: string;
   subtitle: ReactNode;
   children: ReactNode;
@@ -359,6 +361,7 @@ export function TimelineSheet({
 }) {
   return (
     <ModalSheet
+      expandOnScroll={expandOnScroll}
       isOpen={open}
       onOpenChange={(value) => {
         if (!value) close();
@@ -419,6 +422,7 @@ export function ExpenseHistory({ expense, party }: { expense: Expense; party: Pa
         )}
       </CardButton>
       <TimelineSheet
+        expandOnScroll
         title={t`Timeline`}
         open={open}
         close={() => setOpen(false)}
