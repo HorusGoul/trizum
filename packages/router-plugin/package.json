@@ -29,7 +29,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "oxc-parser": "^0.144.0"
+    "oxc-parser": "^0.162.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",
