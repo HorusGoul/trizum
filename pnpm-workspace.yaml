@@ -175,7 +175,7 @@ catalog:
   workbox-window: 7.4.1
   workers-og: 0.0.27
   wrangler: 4.166.0
-  ws: 8.22.0
+  ws: 8.23.0
   fflate: 0.8.3
   zod: 4.6.7
 minimumReleaseAgeExclude:
