@@ -1,3 +1,4 @@
+import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useCurrentParty } from "#src/hooks/useParty.js";
 import type { Balance } from "#src/models/expense.js";
@@ -17,8 +18,14 @@ export function BalanceItem({ participant, stats, visualRatio }: BalanceItemProp
   const isNegative = balance < 0;
 
   const participantNode = (
-    <div className={cn("flex items-center justify-end", isNegative && "justify-start")}>
-      <span className="text-lg font-medium">{participant.name}</span>
+    <div
+      className={cn(
+        "flex min-w-0 flex-wrap items-center justify-end gap-1",
+        isNegative && "justify-start",
+      )}
+    >
+      <span className="truncate text-lg font-medium">{participant.name}</span>
+      <ParticipantBadge participantId={participant.id} onlyWhenViewing />
     </div>
   );
 

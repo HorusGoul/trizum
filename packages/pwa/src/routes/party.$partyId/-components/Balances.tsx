@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { useEligibleDebtTransferParties } from "#src/hooks/useEligibleDebtTransferParties.ts";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyBalances } from "#src/hooks/usePartyBalances.ts";
 import { useCurrentParty } from "#src/hooks/useParty.js";
 import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
@@ -21,7 +21,8 @@ export function Balances({
   onRefresh: () => Promise<void>;
 }) {
   const { party } = useCurrentParty();
-  const participant = useCurrentParticipant();
+  const { viewingParticipant: participant, isViewingAsOther } = useViewingParticipant();
+  const name = participant.name;
   const balances = usePartyBalances(party.id);
 
   useScrollRestoration({
@@ -110,14 +111,22 @@ export function Balances({
       {isFullyBalanced ? null : (
         <div className="container mt-4 mb-4 flex flex-col gap-4 px-4">
           <h2 className="px-2 text-xl font-semibold">
-            <Trans>How should I balance?</Trans>
+            {isViewingAsOther ? (
+              <Trans>How should {name} balance?</Trans>
+            ) : (
+              <Trans>How should I balance?</Trans>
+            )}
           </h2>
 
           <p className="px-2 text-lg text-neutral-600 dark:text-neutral-400">
-            <Trans>
-              Here is a list of operations you and other party members can do to balance your
-              position.
-            </Trans>
+            {isViewingAsOther ? (
+              <Trans>These payments settle {name}’s balance.</Trans>
+            ) : (
+              <Trans>
+                Here is a list of operations you and other party members can do to balance your
+                position.
+              </Trans>
+            )}
           </p>
         </div>
       )}
@@ -129,7 +138,11 @@ export function Balances({
               <Icon icon="lucide.circle-alert" width={24} height={24} className="mr-3" />
 
               <span className="text-xl font-semibold">
-                <Trans>You owe money to people</Trans>
+                {isViewingAsOther ? (
+                  <Trans>{name} owes money to people</Trans>
+                ) : (
+                  <Trans>You owe money to people</Trans>
+                )}
               </span>
             </h3>
 
@@ -148,7 +161,11 @@ export function Balances({
             <Icon icon="lucide.circle-check" width={24} height={24} className="mr-3" />
 
             <span className="text-xl font-semibold">
-              <Trans>You&apos;re debt free!</Trans>
+              {isViewingAsOther ? (
+                <Trans>{name} is debt free!</Trans>
+              ) : (
+                <Trans>You&apos;re debt free!</Trans>
+              )}
             </span>
           </div>
         )}
@@ -159,7 +176,11 @@ export function Balances({
               <Icon icon="lucide.circle-alert" width={24} height={24} className="mr-3" />
 
               <span className="text-xl font-semibold">
-                <Trans>People that owe you money</Trans>
+                {isViewingAsOther ? (
+                  <Trans>People that owe {name} money</Trans>
+                ) : (
+                  <Trans>People that owe you money</Trans>
+                )}
               </span>
             </h3>
 
@@ -168,6 +189,7 @@ export function Balances({
                 key={participantId}
                 fromId={participantId}
                 toId={participant.id}
+                canTransferDebt={canTransferDebt}
                 amount={amount}
               />
             ))}
@@ -177,7 +199,11 @@ export function Balances({
             <Icon icon="lucide.circle-check" width={24} height={24} className="mr-3" />
 
             <span className="text-xl font-semibold">
-              <Trans>Nobody owes you money!</Trans>
+              {isViewingAsOther ? (
+                <Trans>Nobody owes {name} money!</Trans>
+              ) : (
+                <Trans>Nobody owes you money!</Trans>
+              )}
             </span>
           </div>
         )}
@@ -193,7 +219,13 @@ export function Balances({
             </h2>
 
             {allOtherDiffs.map(({ fromId, toId, amount }) => (
-              <BalanceActionItem key={fromId + toId} fromId={fromId} toId={toId} amount={amount} />
+              <BalanceActionItem
+                key={fromId + toId}
+                canTransferDebt={canTransferDebt}
+                fromId={fromId}
+                toId={toId}
+                amount={amount}
+              />
             ))}
           </>
         ) : null}

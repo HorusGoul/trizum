@@ -1,7 +1,7 @@
+import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { getExpenseUnitShares, type Expense } from "#src/models/expense.js";
 import { Icon } from "@trizum/ui/Icon";
@@ -10,7 +10,6 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
   const { i18n } = useLingui();
   const unitAmounts = getExpenseUnitShares(expense);
   const { party } = useCurrentParty();
-  const currentParticipant = useCurrentParticipant();
 
   return (
     <dl className="flex flex-col gap-4">
@@ -26,8 +25,6 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
               party.participants[a].name.localeCompare(party.participants[b].name, i18n.locale),
             )
             .map(([userId, amount]) => {
-              const isMe = userId === currentParticipant.id;
-
               const original =
                 expense.originalAmount && expense.shares[userId].originalAmount != null
                   ? {
@@ -41,11 +38,7 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
                   <span className="flex items-center gap-1 font-medium">
                     {party.participants[userId].name}
 
-                    {isMe ? (
-                      <span className="bg-accent-500 text-accent-50 h-4 rounded-full px-1.5 text-xs font-semibold uppercase">
-                        {t`Me`}
-                      </span>
-                    ) : null}
+                    <ParticipantBadge participantId={userId} />
                   </span>
                   <span className="flex flex-col items-end">
                     <CurrencyText

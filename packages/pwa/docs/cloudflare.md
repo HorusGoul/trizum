@@ -96,8 +96,8 @@ Thinking is disabled for direct extraction within the request timeout, and
 `store: false` disables optional output storage for distillation or evaluations.
 `wrangler.jsonc` supplies the binding; no
 client API key is needed. Local Workers AI inference uses Cloudflare resources
-and requires a signed-in Wrangler account. Automated tests inject the provider
-and never send real receipts to AI.
+and requires `CLOUDFLARE_REMOTE_BINDINGS=true` with a signed-in Wrangler
+account. Automated tests inject the provider and never send real receipts to AI.
 
 `IMAGES` prepares the analysis copy from private bytes through the
 [Images binding](https://developers.cloudflare.com/images/optimization/binding/).
@@ -114,10 +114,11 @@ timeout after the 45-second extraction pass. See the [receipt API contract](./ap
 for per-field filtering and currency evidence rules. Native local Images tests
 exercise the codec offline with synthetic images; model calls remain injected.
 
-CI disables remote binding connections for local Vite development and preview
-servers, so browser and visual tests can boot without Cloudflare credentials.
-This local-server option does not remove AI from deployed PR previews or
-production Workers.
+Local Vite development and preview servers disable remote binding connections
+by default so local runs, browser tests, and visual checks can boot without
+Cloudflare credentials. Set `CLOUDFLARE_REMOTE_BINDINGS=true` when exercising
+remote bindings (such as Workers AI) locally. This local-server option does not
+remove AI from deployed PR previews or production Workers.
 
 `RECEIPT_RATE_LIMITER` allows ten analysis requests per signed-in account per
 minute in each Cloudflare location. This is an approximate abuse limit, not a

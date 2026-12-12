@@ -355,7 +355,7 @@ export default defineConfig(({ mode }) => {
       ...(isTest
         ? []
         : [
-            cloudflare({ remoteBindings: !process.env.CI }),
+            cloudflare({ remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true" }),
             sentryCloudflareVitePlugin({
               _experimental: {
                 autoInstrumentation: true,

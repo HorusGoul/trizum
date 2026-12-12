@@ -1,18 +1,18 @@
 import { Trans } from "@lingui/react/macro";
 import { CardLink } from "@trizum/ui/CardLink";
 import { CurrencyText } from "#src/components/CurrencyText.js";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useParty } from "#src/hooks/useParty.js";
 import {
   getExpenseTotalAmount,
   getImpactOnBalanceForUser,
   type Expense,
 } from "#src/models/expense.js";
-import { cn } from "@trizum/ui/utils";
 
 export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Expense }) {
   const { party } = useParty(partyId);
-  const participant = useCurrentParticipant();
+  const { viewingParticipant: participant, isViewingAsOther } = useViewingParticipant();
+  const name = participant.name;
 
   return (
     <CardLink
@@ -29,7 +29,7 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
         <span className="font-medium">{expense.name}</span>
       </div>
 
-      <div className="flex shrink-0 flex-col text-end">
+      <div className="flex min-w-0 flex-col text-end wrap-anywhere">
         <CurrencyText
           amount={expense.originalAmount?.amount ?? getExpenseTotalAmount(expense)}
           currency={expense.originalAmount?.currency ?? party.currency}
@@ -47,14 +47,17 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
           {expense.paidAt.toLocaleDateString()}
         </span>
         <span className="text-sm">
-          <Trans>
-            Impact on my balance:&nbsp;
-            <CurrencyText
-              amount={getImpactOnBalanceForUser(expense, participant.id)}
-              currency={party.currency}
-              variant="diff"
-            />
-          </Trans>
+          {isViewingAsOther ? (
+            <Trans>Impact on {name}&apos;s balance:</Trans>
+          ) : (
+            <Trans>Impact on my balance:</Trans>
+          )}
+          &nbsp;
+          <CurrencyText
+            amount={getImpactOnBalanceForUser(expense, participant.id)}
+            currency={party.currency}
+            variant="diff"
+          />
         </span>
       </div>
     </CardLink>

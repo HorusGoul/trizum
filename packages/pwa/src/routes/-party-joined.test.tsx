@@ -1,7 +1,10 @@
 import { PwaUIProvider } from "#src/components/PwaUIProvider.js";
 // @vitest-environment jsdom
 
-import { act, Suspense } from "react";
+import { ViewingAsProvider } from "#src/components/ViewingAsProvider.tsx";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
+import { getHeads } from "@automerge/automerge/slim";
+import { act, Suspense, useRef, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
 import { z } from "zod";
@@ -20,7 +23,14 @@ import { initializeI18n } from "#src/lib/i18n.ts";
 import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { bindAnalytics, initializeAnalytics } from "#src/lib/analytics.ts";
 import { getPartyListHandle } from "#src/models/partyList.ts";
-import type { Party } from "#src/models/party.ts";
+import { PartyStatsView } from "#src/components/PartyStatsView.tsx";
+import { calculateBalancesByParticipant, type Expense } from "#src/models/expense.ts";
+import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
+import { PaidBy } from "./party_.$partyId.expense.$expenseId/-components/PaidBy.tsx";
+import { Shares } from "./party_.$partyId.expense.$expenseId/-components/Shares.tsx";
+import { Balances } from "./party.$partyId/-components/Balances.tsx";
+import { ExpenseLog } from "./party.$partyId/-components/ExpenseLog.tsx";
+import type { Party, PartyExpenseChunk, PartyExpenseChunkBalances } from "#src/models/party.ts";
 import { Route as WhoRoute } from "./party_.$partyId.who.tsx";
 
 let repo: Repo;
@@ -63,7 +73,12 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-async function setup(joined = false, loader?: () => Promise<void>) {
+async function setup(
+  joined = false,
+  loader?: () => Promise<void>,
+  component?: () => ReactElement,
+  initialEntry?: (partyId: Party["id"]) => string,
+) {
   const profile = await getPartyListHandle(repo);
 
   const party = repo.create<Party>({
@@ -117,14 +132,21 @@ async function setup(joined = false, loader?: () => Promise<void>) {
     getParentRoute: () => rootRoute,
     path: "/party/$partyId",
     loader,
+    component,
   });
 
   const router = createRouter({
     context: { repo },
-    routeTree: rootRoute.addChildren([whoRoute, partyRoute]),
+    routeTree: rootRoute.addChildren([
+      whoRoute,
+      partyRoute,
+      createRoute({ getParentRoute: () => rootRoute, path: "/" }),
+    ]),
     history: createMemoryHistory({
       initialEntries: [
-        `/party/${party.documentId}/who?redirectTo=${encodeURIComponent(`/party/${party.documentId}`)}`,
+        initialEntry
+          ? initialEntry(party.documentId)
+          : `/party/${party.documentId}/who?redirectTo=${encodeURIComponent(`/party/${party.documentId}`)}`,
       ],
     }),
   });
@@ -136,7 +158,9 @@ async function setup(joined = false, loader?: () => Promise<void>) {
         <PwaUIProvider>
           <RepoContext value={repo}>
             <Suspense fallback="Loading">
-              <RouterProvider router={router} />
+              <ViewingAsProvider>
+                <RouterProvider router={router} />
+              </ViewingAsProvider>
             </Suspense>
           </RepoContext>
         </PwaUIProvider>
@@ -203,16 +227,145 @@ async function submit() {
   await act(async () => save!.click());
 }
 
+async function press(name: string) {
+  const button = findButton(name);
+  expect(button).toBeDefined();
+  await act(async () => button!.click());
+}
+
+async function confirmSwitch() {
+  await press("Switch my identity to Bob");
+  await vi.waitFor(() =>
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+      "Switch identity to Bob?",
+    ),
+  );
+  await press("Switch identity to Bob");
+}
+
+function PerspectiveProbe() {
+  const {
+    currentParticipant,
+    viewingParticipant,
+    personalMode,
+    setViewingPersonalMode,
+    clearViewingParticipant,
+  } = useViewingParticipant();
+
+  return (
+    <>
+      <output>
+        {[currentParticipant.name, viewingParticipant.name, String(personalMode)].join("/")}
+      </output>
+      <button type="button" onClick={() => setViewingPersonalMode(!personalMode)}>
+        Filter
+      </button>
+      <button type="button" onClick={clearViewingParticipant}>
+        Reset
+      </button>
+    </>
+  );
+}
+
+it("keeps the perspective and filter across screens without changing either document", async () => {
+  const { profile, party, router, events } = await setup(true, undefined, PerspectiveProbe);
+  const heads = () => [getHeads(profile.doc()), getHeads(party.doc())];
+  const before = heads();
+  expect(container.textContent).toContain("Viewing as yourself (Alice)");
+  await select("Bob");
+  expect(container.querySelector('button[aria-label="Save"]')).toBeNull();
+  await press("Switch my identity to Bob");
+  await press("Cancel");
+  await press("View as Bob (read-only)");
+  expect(container.textContent).toContain("Alice/Bob/false");
+  await press("Filter");
+  expect(container.textContent).toContain("Alice/Bob/true");
+  await act(async () => router.navigate({ href: "/" }));
+  await act(async () => router.navigate({ href: `/party/${party.documentId}` }));
+  expect(container.textContent).toContain("Alice/Bob/true");
+  await act(async () => router.navigate({ href: `/party/${party.documentId}/who` }));
+  expect(container.textContent).toContain("BobViewing");
+  await select("Alice");
+  await press("Back to my view (Alice)");
+  await vi.waitFor(() => expect(container.textContent).toContain("Alice/Alice/false"));
+  expect(heads()).toEqual(before);
+  expect(events()).toEqual([]);
+});
+
+it("discards the previous view when identity syncs while the party is closed", async () => {
+  const { profile, party, router } = await setup(true, undefined, PerspectiveProbe);
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await press("Filter");
+  await act(async () => router.navigate({ href: "/" }));
+
+  for (const id of ["bob", "alice"]) {
+    await act(async () => {
+      profile.change((doc) => {
+        doc.participantInParties[party.documentId] = id;
+      });
+    });
+  }
+
+  await act(async () => router.navigate({ href: `/party/${party.documentId}` }));
+  expect(container.textContent).toContain("Alice/Alice/false");
+});
+
+it("falls back to the real participant if the viewed participant disappears", async () => {
+  const { party } = await setup(true, undefined, PerspectiveProbe);
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await press("Filter");
+  await act(async () => {
+    party.change((doc) => {
+      delete doc.participants.bob;
+    });
+  });
+  expect(container.textContent).toContain("Alice/Alice/false");
+});
+
+it("offers search in large parties and clears the local filter on a confirmed switch", async () => {
+  const { party, profile, router, events } = await setup(true, undefined, PerspectiveProbe);
+  await act(async () => {
+    party.change((doc) => {
+      for (const id of ["C", "D", "E", "F", "G"]) doc.participants[id] = { id, name: id };
+    });
+  });
+  await typeName(container.querySelector<HTMLInputElement>('input:not([type="radio"])')!, "bob");
+  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(1);
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await press("Filter");
+  await act(async () => router.navigate({ href: `/party/${party.documentId}/who` }));
+  await confirmSwitch();
+  await vi.waitFor(() => expect(container.textContent).toContain("Bob/Bob/false"));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("bob");
+  expect(events()).toEqual(["party_participant_switched"]);
+});
+
+it("retries a confirmed switch after a failed profile flush without counting it twice", async () => {
+  const { events } = await setup(true, undefined, PerspectiveProbe);
+  await select("Bob");
+  vi.spyOn(repo, "flush").mockRejectedValueOnce(new Error("Offline"));
+  await confirmSwitch();
+  expect(events()).toEqual([]);
+  await press("Retry");
+  await vi.waitFor(() => expect(container.textContent).toContain("Bob/Bob/false"));
+  expect(events()).toEqual(["party_participant_switched"]);
+});
+
 it("counts a join once and does not count revisiting or switching as another join", async () => {
   const { party, router, events } = await setup();
+  expect(container.textContent).toContain("Who are you?");
   await select("Alice");
+  expect(container.textContent).not.toContain("View as");
   await submit();
   await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
   await act(async () => {
     await router.navigate({ href: `/party/${party.documentId}/who` });
   });
   await select("Bob");
-  await submit();
+  await confirmSwitch();
   await vi.waitFor(() => expect(events()).toEqual(["party_joined", "party_participant_switched"]));
 });
 
@@ -249,7 +402,7 @@ it("does not count opening an existing membership as a join", async () => {
   });
   expect(events()).toEqual([]);
   await select("Bob");
-  await submit();
+  await confirmSwitch();
   await vi.waitFor(() => expect(events()).toEqual(["party_participant_switched"]));
 });
 
@@ -264,7 +417,7 @@ it("uses membership received while the form is open instead of counting another 
     profile.merge(replica);
   });
   await select("Bob");
-  await submit();
+  await confirmSwitch();
   await vi.waitFor(() => expect(events()).toEqual(["party_participant_switched"]));
 });
 
@@ -518,4 +671,341 @@ it("locks the choice from the first tap while it is stored and opened", async ()
   } finally {
     await act(async () => finishNavigation());
   }
+});
+
+it("shows the viewed impact, debts and badges while keeping payment actions on the real identity", async () => {
+  const dinner: Expense = {
+    id: "dinner:chunk",
+    name: "Dinner",
+    paidAt: new Date(),
+    paidBy: { alice: 9000, bob: 1000 },
+    shares: { alice: { type: "divide", value: 1 }, bob: { type: "divide", value: 1 } },
+    photos: [],
+    __hash: "dinner",
+  };
+
+  const expenses: Expense[] = [
+    dinner,
+    {
+      ...dinner,
+      id: "taxi:chunk",
+      name: "Taxi",
+      paidBy: { carol: 2000, dave: 2000 },
+      shares: { carol: { type: "divide", value: 1 }, dave: { type: "divide", value: 1 } },
+      __hash: "taxi",
+    },
+  ];
+
+  function PartyViews() {
+    const ref = useRef<HTMLDivElement>(null);
+
+    return (
+      <>
+        <PerspectiveProbe />
+        <section id="expenses">
+          <ExpenseLog />
+        </section>
+        <section id="balances">
+          <Balances panelRef={ref} sortedBy="name" onRefresh={() => Promise.resolve()} />
+        </section>
+        <section id="detail">
+          <PaidBy paidBy={dinner.paidBy} />
+          <Shares {...dinner} />
+        </section>
+        <section id="stats">
+          <PartyStatsView scrollElementRef={ref} />
+        </section>
+      </>
+    );
+  }
+
+  const { party, profile } = await setup(true, undefined, PartyViews);
+  const partyId = party.documentId;
+  const createdAt = new Date();
+
+  await act(async () => {
+    party.change((doc) => {
+      doc.participants.carol = { id: "carol", name: "Carol" };
+      doc.participants.dave = { id: "dave", name: "Dave" };
+    });
+  });
+
+  const chunk = repo.create<PartyExpenseChunk>({
+    id: partyId,
+    partyId,
+    type: "expenseChunk",
+    createdAt,
+    expenses,
+    maxSize: 100,
+  });
+
+  const balances = repo.create<PartyExpenseChunkBalances>({
+    id: partyId,
+    partyId,
+    type: "expenseChunkBalances",
+    balances: calculateBalancesByParticipant(expenses, party.doc().participants),
+  });
+
+  await loadVisiblePartyExpenseChunks(repo, [chunk.documentId]);
+  await documentCache.readAsync(repo, balances.documentId);
+  await act(async () => {
+    party.change((doc) => {
+      doc.chunkRefs.push({ chunkId: chunk.documentId, balancesId: balances.documentId, createdAt });
+      doc.participants.bob.personalMode = true;
+    });
+  });
+  const before = [getHeads(profile.doc()), getHeads(party.doc())];
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  const content = (id: string) => container.querySelector("#" + id)?.textContent;
+  await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
+  expect(content("expenses")).toContain("-40,00");
+  expect(content("expenses")).toContain("Taxi");
+  expect(content("balances")).toContain("How should Bob balance?");
+  expect(content("balances")).toContain("Bob owes money to people");
+  expect(content("balances")).toContain("Alice (me)");
+  expect(content("balances")).toContain("Mark as paid");
+  expect(content("balances")).not.toContain("Transfer to another party");
+
+  for (const id of ["balances", "detail", "stats"]) {
+    expect(content(id)).toContain("Me");
+    expect(content(id)).toContain("Viewing");
+  }
+
+  expect(content("stats")).toContain("BobViewing");
+  expect(content("detail")?.match(/BobViewing/g)).toHaveLength(2);
+  await press("Filter");
+  expect(content("expenses")).not.toContain("Taxi");
+  expect(content("expenses")).toContain("Dinner");
+  await press("Reset");
+  expect(content("expenses")).toContain("Impact on my balance:");
+  expect(content("expenses")).toContain("Taxi");
+  expect(content("balances")).toContain("People that owe you money");
+  expect(content("balances")).toContain("Mark as paid");
+  expect(content("stats")).not.toContain("Viewing");
+  expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(before);
+});
+
+it("requires identity confirmation when another device joins after a failed new-participant flush", async () => {
+  const { profile, party, router } = await setup();
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(false));
+
+  // Another device joins as Alice while the failed join's provisional participant is still in memory.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  // Dismiss the add-self sheet: the screen should recognize Alice's synced membership
+  // and render the perspective switcher instead of silently switching without confirmation.
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  await select("Bob");
+  await press("Switch my identity to Bob");
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+
+  // Confirming switches to Bob and removes the abandoned provisional Dani participant.
+  await act(async () => {
+    const dialog = document.querySelector('[role="dialog"]')!;
+
+    const confirmButton = [...dialog.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Switch identity to Bob"),
+    );
+
+    confirmButton!.click();
+  });
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("bob");
+  expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]);
+});
+
+it("opens the party after selecting a viewed participant when /who was opened directly", async () => {
+  const { party, router } = await setup(
+    true,
+    undefined,
+    PerspectiveProbe,
+    (partyId) => `/party/${partyId}/who`,
+  );
+
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Alice/Bob/false");
+});
+
+it("abandons a failed existing-participant join when another device syncs so switching starts fresh", async () => {
+  const { profile, party, router, events } = await setup();
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.phone = "+34612345678";
+    }),
+  );
+
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await select("Bob");
+  await submit();
+  await vi.waitFor(() => expect(party.doc().participants.bob?.phone).toBe("+34612345678"));
+
+  // Another device joins as Alice while Bob's failed join is still pending.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  // Accepting the synced membership cleans up Bob's copied profile details before enabling actions.
+  await vi.waitFor(() => expect(party.doc().participants.bob).toEqual({ id: "bob", name: "Bob" }));
+
+  await select("Bob");
+  await confirmSwitch();
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(profile.doc().participantInParties[party.documentId]).toBe("bob");
+  expect(party.doc().participants.bob).toEqual({ id: "bob", name: "Bob" });
+  expect(events()).toEqual(["party_participant_switched"]);
+});
+
+it("removes a failed new-participant join when another device syncs before enabling read-only view", async () => {
+  const { profile, party, router, events } = await setup(false, undefined, PerspectiveProbe);
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(profile.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  const nameInput = await openAddSelf();
+
+  await typeName(nameInput, "Dani");
+  await joinParty();
+  await vi.waitFor(() => expect(nameInput.disabled).toBe(false));
+  expect(Object.keys(party.doc().participants)).toHaveLength(3);
+
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "alice";
+    });
+  });
+
+  await act(async () =>
+    document
+      .querySelector('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+  );
+  await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+  await vi.waitFor(() =>
+    expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]),
+  );
+
+  const beforeView = [getHeads(profile.doc()), getHeads(party.doc())];
+
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Alice/Bob/false");
+  expect(Object.keys(party.doc().participants).sort()).toEqual(["alice", "bob"]);
+  expect(profile.doc().participantInParties[party.documentId]).toBe("alice");
+  expect(profile.doc().username).toBe("");
+  expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(beforeView);
+  expect(events()).toEqual([]);
+});
+
+it("keeps the synced member's copied details when both devices join as the same participant", async () => {
+  const { profile, party, router, events } = await setup(false, undefined, PerspectiveProbe);
+
+  await act(async () =>
+    profile.change((doc) => {
+      doc.phone = "+34612345678";
+    }),
+  );
+
+  const originalFlush = repo.flush.bind(repo);
+  let failOnce = true;
+
+  vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
+    if (failOnce && docIds?.includes(party.documentId)) {
+      failOnce = false;
+      throw new Error("Simulated party storage error");
+    }
+
+    await originalFlush(docIds);
+  });
+
+  await select("Bob");
+  await submit();
+  await vi.waitFor(() => expect(party.doc().participants.bob?.phone).toBe("+34612345678"));
+  expect(profile.doc().participantInParties[party.documentId]).toBeUndefined();
+
+  // Another device joins as Bob with the same profile details and syncs membership.
+  await act(async () => {
+    profile.change((doc) => {
+      doc.parties[party.documentId] = true;
+      doc.participantInParties[party.documentId] = "bob";
+    });
+  });
+
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  // Wait for cleanup to retire the pending join and unlock switcher actions.
+  await vi.waitFor(() => {
+    const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+    expect(radios.length).toBeGreaterThan(0);
+    expect(radios.every((radio) => !radio.disabled)).toBe(true);
+  });
+
+  expect(party.doc().participants.bob?.phone).toBe("+34612345678");
+
+  await select("Alice");
+  await press("View as Alice (read-only)");
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/party/${party.documentId}`));
+  expect(container.textContent).toContain("Bob/Alice/false");
+  expect(party.doc().participants.bob?.phone).toBe("+34612345678");
+  expect(events()).toEqual([]);
 });
