@@ -187,7 +187,7 @@ msgstr "{name} se unió al Grupo"
 msgid "{name} owes money to people"
 msgstr "{name} debe dinero a otras personas"
 
-#: src/routes/party_.$partyId.who.tsx:785
+#: src/routes/party_.$partyId.who.tsx:804
 msgid "{name} will be the default payer for new expenses."
 msgstr "{name} aparecerá por defecto en «Pagado por» en los nuevos gastos."
 
@@ -453,7 +453,7 @@ msgstr "Añadir Apple como método de inicio de sesión"
 msgid "Add expense details to get started"
 msgstr "Añade los detalles del gasto para empezar"
 
-#: src/components/PartyStatsView.tsx:814
+#: src/components/PartyStatsView.tsx:819
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Añade gastos a este grupo para desbloquear totales, rankings y gasto individual."
 
@@ -748,7 +748,7 @@ msgstr "Manat Azerbaiyano"
 msgid "Back in balances"
 msgstr "Vuelve a contar en los balances"
 
-#: src/routes/party.$partyId/route.tsx:417
+#: src/routes/party.$partyId/route.tsx:425
 msgid "Back to {myName}"
 msgstr "Volver a {myName}"
 
@@ -756,7 +756,7 @@ msgstr "Volver a {myName}"
 msgid "Back to home"
 msgstr "Volver al inicio"
 
-#: src/routes/party_.$partyId.who.tsx:751
+#: src/routes/party_.$partyId.who.tsx:759
 msgid "Back to my view ({myName})"
 msgstr "Volver a mi vista ({myName})"
 
@@ -946,7 +946,7 @@ msgstr "Dólar Canadiense"
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
-#: src/routes/party_.$partyId.who.tsx:810
+#: src/routes/party_.$partyId.who.tsx:838
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1512,7 +1512,7 @@ msgstr "Año actual"
 #. Label for the custom range calendar popover on the party stats screen
 #. Timeframe option on the party stats screen for choosing any start and end dates
 #: src/components/PartyStatsView.tsx:194
-#: src/components/PartyStatsView.tsx:769
+#: src/components/PartyStatsView.tsx:774
 msgid "Custom range"
 msgstr "Rango personalizado"
 
@@ -2115,7 +2115,7 @@ msgstr "Preguntas frecuentes"
 msgid "Friend name"
 msgstr "Nombre de la persona"
 
-#: src/routes/party_.$partyId.who.tsx:780
+#: src/routes/party_.$partyId.who.tsx:793
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Los cambios que hagas en tus datos de pago y tu avatar se sincronizarán con {name}."
 
@@ -2716,7 +2716,7 @@ msgstr "Ouguiya Mauritano"
 msgid "Mauritian Rupee"
 msgstr "Rupia de Mauricio"
 
-#: src/components/ParticipantBadge.tsx:20
+#: src/components/ParticipantBadge.tsx:24
 msgid "Me"
 msgstr "Yo"
 
@@ -2975,11 +2975,11 @@ msgstr "No hay un tipo de cambio de referencia disponible. Introduce uno para co
 msgid "No spending in this timeframe"
 msgstr "No hay gastos en este período"
 
-#: src/components/PartyStatsView.tsx:804
+#: src/components/PartyStatsView.tsx:809
 msgid "No spending stats for this timeframe"
 msgstr "No hay estadísticas de gastos para este período"
 
-#: src/components/PartyStatsView.tsx:806
+#: src/components/PartyStatsView.tsx:811
 msgid "No spending stats yet"
 msgstr "Aún no hay estadísticas de gastos"
 
@@ -3036,7 +3036,7 @@ msgstr "No configurada"
 msgid "Not signed in"
 msgstr "No has iniciado sesión"
 
-#: src/components/PartyStatsView.tsx:679
+#: src/components/PartyStatsView.tsx:684
 msgid "of total spending"
 msgstr "del gasto total"
 
@@ -3159,7 +3159,7 @@ msgstr "Abrir el último grupo al abrir la app"
 msgid "Open parenthesis"
 msgstr "Abrir paréntesis"
 
-#: src/routes/party_.$partyId.who.tsx:696
+#: src/routes/party_.$partyId.who.tsx:701
 msgid "Open party"
 msgstr "Abrir Grupo"
 
@@ -3236,7 +3236,7 @@ msgstr "Otro"
 msgid "Other operations"
 msgstr "Otras operaciones"
 
-#: src/routes/party_.$partyId.who.tsx:788
+#: src/routes/party_.$partyId.who.tsx:813
 msgid "Others will see you as {name} when you edit an expense."
 msgstr "Los demás te verán como {name} cuando edites un gasto."
 
@@ -3891,7 +3891,7 @@ msgid "Restoring only adds this party’s side of the transfer."
 msgstr "Solo se restaurará la parte de la transferencia que corresponde a este Grupo."
 
 #: src/components/PartyPendingComponent.tsx:139
-#: src/routes/party_.$partyId.who.tsx:738
+#: src/routes/party_.$partyId.who.tsx:745
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -4483,16 +4483,16 @@ msgstr "Desliza entre las pestañas de gastos y balance."
 msgid "Swiss Franc"
 msgstr "Franco Suizo"
 
-#: src/routes/party_.$partyId.who.tsx:801
+#: src/routes/party_.$partyId.who.tsx:828
 msgid "Switch identity to {name}"
 msgstr "Cambiar identidad a {name}"
 
-#: src/routes/party_.$partyId.who.tsx:761
 #: src/routes/party_.$partyId.who.tsx:769
+#: src/routes/party_.$partyId.who.tsx:777
 msgid "Switch identity to {name}?"
 msgstr "¿Cambiar tu identidad a {name}?"
 
-#: src/routes/party_.$partyId.who.tsx:722
+#: src/routes/party_.$partyId.who.tsx:728
 msgid "Switch my identity to {name}"
 msgstr "Cambiar mi identidad a {name}"
 
@@ -4509,7 +4509,7 @@ msgstr "Cambiar a una cantidad fija"
 msgid "Switch to fractional split"
 msgstr "Cambiar a división fraccional"
 
-#: src/routes/party_.$partyId.who.tsx:726
+#: src/routes/party_.$partyId.who.tsx:732
 msgid "Switching identity changes the default payer and who receives your payment details."
 msgstr "Al cambiar de identidad, cambia quién paga por defecto y con quién se sincronizan tus datos de pago."
 
@@ -4731,7 +4731,7 @@ msgstr "Licencias de Terceros"
 msgid "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 msgstr "Esta aplicación utiliza las siguientes bibliotecas y herramientas de código abierto. A continuación se muestran sus licencias y atribuciones."
 
-#: src/routes/party_.$partyId.who.tsx:772
+#: src/routes/party_.$partyId.who.tsx:780
 msgid "This changes who you are in this party across your devices."
 msgstr "Tu identidad en este Grupo cambiará en todos tus dispositivos."
 
@@ -4987,7 +4987,7 @@ msgstr "Reintentar"
 msgid "Try another email"
 msgstr "Probar con otro email"
 
-#: src/components/PartyStatsView.tsx:812
+#: src/components/PartyStatsView.tsx:817
 msgid "Try another timeframe to compare a different period of your party."
 msgstr "Prueba otro período para comparar otra etapa de tu grupo."
 
@@ -5212,7 +5212,7 @@ msgstr "vía"
 msgid "Vietnamese Dong"
 msgstr "Dong Vietnamita"
 
-#: src/routes/party_.$partyId.who.tsx:709
+#: src/routes/party_.$partyId.who.tsx:714
 msgid "View as <0>{name}</0> (read-only)"
 msgstr "Ver como <0>{name}</0> (solo lectura)"
 
@@ -5242,7 +5242,7 @@ msgstr "Ver opciones de Premium"
 msgid "View Third-Party Licenses"
 msgstr "Ver Licencias de Terceros"
 
-#: src/components/ParticipantBadge.tsx:28
+#: src/components/ParticipantBadge.tsx:37
 msgid "Viewing"
 msgstr "Viendo"
 
@@ -5255,11 +5255,14 @@ msgid "Viewing as {name}"
 msgstr "Viendo como {name}"
 
 #: src/routes/party.$partyId/route.tsx:241
-#: src/routes/party.$partyId/route.tsx:407
 msgid "Viewing as {participantName}"
 msgstr "Viendo como {participantName}"
 
-#: src/routes/party_.$partyId.who.tsx:756
+#: src/routes/party.$partyId/route.tsx:410
+msgid "Viewing as <0>{participantName}</0>"
+msgstr "Viendo como <0>{participantName}</0>"
+
+#: src/routes/party_.$partyId.who.tsx:764
 msgid "Viewing as yourself ({myName})"
 msgstr "Estás en tu vista ({myName})"
 
@@ -5397,7 +5400,7 @@ msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sin
 msgid "Yesterday"
 msgstr "Ayer"
 
-#: src/components/ParticipantBadge.tsx:20
+#: src/components/ParticipantBadge.tsx:24
 #: src/components/PartyCreationComposer.tsx:587
 #: src/components/PartyCreationComposer.tsx:839
 msgid "You"

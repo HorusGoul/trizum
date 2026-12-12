@@ -187,7 +187,7 @@ msgstr "{name} joined the party"
 msgid "{name} owes money to people"
 msgstr "{name} owes money to people"
 
-#: src/routes/party_.$partyId.who.tsx:785
+#: src/routes/party_.$partyId.who.tsx:804
 msgid "{name} will be the default payer for new expenses."
 msgstr "{name} will be the default payer for new expenses."
 
@@ -457,7 +457,7 @@ msgstr "Add Apple as a sign-in method"
 msgid "Add expense details to get started"
 msgstr "Add expense details to get started"
 
-#: src/components/PartyStatsView.tsx:814
+#: src/components/PartyStatsView.tsx:819
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Add expenses to this party to unlock totals, rankings, and individual spend."
 
@@ -760,7 +760,7 @@ msgstr "Azerbaijani Manat"
 msgid "Back in balances"
 msgstr "Back in balances"
 
-#: src/routes/party.$partyId/route.tsx:417
+#: src/routes/party.$partyId/route.tsx:425
 msgid "Back to {myName}"
 msgstr "Back to {myName}"
 
@@ -768,7 +768,7 @@ msgstr "Back to {myName}"
 msgid "Back to home"
 msgstr "Back to home"
 
-#: src/routes/party_.$partyId.who.tsx:751
+#: src/routes/party_.$partyId.who.tsx:759
 msgid "Back to my view ({myName})"
 msgstr "Back to my view ({myName})"
 
@@ -966,7 +966,7 @@ msgstr "Canadian Dollar"
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
-#: src/routes/party_.$partyId.who.tsx:810
+#: src/routes/party_.$partyId.who.tsx:838
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -1540,7 +1540,7 @@ msgstr "Current year"
 #. Label for the custom range calendar popover on the party stats screen
 #. Timeframe option on the party stats screen for choosing any start and end dates
 #: src/components/PartyStatsView.tsx:194
-#: src/components/PartyStatsView.tsx:769
+#: src/components/PartyStatsView.tsx:774
 msgid "Custom range"
 msgstr "Custom range"
 
@@ -2159,7 +2159,7 @@ msgstr "Frequently Asked Questions"
 msgid "Friend name"
 msgstr "Friend name"
 
-#: src/routes/party_.$partyId.who.tsx:780
+#: src/routes/party_.$partyId.who.tsx:793
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Future changes to your payment details and avatar will sync to {name}."
 
@@ -2768,7 +2768,7 @@ msgstr "Mauritanian Ouguiya"
 msgid "Mauritian Rupee"
 msgstr "Mauritian Rupee"
 
-#: src/components/ParticipantBadge.tsx:20
+#: src/components/ParticipantBadge.tsx:24
 msgid "Me"
 msgstr "Me"
 
@@ -3027,11 +3027,11 @@ msgstr "No reference rate available. Enter an exchange rate to continue."
 msgid "No spending in this timeframe"
 msgstr "No spending in this timeframe"
 
-#: src/components/PartyStatsView.tsx:804
+#: src/components/PartyStatsView.tsx:809
 msgid "No spending stats for this timeframe"
 msgstr "No spending stats for this timeframe"
 
-#: src/components/PartyStatsView.tsx:806
+#: src/components/PartyStatsView.tsx:811
 msgid "No spending stats yet"
 msgstr "No spending stats yet"
 
@@ -3092,7 +3092,7 @@ msgstr "Not set up"
 msgid "Not signed in"
 msgstr "Not signed in"
 
-#: src/components/PartyStatsView.tsx:679
+#: src/components/PartyStatsView.tsx:684
 msgid "of total spending"
 msgstr "of total spending"
 
@@ -3215,7 +3215,7 @@ msgstr "Open last party on launch"
 msgid "Open parenthesis"
 msgstr "Open parenthesis"
 
-#: src/routes/party_.$partyId.who.tsx:696
+#: src/routes/party_.$partyId.who.tsx:701
 msgid "Open party"
 msgstr "Open party"
 
@@ -3296,7 +3296,7 @@ msgstr "Other"
 msgid "Other operations"
 msgstr "Other operations"
 
-#: src/routes/party_.$partyId.who.tsx:788
+#: src/routes/party_.$partyId.who.tsx:813
 msgid "Others will see you as {name} when you edit an expense."
 msgstr "Others will see you as {name} when you edit an expense."
 
@@ -3963,7 +3963,7 @@ msgid "Restoring only adds this party’s side of the transfer."
 msgstr "Restoring only adds this party’s side of the transfer."
 
 #: src/components/PartyPendingComponent.tsx:139
-#: src/routes/party_.$partyId.who.tsx:738
+#: src/routes/party_.$partyId.who.tsx:745
 msgid "Retry"
 msgstr "Retry"
 
@@ -4559,16 +4559,16 @@ msgstr "Swipe between expenses and balances tabs."
 msgid "Swiss Franc"
 msgstr "Swiss Franc"
 
-#: src/routes/party_.$partyId.who.tsx:801
+#: src/routes/party_.$partyId.who.tsx:828
 msgid "Switch identity to {name}"
 msgstr "Switch identity to {name}"
 
-#: src/routes/party_.$partyId.who.tsx:761
 #: src/routes/party_.$partyId.who.tsx:769
+#: src/routes/party_.$partyId.who.tsx:777
 msgid "Switch identity to {name}?"
 msgstr "Switch identity to {name}?"
 
-#: src/routes/party_.$partyId.who.tsx:722
+#: src/routes/party_.$partyId.who.tsx:728
 msgid "Switch my identity to {name}"
 msgstr "Switch my identity to {name}"
 
@@ -4585,7 +4585,7 @@ msgstr "Switch to a set amount"
 msgid "Switch to fractional split"
 msgstr "Switch to fractional split"
 
-#: src/routes/party_.$partyId.who.tsx:726
+#: src/routes/party_.$partyId.who.tsx:732
 msgid "Switching identity changes the default payer and who receives your payment details."
 msgstr "Switching identity changes the default payer and who receives your payment details."
 
@@ -4807,7 +4807,7 @@ msgstr "Third-Party Licenses"
 msgid "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 msgstr "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 
-#: src/routes/party_.$partyId.who.tsx:772
+#: src/routes/party_.$partyId.who.tsx:780
 msgid "This changes who you are in this party across your devices."
 msgstr "This changes who you are in this party across your devices."
 
@@ -5075,7 +5075,7 @@ msgstr "Try again"
 msgid "Try another email"
 msgstr "Try another email"
 
-#: src/components/PartyStatsView.tsx:812
+#: src/components/PartyStatsView.tsx:817
 msgid "Try another timeframe to compare a different period of your party."
 msgstr "Try another timeframe to compare a different period of your party."
 
@@ -5309,7 +5309,7 @@ msgstr "via"
 msgid "Vietnamese Dong"
 msgstr "Vietnamese Dong"
 
-#: src/routes/party_.$partyId.who.tsx:709
+#: src/routes/party_.$partyId.who.tsx:714
 msgid "View as <0>{name}</0> (read-only)"
 msgstr "View as <0>{name}</0> (read-only)"
 
@@ -5339,7 +5339,7 @@ msgstr "View Premium options"
 msgid "View Third-Party Licenses"
 msgstr "View Third-Party Licenses"
 
-#: src/components/ParticipantBadge.tsx:28
+#: src/components/ParticipantBadge.tsx:37
 msgid "Viewing"
 msgstr "Viewing"
 
@@ -5352,11 +5352,14 @@ msgid "Viewing as {name}"
 msgstr "Viewing as {name}"
 
 #: src/routes/party.$partyId/route.tsx:241
-#: src/routes/party.$partyId/route.tsx:407
 msgid "Viewing as {participantName}"
 msgstr "Viewing as {participantName}"
 
-#: src/routes/party_.$partyId.who.tsx:756
+#: src/routes/party.$partyId/route.tsx:410
+msgid "Viewing as <0>{participantName}</0>"
+msgstr "Viewing as <0>{participantName}</0>"
+
+#: src/routes/party_.$partyId.who.tsx:764
 msgid "Viewing as yourself ({myName})"
 msgstr "Viewing as yourself ({myName})"
 
@@ -5498,7 +5501,7 @@ msgstr "Yes! Your data is stored locally on your device and only synced with peo
 msgid "Yesterday"
 msgstr "Yesterday"
 
-#: src/components/ParticipantBadge.tsx:20
+#: src/components/ParticipantBadge.tsx:24
 #: src/components/PartyCreationComposer.tsx:587
 #: src/components/PartyCreationComposer.tsx:839
 msgid "You"

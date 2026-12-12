@@ -1,6 +1,6 @@
-import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useCurrentParty } from "#src/hooks/useParty.js";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import type { Balance } from "#src/models/expense.js";
 import type { PartyParticipant } from "#src/models/party.js";
 import { cn } from "@trizum/ui/utils";
@@ -13,19 +13,15 @@ interface BalanceItemProps {
 
 export function BalanceItem({ participant, stats, visualRatio }: BalanceItemProps) {
   const { party } = useCurrentParty();
+  const { viewingParticipant } = useViewingParticipant();
 
   const balance = stats.balance;
   const isNegative = balance < 0;
+  const isActivePerspective = participant.id === viewingParticipant.id;
 
   const participantNode = (
-    <div
-      className={cn(
-        "flex min-w-0 flex-wrap items-center justify-end gap-1",
-        isNegative && "justify-start",
-      )}
-    >
+    <div className={cn("flex min-w-0 items-center justify-end", isNegative && "justify-start")}>
       <span className="truncate text-lg font-medium">{participant.name}</span>
-      <ParticipantBadge participantId={participant.id} onlyWhenViewing />
     </div>
   );
 
@@ -54,7 +50,12 @@ export function BalanceItem({ participant, stats, visualRatio }: BalanceItemProp
   );
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div
+      className={cn(
+        "grid grid-cols-2 items-center gap-4",
+        isActivePerspective && "surface -mx-2 rounded-2xl px-2 py-1.5",
+      )}
+    >
       {isNegative ? (
         <>
           {balanceNode}

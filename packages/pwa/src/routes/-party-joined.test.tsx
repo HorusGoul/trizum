@@ -767,7 +767,10 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("balances")).toContain("Mark as paid");
   expect(content("balances")).not.toContain("Transfer to another party");
 
-  for (const id of ["balances", "detail", "stats"]) {
+  expect(content("balances")).not.toContain("Viewing");
+  expect(content("balances")).not.toContain("Me");
+
+  for (const id of ["detail", "stats"]) {
     expect(content(id)).toContain("Me");
     expect(content(id)).toContain("Viewing");
   }

@@ -134,7 +134,7 @@ keeps covering the whole row, so it never pulls away from the surface's edges.
 | Link written inline in prose       | `TextButton`           | native `<a>` |
 | Status with details behind it      | `AlertButton`          |              |
 
-- Pills take `color` and `size` (`sm`, `md`, `lg`). Use `color="danger"` for
+- Pills take `color` and `size` (`xs`, `sm`, `md`, `lg`). Use `color="danger"` for
   destructive confirmations and `color="raised"` for a control that floats over
   other content. Pass `className` for layout only (width, margin, gap, font
   weight), never to change the height, radius, or fill. `IconButton` is the
