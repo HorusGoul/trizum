@@ -32,7 +32,7 @@
     "@trizum/tsconfig": "workspace:*",
     "@types/react": "catalog:",
     "@typescript/native": "catalog:",
-    "everystate": "0.4.6",
+    "everystate": "0.4.9",
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
