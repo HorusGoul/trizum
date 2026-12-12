@@ -70,16 +70,35 @@ export function ModalSheet({
   className,
   detent = "content",
   disableDismiss,
+  dragCloseThreshold,
   expandOnScroll = false,
   isDismissable = true,
   isOpen,
   onContextMenu,
+  onDragStart,
   onOpenChange,
   onOpenEnd,
   overlayClassName,
   ...props
 }: ModalSheetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const expands = expandOnScroll && detent === "content";
+  const [visibleFraction, setVisibleFraction] = useState(1);
+
+  // The library measures the whole scrollport. Only the visible panel
+  // should count toward its dismissal threshold, frozen at drag start.
+  const startDrag: NonNullable<SheetProps["onDragStart"]> = (event, info) => {
+    const frame = frameRef.current?.getBoundingClientRect();
+    const panel = containerRef.current?.getBoundingClientRect();
+
+    if (frame?.height && panel) {
+      const visible = frame.bottom - Math.max(frame.top, panel.top);
+      setVisibleFraction(Math.max(0, visible) / frame.height);
+    }
+
+    onDragStart?.(event, info);
+  };
 
   const close = () => {
     onOpenChange?.(false);
@@ -111,8 +130,14 @@ export function ModalSheet({
         backGesture={backGesture}
       />
       <Sheet
+        // Keep focus changes from scrolling the overlay into the overdrag fill.
+        className={expands ? "overflow-clip!" : undefined}
         disableDismiss={disableDismiss ?? !isDismissable}
         detent={detent}
+        dragCloseThreshold={
+          expands ? (dragCloseThreshold ?? 0.6) * visibleFraction : dragCloseThreshold
+        }
+        onDragStart={expands ? startDrag : onDragStart}
         isOpen={isOpen}
         onClose={close}
         onOpenEnd={() => {
@@ -137,7 +162,8 @@ export function ModalSheet({
               className={className}
               close={close}
               containerRef={containerRef}
-              expandOnScroll={expandOnScroll && detent === "content"}
+              expandOnScroll={expands}
+              frameRef={frameRef}
               animateResize={detent === "content" && !props.prefersReducedMotion}
               isDismissable={isDismissable}
               isOpen={isOpen}
@@ -223,6 +249,7 @@ function AccessibleSheetContainer({
   close,
   containerRef,
   expandOnScroll,
+  frameRef,
   isDismissable,
   isOpen,
 }: {
@@ -233,6 +260,7 @@ function AccessibleSheetContainer({
   close: () => void;
   containerRef: RefObject<HTMLDivElement | null>;
   expandOnScroll: boolean;
+  frameRef: RefObject<HTMLDivElement | null>;
   isDismissable: boolean;
   isOpen: boolean;
 }) {
@@ -265,6 +293,7 @@ function AccessibleSheetContainer({
   return (
     <ModalSheetContext value={contextValue}>
       <Sheet.Container
+        ref={frameRef}
         className={cn(
           "right-0 mx-auto mt-12 w-full max-w-xl sm:mt-0",
           expandOnScroll && "pointer-events-none! h-full! max-h-full!",

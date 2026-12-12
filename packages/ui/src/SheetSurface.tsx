@@ -25,11 +25,14 @@ export function SheetSurface({
   // first frame of a shrink, before Motion's next scheduled render.
   function extendBackground() {
     if (background.current) {
-      background.current.style.bottom = `${Math.min(0, y.get() + offset.get())}px`;
+      const drag = expandOnScroll ? 0 : y.get();
+      background.current.style.bottom = `${Math.min(0, drag + offset.get())}px`;
     }
   }
 
-  useMotionValueEvent(y, "change", extendBackground);
+  useMotionValueEvent(y, "change", () => {
+    if (!expandOnScroll) extendBackground();
+  });
   useMotionValueEvent(offset, "change", (value) => {
     if (surface.current) surface.current.style.transform = value ? `translateY(${value}px)` : "";
     extendBackground();
@@ -116,14 +119,21 @@ export function SheetSurface({
   // One native scroll moves the entire panel through the empty space above
   // it. The sticky header takes over at the top, even during a fast fling.
   return (
-    <Sheet.Content
-      scrollRef={scrollRef}
-      scrollStyle={{ overflowY: "auto" }}
-      scrollClassName="no-scrollbar [overflow-anchor:none]"
-    >
-      <div className="relative flex min-h-full flex-col justify-end overflow-clip pt-[35dvh]">
-        {panel}
-      </div>
-    </Sheet.Content>
+    <>
+      <Sheet.Content
+        scrollRef={scrollRef}
+        scrollStyle={{ overflowY: "auto" }}
+        scrollClassName="no-scrollbar [overflow-anchor:none]"
+      >
+        <div className="relative flex min-h-full flex-col justify-end overflow-clip pt-[35dvh]">
+          {panel}
+        </div>
+      </Sheet.Content>
+      {/* Overdrag moves the scrollport itself, so its children cannot fill the exposed strip. */}
+      <div
+        aria-hidden="true"
+        className="surface pointer-events-none absolute inset-x-0 top-full h-full"
+      />
+    </>
   );
 }

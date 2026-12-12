@@ -216,3 +216,64 @@ test("the party timeline event sheet scrolls without expanding", async ({ harnes
   await expect(sheet.getByRole("heading", { name: "Cabin groceries" })).toBeInViewport();
   expect(await sheet.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(0);
 });
+
+test("history covers upward overdrag and dismisses by visible height", async ({ page }) => {
+  const history = page.getByRole("button", { name: /Edited .* by Blair/ });
+  const sheet = page.getByRole("dialog", { name: "Timeline" });
+  const edit = sheet.getByRole("button", { name: /edited this expense/ });
+  const top = () => sheet.evaluate((el) => el.getBoundingClientRect().top);
+
+  const bottomPixels = () =>
+    page.screenshot({ clip: { x: 4, y: 712, width: 4, height: 4 }, scale: "css" });
+
+  async function open() {
+    await history.click();
+    await expect(edit).toBeVisible();
+    await expect
+      .poll(() => sheet.evaluate((el) => el.getBoundingClientRect().bottom))
+      .toBeCloseTo(720, 0);
+  }
+
+  async function drag(distance: number) {
+    const start = (await top()) + 16;
+    await page.mouse.move(195, start);
+    await page.mouse.down();
+    await page.mouse.move(195, start + distance, { steps: 12 });
+  }
+
+  async function releaseSlowly() {
+    // Let the pointer velocity decay so the release tests distance, not a flick.
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+  }
+
+  await open();
+  const compact = await top();
+  const fill = await bottomPixels();
+  await drag(-160);
+  await expect.poll(top).toBeLessThan(compact - 20);
+  // A bounding box can reach the bottom while the scrollport clips the paint.
+  expect.soft(await bottomPixels()).toEqual(fill);
+  await releaseSlowly();
+  await expect.poll(top).toBeCloseTo(compact, 0);
+
+  await drag(60);
+  await releaseSlowly();
+  await expect.poll(top).toBeCloseTo(compact, 0);
+  await drag(165);
+  await releaseSlowly();
+  await expect(sheet).toHaveCount(0);
+
+  await open();
+  await edit.click();
+  await expect.poll(top).toBeCloseTo(252, 0);
+  await edit.hover();
+  await page.mouse.wheel(0, 100);
+  await expect.poll(top).toBeCloseTo(152, 0);
+  await drag(200);
+  await releaseSlowly();
+  await expect.poll(top).toBeCloseTo(152, 0);
+  await drag(375);
+  await releaseSlowly();
+  await expect(sheet).toHaveCount(0);
+});
