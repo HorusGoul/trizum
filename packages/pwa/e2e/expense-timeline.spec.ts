@@ -6,6 +6,8 @@ import { ExpenseDetailPage } from "./pages/expense-detail.page";
 import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { PartyPage } from "./pages/party.page";
 
+const compactTop = Math.round(720 * 0.35);
+
 test.use({ hasTouch: true, viewport: { width: 390, height: 720 }, reducedMotion: "no-preference" });
 
 test.beforeEach(async ({ harness, page }) => {
@@ -61,11 +63,33 @@ async function openHistory(page: Page) {
     .toBeCloseTo(720, 0);
   const scroller = await sheet.evaluateHandle(timelineScroller);
 
-  return { history, sheet, edit, top, scroller };
+  // The new layout is measurable before ResizeObserver starts the spring.
+  // Wait for that delivery before checking any animated position.
+  const waitForLayout = () =>
+    sheet.evaluate(
+      (dialog) =>
+        new Promise<void>((resolve) => {
+          const observer = new ResizeObserver(() => {
+            observer.disconnect();
+            resolve();
+          });
+
+          observer.observe(dialog);
+        }),
+    );
+
+  async function expandEdit() {
+    await edit.click();
+    await waitForLayout();
+    await expect.poll(top).toBe(compactTop);
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+  }
+
+  return { history, sheet, edit, top, scroller, waitForLayout, expandEdit };
 }
 
 test("expense history animates edit details from the visible sheet edge", async ({ page }) => {
-  const { sheet, edit, top, scroller } = await openHistory(page);
+  const { sheet, edit, top, scroller, waitForLayout } = await openHistory(page);
   const initial = await top();
 
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
@@ -92,17 +116,7 @@ test("expense history animates edit details from the visible sheet edge", async 
   async function toggleEdit() {
     const before = await top();
     await edit.press("Enter");
-    await sheet.evaluate(
-      (dialog) =>
-        new Promise<void>((resolve) => {
-          const observer = new ResizeObserver(() => {
-            observer.disconnect();
-            resolve();
-          });
-
-          observer.observe(dialog);
-        }),
-    );
+    await waitForLayout();
     expect(await top()).toBeCloseTo(before, 0);
     await page.clock.runFor(1000);
   }
@@ -110,7 +124,7 @@ test("expense history animates edit details from the visible sheet edge", async 
   await toggleEdit();
   await expect(sheet.getByText("Split · Friend 30")).toBeAttached();
   const compact = await top();
-  expect(compact).toBeCloseTo(720 * 0.35, 0);
+  expect(compact).toBeCloseTo(compactTop, 0);
   await toggleEdit();
   expect(await top()).toBeCloseTo(initial, 0);
 
@@ -133,20 +147,26 @@ test("expense history expands with native scrolling and reopens compact", async 
   page,
   browserName,
 }) => {
-  const { history, sheet, edit, top, scroller } = await openHistory(page);
+  const { history, sheet, edit, top, scroller, expandEdit } = await openHistory(page);
   const initial = await top();
-  const compact = 720 * 0.35;
-  await edit.click();
-  await expect.poll(top).toBeCloseTo(compact, 0);
+  await expandEdit();
 
   await test.info().attach("Timeline before scrolling", {
     body: await page.screenshot(),
     contentType: "image/png",
   });
 
-  // A small scroll should lift the header by the same amount, with the
-  // first row still in place beneath it. Reversing the scroll lowers both.
-  await edit.hover();
+  // Aim inside the sheet without asking the browser to scroll the row into view.
+  await page.mouse.move(195, 500);
+
+  async function wheel(delta: number) {
+    await page.mouse.wheel(0, delta);
+
+    // Headless Linux WebKit can leave the wheel movement on the compositor
+    // until a paint is requested, even across multiple animation frames.
+    if (browserName === "webkit") await page.screenshot();
+  }
+
   const rowOffset = () => edit.evaluate((row) => row.getBoundingClientRect().top);
   const initialRow = await rowOffset();
 
@@ -168,10 +188,10 @@ test("expense history expands with native scrolling and reopens compact", async 
     };
   });
 
-  // Wheel units vary by platform. The sheet and first row must move by the
-  // actual number of pixels scrolled, including in Linux WebKit.
-  await page.mouse.wheel(0, 100);
-  await expect.poll(top).toBeLessThan(compact);
+  // The header and first row must move by the actual scroll distance,
+  // even when the browser delivers one wheel input over several frames.
+  await wheel(100);
+  await expect.poll(top).toBeLessThan(compactTop);
   expect(await firstScroll.evaluate(({ drift }) => drift)).toBeCloseTo(0, 0);
 
   const { distance, rowTop } = await edit.evaluate(
@@ -180,10 +200,10 @@ test("expense history expands with native scrolling and reopens compact", async 
   );
 
   expect(distance).toBeGreaterThan(0);
-  expect(distance).toBeLessThan(compact);
+  expect(distance).toBeLessThan(compactTop);
   expect(rowTop).toBeCloseTo(initialRow - distance, 0);
-  await page.mouse.wheel(0, -2000);
-  await expect.poll(top).toBeCloseTo(compact, 0);
+  await wheel(-2000);
+  await expect.poll(top).toBeCloseTo(compactTop, 0);
   expect(await rowOffset()).toBeCloseTo(initialRow, 0);
 
   if (browserName === "chromium") {
@@ -196,8 +216,8 @@ test("expense history expands with native scrolling and reopens compact", async 
       });
 
       if (step === 5) {
-        await expect.poll(top).toBeLessThan(compact - 60);
-        expect(await top()).toBeGreaterThan(compact - 140);
+        await expect.poll(top).toBeLessThan(compactTop - 60);
+        expect(await top()).toBeGreaterThan(compactTop - 140);
       }
     }
 
@@ -212,12 +232,12 @@ test("expense history expands with native scrolling and reopens compact", async 
     await settled.evaluate(({ done }) => done);
     await session.detach();
   } else {
-    await page.mouse.wheel(0, 2000);
+    await wheel(2000);
   }
 
   await expect.poll(top).toBeLessThan(1);
   await page.mouse.move(195, 350);
-  await page.mouse.wheel(0, 2000);
+  await wheel(2000);
   await expect(sheet.getByText("Your balance")).toBeInViewport();
   await expect(sheet.getByRole("heading", { name: "Timeline" })).toBeInViewport();
   await test.info().attach("Full-height timeline", {
@@ -225,8 +245,8 @@ test("expense history expands with native scrolling and reopens compact", async 
     contentType: "image/png",
   });
 
-  await page.mouse.wheel(0, -2000);
-  await expect.poll(top).toBeCloseTo(compact, 0);
+  await wheel(-2000);
+  await expect.poll(top).toBeCloseTo(compactTop, 0);
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await expect(sheet).toHaveCount(0);
   await history.click();
@@ -266,7 +286,13 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
     const start = (await top()) + 16;
     await page.mouse.move(195, start);
     await page.mouse.down();
-    await page.mouse.move(195, start + distance, { steps: 12 });
+
+    // Linux WebKit can deliver every mouse move in one animation frame.
+    // Spread the drag across frames so Motion samples a slow release.
+    for (let step = 1; step <= 12; step++) {
+      await page.mouse.move(195, start + (distance * step) / 12);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
   }
 
   async function releaseSlowly() {
@@ -291,9 +317,8 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
   await releaseSlowly();
   await expect(sheet).toHaveCount(0);
 
-  const { edit, scroller } = await openHistory(page);
-  await edit.click();
-  await expect.poll(top).toBeCloseTo(252, 0);
+  const { expandEdit, scroller } = await openHistory(page);
+  await expandEdit();
   await scroller.evaluate((el) => {
     el.scrollTop = 100;
   });
