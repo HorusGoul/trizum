@@ -299,6 +299,23 @@ function PartyById() {
                   </span>
                 </div>
               </MenuItem>
+              <MenuItem
+                href={{
+                  to: "/party/$partyId/timeline",
+                  params: { partyId },
+                }}
+              >
+                <Icon icon="lucide.history" width={20} height={20} className="mr-3 self-start" />
+                <div className="flex flex-col">
+                  <span className="leading-none">
+                    <Trans>Timeline</Trans>
+                  </span>
+
+                  <span className="mt-2 text-sm leading-none opacity-80">
+                    <Trans>See changes and restore expenses</Trans>
+                  </span>
+                </div>
+              </MenuItem>
 
               <MenuItem
                 href={{

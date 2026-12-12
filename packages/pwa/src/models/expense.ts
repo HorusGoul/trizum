@@ -34,6 +34,7 @@ export interface Expense {
   __hash: string;
   __editCopy?: Omit<Expense, "__editCopy">;
   __editCopyLastUpdatedAt?: Date;
+  __editCopyContributors?: Record<ExpenseUser, true>;
 }
 
 export type ExpenseShare = ExpenseShareExact | ExpenseShareDivide;
@@ -59,7 +60,9 @@ export interface ExpenseShareDivide {
   originalAmount?: number;
 }
 
-export function exportIntoInput(expense: Expense): ExpenseInput[] {
+export function exportIntoInput(
+  expense: Pick<Expense, "id" | "paidBy" | "shares">,
+): ExpenseInput[] {
   if (Object.keys(expense.paidBy).length === 0) {
     logger.warning("No one paid for this expense");
 
@@ -162,7 +165,10 @@ export function getExpenseTotalAmount(expense: Pick<Expense, "paidBy">) {
   return Object.values(expense.paidBy).reduce((acc, curr) => acc + curr, 0);
 }
 
-export function getImpactOnBalanceForUser(expense: Expense, userId: string) {
+export function getImpactOnBalanceForUser(
+  expense: Pick<Expense, "id" | "paidBy" | "shares">,
+  userId: string,
+) {
   const input = exportIntoInput(expense);
   const expenseParticipantsIds = [...Object.keys(expense.paidBy), ...Object.keys(expense.shares)];
 
@@ -387,6 +393,7 @@ export function calculateExpenseHash(expense: Partial<Expense>) {
   delete copy.__hash;
   delete copy.__editCopy;
   delete copy.__editCopyLastUpdatedAt;
+  delete copy.__editCopyContributors;
 
   const input = [
     copy.id,

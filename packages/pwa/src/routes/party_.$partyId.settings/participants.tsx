@@ -46,10 +46,10 @@ function PartyParticipantSettings() {
 
   const form = useForm({
     defaultValues,
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
       const participants = toPartyParticipantRecord(value.participants);
 
-      updateParticipants(getParticipantChanges(baselineRef.current, value.participants));
+      await updateParticipants(getParticipantChanges(baselineRef.current, value.participants));
       trackEvent("party_participants_updated");
       baselineRef.current = Object.values(participants);
       form.reset({ participants: Object.values(participants) });

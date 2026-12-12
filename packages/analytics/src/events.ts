@@ -35,6 +35,8 @@ export const analyticsEvents = {
   personal_mode_disabled: "Personal mode was disabled for the current participant.",
   balances_sort_changed: "The user changed the balance sorting preference.",
   balances_recalculated: "A user-requested balance recalculation completed.",
+  expense_timeline_opened: "The expense history sheet was opened.",
+  expense_restored: "A deleted expense was reinserted into the party.",
   expense_created: "An expense was successfully added through the expense editor.",
   expense_updated: "An expense edit was saved.",
   expense_deleted: "An expense was successfully removed.",

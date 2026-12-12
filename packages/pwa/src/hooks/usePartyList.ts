@@ -39,7 +39,7 @@ function ensureLastUsedAt(list: PartyList) {
   return list.lastUsedAt;
 }
 
-export function usePartyList() {
+export function usePartyListDocument() {
   const repo = useRepo();
 
   // Read from the store, not copied into state: a screen kept alive while hidden stops
@@ -52,6 +52,11 @@ export function usePartyList() {
     required: true,
   });
 
+  return { repo, partyList, partyListHandle };
+}
+
+export function usePartyList() {
+  const { repo, partyList, partyListHandle } = usePartyListDocument();
   useEffect(() => {
     setLocale(partyList.locale ?? getBrowserLocale());
   }, [partyList.locale]);

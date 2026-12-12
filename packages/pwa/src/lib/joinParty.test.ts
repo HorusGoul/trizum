@@ -1,3 +1,4 @@
+import type { PartyTimelineChunk } from "#src/models/timeline.ts";
 // @vitest-environment jsdom
 
 import * as A from "@automerge/automerge";
@@ -156,6 +157,14 @@ describe("joinPartyAsNewParticipant", () => {
 
     expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_joined");
     expect(joined.name).toBe("Dani");
+
+    const timeline = await repo.find<PartyTimelineChunk>(
+      partyHandle.doc().timelineChunkRefs![0].chunkId,
+    );
+
+    expect(timeline.doc().entries).toMatchObject([
+      { type: "participant.joined", actorId: joined.participantId },
+    ]);
 
     // Snapshot storage BEFORE shutdown so `repo.shutdown()` cannot mask a missed flush.
     const persisted = storage.snapshot();
@@ -637,6 +646,14 @@ describe("selectExistingParticipant", () => {
     });
 
     expect(selected).toEqual({ status: "joined", participantId: "bob", name: "Bob" });
+
+    const timeline = await repo.find<PartyTimelineChunk>(
+      partyHandle.doc().timelineChunkRefs![0].chunkId,
+    );
+
+    expect(timeline.doc().entries).toMatchObject([
+      { type: "participant.joined", actorId: selected.participantId },
+    ]);
     expect(partyHandle.doc().participants.bob).toEqual({
       id: "bob",
       name: "Bob",
@@ -663,6 +680,7 @@ describe("selectExistingParticipant", () => {
       }),
     ).rejects.toThrow("Simulated storage error");
 
+    expect(partyHandle.doc().timelineChunkRefs).toBeUndefined();
     // The profile details were copied onto Alice in memory before the flush failed.
     expect(partyHandle.doc().participants.alice?.phone).toBe("+34612345678");
 
@@ -903,7 +921,7 @@ describe("concurrent participant settings and self-join", () => {
       creatorHandle,
     );
 
-    helpers.updateParticipants({
+    await helpers.updateParticipants({
       added: [{ id: "new-id", name: "Nora" }],
       updated: {
         [party.creatorParticipantId]: { name: "Carla R." },

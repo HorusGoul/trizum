@@ -1,3 +1,4 @@
+import { restoreSnapshot, timelineRefs, type PartyTimelineChunk } from "../../src/models/timeline";
 import { once } from "node:events";
 import { Hono } from "hono";
 import { McpToolError } from "@trizum/mcp/index";
@@ -825,6 +826,13 @@ it("bounds reconciliation when another writer keeps replacing the balance projec
     "change reached trizum",
   );
   expect(projectionWrites).toHaveBeenCalledTimes(4);
+  const party = await server.find<Party>(f.partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  expect(history.doc().entries[0]).toMatchObject({
+    type: "expense.updated",
+    expenseId: input.expenseId,
+    changes: { paidBy: { before: { [f.alice]: 1000 }, after: { [f.alice]: 1200 } } },
+  });
   const expense = await service().getExpense(input);
   expect(expense.amount).toBe("12.00");
 });
@@ -861,4 +869,139 @@ it("keeps exact cents at the MCP input limit using the shared money conversion",
     "9999999999.99",
   );
   expect(balances(result)).toEqual({ Alice: "10000000004.99", Bob: "-10000000004.99" });
+});
+
+it("discards Bob's unsaved draft without crediting him for an MCP rename", async () => {
+  const { docs, api, partyId, chunk, bob } = await fixture([1000]);
+  const expense = chunk.expenses[0];
+  await docs.change<PartyExpenseChunk>(chunk.id, (doc) => {
+    const current = doc.expenses[0];
+    current.__editCopy = { ...clone(expense), name: "Bob's draft" };
+    current.__editCopyLastUpdatedAt = new Date();
+    current.__editCopyContributors = { [bob]: true };
+  });
+  await api.updateExpense({
+    partyId,
+    expenseId: expense.id,
+    version: calculateExpenseHash(expense),
+    name: "Lunch",
+  });
+  const saved = (await server.find<PartyExpenseChunk>(chunk.id)).doc().expenses[0];
+  expect(saved.name).toBe("Lunch");
+  expect(saved).not.toHaveProperty("__editCopy");
+  expect(saved).not.toHaveProperty("__editCopyLastUpdatedAt");
+  expect(saved).not.toHaveProperty("__editCopyContributors");
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  expect(history.doc().entries[0]).toMatchObject({ type: "expense.updated", name: "Lunch" });
+  expect(history.doc().entries[0]).not.toHaveProperty("coActorIds");
+});
+
+it("reconciles a committed amount change even when timeline lookup fails", async () => {
+  const { docs, api, partyId, chunk } = await fixture([1000]);
+  await api.updateParty({ partyId, name: "Trip" });
+  const expense = chunk.expenses[0];
+  vi.spyOn(docs, "find").mockRejectedValueOnce(new Error("Timeline unavailable"));
+  await expect(
+    api.updateExpense({
+      partyId,
+      expenseId: expense.id,
+      version: calculateExpenseHash(expense),
+      amount: "20.00",
+    }),
+  ).rejects.toThrow("Timeline unavailable");
+  const view = await service().getParty(partyId);
+  expect(view.expenses[0].amount).toBe("20.00");
+  expect(balances(view)).toEqual({ Alice: "10.00", Bob: "-10.00" });
+});
+
+it("retracts a deletion when the expense changes during timeline lookup", async () => {
+  const { docs, api, partyId, chunk } = await fixture([1000]);
+  await api.updateParty({ partyId, name: "Trip" });
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  const find = docs.find.bind(docs);
+  vi.spyOn(docs, "find").mockImplementation(async <T>(id: Party["id"]) => {
+    if (id === history.documentId) {
+      await docs.change<PartyExpenseChunk>(chunk.id, (doc) => {
+        doc.expenses[0].name = "Edited";
+      });
+    }
+
+    return find<T>(id);
+  });
+  const expense = chunk.expenses[0];
+  await expect(
+    api.deleteExpense({
+      partyId,
+      expenseId: expense.id,
+      version: calculateExpenseHash(expense),
+    }),
+  ).rejects.toThrow("changed since");
+  expect((await server.find<PartyExpenseChunk>(chunk.id)).doc().expenses[0].name).toBe("Edited");
+  expect(history.doc().entries.map((entry) => entry.type)).toEqual(["party.updated"]);
+});
+
+it("records anonymous MCP mutations and lets the PWA restore the deleted expense", async () => {
+  const { api, partyId, alice, bob } = await fixture([]);
+  await api.addParticipants({ partyId, participants: ["Carol"] });
+  await api.updateParticipant({ partyId, participantId: bob, name: "Rob", archived: true });
+  await api.updateParticipant({ partyId, participantId: bob, archived: false });
+  await api.updateParty({ partyId, name: "Trip" });
+
+  const view = await api.addExpense({
+    partyId,
+    name: "Dinner",
+    paidBy: alice,
+    splitBetween: [alice, bob],
+    amount: "10.00",
+    paidAt: "2026-11-06T20:00:00Z",
+  });
+
+  const expenseId = view.expenses[0].id;
+  const input = { partyId, expenseId };
+  const initial = await api.getExpense(input);
+  await api.updateExpense({ ...input, version: initial.version, amount: "15.00" });
+  const edited = await api.getExpense(input);
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  const chunk = await server.find<PartyExpenseChunk>(party.doc().chunkRefs[0].chunkId);
+  let eventAtRemoval;
+  chunk.on("change", () => {
+    if (!chunk.doc().expenses.length) eventAtRemoval = history.doc().entries[0];
+  });
+  await api.deleteExpense({ ...input, version: edited.version });
+  expect(eventAtRemoval).toMatchObject({
+    type: "expense.deleted",
+    snapshot: { id: expenseId, paidBy: { [alice]: 1500 } },
+  });
+  expect(chunk.doc().expenses).toEqual([]);
+  const entries = history.doc().entries;
+  expect(entries.every((entry) => !("actorId" in entry))).toBe(true);
+  expect(entries).toMatchObject([
+    { type: "expense.deleted", expenseId },
+    {
+      type: "expense.updated",
+      changes: { paidBy: { before: { [alice]: 1000 }, after: { [alice]: 1500 } } },
+    },
+    { type: "expense.created", totalAmount: 1000 },
+    { type: "party.updated", changes: { name: { before: "Weekend", after: "Trip" } } },
+    { type: "participant.unarchived", participantId: bob },
+    { type: "participant.archived", participantId: bob },
+    { type: "participant.renamed", name: "Rob", previousName: "Bob" },
+    { type: "participant.added", name: "Carol" },
+  ]);
+  const deletion = entries[0];
+
+  if (deletion.type !== "expense.deleted") throw new Error("Missing deletion");
+
+  expect(restoreSnapshot(chunk, deletion.snapshot)).toBe(true);
+  expect(chunk.doc().expenses).toMatchObject([
+    {
+      id: expenseId,
+      paidBy: { [alice]: 1500 },
+      shares: { [alice]: { value: 1 }, [bob]: { value: 1 } },
+    },
+  ]);
+  expect((await service().getExpense(input)).amount).toBe("15.00");
 });

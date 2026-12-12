@@ -1,3 +1,4 @@
+import type { PartyTimelineChunkRef } from "./timeline.ts";
 import type { PaymentMethods } from "./paymentMethod.ts";
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import type { ExpenseUser } from "#src/lib/expenses.js";
@@ -15,6 +16,7 @@ export interface Party {
   currency: CurrencyCode;
   participants: Record<ExpenseUser, PartyParticipant>;
   chunkRefs: PartyExpenseChunkRef[];
+  timelineChunkRefs?: PartyTimelineChunkRef[];
   expenseTemplates?: Record<ExpenseTemplate["id"], ExpenseTemplate>;
   defaultExpenseTemplateId?: ExpenseTemplate["id"];
   onlyUseCustomExpenseTemplates?: boolean;

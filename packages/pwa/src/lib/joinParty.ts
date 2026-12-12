@@ -1,3 +1,4 @@
+import { appendTimeline } from "#src/models/timeline.ts";
 import type { DocHandle, Repo } from "@automerge/automerge-repo/slim";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { createProfileParticipant } from "#src/lib/createParty.ts";
@@ -262,6 +263,13 @@ export async function joinPartyAsNewParticipant({
   if (pendingJoinRef) pendingJoinRef.current = null;
 
   trackEvent("party_joined");
+
+  await appendTimeline(
+    repo,
+    partyHandle,
+    { type: "participant.joined", participantId, name: participantName },
+    participantId,
+  );
 
   return { status: "joined", participantId, name: participantName };
 }
@@ -838,6 +846,13 @@ export async function selectExistingParticipant({
 
   if (attempt.isJoining) {
     trackEvent("party_joined");
+
+    await appendTimeline(
+      repo,
+      partyHandle,
+      { type: "participant.joined", participantId, name: selected.name },
+      participantId,
+    );
 
     return { status: "joined", participantId, name: selected.name };
   }

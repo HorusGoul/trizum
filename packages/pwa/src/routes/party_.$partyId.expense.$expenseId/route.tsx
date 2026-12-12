@@ -1,9 +1,12 @@
+import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
+import { ExpenseTimeline } from "#src/components/Timeline.tsx";
+import { Suspense } from "react";
 import { partyParent } from "#src/lib/routeParents.ts";
 import { optionalSearchNumberSchema } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { decodeExpenseId, findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
+import { findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { BackButton } from "#src/components/BackButton.js";
@@ -54,10 +57,12 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
   },
 
   async loader({ context, params: { expenseId, partyId }, location }) {
-    await guardParticipatingInParty(partyId, context, location);
+    const { party } = await guardParticipatingInParty(partyId, context, location);
 
-    const { chunkId } = decodeExpenseId(expenseId);
+    const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
     await documentCache.readAsync(context.repo, chunkId);
+
+    return { chunkId };
   },
 });
 
@@ -135,6 +140,9 @@ function ExpenseById() {
           <ExchangeRate {...expense} />
           <Photos photos={expense.photos} onOpenGallery={openGallery} />
           <Shares {...expense} />
+          <Suspense fallback={null}>
+            <ExpenseTimeline expense={expense} />
+          </Suspense>
         </div>
 
         <div className="h-16 shrink-0" />
@@ -204,9 +212,7 @@ function ExpenseDeleteConfirmationDialog({
                   <Trans>Delete expense?</Trans>
                 </h2>
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                  <Trans>
-                    This expense will be permanently deleted. This action cannot be undone.
-                  </Trans>
+                  <Trans>You can restore this expense from Timeline.</Trans>
                 </p>
               </div>
             </div>
@@ -250,7 +256,7 @@ function useExpense() {
 
   if (!isValidDocumentId(partyId)) throw new Error(t`Malformed Party ID`);
 
-  const { chunkId } = decodeExpenseId(expenseId);
+  const { chunkId } = Route.useLoaderData();
 
   const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId, {
     required: true,

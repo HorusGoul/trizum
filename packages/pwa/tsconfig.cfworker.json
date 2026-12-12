@@ -31,6 +31,7 @@
     "./src/lib/aiInvite.ts",
     "./src/lib/routerSearch.ts",
     "./src/models/expense.ts",
+    "./src/models/timeline.ts",
     "./src/lib/receiptCurrency.ts",
     "./src/lib/exchangeRatesSnapshot.json",
     "./src/lib/exchangeRateTables.ts",

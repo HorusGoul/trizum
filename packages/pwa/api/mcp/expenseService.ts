@@ -1,3 +1,12 @@
+import {
+  expenseCreated,
+  expenseDeleted,
+  expenseUpdate,
+  retractTimelineEntry,
+  type PartyTimelineChunk,
+  type TimelineEvent,
+} from "../../src/models/timeline";
+import { recordTimeline } from "./timeline";
 import { deleteAt } from "@automerge/automerge-repo";
 import { clone } from "@opentf/std";
 import { toDecimal } from "dinero.js";
@@ -155,6 +164,7 @@ export class PartyExpenses {
     await this.documents.change<Party>(party.id, (doc) => {
       doc.chunkRefs.unshift(reference);
     });
+    await recordTimeline(this.documents, party, [expenseCreated(chunk.expenses[0])]);
   }
 
   private async exchangeRate(base: CurrencyCode, currency: CurrencyCode, supplied?: number) {
@@ -229,6 +239,7 @@ export class PartyExpenses {
 
   async update(party: Party, input: UpdateExpenseInput) {
     const { reference } = await this.find(party, input.expenseId);
+    let event: TimelineEvent | undefined;
     await this.documents.change<PartyExpenseChunk>(reference.chunkId, (doc) => {
       const { expense: current } = this.requireExpense(doc, input.expenseId, input.version);
       const updated = clone(current);
@@ -287,17 +298,43 @@ export class PartyExpenses {
       delete updated.__editCopy;
       delete updated.__editCopyLastUpdatedAt;
       updated.__hash = calculateExpenseHash(updated);
+      event = expenseUpdate(current, updated);
+      delete updated.__editCopyContributors;
       applyExpenseDiff(current, updated);
     });
-    await this.reconcile(party, reference, input.expenseId);
+
+    try {
+      await this.reconcile(party, reference, input.expenseId);
+    } finally {
+      if (event) await recordTimeline(this.documents, party, [event]);
+    }
   }
 
   async delete(party: Party, input: DeleteExpenseInput) {
     const { reference } = await this.find(party, input.expenseId);
-    await this.documents.change<PartyExpenseChunk>(reference.chunkId, (doc) => {
-      const { index } = this.requireExpense(doc, input.expenseId, input.version);
-      deleteAt(doc.expenses, index);
-    });
+    const chunk = await this.documents.find<PartyExpenseChunk>(reference.chunkId);
+    const { expense } = this.requireExpense(chunk.doc(), input.expenseId, input.version);
+    const history = await recordTimeline(this.documents, party, [expenseDeleted(expense)]);
+
+    let removed = false;
+
+    try {
+      await chunk.change((doc) => {
+        const { index } = this.requireExpense(doc, input.expenseId, input.version);
+        deleteAt(doc.expenses, index);
+        removed = true;
+      });
+    } catch (error) {
+      // A lost sync receipt can also reject change after the local removal committed.
+      if (history && !removed) {
+        await this.documents.change<PartyTimelineChunk>(history.chunkId, (doc) =>
+          retractTimelineEntry(doc, history.entries[0].id),
+        );
+      }
+
+      throw error;
+    }
+
     await this.reconcile(party, reference, input.expenseId);
   }
 
@@ -334,7 +371,7 @@ export class PartyExpenses {
     if (!expense || expense.id !== id)
       throw new McpToolError("Expense not found. Read the party again before choosing an expense.");
 
-    return { reference, expense };
+    return { reference, expense, chunk };
   }
 
   private async reconcile(party: Party, reference: PartyExpenseChunkRef, expenseId: string) {
