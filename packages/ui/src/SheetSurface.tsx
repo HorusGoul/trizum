@@ -1,64 +1,23 @@
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { Sheet } from "react-modal-sheet";
 import { cn, type ClassName } from "./utils.js";
-
-const compactFraction = 0.65;
-
-// Match new space with padding so the scroll range stays constant. The first
-// row moves with the header until the sheet is full, then scrolls beneath it.
-function followSheetScroll(surface: HTMLElement, body: HTMLElement, scroller: HTMLElement) {
-  let travel = 0;
-  let growth = 0;
-
-  function update() {
-    const nextTravel = window.innerHeight * (1 - compactFraction);
-    const next = Math.min(nextTravel, Math.max(0, scroller.scrollTop));
-
-    if (next === growth && nextTravel === travel) return;
-    travel = nextTravel;
-    growth = next;
-    surface.style.maxHeight = `calc(${compactFraction * 100}dvh + ${growth}px)`;
-
-    // As the top edge reaches the safe area, transfer that part of the
-    // padding above the header so the controls stay clear of the notch.
-    body.style.paddingTop = `max(0px, calc(var(--safe-area-inset-top) - ${travel - growth}px))`;
-    scroller.style.paddingTop = `min(${growth}px, calc(${travel}px - var(--safe-area-inset-top)))`;
-  }
-
-  scroller.style.overflowAnchor = "none";
-  update();
-  scroller.addEventListener("scroll", update);
-  window.addEventListener("resize", update);
-
-  return {
-    growth: () => growth,
-    disconnect: () => {
-      scroller.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      scroller.style.overflowAnchor = "";
-      scroller.style.paddingTop = "";
-      body.style.paddingTop = "";
-      surface.style.maxHeight = "";
-    },
-  };
-}
 
 export function SheetSurface({
   animateResize = false,
   children,
   contentClassName,
-  expandFrom,
+  expandOnScroll = false,
 }: {
   animateResize?: boolean;
   children: ReactNode;
   contentClassName?: ClassName;
-  expandFrom?: RefObject<HTMLDivElement | null>;
+  expandOnScroll?: boolean;
 }) {
   const { y } = Sheet.useContext();
   const surface = useRef<HTMLDivElement>(null);
   const background = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const offset = useMotionValue(0);
   const reduceMotion = useReducedMotion();
 
@@ -78,40 +37,62 @@ export function SheetSurface({
 
   useLayoutEffect(() => {
     const element = surface.current;
-    const body = content.current;
-    const scroller = expandFrom?.current;
+    const scroller = scrollRef.current;
 
-    if (!element || !body) return;
+    if (!element || !animateResize || reduceMotion) return;
 
-    const scroll = scroller && followSheetScroll(element, body, scroller);
+    // The browser can clamp scrollTop when an edit collapses. Keep the last
+    // visible edge so the spring includes the part lost to that clamp.
+    const edge = () =>
+      scroller
+        ? Math.max(0, element.offsetTop - scroller.scrollTop)
+        : -element.getBoundingClientRect().height;
 
-    if (!animateResize || reduceMotion) return scroll?.disconnect;
+    let top = edge();
+    let height = element.offsetHeight;
 
-    // Only spring changes in intrinsic height. Scroll already carries the
-    // user's velocity, including momentum and reversals.
-    let height = element.getBoundingClientRect().height - (scroll?.growth() ?? 0);
+    const rememberScroll = () => {
+      // Only record the position. Native scrolling owns every visual update.
+      if (element.offsetHeight === height) top = edge();
+    };
 
-    const observer = new ResizeObserver(([entry]) => {
-      const next = entry.contentRect.height - (scroll?.growth() ?? 0);
+    const observer = new ResizeObserver(() => {
+      height = element.offsetHeight;
+      const next = edge();
 
-      if (Math.abs(next - height) < 0.5) return;
+      if (Math.abs(next - top) < 0.5) return;
       const velocity = offset.getVelocity();
-      offset.jump(offset.get() + next - height);
-      height = next;
+      offset.jump(offset.get() + top - next);
+      top = next;
       animate(offset, 0, { type: "spring", stiffness: 440, damping: 42, velocity });
     });
 
     observer.observe(element);
 
+    if (scroller) observer.observe(scroller);
+
+    // A press can collapse the panel before the pending scroll event fires.
+    scroller?.addEventListener("scroll", rememberScroll);
+    scroller?.addEventListener("click", rememberScroll, true);
+    scroller?.addEventListener("keydown", rememberScroll, true);
+
     return () => {
       observer.disconnect();
+      scroller?.removeEventListener("scroll", rememberScroll);
+      scroller?.removeEventListener("click", rememberScroll, true);
+      scroller?.removeEventListener("keydown", rememberScroll, true);
       offset.jump(0);
-      scroll?.disconnect();
     };
-  }, [animateResize, expandFrom, offset, reduceMotion]);
+  }, [animateResize, expandOnScroll, offset, reduceMotion]);
 
-  return (
-    <div ref={surface} className="relative flex min-h-0 flex-1 flex-col">
+  const panel = (
+    <div
+      ref={surface}
+      className={cn(
+        "relative flex min-h-0 flex-col",
+        expandOnScroll ? "pointer-events-auto flex-none" : "flex-1",
+      )}
+    >
       <div
         ref={background}
         aria-hidden="true"
@@ -119,14 +100,30 @@ export function SheetSurface({
         className="surface shadow-overlay pointer-events-none absolute inset-0 rounded-t-[2rem]"
       />
       <div
-        ref={content}
         className={cn(
           "relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[2rem] [--field-fill:var(--color-neutral-100)] text-neutral-950 dark:text-neutral-50",
+          expandOnScroll && "overflow-clip",
           contentClassName,
         )}
       >
         {children}
       </div>
     </div>
+  );
+
+  if (!expandOnScroll) return panel;
+
+  // One native scroll moves the entire panel through the empty space above
+  // it. The sticky header takes over at the top, even during a fast fling.
+  return (
+    <Sheet.Content
+      scrollRef={scrollRef}
+      scrollStyle={{ overflowY: "auto" }}
+      scrollClassName="no-scrollbar [overflow-anchor:none]"
+    >
+      <div className="relative flex min-h-full flex-col justify-end overflow-clip pt-[35dvh]">
+        {panel}
+      </div>
+    </Sheet.Content>
   );
 }

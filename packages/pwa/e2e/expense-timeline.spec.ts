@@ -73,6 +73,7 @@ test("expense history grows with edit details, expands on scroll and reopens com
   // Wait for native layout before advancing the spring frame by frame.
   // Use the keyboard while the save toast can still cover the row.
   async function toggleEdit() {
+    const before = await top();
     await edit.press("Enter");
     await sheet.evaluate(
       (dialog) =>
@@ -85,6 +86,7 @@ test("expense history grows with edit details, expands on scroll and reopens com
           observer.observe(dialog);
         }),
     );
+    expect(await top()).toBeCloseTo(before, 0);
     await page.clock.runFor(1000);
   }
 
@@ -92,6 +94,15 @@ test("expense history grows with edit details, expands on scroll and reopens com
   await expect(sheet.getByText("Split · Friend 30")).toBeAttached();
   const compact = await top();
   expect(compact).toBeCloseTo(720 * 0.35, 0);
+  await toggleEdit();
+  expect(await top()).toBeCloseTo(initial, 0);
+
+  // Collapsing after a partial scroll must start at the visible edge,
+  // even when the browser immediately clamps the scroll position to zero.
+  await toggleEdit();
+  await edit.hover();
+  await page.mouse.wheel(0, 190);
+  await expect.poll(top).toBeCloseTo(compact - 190, 0);
   await toggleEdit();
   expect(await top()).toBeCloseTo(initial, 0);
   await page.clock.resume();
@@ -112,7 +123,25 @@ test("expense history grows with edit details, expands on scroll and reopens com
   await edit.hover();
   const rowOffset = () => edit.evaluate((row) => row.getBoundingClientRect().top);
   const initialRow = await rowOffset();
+
+  // Sample before any JS scroll handler can catch up to the native scroll.
+  const firstScroll = await edit.evaluateHandle((row) => {
+    const header = document.querySelector("[data-modal-sheet-drag-handle]")!;
+    const gap = () => row.getBoundingClientRect().top - header.getBoundingClientRect().top;
+    const initialGap = gap();
+
+    return {
+      drift: new Promise<number>((resolve) => {
+        document.addEventListener("scroll", () => resolve(gap() - initialGap), {
+          capture: true,
+          once: true,
+        });
+      }),
+    };
+  });
+
   await page.mouse.wheel(0, 40);
+  expect(await firstScroll.evaluate(({ drift }) => drift)).toBeCloseTo(0, 0);
   await expect.poll(top).toBeCloseTo(compact - 40, 0);
   expect(await rowOffset()).toBeCloseTo(initialRow - 40, 0);
   await page.mouse.wheel(0, -20);
@@ -134,9 +163,9 @@ test("expense history grows with edit details, expands on scroll and reopens com
     }
 
     // Let native momentum finish before switching from touch to the mouse wheel.
-    const settled = await sheet.evaluateHandle((dialog) => ({
+    const settled = await page.evaluateHandle(() => ({
       done: new Promise<void>((resolve) => {
-        dialog.addEventListener("scrollend", () => resolve(), { capture: true, once: true });
+        document.addEventListener("scrollend", () => resolve(), { capture: true, once: true });
       }),
     }));
 
@@ -164,6 +193,10 @@ test("expense history grows with edit details, expands on scroll and reopens com
   await history.click();
   await expect(edit).toBeVisible();
   await expect.poll(top).toBeCloseTo(initial, 0);
+
+  // The transparent space used for expansion must still dismiss the sheet.
+  await page.mouse.click(195, 120);
+  await expect(sheet).toHaveCount(0);
 });
 
 test("the party timeline event sheet scrolls without expanding", async ({ harness, page }) => {
