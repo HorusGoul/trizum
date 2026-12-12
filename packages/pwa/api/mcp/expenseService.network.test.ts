@@ -864,6 +864,77 @@ it("keeps exact cents at the MCP input limit using the shared money conversion",
   expect(balances(result)).toEqual({ Alice: "10000000004.99", Bob: "-10000000004.99" });
 });
 
+it("discards Bob's unsaved draft without crediting him for an MCP rename", async () => {
+  const { docs, api, partyId, chunk, bob } = await fixture([1000]);
+  const expense = chunk.expenses[0];
+  await docs.change<PartyExpenseChunk>(chunk.id, (doc) => {
+    const current = doc.expenses[0];
+    current.__editCopy = { ...clone(expense), name: "Bob's draft" };
+    current.__editCopyLastUpdatedAt = new Date();
+    current.__editCopyContributors = { [bob]: true };
+  });
+  await api.updateExpense({
+    partyId,
+    expenseId: expense.id,
+    version: calculateExpenseHash(expense),
+    name: "Lunch",
+  });
+  const saved = (await server.find<PartyExpenseChunk>(chunk.id)).doc().expenses[0];
+  expect(saved.name).toBe("Lunch");
+  expect(saved).not.toHaveProperty("__editCopy");
+  expect(saved).not.toHaveProperty("__editCopyLastUpdatedAt");
+  expect(saved).not.toHaveProperty("__editCopyContributors");
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  expect(history.doc().entries[0]).toMatchObject({ type: "expense.updated", name: "Lunch" });
+  expect(history.doc().entries[0]).not.toHaveProperty("coActorIds");
+});
+
+it("reconciles a committed amount change even when timeline lookup fails", async () => {
+  const { docs, api, partyId, chunk } = await fixture([1000]);
+  await api.updateParty({ partyId, name: "Trip" });
+  const expense = chunk.expenses[0];
+  vi.spyOn(docs, "find").mockRejectedValueOnce(new Error("Timeline unavailable"));
+  await expect(
+    api.updateExpense({
+      partyId,
+      expenseId: expense.id,
+      version: calculateExpenseHash(expense),
+      amount: "20.00",
+    }),
+  ).rejects.toThrow("Timeline unavailable");
+  const view = await service().getParty(partyId);
+  expect(view.expenses[0].amount).toBe("20.00");
+  expect(balances(view)).toEqual({ Alice: "10.00", Bob: "-10.00" });
+});
+
+it("retracts a deletion when the expense changes during timeline lookup", async () => {
+  const { docs, api, partyId, chunk } = await fixture([1000]);
+  await api.updateParty({ partyId, name: "Trip" });
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  const find = docs.find.bind(docs);
+  vi.spyOn(docs, "find").mockImplementation(async <T>(id: Party["id"]) => {
+    if (id === history.documentId) {
+      await docs.change<PartyExpenseChunk>(chunk.id, (doc) => {
+        doc.expenses[0].name = "Edited";
+      });
+    }
+
+    return find<T>(id);
+  });
+  const expense = chunk.expenses[0];
+  await expect(
+    api.deleteExpense({
+      partyId,
+      expenseId: expense.id,
+      version: calculateExpenseHash(expense),
+    }),
+  ).rejects.toThrow("changed since");
+  expect((await server.find<PartyExpenseChunk>(chunk.id)).doc().expenses[0].name).toBe("Edited");
+  expect(history.doc().entries.map((entry) => entry.type)).toEqual(["party.updated"]);
+});
+
 it("records anonymous MCP mutations and lets the PWA restore the deleted expense", async () => {
   const { api, partyId, alice, bob } = await fixture([]);
   await api.addParticipants({ partyId, participants: ["Carol"] });

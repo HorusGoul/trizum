@@ -1260,6 +1260,66 @@ describe("Timeline persistence", () => {
     });
   });
 
+  test("retracts a rejected deletion from durable history after an intervening edit", async ({
+    onTestFinished,
+  }) => {
+    const { storage, hold, saving, commit } = deferredStorage();
+    const { helpers, repo, partyHandle } = createPartyHelpers(storage);
+    onTestFinished(() => repo.shutdown());
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+    const expense = await helpers.addExpenseToParty(createExpenseInput());
+    const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+    const historyId = timelineRefs(partyHandle.doc())[0].chunkId;
+    await repo.flush([historyId, partyHandle.documentId, chunk.documentId]);
+    hold(historyId);
+    const removal = helpers.removeExpense(expense.id);
+
+    try {
+      await expect.poll(saving).toBe(true);
+      chunk.change((doc) => {
+        doc.expenses[0].name = "Edited";
+      });
+    } finally {
+      commit.resolve();
+    }
+
+    await expect(removal).rejects.toThrow("Expense changed during deletion");
+    expect(chunk.doc().expenses[0].name).toBe("Edited");
+    const reopened = new Repo({ network: [], storage });
+    onTestFinished(() => reopened.shutdown());
+    const history = await reopened.find<PartyTimelineChunk>(historyId);
+    expect(history.doc().entries.map((entry) => entry.type)).toEqual(["expense.created"]);
+  });
+
+  test.for([true, false])(
+    "ignores discarded draft contributors (expired = %s)",
+    async (expired, { onTestFinished }) => {
+      const { repo, partyHandle, helpers } = createPartyHelpers();
+      onTestFinished(() => repo.shutdown());
+      appWorkerMock.recalculateBalances.mockResolvedValue(true);
+      const expense = await helpers.addExpenseToParty(createExpenseInput());
+      const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+      const values = getExpenseEditValues(chunk.doc().expenses[0]);
+      applyExpenseEditDraftChange(
+        chunk,
+        expense.id,
+        values,
+        { ...values, name: "Draft" },
+        expired ? new Date(0) : new Date(),
+        "bob",
+      );
+      const updated = { ...expense, name: expired ? "Draft" : "Independent edit" };
+      await helpers.updateExpense({ ...updated, __hash: calculateExpenseHash(updated) });
+
+      const history = await repo.find<PartyTimelineChunk>(
+        timelineRefs(partyHandle.doc())[0].chunkId,
+      );
+
+      expect(history.doc().entries[0].type).toBe("expense.updated");
+      expect(history.doc().entries[0]).not.toHaveProperty("coActorIds");
+    },
+  );
+
   test("legacy documents, collaborative drafts and hard deletes round trip through restoration", async ({
     onTestFinished,
   }) => {

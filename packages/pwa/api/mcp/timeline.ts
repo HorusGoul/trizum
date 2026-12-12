@@ -33,7 +33,7 @@ export async function recordTimeline(
         doc.entries.unshift(...entries);
       });
 
-      return;
+      return { chunkId: current.chunkId, entries };
     }
   }
 
@@ -45,4 +45,6 @@ export async function recordTimeline(
     doc.timelineChunkRefs ??= [];
     doc.timelineChunkRefs.unshift({ chunkId: next.id, createdAt: next.createdAt });
   });
+
+  return { chunkId: next.id, entries };
 }

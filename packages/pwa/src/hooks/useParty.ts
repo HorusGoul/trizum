@@ -8,6 +8,8 @@ import {
   expenseUpdate,
   partyChanges,
   restoreSnapshot,
+  retractTimelineEntry,
+  shouldUseEditCopy,
   type ExpenseSnapshot,
   type TimelineEvent,
 } from "#src/models/timeline.ts";
@@ -526,7 +528,13 @@ export function createPartyHelperFactory(
       }
 
       const [previous] = findExpenseById(chunk.expenses, expense.id);
-      const event = previous && expenseUpdate(previous, expense, actorId);
+
+      const usesDraft =
+        previous &&
+        shouldUseEditCopy(previous, Date.now()) &&
+        calculateExpenseHash(previous.__editCopy) === calculateExpenseHash(expense);
+
+      const event = previous && expenseUpdate(previous, expense, actorId, usesDraft);
       chunkHandle.change((doc) => {
         const expenseEntry = doc.expenses.find((e) => e.id === expense.id);
 
@@ -565,22 +573,31 @@ export function createPartyHelperFactory(
 
       if (previous?.id !== expenseId) return false;
 
-      if (!skipTimeline) {
-        const historyId = await appendTimeline(repo, handle, expenseDeleted(previous), actorId);
-        await repo.flush([historyId, handle.documentId]);
+      const history = await record(expenseDeleted(previous));
+      let removed = false;
+
+      try {
+        if (history) await repo.flush([history.chunk.documentId, handle.documentId]);
+
+        chunkHandle.change((doc) => {
+          const [current, index] = findExpenseById(doc.expenses, expenseId);
+
+          if (current?.id !== expenseId) return;
+
+          if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
+            throw new Error("Expense changed during deletion");
+
+          deleteAt(doc.expenses, index);
+          removed = true;
+        });
+      } finally {
+        if (!removed && history) {
+          history.chunk.change((doc) => retractTimelineEntry(doc, history.entry.id));
+          await repo.flush([history.chunk.documentId]);
+        }
       }
 
-      // The chunk may have changed while the snapshot was being persisted.
-      const [current, index] = findExpenseById(chunkHandle.doc().expenses, expenseId);
-
-      if (current?.id !== expenseId) return false;
-
-      if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
-        throw new Error("Expense changed during deletion");
-
-      chunkHandle.change((doc) => {
-        deleteAt(doc.expenses, index);
-      });
+      if (!removed) return false;
       scheduleRecalculateBalances();
 
       return true;

@@ -19,6 +19,17 @@ import type { Party, ParticipantId, PartyExpenseChunk } from "./party.ts";
 
 export const editSessionDuration = 5 * 60_000;
 
+export function shouldUseEditCopy(
+  expense: Expense,
+  now: number,
+): expense is Expense & { __editCopy: Omit<Expense, "__editCopy"> } {
+  if (!expense.__editCopy || !expense.__editCopyLastUpdatedAt) {
+    return false;
+  }
+
+  return expense.__editCopyLastUpdatedAt.getTime() + editSessionDuration > now;
+}
+
 export type PartyTimelineChunkRef = {
   chunkId: DocumentId;
   createdAt: Date;
@@ -178,10 +189,22 @@ function photoChanges(before: Expense["photos"], after: Expense["photos"]) {
   };
 }
 
+function draftContributors(before: Expense, actorId?: string) {
+  // Concurrent first edits may have initialized independent maps on a legacy expense.
+  const contributors = new Set(Object.keys(before.__editCopyContributors ?? {}));
+
+  for (const map of Object.values(getConflicts(before, "__editCopyContributors") ?? {})) {
+    if (map) for (const id of Object.keys(map)) contributors.add(id);
+  }
+
+  return [...contributors].filter((id) => id !== actorId);
+}
+
 export function expenseUpdate(
   before: Expense,
   after: Expense,
   actorId?: string,
+  includeDraftContributors = false,
 ): ExpenseEvent | undefined {
   const changes: ExpenseChanges = photoChanges(before.photos, after.photos);
   const name = change(before.name, after.name);
@@ -204,14 +227,7 @@ export function expenseUpdate(
   if (exchangeRate) changes.exchangeRate = exchangeRate;
 
   if (!Object.keys(changes).length) return;
-  // Concurrent first edits may have initialized independent maps on a legacy expense.
-  const contributors = new Set(Object.keys(before.__editCopyContributors ?? {}));
-
-  for (const map of Object.values(getConflicts(before, "__editCopyContributors") ?? {})) {
-    if (map) for (const id of Object.keys(map)) contributors.add(id);
-  }
-
-  const coActorIds = [...contributors].filter((id) => id !== actorId);
+  const coActorIds = includeDraftContributors ? draftContributors(before, actorId) : [];
 
   return {
     type: "expense.updated",
@@ -279,6 +295,13 @@ export function timelineChunk(
   return { id, type: "timelineChunk", createdAt: new Date(), partyId, maxSize: 500, entries };
 }
 
+// A rejected delete must retract only its own snapshot, even after concurrent appends.
+export function retractTimelineEntry(doc: PartyTimelineChunk, id: string) {
+  const index = doc.entries.findIndex((entry) => entry.id === id);
+
+  if (index >= 0) doc.entries.splice(index, 1);
+}
+
 export async function appendTimeline(
   repo: Repo,
   handle: DocHandle<Party>,
@@ -302,7 +325,7 @@ export async function appendTimeline(
     ) {
       chunk.change((doc) => insertAt(doc.entries, 0, entry));
 
-      return chunk.documentId;
+      return { chunk, entry };
     }
   }
 
@@ -319,7 +342,7 @@ export async function appendTimeline(
     insertAt(doc.timelineChunkRefs, 0, { chunkId: next.documentId, createdAt });
   });
 
-  return next.documentId;
+  return { chunk: next, entry };
 }
 
 export type TimelineRow = TimelineEntry & { count: number };

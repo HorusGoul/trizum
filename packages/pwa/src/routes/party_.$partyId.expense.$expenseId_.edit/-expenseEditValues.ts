@@ -13,7 +13,7 @@ import type { DocHandle } from "@automerge/automerge-repo/slim";
 import { diff } from "@opentf/obj-diff";
 import { clone } from "@opentf/std";
 
-import { editSessionDuration as TIME_TO_DISCARD_EDIT_COPY } from "#src/models/timeline.ts";
+import { shouldUseEditCopy } from "#src/models/timeline.ts";
 
 export function getExpenseEditValues(expense: Expense, now = Date.now()) {
   const currentExpense = shouldUseEditCopy(expense, now) ? expense.__editCopy : expense;
@@ -106,15 +106,4 @@ export function getOrCreateExpenseEditCopy(expense: Expense, now = Date.now()) {
   expense.__editCopy = editCopy;
 
   return expense.__editCopy;
-}
-
-function shouldUseEditCopy(
-  expense: Expense,
-  now: number,
-): expense is Expense & { __editCopy: Omit<Expense, "__editCopy"> } {
-  if (!expense.__editCopy || !expense.__editCopyLastUpdatedAt) {
-    return false;
-  }
-
-  return expense.__editCopyLastUpdatedAt.getTime() + TIME_TO_DISCARD_EDIT_COPY > now;
 }

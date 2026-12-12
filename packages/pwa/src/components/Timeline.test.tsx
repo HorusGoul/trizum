@@ -128,67 +128,71 @@ test.each(["payer", "split", "both"])("renders financial details when reverting 
   expect(row.split).toEqual(revert === "split" ? shares.before : undefined);
 });
 
-test("shows cached expense history without waiting on an unavailable older chunk", async ({
-  onTestFinished,
-}) => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
-  const repo = new Repo({ network: [] });
-  const container = document.createElement("div");
-  const root = createRoot(container);
-  onTestFinished(async () => {
-    await act(async () => root.unmount());
-    await repo.shutdown();
-    vi.unstubAllGlobals();
-  });
+test.for([true, false])(
+  "qualifies cached expense history count when older pages remain (%s)",
+  async (hasMore, { onTestFinished }) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const repo = new Repo({ network: [] });
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    onTestFinished(async () => {
+      await act(async () => root.unmount());
+      await repo.shutdown();
+      vi.unstubAllGlobals();
+    });
 
-  const expense = {
-    id: "lunch",
-    name: "Lunch",
-    paidAt: new Date(),
-    paidBy: paidBy.before,
-    shares: shares.before,
-    photos: [],
-    __hash: "",
-  };
+    const expense = {
+      id: "lunch",
+      name: "Lunch",
+      paidAt: new Date(),
+      paidBy: paidBy.before,
+      shares: shares.before,
+      photos: [],
+      __hash: "",
+    };
 
-  const partyId = repo.create({}).documentId;
+    const partyId = repo.create({}).documentId;
 
-  const recent = repo.create(
-    timelineChunk(partyId, partyId, [timelineEntry(expenseCreated(expense), "a")]),
-  );
+    const recent = repo.create(
+      timelineChunk(partyId, partyId, [timelineEntry(expenseCreated(expense), "a")]),
+    );
 
-  const older = parseAutomergeUrl(generateAutomergeUrl()).documentId;
+    const older = parseAutomergeUrl(generateAutomergeUrl()).documentId;
 
-  const current = repo.create<Party>({
-    ...party,
-    id: partyId,
-    timelineChunkRefs: [
-      { chunkId: recent.documentId, createdAt: new Date() },
-      { chunkId: older, createdAt: new Date(0) },
-    ],
-  });
+    const current = repo.create<Party>({
+      ...party,
+      id: partyId,
+      timelineChunkRefs: [
+        { chunkId: recent.documentId, createdAt: new Date() },
+        ...(hasMore ? [{ chunkId: older, createdAt: new Date(0) }] : []),
+      ],
+    });
 
-  await act(async () =>
-    root.render(
-      <RepoContext value={repo}>
-        <I18nProvider i18n={initializeI18n("en")}>
-          <PwaUIProvider>
-            <Suspense fallback={null}>
-              <ExpenseHistory party={current.doc()} expense={expense} />
-            </Suspense>
-          </PwaUIProvider>
-        </I18nProvider>
-      </RepoContext>,
-    ),
-  );
-  expect(container.textContent).toContain("Created");
-  expect(container.textContent).toContain("Sofia");
-});
+    await act(async () =>
+      root.render(
+        <RepoContext value={repo}>
+          <I18nProvider i18n={initializeI18n("en")}>
+            <PwaUIProvider>
+              <Suspense fallback={null}>
+                <ExpenseHistory party={current.doc()} expense={expense} />
+              </Suspense>
+            </PwaUIProvider>
+          </I18nProvider>
+        </RepoContext>,
+      ),
+    );
+    expect(container.textContent).toContain("Created");
+    expect(container.textContent).toContain("Sofia");
+    expect(container.querySelector("button")?.lastElementChild?.textContent).toBe(
+      hasMore ? "1+" : "1",
+    );
+  },
+);
