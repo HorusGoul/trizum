@@ -1,3 +1,4 @@
+import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { expenseEditorSearchSchema } from "#src/lib/routerSearch.ts";
 import { getFailureMessage } from "#src/lib/failureMessage.ts";
@@ -13,12 +14,7 @@ import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { documentCache, useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { getLogger } from "#src/lib/log.ts";
-import {
-  decodeExpenseId,
-  findExpenseById,
-  calculateExpenseHash,
-  type Expense,
-} from "#src/models/expense.ts";
+import { findExpenseById, calculateExpenseHash, type Expense } from "#src/models/expense.ts";
 import type { PartyExpenseChunk } from "#src/models/party.ts";
 import { type DocHandleChangePayload } from "@automerge/automerge-repo";
 import { clone } from "@opentf/std";
@@ -53,10 +49,12 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit"
   },
 
   async loader({ location, context, params: { expenseId, partyId } }) {
-    await guardParticipatingInParty(partyId, context, location);
+    const { party } = await guardParticipatingInParty(partyId, context, location);
 
-    const { chunkId } = decodeExpenseId(expenseId);
+    const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
     await documentCache.readAsync(context.repo, chunkId);
+
+    return { chunkId };
   },
 });
 
@@ -65,6 +63,7 @@ const logger = getLogger("routes", "EditExpense");
 function EditExpense() {
   const {
     expenseId,
+    chunkId,
     partyId,
     expense,
     onUpdateExpense,
@@ -195,7 +194,7 @@ function EditExpense() {
 
   return (
     <>
-      <RealtimeExpenseEditorPresence expenseId={expenseId} />
+      <RealtimeExpenseEditorPresence expenseId={expenseId} chunkId={chunkId} />
       <ExpenseEditor
         mode="edit"
         title={t({ message: `Editing ${expenseName}` })}
@@ -222,9 +221,9 @@ function EditExpense() {
 
 function useExpense() {
   const { partyId, expenseId } = Route.useParams();
-  const { updateExpense } = useCurrentParty();
+  const { updateExpense, actorId } = useCurrentParty();
 
-  const { chunkId } = decodeExpenseId(expenseId);
+  const { chunkId } = Route.useLoaderData();
 
   const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId, {
     required: true,
@@ -243,7 +242,14 @@ function useExpense() {
     previousValues: ExpenseEditorFormValues,
     currentValues: ExpenseEditorFormValues,
   ) {
-    applyExpenseEditDraftChange(handle, expenseId, previousValues, currentValues);
+    applyExpenseEditDraftChange(
+      handle,
+      expenseId,
+      previousValues,
+      currentValues,
+      new Date(),
+      actorId,
+    );
   }
 
   function subscribeToExpenseChanges(callback: (expense: Expense) => void) {
@@ -278,6 +284,7 @@ function useExpense() {
     partyId,
     expense,
     expenseId,
+    chunkId,
     isLoading: handle.inState(["loading"]),
     onChangeExpense,
     onUpdateExpense,

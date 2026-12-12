@@ -1,3 +1,5 @@
+import { save } from "@automerge/automerge";
+import { timelineRefs, type PartyTimelineChunk } from "#src/models/timeline.ts";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
@@ -189,7 +191,7 @@ describe("getPartyHelpers", () => {
     }
   });
 
-  test("updates participants without replacing party details", () => {
+  test("updates participants without replacing party details", async () => {
     const { helpers, partyHandle } = createPartyHelpers();
 
     const originalDetails = {
@@ -202,19 +204,19 @@ describe("getPartyHelpers", () => {
       charlie: createParticipant("charlie", "Charlie"),
     };
 
-    helpers.updateParticipants({ added: Object.values(participants) });
+    await helpers.updateParticipants({ added: Object.values(participants) });
 
     expect(partyHandle.doc()).toMatchObject(originalDetails);
     expect(partyHandle.doc().participants.charlie).toEqual(participants.charlie);
   });
 
-  test("renames, archives, and restores participants in place without removing others", () => {
+  test("renames, archives, and restores participants in place without removing others", async () => {
     const { helpers, partyHandle } = createPartyHelpers();
 
     helpers.setParticipantDetails("bob", { phone: "+34600000000" });
 
     // A stale form copy of Bob without his phone must not erase it.
-    helpers.updateParticipants({
+    await helpers.updateParticipants({
       updated: {
         alice: { name: "Alicia", isArchived: true },
         bob: { name: "Bob" },
@@ -231,13 +233,13 @@ describe("getPartyHelpers", () => {
     });
 
     // Participants missing from the changes, such as someone who just joined, are kept.
-    helpers.updateParticipants({ updated: { alice: { isArchived: false } } });
+    await helpers.updateParticipants({ updated: { alice: { isArchived: false } } });
 
     expect(partyHandle.doc().participants.alice?.isArchived).toBeUndefined();
     expect(Object.keys(partyHandle.doc().participants).sort()).toEqual(["alice", "bob"]);
   });
 
-  test("never brings back someone removed meanwhile when saving a rename of them", () => {
+  test("never brings back someone removed meanwhile when saving a rename of them", async () => {
     const { helpers, partyHandle } = createPartyHelpers();
 
     // Another device removed Bob while the form still showed him.
@@ -245,7 +247,7 @@ describe("getPartyHelpers", () => {
       delete doc.participants.bob;
     });
 
-    helpers.updateParticipants({
+    await helpers.updateParticipants({
       added: [createParticipant("carol", "Carol")],
       updated: { bob: { name: "Robert", isArchived: true } },
     });
@@ -1212,3 +1214,197 @@ async function flushPromises() {
   await Promise.resolve();
   await Promise.resolve();
 }
+
+describe("Timeline persistence", () => {
+  test("legacy documents, collaborative drafts and hard deletes round trip through restoration", async ({
+    onTestFinished,
+  }) => {
+    const { partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+    const helpers = getPartyHelpers(repo, partyHandle, { actorId: "alice" });
+    const photo = repo.create({}).documentId;
+    const input = { ...createExpenseInput(), photos: [photo] };
+
+    const legacy = await getPartyHelpers(repo, partyHandle, {
+      skipTimeline: true,
+    }).addExpenseToParty(input);
+
+    expect(timelineRefs(partyHandle.doc())).toEqual([]);
+    const expense = await helpers.addExpenseToParty(input);
+    const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+    const history = await repo.find<PartyTimelineChunk>(timelineRefs(partyHandle.doc())[0].chunkId);
+    expect(history.doc().entries).toMatchObject([
+      { type: "expense.created", actorId: "alice", expenseId: expense.id, totalAmount: 1000 },
+    ]);
+    const original = chunk.doc().expenses[0];
+    const values = getExpenseEditValues(original);
+    const now = new Date();
+    applyExpenseEditDraftChange(
+      chunk,
+      expense.id,
+      values,
+      { ...values, name: "Dinner" },
+      now,
+      "alice",
+    );
+    const other = repo.clone(chunk);
+    const draft = getExpenseEditValues(chunk.doc().expenses[0]);
+    applyExpenseEditDraftChange(chunk, expense.id, draft, { ...draft, amount: 12 }, now, "bob");
+    applyExpenseEditDraftChange(
+      other,
+      expense.id,
+      draft,
+      { ...draft, name: "Supper" },
+      now,
+      "carol",
+    );
+    chunk.merge(other);
+    const merged = chunk.doc().expenses[0];
+    expect(merged.__editCopyContributors).toEqual({ alice: true, bob: true, carol: true });
+    expect(calculateExpenseHash(merged)).toBe(calculateExpenseHash(original));
+    const updated = createExpenseFromEditValues(merged, getExpenseEditValues(merged));
+    await helpers.updateExpense({ ...updated, __hash: calculateExpenseHash(updated) });
+    expect(chunk.doc().expenses[0].__editCopyContributors).toBeUndefined();
+    expect(chunk.doc().expenses[0].__editCopy).toBeUndefined();
+    const edit = history.doc().entries[0];
+    expect(edit).toMatchObject({
+      type: "expense.updated",
+      actorId: "alice",
+      changes: {
+        name: { before: "Lunch", after: "Supper" },
+        paidBy: { before: { alice: 1000 }, after: { alice: 1200 } },
+      },
+    });
+
+    if (edit.type !== "expense.updated") throw new Error("Missing edit");
+    expect(new Set(edit.coActorIds)).toEqual(new Set(["bob", "carol"]));
+    await helpers.removeExpense(expense.id);
+    expect(chunk.doc().expenses.map((item) => item.id)).toEqual([legacy.id]);
+    const deletion = history.doc().entries[0];
+
+    if (deletion.type !== "expense.deleted") throw new Error("Missing deletion");
+    expect(deletion.snapshot.photos).toEqual([photo]);
+    expect(deletion.snapshot).not.toHaveProperty("__hash");
+    expect(deletion.snapshot).not.toHaveProperty("__editCopyContributors");
+    const peer = new Repo({ network: [] });
+    onTestFinished(() => peer.shutdown());
+
+    const peerParty = peer.import<Party>(save(partyHandle.doc()), {
+      docId: partyHandle.documentId,
+    });
+
+    const peerChunk = peer.import<PartyExpenseChunk>(save(chunk.doc()), {
+      docId: chunk.documentId,
+    });
+
+    peer.import<PartyTimelineChunk>(save(history.doc()), { docId: history.documentId });
+    const options = { deletedEventId: deletion.id };
+    appWorkerMock.recalculateBalances.mockClear();
+    expect(await helpers.restoreExpense(deletion.snapshot, options)).toBe(true);
+    expect(await helpers.restoreExpense(deletion.snapshot, options)).toBe(false);
+    expect(appWorkerMock.recalculateBalances).toHaveBeenCalledWith(partyHandle.documentId);
+    expect(history.doc().entries[0]).toMatchObject({
+      type: "expense.restored",
+      expenseId: expense.id,
+      restoredFromEventId: deletion.id,
+    });
+    expect(history.doc().entries).toHaveLength(4);
+    await getPartyHelpers(peer, peerParty, { actorId: "bob" }).restoreExpense(
+      deletion.snapshot,
+      options,
+    );
+    chunk.merge(peerChunk);
+    await flushPromises();
+    expect(chunk.doc().expenses.map((item) => item.id)).toEqual([expense.id, legacy.id]);
+    expect(chunk.doc().expenses[0]).toEqual({
+      ...deletion.snapshot,
+      __hash: calculateExpenseHash(deletion.snapshot),
+    });
+  });
+
+  test("records only changed details and participants and rolls over a full chunk", async ({
+    onTestFinished,
+  }) => {
+    const { partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    const helpers = getPartyHelpers(repo, partyHandle, { actorId: "alice" });
+    partyHandle.change((doc) => {
+      doc.timelineChunkRefs = [];
+    });
+    await helpers.updateDetails({ name: "Weekend", description: "", symbol: "🧪" });
+    await helpers.updateDetails({ name: "Weekend", description: "", symbol: "🧪" });
+    const first = await repo.find<PartyTimelineChunk>(timelineRefs(partyHandle.doc())[0].chunkId);
+    expect(first.doc().entries).toMatchObject([
+      { type: "party.updated", changes: { name: { before: "Test party", after: "Weekend" } } },
+    ]);
+    expect(first.doc().maxSize).toBe(500);
+    first.change((doc) => {
+      doc.maxSize = 1;
+    });
+    await helpers.updateParticipants({
+      added: [createParticipant("carol", "Carol")],
+      updated: { bob: { name: "Rob", isArchived: true } },
+    });
+    await helpers.updateParticipants({ updated: { bob: { isArchived: false } } });
+    const refs = timelineRefs(partyHandle.doc());
+    expect(refs).toHaveLength(2);
+    const second = await repo.find<PartyTimelineChunk>(refs[0].chunkId);
+    expect(second.doc().entries.map((e) => e.type)).toEqual([
+      "participant.unarchived",
+      "participant.archived",
+      "participant.renamed",
+      "participant.added",
+    ]);
+    expect(first.doc().entries).toHaveLength(1);
+  });
+});
+
+test("keeps both timeline references when offline legacy clients initialize history independently", async ({
+  onTestFinished,
+}) => {
+  const { partyHandle, repo, helpers } = createPartyHelpers();
+  onTestFinished(() => repo.shutdown());
+  const peer = new Repo({ network: [] });
+  onTestFinished(() => peer.shutdown());
+  const other = peer.import<Party>(save(partyHandle.doc()), { docId: partyHandle.documentId });
+  await helpers.updateParticipants({ updated: { bob: { name: "Rob" } } });
+  await getPartyHelpers(peer, other).updateParticipants({ updated: { alice: { name: "Alicia" } } });
+
+  const ids = [...timelineRefs(partyHandle.doc()), ...timelineRefs(other.doc())].map(
+    (ref) => ref.chunkId,
+  );
+
+  partyHandle.merge(other);
+  expect(new Set(timelineRefs(partyHandle.doc()).map((ref) => ref.chunkId))).toEqual(new Set(ids));
+});
+
+test("restores a missing-chunk snapshot into the latest chunk and keeps it editable after rollover", async ({
+  onTestFinished,
+}) => {
+  const { partyHandle, repo, helpers } = createPartyHelpers();
+  onTestFinished(() => repo.shutdown());
+  appWorkerMock.recalculateBalances.mockResolvedValue(true);
+  const expense = await helpers.addExpenseToParty(createExpenseInput());
+  await helpers.removeExpense(expense.id);
+  const timeline = await repo.find<PartyTimelineChunk>(timelineRefs(partyHandle.doc())[0].chunkId);
+  const deletion = timeline.doc().entries[0];
+
+  if (deletion.type !== "expense.deleted") throw new Error("Missing deletion");
+  partyHandle.change((doc) => {
+    doc.chunkRefs = [];
+  });
+  const next = await helpers.addExpenseToParty(createExpenseInput());
+  const fallback = await repo.find<PartyExpenseChunk>(decodeExpenseId(next.id).chunkId);
+  await helpers.restoreExpense(deletion.snapshot);
+  expect(fallback.doc().expenses[0].id).toBe(expense.id);
+  fallback.change((doc) => {
+    doc.maxSize = 2;
+  });
+  await helpers.addExpenseToParty(createExpenseInput());
+  expect(await helpers.restoreExpense(deletion.snapshot)).toBe(false);
+  await helpers.updateExpense({ ...expense, name: "Edited after restore" });
+  expect(fallback.doc().expenses[0].name).toBe("Edited after restore");
+  await helpers.removeExpense(expense.id);
+  expect(fallback.doc().expenses).toHaveLength(1);
+});

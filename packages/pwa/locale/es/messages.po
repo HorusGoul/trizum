@@ -49,6 +49,11 @@ msgstr "{0, plural, one {# semana gratis} other {# semanas gratis}}"
 msgid "{0, plural, one {# year free} other {# years free}}"
 msgstr "{0, plural, one {# año gratis} other {# años gratis}}"
 
+#. placeholder {0}: entry.participants.length
+#: src/components/Timeline.tsx:125
+msgid "{0, plural, one {1 share} other {Split # ways}}"
+msgstr "{0, plural, one {1 parte} other {# partes}}"
+
 #. placeholder {0}: preview.remainingCount
 #: src/components/PartyListCard.tsx:158
 #: src/routes/party_.$partyId.transfer-debt/-components/DestinationPartyCard.tsx:74
@@ -68,6 +73,71 @@ msgstr "{activeParticipantCount, plural, one {# activo} other {# activos}}"
 msgid "{activeParticipantCount} active"
 msgstr "{activeParticipantCount} activos"
 
+#: src/lib/timelineLabels.ts:18
+msgid "{actor} & {others} others"
+msgstr "{actor} y {others} más"
+
+#: src/lib/timelineLabels.ts:18
+msgid "{actor} & {second}"
+msgstr "{actor} y {second}"
+
+#: src/components/Timeline.tsx:56
+msgid "{actor} added {name}"
+msgstr "{actor} añadió {name}"
+
+#: src/components/Timeline.tsx:80
+msgid "{actor} added {name} to the party"
+msgstr "{actor} añadió a {name} al Grupo"
+
+#: src/components/Timeline.tsx:82
+msgid "{actor} archived {name}"
+msgstr "{actor} archivó a {name}"
+
+#: src/components/Timeline.tsx:56
+msgid "{actor} created this expense"
+msgstr "{actor} creó este gasto"
+
+#: src/components/Timeline.tsx:71
+msgid "{actor} deleted <0>{name}</0>"
+msgstr "{actor} eliminó <0>{name}</0>"
+
+#: src/components/Timeline.tsx:69
+msgid "{actor} deleted this expense"
+msgstr "{actor} eliminó este gasto"
+
+#: src/components/Timeline.tsx:64
+msgid "{actor} edited {title}"
+msgstr "{actor} editó {title}"
+
+#: src/components/Timeline.tsx:63
+msgctxt "multiple editors"
+msgid "{actor} edited {title}"
+msgstr "{actor} editaron {title}"
+
+#: src/components/Timeline.tsx:88
+msgid "{actor} renamed {previous} to {name}"
+msgstr "{actor} cambió el nombre de {previous} a {name}"
+
+#: src/components/Timeline.tsx:94
+msgid "{actor} renamed the party to {next}"
+msgstr "{actor} cambió el nombre del Grupo a {next}"
+
+#: src/components/Timeline.tsx:76
+msgid "{actor} restored {name}"
+msgstr "{actor} restauró {name}"
+
+#: src/components/Timeline.tsx:76
+msgid "{actor} restored this expense"
+msgstr "{actor} restauró este gasto"
+
+#: src/components/Timeline.tsx:84
+msgid "{actor} unarchived {name}"
+msgstr "{actor} desarchivó a {name}"
+
+#: src/components/Timeline.tsx:94
+msgid "{actor} updated the party"
+msgstr "{actor} actualizó el Grupo"
+
 #: src/routes/party_.$partyId.settings/index.tsx:59
 msgid "{archivedParticipantCount, plural, one {# archived} other {# archived}}"
 msgstr "{archivedParticipantCount, plural, one {# archivado} other {# archivados}}"
@@ -75,6 +145,10 @@ msgstr "{archivedParticipantCount, plural, one {# archivado} other {# archivados
 #: src/routes/party_.$partyId.settings/index.tsx:55
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archivados"
+
+#: src/components/Timeline.tsx:440
+msgid "{count, plural, one {# event} other {# events}}"
+msgstr "{count, plural, one {# evento} other {# eventos}}"
 
 #: src/components/ExpenseEditorValidationStatus.tsx:138
 msgid "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
@@ -101,9 +175,17 @@ msgstr "Los datos de {methodName} deben tener 1000 caracteres como máximo."
 msgid "{name}"
 msgstr "{name}"
 
+#: src/components/Timeline.tsx:78
+msgid "{name} joined the party"
+msgstr "{name} se unió al Grupo"
+
 #: src/components/ExpenseCurrencyFields.tsx:50
 msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} por 1 {currency}"
+
+#: src/components/Timeline.tsx:53
+msgid "{payer} settled {amount} with {recipient}"
+msgstr "{payer} saldó {amount} con {recipient}"
 
 #: src/components/PremiumPaywall.tsx:443
 msgid "{price} is charged automatically until canceled."
@@ -437,6 +519,10 @@ msgstr "Dinar Argelino"
 msgid "Align QR code here"
 msgstr "Alinea el código QR aquí"
 
+#: src/routes/party_.$partyId.timeline.tsx:86
+msgid "All"
+msgstr "Todo"
+
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:270
 msgid "All active participants, including people added in the future."
 msgstr "Todos los participantes activos, incluidas las personas que se añadan en el futuro."
@@ -475,6 +561,8 @@ msgid "Always use default template"
 msgstr "Usar siempre la plantilla predeterminada"
 
 #: src/components/ExpenseCurrencyFields.tsx:88
+#: src/components/TimelineDetails.tsx:103
+#: src/components/TimelineDetails.tsx:168
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:361
 msgid "Amount"
 msgstr "Cantidad"
@@ -490,6 +578,10 @@ msgstr "Cantidad para {participantName}"
 #: src/components/ExpenseCurrencyFields.tsx:80
 msgid "Amount must be greater than 0"
 msgstr "La cantidad debe ser mayor que 0"
+
+#: src/routes/party_.$partyId.timeline.tsx:51
+msgid "Amount, payer and split edits"
+msgstr "Cambios de importe, pagador y reparto"
 
 #: src/routes/privacy-policy.tsx:466
 msgid "and"
@@ -636,6 +728,10 @@ msgstr "Avatar actualizado correctamente"
 msgid "Azerbaijani Manat"
 msgstr "Manat Azerbaiyano"
 
+#: src/components/Timeline.tsx:134
+msgid "Back in balances"
+msgstr "Vuelve a contar en los balances"
+
 #: src/routes/archived.tsx:106
 msgid "Back to home"
 msgstr "Volver al inicio"
@@ -669,7 +765,7 @@ msgid "Balance, Lowest First"
 msgstr "Balance, Menor Primero"
 
 #: src/lib/mcpMessages.ts:5
-#: src/routes/party.$partyId/route.tsx:323
+#: src/routes/party.$partyId/route.tsx:340
 msgid "Balances"
 msgstr "Balance"
 
@@ -822,7 +918,7 @@ msgstr "Dólar Canadiense"
 
 #: src/components/CloudSyncDialogs.tsx:476
 #: src/components/CloudSyncDialogs.tsx:643
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:235
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:241
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
@@ -864,6 +960,10 @@ msgstr "Franco CFA BEAC"
 #: src/lib/currencies.ts:397
 msgid "CFP Franc"
 msgstr "Franco CFP"
+
+#: src/routes/party_.$partyId.timeline.tsx:46
+msgid "Changes will appear here as your group updates this party."
+msgstr "Aquí verás los cambios que se hagan en el Grupo a partir de ahora."
 
 #: src/routes/privacy-policy.tsx:61
 msgid "ChatGPT and other agents"
@@ -959,6 +1059,7 @@ msgid "Clear search"
 msgstr "Borrar búsqueda"
 
 #: src/components/RouteQRScanner.tsx:72
+#: src/components/Timeline.tsx:372
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1266,6 +1367,10 @@ msgstr "No se ha podido leer este recibo. Puedes introducir el gasto manualmente
 msgid "Could not reset password"
 msgstr "No se pudo restablecer la contraseña"
 
+#: src/routes/party_.$partyId.timeline.tsx:236
+msgid "Could not restore the expense"
+msgstr "No se ha podido restaurar el gasto"
+
 #: src/routes/settings_.cloud-sync.tsx:228
 msgid "Could not save cloud settings"
 msgstr "No se pudo guardar la configuración en la nube"
@@ -1322,6 +1427,10 @@ msgstr "Crea una para rellenar automáticamente los detalles y repartos habitual
 #: src/components/PartyCreationComposer.tsx:869
 msgid "Create party"
 msgstr "Crear Grupo"
+
+#: src/components/Timeline.tsx:417
+msgid "Created {date} by {actor}"
+msgstr "Creado el {date} por {actor}"
 
 #: src/routes/party_.$partyId.transfer-debt/route.tsx:491
 msgid "Creditor"
@@ -1435,7 +1544,7 @@ msgstr "Predeterminada"
 msgid "Default template"
 msgstr "Plantilla predeterminada"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:123
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:128
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1449,8 +1558,8 @@ msgstr "Eliminar cuenta"
 msgid "Delete account?"
 msgstr "¿Eliminar cuenta?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:194
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:224
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:202
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:230
 msgid "Delete expense"
 msgstr "Eliminar gasto"
 
@@ -1458,7 +1567,7 @@ msgstr "Eliminar gasto"
 msgid "Delete expense template?"
 msgstr "¿Eliminar la plantilla de gasto?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:204
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:212
 msgid "Delete expense?"
 msgstr "¿Eliminar gasto?"
 
@@ -1466,6 +1575,19 @@ msgstr "¿Eliminar gasto?"
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:510
 msgid "Delete template"
 msgstr "Eliminar plantilla"
+
+#: src/routes/party_.$partyId.timeline.tsx:88
+msgid "Deleted"
+msgstr "Eliminados"
+
+#: src/components/Timeline.tsx:143
+#: src/routes/party_.$partyId.timeline.tsx:205
+msgid "Deleted expense"
+msgstr "Gasto eliminado"
+
+#: src/routes/party_.$partyId.timeline.tsx:52
+msgid "Deleted expenses you can restore"
+msgstr "Gastos eliminados que puedes restaurar"
 
 #: src/routes/privacy-policy.tsx:278
 msgid "Deliver, personalize where permitted, measure, and limit the frequency of mobile advertising, and detect advertising fraud and abuse"
@@ -1568,7 +1690,7 @@ msgid "Easy Settling Up"
 msgstr "Saldar cuentas sin líos"
 
 #: src/components/PaymentMethodEditorRow.tsx:78
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:117
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:122
 msgid "Edit"
 msgstr "Editar"
 
@@ -1580,13 +1702,21 @@ msgstr "Editar {methodName}"
 msgid "Edit template"
 msgstr "Editar plantilla"
 
+#: src/components/Timeline.tsx:425
+msgid "Edited {time} by {actor}"
+msgstr "Editado {time} por {actor}"
+
 #: src/routes/party_.$partyId.expense.$expenseId_.edit.tsx:180
 msgid "Editing {0}"
 msgstr "Editando {0}"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:201
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:200
 msgid "Editing {expenseName}"
 msgstr "Editando {expenseName}"
+
+#: src/routes/party_.$partyId.timeline.tsx:87
+msgid "Edits"
+msgstr "Cambios"
 
 #: src/lib/currencies.ts:290
 msgid "Egyptian Pound"
@@ -1745,6 +1875,7 @@ msgstr "Todos en {partyName} verán este nombre."
 msgid "Everything is archived for now. You can reopen any party from the archived screen whenever you need it."
 msgstr "Por ahora todo está archivado. Puedes reabrir cualquier grupo desde la pantalla de archivados cuando lo necesites."
 
+#: src/components/TimelineDetails.tsx:113
 #: src/routes/party_.$partyId.expense.$expenseId/-components/ExchangeRate.tsx:22
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:392
 msgid "Exchange rate"
@@ -1781,7 +1912,7 @@ msgstr "Moneda del gasto"
 msgid "Expense defaults"
 msgstr "Valores predeterminados del gasto"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:282
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:288
 msgid "Expense deleted"
 msgstr "Gasto eliminado"
 
@@ -1818,12 +1949,12 @@ msgstr "Título del gasto"
 msgid "Expense title is too long"
 msgstr "El título del gasto es demasiado largo"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:171
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:170
 msgid "Expense updated"
 msgstr "Gasto actualizado"
 
 #: src/routes/party_.$partyId.settings/index.tsx:52
-#: src/routes/party.$partyId/route.tsx:317
+#: src/routes/party.$partyId/route.tsx:334
 msgid "Expenses"
 msgstr "Gastos"
 
@@ -1853,7 +1984,7 @@ msgstr "Error al copiar el enlace del grupo al portapapeles, por favor cópialo 
 msgid "Failed to copy phone number to clipboard, please copy it manually"
 msgstr "Error al copiar el número de teléfono al portapapeles, por favor cópialo manualmente"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:270
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:276
 msgid "Failed to delete expense. Please try again."
 msgstr "No se pudo eliminar el gasto. Inténtalo de nuevo."
 
@@ -1873,7 +2004,7 @@ msgstr "Error al marcar el gasto como pagado"
 msgid "Failed to transfer debt"
 msgstr "No se pudo transferir la deuda"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:176
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:175
 msgid "Failed to update expense"
 msgstr "Error al actualizar el gasto"
 
@@ -2409,7 +2540,7 @@ msgstr "Último tipo de cambio"
 msgid "Leave at zero for an empty amount"
 msgstr "Déjalo en cero para que el importe quede vacío"
 
-#: src/routes/party.$partyId/route.tsx:301
+#: src/routes/party.$partyId/route.tsx:318
 msgid "Leave party"
 msgstr "Dejar el grupo"
 
@@ -2444,6 +2575,10 @@ msgstr "Enlace o código"
 #: src/routes/about/route.tsx:102
 msgid "Links"
 msgstr "Enlaces"
+
+#: src/routes/party_.$partyId.timeline.tsx:168
+msgid "Load older events"
+msgstr "Ver eventos anteriores"
 
 #: src/routes/about_.third-party-licenses.tsx:37
 msgid "Loading licenses..."
@@ -2485,7 +2620,7 @@ msgstr "Ringgit Malasio"
 msgid "Maldivian Rufiyaa"
 msgstr "Rufiyaa Maldiva"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:251
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:257
 msgid "Malformed Party ID"
 msgstr "ID de grupo mal formado"
 
@@ -2538,7 +2673,7 @@ msgstr "Rupia de Mauricio"
 msgid "Me"
 msgstr "Yo"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:102
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:107
 #: src/routes/party.$partyId/route.tsx:207
 msgid "Menu"
 msgstr "Menú"
@@ -2630,6 +2765,7 @@ msgstr "Multiplicar"
 msgid "Myanma Kyat"
 msgstr "Kyat Birmano"
 
+#: src/components/TimelineDetails.tsx:98
 #: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:24
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:299
 #: src/routes/party.$partyId/route.tsx:163
@@ -2675,6 +2811,14 @@ msgstr "Florín de las Antillas Neerlandesas"
 #: src/routes/party_.$partyId.add.tsx:173
 msgid "New expense"
 msgstr "Nuevo gasto"
+
+#: src/routes/party_.$partyId.timeline.tsx:50
+msgid "New expenses and settlements"
+msgstr "Nuevos gastos y pagos de deudas"
+
+#: src/routes/party_.$partyId.timeline.tsx:53
+msgid "New members and party changes"
+msgstr "Nuevos participantes y cambios del Grupo"
 
 #: src/routes/party_.$partyId.settings/-components/NewPartyParticipantInput.tsx:30
 msgid "New participant name"
@@ -2756,6 +2900,14 @@ msgstr "No se encontraron emojis"
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
 
+#: src/routes/party_.$partyId.timeline.tsx:161
+msgid "No matching events"
+msgstr "No hay eventos con este filtro"
+
+#: src/components/TimelineDetails.tsx:96
+msgid "No net changes"
+msgstr "Sin cambios netos"
+
 #: src/components/ReceiptSuggestionsSheet.tsx:126
 msgid "No new title or total could be suggested. Your edits are kept."
 msgstr "No hay nuevas sugerencias de título o importe total. Se mantienen tus cambios."
@@ -2779,6 +2931,10 @@ msgstr "No hay estadísticas de gastos para este período"
 #: src/components/PartyStatsView.tsx:842
 msgid "No spending stats yet"
 msgstr "Aún no hay estadísticas de gastos"
+
+#: src/routes/party_.$partyId.timeline.tsx:43
+msgid "No timeline events yet"
+msgstr "Aún no hay eventos en la cronología"
 
 #: src/routes/party_.$partyId.transfer-debt/route.tsx:498
 msgid "Nobody else is available in this party"
@@ -2836,6 +2992,10 @@ msgstr "Ofrecer compras, restaurar compras, verificar el acceso Premium en los d
 #: src/routes/privacy-policy.tsx:203
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 msgstr "Ofrecer compras, restaurar compras, verificar el acceso Premium en los dispositivos donde hayas iniciado sesión, gestionar suscripciones y analizar el rendimiento de las compras"
+
+#: src/routes/party_.$partyId.timeline.tsx:63
+msgid "Older expenses only appear here once they change. Past activity won’t be added."
+msgstr "Los gastos anteriores solo aparecerán cuando se modifiquen. No se añadirá la actividad pasada."
 
 #: src/routes/archived.tsx:47
 msgid "Older parties stay tucked away, not gone"
@@ -2916,6 +3076,10 @@ msgstr "Abrir calculadora"
 msgid "Open calculator when focusing amount fields"
 msgstr "Abrir calculadora al enfocar campos de importe"
 
+#: src/routes/party_.$partyId.timeline.tsx:225
+msgid "Open expense"
+msgstr "Abrir gasto"
+
 #: src/routes/support/route.tsx:71
 msgid "Open GitHub Issues"
 msgstr "Abrir GitHub Issues"
@@ -2992,6 +3156,11 @@ msgstr "o introduce código"
 msgid "or use email"
 msgstr "o usa el correo"
 
+#: src/components/TimelineDetails.tsx:108
+#: src/components/TimelineDetails.tsx:170
+msgid "Original amount"
+msgstr "Importe original"
+
 #: src/components/ExpenseCurrencyFields.tsx:60
 msgid "Original amount ({currency})"
 msgstr "Importe original ({currency})"
@@ -3026,6 +3195,9 @@ msgid "Paid at"
 msgstr "Pagado el"
 
 #: src/components/ExpenseEditor.tsx:472
+#: src/components/Timeline.tsx:175
+#: src/components/TimelineDetails.tsx:118
+#: src/components/TimelineDetails.tsx:172
 #: src/routes/party_.$partyId.expense.$expenseId/-components/PaidBy.tsx:49
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:449
 msgid "Paid by"
@@ -3038,6 +3210,11 @@ msgstr "Deuda pagada a {0}"
 #: src/routes/party_.$partyId.pay/route.tsx:66
 msgid "Paid debt to {toName}"
 msgstr "Deuda pagada a {toName}"
+
+#: src/components/TimelineDetails.tsx:124
+#: src/components/TimelineDetails.tsx:173
+msgid "Paid on"
+msgstr "Fecha de pago"
 
 #: src/lib/currencies.ts:347
 msgid "Pakistani Rupee"
@@ -3256,6 +3433,7 @@ msgid "PayPal.Me username or link"
 msgstr "Usuario o enlace de PayPal.Me"
 
 #: src/routes/party_.$partyId.settings/index.tsx:38
+#: src/routes/party_.$partyId.timeline.tsx:89
 msgid "People"
 msgstr "Personas"
 
@@ -3310,6 +3488,16 @@ msgstr "Se requiere el número de teléfono"
 #: src/lib/validation.ts:95
 msgid "Phone number must be less than 20 characters"
 msgstr "El número de teléfono debe tener menos de 20 caracteres"
+
+#: src/components/Timeline.tsx:206
+#: src/components/TimelineDetails.tsx:150
+msgid "Photos added"
+msgstr "Fotos añadidas"
+
+#: src/components/Timeline.tsx:208
+#: src/components/TimelineDetails.tsx:151
+msgid "Photos removed"
+msgstr "Fotos eliminadas"
 
 #: src/routes/party_.$partyId.who.tsx:300
 msgid "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
@@ -3606,6 +3794,10 @@ msgstr "Reiniciar trizum"
 msgid "Restore"
 msgstr "Restaurar"
 
+#: src/routes/party_.$partyId.timeline.tsx:240
+msgid "Restore expense"
+msgstr "Restaurar gasto"
+
 #: src/components/PremiumPaywall.tsx:255
 msgid "Restore purchases"
 msgstr "Restaurar compras"
@@ -3613,6 +3805,19 @@ msgstr "Restaurar compras"
 #: src/routes/archived.tsx:44
 msgid "Restore to home"
 msgstr "Restaurar al inicio"
+
+#: src/components/Timeline.tsx:421
+msgid "Restored {time} by {actor}"
+msgstr "Restaurado {time} por {actor}"
+
+#: src/components/Timeline.tsx:143
+#: src/routes/party_.$partyId.timeline.tsx:220
+msgid "Restored by {restorer}"
+msgstr "Restaurado por {restorer}"
+
+#: src/components/TimelineDetails.tsx:187
+msgid "Restoring only adds this party’s side of the transfer."
+msgstr "Solo se restaurará la parte de la transferencia que corresponde a este Grupo."
 
 #: src/components/PartyPendingComponent.tsx:139
 msgid "Retry"
@@ -3744,6 +3949,10 @@ msgstr "Accede de forma segura a tus datos en todos tus dispositivos."
 msgid "Security"
 msgstr "Seguridad"
 
+#: src/routes/party.$partyId/route.tsx:286
+msgid "See changes and restore expenses"
+msgstr "Ver cambios y restaurar gastos"
+
 #: src/routes/party.$partyId/route.tsx:269
 msgid "See spending totals and rankings"
 msgstr "Ver totales y clasificación de gasto"
@@ -3805,7 +4014,7 @@ msgid "Set up your username, avatar, and preferences"
 msgstr "Configura tu nombre de usuario, avatar y preferencias"
 
 #: src/routes/_home/route.tsx:104
-#: src/routes/party.$partyId/route.tsx:294
+#: src/routes/party.$partyId/route.tsx:311
 #: src/routes/settings.tsx:138
 msgid "Settings"
 msgstr "Configuración"
@@ -3828,7 +4037,7 @@ msgstr "Rupia de Seychelles"
 
 #: src/routes/party_.$partyId.share.tsx:64
 #: src/routes/party_.$partyId.share.tsx:99
-#: src/routes/party.$partyId/route.tsx:282
+#: src/routes/party.$partyId/route.tsx:299
 msgid "Share party"
 msgstr "Compartir grupo"
 
@@ -4032,6 +4241,10 @@ msgstr "Algunas ofertas se canjean al pagar. Abre trizum en Android, elige el pl
 msgid "Some trizum source code and third-party components are available under open-source licenses. Those licenses continue to govern the code and components they cover, and nothing in these Terms restricts rights granted by those licenses."
 msgstr "Parte del código fuente de trizum y algunos componentes de terceros están disponibles con licencias de código abierto. Esas licencias siguen rigiendo el código y los componentes que abarcan, y nada de lo dispuesto en estos Términos restringe los derechos que conceden."
 
+#: src/lib/timelineLabels.ts:8
+msgid "Someone"
+msgstr "Alguien"
+
 #: src/components/AppRecoveryDialog.tsx:62
 msgid "Something is not working properly. Restart trizum to recover. If this keeps happening, check for updates or contact support."
 msgstr "Algo no está funcionando correctamente. Reinicia trizum para recuperarlo. Si sigue ocurriendo, comprueba si hay actualizaciones o contacta con soporte."
@@ -4060,6 +4273,11 @@ msgstr "Libra Sursudanesa"
 msgid "Special Drawing Rights"
 msgstr "Derechos Especiales de Giro"
 
+#: src/components/TimelineDetails.tsx:145
+#: src/components/TimelineDetails.tsx:174
+msgid "Split"
+msgstr "Reparto"
+
 #: src/routes/index/-components/EmptyState.tsx:14
 msgid "Split bills with friends and family. Track expenses, calculate balances, and settle up together."
 msgstr "Divide facturas con amigos y familia. Registra, calcula y salda gastos juntos."
@@ -4067,6 +4285,10 @@ msgstr "Divide facturas con amigos y familia. Registra, calcula y salda gastos j
 #: src/lib/partySharePreviewMessages.ts:3
 msgid "Split bills with friends, family, and roommates."
 msgstr "Divide gastos con amigos, familiares y compañeros de piso."
+
+#: src/components/Timeline.tsx:201
+msgid "Split changed"
+msgstr "Reparto modificado"
 
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:266
 msgid "Split defaults"
@@ -4250,6 +4472,11 @@ msgstr "Toca para copiar el número de teléfono y pagar por Bizum desde la apli
 msgid "Tap to open {methodName} and pay."
 msgstr "Toca para abrir {methodName} y pagar."
 
+#: src/components/Timeline.tsx:143
+#: src/components/Timeline.tsx:216
+msgid "Tap to view"
+msgstr "Toca para ver"
+
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:289
 msgid "Template"
 msgstr "Plantilla"
@@ -4419,6 +4646,15 @@ msgstr "Este dispositivo ya usa trizum cloud"
 msgid "This device is synced"
 msgstr "Este dispositivo está sincronizado"
 
+#: src/components/Timeline.tsx:60
+msgid "this expense"
+msgstr "este gasto"
+
+#: src/routes/party_.$partyId.timeline.tsx:121
+#: src/routes/party_.$partyId.timeline.tsx:244
+msgid "This expense is no longer available."
+msgstr "Este gasto ya no está disponible."
+
 #: src/routes/party_.$partyId.expense.$expenseId/route.tsx:207
 msgid "This expense will be permanently deleted. This action cannot be undone."
 msgstr "Este gasto se eliminará permanentemente. Esta acción no se puede deshacer."
@@ -4480,6 +4716,12 @@ msgstr "Esta versión de trizum ya no es compatible. Actualiza a la última vers
 msgid "Timeframe"
 msgstr "Período"
 
+#: src/components/Timeline.tsx:435
+#: src/routes/party_.$partyId.timeline.tsx:130
+#: src/routes/party.$partyId/route.tsx:282
+msgid "Timeline"
+msgstr "Cronología"
+
 #: src/components/ExpenseEditor.tsx:441
 #: src/components/ReceiptSuggestionsSheet.tsx:84
 #: src/components/ReceiptSuggestionsSheet.tsx:93
@@ -4518,6 +4760,10 @@ msgstr "En la medida permitida por la ley, el Servicio se proporciona «tal cual
 #: src/routes/terms/-components/LegalTerms.tsx:19
 msgid "To the extent permitted by law, we are not liable for indirect, incidental, special, consequential, or punitive losses, or for losses caused by inaccurate User Content, disputes between participants, third-party services, or events outside our reasonable control. Nothing in these Terms excludes or limits liability that cannot legally be excluded or limited."
 msgstr "En la medida permitida por la ley, no respondemos de pérdidas indirectas, incidentales, especiales, consecuentes o punitivas, ni de pérdidas causadas por Contenido de usuario inexacto, disputas entre participantes, servicios de terceros o acontecimientos fuera de nuestro control razonable. Nada de lo dispuesto en estos Términos excluye o limita responsabilidades que legalmente no puedan excluirse o limitarse."
+
+#: src/components/Timeline.tsx:325
+msgid "Today"
+msgstr "Hoy"
 
 #: src/lib/currencies.ts:368
 msgid "Tongan Paʻanga"
@@ -4720,7 +4966,7 @@ msgstr "Actualización necesaria"
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gastos y estadísticas que te importan."
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:145
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:144
 msgid "Updating expense..."
 msgstr "Actualizando gasto..."
 
@@ -5024,6 +5270,10 @@ msgstr "Rial Yemení"
 msgid "Yes! Your data is stored locally on your device and only synced with people you explicitly share your groups with. We don't have access to your expense data."
 msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sincronizan con las personas con las que compartes explícitamente tus grupos. No tenemos acceso a tus datos de gastos."
 
+#: src/components/Timeline.tsx:327
+msgid "Yesterday"
+msgstr "Ayer"
+
 #: src/components/PartyCreationComposer.tsx:587
 #: src/components/PartyCreationComposer.tsx:839
 msgid "You"
@@ -5061,6 +5311,10 @@ msgstr "Puedes gestionar o cancelar una suscripción mediante el Centro de atenc
 #: src/routes/party_.$partyId.transfer-debt/route.tsx:325
 msgid "You can only transfer debt from actions where you are the one who owes the money."
 msgstr "Solo puedes transferir deudas de acciones en las que tú eres quien debe el dinero."
+
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:215
+msgid "You can restore this expense from Timeline."
+msgstr "Puedes restaurar este gasto desde la cronología."
 
 #: src/routes/party.$partyId/route.tsx:119
 msgid "You left the party!"
@@ -5131,6 +5385,14 @@ msgstr "Tu $Cashtag o enlace de perfil de Cash App."
 #: src/routes/settings.tsx:412
 msgid "Your account could not be checked. Connect to the internet and try again."
 msgstr "No se pudo comprobar tu cuenta. Conéctate a internet y vuelve a intentarlo."
+
+#: src/components/TimelineDetails.tsx:153
+msgid "Your balance"
+msgstr "Tu balance"
+
+#: src/components/TimelineDetails.tsx:180
+msgid "Your balance before deletion"
+msgstr "Tu balance antes de eliminar el gasto"
 
 #: src/lib/paymentMethods.ts:20
 msgid "Your Bizum phone number, including the country code."

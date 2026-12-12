@@ -1,3 +1,5 @@
+import { watchRestores } from "#src/lib/restoreConflicts.ts";
+import type { PartyExpenseChunk } from "#src/models/party.ts";
 import type { AnyDocumentId, Doc, DocHandle, Repo } from "@automerge/automerge-repo/slim";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { use, useSyncExternalStore } from "react";
@@ -130,7 +132,7 @@ export const handleCache = createCache<[Repo, AnyDocumentId], DocHandle<unknown>
   async load([repo, id]) {
     try {
       const handle = await retryWithExponentialBackoff(({ signal }) => {
-        return repo.find(id, {
+        return repo.find<{ type?: string }>(id, {
           signal,
           allowableStates: ["ready"],
         });
@@ -138,6 +140,17 @@ export const handleCache = createCache<[Repo, AnyDocumentId], DocHandle<unknown>
 
       if (handle.isDeleted()) {
         return undefined;
+      }
+
+      const doc = handle.doc();
+
+      if (doc?.type === "expenseChunk") {
+        // SAFETY: The persisted type discriminator identifies a party expense chunk.
+        watchRestores(handle as DocHandle<PartyExpenseChunk>, (partyId) => {
+          void import("../appWorker/client.ts").then(({ appWorker }) =>
+            appWorker.recalculateBalances(partyId),
+          );
+        });
       }
 
       return handle;

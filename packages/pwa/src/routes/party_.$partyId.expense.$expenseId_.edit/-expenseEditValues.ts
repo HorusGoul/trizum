@@ -13,7 +13,7 @@ import type { DocHandle } from "@automerge/automerge-repo/slim";
 import { diff } from "@opentf/obj-diff";
 import { clone } from "@opentf/std";
 
-const TIME_TO_DISCARD_EDIT_COPY = 1000 * 60 * 5;
+import { editSessionDuration as TIME_TO_DISCARD_EDIT_COPY } from "#src/models/timeline.ts";
 
 export function getExpenseEditValues(expense: Expense, now = Date.now()) {
   const currentExpense = shouldUseEditCopy(expense, now) ? expense.__editCopy : expense;
@@ -58,6 +58,7 @@ export function applyExpenseEditDraftChange(
   previousValues: ExpenseEditorFormValues,
   currentValues: ExpenseEditorFormValues,
   now = new Date(),
+  actorId?: string,
 ) {
   handle.change((chunk) => {
     const entry = chunk.expenses.find((e) => e.id === expenseId);
@@ -76,6 +77,12 @@ export function applyExpenseEditDraftChange(
     }
 
     const editCopy = getOrCreateExpenseEditCopy(entry, now.getTime());
+
+    if (actorId) {
+      entry.__editCopyContributors ??= {};
+      entry.__editCopyContributors[actorId] = true;
+    }
+
     patchMutate(editCopy, patches);
     editCopy.__hash = calculateExpenseHash(editCopy);
     entry.__editCopyLastUpdatedAt = now;
@@ -94,6 +101,8 @@ export function getOrCreateExpenseEditCopy(expense: Expense, now = Date.now()) {
   const editCopy = clone(expense);
   delete editCopy.__editCopy;
   delete editCopy.__editCopyLastUpdatedAt;
+  delete editCopy.__editCopyContributors;
+  expense.__editCopyContributors = {};
   expense.__editCopy = editCopy;
 
   return expense.__editCopy;

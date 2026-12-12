@@ -108,7 +108,7 @@ export async function createPartyFromMigrationData({
     }
   }
 
-  const helpers = getPartyHelpers(repo, handle);
+  const helpers = getPartyHelpers(repo, handle, { skipTimeline: true });
 
   // Expenses from oldest to newest
   data.expenses.sort((a, b) => new Date(a.paidAt).getTime() - new Date(b.paidAt).getTime());
