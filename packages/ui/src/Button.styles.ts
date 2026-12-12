@@ -10,7 +10,7 @@ export type ButtonColorScheme =
   | "input-like"
   | "raised";
 
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const colorSchemes: Record<ButtonColorScheme, { base: string; focus: string; pressed: string }> = {
   transparent: {
@@ -51,6 +51,7 @@ const colorSchemes: Record<ButtonColorScheme, { base: string; focus: string; pre
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {
+  xs: "h-8 px-3 text-xs",
   sm: "h-9 text-sm",
   md: "h-10",
   lg: "h-12",

@@ -1,6 +1,6 @@
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { usePartyList } from "./usePartyList.ts";
-import { createContext, use, useState } from "react";
+import { createContext, use, useEffect, useState, useSyncExternalStore } from "react";
 import type { Party, PartyParticipant } from "#src/models/party.ts";
 import { useCurrentParticipant } from "./useCurrentParticipant.ts";
 import { useCurrentParty } from "./useParty.ts";
@@ -16,14 +16,33 @@ interface ViewingState {
   owner: Record<PartyId, ParticipantId>;
 }
 
-export function useViewingState() {
-  const { partyList } = usePartyList();
+interface ViewingStore {
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => ViewingState;
+  setState: (updater: (previous: ViewingState) => ViewingState) => void;
+  clear: (partyId: PartyId) => void;
+}
 
-  const [state, setState] = useState<ViewingState>({
+function createViewingStore(): ViewingStore {
+  let state: ViewingState = {
     viewingAs: {},
     viewingPersonalMode: {},
     owner: {},
-  });
+  };
+
+  const listeners = new Set<() => void>();
+
+  function emit() {
+    for (const listener of listeners) listener();
+  }
+
+  function setState(updater: (previous: ViewingState) => ViewingState) {
+    const next = updater(state);
+
+    if (next === state) return;
+    state = next;
+    emit();
+  }
 
   function clear(partyId: PartyId) {
     setState((previous) => {
@@ -39,32 +58,57 @@ export function useViewingState() {
     });
   }
 
-  // Discard a previous identity's view even if the party is off screen during sync.
-  for (const partyId of Object.keys(state.owner).filter(isValidDocumentId)) {
-    if (
-      !partyList.parties[partyId] ||
-      partyList.participantInParties?.[partyId] !== state.owner[partyId]
-    ) {
-      clear(partyId);
-    }
-  }
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
 
-  return { state, setState, clear };
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSnapshot: () => state,
+    setState,
+    clear,
+  };
 }
 
-export const ViewingContext = createContext<ReturnType<typeof useViewingState> | null>(null);
+export function useViewingState() {
+  const { partyList } = usePartyList();
+  const [store] = useState(createViewingStore);
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+
+  // Discard a previous identity's view even if the party is off screen during sync.
+  useEffect(() => {
+    for (const partyId of Object.keys(state.owner).filter(isValidDocumentId)) {
+      if (
+        !partyList.parties[partyId] ||
+        partyList.participantInParties?.[partyId] !== state.owner[partyId]
+      ) {
+        store.clear(partyId);
+      }
+    }
+  }, [partyList, state.owner, store]);
+
+  return store;
+}
+
+export const ViewingContext = createContext<ViewingStore | null>(null);
 
 export function useViewingParticipant() {
-  const context = use(ViewingContext);
+  const store = use(ViewingContext);
 
-  if (!context) throw new Error("Missing ViewingAsProvider");
-  const { state, setState, clear } = context;
+  if (!store) throw new Error("Missing ViewingAsProvider");
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const { setState, clear } = store;
   const { party } = useCurrentParty();
   const currentParticipant = useCurrentParticipant();
   const partyId = party.id;
-  const id = state.viewingAs[partyId];
 
-  const viewingParticipant = party.participants[id] ?? currentParticipant;
+  const isStaleOwner =
+    state.owner[partyId] !== undefined && state.owner[partyId] !== currentParticipant.id;
+
+  const id = isStaleOwner ? undefined : state.viewingAs[partyId];
+  const viewingParticipant = (id ? party.participants[id] : undefined) ?? currentParticipant;
 
   const isViewingAsOther = viewingParticipant.id !== currentParticipant.id;
 

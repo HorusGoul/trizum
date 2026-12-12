@@ -593,7 +593,12 @@ function StatsPodiumColumnShell({
 
       <StatsParticipantAvatar
         avatarId={avatarId}
-        badge={<ParticipantBadge participantId={participant.participantId} />}
+        badge={
+          <ParticipantBadge
+            participantId={participant.participantId}
+            className="ring-2 ring-white dark:ring-neutral-900"
+          />
+        }
         className={cn("relative z-10 mt-3 ring-4 ring-inset", avatarClassName)}
         name={participant.name}
       />

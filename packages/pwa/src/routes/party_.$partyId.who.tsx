@@ -685,14 +685,19 @@ function PerspectiveSwitcher({
           ))}
         </RadioGroup>
         {visible.length === 0 ? (
-          <output>
+          <output className="py-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
             <Trans>No matching participants</Trans>
           </output>
         ) : null}
       </div>
       <div className="pb-safe-offset-4 sticky bottom-0 container mt-4 flex flex-col gap-2 bg-neutral-100 px-4 pt-3 text-center dark:bg-black">
         {isStored ? (
-          <Button color="accent" size="lg" onPress={() => void leave()}>
+          <Button
+            color="accent"
+            size="lg"
+            className="px-5 font-semibold"
+            onPress={() => void leave()}
+          >
             <Trans>Open party</Trans>
           </Button>
         ) : selected.id !== me.id ? (
@@ -700,7 +705,7 @@ function PerspectiveSwitcher({
             <Button
               color="accent"
               size="lg"
-              className="gap-2 font-semibold"
+              className="gap-2 px-5 font-semibold"
               onPress={view}
               isDisabled={isLocked}
             >
@@ -714,6 +719,7 @@ function PerspectiveSwitcher({
             <Button
               color="neutral"
               size="lg"
+              className="px-5 font-semibold"
               aria-haspopup="dialog"
               isDisabled={isLocked}
               onPress={() => setConfirming(true)}
@@ -732,6 +738,7 @@ function PerspectiveSwitcher({
           <Button
             color="accent"
             size="lg"
+            className="px-5 font-semibold"
             isPending={isLocked}
             onPress={() => void switchIdentity(me.id)}
           >
@@ -741,6 +748,7 @@ function PerspectiveSwitcher({
           <Button
             color="accent"
             size="lg"
+            className="px-5 font-semibold"
             isDisabled={isLocked}
             onPress={() => {
               clearViewingParticipant();
@@ -775,22 +783,41 @@ function PerspectiveSwitcher({
         </ModalSheetHeader>
         <ModalSheetContent>
           <ModalSheetSection className="flex flex-col gap-3 pt-3">
-            <ul className="mb-2 list-disc space-y-2 ps-5 wrap-anywhere">
-              <li>
-                <Trans>
-                  Future changes to your payment details and avatar will sync to {name}.
-                </Trans>
+            <ul className="mb-2 flex flex-col gap-3 rounded-2xl bg-neutral-100 p-3.5 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+              <li className="flex items-start gap-3">
+                <Icon
+                  icon="lucide.wallet"
+                  className="mt-0.5 size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
+                />
+                <span className="wrap-anywhere">
+                  <Trans>
+                    Future changes to your payment details and avatar will sync to {name}.
+                  </Trans>
+                </span>
               </li>
-              <li>
-                <Trans>{name} will be the default payer for new expenses.</Trans>
+              <li className="flex items-start gap-3">
+                <Icon
+                  icon="lucide.receipt-text"
+                  className="mt-0.5 size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
+                />
+                <span className="wrap-anywhere">
+                  <Trans>{name} will be the default payer for new expenses.</Trans>
+                </span>
               </li>
-              <li>
-                <Trans>Others will see you as {name} when you edit an expense.</Trans>
+              <li className="flex items-start gap-3">
+                <Icon
+                  icon="lucide.users"
+                  className="mt-0.5 size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
+                />
+                <span className="wrap-anywhere">
+                  <Trans>Others will see you as {name} when you edit an expense.</Trans>
+                </span>
               </li>
             </ul>
             <Button
               color="accent"
               size="lg"
+              className="px-5 font-semibold"
               isPending={isLocked}
               onPress={() => {
                 setConfirming(false);
@@ -804,6 +831,7 @@ function PerspectiveSwitcher({
             <Button
               color="neutral"
               size="lg"
+              className="px-5 font-semibold"
               isDisabled={isLocked}
               onPress={() => setConfirming(false)}
             >

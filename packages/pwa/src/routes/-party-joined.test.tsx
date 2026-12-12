@@ -4,7 +4,7 @@ import { PwaUIProvider } from "#src/components/PwaUIProvider.js";
 import { ViewingAsProvider } from "#src/components/ViewingAsProvider.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { getHeads } from "@automerge/automerge/slim";
-import { act, Suspense, useRef, type ReactElement } from "react";
+import { Activity, act, Suspense, useRef, useState, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
 import { z } from "zod";
@@ -767,7 +767,10 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("balances")).toContain("Mark as paid");
   expect(content("balances")).not.toContain("Transfer to another party");
 
-  for (const id of ["balances", "detail", "stats"]) {
+  expect(content("balances")).not.toContain("Viewing");
+  expect(content("balances")).not.toContain("Me");
+
+  for (const id of ["detail", "stats"]) {
     expect(content(id)).toContain("Me");
     expect(content(id)).toContain("Viewing");
   }
@@ -1008,4 +1011,185 @@ it("keeps the synced member's copied details when both devices join as the same 
   expect(container.textContent).toContain("Bob/Alice/false");
   expect(party.doc().participants.bob?.phone).toBe("+34612345678");
   expect(events()).toEqual([]);
+});
+
+it("updates a kept-alive Balances screen when returning from /who and resetting", async () => {
+  const party = repo.create<Party>({
+    // SAFETY: The allocated document ID replaces the placeholder before rendering.
+    id: "" as Party["id"],
+    type: "party",
+    name: "Trip",
+    description: "",
+    currency: "EUR",
+    participants: {
+      alice: { id: "alice", name: "Alice" },
+      bob: { id: "bob", name: "Bob" },
+    },
+    chunkRefs: [],
+  });
+
+  party.change((doc) => {
+    doc.id = party.documentId;
+  });
+
+  const dinner: Expense = {
+    id: "dinner:chunk",
+    name: "Dinner",
+    paidAt: new Date(),
+    paidBy: { alice: 9000, bob: 1000 },
+    shares: { alice: { type: "divide", value: 1 }, bob: { type: "divide", value: 1 } },
+    photos: [],
+    __hash: "dinner",
+  };
+
+  const createdAt = new Date();
+
+  const chunk = repo.create<PartyExpenseChunk>({
+    id: party.documentId,
+    partyId: party.documentId,
+    type: "expenseChunk",
+    createdAt,
+    expenses: [dinner],
+    maxSize: 100,
+  });
+
+  const balances = repo.create<PartyExpenseChunkBalances>({
+    id: party.documentId,
+    partyId: party.documentId,
+    type: "expenseChunkBalances",
+    balances: calculateBalancesByParticipant([dinner], party.doc().participants),
+  });
+
+  await loadVisiblePartyExpenseChunks(repo, [chunk.documentId]);
+  await documentCache.readAsync(repo, balances.documentId);
+
+  party.change((doc) => {
+    doc.chunkRefs.push({ chunkId: chunk.documentId, balancesId: balances.documentId, createdAt });
+  });
+
+  const profile = await getPartyListHandle(repo);
+
+  profile.change((doc) => {
+    doc.parties[party.documentId] = true;
+    doc.participantInParties[party.documentId] = "alice";
+  });
+
+  await documentCache.readAsync(repo, profile.documentId);
+  await documentCache.readAsync(repo, party.documentId);
+
+  let closeWho!: () => void;
+
+  function BalancesScreen({ onOpenWho }: { onOpenWho: () => void }) {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const { clearViewingParticipant } = useViewingParticipant();
+
+    return (
+      <section id="kept-alive-balances">
+        <button type="button" onClick={onOpenWho}>
+          Open switcher
+        </button>
+        <button type="button" onClick={clearViewingParticipant}>
+          Reset view
+        </button>
+        <Balances panelRef={panelRef} sortedBy="name" onRefresh={() => Promise.resolve()} />
+      </section>
+    );
+  }
+
+  function createScreenRouter(initialPath: string, onOpenWho: () => void) {
+    const rootRoute = createRootRouteWithContext<{ repo: Repo }>()({});
+
+    const partyRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/party/$partyId",
+      component: () => <BalancesScreen onOpenWho={onOpenWho} />,
+    });
+
+    const whoRouteOptions = {
+      getParentRoute: () => rootRoute,
+      id: "/party_/$partyId/who",
+      path: "/party/$partyId/who",
+      loader: WhoRoute.options.loader,
+      component: WhoRoute.options.component,
+    };
+
+    const whoRoute = WhoRoute.update(whoRouteOptions);
+
+    const router = createRouter({
+      context: { repo },
+      routeTree: rootRoute.addChildren([partyRoute, whoRoute]),
+      history: createMemoryHistory({ initialEntries: [initialPath] }),
+    });
+
+    const originalNavigate = router.navigate.bind(router);
+
+    vi.spyOn(router, "navigate").mockImplementation(async (options) => {
+      if (initialPath.endsWith("/who")) {
+        closeWho();
+
+        return;
+      }
+
+      return originalNavigate(options);
+    });
+
+    return router;
+  }
+
+  let openWho!: () => void;
+
+  const balancesRouter = createScreenRouter(`/party/${party.documentId}`, () => openWho());
+  const whoRouter = createScreenRouter(`/party/${party.documentId}/who`, () => {});
+
+  await balancesRouter.load();
+  await whoRouter.load();
+
+  function StackHarness() {
+    const [isWhoOpen, setIsWhoOpen] = useState(false);
+
+    openWho = () => setIsWhoOpen(true);
+    closeWho = () => setIsWhoOpen(false);
+
+    return (
+      <ViewingAsProvider>
+        <Activity mode={isWhoOpen ? "hidden" : "visible"}>
+          <RouterProvider router={balancesRouter} />
+        </Activity>
+        {isWhoOpen ? <RouterProvider router={whoRouter} /> : null}
+      </ViewingAsProvider>
+    );
+  }
+
+  await act(async () =>
+    root.render(
+      <I18nProvider i18n={initializeI18n("en")}>
+        <PwaUIProvider>
+          <RepoContext value={repo}>
+            <Suspense fallback="Loading">
+              <StackHarness />
+            </Suspense>
+          </RepoContext>
+        </PwaUIProvider>
+      </I18nProvider>,
+    ),
+  );
+
+  const activeBalanceRow = () =>
+    container.querySelector('#kept-alive-balances [aria-current="true"]')?.textContent;
+
+  await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));
+
+  await press("Open switcher");
+  await vi.waitFor(() => expect(container.textContent).toContain("Switch perspective"));
+
+  await select("Bob");
+  await press("View as Bob (read-only)");
+
+  await vi.waitFor(() => expect(activeBalanceRow()).toContain("Bob"));
+  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain(
+    "How should Bob balance?",
+  );
+
+  await press("Reset view");
+  await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));
 });

@@ -1,5 +1,5 @@
 import { Button } from "@trizum/ui/Button";
-import { ButtonLink } from "@trizum/ui/ButtonLink";
+import { RowLink } from "@trizum/ui/RowLink";
 import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -395,22 +395,30 @@ function ViewingAsBanner({ partyId }: { partyId: string }) {
   const myName = currentParticipant.name;
 
   return (
-    <div className="container mb-2 shrink-0 px-4">
-      <div className="surface flex items-center justify-between gap-1 rounded-3xl p-1">
-        <ButtonLink
+    <div className="container mb-2.5 shrink-0 px-4">
+      <div className="surface flex items-center gap-2 rounded-full p-1.5">
+        <RowLink
           href={{ to: "/party/$partyId/who", params: { partyId } }}
-          size="md"
-          className="w-auto min-w-0 gap-2 text-sm"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 pr-2 pl-2.5"
         >
-          <Icon icon="lucide.eye" className="size-4 shrink-0" />
-          <span className="truncate">
-            <Trans>Viewing as {participantName}</Trans>
+          <Icon
+            icon="lucide.eye"
+            aria-hidden="true"
+            className="text-accent-600 dark:text-accent-400 size-4 shrink-0"
+          />
+          <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>
+              Viewing as{" "}
+              <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
+                {participantName}
+              </strong>
+            </Trans>
           </span>
-        </ButtonLink>
+        </RowLink>
         <Button
           color="neutral"
-          size="md"
-          className="w-auto max-w-1/2 text-sm"
+          size="xs"
+          className="w-auto max-w-[46%] shrink-0 font-semibold"
           onPress={clearViewingParticipant}
         >
           <span className="truncate">

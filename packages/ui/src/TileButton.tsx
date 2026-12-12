@@ -5,6 +5,7 @@ import type { ButtonSize } from "./Button.styles.js";
 import { cn } from "./utils.js";
 
 const minHeights: Record<ButtonSize, string> = {
+  xs: "min-h-8",
   sm: "min-h-9",
   md: "min-h-10",
   lg: "min-h-12",
