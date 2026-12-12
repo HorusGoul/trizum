@@ -4,6 +4,7 @@ import { Trans, Plural } from "@lingui/react/macro";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { RowButton } from "@trizum/ui/RowButton";
+import { Button } from "@trizum/ui/Button";
 import { CardButton } from "@trizum/ui/CardButton";
 import {
   ModalSheet,
@@ -381,14 +382,69 @@ export function TimelineSheet({
 
 export function ExpenseTimeline({ expense }: { expense: Expense }) {
   const { party } = useCurrentParty();
-  const { rows } = useTimeline(party, expense.id);
+
+  return <ExpenseHistory expense={expense} party={party} />;
+}
+
+export function ExpenseHistory({ expense, party }: { expense: Expense; party: Party }) {
+  const { rows, hasMore, loadMore } = useTimeline(party, expense.id);
   const [open, setOpen] = useState(false);
-  const { i18n } = useLingui();
   const now = useTimelineClock();
   const latest = rows[0];
 
-  if (!latest) return null;
+  if (!latest && !hasMore && !open) return null;
   const count = rows.reduce((sum, row) => sum + row.count, 0);
+
+  return (
+    <>
+      <CardButton
+        className="flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 py-2 text-left text-sm"
+        onPress={() => {
+          setOpen(true);
+          trackEvent("expense_timeline_opened");
+        }}
+      >
+        <Icon icon="lucide.history" width={18} height={18} />
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          {latest ? (
+            <LatestEvent party={party} latest={latest} now={now} />
+          ) : (
+            <Trans>Timeline</Trans>
+          )}
+        </span>
+        {count > 0 && (
+          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">
+            {count}
+          </span>
+        )}
+      </CardButton>
+      <TimelineSheet
+        title={t`Timeline`}
+        open={open}
+        close={() => setOpen(false)}
+        subtitle={
+          hasMore ? (
+            expense.name
+          ) : (
+            <>
+              {expense.name} · <Plural value={count} one="# event" other="# events" />
+            </>
+          )
+        }
+      >
+        <TimelineRail rows={rows} party={party} restored={restoredBy(rows, party)} />
+        {hasMore && (
+          <Button color="neutral" onPress={loadMore}>
+            <Trans>Load older events</Trans>
+          </Button>
+        )}
+      </TimelineSheet>
+    </>
+  );
+}
+
+function LatestEvent({ party, latest, now }: { party: Party; latest: TimelineRow; now: number }) {
+  const { i18n } = useLingui();
   const actor = actorName(party, latest);
   const date = i18n.date(latest.at, { dateStyle: "medium" });
   const minutes = Math.max(0, Math.floor((now - latest.at.getTime()) / 60000));
@@ -402,47 +458,17 @@ export function ExpenseTimeline({ expense }: { expense: Expense }) {
     minutes < 60 ? "minute" : minutes < 1440 ? "hour" : "day",
   );
 
-  return (
-    <>
-      <CardButton
-        className="flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 py-2 text-left text-sm"
-        onPress={() => {
-          setOpen(true);
-          trackEvent("expense_timeline_opened");
-        }}
-      >
-        <Icon icon="lucide.history" width={18} height={18} />
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          {latest.type === "expense.created" ? (
-            <Trans>
-              Created {date} by {actor}
-            </Trans>
-          ) : latest.type === "expense.restored" ? (
-            <Trans>
-              Restored {time} by {actor}
-            </Trans>
-          ) : (
-            <Trans>
-              Edited {time} by {actor}
-            </Trans>
-          )}
-        </span>
-        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">
-          {count}
-        </span>
-      </CardButton>
-      <TimelineSheet
-        title={t`Timeline`}
-        open={open}
-        close={() => setOpen(false)}
-        subtitle={
-          <>
-            {expense.name} · <Plural value={count} one="# event" other="# events" />
-          </>
-        }
-      >
-        <TimelineRail rows={rows} party={party} restored={restoredBy(rows, party)} />
-      </TimelineSheet>
-    </>
+  return latest.type === "expense.created" ? (
+    <Trans>
+      Created {date} by {actor}
+    </Trans>
+  ) : latest.type === "expense.restored" ? (
+    <Trans>
+      Restored {time} by {actor}
+    </Trans>
+  ) : (
+    <Trans>
+      Edited {time} by {actor}
+    </Trans>
   );
 }

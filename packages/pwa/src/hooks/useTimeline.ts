@@ -6,7 +6,7 @@ import { useState, startTransition } from "react";
 export function useTimeline(party: Party, expenseId?: string) {
   const [pages, setPages] = useState(1);
   const refs = timelineRefs(party);
-  const visible = expenseId ? refs : refs.slice(0, pages);
+  const visible = refs.slice(0, pages);
   const chunks = useMultipleSuspenseDocument<PartyTimelineChunk>(visible.map((ref) => ref.chunkId));
 
   const entries = chunks

@@ -3,14 +3,15 @@ import { watchRestores } from "#src/lib/restoreConflicts.ts";
 import {
   appendTimeline,
   expenseSummary,
+  expenseCreated,
+  expenseDeleted,
   expenseUpdate,
   partyChanges,
-  snapshotExpense,
+  restoreSnapshot,
   type ExpenseSnapshot,
   type TimelineEvent,
 } from "#src/models/timeline.ts";
 import { usePartyListDocument } from "./usePartyList.ts";
-import { clone } from "@opentf/std";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import {
   assertValidExpenseTransferFields,
@@ -502,13 +503,7 @@ export function createPartyHelperFactory(
 
       scheduleRecalculateBalances();
 
-      await record({
-        type: "expense.created",
-        ...expenseSummary(expenseWithHash),
-        paidBy: clone(expenseWithHash.paidBy),
-        participants: Object.keys(expenseWithHash.shares),
-        ...(expenseWithHash.transferKind && { transferKind: expenseWithHash.transferKind }),
-      });
+      await record(expenseCreated(expenseWithHash));
 
       return expenseWithHash;
     }
@@ -568,21 +563,25 @@ export function createPartyHelperFactory(
 
       const [previous] = findExpenseById(chunk.expenses, expenseId);
 
-      if (!previous) throw new Error("Expense not found");
-      const snapshot = snapshotExpense(previous);
+      if (previous?.id !== expenseId) return false;
+
+      if (!skipTimeline) {
+        const historyId = await appendTimeline(repo, handle, expenseDeleted(previous), actorId);
+        await repo.flush([historyId, handle.documentId]);
+      }
+
+      // The chunk may have changed while the snapshot was being persisted.
+      const [current, index] = findExpenseById(chunkHandle.doc().expenses, expenseId);
+
+      if (current?.id !== expenseId) return false;
+
+      if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
+        throw new Error("Expense changed during deletion");
+
       chunkHandle.change((doc) => {
-        const expenseIndex = doc.expenses.findIndex((e) => e.id === expenseId);
-
-        if (expenseIndex === -1) {
-          throw new Error("Expense not found, this should not happen");
-        }
-
-        deleteAt(doc.expenses, expenseIndex);
+        deleteAt(doc.expenses, index);
       });
-
       scheduleRecalculateBalances();
-
-      await record({ type: "expense.deleted", expenseId, name: snapshot.name, snapshot });
 
       return true;
     }
@@ -595,19 +594,14 @@ export function createPartyHelperFactory(
       const chunk = await repo.find<PartyExpenseChunk>(chunkId);
       watchRestores(chunk, scheduleRecalculateBalances);
 
-      if (findExpenseById(chunk.doc().expenses, snapshot.id)[0]) return false;
-      const restored = snapshotExpense(snapshot);
-      assertValidExpenseTransferFields(restored);
-      chunk.change((doc) =>
-        insertAt(doc.expenses, 0, { ...restored, __hash: calculateExpenseHash(restored) }),
-      );
+      if (!restoreSnapshot(chunk, snapshot)) return false;
       scheduleRecalculateBalances();
       await appendTimeline(
         repo,
         handle,
         {
           type: "expense.restored",
-          ...expenseSummary(restored),
+          ...expenseSummary(snapshot),
           ...(options.deletedEventId && { restoredFromEventId: options.deletedEventId }),
         },
         options.actorId ?? actorId,

@@ -1,3 +1,10 @@
+import {
+  expenseCreated,
+  expenseDeleted,
+  expenseUpdate,
+  type TimelineEvent,
+} from "../../src/models/timeline";
+import { recordTimeline } from "./timeline";
 import { deleteAt } from "@automerge/automerge-repo";
 import { clone } from "@opentf/std";
 import { toDecimal } from "dinero.js";
@@ -155,6 +162,7 @@ export class PartyExpenses {
     await this.documents.change<Party>(party.id, (doc) => {
       doc.chunkRefs.unshift(reference);
     });
+    await recordTimeline(this.documents, party, [expenseCreated(chunk.expenses[0])]);
   }
 
   private async exchangeRate(base: CurrencyCode, currency: CurrencyCode, supplied?: number) {
@@ -229,6 +237,7 @@ export class PartyExpenses {
 
   async update(party: Party, input: UpdateExpenseInput) {
     const { reference } = await this.find(party, input.expenseId);
+    let event: TimelineEvent | undefined;
     await this.documents.change<PartyExpenseChunk>(reference.chunkId, (doc) => {
       const { expense: current } = this.requireExpense(doc, input.expenseId, input.version);
       const updated = clone(current);
@@ -287,13 +296,19 @@ export class PartyExpenses {
       delete updated.__editCopy;
       delete updated.__editCopyLastUpdatedAt;
       updated.__hash = calculateExpenseHash(updated);
+      event = expenseUpdate(current, updated);
+      delete updated.__editCopyContributors;
       applyExpenseDiff(current, updated);
     });
+
+    if (event) await recordTimeline(this.documents, party, [event]);
     await this.reconcile(party, reference, input.expenseId);
   }
 
   async delete(party: Party, input: DeleteExpenseInput) {
-    const { reference } = await this.find(party, input.expenseId);
+    const { reference, chunk } = await this.find(party, input.expenseId);
+    const { expense } = this.requireExpense(chunk, input.expenseId, input.version);
+    await recordTimeline(this.documents, party, [expenseDeleted(expense)]);
     await this.documents.change<PartyExpenseChunk>(reference.chunkId, (doc) => {
       const { index } = this.requireExpense(doc, input.expenseId, input.version);
       deleteAt(doc.expenses, index);
@@ -334,7 +349,7 @@ export class PartyExpenses {
     if (!expense || expense.id !== id)
       throw new McpToolError("Expense not found. Read the party again before choosing an expense.");
 
-    return { reference, expense };
+    return { reference, expense, chunk };
   }
 
   private async reconcile(party: Party, reference: PartyExpenseChunkRef, expenseId: string) {

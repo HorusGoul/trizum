@@ -69,6 +69,19 @@ export function EditDiff({
   entry: Extract<ExpenseTimelineEntry, { type: "expense.updated" }>;
 }) {
   const { party, actorId } = useCurrentParty();
+
+  return <EditFields party={party} actorId={actorId} entry={entry} />;
+}
+
+export function EditFields({
+  party,
+  actorId,
+  entry,
+}: {
+  party: Party;
+  actorId?: string;
+  entry: Extract<ExpenseTimelineEntry, { type: "expense.updated" }>;
+}) {
   const { i18n } = useLingui();
   const c = entry.changes;
 

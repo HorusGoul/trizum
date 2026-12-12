@@ -1,3 +1,4 @@
+import { restoreSnapshot, timelineRefs, type PartyTimelineChunk } from "../../src/models/timeline";
 import { once } from "node:events";
 import { Hono } from "hono";
 import { McpToolError } from "@trizum/mcp/index";
@@ -861,4 +862,68 @@ it("keeps exact cents at the MCP input limit using the shared money conversion",
     "9999999999.99",
   );
   expect(balances(result)).toEqual({ Alice: "10000000004.99", Bob: "-10000000004.99" });
+});
+
+it("records anonymous MCP mutations and lets the PWA restore the deleted expense", async () => {
+  const { api, partyId, alice, bob } = await fixture([]);
+  await api.addParticipants({ partyId, participants: ["Carol"] });
+  await api.updateParticipant({ partyId, participantId: bob, name: "Rob", archived: true });
+  await api.updateParticipant({ partyId, participantId: bob, archived: false });
+  await api.updateParty({ partyId, name: "Trip" });
+
+  const view = await api.addExpense({
+    partyId,
+    name: "Dinner",
+    paidBy: alice,
+    splitBetween: [alice, bob],
+    amount: "10.00",
+    paidAt: "2026-11-06T20:00:00Z",
+  });
+
+  const expenseId = view.expenses[0].id;
+  const input = { partyId, expenseId };
+  const initial = await api.getExpense(input);
+  await api.updateExpense({ ...input, version: initial.version, amount: "15.00" });
+  const edited = await api.getExpense(input);
+  const party = await server.find<Party>(partyId);
+  const history = await server.find<PartyTimelineChunk>(timelineRefs(party.doc())[0].chunkId);
+  const chunk = await server.find<PartyExpenseChunk>(party.doc().chunkRefs[0].chunkId);
+  let eventAtRemoval;
+  chunk.on("change", () => {
+    if (!chunk.doc().expenses.length) eventAtRemoval = history.doc().entries[0];
+  });
+  await api.deleteExpense({ ...input, version: edited.version });
+  expect(eventAtRemoval).toMatchObject({
+    type: "expense.deleted",
+    snapshot: { id: expenseId, paidBy: { [alice]: 1500 } },
+  });
+  expect(chunk.doc().expenses).toEqual([]);
+  const entries = history.doc().entries;
+  expect(entries.every((entry) => !("actorId" in entry))).toBe(true);
+  expect(entries).toMatchObject([
+    { type: "expense.deleted", expenseId },
+    {
+      type: "expense.updated",
+      changes: { paidBy: { before: { [alice]: 1000 }, after: { [alice]: 1500 } } },
+    },
+    { type: "expense.created", totalAmount: 1000 },
+    { type: "party.updated", changes: { name: { before: "Weekend", after: "Trip" } } },
+    { type: "participant.unarchived", participantId: bob },
+    { type: "participant.archived", participantId: bob },
+    { type: "participant.renamed", name: "Rob", previousName: "Bob" },
+    { type: "participant.added", name: "Carol" },
+  ]);
+  const deletion = entries[0];
+
+  if (deletion.type !== "expense.deleted") throw new Error("Missing deletion");
+
+  expect(restoreSnapshot(chunk, deletion.snapshot)).toBe(true);
+  expect(chunk.doc().expenses).toMatchObject([
+    {
+      id: expenseId,
+      paidBy: { [alice]: 1500 },
+      shares: { [alice]: { value: 1 }, [bob]: { value: 1 } },
+    },
+  ]);
+  expect((await service().getExpense(input)).amount).toBe("15.00");
 });

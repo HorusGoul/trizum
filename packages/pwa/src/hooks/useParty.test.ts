@@ -1,4 +1,4 @@
-import { save } from "@automerge/automerge";
+import { save, getObjectId } from "@automerge/automerge";
 import { timelineRefs, type PartyTimelineChunk } from "#src/models/timeline.ts";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
@@ -125,41 +125,10 @@ describe("getPartyHelpers", () => {
   });
 
   test("acknowledges updated details only after storage can reopen them", async () => {
-    const chunks = new Map<string, Chunk>();
-    const commit = createDeferred<void>();
-    let holdWrites = false;
-    let saving = false;
-
-    const storage: StorageAdapterInterface = {
-      async load(key) {
-        return chunks.get(JSON.stringify(key))?.data;
-      },
-      async save(key, data) {
-        if (holdWrites && key[0] === partyHandle.documentId) {
-          saving = true;
-          await commit.promise;
-        }
-
-        chunks.set(JSON.stringify(key), { key, data });
-      },
-      async remove(key) {
-        chunks.delete(JSON.stringify(key));
-      },
-      async loadRange(prefix) {
-        return [...chunks.values()].filter(({ key }) =>
-          prefix.every((segment, index) => key[index] === segment),
-        );
-      },
-      async removeRange(prefix) {
-        for (const [id, { key }] of chunks) {
-          if (prefix.every((segment, index) => key[index] === segment)) chunks.delete(id);
-        }
-      },
-    };
-
+    const { storage, hold, saving, commit } = deferredStorage();
     const { helpers, partyHandle, repo } = createPartyHelpers(storage);
     await repo.flush([partyHandle.documentId]);
-    holdWrites = true;
+    hold(partyHandle.documentId);
     let acknowledged = false;
 
     const save = Promise.resolve(
@@ -169,7 +138,7 @@ describe("getPartyHelpers", () => {
     });
 
     try {
-      await expect.poll(() => saving).toBe(true);
+      await expect.poll(saving).toBe(true);
       expect(acknowledged).toBe(false);
     } finally {
       commit.resolve();
@@ -1196,6 +1165,49 @@ function createExpenseTemplate(id: string): ExpenseTemplate {
   };
 }
 
+function deferredStorage() {
+  const chunks = new Map<string, Chunk>();
+  const commit = createDeferred<void>();
+  let heldId: DocumentId | undefined;
+  let saving = false;
+
+  const storage: StorageAdapterInterface = {
+    async load(key) {
+      return chunks.get(JSON.stringify(key))?.data;
+    },
+    async save(key, data) {
+      if (heldId && key[0] === heldId) {
+        saving = true;
+        await commit.promise;
+      }
+
+      chunks.set(JSON.stringify(key), { key, data });
+    },
+    async remove(key) {
+      chunks.delete(JSON.stringify(key));
+    },
+    async loadRange(prefix) {
+      return [...chunks.values()].filter(({ key }) =>
+        prefix.every((segment, index) => key[index] === segment),
+      );
+    },
+    async removeRange(prefix) {
+      for (const [id, { key }] of chunks) {
+        if (prefix.every((segment, index) => key[index] === segment)) chunks.delete(id);
+      }
+    },
+  };
+
+  return {
+    storage,
+    hold: (id: DocumentId) => {
+      heldId = id;
+    },
+    saving: () => saving,
+    commit,
+  };
+}
+
 function createDeferred<T>() {
   let resolve: (value: T) => void;
 
@@ -1216,6 +1228,38 @@ async function flushPromises() {
 }
 
 describe("Timeline persistence", () => {
+  test("flushes the deletion snapshot before removing the live expense", async ({
+    onTestFinished,
+  }) => {
+    const { storage, hold, saving, commit } = deferredStorage();
+    const { helpers, repo, partyHandle } = createPartyHelpers(storage);
+    onTestFinished(() => repo.shutdown());
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+    const expense = await helpers.addExpenseToParty(createExpenseInput());
+    const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+    const historyId = timelineRefs(partyHandle.doc())[0].chunkId;
+    await repo.flush([historyId, partyHandle.documentId, chunk.documentId]);
+    hold(historyId);
+    const removal = helpers.removeExpense(expense.id);
+
+    try {
+      await expect.poll(saving).toBe(true);
+      expect(chunk.doc().expenses[0].id).toBe(expense.id);
+    } finally {
+      commit.resolve();
+      await removal;
+    }
+
+    expect(chunk.doc().expenses).toEqual([]);
+    const reopened = new Repo({ network: [], storage });
+    onTestFinished(() => reopened.shutdown());
+    const history = await reopened.find<PartyTimelineChunk>(historyId);
+    expect(history.doc().entries[0]).toMatchObject({
+      type: "expense.deleted",
+      snapshot: { id: expense.id, paidBy: { alice: 1000 } },
+    });
+  });
+
   test("legacy documents, collaborative drafts and hard deletes round trip through restoration", async ({
     onTestFinished,
   }) => {
@@ -1280,6 +1324,7 @@ describe("Timeline persistence", () => {
     if (edit.type !== "expense.updated") throw new Error("Missing edit");
     expect(new Set(edit.coActorIds)).toEqual(new Set(["bob", "carol"]));
     await helpers.removeExpense(expense.id);
+    expect(await helpers.removeExpense(expense.id)).toBe(false);
     expect(chunk.doc().expenses.map((item) => item.id)).toEqual([legacy.id]);
     const deletion = history.doc().entries[0];
 
@@ -1371,12 +1416,31 @@ test("keeps both timeline references when offline legacy clients initialize hist
   await helpers.updateParticipants({ updated: { bob: { name: "Rob" } } });
   await getPartyHelpers(peer, other).updateParticipants({ updated: { alice: { name: "Alicia" } } });
 
-  const ids = [...timelineRefs(partyHandle.doc()), ...timelineRefs(other.doc())].map(
-    (ref) => ref.chunkId,
-  );
+  const first = timelineRefs(partyHandle.doc())[0];
+  const second = timelineRefs(other.doc())[0];
+  const remote = await peer.find<PartyTimelineChunk>(second.chunkId);
+  repo.import<PartyTimelineChunk>(save(remote.doc()), { docId: second.chunkId });
 
+  // Determine the winning branch without syncing the two writers yet.
+  const preview = repo.clone(partyHandle);
+  preview.merge(other);
+  const localWins = preview.doc().timelineChunkRefs?.[0].chunkId === first.chunkId;
+  partyHandle.change((doc) => {
+    doc.timelineChunkRefs![0].createdAt = new Date(localWins ? 1 : 2);
+  });
+  other.change((doc) => {
+    doc.timelineChunkRefs![0].createdAt = new Date(localWins ? 2 : 1);
+  });
   partyHandle.merge(other);
-  expect(new Set(timelineRefs(partyHandle.doc()).map((ref) => ref.chunkId))).toEqual(new Set(ids));
+  const refs = timelineRefs(partyHandle.doc());
+  expect(refs.map((ref) => ref.chunkId)).toEqual(
+    localWins ? [second.chunkId, first.chunkId] : [first.chunkId, second.chunkId],
+  );
+  expect(refs[0].chunkId).not.toBe(partyHandle.doc().timelineChunkRefs?.[0].chunkId);
+  await helpers.updateDetails({ name: "New name", description: "" });
+  const latest = await repo.find<PartyTimelineChunk>(refs[0].chunkId);
+  expect(latest.doc().entries[0]).toMatchObject({ type: "party.updated" });
+  expect(timelineRefs(partyHandle.doc())).toEqual(refs);
 });
 
 test("restores a missing-chunk snapshot into the latest chunk and keeps it editable after rollover", async ({
@@ -1408,3 +1472,63 @@ test("restores a missing-chunk snapshot into the latest chunk and keeps it edita
   await helpers.removeExpense(expense.id);
   expect(fallback.doc().expenses).toHaveLength(1);
 });
+
+test.for(["together", "staggered"])(
+  "keeps the edited second restore when peers sync %s",
+  async (delivery, { onTestFinished }) => {
+    const { helpers, repo, partyHandle } = createPartyHelpers();
+    const peer = new Repo({ network: [] });
+    onTestFinished(async () => {
+      await Promise.all([repo.shutdown(), peer.shutdown()]);
+    });
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+    const expense = await helpers.addExpenseToParty(createExpenseInput());
+    await helpers.removeExpense(expense.id);
+    const history = await repo.find<PartyTimelineChunk>(timelineRefs(partyHandle.doc())[0].chunkId);
+    const deletion = history.doc().entries[0];
+
+    if (deletion.type !== "expense.deleted") throw new Error("Missing deletion");
+    const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
+
+    const peerParty = peer.import<Party>(save(partyHandle.doc()), {
+      docId: partyHandle.documentId,
+    });
+
+    const peerChunk = peer.import<PartyExpenseChunk>(save(chunk.doc()), {
+      docId: chunk.documentId,
+    });
+
+    peer.import<PartyTimelineChunk>(save(history.doc()), { docId: history.documentId });
+    const other = getPartyHelpers(peer, peerParty);
+    await helpers.restoreExpense(deletion.snapshot);
+    await other.restoreExpense(deletion.snapshot);
+    const preview = repo.clone(chunk);
+    preview.merge(peerChunk);
+
+    const secondIsLocal =
+      getObjectId(preview.doc().expenses[1]) === getObjectId(chunk.doc().expenses[0]);
+
+    const edited = {
+      ...(secondIsLocal ? chunk : peerChunk).doc().expenses[0],
+      paidBy: { alice: 2400 },
+    };
+
+    await (secondIsLocal ? helpers : other).updateExpense({
+      ...edited,
+      __hash: calculateExpenseHash(edited),
+    });
+    const [first, second] = secondIsLocal ? [peerChunk, chunk] : [chunk, peerChunk];
+    second.merge(first);
+    expect(second.doc().expenses.map((item) => item.paidBy.alice)).toEqual([1000, 2400]);
+    first.merge(delivery === "staggered" ? preview : second);
+    await flushPromises();
+    chunk.merge(peerChunk);
+    peerChunk.merge(chunk);
+
+    for (const handle of [chunk, peerChunk]) {
+      expect(handle.doc().expenses).toMatchObject([
+        { id: expense.id, paidBy: { alice: 2400 }, __hash: calculateExpenseHash(edited) },
+      ]);
+    }
+  },
+);

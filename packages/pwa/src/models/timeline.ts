@@ -8,8 +8,14 @@ import {
 import { clone } from "@opentf/std";
 import { diff } from "@opentf/obj-diff";
 import { ulid } from "ulidx";
-import { getExpenseTotalAmount, type Expense } from "./expense.ts";
-import type { Party, ParticipantId } from "./party.ts";
+import {
+  assertValidExpenseTransferFields,
+  calculateExpenseHash,
+  findExpenseById,
+  getExpenseTotalAmount,
+  type Expense,
+} from "./expense.ts";
+import type { Party, ParticipantId, PartyExpenseChunk } from "./party.ts";
 
 export const editSessionDuration = 5 * 60_000;
 
@@ -58,6 +64,17 @@ export function snapshotExpense(expense: ExpenseSnapshot): ExpenseSnapshot {
     ...(originalAmount && { originalAmount }),
     ...(exchangeRate !== undefined && { exchangeRate }),
   });
+}
+
+export function restoreSnapshot(chunk: DocHandle<PartyExpenseChunk>, snapshot: ExpenseSnapshot) {
+  if (findExpenseById(chunk.doc().expenses, snapshot.id)[0]) return false;
+  const restored = snapshotExpense(snapshot);
+  assertValidExpenseTransferFields(restored);
+  chunk.change((doc) =>
+    insertAt(doc.expenses, 0, { ...restored, __hash: calculateExpenseHash(restored) }),
+  );
+
+  return true;
 }
 
 type Change<T> = { before: T; after: T };
@@ -226,20 +243,50 @@ export function timelineRefs(party: Party) {
   return [...refs.values()].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
+export function expenseCreated(expense: Expense): TimelineEvent {
+  return {
+    type: "expense.created",
+    ...expenseSummary(expense),
+    paidBy: clone(expense.paidBy),
+    participants: Object.keys(expense.shares),
+    ...(expense.transferKind && { transferKind: expense.transferKind }),
+  };
+}
+
+export function expenseDeleted(expense: Expense): TimelineEvent {
+  return {
+    type: "expense.deleted",
+    expenseId: expense.id,
+    name: expense.name,
+    snapshot: snapshotExpense(expense),
+  };
+}
+
+export function timelineEntry(event: TimelineEvent, actorId?: ParticipantId): TimelineEntry {
+  return {
+    ...event,
+    id: ulid(),
+    at: new Date(),
+    ...(actorId && { actorId }),
+  };
+}
+
+export function timelineChunk(
+  id: DocumentId,
+  partyId: DocumentId,
+  entries: TimelineEntry[],
+): PartyTimelineChunk {
+  return { id, type: "timelineChunk", createdAt: new Date(), partyId, maxSize: 500, entries };
+}
+
 export async function appendTimeline(
   repo: Repo,
   handle: DocHandle<Party>,
   event: TimelineEvent,
   actorId?: ParticipantId,
 ) {
-  const entry: TimelineEntry = {
-    ...event,
-    id: ulid(),
-    at: new Date(),
-    ...(actorId && { actorId }),
-  };
-
-  const current = handle.doc().timelineChunkRefs?.[0];
+  const entry = timelineEntry(event, actorId);
+  const current = timelineRefs(handle.doc())[0];
 
   if (current) {
     // Offline clients may have the reference before they have the chunk.
@@ -255,29 +302,24 @@ export async function appendTimeline(
     ) {
       chunk.change((doc) => insertAt(doc.entries, 0, entry));
 
-      return;
+      return chunk.documentId;
     }
   }
 
-  const createdAt = new Date();
-
-  const next = repo.create<PartyTimelineChunk>({
-    id: handle.documentId,
-    type: "timelineChunk",
-    createdAt,
-    partyId: handle.documentId,
-    maxSize: 500,
-    entries: [],
-  });
+  const next = repo.create<PartyTimelineChunk>(
+    timelineChunk(handle.documentId, handle.documentId, [entry]),
+  );
 
   next.change((doc) => {
     doc.id = next.documentId;
-    insertAt(doc.entries, 0, entry);
   });
+  const { createdAt } = next.doc();
   handle.change((doc) => {
     doc.timelineChunkRefs ??= [];
     insertAt(doc.timelineChunkRefs, 0, { chunkId: next.documentId, createdAt });
   });
+
+  return next.documentId;
 }
 
 export type TimelineRow = TimelineEntry & { count: number };
@@ -329,9 +371,26 @@ export function coalesceTimeline(entries: TimelineEntry[]) {
       actorSet(entry) === actorSet(latest)
     ) {
       latest.count++;
-      latest.changes = combine(entry.changes, latest.changes);
-      latest.payer ??= entry.payer;
-      latest.split ??= entry.split;
+      const combined = combine(entry.changes, latest.changes);
+
+      // A reverted field can supply the unchanged half of a remaining financial edit.
+      if (combined.shares && !combined.paidBy)
+        latest.payer =
+          entry.changes.paidBy?.before ??
+          latest.changes.paidBy?.after ??
+          entry.payer ??
+          latest.payer;
+      else delete latest.payer;
+
+      if (combined.paidBy && !combined.shares)
+        latest.split =
+          entry.changes.shares?.before ??
+          latest.changes.shares?.after ??
+          entry.split ??
+          latest.split;
+      else delete latest.split;
+
+      latest.changes = combined;
     } else rows.push({ ...entry, count: 1 });
   }
 
