@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { enterCalculatorValue } from "./harness/calculator";
+import { visibleSheetBounds } from "./harness/sheet-surface";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 
 async function createExpenseTemplate(
@@ -314,9 +315,9 @@ test.describe("Expense templates", () => {
         .toBeLessThan(824);
       await expect
         .poll(async () => {
-          const box = await surface.boundingBox();
+          const box = await visibleSheetBounds(surface);
 
-          return box ? Math.abs(box.y + box.height - 844) : Infinity;
+          return Math.abs(box.bottom - 844);
         })
         .toBeLessThan(1);
       await page.screenshot({ path: test.info().outputPath("sheet-overdrag.png") });

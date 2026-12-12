@@ -17,33 +17,45 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect(panel).toBeVisible();
   const indicator = panel.locator('div[aria-hidden="true"]').first();
   await expect(indicator).toHaveCount(1);
-  const root = indicator.locator("..");
+  const heading = panel.getByRole("heading", { name: "How should I balance?" });
+  await expect(heading).toBeVisible();
+  const panelTop = await panel.evaluate((element) => element.getBoundingClientRect().top);
+
+  const indicatorBottom = () =>
+    indicator.evaluate((element) => element.getBoundingClientRect().bottom);
+
+  const contentTop = () => heading.evaluate((element) => element.getBoundingClientRect().top);
+  const initialTop = await contentTop();
+  const distance = async () => (await contentTop()) - initialTop;
 
   async function touch(type: string, y: number) {
-    await root.dispatchEvent(type, {
-      touches: type === "touchcancel" ? [] : [{ identifier: 1, clientX: 100, clientY: y }],
+    await heading.dispatchEvent(type, {
+      touches:
+        type === "touchcancel" || type === "touchend"
+          ? []
+          : [{ identifier: 1, clientX: 100, clientY: y }],
       changedTouches: [{ identifier: 1, clientX: 100, clientY: y }],
     });
   }
 
   await touch("touchstart", 100);
   await touch("touchmove", 500);
-  await expect
-    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().height))
-    .toBeGreaterThan(96);
-  const firstHeight = await indicator.evaluate((element) => element.getBoundingClientRect().height);
+  await expect.poll(distance).toBeGreaterThan(96);
+  const first = await distance();
   await touch("touchmove", 800);
-  await expect
-    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().height))
-    .toBeGreaterThan(firstHeight + 5);
-
-  const secondHeight = await indicator.evaluate(
-    (element) => element.getBoundingClientRect().height,
-  );
-
-  expect(secondHeight - firstHeight).toBeLessThan(300 * 0.55);
+  await expect.poll(distance).toBeGreaterThan(first + 5);
+  expect((await distance()) - first).toBeLessThan(300 * 0.55);
   await touch("touchcancel", 800);
-  await expect
-    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().height))
-    .toBe(0);
+  await expect.poll(distance).toBe(0);
+
+  // Reverse below the threshold before releasing. The indicator stays with the list.
+  await touch("touchstart", 100);
+  await touch("touchmove", 260);
+  await expect.poll(distance).toBeGreaterThan(72);
+  await touch("touchmove", 180);
+  await expect.poll(distance).toBeCloseTo(44, 0);
+  await expect.poll(indicatorBottom).toBeCloseTo(panelTop + 44, 0);
+  await touch("touchend", 180);
+  await expect.poll(distance).toBe(0);
+  await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
 });
