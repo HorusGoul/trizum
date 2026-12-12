@@ -100,8 +100,18 @@ test("expense history grows with edit details, expands on scroll and reopens com
   // Collapsing after a partial scroll must start at the visible edge,
   // even when the browser immediately clamps the scroll position to zero.
   await toggleEdit();
-  await edit.hover();
-  await page.mouse.wheel(0, 190);
+  // Linux WebKit can drop wheel input while the animation clock is paused.
+  // Position the native scroller directly for this frame-by-frame check.
+  await sheet.evaluate((dialog) => {
+    let scroller = dialog.parentElement;
+
+    while (scroller && getComputedStyle(scroller).overflowY !== "auto") {
+      scroller = scroller.parentElement;
+    }
+
+    if (!scroller) throw new Error("Expected a scrollable timeline");
+    scroller.scrollTop = 190;
+  });
   await expect.poll(top).toBeCloseTo(compact - 190, 0);
   await toggleEdit();
   expect(await top()).toBeCloseTo(initial, 0);
