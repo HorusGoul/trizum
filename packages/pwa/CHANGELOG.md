@@ -1,5 +1,70 @@
 # @trizum/pwa
 
+## 1.18.0
+
+### Minor Changes
+
+- [#709](https://github.com/HorusGoul/trizum/pull/709) [`0369266`](https://github.com/HorusGoul/trizum/commit/03692660d38ea3b21136261f4a562e3e84a3402d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show a Support ID on the About page
+
+  - A new "Support ID" row under Support shows the ID that feature rollouts use for this account or device: `user:<id>` when signed in, `anon:<key>` when signed out. Tapping it copies the full ID, prefix included.
+  - Signed-out users only see the row when their session has loaded, their device has a rollout key, and neither Do Not Track nor Global Privacy Control is enabled.
+
+- [#705](https://github.com/HorusGoul/trizum/pull/705) [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Edit every amount with the calculator
+
+  - Tapping or focusing an amount field always opens the calculator. The native keyboard and text selection no longer appear, and the calculator button inside each field is gone.
+  - The calculator now also edits the exchange rate, keeping every decimal, and the amounts on the expense template screen.
+  - The "Auto-open calculator" setting is removed from Settings and from the expense editor menu. Analytics drops `calculator_auto_open_enabled` and `calculator_auto_open_disabled`.
+  - The calculator sheet can be dragged while its amount field has focus.
+  - While its calculator is open, an amount keeps what you are entering when another device edits the same expense.
+
+- [#712](https://github.com/HorusGoul/trizum/pull/712) [`a2bfe27`](https://github.com/HorusGoul/trizum/commit/a2bfe27d8d20770b2f100bda1f806493c39215e9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Distinguish debt settlements from cross-group debt transfers with `transferKind`
+
+  - Persists an optional `transferKind` discriminator (`"settlement"`, `"cross-group-out"`, or `"cross-group-in"`) on new transfer expenses across direct settlements, cross-group debt transfers, and Tricount `BALANCE` imports while keeping `isTransfer: true` intact.
+  - Preserves `isTransfer` and `transferKind` when editing transfer expenses so edited transfers stay excluded from party spending statistics.
+  - Exposes optional `transferKind` on the MCP `get_expense` response when recorded on an expense.
+
+- [#702](https://github.com/HorusGoul/trizum/pull/702) [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add a version-based forced update
+
+  - New `FORCE_UPDATE_UP_TO_VERSION` Worker variable and public `GET /api/app-config` endpoint. Clients at or below the configured version see a full-screen screen they can't dismiss, but only when a newer version actually reaches them. An empty value turns it off.
+  - Only the launch check can show the screen, so it never interrupts a form in progress. Later checks can only clear it.
+  - Android installs from outside Google Play are asked to download the newest version from wherever they got the app, with a link to GitHub. This applies only once that release has an APK attached. Play installs that cannot run the in-app flow, or have no Play services, open the Play listing. These updates also appear in the existing "Update available" button.
+  - iPhones whose iOS is too old for the newest version are asked to update iOS first, and are no longer offered an App Store update they can't install.
+  - Analytics adds `forced_update_shown` and `forced_update_requested`, which send only the app version and platform.
+
+- [#716](https://github.com/HorusGoul/trizum/pull/716) [`8fa2950`](https://github.com/HorusGoul/trizum/commit/8fa295054f6844034c36dd3572740bd8c1e66f84) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add backwards-compatible Party and Expense Timeline with deleted expense restore
+
+  - Adds a compact Timeline view in the Party overflow menu (`/party/$partyId/timeline`) with day-grouped filters (`All`, `Edits`, `Deleted`, `People`), field-level edit diffs, and deleted expense snapshot inspection with one-tap restore.
+  - Adds a per-expense Timeline trigger row and history sheet inside Expense Detail with inline expandable diffs and full `created → edited → deleted → restored` continuity.
+  - Stores timeline history in optional, append-only Automerge `PartyTimelineChunk` documents (`timelineChunkRefs`) while keeping physical `deleteAt()` deletions and existing `calculateExpenseHash` inputs intact for full backwards compatibility with older clients.
+  - Tracks simultaneous `__editCopy` collaborators (`Sofia & Mateo edited…`), coalesces sequential same-actor edits within 5 minutes at read time, and deduplicates concurrent offline restores safely.
+
+- [#717](https://github.com/HorusGoul/trizum/pull/717) [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Bottom sheets now resize smoothly as details appear and scroll when content overflows. Long expense timelines grow as you scroll, up to full height. Scroll back to the start to return to the compact view.
+
+- [#714](https://github.com/HorusGoul/trizum/pull/714) [`66b1f11`](https://github.com/HorusGoul/trizum/commit/66b1f118dd35a0102cf89be48aff16eb65bfe8c9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - View another participant’s balances and expenses without changing your identity. A separate confirmation now explains what changes when you switch identities.
+
+- [#707](https://github.com/HorusGoul/trizum/pull/707) [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Create a party in one step and let invitees add themselves
+
+  - Redesigns `/new` into a single-step form. A large emoji tile and a big, frameless party name lead the screen, with one-tap starters (Trip, Dinner, Flatmates, Road trip, Event) below. A grouped card holds the currency, which opens a sheet with popular currencies and a searchable list of all of them, and an optional description that expands in place. A "Who's in?" card lists you, with your name and a "You" badge, and anyone you add now; you can also invite people later. Pressing Enter in your name moves on to the friends. Typing in the "Add friend" row adds that friend and opens a new row below, every friend's name stays editable, and pasting "Ana, Ben" adds one row per name. The field being edited scrolls clear of the "Next" button pinned at the bottom.
+  - Adds a review step: "Next" checks the form and opens a "Review party" sheet summarizing the emoji, name, description, currency, and everyone in the party, noting that the currency cannot be changed after creation while everything else can be updated later in party settings. "Create party" in the sheet creates it; closing the sheet goes back to editing.
+  - Requires your name when creating a party, because everyone in it sees that name on expenses and balances. It is filled in from your profile, and a blank profile name is saved from it for next time.
+  - Joins the creator to the new party automatically and opens it straight away, so creators no longer pass through "Who are you?".
+  - Redesigns `/party/$partyId/who`: pick your name from the participant list, or, under "Not on the list?", choose "Join as someone new" to enter your name in a sheet and join as a new participant without changing existing members.
+  - Lets a `ListBox` caller's `className` override its default styles, adds `disableScroll` on `ModalSheetContent` for self-scrolling lists, and makes the currency list scroll to the sheet's bottom edge with the safe-area padding inside the scroll area.
+  - Adds an optional `placeholder` prop to `AppTextField` and updates the `party_created` and `party_joined` analytics descriptions.
+
+### Patch Changes
+
+- [#706](https://github.com/HorusGoul/trizum/pull/706) [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Shift product copy, store listings, and app screens toward collaborative expense management
+
+  - Rewrote iOS App Store and Google Play listings (English and Spanish) and store screenshot copy to focus on trips, groups, couples, practical expense tools, and settling up instead of offline-first and real-time technical framing.
+  - Updated the About screen, Support FAQ, home cloud card, loading screen, AI invite handoff screen, PWA manifest description, and Spanish translations to match the customer-focused messaging.
+
+- [#718](https://github.com/HorusGoul/trizum/pull/718) [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add an `xs` pill button size to `@trizum/ui`, polish the "Viewing as" banner, participant badges, active-perspective balance row highlight, and identity-switch confirmation sheet, and ensure viewing-state updates propagate across kept-alive party screens.
+- Updated dependencies [[`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d), [`a2bfe27`](https://github.com/HorusGoul/trizum/commit/a2bfe27d8d20770b2f100bda1f806493c39215e9), [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44), [`8fa2950`](https://github.com/HorusGoul/trizum/commit/8fa295054f6844034c36dd3572740bd8c1e66f84), [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b), [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981), [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2)]:
+  - @trizum/ui@0.5.0
+  - @trizum/analytics@1.4.0
+  - @trizum/mcp@0.4.0
+
 ## 1.17.1
 
 No changes in this release.
