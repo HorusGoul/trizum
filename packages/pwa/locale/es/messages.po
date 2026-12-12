@@ -146,7 +146,7 @@ msgstr "{archivedParticipantCount, plural, one {# archivado} other {# archivados
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archivados"
 
-#: src/components/Timeline.tsx:430
+#: src/components/Timeline.tsx:434
 msgid "{count, plural, one {# event} other {# events}}"
 msgstr "{count, plural, one {# evento} other {# eventos}}"
 
@@ -1084,7 +1084,7 @@ msgid "Clear search"
 msgstr "Borrar búsqueda"
 
 #: src/components/RouteQRScanner.tsx:72
-#: src/components/Timeline.tsx:373
+#: src/components/Timeline.tsx:376
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1457,7 +1457,7 @@ msgstr "Crea una para rellenar automáticamente los detalles y repartos habitual
 msgid "Create party"
 msgstr "Crear Grupo"
 
-#: src/components/Timeline.tsx:462
+#: src/components/Timeline.tsx:466
 msgid "Created {date} by {actor}"
 msgstr "Creado el {date} por {actor}"
 
@@ -1731,7 +1731,7 @@ msgstr "Editar {methodName}"
 msgid "Edit template"
 msgstr "Editar plantilla"
 
-#: src/components/Timeline.tsx:470
+#: src/components/Timeline.tsx:474
 msgid "Edited {time} by {actor}"
 msgstr "Editado {time} por {actor}"
 
@@ -2621,7 +2621,7 @@ msgstr "Enlace o código"
 msgid "Links"
 msgstr "Enlaces"
 
-#: src/components/Timeline.tsx:438
+#: src/components/Timeline.tsx:442
 #: src/routes/party_.$partyId.timeline.tsx:168
 msgid "Load older events"
 msgstr "Ver eventos anteriores"
@@ -3877,7 +3877,7 @@ msgstr "Restaurar compras"
 msgid "Restore to home"
 msgstr "Restaurar al inicio"
 
-#: src/components/Timeline.tsx:466
+#: src/components/Timeline.tsx:470
 msgid "Restored {time} by {actor}"
 msgstr "Restaurado {time} por {actor}"
 
@@ -4821,8 +4821,8 @@ msgstr "Esta versión de trizum ya no es compatible. Actualiza a la última vers
 msgid "Timeframe"
 msgstr "Período"
 
-#: src/components/Timeline.tsx:412
-#: src/components/Timeline.tsx:422
+#: src/components/Timeline.tsx:415
+#: src/components/Timeline.tsx:426
 #: src/routes/party_.$partyId.timeline.tsx:130
 #: src/routes/party.$partyId/route.tsx:311
 msgid "Timeline"

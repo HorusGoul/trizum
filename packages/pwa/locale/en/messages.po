@@ -146,7 +146,7 @@ msgstr "{archivedParticipantCount, plural, one {# archived} other {# archived}}"
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archived"
 
-#: src/components/Timeline.tsx:430
+#: src/components/Timeline.tsx:434
 msgid "{count, plural, one {# event} other {# events}}"
 msgstr "{count, plural, one {# event} other {# events}}"
 
@@ -1108,7 +1108,7 @@ msgid "Clear search"
 msgstr "Clear search"
 
 #: src/components/RouteQRScanner.tsx:72
-#: src/components/Timeline.tsx:373
+#: src/components/Timeline.tsx:376
 msgid "Close"
 msgstr "Close"
 
@@ -1481,7 +1481,7 @@ msgstr "Create one to prefill common expense details and splits."
 msgid "Create party"
 msgstr "Create party"
 
-#: src/components/Timeline.tsx:462
+#: src/components/Timeline.tsx:466
 msgid "Created {date} by {actor}"
 msgstr "Created {date} by {actor}"
 
@@ -1759,7 +1759,7 @@ msgstr "Edit {methodName}"
 msgid "Edit template"
 msgstr "Edit template"
 
-#: src/components/Timeline.tsx:470
+#: src/components/Timeline.tsx:474
 msgid "Edited {time} by {actor}"
 msgstr "Edited {time} by {actor}"
 
@@ -2673,7 +2673,7 @@ msgstr "Link or code"
 msgid "Links"
 msgstr "Links"
 
-#: src/components/Timeline.tsx:438
+#: src/components/Timeline.tsx:442
 #: src/routes/party_.$partyId.timeline.tsx:168
 msgid "Load older events"
 msgstr "Load older events"
@@ -3949,7 +3949,7 @@ msgstr "Restore purchases"
 msgid "Restore to home"
 msgstr "Restore to home"
 
-#: src/components/Timeline.tsx:466
+#: src/components/Timeline.tsx:470
 msgid "Restored {time} by {actor}"
 msgstr "Restored {time} by {actor}"
 
@@ -4897,8 +4897,8 @@ msgstr "This version of trizum is no longer supported. Update to the latest vers
 msgid "Timeframe"
 msgstr "Timeframe"
 
-#: src/components/Timeline.tsx:412
-#: src/components/Timeline.tsx:422
+#: src/components/Timeline.tsx:415
+#: src/components/Timeline.tsx:426
 #: src/routes/party_.$partyId.timeline.tsx:130
 #: src/routes/party.$partyId/route.tsx:311
 msgid "Timeline"
