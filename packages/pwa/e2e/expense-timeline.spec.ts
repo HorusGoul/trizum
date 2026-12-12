@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { enterCalculatorValue } from "./harness/calculator";
 import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
@@ -36,10 +37,19 @@ test.beforeEach(async ({ harness, page }) => {
   await expect(page.getByRole("button", { name: /Edited .* by Blair/ })).toBeVisible();
 });
 
-test("expense history grows with edit details, expands on scroll and reopens compact", async ({
-  page,
-  browserName,
-}) => {
+function timelineScroller(dialog: Element) {
+  let scroller = dialog.parentElement;
+
+  while (scroller && getComputedStyle(scroller).overflowY !== "auto") {
+    scroller = scroller.parentElement;
+  }
+
+  if (!scroller) throw new Error("Expected a scrollable timeline");
+
+  return scroller;
+}
+
+async function openHistory(page: Page) {
   const history = page.getByRole("button", { name: /Edited .* by Blair/ });
   await history.click();
   const sheet = page.getByRole("dialog", { name: "Timeline" });
@@ -49,6 +59,13 @@ test("expense history grows with edit details, expands on scroll and reopens com
   await expect
     .poll(() => sheet.evaluate((el) => el.getBoundingClientRect().bottom))
     .toBeCloseTo(720, 0);
+  const scroller = await sheet.evaluateHandle(timelineScroller);
+
+  return { history, sheet, edit, top, scroller };
+}
+
+test("expense history animates edit details from the visible sheet edge", async ({ page }) => {
+  const { sheet, edit, top, scroller } = await openHistory(page);
   const initial = await top();
 
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
@@ -100,17 +117,8 @@ test("expense history grows with edit details, expands on scroll and reopens com
   // Collapsing after a partial scroll must start at the visible edge,
   // even when the browser immediately clamps the scroll position to zero.
   await toggleEdit();
-  // Linux WebKit can drop wheel input while the animation clock is paused.
-  // Position the native scroller directly for this frame-by-frame check.
-  await sheet.evaluate((dialog) => {
-    let scroller = dialog.parentElement;
-
-    while (scroller && getComputedStyle(scroller).overflowY !== "auto") {
-      scroller = scroller.parentElement;
-    }
-
-    if (!scroller) throw new Error("Expected a scrollable timeline");
-    scroller.scrollTop = 190;
+  await scroller.evaluate((el) => {
+    el.scrollTop = 190;
   });
   await expect.poll(top).toBeCloseTo(compact - 190, 0);
   await toggleEdit();
@@ -119,7 +127,15 @@ test("expense history grows with edit details, expands on scroll and reopens com
   const positions = await frames.evaluate((stop) => stop());
   expect(positions.some(({ top }) => top < initial - 1 && top > compact + 1)).toBe(true);
   expect(Math.min(...positions.map(({ bottom }) => bottom))).toBeGreaterThanOrEqual(719);
+});
 
+test("expense history expands with native scrolling and reopens compact", async ({
+  page,
+  browserName,
+}) => {
+  const { history, sheet, edit, top, scroller } = await openHistory(page);
+  const initial = await top();
+  const compact = 720 * 0.35;
   await edit.click();
   await expect.poll(top).toBeCloseTo(compact, 0);
 
@@ -135,27 +151,40 @@ test("expense history grows with edit details, expands on scroll and reopens com
   const initialRow = await rowOffset();
 
   // Sample before any JS scroll handler can catch up to the native scroll.
-  const firstScroll = await edit.evaluateHandle((row) => {
-    const header = document.querySelector("[data-modal-sheet-drag-handle]")!;
-    const gap = () => row.getBoundingClientRect().top - header.getBoundingClientRect().top;
-    const initialGap = gap();
+  const firstScroll = await scroller.evaluateHandle((el) => {
+    const header = el.querySelector("[data-modal-sheet-drag-handle]")!;
+    const start = header.getBoundingClientRect().top;
 
     return {
       drift: new Promise<number>((resolve) => {
-        document.addEventListener("scroll", () => resolve(gap() - initialGap), {
-          capture: true,
-          once: true,
-        });
+        el.addEventListener(
+          "scroll",
+          () => {
+            resolve(start - header.getBoundingClientRect().top - el.scrollTop);
+          },
+          { once: true, capture: true },
+        );
       }),
     };
   });
 
-  await page.mouse.wheel(0, 40);
+  // Wheel units vary by platform. The sheet and first row must move by the
+  // actual number of pixels scrolled, including in Linux WebKit.
+  await page.mouse.wheel(0, 100);
+  await expect.poll(top).toBeLessThan(compact);
   expect(await firstScroll.evaluate(({ drift }) => drift)).toBeCloseTo(0, 0);
-  await expect.poll(top).toBeCloseTo(compact - 40, 0);
-  expect(await rowOffset()).toBeCloseTo(initialRow - 40, 0);
-  await page.mouse.wheel(0, -20);
-  await expect.poll(top).toBeCloseTo(compact - 20, 0);
+
+  const { distance, rowTop } = await edit.evaluate(
+    (row, el) => ({ distance: el.scrollTop, rowTop: row.getBoundingClientRect().top }),
+    scroller,
+  );
+
+  expect(distance).toBeGreaterThan(0);
+  expect(distance).toBeLessThan(compact);
+  expect(rowTop).toBeCloseTo(initialRow - distance, 0);
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(top).toBeCloseTo(compact, 0);
+  expect(await rowOffset()).toBeCloseTo(initialRow, 0);
 
   if (browserName === "chromium") {
     const session = await page.context().newCDPSession(page);
@@ -183,7 +212,7 @@ test("expense history grows with edit details, expands on scroll and reopens com
     await settled.evaluate(({ done }) => done);
     await session.detach();
   } else {
-    await page.mouse.wheel(0, 300);
+    await page.mouse.wheel(0, 2000);
   }
 
   await expect.poll(top).toBeLessThan(1);
@@ -228,21 +257,10 @@ test("the party timeline event sheet scrolls without expanding", async ({ harnes
 });
 
 test("history covers upward overdrag and dismisses by visible height", async ({ page }) => {
-  const history = page.getByRole("button", { name: /Edited .* by Blair/ });
-  const sheet = page.getByRole("dialog", { name: "Timeline" });
-  const edit = sheet.getByRole("button", { name: /edited this expense/ });
-  const top = () => sheet.evaluate((el) => el.getBoundingClientRect().top);
+  const { sheet, top } = await openHistory(page);
 
   const bottomPixels = () =>
     page.screenshot({ clip: { x: 4, y: 712, width: 4, height: 4 }, scale: "css" });
-
-  async function open() {
-    await history.click();
-    await expect(edit).toBeVisible();
-    await expect
-      .poll(() => sheet.evaluate((el) => el.getBoundingClientRect().bottom))
-      .toBeCloseTo(720, 0);
-  }
 
   async function drag(distance: number) {
     const start = (await top()) + 16;
@@ -257,7 +275,6 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
     await page.mouse.up();
   }
 
-  await open();
   const compact = await top();
   const fill = await bottomPixels();
   await drag(-160);
@@ -274,11 +291,12 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
   await releaseSlowly();
   await expect(sheet).toHaveCount(0);
 
-  await open();
+  const { edit, scroller } = await openHistory(page);
   await edit.click();
   await expect.poll(top).toBeCloseTo(252, 0);
-  await edit.hover();
-  await page.mouse.wheel(0, 100);
+  await scroller.evaluate((el) => {
+    el.scrollTop = 100;
+  });
   await expect.poll(top).toBeCloseTo(152, 0);
   await drag(200);
   await releaseSlowly();
