@@ -1,8 +1,10 @@
 import "../../polyfills/promiseWithResolvers.ts";
+import type { PeerId } from "@automerge/automerge-repo/slim";
 import { defineProxy } from "comctx";
 import type { DocumentHeads, RecalculateBalancesRequest } from "./balanceSync.ts";
 
 export interface AppWorkerInitializeOptions {
+  mainPeerId: PeerId;
   repoPort: MessagePort;
   wssUrl: string;
   isOfflineOnly: boolean;

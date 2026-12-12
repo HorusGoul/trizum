@@ -85,6 +85,7 @@ export function createAppWorkerClient({
     repo.networkSubsystem.addNetworkAdapter(repoNetworkAdapter);
 
     const initializePromise = api.initialize({
+      mainPeerId: repo.peerId,
       repoPort: repoChannel.port2,
       wssUrl,
       isOfflineOnly,

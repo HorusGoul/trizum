@@ -9,6 +9,7 @@ import {
   recalculateSynchronizedBalances,
   waitForDocumentHeads,
 } from "./balanceSync.ts";
+import { workerShareConfig } from "./createAppWorkerRepo.ts";
 
 const cleanups: (() => Promise<void>)[] = [];
 
@@ -17,6 +18,33 @@ afterEach(async () => {
 });
 
 describe("balance synchronization", () => {
+  test("includes unopened history in balances without loading it on the main thread", async () => {
+    const { main, worker, party, chunk, balances, release } = await createPeers();
+    const history = worker.clone(chunk);
+    history.change((doc) => {
+      doc.id = history.documentId;
+    });
+    party.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: history.documentId,
+        balancesId: balances.documentId,
+        createdAt: new Date(),
+      });
+    });
+    release();
+
+    const signal = AbortSignal.timeout(1000);
+    const request = await createRecalculateBalancesRequest(main, party.documentId, signal);
+    expect(request.documents.map((doc) => doc.documentId)).toEqual([party.documentId]);
+    const result = await recalculateSynchronizedBalances(worker, request, signal);
+    await waitForDocumentHeads(main, result, signal);
+    expect(balances.doc().balances.alice.stats.balance).toBe(3000);
+    expect(main.handles[history.documentId]).toBeUndefined();
+
+    const opened = await main.find<PartyExpenseChunk>(history.documentId, { signal });
+    expect(opened.doc().expenses[0].paidBy.alice).toBe(6000);
+  });
+
   test("waits for an already cached party to receive new chunk references, then syncs results back", async () => {
     const { main, worker, party, chunk, balances, release } = await createPeers();
     const cached = await worker.find<Party>(party.documentId);
@@ -158,7 +186,7 @@ describe("balance synchronization", () => {
 
 async function createPeers(withExistingChunk = false) {
   const main = new Repo({ network: [] });
-  const worker = new Repo({ network: [] });
+  const worker = new Repo({ network: [], shareConfig: workerShareConfig(main.peerId) });
 
   // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder before the handle is exposed.
   const party = main.create<Party>({

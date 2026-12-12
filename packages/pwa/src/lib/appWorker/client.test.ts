@@ -127,6 +127,7 @@ describe("app worker client", () => {
     );
     expect(secondApi.initialize).toHaveBeenCalledWith(
       expect.objectContaining({
+        mainPeerId: repo.peerId,
         wssUrl: "wss://sync.example.test",
         isOfflineOnly: false,
       }),

@@ -58,4 +58,18 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await touch("touchend", 180);
   await expect.poll(distance).toBe(0);
   await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
+
+  // Chrome can withhold idle callbacks for seconds after a real touch.
+  await page.evaluate(() => {
+    window.requestIdleCallback = () => 1;
+  });
+  await touch("touchstart", 100);
+  await touch("touchmove", 420);
+  await expect.poll(distance).toBeGreaterThan(96);
+  await touch("touchend", 420);
+  const spinner = indicator.locator('use[href$="#lucide.loader-circle"]');
+  await expect(spinner).toHaveCount(1);
+  await expect(spinner).toHaveCount(0);
+  await expect.poll(distance).toBe(0);
+  await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
 });

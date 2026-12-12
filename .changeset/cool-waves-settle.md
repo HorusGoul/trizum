@@ -3,4 +3,4 @@
 "@trizum/pwa": patch
 ---
 
-Reduce layout work while pulling to refresh balances and when bottom sheets resize or stretch past the screen edge.
+Keep pull-to-refresh responsive in parties with long expense histories. Refresh now loads older expenses in the worker and returns the list as soon as the calculation and release animation finish. Reduce layout work when bottom sheets resize or stretch past the screen edge.
