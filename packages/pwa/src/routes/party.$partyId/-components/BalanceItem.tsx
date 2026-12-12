@@ -51,6 +51,7 @@ export function BalanceItem({ participant, stats, visualRatio }: BalanceItemProp
 
   return (
     <div
+      aria-current={isActivePerspective ? "true" : undefined}
       className={cn(
         "grid grid-cols-2 items-center gap-4",
         isActivePerspective && "surface -mx-2 rounded-2xl px-2 py-1.5",
