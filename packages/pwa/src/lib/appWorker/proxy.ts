@@ -12,7 +12,8 @@ export interface AppWorkerInitializeOptions {
 
 export interface AppWorkerApi {
   initialize(options: AppWorkerInitializeOptions): Promise<void>;
-  recalculateBalances(request: RecalculateBalancesRequest): Promise<DocumentHeads[]>;
+  /** False means a required chunk was unavailable and no balances were written. */
+  recalculateBalances(request: RecalculateBalancesRequest): Promise<DocumentHeads[] | false>;
 }
 
 const proxyOptions = {
