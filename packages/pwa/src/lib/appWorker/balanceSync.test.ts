@@ -100,6 +100,33 @@ describe("balance synchronization", () => {
     expect(off).toHaveBeenCalledWith("delete", expect.any(Function));
   });
 
+  test("retries an unavailable input without writing and waits for its delivery", async () => {
+    const { main, worker, party, balances, release } = await createPeers(true, {
+      missingOnWorker: true,
+    });
+
+    const request = await createRecalculateBalancesRequest(main, party.documentId);
+    const current = await worker.find<PartyExpenseChunkBalances>(balances.documentId);
+    const before = getHeads(current.doc());
+
+    await expect(
+      recalculateSynchronizedBalances(worker, request, AbortSignal.timeout(100)),
+    ).resolves.toBe(false);
+    expect(getHeads(current.doc())).toEqual(before);
+
+    const cancelled = new AbortController();
+    const pending = recalculateSynchronizedBalances(worker, request, cancelled.signal);
+    cancelled.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+
+    const calculation = recalculateSynchronizedBalances(worker, request, AbortSignal.timeout(2000));
+    release();
+    const result = await calculation;
+    assert(result);
+    await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
+    expect(balances.doc().balances.alice.stats.balance).toBe(3000);
+  });
+
   test("waits for changes to an already cached expense chunk", async () => {
     const { main, worker, party, chunk, balances, release } = await createPeers(true);
     const cached = await worker.find<PartyExpenseChunk>(chunk.documentId);
@@ -209,7 +236,7 @@ describe("balance synchronization", () => {
   });
 });
 
-async function createPeers(withExistingChunk = false) {
+async function createPeers(withExistingChunk = false, { missingOnWorker = false } = {}) {
   const main = new Repo({ network: [] });
   const worker = new Repo({ network: [] });
 
@@ -277,6 +304,12 @@ async function createPeers(withExistingChunk = false) {
     });
 
   for (const handle of [party, chunk, balances]) {
+    if (missingOnWorker && handle === chunk) {
+      const missing = await worker.find(chunk.documentId, { allowableStates: ["unavailable"] });
+      assert(missing.isUnavailable());
+      continue;
+    }
+
     const binary = await main.export(handle.documentId);
 
     if (!binary) throw new Error("Expected synthetic document export");
