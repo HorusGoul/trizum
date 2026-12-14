@@ -1,3 +1,4 @@
+import { normalizeParticipantName } from "#src/lib/participantNames.ts";
 import type { Expense } from "#src/models/expense.ts";
 import type { PartyParticipant } from "#src/models/party.ts";
 
@@ -167,14 +168,4 @@ function getParticipantMatchScore({
 
 function tokenizeParticipantName(name: string) {
   return name.split(" ").filter(Boolean);
-}
-
-function normalizeParticipantName(name: string) {
-  return name
-    .trim()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/['’.-]+/g, " ")
-    .replace(/\s+/g, " ");
 }

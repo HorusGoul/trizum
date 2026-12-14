@@ -13,15 +13,11 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { AppTextField } from "@trizum/ui/fields/TextField";
-import { resetPasswordWithToken } from "#src/lib/auth-client.ts";
+import { requestPasswordResetEmail, resetPasswordWithToken } from "#src/lib/auth-client.ts";
 
 interface ResetPasswordSearchParams {
   error?: string;
   token?: string;
-}
-
-interface ResetPasswordFormValues {
-  password: string;
 }
 
 export const Route = createFileRoute("/reset-password")({
@@ -34,7 +30,13 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPassword() {
-  const { error, token } = Route.useSearch();
+  const search = Route.useSearch();
+  const token = search.error ? undefined : search.token?.trim();
+
+  return <ResetPasswordPage key={token} token={token} />;
+}
+
+function ResetPasswordPage({ token }: { token: string | undefined }) {
   const navigate = useNavigate({ from: Route.fullPath });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formId = useId();
@@ -44,27 +46,30 @@ function ResetPassword() {
       password: "",
     },
     onSubmit: async ({ value }) => {
-      if (!token) {
-        toast.error(t`Password reset link is invalid or expired`);
-
-        return;
-      }
+      if (!token) return;
 
       setIsSubmitting(true);
 
       try {
-        await resetPasswordWithToken({
+        const result = await resetPasswordWithToken({
           newPassword: value.password,
           token,
         });
+
+        if (result === "invalid-token") {
+          void navigate({ to: "/reset-password", search: {}, replace: true });
+
+          return;
+        }
+
         trackEvent("auth_password_reset_completed");
         toast.success(t`Password updated`);
         void navigate({ to: "/settings", replace: true });
       } catch {
         toast.error(t`Could not reset password`);
+      } finally {
+        setIsSubmitting(false);
       }
-
-      setIsSubmitting(false);
     },
   });
 
@@ -93,23 +98,8 @@ function ResetPassword() {
       </div>
 
       <div className="pb-safe container mt-4 flex flex-col gap-6 px-4 pb-8">
-        {error || !token ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-neutral-950 dark:text-neutral-50">
-              <Trans>Password reset link is invalid or expired.</Trans>
-            </p>
-            <Button
-              color="accent"
-              onPress={() => {
-                void navigate({ to: "/settings", replace: true });
-              }}
-            >
-              <span className="flex items-center gap-2">
-                <Icon icon="lucide.arrow-left" width={18} height={18} />
-                <Trans>Back to settings</Trans>
-              </span>
-            </Button>
-          </div>
+        {!token ? (
+          <RequestResetLink />
         ) : (
           <form
             id={formId}
@@ -151,5 +141,65 @@ function ResetPassword() {
         )}
       </div>
     </div>
+  );
+}
+
+function RequestResetLink() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const isSending = status === "sending";
+
+  async function sendLink() {
+    setStatus("sending");
+
+    try {
+      await requestPasswordResetEmail(email.trim());
+      trackEvent("auth_password_reset_requested");
+      setStatus("sent");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void sendLink();
+      }}
+    >
+      <p className="text-sm text-neutral-950 dark:text-neutral-50">
+        <Trans>Password reset link is invalid or expired.</Trans>
+      </p>
+      <AppTextField
+        autoComplete="email"
+        isDisabled={isSending}
+        isRequired
+        label={t`Email`}
+        onChange={(value) => {
+          setEmail(value);
+          setStatus("idle");
+        }}
+        type="email"
+        value={email}
+      />
+      {status === "sent" ? (
+        <output className="text-sm text-neutral-600 dark:text-neutral-400">
+          <Trans>Check your email for the password link</Trans>
+        </output>
+      ) : null}
+      {status === "failed" ? (
+        <p role="alert" className="text-danger-700 dark:text-danger-300 text-sm">
+          <Trans>Could not send password email</Trans>
+        </p>
+      ) : null}
+      <Button color="accent" isDisabled={isSending} type="submit">
+        <span className="flex items-center gap-2">
+          <Icon icon="lucide.mail" width={18} height={18} />
+          {isSending ? <Trans>Submitting...</Trans> : <Trans>Send a new reset link</Trans>}
+        </span>
+      </Button>
+    </form>
   );
 }

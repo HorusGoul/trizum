@@ -1,10 +1,12 @@
 import { Trans } from "@lingui/react/macro";
+import { useId } from "react";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { CardLink } from "@trizum/ui/CardLink";
 
 export function EmptyState() {
+  const joinHintId = useId();
   const session = useAppSession();
   const isSignedIn = Boolean(session.data?.user);
 
@@ -33,9 +35,17 @@ export function EmptyState() {
           <ActionLink href={{ to: "/new" }} icon="lucide.list-plus" color="accent">
             <Trans>Create a Party</Trans>
           </ActionLink>
-          <ActionLink href={{ to: "/join" }} icon="lucide.ampersand">
-            <Trans>Join with a code</Trans>
-          </ActionLink>
+          <div className="flex flex-col gap-1">
+            <ActionLink href={{ to: "/join" }} icon="lucide.ampersand" descriptionId={joinHintId}>
+              <Trans>Join a party</Trans>
+            </ActionLink>
+            <p
+              id={joinHintId}
+              className="text-center text-sm leading-snug text-neutral-600 dark:text-neutral-400"
+            >
+              <Trans>Use an invite link, QR code, or party code.</Trans>
+            </p>
+          </div>
         </div>
 
         <CardLink
@@ -84,15 +94,23 @@ function ActionLink({
   href,
   icon,
   color = "neutral",
+  descriptionId,
   children,
 }: {
   href: React.ComponentProps<typeof ButtonLink>["href"];
   icon: React.ComponentProps<typeof Icon>["icon"];
   color?: "accent" | "neutral";
+  descriptionId?: string;
   children: React.ReactNode;
 }) {
   return (
-    <ButtonLink href={href} color={color} size="lg" className="gap-2 font-semibold">
+    <ButtonLink
+      href={href}
+      color={color}
+      size="lg"
+      aria-describedby={descriptionId}
+      className="gap-2 font-semibold"
+    >
       <Icon icon={icon} width={20} height={20} />
       {children}
     </ButtonLink>

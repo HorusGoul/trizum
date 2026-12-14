@@ -22,11 +22,12 @@ import { useParty } from "#src/hooks/useParty.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
-import { Suspense, useEffect, useRef, type Key } from "react";
+import { Suspense, useEffect, useRef, useState, type Key } from "react";
 import { Switch } from "@trizum/ui/Switch";
 import { useBalancesSortedBy } from "#src/hooks/useBalancesSortBy.ts";
 import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
 import { Balances } from "./-components/Balances.js";
+import { LeavePartyDialog } from "./-components/LeavePartyDialog.tsx";
 import { ExpenseLog } from "./-components/ExpenseLog.js";
 
 interface PartyByIdSearchParams extends AiInviteSearch {
@@ -73,6 +74,7 @@ function PartyById() {
   );
 
   const { removeParty } = usePartyList();
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
   const navigate = useNavigate();
 
   const {
@@ -341,7 +343,7 @@ function PartyById() {
                 </span>
               </MenuItem>
 
-              <MenuItem menuAction={onLeaveParty}>
+              <MenuItem onAction={() => setIsLeaveDialogOpen(true)}>
                 <Icon icon="lucide.log-out" width={20} height={20} className="mr-3" />
                 <span className="h-3.5 leading-none">
                   <Trans>Leave party</Trans>
@@ -351,6 +353,13 @@ function PartyById() {
           </Popover>
         </MenuTrigger>
       </div>
+
+      <LeavePartyDialog
+        party={party}
+        isOpen={isLeaveDialogOpen}
+        onOpenChange={setIsLeaveDialogOpen}
+        onConfirmAction={onLeaveParty}
+      />
 
       {isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
       <div className="flex-1 overflow-y-hidden">
