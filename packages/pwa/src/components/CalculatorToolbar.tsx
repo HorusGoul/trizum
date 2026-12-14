@@ -63,6 +63,8 @@ function getExpressionCharacterKey(expression: string, index: number) {
 }
 
 interface CalculatorToolbarProps {
+  isInvalid: boolean;
+  showError: boolean;
   expression: string;
   cursorPosition: number;
   selectionRange: CalculatorSelectionRange | null;
@@ -467,7 +469,7 @@ function useCalculatorDismiss({
 
         e.stopPropagation();
         blurActiveElement();
-        callbacksRef.current.onDismiss();
+        callbacksRef.current.onCommit();
       }
     }
 
@@ -864,6 +866,8 @@ function formatCalculatorPreviewValue(value: number, currency?: string): string 
 }
 
 export function CalculatorToolbar({
+  isInvalid,
+  showError,
   expression,
   cursorPosition,
   selectionRange,
@@ -950,6 +954,13 @@ export function CalculatorToolbar({
   }
 
   function requestClose(action: "commit" | "dismiss") {
+    if (action === "commit" && isInvalid) {
+      // Reject before starting the mobile sheet's close animation.
+      callbacksRef.current.onCommit();
+
+      return;
+    }
+
     if (action === "dismiss" && !isLargeScreen) {
       suppressCalculatorAutoOpen();
     }
@@ -1031,7 +1042,7 @@ export function CalculatorToolbar({
     closeRequestIdRef.current = closeRequestId;
 
     if (closeRequestId !== previousCloseRequestId && previousCloseRequestId !== undefined) {
-      requestClose("dismiss");
+      requestClose(isInvalid ? "dismiss" : "commit");
     }
   });
   /* eslint-enable react-doctor/no-event-handler, react-doctor/no-pass-live-state-to-parent */
@@ -1054,6 +1065,8 @@ export function CalculatorToolbar({
       onBackspace={onBackspace}
       onClear={onClear}
       onCommit={() => requestClose("commit")}
+      onDismiss={() => requestClose("dismiss")}
+      showError={showError}
       onInsert={onInsert}
       previewValue={previewValue}
       selectionRange={selectionRange}
@@ -1072,7 +1085,7 @@ export function CalculatorToolbar({
         detent="content"
         disableScrollLocking
         isOpen={isMobileSheetOpen}
-        onClose={() => requestClose("dismiss")}
+        onClose={() => requestClose(isInvalid ? "dismiss" : "commit")}
         onCloseStart={() => restoreInitialWindowScroll("smooth")}
         onCloseEnd={() => {
           void finishMobileClose();
@@ -1344,7 +1357,9 @@ function CalculatorContent({
   onBackspace,
   onClear,
   onCommit,
+  onDismiss,
   onInsert,
+  showError,
   previewValue,
   selectionRange,
 }: Pick<
@@ -1356,6 +1371,8 @@ function CalculatorContent({
   | "onBackspace"
   | "onClear"
   | "onCommit"
+  | "onDismiss"
+  | "showError"
   | "onInsert"
   | "previewValue"
   | "selectionRange"
@@ -1378,21 +1395,33 @@ function CalculatorContent({
       ) : null}
 
       <div className="flex min-h-8 items-center gap-2 px-1">
-        {fieldLabel ? (
-          <span
-            className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-600 dark:text-neutral-400"
-            title={fieldLabel}
-          >
-            {fieldLabel}
-          </span>
+        {showError ? (
+          <>
+            <span
+              role="alert"
+              className="text-danger-600 dark:text-danger-300 flex-1 text-sm font-medium"
+            >
+              {t`Invalid calculation`}
+            </span>
+            <Button size="xs" color="neutral" className="w-auto shrink-0" onPress={onDismiss}>
+              {t`Cancel`}
+            </Button>
+          </>
         ) : (
-          <span className="flex-1" />
+          <>
+            <span
+              className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-600 dark:text-neutral-400"
+              title={fieldLabel}
+            >
+              {fieldLabel}
+            </span>
+            <CalculatorPreview
+              currency={currency}
+              expression={expression}
+              previewValue={previewValue}
+            />
+          </>
         )}
-        <CalculatorPreview
-          currency={currency}
-          expression={expression}
-          previewValue={previewValue}
-        />
       </div>
     </>
   );

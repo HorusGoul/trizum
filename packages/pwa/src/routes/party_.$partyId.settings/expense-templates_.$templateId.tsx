@@ -2,7 +2,7 @@ import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { createFileRoute, notFound, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -237,7 +237,7 @@ function ExpenseTemplateEditor() {
   );
 
   function setShares(
-    nextShares: ExpenseTemplateEditorValues["shares"],
+    nextShares: Updater<ExpenseTemplateEditorValues["shares"]>,
     nextSelection: ExpenseTemplateEditorValues["participantSelection"] = "specific",
   ) {
     form.setFieldValue("shares", nextShares);

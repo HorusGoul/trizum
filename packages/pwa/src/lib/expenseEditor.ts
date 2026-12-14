@@ -39,6 +39,7 @@ export type ExpenseEditorValidationStatus =
 
 export interface ExpenseEditorValidationResult {
   issues: ExpenseEditorValidationIssue[];
+  missingField?: "shares";
   status: ExpenseEditorValidationStatus;
 }
 
@@ -103,8 +104,12 @@ export function getExpenseEditorValidationResult(
     return { issues, status: "pristine" };
   }
 
-  if (!isExpenseEditorComplete(values)) {
+  if (!areExpenseDetailsComplete(values)) {
     return { issues, status: "incomplete" };
+  }
+
+  if (Object.keys(values.shares).length === 0) {
+    return { issues, status: "incomplete", missingField: "shares" };
   }
 
   return { issues, status: "valid" };
@@ -119,7 +124,7 @@ function getExpenseEditorSharesTotal(amount: number, shares: ExpenseEditorShares
   return getMoneyAmount(totalSplit);
 }
 
-function isExpenseEditorComplete(values: ExpenseEditorValidationValues) {
+function areExpenseDetailsComplete(values: ExpenseEditorValidationValues) {
   const title = values.name.trim();
 
   return (
@@ -131,8 +136,7 @@ function isExpenseEditorComplete(values: ExpenseEditorValidationValues) {
       (values.exchangeRate != null &&
         values.originalAmount.amount > 0 &&
         (convertExpenseAmount(values.originalAmount.amount, values.exchangeRate) ?? 0) > 0)) &&
-    Boolean(values.paidBy) &&
-    Object.keys(values.shares).length > 0
+    Boolean(values.paidBy)
   );
 }
 

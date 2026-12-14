@@ -5,6 +5,7 @@ import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { BackButton } from "./BackButton";
 import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { useFilter } from "react-aria";
 import { IconButton } from "@trizum/ui/IconButton";
 import { useLingui } from "@lingui/react";
 import { validateExpenseTitle } from "#src/lib/validation.js";
@@ -13,6 +14,7 @@ import { CurrencyField } from "./CurrencyField";
 import { convertToUnits } from "#src/lib/expenses.js";
 import { toast } from "sonner";
 import { useExpenseParticipants } from "#src/hooks/useExpenseParticipants.ts";
+import { Alert, AlertTitle } from "@trizum/ui/Alert";
 import { Checkbox } from "@trizum/ui/Checkbox";
 import type { PartyParticipant } from "#src/models/party.ts";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
@@ -119,6 +121,7 @@ export function ExpenseEditor({
   const { party } = useCurrentParty();
   const partyCurrency = party.currency;
   const saveInFlightRef = useRef(false);
+  const participantPromptRef = useRef<HTMLDivElement>(null);
   const savedValuesRef = useRef(defaultValues);
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
 
@@ -162,6 +165,13 @@ export function ExpenseEditor({
           mode,
         },
       );
+
+      if (submissionValidation.missingField === "shares") {
+        participantPromptRef.current?.focus({ preventScroll: true });
+        participantPromptRef.current?.scrollIntoView({ block: "center" });
+
+        return;
+      }
 
       if (submissionValidation.status === "error") {
         setIsValidationDialogOpen(true);
@@ -357,6 +367,14 @@ export function ExpenseEditor({
           />
         </CurrencyContext>
         <CurrencyContext value={currency}>
+          {validation.missingField === "shares" && (
+            <Alert ref={participantPromptRef} tabIndex={-1} variant="destructive" className="mt-4">
+              <Icon icon="lucide.circle-alert" />
+              <AlertTitle>
+                <Trans>Include at least one person</Trans>
+              </AlertTitle>
+            </Alert>
+          )}
           <ExpenseParticipantsSection
             activeCalculatorId={activeCalculatorId}
             amount={participantAmount}
@@ -536,19 +554,29 @@ export function ExpenseParticipantsSection({
   participants: PartyParticipant[];
   shares: ParticipantItemProps["shares"];
 }) {
-  const shareCount = Object.keys(shares).length;
   const currency = use(CurrencyContext);
+  const [query, setQuery] = useState("");
+  const [selectedOnly, setSelectedOnly] = useState(false);
+  const { contains } = useFilter({ sensitivity: "base" });
+  const participantCount = participants.length;
+  const shareCount = participants.filter(({ id }) => shares[id]).length;
+  const showFilters = participantCount > 6;
+  const search = query.trim();
+
+  const visibleParticipants = showFilters
+    ? participants.filter(({ id, name }) => (!selectedOnly || shares[id]) && contains(name, search))
+    : participants;
 
   return (
     <div className={cn("mt-4 flex flex-col gap-2", className)}>
       {onIncludeAllChange ? (
         <div className="flex items-center justify-between px-4">
           <Checkbox
-            isSelected={shareCount === participants.length}
-            isIndeterminate={shareCount > 0 && shareCount < participants.length}
+            isSelected={shareCount === participantCount}
+            isIndeterminate={shareCount > 0 && shareCount < participantCount}
             onChange={onIncludeAllChange}
           >
-            {t`Include all`}
+            {showFilters ? t`Include all (${participantCount})` : t`Include all`}
           </Checkbox>
           <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
             {currency}
@@ -556,8 +584,50 @@ export function ExpenseParticipantsSection({
         </div>
       ) : null}
 
+      {showFilters ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <AppTextField
+            type="search"
+            aria-label={t`Search participants`}
+            placeholder={t`Search participants`}
+            className="min-w-40 flex-1 [&_input]:text-base"
+            value={query}
+            onChange={setQuery}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+            }}
+          />
+          <Checkbox
+            className="min-h-10 px-2"
+            isSelected={selectedOnly}
+            onChange={setSelectedOnly}
+            isDisabled={!selectedOnly && shareCount === 0}
+          >
+            <Trans>Selected only ({shareCount})</Trans>
+          </Checkbox>
+        </div>
+      ) : null}
+
+      {showFilters && visibleParticipants.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-4">
+          <output className="text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>No matching participants</Trans>
+          </output>
+          <Button
+            color="neutral"
+            className="w-auto px-4 text-sm"
+            onPress={() => {
+              setQuery("");
+              setSelectedOnly(false);
+            }}
+          >
+            <Trans>Clear filters</Trans>
+          </Button>
+        </div>
+      ) : null}
+
       <div className="space-y-2">
-        {participants.map((participant) => (
+        {visibleParticipants.map((participant) => (
           <ParticipantItem
             key={participant.id}
             participant={participant}
@@ -583,7 +653,7 @@ interface ParticipantItemProps {
   calculatorAttachmentPhotoIds: MediaFile["id"][];
   onCloseCalculator?: () => void;
   onOpenCalculator?: (calculatorId: string) => void;
-  onSharesChange: (shares: ExpenseEditorShares) => void;
+  onSharesChange: (shares: Updater<ExpenseEditorShares>) => void;
 }
 
 function ParticipantItem({
@@ -792,6 +862,17 @@ function ParticipantItem({
             onCloseCalculator={onCloseCalculator}
             onOpenCalculator={onOpenCalculator}
             onChange={onExactAmountChange}
+            onRevert={() => {
+              // Restore the original split type and weight as well as its displayed amount.
+              onSharesChange((current) =>
+                current[participant.id] === participantShare
+                  ? current
+                  : {
+                      ...current,
+                      [participant.id]: participantShare,
+                    },
+              );
+            }}
             aria-label={t({ message: `Amount for ${participantName}` })}
           />
         </div>
@@ -801,6 +882,7 @@ function ParticipantItem({
 }
 
 interface ParticipantSplitAmountFieldProps {
+  onRevert: () => void;
   amount: number;
   shares: ExpenseEditorShares;
   participantId: ExpenseUser;
@@ -813,6 +895,7 @@ interface ParticipantSplitAmountFieldProps {
 }
 
 function ParticipantSplitAmountField({
+  onRevert,
   amount,
   shares,
   participantId,
@@ -829,6 +912,7 @@ function ParticipantSplitAmountField({
   return (
     <CurrencyField
       calculatorId={`share-${participantId}`}
+      onRevert={onRevert}
       calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
       activeCalculatorId={activeCalculatorId}
       onCloseCalculator={onCloseCalculator}

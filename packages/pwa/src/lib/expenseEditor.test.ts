@@ -129,7 +129,7 @@ describe("expense editor validation status", () => {
     ).toMatchObject({ issues: [], status: "incomplete" });
   });
 
-  test("is incomplete when required values are missing", () => {
+  test("does not prompt for participants while other required details are missing", () => {
     expect(
       getExpenseEditorValidationResult(
         {
@@ -140,11 +140,11 @@ describe("expense editor validation status", () => {
         },
         { isDirty: true, mode: "create" },
       ),
-    ).toMatchObject({ issues: [], status: "incomplete" });
+    ).toStrictEqual({ issues: [], status: "incomplete" });
   });
 
   test.each(["create", "edit"] as const)(
-    "blocks %s submission when no participants are selected",
+    "identifies the missing participant selection on %s submission",
     (mode) => {
       expect(
         getExpenseEditorValidationResult(
@@ -154,7 +154,7 @@ describe("expense editor validation status", () => {
           },
           { isDirty: true, mode },
         ),
-      ).toMatchObject({ issues: [], status: "incomplete" });
+      ).toStrictEqual({ issues: [], status: "incomplete", missingField: "shares" });
     },
   );
 

@@ -239,6 +239,62 @@ test.describe("Expense calculator", () => {
     await expect(calculator).not.toBeVisible();
   });
 
+  test("keeps division by zero editable through Enter, Equals, outside click and Save", async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await navigateToAddExpense({ harness });
+    const title = page.getByLabel("Title", { exact: true });
+    const amount = page.getByLabel("Amount", { exact: true });
+    const calculator = page.getByRole("application", { name: "Calculator" });
+    const error = calculator.getByRole("alert");
+
+    await title.fill("Dinner");
+    await page.getByRole("checkbox", { name: "Include all", exact: true }).press("Space");
+    await enterCalculatorValue(amount, "42");
+    await amount.click();
+    await expect(calculator).toBeVisible();
+    await page.keyboard.type("10/0");
+    await page.keyboard.press("Enter");
+    await expect(error).toHaveText("Invalid calculation");
+    await calculator.getByRole("button", { name: "Calculate result" }).click();
+    await expect(error).toBeVisible();
+    await title.click();
+    await expect(error).toBeVisible();
+    await page.getByRole("button", { name: "Save", exact: true }).press("Enter");
+    await expect(error).toBeVisible();
+    await expect(amount).toHaveValue("42");
+
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("2");
+    await expect(error).toBeHidden();
+    await calculator.getByRole("button", { name: "Calculate result" }).click();
+    await expect(calculator).toBeHidden();
+    await expect(amount).toHaveValue("5");
+  });
+
+  test("keeps incomplete arithmetic open on mobile and cancels back to the original amount", async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await navigateToAddExpense({ harness });
+    const amount = page.getByLabel("Amount", { exact: true });
+    const calculator = page.getByRole("application", { name: "Calculator" });
+
+    await enterCalculatorValue(amount, "42");
+    await amount.click();
+    await expect(calculator).toBeVisible();
+    await page.keyboard.type("10+");
+    await calculator.getByRole("button", { name: "Calculate result" }).click();
+    await expect(calculator.getByRole("alert")).toHaveText("Invalid calculation");
+    await calculator.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(calculator).toBeHidden();
+    await expect(page).toHaveURL(/\/add$/);
+    await expect(amount).toHaveValue("42");
+  });
+
   test("applies an operator to a selected existing amount", async ({ harness, page }) => {
     await page.setViewportSize({ width: 1280, height: 633 });
     await navigateToAddExpense({ harness });
@@ -576,6 +632,15 @@ test.describe("Expense calculator", () => {
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/add$/);
 
+    await expect(blairSharesField).toBeVisible();
+    await expect(blairAmountField).toHaveValue("90");
+
+    await blairAmountField.click();
+    await expect(page).toHaveURL(/calculator=share-participant-blair/);
+    await page.keyboard.type("10/0");
+    await expect(page.getByRole("alert").filter({ hasText: "Invalid calculation" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/add$/);
     await expect(blairSharesField).toBeVisible();
     await expect(blairAmountField).toHaveValue("90");
   });
@@ -1122,7 +1187,7 @@ test.describe("Expense calculator", () => {
     await page.keyboard.type("12,5");
     await expect(amountField).toHaveValue("12.5");
 
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/add$/);
 
     await amountField.click();
@@ -1132,9 +1197,14 @@ test.describe("Expense calculator", () => {
     await expect(amountField).toHaveValue("18");
 
     await page.keyboard.press("Backspace");
-    await expect(amountField).toHaveValue("15");
+    await expect(amountField).toHaveValue("12.5");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "Invalid calculation" })).toBeVisible();
 
+    await page.keyboard.press("2");
+    await expect(amountField).toHaveValue("18");
     await page.keyboard.press("Escape");
+    await expect(amountField).toHaveValue("12.5");
     await expect(page).toHaveURL(/\/add$/);
   });
 
