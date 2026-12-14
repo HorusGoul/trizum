@@ -34,6 +34,7 @@ describe("toPartyParticipantRecord", () => {
 
     const defaultValues: PartyParticipantsFormValues = {
       participants: Object.values(handle.doc().participants),
+      friends: [{ id: "empty", name: "" }],
     };
 
     const form = new FormApi({ defaultValues });
@@ -42,8 +43,14 @@ describe("toPartyParticipantRecord", () => {
     try {
       form.setFieldValue("participants[0].name", "Renamed Alice");
       form.setFieldValue("participants[1].isArchived", true);
-      form.pushFieldValue("participants", { id: "charlie", name: "Charlie", __isNew: true });
-      const participants = toPartyParticipantRecord(form.state.values.participants);
+      form.setFieldValue("friends", [
+        { id: "charlie", name: " Charlie " },
+        { id: "empty", name: "" },
+      ]);
+
+      const { added } = getParticipantChanges(defaultValues.participants, form.state.values);
+      const participants = toPartyParticipantRecord([...form.state.values.participants, ...added]);
+
       handle.change((doc) => {
         doc.participants = participants;
       });
@@ -53,27 +60,11 @@ describe("toPartyParticipantRecord", () => {
       expect(Object.hasOwn(saved.alice!, "paymentMethods")).toBe(paymentMethods !== undefined);
       expect(saved.bob).toEqual({ id: "bob", name: "Bob", isArchived: true });
       expect(saved.charlie).toEqual({ id: "charlie", name: "Charlie" });
+      expect(saved.empty).toBeUndefined();
     } finally {
       unmount();
       await repo.shutdown();
     }
-  });
-
-  test("removes form-only metadata from new participants", () => {
-    const result = toPartyParticipantRecord([
-      {
-        id: "new-participant",
-        name: "New participant",
-        __isNew: true,
-      },
-    ]);
-
-    expect(result).toEqual({
-      "new-participant": {
-        id: "new-participant",
-        name: "New participant",
-      },
-    });
   });
 
   test("preserves existing participant details", () => {
@@ -128,6 +119,7 @@ describe("getParticipantChanges", () => {
       // Replica A opens the participants form, then the user renames Alice.
       const defaultValues: PartyParticipantsFormValues = {
         participants: Object.values(handle.doc().participants),
+        friends: [{ id: "empty", name: "" }],
       };
 
       const form = new FormApi({ defaultValues });
@@ -142,12 +134,20 @@ describe("getParticipantChanges", () => {
       handle.merge(otherHandle);
 
       form.setFieldValue("participants[0].name", "Alicia");
-      form.pushFieldValue("participants", { id: "carol", name: "Carol", __isNew: true });
+      form.setFieldValue("friends", [
+        { id: "carol", name: " Carol " },
+        { id: "blank", name: "  " },
+        { id: "dan", name: "Dan" },
+        { id: "empty", name: "" },
+      ]);
 
-      const changes = getParticipantChanges(baseline, form.state.values.participants);
+      const changes = getParticipantChanges(baseline, form.state.values);
 
       expect(changes).toEqual({
-        added: [{ id: "carol", name: "Carol" }],
+        added: [
+          { id: "carol", name: "Carol" },
+          { id: "dan", name: "Dan" },
+        ],
         updated: { alice: { name: "Alicia" } },
       });
 
@@ -165,6 +165,7 @@ describe("getParticipantChanges", () => {
           alice: { id: "alice", name: "Alicia" },
           bob: { id: "bob", name: "Robert", isArchived: true },
           carol: { id: "carol", name: "Carol" },
+          dan: { id: "dan", name: "Dan" },
         });
       }
 
@@ -181,10 +182,13 @@ describe("getParticipantChanges", () => {
           { id: "alice", name: "Alice", isArchived: true },
           { id: "bob", name: "Bob" },
         ],
-        [
-          { id: "alice", name: "Alice" },
-          { id: "bob", name: "Bob" },
-        ],
+        {
+          participants: [
+            { id: "alice", name: "Alice" },
+            { id: "bob", name: "Bob" },
+          ],
+          friends: [{ id: "empty", name: "" }],
+        },
       ),
     ).toEqual({ added: [], updated: { alice: { isArchived: false } } });
   });
@@ -207,6 +211,7 @@ describe("getParticipantChanges", () => {
 
       const toFormValues = (): PartyParticipantsFormValues => ({
         participants: Object.values(handle.doc().participants),
+        friends: [{ id: "empty", name: "" }],
       });
 
       const form = new FormApi({ defaultValues: toFormValues() });
@@ -230,10 +235,10 @@ describe("getParticipantChanges", () => {
 
       // Updates synced after the user started editing no longer move the baseline.
       form.update({
-        defaultValues: { participants: [{ id: "bob", name: "Roberto" }] },
+        defaultValues: { participants: [{ id: "bob", name: "Roberto" }], friends: [] },
       });
 
-      const changes = getParticipantChanges(baseline, form.state.values.participants);
+      const changes = getParticipantChanges(baseline, form.state.values);
 
       expect(changes).toEqual({ added: [], updated: { bob: { name: "Bob" } } });
 
@@ -271,7 +276,7 @@ describe("getParticipantChanges", () => {
       });
 
       const form = new FormApi({
-        defaultValues: { participants: Object.values(handle.doc().participants) },
+        defaultValues: { participants: Object.values(handle.doc().participants), friends: [] },
       });
 
       const unmount = form.mount();
@@ -287,7 +292,7 @@ describe("getParticipantChanges", () => {
       await createPartyHelperFactory({ recalculateBalances: async () => true })(
         repo,
         handle,
-      ).updateParticipants(getParticipantChanges(baseline, form.state.values.participants));
+      ).updateParticipants(getParticipantChanges(baseline, form.state.values));
 
       expect(handle.doc().participants).toEqual({ alice: { id: "alice", name: "Alice" } });
 

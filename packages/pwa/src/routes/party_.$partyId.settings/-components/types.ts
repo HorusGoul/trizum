@@ -1,3 +1,4 @@
+import type { DraftFriend } from "#src/components/FriendRows.tsx";
 import type { PartyParticipant } from "#src/models/party.js";
 
 export interface PartyDetailsFormValues {
@@ -7,9 +8,6 @@ export interface PartyDetailsFormValues {
 }
 
 export interface PartyParticipantsFormValues {
-  participants: (PartyParticipant | (PartyParticipant & { __isNew: true }))[];
-}
-
-export interface AddPartyParticipantFormValues {
-  newParticipantName: string;
+  participants: PartyParticipant[];
+  friends: DraftFriend[];
 }

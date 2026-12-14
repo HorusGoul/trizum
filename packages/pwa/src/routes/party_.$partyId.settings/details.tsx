@@ -113,7 +113,7 @@ function PartyDetailsSettings() {
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
             <fieldset disabled={isSubmitting} className="contents">
-              <PartySettingsDetailsFields form={form} />
+              <PartySettingsDetailsFields form={form} currency={party.currency} />
             </fieldset>
           )}
         </form.Subscribe>
