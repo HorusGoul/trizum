@@ -1,5 +1,5 @@
+import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
-import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
 import { expenseEditorSearchSchema } from "#src/lib/routerSearch.ts";
 import { getFailureMessage } from "#src/lib/failureMessage.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -12,19 +12,11 @@ import {
 import { RealtimeExpenseEditorPresence } from "#src/components/RealtimeExpenseEditorPresence.tsx";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { documentCache, useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
-import { convertToUnits } from "#src/lib/expenses.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { getLogger } from "#src/lib/log.ts";
-import { patchMutate } from "#src/lib/patchMutate.ts";
-import {
-  decodeExpenseId,
-  findExpenseById,
-  calculateExpenseHash,
-  type Expense,
-} from "#src/models/expense.ts";
+import { findExpenseById, calculateExpenseHash, type Expense } from "#src/models/expense.ts";
 import type { PartyExpenseChunk } from "#src/models/party.ts";
 import { type DocHandleChangePayload } from "@automerge/automerge-repo";
-import { diff, type DiffResult } from "@opentf/obj-diff";
 import { clone } from "@opentf/std";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
@@ -34,9 +26,10 @@ import { RouteMediaGallery } from "#src/components/RouteMediaGallery.tsx";
 import { useRouteCalculator } from "#src/components/useRouteCalculator.ts";
 import { useRouteMediaGallery } from "#src/components/useRouteMediaGallery.ts";
 import {
+  applyExpenseEditDraftChange,
+  createExpenseFromEditValues,
   getExpenseEditHash,
-  getExpenseEditValues,
-  getOrCreateExpenseEditCopy,
+  getExpenseEditSession,
 } from "./-expenseEditValues.ts";
 import { hasExpenseEditOpenedFromDetailState } from "./-expenseEditRouteState.ts";
 import { useAdvertising } from "#src/lib/advertising/AdvertisingContext.ts";
@@ -56,10 +49,12 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit"
   },
 
   async loader({ location, context, params: { expenseId, partyId } }) {
-    await guardParticipatingInParty(partyId, context, location);
+    const { party } = await guardParticipatingInParty(partyId, context, location);
 
-    const { chunkId } = decodeExpenseId(expenseId);
+    const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
     await documentCache.readAsync(context.repo, chunkId);
+
+    return { chunkId };
   },
 });
 
@@ -68,6 +63,7 @@ const logger = getLogger("routes", "EditExpense");
 function EditExpense() {
   const {
     expenseId,
+    chunkId,
     partyId,
     expense,
     onUpdateExpense,
@@ -115,35 +111,21 @@ function EditExpense() {
     throw new Error("Expense not found");
   }
 
-  const formValues = getExpenseEditValues(expense);
+  const savedExpense = expense;
+  const session = getExpenseEditSession(savedExpense);
+  const formValues = session.values;
+  const draftContributorIds = useRef(session.draftContributorIds);
   const photos = formValues.photos;
 
   const editorRef = useRef<ExpenseEditorRef>(null);
-  const currentHashRef = useRef<string | null>(null);
-
-  if (currentHashRef.current === null) {
-    // oxlint-disable-next-line react-doctor/no-ref-current-in-render -- Guarded deterministic initial dirty-state baseline; follow-up: https://github.com/HorusGoul/trizum/issues/508
-    currentHashRef.current = getExpenseEditHash(expense);
-  }
+  const currentHashRef = useRef(session.hash);
 
   const onChange = (
     previousValues: ExpenseEditorFormValues,
     currentValues: ExpenseEditorFormValues,
   ) => {
-    function createExpense(values: ExpenseEditorFormValues) {
-      return {
-        id: expenseId,
-        name: values.name,
-        paidAt: values.paidAt,
-        paidBy: { [values.paidBy]: convertToUnits(values.amount) },
-        ...getExpenseConversionFields(values),
-        shares: values.shares,
-        photos: values.photos,
-      };
-    }
-
-    const expense = createExpense(currentValues);
-    const hash = calculateExpenseHash(expense);
+    const updatedExpense = createExpenseFromEditValues(savedExpense, currentValues);
+    const hash = calculateExpenseHash(updatedExpense);
 
     if (hash === currentHashRef.current) {
       return;
@@ -151,38 +133,24 @@ function EditExpense() {
 
     currentHashRef.current = hash;
 
-    const patches = diff(createExpense(previousValues), expense);
-    onChangeExpense(patches);
+    onChangeExpense(previousValues, currentValues);
   };
 
   async function onSubmit(values: ExpenseEditorFormValues) {
     try {
-      // Create shares based on the form values
-      const shares: Expense["shares"] = {};
-
-      // Use the shares directly from the form
-      Object.entries(values.shares).forEach(([participantId, share]) => {
-        shares[participantId] = share;
-      });
-
       toast.loading(t`Updating expense...`, {
         id: "update-expense",
       });
 
-      const expense = {
-        id: expenseId,
-        name: values.name,
-        paidAt: values.paidAt,
-        paidBy: { [values.paidBy]: convertToUnits(values.amount) },
-        ...getExpenseConversionFields(values),
-        shares,
-        photos: values.photos,
-      };
+      const updatedExpense = createExpenseFromEditValues(savedExpense, values);
 
-      await onUpdateExpense({
-        ...expense,
-        __hash: calculateExpenseHash(expense),
-      });
+      await onUpdateExpense(
+        {
+          ...updatedExpense,
+          __hash: calculateExpenseHash(updatedExpense),
+        },
+        draftContributorIds.current,
+      );
 
       if (hasExpenseEditOpenedFromDetailState(currentLocation.state)) {
         router.history.go(-1);
@@ -213,12 +181,10 @@ function EditExpense() {
 
   useEffect(() => {
     return subscribeToExpenseChanges((updatedExpense) => {
-      const raw = clone(updatedExpense);
-
-      const currentHash = getExpenseEditHash(raw);
-      currentHashRef.current = currentHash;
-
-      editorRef.current?.setValues(getExpenseEditValues(raw));
+      const next = getExpenseEditSession(updatedExpense);
+      currentHashRef.current = next.hash;
+      draftContributorIds.current = next.draftContributorIds;
+      editorRef.current?.setValues(clone(next.values));
     });
   }, [subscribeToExpenseChanges]);
 
@@ -226,7 +192,7 @@ function EditExpense() {
 
   return (
     <>
-      <RealtimeExpenseEditorPresence expenseId={expenseId} />
+      <RealtimeExpenseEditorPresence expenseId={expenseId} chunkId={chunkId} />
       <ExpenseEditor
         mode="edit"
         title={t({ message: `Editing ${expenseName}` })}
@@ -253,9 +219,9 @@ function EditExpense() {
 
 function useExpense() {
   const { partyId, expenseId } = Route.useParams();
-  const { updateExpense } = useCurrentParty();
+  const { updateExpense, actorId } = useCurrentParty();
 
-  const { chunkId } = decodeExpenseId(expenseId);
+  const { chunkId } = Route.useLoaderData();
 
   const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId, {
     required: true,
@@ -263,26 +229,25 @@ function useExpense() {
 
   const [expense] = findExpenseById(chunk.expenses, expenseId);
 
-  async function onUpdateExpense(expense: Expense) {
-    const result = await updateExpense(expense);
+  async function onUpdateExpense(expense: Expense, draftContributorIds: string[]) {
+    const result = await updateExpense(expense, draftContributorIds);
     trackEvent("expense_updated");
 
     return result;
   }
 
-  function onChangeExpense(patches: DiffResult[]) {
-    handle.change((chunk) => {
-      const entry = chunk.expenses.find((e) => e.id === expenseId);
-
-      if (!entry) {
-        return;
-      }
-
-      const editCopy = getOrCreateExpenseEditCopy(entry);
-      patchMutate(editCopy, patches);
-      editCopy.__hash = calculateExpenseHash(editCopy);
-      entry.__editCopyLastUpdatedAt = new Date();
-    });
+  function onChangeExpense(
+    previousValues: ExpenseEditorFormValues,
+    currentValues: ExpenseEditorFormValues,
+  ) {
+    applyExpenseEditDraftChange(
+      handle,
+      expenseId,
+      previousValues,
+      currentValues,
+      new Date(),
+      actorId,
+    );
   }
 
   function subscribeToExpenseChanges(callback: (expense: Expense) => void) {
@@ -317,6 +282,7 @@ function useExpense() {
     partyId,
     expense,
     expenseId,
+    chunkId,
     isLoading: handle.inState(["loading"]),
     onChangeExpense,
     onUpdateExpense,

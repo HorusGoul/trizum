@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { PaymentMethodItem } from "./-components/PaymentMethodItem.tsx";
 import { getPaymentMethods } from "#src/lib/paymentMethods.ts";
 import { paymentMethodTypes } from "#src/models/paymentMethod.ts";
+import { createSettlementExpense } from "#src/models/expense.ts";
 import { CashItem } from "./-components/CashItem.js";
 
 interface PaySearchParams {
@@ -60,14 +61,15 @@ function RouteComponent() {
   const hasPaymentDetails = paymentMethodTypes.some((type) => methods[type]?.trim());
 
   function onMarkAsPaid() {
-    const expensePromise = addExpenseToParty({
-      name: t({ message: `Paid debt to ${toName}` }),
-      paidAt: new Date(),
-      paidBy: { [fromId]: amount },
-      isTransfer: true,
-      shares: { [toId]: { type: "divide", value: 1 } },
-      photos: [],
-    });
+    const expensePromise = addExpenseToParty(
+      createSettlementExpense({
+        name: t({ message: `Paid debt to ${toName}` }),
+        paidAt: new Date(),
+        fromId,
+        toId,
+        amount,
+      }),
+    );
 
     toast.promise(expensePromise, {
       loading: t`Marking expense as paid...`,

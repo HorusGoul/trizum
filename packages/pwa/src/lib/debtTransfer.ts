@@ -57,6 +57,7 @@ export function createDebtTransferExpenses({
       },
       photos: [],
       isTransfer: true,
+      transferKind: "cross-group-out",
     },
     destinationExpense: {
       name: destinationExpenseName,
@@ -72,6 +73,7 @@ export function createDebtTransferExpenses({
       },
       photos: [],
       isTransfer: true,
+      transferKind: "cross-group-in",
     },
   };
 }

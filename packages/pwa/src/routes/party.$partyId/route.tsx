@@ -1,3 +1,5 @@
+import { Button } from "@trizum/ui/Button";
+import { RowLink } from "@trizum/ui/RowLink";
 import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -17,7 +19,7 @@ import { BackButton } from "#src/components/BackButton.js";
 import { cn } from "@trizum/ui/utils";
 import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.js";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
+import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { Suspense, useEffect, useRef, type Key } from "react";
@@ -74,7 +76,15 @@ function PartyById() {
 
   const { removeParty } = usePartyList();
   const navigate = useNavigate();
-  const participant = useCurrentParticipant();
+
+  const {
+    currentParticipant: participant,
+    viewingParticipant,
+    isViewingAsOther,
+    personalMode,
+    setViewingPersonalMode,
+  } = useViewingParticipant();
+
   const balancesTabPanelRef = useRef<HTMLDivElement>(null);
   const [balancesSortedBy, setBalancesSortedBy] = useBalancesSortedBy();
   const wrappedEnabled = useFeatureFlag("wrapped2026");
@@ -134,9 +144,16 @@ function PartyById() {
     return <span>404 bruv</span>;
   }
 
-  const participantName = participant.name;
+  const participantName = viewingParticipant.name;
+  const myName = participant.name;
 
   function onTogglePersonalMode() {
+    if (isViewingAsOther) {
+      setViewingPersonalMode(!personalMode);
+
+      return;
+    }
+
     setParticipantDetails(participant.id, {
       personalMode: !participant.personalMode,
     });
@@ -228,7 +245,11 @@ function PartyById() {
                   </span>
 
                   <span className="mt-2 text-sm leading-none opacity-80">
-                    <Trans>Tap to change</Trans>
+                    {isViewingAsOther ? (
+                      <Trans>You are {myName} · Tap to switch</Trans>
+                    ) : (
+                      <Trans>Tap to change</Trans>
+                    )}
                   </span>
                 </div>
               </MenuItem>
@@ -242,15 +263,23 @@ function PartyById() {
                 />
                 <div className="mr-3 flex flex-col">
                   <span className="leading-none">
-                    <Trans>Personal mode</Trans>
+                    {isViewingAsOther ? (
+                      <Trans>Only {participantName}'s expenses</Trans>
+                    ) : (
+                      <Trans>Personal mode</Trans>
+                    )}
                   </span>
 
                   <span className="mt-2 text-sm leading-none opacity-80">
-                    <Trans>Only show your expenses</Trans>
+                    {isViewingAsOther ? (
+                      <Trans>Local filter only</Trans>
+                    ) : (
+                      <Trans>Only show your expenses</Trans>
+                    )}
                   </span>
                 </div>
                 <Switch
-                  isSelected={participant.personalMode ?? false}
+                  isSelected={personalMode}
                   onChange={onTogglePersonalMode}
                   isReadOnly={true}
                 />
@@ -295,6 +324,23 @@ function PartyById() {
                   </span>
                 </div>
               </MenuItem>
+              <MenuItem
+                href={{
+                  to: "/party/$partyId/timeline",
+                  params: { partyId },
+                }}
+              >
+                <Icon icon="lucide.history" width={20} height={20} className="mr-3 self-start" />
+                <div className="flex flex-col">
+                  <span className="leading-none">
+                    <Trans>Timeline</Trans>
+                  </span>
+
+                  <span className="mt-2 text-sm leading-none opacity-80">
+                    <Trans>See changes and restore expenses</Trans>
+                  </span>
+                </div>
+              </MenuItem>
 
               <MenuItem
                 href={{
@@ -331,6 +377,7 @@ function PartyById() {
         </MenuTrigger>
       </div>
 
+      {isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
       <div className="flex-1 overflow-y-hidden">
         <AnimatedTabs
           tabListClassName="px-4 container"
@@ -360,6 +407,49 @@ function PartyById() {
             },
           ]}
         />
+      </div>
+    </div>
+  );
+}
+
+function ViewingAsBanner({ partyId }: { partyId: string }) {
+  const { currentParticipant, viewingParticipant, clearViewingParticipant } =
+    useViewingParticipant();
+
+  const participantName = viewingParticipant.name;
+  const myName = currentParticipant.name;
+
+  return (
+    <div className="container mb-2.5 shrink-0 px-4">
+      <div className="surface flex items-center gap-2 rounded-full p-1.5">
+        <RowLink
+          href={{ to: "/party/$partyId/who", params: { partyId } }}
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 pr-2 pl-2.5"
+        >
+          <Icon
+            icon="lucide.eye"
+            aria-hidden="true"
+            className="text-accent-600 dark:text-accent-400 size-4 shrink-0"
+          />
+          <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>
+              Viewing as{" "}
+              <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
+                {participantName}
+              </strong>
+            </Trans>
+          </span>
+        </RowLink>
+        <Button
+          color="neutral"
+          size="xs"
+          className="w-auto max-w-[46%] shrink-0 font-semibold"
+          onPress={clearViewingParticipant}
+        >
+          <span className="truncate">
+            <Trans>Back to {myName}</Trans>
+          </span>
+        </Button>
       </div>
     </div>
   );

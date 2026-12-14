@@ -195,11 +195,32 @@ describe("Tricount migration client", () => {
         { ...migrationData.expenses[0], shares: { alice: { type: "unknown", value: 10 } } },
       ],
     },
+    {
+      ...migrationData,
+      expenses: [{ ...migrationData.expenses[0], isTransfer: true, transferKind: "unknown" }],
+    },
+    {
+      ...migrationData,
+      expenses: [{ ...migrationData.expenses[0], transferKind: "settlement" }],
+    },
+    {
+      ...migrationData,
+      expenses: [{ ...migrationData.expenses[0], isTransfer: false, transferKind: "settlement" }],
+    },
   ])("rejects malformed import payloads before creating local documents", async (body) => {
     const client = createClient(async () => Response.json(body));
     await expect(client.migration.importTricount("test-key")).rejects.toMatchObject({
       status: "invalid_response",
     });
+  });
+
+  test.each([
+    { ...migrationData.expenses[0], isTransfer: true },
+    { ...migrationData.expenses[0], isTransfer: true, transferKind: "settlement" as const },
+  ])("accepts valid transfer payloads %j", async (expense) => {
+    const payload: MigrationData = { ...migrationData, expenses: [expense] };
+    const client = createClient(async () => Response.json(payload));
+    await expect(client.migration.importTricount("test-key")).resolves.toEqual(payload);
   });
 
   test("rejects missing keys before fetching", async () => {

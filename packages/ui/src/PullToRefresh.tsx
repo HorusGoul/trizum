@@ -3,19 +3,20 @@ import {
   LazyMotion,
   animate,
   domAnimation,
+  spring,
   m as motion,
   useMotionValue,
   useTransform,
   useReducedMotion,
-  type AnimationPlaybackControls,
 } from "motion/react";
+import { animate as animateNative } from "motion/mini";
 import { Icon } from "./Icon.js";
 import { cn } from "./utils.js";
-import { cancelIdleCallback, requestIdleCallback } from "./requestIdleCallback.js";
 
 const refreshThreshold = 72;
 const pullRatio = 0.55;
 const refreshingIndicatorHeight = 64;
+const initialIndicatorScale = 0.85;
 
 const indicatorSpring = {
   type: "spring",
@@ -36,15 +37,21 @@ export function PullToRefresh({
   const rootRef = useRef<HTMLDivElement>(null);
   const refreshActionRef = useRef(refreshAction);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const pullAnimationRef = useRef<AnimationPlaybackControls | null>(null);
-  const finishRefreshIdleCallbackRef = useRef<number | null>(null);
-  const finishRefreshFrameRef = useRef<number | null>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const isRefreshingRef = useRef(false);
   const pullDistance = useMotionValue(0);
+  // A fast reversal can drive the cancellation spring past the resting edge.
+  const visibleDistance = useTransform(pullDistance, (value) => Math.max(0, value));
 
-  const indicatorScale = useTransform(pullDistance, [0, refreshThreshold], [0.85, 1], {
-    clamp: true,
-  });
+  const indicatorScale = useTransform(
+    pullDistance,
+    [0, refreshThreshold],
+    [initialIndicatorScale, 1],
+    {
+      clamp: true,
+    },
+  );
 
   const indicatorOpacity = useTransform(pullDistance, [0, 1], [0, 1], {
     clamp: true,
@@ -60,31 +67,8 @@ export function PullToRefresh({
     refreshActionRef.current = refreshAction;
   }, [refreshAction]);
 
-  function stopPullAnimation() {
-    pullAnimationRef.current?.stop();
-    pullAnimationRef.current = null;
-  }
-
-  function setPullDistance(value: number) {
-    stopPullAnimation();
-    pullDistance.set(value);
-  }
-
-  function animatePullDistance(value: number, onComplete?: () => void) {
-    stopPullAnimation();
-
-    const animation = animate(pullDistance, value, {
-      ...(reducedMotion ? { duration: 0.1 } : indicatorSpring),
-      onComplete: () => {
-        if (pullAnimationRef.current === animation) {
-          pullAnimationRef.current = null;
-        }
-
-        onComplete?.();
-      },
-    });
-
-    pullAnimationRef.current = animation;
+  function cancelPull() {
+    animate(pullDistance, 0, reducedMotion ? { duration: 0.1 } : indicatorSpring);
   }
 
   function isScrolledToTop() {
@@ -92,44 +76,49 @@ export function PullToRefresh({
   }
 
   async function refresh() {
-    if (isRefreshingRef.current) {
-      return;
-    }
+    const track = trackRef.current;
+
+    if (!track || isRefreshingRef.current) return;
 
     isRefreshingRef.current = true;
     setIsRefreshing(true);
-    animatePullDistance(refreshingIndicatorHeight);
 
-    await Promise.resolve()
-      .then(() => refreshActionRef.current())
-      .finally(scheduleRefreshFinish);
-  }
+    // Only a committed refresh locks out re-grabs. Hand its transform to the
+    // browser so a busy main thread can't stall the release spring.
+    const transition = reducedMotion ? { duration: 0.1 } : { ...indicatorSpring, type: spring };
+    const position = `translateY(${refreshingIndicatorHeight}px)`;
+    const distance = pullDistance.get();
 
-  function clearScheduledRefreshFinish() {
-    if (finishRefreshIdleCallbackRef.current !== null) {
-      cancelIdleCallback(finishRefreshIdleCallbackRef.current);
-      finishRefreshIdleCallbackRef.current = null;
+    try {
+      // Motion generates the easing for transform strings on a 0–100 scale.
+      const velocity = (pullDistance.getVelocity() * 100) / (refreshingIndicatorHeight - distance);
+
+      const settle = animateNative(
+        track,
+        { transform: [`translateY(${distance}px)`, position] },
+        { ...transition, velocity },
+      );
+
+      pullDistance.jump(refreshingIndicatorHeight);
+      await Promise.allSettled([
+        settle.finished,
+        Promise.resolve().then(() => refreshActionRef.current()),
+      ]);
+
+      if (trackRef.current === track && indicatorRef.current) {
+        animateNative(
+          indicatorRef.current,
+          { transform: [`scale(${indicatorScale.get()})`, `scale(${initialIndicatorScale})`] },
+          transition,
+        );
+        await animateNative(track, { transform: [position, "translateY(0px)"] }, transition)
+          .finished;
+      }
+    } finally {
+      pullDistance.jump(0);
+      isRefreshingRef.current = false;
+      setIsRefreshing(false);
     }
-
-    if (finishRefreshFrameRef.current !== null) {
-      cancelAnimationFrame(finishRefreshFrameRef.current);
-      finishRefreshFrameRef.current = null;
-    }
-  }
-
-  function scheduleRefreshFinish() {
-    clearScheduledRefreshFinish();
-
-    finishRefreshIdleCallbackRef.current = requestIdleCallback(() => {
-      finishRefreshIdleCallbackRef.current = null;
-      finishRefreshFrameRef.current = requestAnimationFrame(() => {
-        finishRefreshFrameRef.current = null;
-        animatePullDistance(0, () => {
-          isRefreshingRef.current = false;
-          setIsRefreshing(false);
-        });
-      });
-    });
   }
 
   function onTouchStart(event: TouchEvent) {
@@ -143,14 +132,14 @@ export function PullToRefresh({
       return;
     }
 
-    const currentDistance = pullDistance.get();
+    const currentDistance = Math.max(0, pullDistance.get());
 
     const rawDistance =
       currentDistance <= refreshThreshold
         ? currentDistance
         : refreshThreshold * Math.exp((currentDistance - refreshThreshold) / refreshThreshold);
 
-    stopPullAnimation();
+    pullDistance.stop();
     touchStartRef.current = { x: touch.clientX, y: touch.clientY - rawDistance / pullRatio };
   }
 
@@ -158,7 +147,7 @@ export function PullToRefresh({
     if (event.touches.length !== 1) {
       if (touchStartRef.current && !isRefreshingRef.current) {
         touchStartRef.current = null;
-        animatePullDistance(0);
+        cancelPull();
       }
 
       return;
@@ -176,20 +165,20 @@ export function PullToRefresh({
 
     if (Math.abs(xDistance) > Math.abs(yDistance)) {
       touchStartRef.current = null;
-      animatePullDistance(0);
+      cancelPull();
 
       return;
     }
 
     if (yDistance <= 0) {
-      setPullDistance(0);
+      pullDistance.set(0);
 
       return;
     }
 
     if (!isScrolledToTop()) {
       touchStartRef.current = null;
-      setPullDistance(0);
+      pullDistance.set(0);
 
       return;
     }
@@ -199,7 +188,7 @@ export function PullToRefresh({
     }
 
     const distance = yDistance * pullRatio;
-    setPullDistance(
+    pullDistance.set(
       distance <= refreshThreshold
         ? distance
         : refreshThreshold +
@@ -220,13 +209,13 @@ export function PullToRefresh({
       return;
     }
 
-    animatePullDistance(0);
+    cancelPull();
   }
 
   function onTouchCancel() {
     if (!touchStartRef.current || isRefreshingRef.current) return;
     touchStartRef.current = null;
-    animatePullDistance(0);
+    cancelPull();
   }
 
   useEffect(() => {
@@ -252,32 +241,39 @@ export function PullToRefresh({
 
   return (
     <LazyMotion features={domAnimation}>
-      <motion.div ref={rootRef} className="flex min-h-full flex-col">
+      <div ref={rootRef} className="min-h-full">
+        {/* Keep the touch target still. The scrollport reveals the indicator as the list moves. */}
         <motion.div
-          aria-hidden={true}
-          className="flex shrink-0 items-end justify-center overflow-hidden"
-          style={{ height: pullDistance }}
+          ref={trackRef}
+          className="relative flex flex-col"
+          style={{ y: visibleDistance }}
         >
-          <motion.div
-            className="surface-overlay shadow-raised mb-3 flex size-10 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
-            style={{
-              opacity: indicatorOpacity,
-              scale: indicatorScale,
-            }}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-full flex h-24 items-end justify-center overflow-hidden"
           >
-            <motion.span className="flex" style={{ rotate: isRefreshing ? 0 : iconRotate }}>
-              <Icon
-                icon={isRefreshing ? "lucide.loader-circle" : "lucide.refresh-cw"}
-                width={20}
-                height={20}
-                className={cn(isRefreshing && "animate-spin")}
-              />
-            </motion.span>
-          </motion.div>
-        </motion.div>
+            <motion.div
+              ref={indicatorRef}
+              className="surface-overlay shadow-raised mb-3 flex size-10 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
+              style={{
+                opacity: indicatorOpacity,
+                scale: indicatorScale,
+              }}
+            >
+              <motion.span className="flex" style={{ rotate: isRefreshing ? 0 : iconRotate }}>
+                <Icon
+                  icon={isRefreshing ? "lucide.loader-circle" : "lucide.refresh-cw"}
+                  width={20}
+                  height={20}
+                  className={cn(isRefreshing && "animate-spin")}
+                />
+              </motion.span>
+            </motion.div>
+          </div>
 
-        {children}
-      </motion.div>
+          {children}
+        </motion.div>
+      </div>
     </LazyMotion>
   );
 }

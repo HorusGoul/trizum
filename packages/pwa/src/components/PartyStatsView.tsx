@@ -1,3 +1,4 @@
+import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { endOfWeek, getLocalTimeZone, startOfWeek, today } from "@internationalized/date";
 import type { CalendarDate } from "@internationalized/date";
 import { t } from "@lingui/core/macro";
@@ -5,7 +6,6 @@ import { useLingui } from "@lingui/react";
 import { LazyMotion, domAnimation, m as motion, useReducedMotion } from "motion/react";
 import { Trans } from "@lingui/react/macro";
 import { CurrencyText } from "#src/components/CurrencyText.js";
-import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
 import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
 import { useCurrentParty } from "#src/hooks/useParty.js";
@@ -76,7 +76,6 @@ interface StatsPodiumEntry {
 
 interface StatsPodiumProps {
   currency: ComponentProps<typeof CurrencyText>["currency"];
-  currentParticipantId: PartyParticipant["id"];
   first?: StatsPodiumEntry;
   second?: StatsPodiumEntry;
   third?: StatsPodiumEntry;
@@ -86,7 +85,6 @@ interface StatsParticipantRowProps {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
   participant: PartyStatsParticipantStat;
-  currentParticipantId: PartyParticipant["id"];
   totalSpent: number;
   rank: number;
 }
@@ -166,7 +164,6 @@ export function PartyStatsView({ scrollElementRef }: PartyStatsViewProps) {
 
 function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
   const { party } = useCurrentParty();
-  const currentParticipant = useCurrentParticipant();
   const { i18n } = useLingui();
 
   const chunkDocuments = useMultipleSuspenseDocument<PartyExpenseChunk>(
@@ -361,7 +358,6 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
             {firstPlace || secondPlace || thirdPlace ? (
               <StatsPodium
                 currency={party.currency}
-                currentParticipantId={currentParticipant.id}
                 first={firstPlace}
                 second={secondPlace}
                 third={thirdPlace}
@@ -375,7 +371,6 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
                     avatarId={party.participants[participant.participantId]?.avatarId}
                     key={participant.participantId}
                     currency={party.currency}
-                    currentParticipantId={currentParticipant.id}
                     participant={participant}
                     rank={index + 4}
                     totalSpent={stats.totalSpent}
@@ -544,7 +539,7 @@ function StatsSummaryCard({
   );
 }
 
-function StatsPodium({ currency, currentParticipantId, first, second, third }: StatsPodiumProps) {
+function StatsPodium({ currency, first, second, third }: StatsPodiumProps) {
   return (
     <div className="surface rounded-3xl p-4">
       <div className="grid grid-cols-3 items-end gap-3">
@@ -553,7 +548,6 @@ function StatsPodium({ currency, currentParticipantId, first, second, third }: S
             key={second.participant.participantId}
             avatarId={second.avatarId}
             currency={currency}
-            currentParticipantId={currentParticipantId}
             entry={second}
           />
         ) : (
@@ -565,7 +559,6 @@ function StatsPodium({ currency, currentParticipantId, first, second, third }: S
             key={first.participant.participantId}
             avatarId={first.avatarId}
             currency={currency}
-            currentParticipantId={currentParticipantId}
             entry={first}
           />
         ) : (
@@ -577,7 +570,6 @@ function StatsPodium({ currency, currentParticipantId, first, second, third }: S
             key={third.participant.participantId}
             avatarId={third.avatarId}
             currency={currency}
-            currentParticipantId={currentParticipantId}
             entry={third}
           />
         ) : (
@@ -591,12 +583,10 @@ function StatsPodium({ currency, currentParticipantId, first, second, third }: S
 function FirstPlacePodiumColumn({
   avatarId,
   currency,
-  currentParticipantId,
   entry,
 }: {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
-  currentParticipantId: PartyParticipant["id"];
   entry: StatsPodiumEntry;
 }) {
   return (
@@ -605,7 +595,6 @@ function FirstPlacePodiumColumn({
       avatarClassName="h-16 w-16 text-base ring-yellow-400/60 dark:ring-yellow-400/50"
       avatarId={avatarId}
       currency={currency}
-      currentParticipantId={currentParticipantId}
       entry={entry}
       iconName="lucide.trophy"
       nameClassName="text-xl"
@@ -618,12 +607,10 @@ function FirstPlacePodiumColumn({
 function SecondPlacePodiumColumn({
   avatarId,
   currency,
-  currentParticipantId,
   entry,
 }: {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
-  currentParticipantId: PartyParticipant["id"];
   entry: StatsPodiumEntry;
 }) {
   return (
@@ -632,7 +619,6 @@ function SecondPlacePodiumColumn({
       avatarClassName="h-14 w-14 text-sm ring-neutral-100 dark:ring-neutral-800"
       avatarId={avatarId}
       currency={currency}
-      currentParticipantId={currentParticipantId}
       entry={entry}
       iconName="lucide.scale"
       nameClassName="text-lg"
@@ -645,12 +631,10 @@ function SecondPlacePodiumColumn({
 function ThirdPlacePodiumColumn({
   avatarId,
   currency,
-  currentParticipantId,
   entry,
 }: {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
-  currentParticipantId: PartyParticipant["id"];
   entry: StatsPodiumEntry;
 }) {
   return (
@@ -659,7 +643,6 @@ function ThirdPlacePodiumColumn({
       avatarClassName="h-14 w-14 text-sm ring-neutral-100 dark:ring-neutral-800"
       avatarId={avatarId}
       currency={currency}
-      currentParticipantId={currentParticipantId}
       entry={entry}
       iconName="lucide.scale"
       nameClassName="text-lg"
@@ -672,7 +655,6 @@ function ThirdPlacePodiumColumn({
 function StatsPodiumColumnShell({
   avatarId,
   currency,
-  currentParticipantId,
   entry,
   amountClassName,
   avatarClassName,
@@ -683,7 +665,6 @@ function StatsPodiumColumnShell({
 }: {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
-  currentParticipantId: PartyParticipant["id"];
   entry: StatsPodiumEntry;
   amountClassName: string;
   avatarClassName: string;
@@ -693,7 +674,6 @@ function StatsPodiumColumnShell({
   rankClassName: string;
 }) {
   const { participant, rank, shareOfTotal } = entry;
-  const isCurrentParticipant = participant.participantId === currentParticipantId;
   const nameSizeClassName = getRankingNameClassName(participant.name, "podium");
 
   const amountSizeClassName = getRankingAmountClassName(
@@ -715,7 +695,10 @@ function StatsPodiumColumnShell({
       <StatsParticipantAvatar
         avatarId={avatarId}
         badge={
-          isCurrentParticipant ? <StatsAvatarBadge tone="accent">{t`Me`}</StatsAvatarBadge> : null
+          <ParticipantBadge
+            participantId={participant.participantId}
+            className="ring-2 ring-white dark:ring-neutral-900"
+          />
         }
         className={cn("relative z-10 mt-3 ring-4 ring-inset", avatarClassName)}
         name={participant.name}
@@ -762,11 +745,9 @@ function StatsParticipantRow({
   avatarId,
   currency,
   participant,
-  currentParticipantId,
   totalSpent,
   rank,
 }: StatsParticipantRowProps) {
-  const isCurrentParticipant = participant.participantId === currentParticipantId;
   const nameSizeClassName = getRankingNameClassName(participant.name, "list");
   const amountSizeClassName = getRankingAmountClassName(participant.totalSpent, "list");
 
@@ -793,11 +774,7 @@ function StatsParticipantRow({
                   {participant.name}
                 </span>
 
-                {isCurrentParticipant ? (
-                  <span className="bg-accent-500 text-accent-50 rounded-full px-2 py-1 text-[11px] font-semibold tracking-wide uppercase">
-                    {t`Me`}
-                  </span>
-                ) : null}
+                <ParticipantBadge participantId={participant.participantId} />
               </div>
 
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
@@ -868,20 +845,12 @@ function StatsParticipantAvatarImage({
   return <Avatar className={className} name={name} url={url} />;
 }
 
-function StatsAvatarBadge({
-  children,
-  tone = "default",
-}: {
-  children: ReactNode;
-  tone?: "accent" | "default";
-}) {
+function StatsAvatarBadge({ children }: { children: ReactNode }) {
   return (
     <span
       className={cn(
         "inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] ring-2 ring-white dark:ring-neutral-900",
-        tone === "accent"
-          ? "bg-accent-500 text-accent-50"
-          : "bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950",
+        "bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950",
       )}
     >
       {children}

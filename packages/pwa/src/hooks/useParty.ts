@@ -1,10 +1,27 @@
+import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
+import { watchRestores } from "#src/lib/restoreConflicts.ts";
+import {
+  appendTimeline,
+  expenseSummary,
+  expenseCreated,
+  expenseDeleted,
+  expenseUpdate,
+  partyChanges,
+  restoreSnapshot,
+  retractTimelineEntry,
+  type ExpenseSnapshot,
+  type TimelineEvent,
+} from "#src/models/timeline.ts";
+import { usePartyListDocument } from "./usePartyList.ts";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import {
+  assertValidExpenseTransferFields,
   createExpenseId,
+  findExpenseById,
   calculateExpenseHash,
   type Expense,
-  decodeExpenseId,
   applyExpenseDiff,
+  omitUndefinedTransferFields,
 } from "#src/models/expense.js";
 import type {
   Party,
@@ -45,7 +62,13 @@ export function useParty(partyId: string) {
 
   const repo = useRepo();
 
-  const helpers = getPartyHelpers(repo, handle);
+  const { partyList } = usePartyListDocument();
+  const actorId = partyList.participantInParties?.[party.id];
+
+  const helpers = getPartyHelpers(repo, handle, {
+    actorId,
+    memberships: partyList.participantInParties,
+  });
 
   async function __dev_createTestExpenses() {
     const promptAnswer = window.prompt("How many test expenses to create?");
@@ -92,6 +115,7 @@ export function useParty(partyId: string) {
   return {
     party,
     partyId,
+    actorId,
     isLoading: handle.inState(["loading"]),
     ...helpers,
     dev: {
@@ -134,7 +158,19 @@ export function createPartyHelperFactory(
     recover: () => false,
   });
 
-  function getPartyHelpers(repo: Repo, handle: DocHandle<Party>) {
+  function getPartyHelpers(
+    repo: Repo,
+    handle: DocHandle<Party>,
+    {
+      actorId,
+      memberships,
+      skipTimeline = false,
+    }: { actorId?: string; memberships?: Record<DocumentId, string>; skipTimeline?: boolean } = {},
+  ) {
+    function record(event: TimelineEvent) {
+      if (!skipTimeline) return appendTimeline(repo, handle, event, actorId);
+    }
+
     async function recalculateBalances() {
       return recalculatePartyBalances(handle.documentId);
     }
@@ -144,11 +180,16 @@ export function createPartyHelperFactory(
     }
 
     async function updateDetails(values: Pick<Party, "name" | "symbol" | "description">) {
+      const changes = partyChanges(handle.doc(), values);
       handle.change((doc) => {
         doc.name = values.name;
-        doc.symbol = values.symbol;
+
+        if (values.symbol === undefined) delete doc.symbol;
+        else doc.symbol = values.symbol;
         doc.description = values.description;
       });
+
+      if (Object.keys(changes).length) await record({ type: "party.updated", changes });
       await repo.flush([handle.documentId]);
     }
 
@@ -164,7 +205,8 @@ export function createPartyHelperFactory(
      * Participants left out are never touched or removed, and profile details such as phone or
      * payment methods are never written back from a stale copy.
      */
-    function updateParticipants({ added = [], updated = {} }: PartyParticipantsUpdate) {
+    async function updateParticipants({ added = [], updated = {} }: PartyParticipantsUpdate) {
+      const events: TimelineEvent[] = [];
       handle.change((doc) => {
         for (const participant of added) {
           // Someone with this ID is already there, for example from an earlier save.
@@ -183,6 +225,11 @@ export function createPartyHelperFactory(
           }
 
           doc.participants[participant.id] = inserted;
+          events.push({
+            type: "participant.added",
+            participantId: participant.id,
+            name: participant.name,
+          });
         }
 
         for (const [id, change] of Object.entries(updated)) {
@@ -191,10 +238,23 @@ export function createPartyHelperFactory(
           if (!current) continue;
 
           if (change.name !== undefined && current.name !== change.name) {
+            events.push({
+              type: "participant.renamed",
+              participantId: id,
+              name: change.name,
+              previousName: current.name,
+            });
             current.name = change.name;
           }
 
           if ("isArchived" in change) {
+            if (Boolean(change.isArchived) !== Boolean(current.isArchived))
+              events.push({
+                type: change.isArchived ? "participant.archived" : "participant.unarchived",
+                participantId: id,
+                name: current.name,
+              });
+
             if (change.isArchived) {
               if (current.isArchived !== true) current.isArchived = true;
             } else if (current.isArchived !== undefined) {
@@ -203,6 +263,8 @@ export function createPartyHelperFactory(
           }
         }
       });
+
+      for (const event of events) await record(event);
     }
 
     function setParticipantDetails(
@@ -387,6 +449,8 @@ export function createPartyHelperFactory(
       expense: Omit<Expense, "id" | "__hash">,
       options: AddExpenseToPartyOptions = {},
     ): Promise<Expense> {
+      const normalizedExpense = omitUndefinedTransferFields(expense);
+      assertValidExpenseTransferFields(normalizedExpense);
       const party = handle.doc();
 
       if (!party) {
@@ -422,7 +486,7 @@ export function createPartyHelperFactory(
       }
 
       const expenseWithId = {
-        ...expense,
+        ...normalizedExpense,
         id: createExpenseId(lastChunkRef.chunkId, options.idTimestamp),
       };
 
@@ -451,31 +515,31 @@ export function createPartyHelperFactory(
 
       scheduleRecalculateBalances();
 
+      await record(expenseCreated(expenseWithHash));
+
       return expenseWithHash;
     }
 
-    async function updateExpense(expense: Expense) {
+    async function updateExpense(expense: Expense, draftContributorIds: string[] = []) {
+      assertValidExpenseTransferFields(expense);
+
       const party = handle.doc();
 
       if (!party) {
         throw new Error("Party not found, this should not happen");
       }
 
-      const { chunkId } = decodeExpenseId(expense.id);
-
-      const chunkRef = party.chunkRefs.find((chunk) => chunk.chunkId === chunkId);
-
-      if (!chunkRef) {
-        throw new Error("Chunk not found, this should not happen");
-      }
-
-      const chunkHandle = await repo.find<PartyExpenseChunk>(chunkRef.chunkId);
+      const chunkId = await resolveExpenseChunkId(repo, party, expense.id);
+      const chunkHandle = await repo.find<PartyExpenseChunk>(chunkId);
       const chunk = chunkHandle.doc();
 
       if (!chunk) {
         throw new Error("Chunk not found, this should not happen");
       }
 
+      const [previous] = findExpenseById(chunk.expenses, expense.id);
+
+      const event = previous && expenseUpdate(previous, expense, actorId, draftContributorIds);
       chunkHandle.change((doc) => {
         const expenseEntry = doc.expenses.find((e) => e.id === expense.id);
 
@@ -487,9 +551,12 @@ export function createPartyHelperFactory(
 
         delete expenseEntry.__editCopy;
         delete expenseEntry.__editCopyLastUpdatedAt;
+        delete expenseEntry.__editCopyContributors;
       });
 
       scheduleRecalculateBalances();
+
+      if (event) await record(event);
     }
 
     async function removeExpense(expenseId: Expense["id"]) {
@@ -499,32 +566,68 @@ export function createPartyHelperFactory(
         throw new Error("Party not found, this should not happen");
       }
 
-      const { chunkId } = decodeExpenseId(expenseId);
-
-      const chunkRef = party.chunkRefs.find((chunk) => chunk.chunkId === chunkId);
-
-      if (!chunkRef) {
-        throw new Error("Chunk not found, this should not happen");
-      }
-
-      const chunkHandle = await repo.find<PartyExpenseChunk>(chunkRef.chunkId);
+      const chunkId = await resolveExpenseChunkId(repo, party, expenseId);
+      const chunkHandle = await repo.find<PartyExpenseChunk>(chunkId);
       const chunk = chunkHandle.doc();
 
       if (!chunk) {
         throw new Error("Chunk not found, this should not happen");
       }
 
-      chunkHandle.change((doc) => {
-        const expenseIndex = doc.expenses.findIndex((e) => e.id === expenseId);
+      const [previous] = findExpenseById(chunk.expenses, expenseId);
 
-        if (expenseIndex === -1) {
-          throw new Error("Expense not found, this should not happen");
+      if (previous?.id !== expenseId) return false;
+
+      const history = await record(expenseDeleted(previous));
+      let removed = false;
+
+      try {
+        if (history) await repo.flush([history.chunk.documentId, handle.documentId]);
+
+        // Writable proxies can enumerate split keys differently from immutable snapshots.
+        const [current, index] = findExpenseById(chunkHandle.doc().expenses, expenseId);
+
+        if (current?.id !== expenseId) return false;
+
+        if (calculateExpenseHash(current) !== calculateExpenseHash(previous))
+          throw new Error("Expense changed during deletion");
+
+        chunkHandle.change((doc) => {
+          deleteAt(doc.expenses, index);
+        });
+        removed = true;
+      } finally {
+        if (!removed && history) {
+          history.chunk.change((doc) => retractTimelineEntry(doc, history.entry.id));
+          await repo.flush([history.chunk.documentId]);
         }
-
-        deleteAt(doc.expenses, expenseIndex);
-      });
+      }
 
       scheduleRecalculateBalances();
+
+      return true;
+    }
+
+    async function restoreExpense(
+      snapshot: ExpenseSnapshot,
+      options: { actorId?: string; deletedEventId?: string } = {},
+    ) {
+      const chunkId = await resolveExpenseChunkId(repo, handle.doc(), snapshot.id);
+      const chunk = await repo.find<PartyExpenseChunk>(chunkId);
+      watchRestores(chunk, scheduleRecalculateBalances);
+
+      if (!restoreSnapshot(chunk, snapshot)) return false;
+      scheduleRecalculateBalances();
+      await appendTimeline(
+        repo,
+        handle,
+        {
+          type: "expense.restored",
+          ...expenseSummary(snapshot),
+          ...(options.deletedEventId && { restoredFromEventId: options.deletedEventId }),
+        },
+        options.actorId ?? actorId,
+      );
 
       return true;
     }
@@ -587,7 +690,9 @@ export function createPartyHelperFactory(
         throw new Error("Destination creditor not found");
       }
 
-      const destinationHelpers = getPartyHelpers(repo, destinationHandle);
+      const destinationHelpers = getPartyHelpers(repo, destinationHandle, {
+        actorId: memberships?.[destinationPartyId],
+      });
 
       const { originExpense, destinationExpense } = createDebtTransferExpenses({
         amount,
@@ -637,6 +742,7 @@ export function createPartyHelperFactory(
       transferDebtToParty,
       updateExpense,
       removeExpense,
+      restoreExpense,
       recalculateBalances,
     };
   }

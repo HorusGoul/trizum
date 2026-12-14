@@ -1,3 +1,5 @@
+import { partyChanges, type TimelineEvent } from "../../src/models/timeline";
+import { recordTimeline } from "./timeline";
 import { UnconfirmedDocumentWriteError } from "../automergeDocuments";
 import { MCP_HANDOFF_CAMPAIGN } from "@trizum/analytics";
 import { createAiInviteUrl } from "../../src/lib/aiInvite";
@@ -142,6 +144,11 @@ export class WorkerPartyService implements PartyService {
       // Add individual entries so concurrent additions preserve every existing participant.
       for (const person of participants) doc.participants[person.id] = person;
     });
+    await recordTimeline(
+      this.documents,
+      party,
+      participants.map(({ id, name }) => ({ type: "participant.added", participantId: id, name })),
+    );
 
     return this.getParty(party.id);
   }
@@ -170,19 +177,27 @@ export class WorkerPartyService implements PartyService {
 
   async updateParty(input: UpdatePartyInput) {
     const party = await this.readParty(input.partyId);
+    let changes: ReturnType<typeof partyChanges> = {};
     await this.documents.change<Party>(party.id, (doc) => {
+      const before = { name: doc.name, description: doc.description, symbol: doc.symbol };
+
       if (input.name !== undefined) doc.name = input.name;
 
       if (input.description !== undefined) doc.description = input.description;
 
       if (input.symbol !== undefined) doc.symbol = input.symbol;
+      changes = partyChanges(before, doc);
     });
+
+    if (Object.keys(changes).length)
+      await recordTimeline(this.documents, party, [{ type: "party.updated", changes }]);
 
     return this.getParty(party.id);
   }
 
   async updateParticipant(input: UpdateParticipantInput) {
     const party = await this.readParty(input.partyId);
+    const events: TimelineEvent[] = [];
     await this.documents.change<Party>(party.id, (doc) => {
       const person = doc.participants[input.participantId];
 
@@ -208,10 +223,26 @@ export class WorkerPartyService implements PartyService {
       )
         throw new McpToolError("Keep at least one active participant in the party.");
 
-      if (input.name !== undefined) person.name = input.name;
+      if (input.name !== undefined && input.name !== person.name) {
+        events.push({
+          type: "participant.renamed",
+          participantId: person.id,
+          previousName: person.name,
+          name: input.name,
+        });
+        person.name = input.name;
+      }
 
-      if (input.archived !== undefined) person.isArchived = input.archived;
+      if (input.archived !== undefined && input.archived !== Boolean(person.isArchived)) {
+        events.push({
+          type: input.archived ? "participant.archived" : "participant.unarchived",
+          participantId: person.id,
+          name: person.name,
+        });
+        person.isArchived = input.archived;
+      }
     });
+    await recordTimeline(this.documents, party, events);
 
     return this.getParty(party.id);
   }

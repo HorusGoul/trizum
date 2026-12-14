@@ -1,4 +1,6 @@
 import { expect, it } from "vite-plus/test";
+import { expenseViewSchema } from "@trizum/mcp/contracts";
+import { expenseTransferKinds } from "../../src/models/expenseTransferKind";
 import { formatAmount } from "./expenseService";
 
 it.each([
@@ -16,3 +18,7 @@ it.each([NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
     expect(() => formatAmount(amount)).toThrow("unsupported amount");
   },
 );
+
+it("keeps MCP transferKind enum options in parity with PWA expenseTransferKinds", () => {
+  expect(expenseViewSchema.shape.transferKind.unwrap().options).toEqual(expenseTransferKinds);
+});

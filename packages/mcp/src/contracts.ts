@@ -169,6 +169,10 @@ export const expenseViewSchema = z.object({
     .optional()
     .describe("Saved party-currency units per original-currency unit; never refreshed on read."),
   isTransfer: z.boolean(),
+  transferKind: z
+    .enum(["settlement", "cross-group-out", "cross-group-in"])
+    .optional()
+    .describe("Distinguishes direct settlements from cross-group debt transfers when recorded."),
   paidBy: z.array(z.object({ participantId: z.string(), amount: z.string() })),
   shares: z
     .array(

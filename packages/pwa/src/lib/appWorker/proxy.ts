@@ -1,8 +1,10 @@
 import "../../polyfills/promiseWithResolvers.ts";
+import type { PeerId } from "@automerge/automerge-repo/slim";
 import { defineProxy } from "comctx";
 import type { DocumentHeads, RecalculateBalancesRequest } from "./balanceSync.ts";
 
 export interface AppWorkerInitializeOptions {
+  mainPeerId: PeerId;
   repoPort: MessagePort;
   wssUrl: string;
   isOfflineOnly: boolean;
@@ -10,7 +12,8 @@ export interface AppWorkerInitializeOptions {
 
 export interface AppWorkerApi {
   initialize(options: AppWorkerInitializeOptions): Promise<void>;
-  recalculateBalances(request: RecalculateBalancesRequest): Promise<DocumentHeads[]>;
+  /** False means a required chunk was unavailable and no balances were written. */
+  recalculateBalances(request: RecalculateBalancesRequest): Promise<DocumentHeads[] | false>;
 }
 
 const proxyOptions = {

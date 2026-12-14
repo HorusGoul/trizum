@@ -6,6 +6,7 @@ import { getMediaFileHelpers } from "#src/hooks/useMediaFileActions.ts";
 import type { MediaFile } from "./media";
 import { compressionPresets } from "#src/lib/imageCompression.ts";
 import { getLogger } from "#src/lib/log.ts";
+import { assertValidExpenseTransferFields } from "./expense";
 import type { MigrationData } from "./migrationData";
 import { t } from "@lingui/core/macro";
 
@@ -26,6 +27,16 @@ export async function createPartyFromMigrationData({
   importAttachments = false,
   onProgress,
 }: CreatePartyFromMigrationDataParams) {
+  for (const expense of data.expenses) {
+    try {
+      assertValidExpenseTransferFields(expense);
+    } catch (error) {
+      throw new Error(
+        `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
+    }
+  }
+
   const { createMediaFile } = getMediaFileHelpers(repo);
 
   // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder before the handle is exposed.
@@ -97,7 +108,7 @@ export async function createPartyFromMigrationData({
     }
   }
 
-  const helpers = getPartyHelpers(repo, handle);
+  const helpers = getPartyHelpers(repo, handle, { skipTimeline: true });
 
   // Expenses from oldest to newest
   data.expenses.sort((a, b) => new Date(a.paidAt).getTime() - new Date(b.paidAt).getTime());
@@ -117,19 +128,25 @@ export async function createPartyFromMigrationData({
 
     const paidAt = new Date(expense.paidAt);
 
+    const expenseToAdd: Parameters<typeof helpers.addExpenseToParty>[0] = {
+      name: expense.name,
+      isTransfer: expense.isTransfer ?? false,
+      ...getExpenseConversionFields(expense),
+      paidAt,
+      shares: expense.shares,
+      paidBy: expense.paidBy,
+      photos: expense.photos
+        .map((photoId) => photoMap.get(photoId))
+        .filter((photoId): photoId is MediaFile["id"] => !!photoId),
+    };
+
+    if (expense.transferKind !== undefined) {
+      expenseToAdd.transferKind = expense.transferKind;
+    }
+
     await helpers
       .addExpenseToParty(
-        {
-          name: expense.name,
-          isTransfer: expense.isTransfer ?? false,
-          ...getExpenseConversionFields(expense),
-          paidAt,
-          shares: expense.shares,
-          paidBy: expense.paidBy,
-          photos: expense.photos
-            .map((photoId) => photoMap.get(photoId))
-            .filter((photoId): photoId is MediaFile["id"] => !!photoId),
-        },
+        expenseToAdd,
         // Keep the original date in the ULID so imported history reads as logged back then.
         { idTimestamp: getImportedExpenseIdTimestamp(paidAt) },
       )

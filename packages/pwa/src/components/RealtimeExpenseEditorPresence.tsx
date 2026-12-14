@@ -2,11 +2,7 @@ import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
-import {
-  decodeExpenseId,
-  type Expense,
-  type ExpenseParticipantPresence,
-} from "#src/models/expense.ts";
+import { type Expense, type ExpenseParticipantPresence } from "#src/models/expense.ts";
 import type { MediaFile } from "#src/models/media.ts";
 import type { PartyExpenseChunk, PartyParticipant } from "#src/models/party.ts";
 import { Avatar } from "@trizum/ui/Avatar";
@@ -23,6 +19,7 @@ import {
 const logger = getLogger("components", "RealtimeExpenseEditorPresence");
 
 interface RealtimeExpenseEditorPresenceProps {
+  chunkId: PartyExpenseChunk["id"];
   expenseId: Expense["id"];
 }
 
@@ -85,9 +82,10 @@ function broadcastPresenceUpdate({
   handle.broadcast(payload);
 }
 
-export function RealtimeExpenseEditorPresence({ expenseId }: RealtimeExpenseEditorPresenceProps) {
-  const { chunkId } = decodeExpenseId(expenseId);
-
+export function RealtimeExpenseEditorPresence({
+  expenseId,
+  chunkId,
+}: RealtimeExpenseEditorPresenceProps) {
   const [, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId, {
     required: true,
   });

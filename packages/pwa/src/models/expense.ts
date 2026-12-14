@@ -11,6 +11,9 @@ import type { Party, PartyParticipant } from "./party";
 import { assertNever } from "#src/lib/assertNever.ts";
 import { getLogger } from "#src/lib/log.ts";
 import { createMoney, getMoneyAmount, type CurrencyCode } from "#src/lib/money.ts";
+import { expenseTransferKinds, type ExpenseTransferKind } from "./expenseTransferKind";
+
+export { expenseTransferKinds, type ExpenseTransferKind };
 
 const logger = getLogger("models", "expense");
 
@@ -22,6 +25,8 @@ export interface Expense {
   shares: Record<ExpenseUser, ExpenseShare>;
   photos: MediaFile["id"][];
   isTransfer?: boolean;
+  /** Distinguishes direct debt settlements from cross-group debt transfers. */
+  transferKind?: ExpenseTransferKind;
   /** Original amount in hundredths, before conversion to the party currency. */
   originalAmount?: { amount: number; currency: CurrencyCode };
   /** Party-currency units per one original-currency unit. Never refreshed after saving. */
@@ -29,6 +34,7 @@ export interface Expense {
   __hash: string;
   __editCopy?: Omit<Expense, "__editCopy">;
   __editCopyLastUpdatedAt?: Date;
+  __editCopyContributors?: Record<ExpenseUser, true>;
 }
 
 export type ExpenseShare = ExpenseShareExact | ExpenseShareDivide;
@@ -54,7 +60,9 @@ export interface ExpenseShareDivide {
   originalAmount?: number;
 }
 
-export function exportIntoInput(expense: Expense): ExpenseInput[] {
+export function exportIntoInput(
+  expense: Pick<Expense, "id" | "paidBy" | "shares">,
+): ExpenseInput[] {
   if (Object.keys(expense.paidBy).length === 0) {
     logger.warning("No one paid for this expense");
 
@@ -157,7 +165,10 @@ export function getExpenseTotalAmount(expense: Pick<Expense, "paidBy">) {
   return Object.values(expense.paidBy).reduce((acc, curr) => acc + curr, 0);
 }
 
-export function getImpactOnBalanceForUser(expense: Expense, userId: string) {
+export function getImpactOnBalanceForUser(
+  expense: Pick<Expense, "id" | "paidBy" | "shares">,
+  userId: string,
+) {
   const input = exportIntoInput(expense);
   const expenseParticipantsIds = [...Object.keys(expense.paidBy), ...Object.keys(expense.shares)];
 
@@ -279,11 +290,94 @@ function roundHalfEven(value: number) {
   return sign * Math.round(absoluteValue);
 }
 
+/** Omit unset transfer metadata rather than writing undefined into an Automerge document. */
+export function getExpenseTransferFields(
+  expense: Pick<Expense, "isTransfer" | "transferKind">,
+): Pick<Expense, "isTransfer" | "transferKind"> {
+  const fields: Pick<Expense, "isTransfer" | "transferKind"> = {};
+
+  if (expense.isTransfer !== undefined) {
+    fields.isTransfer = expense.isTransfer;
+  }
+
+  if (expense.transferKind !== undefined) {
+    fields.transferKind = expense.transferKind;
+  }
+
+  return fields;
+}
+
+export function createSettlementExpense({
+  name,
+  paidAt,
+  fromId,
+  toId,
+  amount,
+}: {
+  name: string;
+  paidAt: Date;
+  fromId: ExpenseUser;
+  toId: ExpenseUser;
+  amount: number;
+}): Omit<Expense, "id" | "__hash"> {
+  return {
+    name,
+    paidAt: new Date(paidAt),
+    paidBy: { [fromId]: amount },
+    isTransfer: true,
+    transferKind: "settlement",
+    shares: { [toId]: { type: "divide", value: 1 } },
+    photos: [],
+  };
+}
+
+export function isExpenseTransferKind(value: unknown): value is ExpenseTransferKind {
+  return expenseTransferKinds.some((kind) => kind === value);
+}
+
+export function assertValidExpenseTransferFields(
+  expense: Pick<Expense, "isTransfer" | "transferKind">,
+) {
+  if (expense.transferKind === undefined) {
+    return;
+  }
+
+  if (!isExpenseTransferKind(expense.transferKind)) {
+    throw new Error(`Unsupported transferKind: ${String(expense.transferKind)}`);
+  }
+
+  if (expense.isTransfer !== true) {
+    throw new Error("transferKind requires isTransfer to be true");
+  }
+}
+
+/** Return a shallow copy with unset transfer keys removed so Automerge never receives `undefined`. */
+export function omitUndefinedTransferFields<
+  T extends Partial<Pick<Expense, "isTransfer" | "transferKind">>,
+>(expense: T): T {
+  const normalized = { ...expense };
+
+  if (normalized.isTransfer === undefined) {
+    delete normalized.isTransfer;
+  }
+
+  if (normalized.transferKind === undefined) {
+    delete normalized.transferKind;
+  }
+
+  return normalized;
+}
+
 export function getExpenseDiff(base: Expense, updated: Expense) {
-  return diff(clone(base), clone(updated));
+  return diff(
+    omitUndefinedTransferFields(clone(base)),
+    omitUndefinedTransferFields(clone(updated)),
+  );
 }
 
 export function applyExpenseDiff(base: Expense, updated: Expense) {
+  assertValidExpenseTransferFields(updated);
+
   const expenseDiff = getExpenseDiff(base, updated);
 
   if (expenseDiff.length === 0) {
@@ -299,6 +393,7 @@ export function calculateExpenseHash(expense: Partial<Expense>) {
   delete copy.__hash;
   delete copy.__editCopy;
   delete copy.__editCopyLastUpdatedAt;
+  delete copy.__editCopyContributors;
 
   const input = [
     copy.id,
@@ -323,6 +418,7 @@ export function calculateExpenseHash(expense: Partial<Expense>) {
       ? `:original:${copy.originalAmount.currency}:${copy.originalAmount.amount}`
       : "",
     copy.exchangeRate === undefined ? "" : `:rate:${copy.exchangeRate}`,
+    copy.transferKind === undefined ? "" : `:transferKind:${copy.transferKind}`,
   ].join("");
 
   const hash = md5(input);

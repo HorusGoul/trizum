@@ -156,7 +156,7 @@ describe("getParticipantChanges", () => {
         handle,
       );
 
-      helpers.updateParticipants(changes);
+      await helpers.updateParticipants(changes);
       otherHandle.merge(handle);
       unmount();
 
@@ -237,7 +237,7 @@ describe("getParticipantChanges", () => {
 
       expect(changes).toEqual({ added: [], updated: { bob: { name: "Bob" } } });
 
-      createPartyHelperFactory({ recalculateBalances: async () => true })(
+      await createPartyHelperFactory({ recalculateBalances: async () => true })(
         repo,
         handle,
       ).updateParticipants(changes);
@@ -284,7 +284,7 @@ describe("getParticipantChanges", () => {
         delete doc.participants.bob;
       });
 
-      createPartyHelperFactory({ recalculateBalances: async () => true })(
+      await createPartyHelperFactory({ recalculateBalances: async () => true })(
         repo,
         handle,
       ).updateParticipants(getParticipantChanges(baseline, form.state.values.participants));

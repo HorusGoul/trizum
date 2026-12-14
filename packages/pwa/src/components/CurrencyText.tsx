@@ -1,6 +1,6 @@
 import { cn } from "@trizum/ui/utils";
-import { dinero, toDecimal } from "dinero.js";
-import { getDisplayDineroCurrency, type CurrencyCode } from "#src/lib/money.ts";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import { type CurrencyCode } from "#src/lib/money.ts";
 
 export interface CurrencyTextProps extends React.HTMLAttributes<HTMLSpanElement> {
   amount: number;
@@ -38,30 +38,4 @@ export function CurrencyText({
       {formatCurrencyAmount(amount, currency, format)}
     </span>
   );
-}
-
-function formatCurrencyAmount(
-  amount: number,
-  currency: CurrencyCode,
-  format: NonNullable<CurrencyTextProps["format"]>,
-) {
-  const money = dinero({ amount, currency: getDisplayDineroCurrency(currency), scale: 2 });
-
-  return toDecimal(money, ({ value, currency }) => {
-    const numericValue = Number(value);
-
-    if (format === "0.00") {
-      return numericValue.toLocaleString("es-ES", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-    }
-
-    return numericValue.toLocaleString("es-ES", {
-      style: "currency",
-      currency: currency.code,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  });
 }

@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import type { PartyExpenseChunk } from "./party";
 import type { Party } from "./party";
 import { i18n } from "@lingui/core";
+import { calculateExpenseHash } from "./expense";
+import { migrationDataSchema } from "../lib/api/migrationContract";
+import { parseTricountData, type TricountResponse } from "../lib/tricountMigration";
 
 import { createPartyFromMigrationData, type MigrationData } from "./migration";
 
@@ -203,3 +206,213 @@ test("persists original currency metadata through a real Automerge import", asyn
     await repo.shutdown();
   }
 });
+
+test("persists Tricount settlement transferKind and omits it on non-transfer or legacy transfers through a real Automerge import", async () => {
+  i18n.load("en", {});
+  i18n.activate("en");
+  const repo = new Repo({ network: [] });
+
+  try {
+    const tricountPayload: TricountResponse = {
+      Response: [
+        {
+          Registry: {
+            id: 1,
+            title: "Trip",
+            description: null,
+            currency: "EUR",
+            memberships: [
+              { RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } } },
+              { RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } } },
+            ],
+            all_registry_entry: [
+              {
+                RegistryEntry: {
+                  id: 10,
+                  amount: { currency: "EUR", value: "-20.00" },
+                  description: "Dinner",
+                  date: "2026-01-01 12:00:00.000000",
+                  type_transaction: "NORMAL",
+                  membership_owned: {
+                    RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } },
+                  },
+                  allocations: [
+                    {
+                      amount: { currency: "EUR", value: "-10.00" },
+                      membership: {
+                        RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } },
+                      },
+                      type: "RATIO",
+                      share_ratio: 1,
+                    },
+                    {
+                      amount: { currency: "EUR", value: "-10.00" },
+                      membership: {
+                        RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                      },
+                      type: "RATIO",
+                      share_ratio: 1,
+                    },
+                  ],
+                  attachment: [],
+                  category: "UNCATEGORIZED",
+                },
+              },
+              {
+                RegistryEntry: {
+                  id: 11,
+                  amount: { currency: "EUR", value: "-10.00" },
+                  description: "Reimbursement",
+                  date: "2026-01-02 12:00:00.000000",
+                  type_transaction: "BALANCE",
+                  membership_owned: {
+                    RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                  },
+                  allocations: [
+                    {
+                      amount: { currency: "EUR", value: "-10.00" },
+                      membership: {
+                        RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } },
+                      },
+                      type: "AMOUNT",
+                    },
+                  ],
+                  attachment: [],
+                  category: "UNCATEGORIZED",
+                },
+              },
+            ],
+          },
+          Token: { token: "token" },
+          UserPerson: { id: 1 },
+        },
+      ],
+    };
+
+    const parsed = migrationDataSchema.parse(parseTricountData(tricountPayload));
+
+    // Also verify legacy migration payloads that carry isTransfer: true without transferKind.
+    parsed.expenses.push({
+      name: "Legacy transfer",
+      paidAt: "2026-01-03T12:00:00.000Z",
+      paidBy: { TCM_2: 500 },
+      shares: { TCM_1: { type: "divide", value: 1 } },
+      photos: [],
+      isTransfer: true,
+    });
+
+    const partyId = await createPartyFromMigrationData({
+      repo,
+      data: parsed,
+    });
+
+    const party = (await repo.find<Party>(partyId)).doc();
+    const chunk = (await repo.find<PartyExpenseChunk>(party.chunkRefs[0]!.chunkId)).doc();
+
+    const dinner = chunk.expenses.find((expense) => expense.name === "Dinner")!;
+    const reimbursement = chunk.expenses.find((expense) => expense.name === "Reimbursement")!;
+    const legacyTransfer = chunk.expenses.find((expense) => expense.name === "Legacy transfer")!;
+
+    expect(dinner.isTransfer).toBe(false);
+    expect(Object.hasOwn(dinner, "transferKind")).toBe(false);
+    expect(dinner.__hash).toBe(calculateExpenseHash(dinner));
+
+    expect(reimbursement.isTransfer).toBe(true);
+    expect(reimbursement.transferKind).toBe("settlement");
+    expect(reimbursement.__hash).toBe(calculateExpenseHash(reimbursement));
+
+    expect(legacyTransfer.isTransfer).toBe(true);
+    expect(Object.hasOwn(legacyTransfer, "transferKind")).toBe(false);
+    expect(legacyTransfer.__hash).toBe(calculateExpenseHash(legacyTransfer));
+  } finally {
+    await repo.shutdown();
+  }
+});
+
+test.each([
+  {
+    label: "omitted isTransfer",
+    invalidExpense: {
+      name: "Invalid tagged transfer",
+      paidAt: "2026-01-02T00:00:00.000Z",
+      paidBy: { alice: 2500 },
+      shares: { bob: { type: "divide" as const, value: 1 } },
+      photos: [],
+      transferKind: "settlement" as const,
+    },
+    expectedError: "transferKind requires isTransfer to be true",
+  },
+  {
+    label: "isTransfer false",
+    invalidExpense: {
+      name: "Invalid tagged transfer",
+      paidAt: "2026-01-02T00:00:00.000Z",
+      paidBy: { alice: 2500 },
+      shares: { bob: { type: "divide" as const, value: 1 } },
+      photos: [],
+      isTransfer: false,
+      transferKind: "settlement" as const,
+    },
+    expectedError: "transferKind requires isTransfer to be true",
+  },
+  {
+    label: "unsupported transferKind",
+    invalidExpense: {
+      name: "Unsupported tagged transfer",
+      paidAt: "2026-01-02T00:00:00.000Z",
+      paidBy: { alice: 2500 },
+      shares: { bob: { type: "divide" as const, value: 1 } },
+      photos: [],
+      isTransfer: true,
+      // SAFETY: Deliberately passing an unsupported runtime value to verify direct-import validation.
+      transferKind: "unsupported" as MigrationData["expenses"][number]["transferKind"],
+    },
+    expectedError: "Unsupported transferKind",
+  },
+])(
+  "rejects direct migration data with $label before creating documents or fetching attachments",
+  async ({ invalidExpense, expectedError }) => {
+    i18n.load("en", {});
+    i18n.activate("en");
+    const mockRepo = createMockRepo();
+    const fetchSpy = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    try {
+      await expect(
+        createPartyFromMigrationData({
+          repo: mockRepo.repo,
+          importAttachments: true,
+          data: createMigrationData(
+            {
+              participants: {
+                alice: { id: "alice", name: "Alice" },
+                bob: { id: "bob", name: "Bob" },
+              },
+            },
+            {
+              expenses: [
+                {
+                  name: "Valid first expense",
+                  paidAt: "2026-01-01T00:00:00.000Z",
+                  paidBy: { alice: 1000 },
+                  shares: { bob: { type: "divide", value: 1 } },
+                  photos: [],
+                },
+                invalidExpense,
+              ],
+              photos: [{ id: "receipt", url: "https://example.com/receipt.jpg" }],
+            },
+          ),
+        }),
+      ).rejects.toThrow(expectedError);
+
+      expect(mockRepo.create).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      await Promise.all(testRepos.splice(0).map((repo) => repo.shutdown()));
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  },
+);
