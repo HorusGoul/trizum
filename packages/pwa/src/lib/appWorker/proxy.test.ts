@@ -1,8 +1,15 @@
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { generateAutomergeUrl, parseAutomergeUrl } from "@automerge/automerge-repo/slim";
+import {
+  type PeerId,
+  generateAutomergeUrl,
+  parseAutomergeUrl,
+} from "@automerge/automerge-repo/slim";
 import { WorkerAdapter, type WorkerEndpoint } from "./WorkerAdapter.ts";
 import { defineAppWorkerProvider, injectAppWorker } from "./proxy.ts";
 import type { AppWorkerApi } from "./proxy.ts";
+
+// SAFETY: The transport test only forwards this opaque peer identifier.
+const mainPeerId = "test-main" as PeerId;
 
 afterEach(() => {
   vi.clearAllTimers();
@@ -22,6 +29,7 @@ test("initializes a healthy worker that takes longer than one second to respond"
 
   try {
     const options = {
+      mainPeerId,
       repoPort: channel.port2,
       wssUrl: "wss://sync.example.test",
       isOfflineOnly: true,
@@ -53,6 +61,7 @@ test("calls a busy worker after initialization without rejecting its heartbeat",
   try {
     await Promise.all([
       api.initialize({
+        mainPeerId,
         repoPort: channel.port2,
         wssUrl: "wss://sync.example.test",
         isOfflineOnly: true,
