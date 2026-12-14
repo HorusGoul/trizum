@@ -14,28 +14,13 @@ export function SheetSurface({
   contentClassName?: ClassName;
   expandOnScroll?: boolean;
 }) {
-  const { y } = Sheet.useContext();
   const surface = useRef<HTMLDivElement>(null);
-  const background = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const offset = useMotionValue(0);
   const reduceMotion = useReducedMotion();
 
-  // Paint the extension in the same frame as the translation, including the
-  // first frame of a shrink, before Motion's next scheduled render.
-  function extendBackground() {
-    if (background.current) {
-      const drag = expandOnScroll ? 0 : y.get();
-      background.current.style.bottom = `${Math.min(0, drag + offset.get())}px`;
-    }
-  }
-
-  useMotionValueEvent(y, "change", () => {
-    if (!expandOnScroll) extendBackground();
-  });
   useMotionValueEvent(offset, "change", (value) => {
     if (surface.current) surface.current.style.transform = value ? `translateY(${value}px)` : "";
-    extendBackground();
   });
 
   useLayoutEffect(() => {
@@ -96,11 +81,12 @@ export function SheetSurface({
         expandOnScroll ? "pointer-events-auto flex-none" : "flex-1",
       )}
     >
+      {/* The sheet clips the extra fill at the viewport edge. Move it with the
+          panel through overdrag and resize without laying it out each frame. */}
       <div
-        ref={background}
         aria-hidden="true"
         data-sheet-surface=""
-        className="surface shadow-overlay pointer-events-none absolute inset-0 rounded-t-[2rem]"
+        className="surface shadow-overlay pointer-events-none absolute inset-x-0 top-0 -bottom-[100vh] rounded-t-[2rem]"
       />
       <div
         className={cn(
