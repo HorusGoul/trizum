@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { assert, afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import { getHeads } from "@automerge/automerge/slim";
 import { MessageChannelNetworkAdapter } from "@automerge/automerge-repo-network-messagechannel";
@@ -17,6 +17,53 @@ afterEach(async () => {
 });
 
 describe("balance synchronization", () => {
+  test("keeps every balance unchanged until missing history arrives, then accepts deletions", async () => {
+    const { main, worker, party, chunk, balances, release } = await createPeers(true);
+    const request = await createRecalculateBalancesRequest(main, party.documentId);
+    // The worker can learn of another chunk after the UI snapshots its inputs.
+    const workerParty = await worker.find<Party>(party.documentId);
+    const offline = new Repo({ network: [] });
+    cleanups.push(() => offline.shutdown());
+    const history = offline.clone(chunk);
+    history.change((doc) => {
+      doc.id = history.documentId;
+      doc.expenses.pop();
+    });
+    const historicalBalances = worker.clone(balances);
+    historicalBalances.change((doc) => {
+      doc.id = historicalBalances.documentId;
+    });
+    workerParty.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: history.documentId,
+        balancesId: historicalBalances.documentId,
+        createdAt: new Date(),
+      });
+    });
+    release();
+
+    const current = await worker.find<PartyExpenseChunkBalances>(balances.documentId);
+    const before = getHeads(current.doc());
+    const historicalBefore = getHeads(historicalBalances.doc());
+
+    const calculate = () =>
+      recalculateSynchronizedBalances(worker, request, AbortSignal.timeout(2000));
+
+    await expect(calculate()).resolves.toBe(false);
+    expect(getHeads(current.doc())).toEqual(before);
+    expect(current.doc().balances).toEqual({});
+    expect(getHeads(historicalBalances.doc())).toEqual(historicalBefore);
+
+    const binary = await offline.export(history.documentId);
+    assert(binary);
+    worker.import(binary, { docId: history.documentId });
+    const result = await calculate();
+    assert(result);
+    await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
+    expect(balances.doc().balances.alice.stats.balance).toBe(3000);
+    expect(historicalBalances.doc().balances.alice.stats.balance).toBe(0);
+  });
+
   test("waits for an already cached party to receive new chunk references, then syncs results back", async () => {
     const { main, worker, party, chunk, balances, release } = await createPeers();
     const cached = await worker.find<Party>(party.documentId);
@@ -45,6 +92,7 @@ describe("balance synchronization", () => {
 
     release();
     const result = await calculation;
+    assert(result);
     await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
     expect(balances.doc().balances.alice.stats.balance).toBe(3000);
     expect(balances.doc().balances.bob.stats.balance).toBe(-3000);
@@ -71,7 +119,9 @@ describe("balance synchronization", () => {
     await expect.poll(() => on.mock.calls.some(([event]) => event === "heads-changed")).toBe(true);
     expect(completed).toBe(false);
     release();
-    await waitForDocumentHeads(main, await calculation, AbortSignal.timeout(1000));
+    const result = await calculation;
+    assert(result);
+    await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
     expect(balances.doc().balances.alice.stats.balance).toBe(4000);
     expect(balances.doc().balances.bob.stats.balance).toBe(-4000);
   });
@@ -85,6 +135,8 @@ describe("balance synchronization", () => {
     expect(balances.doc().balances).toEqual({});
     const on = vi.spyOn(balances, "on");
     let completed = false;
+
+    assert(result);
 
     const pending = waitForDocumentHeads(main, result, AbortSignal.timeout(1000)).then(() => {
       completed = true;
@@ -124,6 +176,7 @@ describe("balance synchronization", () => {
       .toBe(true);
     release();
     const result = await calculation;
+    assert(result);
     await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
     expect(headsChanged).toHaveBeenCalled();
     expect(visibleChanges).not.toHaveBeenCalled();

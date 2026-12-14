@@ -51,6 +51,9 @@ export function createAppWorkerClient({
 
       return callAppWorker("recalculateBalances", async (api) => {
         const documents = await api.recalculateBalances(request);
+
+        if (documents === false) return false;
+
         await waitForDocumentHeads(repo, documents, AbortSignal.timeout(balanceSyncTimeout));
 
         return true;

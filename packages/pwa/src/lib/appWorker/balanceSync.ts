@@ -100,9 +100,12 @@ export async function recalculateSynchronizedBalances(
   repo: Repo,
   request: RecalculateBalancesRequest,
   signal = AbortSignal.timeout(balanceSyncTimeout),
-): Promise<DocumentHeads[]> {
+): Promise<DocumentHeads[] | false> {
   await waitForDocumentHeads(repo, request.documents, signal);
-  await recalculatePartyBalances(repo, request.partyId, signal);
+  const calculated = await recalculatePartyBalances(repo, request.partyId, signal);
+
+  if (!calculated) return false;
+
   const party = (await repo.find<Party>(request.partyId, { signal })).doc();
 
   const balances = await Promise.all(
