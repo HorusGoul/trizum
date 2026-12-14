@@ -1,3 +1,9 @@
+import { useState } from "react";
+import { CalculatorField } from "#src/components/CurrencyField.tsx";
+import { useRouteCalculator } from "#src/components/useRouteCalculator.ts";
+import { convertFromUnits, convertToUnits } from "#src/lib/expenses.ts";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import type { Party, PartyParticipant } from "#src/models/party.ts";
 import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -10,7 +16,7 @@ import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { Alert, AlertDescription } from "@trizum/ui/Alert";
-import { createFileRoute, useNavigate } from "@trizum/router";
+import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { toast } from "sonner";
 import { PaymentMethodItem } from "./-components/PaymentMethodItem.tsx";
@@ -23,6 +29,7 @@ interface PaySearchParams {
   fromId: string;
   toId: string;
   amount: number;
+  calculator?: string;
 }
 
 export const Route = createFileRoute("/party_/$partyId/pay")({
@@ -34,7 +41,8 @@ export const Route = createFileRoute("/party_/$partyId/pay")({
       .object({
         fromId: z.string().min(1),
         toId: z.string().min(1),
-        amount: z.number().refine((amount) => amount !== 0),
+        amount: z.number().int().positive(),
+        calculator: z.string().optional(),
       })
       .safeParse(search);
 
@@ -45,26 +53,61 @@ export const Route = createFileRoute("/party_/$partyId/pay")({
 });
 
 function RouteComponent() {
-  const { fromId, toId, amount } = Route.useSearch();
+  const search = Route.useSearch();
+  const { fromId, toId, amount: suggestedAmount } = search;
+  const [amount, setAmount] = useState(suggestedAmount);
+  const [isPending, setPending] = useState(false);
   const { party, addExpenseToParty } = useCurrentParty();
   const me = useCurrentParticipant();
   const from = party.participants[fromId];
   const to = party.participants[toId];
   const isFromMe = fromId === me.id;
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const router = useRouter();
+
+  const { activeCalculatorId, openCalculator, closeCalculator } = useRouteCalculator({
+    calculatorId: search.calculator,
+    currentLocation: useLocation(),
+    buildLocation: (options) =>
+      router.buildLocation({
+        ...options,
+        from: Route.fullPath,
+        search: { ...search, ...options.search },
+      }),
+    navigate: (options) => void navigate({ ...options, search: { ...search, ...options.search } }),
+    history: router.history,
+  });
+
   const fromName = from.name;
   const toName = to.name;
 
-  const partyName = party.name;
-  const paymentConcept = t({ message: `trizum balance for ${partyName}` });
-  const methods = getPaymentMethods(to);
-  const hasPaymentDetails = paymentMethodTypes.some((type) => methods[type]?.trim());
+  const currency = party.currency;
+  const maximum = formatCurrencyAmount(suggestedAmount, currency, "$0.00");
 
-  function onMarkAsPaid() {
+  const error =
+    amount <= 0
+      ? t`Amount must be greater than 0`
+      : !Number.isSafeInteger(amount) || amount > suggestedAmount
+        ? t`Enter an amount up to ${maximum}.`
+        : undefined;
+
+  const remaining = error
+    ? undefined
+    : formatCurrencyAmount(suggestedAmount - amount, currency, "$0.00");
+
+  const isPartial = remaining !== undefined && amount < suggestedAmount;
+
+  function onRecordPayment(paidAt: Date) {
+    if (error || isPending) return;
+
+    setPending(true);
+
     const expensePromise = addExpenseToParty(
       createSettlementExpense({
-        name: t({ message: `Paid debt to ${toName}` }),
-        paidAt: new Date(),
+        name: isPartial
+          ? t`Partial payment to ${toName}`
+          : t({ message: `Paid debt to ${toName}` }),
+        paidAt,
         fromId,
         toId,
         amount,
@@ -72,23 +115,28 @@ function RouteComponent() {
     );
 
     toast.promise(expensePromise, {
-      loading: t`Marking expense as paid...`,
-      success: t({ message: `Debt settled between ${fromName} and ${toName}!` }),
-      error: t`Failed to mark expense as paid`,
+      loading: t`Recording payment...`,
+      success: isPartial
+        ? t`Partial payment recorded. ${remaining} remaining.`
+        : t({ message: `Debt settled between ${fromName} and ${toName}!` }),
+      error: t`Failed to record payment`,
     });
 
-    void expensePromise.then((expense) => {
-      trackEvent("settlement_recorded");
+    void expensePromise.then(
+      (expense) => {
+        trackEvent("settlement_recorded");
 
-      return navigate({
-        to: "/party/$partyId/expense/$expenseId",
-        params: {
-          partyId: party.id,
-          expenseId: expense.id,
-        },
-        replace: true,
-      });
-    });
+        return navigate({
+          to: "/party/$partyId/expense/$expenseId",
+          params: {
+            partyId: party.id,
+            expenseId: expense.id,
+          },
+          replace: true,
+        });
+      },
+      () => setPending(false),
+    );
   }
 
   return (
@@ -115,50 +163,91 @@ function RouteComponent() {
           </div>
 
           <div className="flex shrink-0 items-center">
-            <CurrencyText currency={party.currency} amount={Math.abs(amount)} className="text-xl" />
+            <CurrencyText currency={party.currency} amount={suggestedAmount} className="text-xl" />
           </div>
         </div>
 
-        <Button color="accent" size="lg" className="font-semibold" onPress={onMarkAsPaid}>
+        <CalculatorField
+          name="amount"
+          label={isFromMe ? t`Amount to pay (${currency})` : t`Amount received (${currency})`}
+          currency={currency}
+          value={convertFromUnits(amount)}
+          minValue={0}
+          onChange={(value) => setAmount(convertToUnits(value))}
+          isInvalid={!!error}
+          errorMessage={error}
+          description={remaining && t`${remaining} remaining after this payment`}
+          activeCalculatorId={activeCalculatorId}
+          onOpenCalculator={openCalculator}
+          onCloseCalculator={closeCalculator}
+        />
+
+        <Button
+          color="accent"
+          size="lg"
+          className="font-semibold"
+          isDisabled={!!error}
+          isPending={isPending}
+          onPress={() => onRecordPayment(new Date())}
+        >
           <Icon icon="lucide.circle-check" width={20} height={20} className="mr-2" />
-          <Trans>Mark as paid</Trans>
+          {isPartial ? <Trans>Record partial payment</Trans> : <Trans>Mark as paid</Trans>}
         </Button>
 
-        <h2 className="mt-2 text-xl font-semibold">
-          <Trans>How to pay?</Trans>
-        </h2>
-
-        <p className="text-lg text-neutral-600 dark:text-neutral-400">
-          <Trans>Send the money using one of the methods below, then mark this debt as paid.</Trans>
-        </p>
-
-        {hasPaymentDetails ? (
-          <Alert variant="info" role="note" className="py-2">
-            <Icon icon="lucide.info" />
-            <AlertDescription>
-              <Trans>Hold to copy payment details.</Trans>
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
-          {paymentMethodTypes.map((type) => {
-            const details = methods[type];
-
-            return details?.trim() ? (
-              <PaymentMethodItem
-                key={type}
-                type={type}
-                details={details}
-                request={{ amount, currency: party.currency, concept: paymentConcept }}
-              />
-            ) : null;
-          })}
-          <CashItem />
-        </div>
+        {isFromMe && !error && <PaymentInstructions to={to} party={party} amount={amount} />}
       </div>
 
       <div className="h-16 shrink-0" />
     </div>
+  );
+}
+
+function PaymentInstructions({
+  to,
+  party,
+  amount,
+}: {
+  to: PartyParticipant;
+  party: Party;
+  amount: number;
+}) {
+  const { name: partyName, currency } = party;
+  const paymentAmount = formatCurrencyAmount(amount, currency, "$0.00");
+  const request = { amount, currency, concept: t({ message: `trizum balance for ${partyName}` }) };
+  const methods = getPaymentMethods(to);
+  const hasPaymentDetails = paymentMethodTypes.some((type) => methods[type]?.trim());
+
+  return (
+    <>
+      <h2 className="mt-2 text-xl font-semibold">
+        <Trans>How to pay?</Trans>
+      </h2>
+
+      <p className="text-lg text-neutral-600 dark:text-neutral-400">
+        <Trans>
+          Send {paymentAmount} using one of these methods, then record the payment here.
+        </Trans>
+      </p>
+
+      {hasPaymentDetails ? (
+        <Alert variant="info" role="note" className="py-2">
+          <Icon icon="lucide.info" />
+          <AlertDescription>
+            <Trans>Hold to copy payment details.</Trans>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
+        {paymentMethodTypes.map((type) => {
+          const details = methods[type];
+
+          return details?.trim() ? (
+            <PaymentMethodItem key={type} type={type} details={details} request={request} />
+          ) : null;
+        })}
+        <CashItem />
+      </div>
+    </>
   );
 }
