@@ -38,6 +38,7 @@ export function SheetSurface({
 
     let top = edge();
     let height = element.offsetHeight;
+    let viewportHeight = window.innerHeight;
 
     const rememberScroll = () => {
       // Only record the position. Native scrolling owns every visual update.
@@ -47,6 +48,15 @@ export function SheetSurface({
     const observer = new ResizeObserver(() => {
       height = element.offsetHeight;
       const next = edge();
+
+      // Rotation changes the resting edge and can shrink the fill in one frame.
+      if (viewportHeight !== window.innerHeight) {
+        viewportHeight = window.innerHeight;
+        top = next;
+        offset.jump(0);
+
+        return;
+      }
 
       if (Math.abs(next - top) < 0.5) return;
       const velocity = offset.getVelocity();
