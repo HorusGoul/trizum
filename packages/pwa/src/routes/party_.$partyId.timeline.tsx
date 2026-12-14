@@ -13,6 +13,7 @@ import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { TimelineRail, TimelineSheet } from "#src/components/Timeline.tsx";
 import { actorName, restoredBy } from "#src/lib/timelineLabels.ts";
+import { filterTimeline, type TimelineFilter } from "#src/lib/timelineFilter.ts";
 import { DeletedDetails, EditDiff } from "#src/components/TimelineDetails.tsx";
 import { useTimeline } from "#src/hooks/useTimeline.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
@@ -71,7 +72,7 @@ function EmptyTimeline() {
 function PartyTimeline() {
   const { party } = useCurrentParty();
   const { rows, hasMore, loadMore } = useTimeline(party);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<TimelineFilter>("all");
 
   const [selected, setSelected] = useState<{
     entry: ExpenseTimelineEntry;
@@ -82,20 +83,15 @@ function PartyTimeline() {
   const navigate = useNavigate();
   const restored = restoredBy(rows, party);
 
-  const filters = [
+  const filters: [TimelineFilter, string][] = [
     ["all", t`All`],
+    ["payments", t`Payments`],
     ["edits", t`Edits`],
     ["deleted", t`Deleted`],
     ["people", t`People`],
   ];
 
-  const filtered = rows.filter(
-    (row) =>
-      filter === "all" ||
-      (filter === "edits" && row.type === "expense.updated") ||
-      (filter === "deleted" && row.type === "expense.deleted") ||
-      (filter === "people" && row.type.startsWith("participant.")),
-  );
+  const filtered = filterTimeline(rows, filter);
 
   function openExpense(expenseId: string) {
     setSelected(undefined);
@@ -131,7 +127,7 @@ function PartyTimeline() {
         </h1>
       </div>
       <div className="pb-safe-offset-6 container flex flex-1 flex-col px-4">
-        {rows.length === 0 ? (
+        {rows.length === 0 && !hasMore ? (
           <EmptyTimeline />
         ) : (
           <>
@@ -157,9 +153,13 @@ function PartyTimeline() {
               onSelect={(entry) => void select(entry)}
             />
             {!filtered.length && (
-              <p className="my-6 text-center text-sm">
-                <Trans>No matching events</Trans>
-              </p>
+              <output className="my-6 text-center text-sm">
+                {hasMore ? (
+                  <Trans>No matches in the events loaded so far</Trans>
+                ) : (
+                  <Trans>No matching events</Trans>
+                )}
+              </output>
             )}
           </>
         )}
