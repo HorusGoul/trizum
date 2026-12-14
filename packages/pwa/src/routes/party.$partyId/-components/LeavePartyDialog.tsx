@@ -2,7 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@trizum/ui/Button";
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { useActionProp } from "@trizum/ui/useActionProp";
-import { Suspense, useId } from "react";
+import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
+import { Suspense, use, useEffect, useEffectEvent, useId } from "react";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { usePartyBalances } from "#src/hooks/usePartyBalances.ts";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
@@ -22,6 +23,19 @@ export function LeavePartyDialog({
   const partyName = party.name;
   const descriptionId = useId();
   const [isPending, confirmLeave] = useActionProp({ action: onConfirmAction });
+
+  const navigation = use(ModalSheetNavigationContext);
+
+  const dismissOnBack = useEffectEvent(() => {
+    if (isPending) return false;
+    onOpenChange(false);
+
+    return true;
+  });
+
+  useEffect(() => {
+    if (isOpen) return navigation?.register(() => dismissOnBack());
+  }, [isOpen, navigation]);
 
   return (
     <ModalOverlay

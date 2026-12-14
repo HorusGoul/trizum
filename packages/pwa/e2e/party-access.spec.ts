@@ -50,3 +50,29 @@ test("leaving opens a confirmation with focus on Cancel and keeps access after c
   await expect(page).toHaveURL(new RegExp(`/party/${partyId}(?:\\?|$)`));
   expect((await harness.readPartyList()).parties[partyId]).toBe(true);
 });
+
+test("Back dismisses Leave before navigating away from the party", async ({ harness, page }) => {
+  const fixture = createPartyFixture();
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture,
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.gotoHome();
+  const homeUrl = page.url();
+  await page.getByRole("link", { name: new RegExp(fixture.party.name) }).click();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  const partyUrl = page.url();
+  await page.getByRole("menuitem", { name: "Leave party" }).click();
+  const dialog = page.getByRole("dialog", { name: /^Leave / });
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(partyUrl);
+  await expect(menu).toBeVisible();
+  expect((await harness.readPartyList()).parties[partyId]).toBe(true);
+  await page.goBack();
+  await expect(page).toHaveURL(homeUrl);
+});

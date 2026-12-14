@@ -952,7 +952,7 @@ msgstr "Dólar Canadiense"
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
 #: src/routes/party_.$partyId.who.tsx:605
 #: src/routes/party_.$partyId.who.tsx:1014
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:70
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:84
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -2605,7 +2605,7 @@ msgstr "Año pasado"
 msgid "Latest rate"
 msgstr "Último tipo de cambio"
 
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:40
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:54
 msgid "Leave {partyName}?"
 msgstr "¿Salir de {partyName}?"
 
@@ -2613,7 +2613,7 @@ msgstr "¿Salir de {partyName}?"
 msgid "Leave at zero for an empty amount"
 msgstr "Déjalo en cero para que el importe quede vacío"
 
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:60
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:74
 #: src/routes/party.$partyId/route.tsx:349
 msgid "Leave party"
 msgstr "Dejar el grupo"
@@ -4840,7 +4840,7 @@ msgstr "Este grupo ya tiene un Party Boost activo."
 msgid "This party needs another active participant besides you to receive the transferred debt."
 msgstr "Este grupo necesita otro participante activo además de ti para recibir la deuda transferida."
 
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:43
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:57
 msgid "This party will disappear from your list. Your expenses and balance will stay in the party. To rejoin, use the party link or code."
 msgstr "Este Grupo desaparecerá de tu lista. Tus gastos y tu balance se mantendrán en el Grupo. Para volver a unirte, usa el enlace o el código del Grupo."
 
@@ -5559,7 +5559,7 @@ msgstr "Conservas la titularidad de la información y los archivos que añadas a
 msgid "You seem to be offline."
 msgstr "Parece que no tienes conexión."
 
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:89
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:103
 msgid "You still owe {amount}."
 msgstr "Aún debes {amount}."
 
@@ -5588,7 +5588,7 @@ msgstr "Ahora estás viendo el grupo como {0}"
 msgid "You're now seeing the party as {participantName}"
 msgstr "Ahora estás viendo el grupo como {participantName}"
 
-#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:91
+#: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:105
 msgid "You’re still owed {amount}."
 msgstr "Aún te deben {amount}."
 

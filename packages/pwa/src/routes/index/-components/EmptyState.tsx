@@ -15,7 +15,7 @@ export function EmptyState() {
       <div className="flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6 [@media(max-height:600px)]:gap-2! [@media(max-height:720px)]:gap-3">
         <Icon
           icon="illustration.shared-expenses"
-          className="h-auto w-full max-w-72 text-neutral-500 [--shared-expenses-surface:var(--color-white)] dark:text-neutral-400 dark:[--shared-expenses-surface:var(--color-neutral-900)] [@media(max-height:600px)]:max-w-40! [@media(max-height:720px)]:max-w-48"
+          className="h-auto w-full max-w-72 text-neutral-500 [--shared-expenses-surface:var(--color-white)] dark:text-neutral-400 dark:[--shared-expenses-surface:var(--color-neutral-900)] [@media(max-height:600px)]:max-w-30! [@media(max-height:720px)]:max-w-48"
           width={620}
           height={560}
         />
