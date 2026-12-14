@@ -59,6 +59,27 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect.poll(distance).toBe(0);
   await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
 
+  // A fast reversal can leave the cancellation spring with upward velocity.
+  await touch("touchstart", 300);
+  await touch("touchmove", 480);
+  await expect.poll(distance).toBeGreaterThan(72);
+  await touch("touchmove", 305);
+  await touch("touchend", 305);
+
+  const minimumTop = await heading.evaluate(async (element) => {
+    let minimum = Infinity;
+
+    for (let frame = 0; frame < 20; frame++) {
+      await new Promise(requestAnimationFrame);
+      minimum = Math.min(minimum, element.getBoundingClientRect().top);
+    }
+
+    return minimum;
+  });
+
+  expect(minimumTop).toBeGreaterThanOrEqual(initialTop - 0.5);
+  await expect.poll(distance).toBe(0);
+
   // Chrome can withhold idle callbacks for seconds after a real touch.
   await page.evaluate(() => {
     window.requestIdleCallback = () => 1;

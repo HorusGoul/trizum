@@ -41,6 +41,8 @@ export function PullToRefresh({
   const trackRef = useRef<HTMLDivElement>(null);
   const isRefreshingRef = useRef(false);
   const pullDistance = useMotionValue(0);
+  // A fast reversal can drive the cancellation spring past the resting edge.
+  const visibleDistance = useTransform(pullDistance, (value) => Math.max(0, value));
 
   const indicatorScale = useTransform(
     pullDistance,
@@ -130,7 +132,7 @@ export function PullToRefresh({
       return;
     }
 
-    const currentDistance = pullDistance.get();
+    const currentDistance = Math.max(0, pullDistance.get());
 
     const rawDistance =
       currentDistance <= refreshThreshold
@@ -241,7 +243,11 @@ export function PullToRefresh({
     <LazyMotion features={domAnimation}>
       <div ref={rootRef} className="min-h-full">
         {/* Keep the touch target still. The scrollport reveals the indicator as the list moves. */}
-        <motion.div ref={trackRef} className="relative flex flex-col" style={{ y: pullDistance }}>
+        <motion.div
+          ref={trackRef}
+          className="relative flex flex-col"
+          style={{ y: visibleDistance }}
+        >
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-full flex h-24 items-end justify-center overflow-hidden"
