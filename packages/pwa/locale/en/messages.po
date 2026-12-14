@@ -3104,6 +3104,10 @@ msgstr "Offer purchases, restore purchases, verify Premium access across your si
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 msgstr "Offer purchases, restore purchases, verify Premium access across your signed-in devices, provide subscription management, and analyze purchase performance"
 
+#: src/stack/StackAppShell.tsx:43
+msgid "Offline"
+msgstr "Offline"
+
 #: src/routes/party_.$partyId.timeline.tsx:63
 msgid "Older expenses only appear here once they change. Past activity won’t be added."
 msgstr "Older expenses only appear here once they change. Past activity won’t be added."

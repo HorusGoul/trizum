@@ -49,3 +49,20 @@ body,
   height: 100%;
   width: 100%;
 }
+
+/* Preserve the browser or Capacitor inset for the indicator itself. */
+#root {
+  --device-inset-top: var(--safe-area-inset-top);
+  --offline-indicator-height: 1.75rem;
+}
+
+/* Screens and their overlay layers already make room for the top safe area. */
+[data-offline] {
+  --safe-area-inset-top: calc(var(--device-inset-top) + var(--offline-indicator-height));
+}
+
+/* The sheet library's inline maximum uses env(), which can miss Capacitor's inset.
+   Expanding sheets keep their full-height utility and inset their sticky header. */
+[data-offline] .react-modal-sheet-container {
+  max-height: calc(100% - var(--safe-area-inset-top) - 0.375rem) !important;
+}
