@@ -1,5 +1,6 @@
 import { AppCurrencyField } from "@trizum/ui/fields/TextField";
 import React, { use, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CalculatorValidationContext } from "./CalculatorValidationContext";
 import { CurrencyContext } from "./CurrencyContext";
 import { useCalculatorMode } from "#src/hooks/useCalculatorMode.ts";
 import { CalculatorToolbar } from "./CalculatorToolbar";
@@ -165,6 +166,17 @@ function useCurrencyFieldCalculator({
 
   const fieldLabel = getCalculatorFieldLabel(fieldProps);
 
+  const validation = use(CalculatorValidationContext);
+  const setInvalidCalculatorId = validation?.setInvalidCalculatorId;
+
+  useLayoutEffect(() => {
+    if (!state.isInvalid || !setInvalidCalculatorId) return;
+
+    setInvalidCalculatorId(calculatorFieldId);
+
+    return () => setInvalidCalculatorId(undefined);
+  }, [calculatorFieldId, setInvalidCalculatorId, state.isInvalid]);
+
   // The read-only input is excluded from native validation. Guard its own form,
   // including submits from a keyboard or a Save button outside the form.
   useLayoutEffect(() => {
@@ -280,6 +292,10 @@ function useCurrencyFieldCalculator({
 
   function openCalculator() {
     clearScheduledOpenCalculator();
+
+    // Tab can still move focus. Replacing the calculator route would discard the pending edit.
+    if (validation?.invalidCalculatorId) return;
+
     pendingRouteOpenCalculatorIdRef.current = calculatorFieldId;
     setCalculatorPresenceElementId(
       configuredPresenceElementId ?? getPresenceElementIdFromTarget(fieldContainerRef.current),

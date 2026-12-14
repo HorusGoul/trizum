@@ -62,6 +62,7 @@ import type { CurrencyCode } from "#src/lib/money.ts";
 import { ReceiptSuggestionsSheet } from "./ReceiptSuggestionsSheet";
 import { useReceiptSuggestions, type ReceiptImage } from "./useReceiptSuggestions";
 
+import { CalculatorValidationContext } from "./CalculatorValidationContext";
 import { CurrencyContext } from "./CurrencyContext";
 import {
   getExpenseEditorCurrencyAmount,
@@ -123,6 +124,7 @@ export function ExpenseEditor({
   const saveInFlightRef = useRef(false);
   const participantPromptRef = useRef<HTMLDivElement>(null);
   const savedValuesRef = useRef(defaultValues);
+  const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
 
   const unsortedParticipants = useExpenseParticipants({
@@ -335,7 +337,11 @@ export function ExpenseEditor({
         <ExpenseEditorValidationStatus
           isOpen={isValidationDialogOpen}
           onOpenChange={setIsValidationDialogOpen}
-          validation={validation}
+          validation={
+            invalidCalculatorId && validation.status === "valid"
+              ? { ...validation, status: "incomplete" }
+              : validation
+          }
         />
       </CurrencyContext>
 
@@ -345,7 +351,7 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (form.state.isSubmitting || saveInFlightRef.current) {
+          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) {
             return;
           }
 
@@ -353,40 +359,47 @@ export function ExpenseEditor({
         }}
         className="container mt-4 flex flex-col px-4"
       >
-        <CurrencyContext value={partyCurrency}>
-          <ExpenseDetailsFields
-            activeCalculatorId={activeCalculatorId}
-            createFieldFocusHandlers={createFieldFocusHandlers}
-            form={form}
-            onCloseCalculator={onCloseCalculator}
-            onOpenCalculator={onOpenCalculator}
-            onViewPhoto={onViewPhoto}
-            participants={participants}
-            photos={photos}
-            shouldAutoFocus={autoFocus}
-          />
-        </CurrencyContext>
-        <CurrencyContext value={currency}>
-          {validation.missingField === "shares" && (
-            <Alert ref={participantPromptRef} tabIndex={-1} variant="destructive" className="mt-4">
-              <Icon icon="lucide.circle-alert" />
-              <AlertTitle>
-                <Trans>Include at least one person</Trans>
-              </AlertTitle>
-            </Alert>
-          )}
-          <ExpenseParticipantsSection
-            activeCalculatorId={activeCalculatorId}
-            amount={participantAmount}
-            calculatorAttachmentPhotoIds={photos}
-            onCloseCalculator={onCloseCalculator}
-            onIncludeAllChange={handleIncludeAllChange}
-            onOpenCalculator={onOpenCalculator}
-            onSharesChange={(shares) => form.setFieldValue("shares", shares)}
-            participants={participants}
-            shares={shares}
-          />
-        </CurrencyContext>
+        <CalculatorValidationContext value={{ invalidCalculatorId, setInvalidCalculatorId }}>
+          <CurrencyContext value={partyCurrency}>
+            <ExpenseDetailsFields
+              activeCalculatorId={activeCalculatorId}
+              createFieldFocusHandlers={createFieldFocusHandlers}
+              form={form}
+              onCloseCalculator={onCloseCalculator}
+              onOpenCalculator={onOpenCalculator}
+              onViewPhoto={onViewPhoto}
+              participants={participants}
+              photos={photos}
+              shouldAutoFocus={autoFocus}
+            />
+          </CurrencyContext>
+          <CurrencyContext value={currency}>
+            {validation.missingField === "shares" && (
+              <Alert
+                ref={participantPromptRef}
+                tabIndex={-1}
+                variant="destructive"
+                className="mt-4"
+              >
+                <Icon icon="lucide.circle-alert" />
+                <AlertTitle>
+                  <Trans>Include at least one person</Trans>
+                </AlertTitle>
+              </Alert>
+            )}
+            <ExpenseParticipantsSection
+              activeCalculatorId={activeCalculatorId}
+              amount={participantAmount}
+              calculatorAttachmentPhotoIds={photos}
+              onCloseCalculator={onCloseCalculator}
+              onIncludeAllChange={handleIncludeAllChange}
+              onOpenCalculator={onOpenCalculator}
+              onSharesChange={(shares) => form.setFieldValue("shares", shares)}
+              participants={participants}
+              shares={shares}
+            />
+          </CurrencyContext>
+        </CalculatorValidationContext>
 
         <div className="h-[calc(4rem+var(--calculator-mobile-scroll-allowance,0px))] shrink-0 transition-[height] duration-200 ease-out md:h-16" />
       </form>
@@ -555,6 +568,7 @@ export function ExpenseParticipantsSection({
   shares: ParticipantItemProps["shares"];
 }) {
   const currency = use(CurrencyContext);
+  const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
   const [query, setQuery] = useState("");
   const [selectedOnly, setSelectedOnly] = useState(false);
   const { contains } = useFilter({ sensitivity: "base" });
@@ -564,7 +578,11 @@ export function ExpenseParticipantsSection({
   const search = query.trim();
 
   const visibleParticipants = showFilters
-    ? participants.filter(({ id, name }) => (!selectedOnly || shares[id]) && contains(name, search))
+    ? participants.filter(
+        ({ id, name }) =>
+          activeCalculatorId === `share-${id}` ||
+          ((!selectedOnly || shares[id]) && contains(name, search)),
+      )
     : participants;
 
   return (
@@ -574,6 +592,9 @@ export function ExpenseParticipantsSection({
           <Checkbox
             isSelected={shareCount === participantCount}
             isIndeterminate={shareCount > 0 && shareCount < participantCount}
+            isDisabled={
+              invalidCalculatorId?.startsWith("share-") && shareCount === participantCount
+            }
             onChange={onIncludeAllChange}
           >
             {showFilters ? t`Include all (${participantCount})` : t`Include all`}
@@ -666,6 +687,7 @@ function ParticipantItem({
   onOpenCalculator,
   onSharesChange,
 }: ParticipantItemProps) {
+  const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
   const participantShare = shares[participant.id];
 
   function updateShares(shares: ExpenseEditorShares) {
@@ -774,6 +796,7 @@ function ParticipantItem({
       <div className="flex h-full items-center gap-3">
         <Checkbox
           isSelected={!!shares[participant.id]}
+          isDisabled={invalidCalculatorId === `share-${participant.id}`}
           onChange={onSelectParticipant}
           className="h-full flex-1 pl-4"
         >

@@ -584,7 +584,7 @@ msgstr "Always include everyone"
 msgid "Always use default template"
 msgstr "Always use default template"
 
-#: src/components/ExpenseCurrencyFields.tsx:88
+#: src/components/ExpenseCurrencyFields.tsx:90
 #: src/components/TimelineDetails.tsx:116
 #: src/components/TimelineDetails.tsx:181
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:361
@@ -595,11 +595,11 @@ msgstr "Amount"
 msgid "Amount for {0}"
 msgstr "Amount for {0}"
 
-#: src/components/ExpenseEditor.tsx:876
+#: src/components/ExpenseEditor.tsx:899
 msgid "Amount for {participantName}"
 msgstr "Amount for {participantName}"
 
-#: src/components/ExpenseCurrencyFields.tsx:80
+#: src/components/ExpenseCurrencyFields.tsx:82
 msgid "Amount must be greater than 0"
 msgstr "Amount must be greater than 0"
 
@@ -1104,7 +1104,7 @@ msgstr "Clear all"
 msgid "Clear expression"
 msgstr "Clear expression"
 
-#: src/components/ExpenseEditor.tsx:624
+#: src/components/ExpenseEditor.tsx:645
 msgid "Clear filters"
 msgstr "Clear filters"
 
@@ -1291,7 +1291,7 @@ msgstr "Continue with Premium"
 msgid "Contributors"
 msgstr "Contributors"
 
-#: src/components/ExpenseCurrencyFields.tsx:41
+#: src/components/ExpenseCurrencyFields.tsx:43
 msgid "Converted amount ({partyCurrency})"
 msgstr "Converted amount ({partyCurrency})"
 
@@ -1514,7 +1514,7 @@ msgstr "Cuban Convertible Peso"
 msgid "Cuban Peso"
 msgstr "Cuban Peso"
 
-#: src/components/CurrencySelect.tsx:29
+#: src/components/CurrencySelect.tsx:31
 #: src/components/PartyCreationComposer.tsx:811
 #: src/components/PartyDetailsControls.tsx:109
 #: src/components/PartyDetailsControls.tsx:130
@@ -1561,7 +1561,7 @@ msgstr "Czech Koruna"
 msgid "Danish Krone"
 msgstr "Danish Krone"
 
-#: src/components/ExpenseEditor.tsx:515
+#: src/components/ExpenseEditor.tsx:528
 msgid "Date"
 msgstr "Date"
 
@@ -1594,7 +1594,7 @@ msgstr "Debt transferred"
 msgid "Decimal point"
 msgstr "Decimal point"
 
-#: src/components/ExpenseEditor.tsx:791
+#: src/components/ExpenseEditor.tsx:814
 msgid "Decrease shares for {participantName}"
 msgstr "Decrease shares for {participantName}"
 
@@ -1951,12 +1951,12 @@ msgstr "Exact"
 msgid "Exchange rate"
 msgstr "Exchange rate"
 
-#: src/components/ExpenseCurrencyFields.tsx:42
+#: src/components/ExpenseCurrencyFields.tsx:44
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:429
 msgid "Exchange rate ({partyCurrency}/{currency})"
 msgstr "Exchange rate ({partyCurrency}/{currency})"
 
-#: src/components/ExpenseCurrencyFields.tsx:132
+#: src/components/ExpenseCurrencyFields.tsx:134
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:226
 msgid "Exchange rate must be greater than 0"
 msgstr "Exchange rate must be greater than 0"
@@ -2041,7 +2041,7 @@ msgid "Explore Premium"
 msgstr "Explore Premium"
 
 #: src/components/AvatarPicker.tsx:125
-#: src/components/ExpenseEditor.tsx:1142
+#: src/components/ExpenseEditor.tsx:1165
 #: src/components/QRCodeScanner.tsx:129
 msgid "Failed to access camera"
 msgstr "Failed to access camera"
@@ -2090,7 +2090,7 @@ msgstr "Failed to update expense"
 msgid "Failed to upload avatar. Please try again."
 msgstr "Failed to upload avatar. Please try again."
 
-#: src/components/ExpenseEditor.tsx:1115
+#: src/components/ExpenseEditor.tsx:1138
 msgid "Failed to upload, please try again"
 msgstr "Failed to upload, please try again"
 
@@ -2433,19 +2433,19 @@ msgstr "Importing attachments ({0} of {1})"
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
 
-#: src/components/ExpenseEditor.tsx:579
+#: src/components/ExpenseEditor.tsx:600
 msgid "Include all"
 msgstr "Include all"
 
-#: src/components/ExpenseEditor.tsx:579
+#: src/components/ExpenseEditor.tsx:600
 msgid "Include all ({participantCount})"
 msgstr "Include all ({participantCount})"
 
-#: src/components/ExpenseEditor.tsx:374
+#: src/components/ExpenseEditor.tsx:386
 msgid "Include at least one person"
 msgstr "Include at least one person"
 
-#: src/components/ExpenseEditor.tsx:827
+#: src/components/ExpenseEditor.tsx:850
 msgid "Increase shares for {participantName}"
 msgstr "Increase shares for {participantName}"
 
@@ -3020,7 +3020,7 @@ msgstr "No expense templates yet"
 msgid "No matching events"
 msgstr "No matching events"
 
-#: src/components/ExpenseEditor.tsx:614
+#: src/components/ExpenseEditor.tsx:635
 #: src/routes/party_.$partyId.who.tsx:689
 msgid "No matching participants"
 msgstr "No matching participants"
@@ -3302,7 +3302,7 @@ msgstr "or use email"
 msgid "Original amount"
 msgstr "Original amount"
 
-#: src/components/ExpenseCurrencyFields.tsx:60
+#: src/components/ExpenseCurrencyFields.tsx:62
 msgid "Original amount ({currency})"
 msgstr "Original amount ({currency})"
 
@@ -3339,7 +3339,7 @@ msgstr "Paid as {currentParticipantName}"
 msgid "Paid at"
 msgstr "Paid at"
 
-#: src/components/ExpenseEditor.tsx:490
+#: src/components/ExpenseEditor.tsx:503
 #: src/components/Timeline.tsx:176
 #: src/components/TimelineDetails.tsx:131
 #: src/components/TimelineDetails.tsx:185
@@ -3922,7 +3922,7 @@ msgstr "Remove avatar"
 msgid "Remove payment method"
 msgstr "Remove payment method"
 
-#: src/components/ExpenseEditor.tsx:1231
+#: src/components/ExpenseEditor.tsx:1254
 msgid "Remove photo"
 msgstr "Remove photo"
 
@@ -4063,7 +4063,7 @@ msgstr "São Tomé and Príncipe Dobra"
 msgid "Saudi Riyal"
 msgstr "Saudi Riyal"
 
-#: src/components/ExpenseEditor.tsx:319
+#: src/components/ExpenseEditor.tsx:321
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
@@ -4103,8 +4103,8 @@ msgstr "Search emoji"
 msgid "Search emoji..."
 msgstr "Search emoji..."
 
-#: src/components/ExpenseEditor.tsx:591
-#: src/components/ExpenseEditor.tsx:592
+#: src/components/ExpenseEditor.tsx:612
+#: src/components/ExpenseEditor.tsx:613
 #: src/routes/party_.$partyId.who.tsx:668
 msgid "Search participants"
 msgstr "Search participants"
@@ -4145,7 +4145,7 @@ msgstr "Select the expense currency above to apply this total."
 msgid "Select this link to copy your invite:"
 msgstr "Select this link to copy your invite:"
 
-#: src/components/ExpenseEditor.tsx:606
+#: src/components/ExpenseEditor.tsx:627
 msgid "Selected only ({shareCount})"
 msgstr "Selected only ({shareCount})"
 
@@ -4241,7 +4241,7 @@ msgstr "Shares"
 msgid "Shares for {0}"
 msgstr "Shares for {0}"
 
-#: src/components/ExpenseEditor.tsx:823
+#: src/components/ExpenseEditor.tsx:846
 msgid "Shares for {participantName}"
 msgstr "Shares for {participantName}"
 
@@ -4523,7 +4523,7 @@ msgstr "Stop trizum cloud on this device"
 msgid "Submit a Request"
 msgstr "Submit a Request"
 
-#: src/components/ExpenseEditor.tsx:319
+#: src/components/ExpenseEditor.tsx:321
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
@@ -4600,12 +4600,12 @@ msgstr "Switch my identity to {name}"
 msgid "Switch perspective"
 msgstr "Switch perspective"
 
-#: src/components/ExpenseEditor.tsx:849
+#: src/components/ExpenseEditor.tsx:872
 msgid "Switch to a set amount"
 msgstr "Switch to a set amount"
 
-#: src/components/ExpenseEditor.tsx:839
-#: src/components/ExpenseEditor.tsx:850
+#: src/components/ExpenseEditor.tsx:862
+#: src/components/ExpenseEditor.tsx:873
 msgid "Switch to fractional split"
 msgstr "Switch to fractional split"
 
@@ -4648,8 +4648,8 @@ msgstr "Tajikistani Somoni"
 
 #: src/components/AvatarPicker.tsx:172
 #: src/components/AvatarPicker.tsx:183
-#: src/components/ExpenseEditor.tsx:1162
-#: src/components/ExpenseEditor.tsx:1172
+#: src/components/ExpenseEditor.tsx:1185
+#: src/components/ExpenseEditor.tsx:1195
 msgid "Take photo"
 msgstr "Take photo"
 
@@ -4928,7 +4928,7 @@ msgstr "Timeframe"
 msgid "Timeline"
 msgstr "Timeline"
 
-#: src/components/ExpenseEditor.tsx:459
+#: src/components/ExpenseEditor.tsx:472
 #: src/components/ReceiptSuggestionsSheet.tsx:84
 #: src/components/ReceiptSuggestionsSheet.tsx:93
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:343
@@ -5196,14 +5196,14 @@ msgstr "Updating trizum..."
 msgid "Upload malware or content designed to disrupt or damage the Service"
 msgstr "Upload malware or content designed to disrupt or damage the Service"
 
-#: src/components/ExpenseEditor.tsx:1013
+#: src/components/ExpenseEditor.tsx:1036
 msgid "Upload or capture an image of your receipt"
 msgstr "Upload or capture an image of your receipt"
 
 #: src/components/AvatarPicker.tsx:177
 #: src/components/AvatarPicker.tsx:195
-#: src/components/ExpenseEditor.tsx:1167
-#: src/components/ExpenseEditor.tsx:1184
+#: src/components/ExpenseEditor.tsx:1190
+#: src/components/ExpenseEditor.tsx:1207
 msgid "Upload photo"
 msgstr "Upload photo"
 
@@ -5216,7 +5216,7 @@ msgstr "Uploading avatar..."
 msgid "Uploading pictures..."
 msgstr "Uploading pictures..."
 
-#: src/components/ExpenseEditor.tsx:1083
+#: src/components/ExpenseEditor.tsx:1106
 msgid "Uploading..."
 msgstr "Uploading..."
 
@@ -5349,7 +5349,7 @@ msgstr "View on GitHub"
 msgid "View party"
 msgstr "View party"
 
-#: src/components/ExpenseEditor.tsx:1218
+#: src/components/ExpenseEditor.tsx:1241
 #: src/routes/party_.$partyId.expense.$expenseId/-components/PhotoItemById.tsx:10
 msgid "View photo"
 msgstr "View photo"
