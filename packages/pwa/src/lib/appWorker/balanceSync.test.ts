@@ -9,6 +9,7 @@ import {
   recalculateSynchronizedBalances,
   waitForDocumentHeads,
 } from "./balanceSync.ts";
+import { workerShareConfig } from "./createAppWorkerRepo.ts";
 
 const cleanups: (() => Promise<void>)[] = [];
 
@@ -19,9 +20,6 @@ afterEach(async () => {
 describe("balance synchronization", () => {
   test("keeps every balance unchanged until missing history arrives, then accepts deletions", async () => {
     const { main, worker, party, chunk, balances, release } = await createPeers(true);
-    const request = await createRecalculateBalancesRequest(main, party.documentId);
-    // The worker can learn of another chunk after the UI snapshots its inputs.
-    const workerParty = await worker.find<Party>(party.documentId);
     const offline = new Repo({ network: [] });
     cleanups.push(() => offline.shutdown());
     const history = offline.clone(chunk);
@@ -33,7 +31,7 @@ describe("balance synchronization", () => {
     historicalBalances.change((doc) => {
       doc.id = historicalBalances.documentId;
     });
-    workerParty.change((doc) => {
+    party.change((doc) => {
       doc.chunkRefs.push({
         chunkId: history.documentId,
         balancesId: historicalBalances.documentId,
@@ -42,6 +40,7 @@ describe("balance synchronization", () => {
     });
     release();
 
+    const request = await createRecalculateBalancesRequest(main, party.documentId);
     const current = await worker.find<PartyExpenseChunkBalances>(balances.documentId);
     const before = getHeads(current.doc());
     const historicalBefore = getHeads(historicalBalances.doc());
@@ -62,6 +61,34 @@ describe("balance synchronization", () => {
     await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
     expect(balances.doc().balances.alice.stats.balance).toBe(3000);
     expect(historicalBalances.doc().balances.alice.stats.balance).toBe(0);
+  });
+
+  test("includes unopened history in balances without loading it on the main thread", async () => {
+    const { main, worker, party, chunk, balances, release } = await createPeers();
+    const history = worker.clone(chunk);
+    history.change((doc) => {
+      doc.id = history.documentId;
+    });
+    party.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: history.documentId,
+        balancesId: balances.documentId,
+        createdAt: new Date(),
+      });
+    });
+    release();
+
+    const signal = AbortSignal.timeout(1000);
+    const request = await createRecalculateBalancesRequest(main, party.documentId, signal);
+    expect(request.documents.map((doc) => doc.documentId)).toEqual([party.documentId]);
+    const result = await recalculateSynchronizedBalances(worker, request, signal);
+    assert(result);
+    await waitForDocumentHeads(main, result, signal);
+    expect(balances.doc().balances.alice.stats.balance).toBe(3000);
+    expect(main.handles[history.documentId]).toBeUndefined();
+
+    const opened = await main.find<PartyExpenseChunk>(history.documentId, { signal });
+    expect(opened.doc().expenses[0].paidBy.alice).toBe(6000);
   });
 
   test("waits for an already cached party to receive new chunk references, then syncs results back", async () => {
@@ -125,6 +152,33 @@ describe("balance synchronization", () => {
     assert(result);
     await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
     expect(balances.doc().balances.alice.stats.balance).toBe(3000);
+  });
+
+  test("waits for a new offline chunk created only on the UI peer", async () => {
+    const { main, worker, party, chunk, balances, release } = await createPeers();
+    const local = main.clone(chunk);
+    local.change((doc) => {
+      doc.id = local.documentId;
+      doc.expenses[0].paidBy.alice = 8000;
+    });
+    party.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: local.documentId,
+        balancesId: balances.documentId,
+        createdAt: new Date(),
+      });
+    });
+
+    const request = await createRecalculateBalancesRequest(main, party.documentId);
+    const pending = recalculateSynchronizedBalances(worker, request, AbortSignal.timeout(3000));
+
+    await expect.poll(() => worker.handles[local.documentId]?.isUnavailable()).toBe(true);
+    expect(balances.doc().balances).toEqual({});
+    release();
+    const result = await pending;
+    assert(result);
+    await waitForDocumentHeads(main, result, AbortSignal.timeout(1000));
+    expect(balances.doc().balances.alice.stats.balance).toBe(4000);
   });
 
   test("waits for changes to an already cached expense chunk", async () => {
@@ -238,7 +292,7 @@ describe("balance synchronization", () => {
 
 async function createPeers(withExistingChunk = false, { missingOnWorker = false } = {}) {
   const main = new Repo({ network: [] });
-  const worker = new Repo({ network: [] });
+  const worker = new Repo({ network: [], shareConfig: workerShareConfig(main.peerId) });
 
   // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder before the handle is exposed.
   const party = main.create<Party>({
