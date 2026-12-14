@@ -1,6 +1,6 @@
 import { getHeads, hasHeads, type Heads } from "@automerge/automerge/slim";
 import type { DocHandle, DocumentId, Repo } from "@automerge/automerge-repo/slim";
-import type { Party, PartyExpenseChunk } from "#src/models/party.ts";
+import type { Party } from "#src/models/party.ts";
 import { recalculatePartyBalances } from "#src/lib/recalculatePartyBalances.ts";
 
 export interface DocumentHeads {
@@ -25,14 +25,17 @@ export async function createRecalculateBalancesRequest(
   signal = AbortSignal.timeout(balanceSyncTimeout),
 ): Promise<RecalculateBalancesRequest> {
   const partyHandle = await repo.find<Party>(partyId, { signal });
-  const party = partyHandle.doc();
-  const partyHeads = snapshotHeads(partyHandle);
+  const documents = [snapshotHeads(partyHandle)];
 
-  const chunks = await Promise.all(
-    party.chunkRefs.map((ref) => repo.find<PartyExpenseChunk>(ref.chunkId, { signal })),
-  );
+  // Only ready handles can have local edits. Let the worker open older chunks
+  // from storage or the sync server without materializing them on the UI thread.
+  for (const { chunkId } of partyHandle.doc().chunkRefs) {
+    const chunk = repo.handles[chunkId];
 
-  return { partyId, documents: [partyHeads, ...chunks.map(snapshotHeads)] };
+    if (chunk?.isReady()) documents.push(snapshotHeads(chunk));
+  }
+
+  return { partyId, documents };
 }
 
 /** Adapter readiness does not imply that a peer has received the caller's edits. */
