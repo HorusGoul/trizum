@@ -20,6 +20,8 @@ export async function recalculateChunkBalances(
       const handle = await documents.find<Document>(id);
 
       return {
+        // AutomergeDocuments.find only resolves for ready handles.
+        isUnavailable: () => false,
         doc: () => {
           const snapshot = handle.doc();
 
