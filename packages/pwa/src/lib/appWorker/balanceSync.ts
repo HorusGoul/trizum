@@ -51,7 +51,16 @@ export async function waitForDocumentHeads(
   try {
     await Promise.all(
       documents.map(async ({ documentId, heads }) => {
-        const handle = await repo.find(documentId, { signal: waitingSignal });
+        const handle = await repo.find(documentId, {
+          signal: waitingSignal,
+          allowableStates: ["ready", "unavailable"],
+        });
+
+        // A newly created or restored document can arrive after the local lookup.
+        if (handle.isUnavailable()) {
+          await handle.whenReady(["ready", "deleted"], { signal: waitingSignal });
+        }
+
         waitingSignal.throwIfAborted();
 
         if (hasHeads(handle.doc(), heads)) return;
@@ -100,9 +109,30 @@ export async function recalculateSynchronizedBalances(
   repo: Repo,
   request: RecalculateBalancesRequest,
   signal = AbortSignal.timeout(balanceSyncTimeout),
-): Promise<DocumentHeads[]> {
-  await waitForDocumentHeads(repo, request.documents, signal);
-  await recalculatePartyBalances(repo, request.partyId, signal);
+): Promise<DocumentHeads[] | false> {
+  try {
+    await waitForDocumentHeads(repo, request.documents, signal);
+  } catch (error) {
+    // An input still missing at the deadline is retryable without a worker restart.
+    if (
+      signal.reason instanceof DOMException &&
+      signal.reason.name === "TimeoutError" &&
+      (error === signal.reason || (error instanceof DOMException && error.name === "AbortError")) &&
+      request.documents.some(
+        ({ documentId }) =>
+          documentId !== request.partyId && repo.handles[documentId]?.isUnavailable(),
+      )
+    ) {
+      return false;
+    }
+
+    throw error;
+  }
+
+  const calculated = await recalculatePartyBalances(repo, request.partyId, signal);
+
+  if (!calculated) return false;
+
   const party = (await repo.find<Party>(request.partyId, { signal })).doc();
 
   const balances = await Promise.all(
