@@ -96,9 +96,10 @@ function RouteComponent() {
     : formatCurrencyAmount(suggestedAmount - amount, currency, "$0.00");
 
   const isPartial = remaining !== undefined && amount < suggestedAmount;
+  const amountReady = !error && activeCalculatorId !== "amount";
 
   function onRecordPayment(paidAt: Date) {
-    if (error || isPending) return;
+    if (!amountReady || isPending) return;
 
     setPending(true);
 
@@ -186,7 +187,7 @@ function RouteComponent() {
           color="accent"
           size="lg"
           className="font-semibold"
-          isDisabled={!!error}
+          isDisabled={!amountReady}
           isPending={isPending}
           onPress={() => onRecordPayment(new Date())}
         >
@@ -194,7 +195,7 @@ function RouteComponent() {
           {isPartial ? <Trans>Record partial payment</Trans> : <Trans>Mark as paid</Trans>}
         </Button>
 
-        {isFromMe && !error && <PaymentInstructions to={to} party={party} amount={amount} />}
+        {isFromMe && amountReady && <PaymentInstructions to={to} party={party} amount={amount} />}
       </div>
 
       <div className="h-16 shrink-0" />

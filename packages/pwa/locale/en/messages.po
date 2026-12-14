@@ -13,8 +13,8 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/routes/party_.$partyId.pay/route.tsx:155
-#: src/routes/party_.$partyId.pay/route.tsx:161
+#: src/routes/party_.$partyId.pay/route.tsx:156
+#: src/routes/party_.$partyId.pay/route.tsx:162
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:36
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:42
 msgid "(me)"
@@ -215,7 +215,7 @@ msgstr "{price} is charged automatically until canceled."
 msgid "{pricePerMonth} per month"
 msgstr "{pricePerMonth} per month"
 
-#: src/routes/party_.$partyId.pay/route.tsx:179
+#: src/routes/party_.$partyId.pay/route.tsx:180
 msgid "{remaining} remaining after this payment"
 msgstr "{remaining} remaining after this payment"
 
@@ -612,11 +612,11 @@ msgstr "Amount for {participantName}"
 msgid "Amount must be greater than 0"
 msgstr "Amount must be greater than 0"
 
-#: src/routes/party_.$partyId.pay/route.tsx:172
+#: src/routes/party_.$partyId.pay/route.tsx:173
 msgid "Amount received ({currency})"
 msgstr "Amount received ({currency})"
 
-#: src/routes/party_.$partyId.pay/route.tsx:172
+#: src/routes/party_.$partyId.pay/route.tsx:173
 msgid "Amount to pay ({currency})"
 msgstr "Amount to pay ({currency})"
 
@@ -1585,7 +1585,7 @@ msgstr "Debt being moved"
 msgid "Debt settled between {0} and {1}!"
 msgstr "Debt settled between {0} and {1}!"
 
-#: src/routes/party_.$partyId.pay/route.tsx:121
+#: src/routes/party_.$partyId.pay/route.tsx:122
 msgid "Debt settled between {fromName} and {toName}!"
 msgstr "Debt settled between {fromName} and {toName}!"
 
@@ -2094,7 +2094,7 @@ msgstr "Failed to load licenses. Please try again later."
 msgid "Failed to mark expense as paid"
 msgstr "Failed to mark expense as paid"
 
-#: src/routes/party_.$partyId.pay/route.tsx:122
+#: src/routes/party_.$partyId.pay/route.tsx:123
 msgid "Failed to record payment"
 msgstr "Failed to record payment"
 
@@ -2337,7 +2337,7 @@ msgstr "Hold for payment method actions"
 msgid "Hold to copy payment details"
 msgstr "Hold to copy payment details"
 
-#: src/routes/party_.$partyId.pay/route.tsx:236
+#: src/routes/party_.$partyId.pay/route.tsx:237
 msgid "Hold to copy payment details."
 msgstr "Hold to copy payment details."
 
@@ -2381,7 +2381,7 @@ msgstr "How should {name} balance?"
 msgid "How should I balance?"
 msgstr "How should I balance?"
 
-#: src/routes/party_.$partyId.pay/route.tsx:223
+#: src/routes/party_.$partyId.pay/route.tsx:224
 msgid "How to pay?"
 msgstr "How to pay?"
 
@@ -2775,8 +2775,8 @@ msgstr "Manage trizum cloud"
 msgid "Manage your cloud account and synced data."
 msgstr "Manage your cloud account and synced data."
 
-#: src/routes/party_.$partyId.pay/route.tsx:147
-#: src/routes/party_.$partyId.pay/route.tsx:194
+#: src/routes/party_.$partyId.pay/route.tsx:148
+#: src/routes/party_.$partyId.pay/route.tsx:195
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Mark as paid"
 msgstr "Mark as paid"
@@ -3333,7 +3333,7 @@ msgstr "Our infrastructure, sign-in, monitoring, and advertising providers may p
 msgid "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 msgstr "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 
-#: src/routes/party_.$partyId.pay/route.tsx:158
+#: src/routes/party_.$partyId.pay/route.tsx:159
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:39
 msgid "owes"
 msgstr "owes"
@@ -3359,7 +3359,7 @@ msgstr "Paid by"
 msgid "Paid debt to {0}"
 msgstr "Paid debt to {0}"
 
-#: src/routes/party_.$partyId.pay/route.tsx:109
+#: src/routes/party_.$partyId.pay/route.tsx:110
 msgid "Paid debt to {toName}"
 msgstr "Paid debt to {toName}"
 
@@ -3388,11 +3388,11 @@ msgstr "Papua New Guinean Kina"
 msgid "Paraguayan Guarani"
 msgstr "Paraguayan Guarani"
 
-#: src/routes/party_.$partyId.pay/route.tsx:120
+#: src/routes/party_.$partyId.pay/route.tsx:121
 msgid "Partial payment recorded. {remaining} remaining."
 msgstr "Partial payment recorded. {remaining} remaining."
 
-#: src/routes/party_.$partyId.pay/route.tsx:108
+#: src/routes/party_.$partyId.pay/route.tsx:109
 msgid "Partial payment to {toName}"
 msgstr "Partial payment to {toName}"
 
@@ -3575,7 +3575,7 @@ msgstr "Password updated"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 
-#: src/routes/party_.$partyId.pay/route.tsx:147
+#: src/routes/party_.$partyId.pay/route.tsx:148
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:69
 msgid "Pay"
 msgstr "Pay"
@@ -3886,11 +3886,11 @@ msgstr "Recent expenses"
 msgid "Recommended match"
 msgstr "Recommended match"
 
-#: src/routes/party_.$partyId.pay/route.tsx:194
+#: src/routes/party_.$partyId.pay/route.tsx:195
 msgid "Record partial payment"
 msgstr "Record partial payment"
 
-#: src/routes/party_.$partyId.pay/route.tsx:118
+#: src/routes/party_.$partyId.pay/route.tsx:119
 msgid "Recording payment..."
 msgstr "Recording payment..."
 
@@ -4166,7 +4166,7 @@ msgstr "Select the expense currency above to apply this total."
 msgid "Select this link to copy your invite:"
 msgstr "Select this link to copy your invite:"
 
-#: src/routes/party_.$partyId.pay/route.tsx:227
+#: src/routes/party_.$partyId.pay/route.tsx:228
 msgid "Send {paymentAmount} using one of these methods, then record the payment here."
 msgstr "Send {paymentAmount} using one of these methods, then record the payment here."
 
@@ -5058,7 +5058,7 @@ msgstr "Trinidad and Tobago Dollar"
 msgid "Trip"
 msgstr "Trip"
 
-#: src/routes/party_.$partyId.pay/route.tsx:216
+#: src/routes/party_.$partyId.pay/route.tsx:217
 msgid "trizum balance for {partyName}"
 msgstr "trizum balance for {partyName}"
 

@@ -66,7 +66,16 @@ for (const payer of [true, false]) {
       await expect(link).toHaveCount(0);
     }
 
-    await enterCalculatorValue(field, "12.34");
+    const calculator = page.getByRole("application", { name: "Calculator" });
+    const record = page.getByRole("button", { name: "Record partial payment" });
+    await field.click();
+    await expect(calculator).toBeVisible();
+    await page.keyboard.type("12.34");
+    await expect(record).toBeDisabled();
+    await expect(link).toHaveCount(0);
+    await page.keyboard.press("Enter");
+    await expect(calculator).toBeHidden();
+    await expect(record).toBeEnabled();
     await expect(field).toHaveAccessibleDescription("17,66 € remaining after this payment");
 
     if (payer) {
@@ -82,7 +91,7 @@ for (const payer of [true, false]) {
       path,
       contentType: "image/png",
     });
-    await page.getByRole("button", { name: "Record partial payment" }).click();
+    await record.click();
     await receipt.expectLoaded("Partial payment to Alex");
     await expect(page.getByText("Partial payment recorded. 17,66 € remaining.")).toBeVisible();
     await expect(page.getByRole("definition").filter({ hasText: "Alex" })).toContainText("12,34 €");
