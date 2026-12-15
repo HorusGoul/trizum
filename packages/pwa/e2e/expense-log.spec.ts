@@ -21,6 +21,17 @@ async function expectGalleryBackdrop(overlay: Locator, state: "dimmed" | "clear"
   );
 }
 
+async function holdExpense(party: PartyPage, title: string) {
+  const card = party.expenseRow(title);
+  const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
+  await card.dispatchEvent("pointerdown", { ...touch, buttons: 1 });
+  const sheet = party.page.getByRole("dialog", { name: title });
+  await expect(sheet).toBeVisible();
+  await party.page.dispatchEvent("body", "pointerup", { ...touch, buttons: 0 });
+
+  return sheet;
+}
+
 function formatAmountText(amount: number) {
   return amount.toFixed(2).replace(".", ",");
 }
@@ -269,12 +280,7 @@ test.describe("Expense log", () => {
     });
 
     await test.step("hold the card and cancel the prefilled copy", async () => {
-      const card = party.expenseRow(title);
-      const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
-      await card.dispatchEvent("pointerdown", { ...touch, buttons: 1 });
-      const sheet = page.getByRole("dialog", { name: title });
-      await expect(sheet).toBeVisible();
-      await page.dispatchEvent("body", "pointerup", { ...touch, buttons: 0 });
+      const sheet = await holdExpense(party, title);
       await sheet.getByRole("button", { name: "Duplicate" }).click();
 
       await editor.expectLoaded();
@@ -300,6 +306,75 @@ test.describe("Expense log", () => {
       await detail.expectLoaded(partyId, title, formatAmountText(90));
       await detail.goBack();
       await party.expectVisibleExpensesInOrder(["More groceries", title]);
+    });
+  });
+
+  test("edits a held expense and deletes only after confirmation in the list", async ({
+    harness,
+    page,
+  }) => {
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const detail = new ExpenseDetailPage(page);
+    const title = createExpenseLogTitle(1);
+    const otherTitle = createExpenseLogTitle(0);
+    const updatedTitle = "Lunch";
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(2),
+      memberParticipantId: expenseLogJourney.memberParticipantId,
+    });
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+
+    await test.step("edit the first expense from the sheet", async () => {
+      const sheet = await holdExpense(party, title);
+      await sheet.getByRole("button", { name: "Edit" }).click();
+      await editor.expectEditLoaded(partyId, title);
+      await editor.fillTitle(updatedTitle);
+      await editor.save();
+      await detail.expectLoaded(
+        partyId,
+        updatedTitle,
+        formatAmountText(expenseLogJourney.seededExpenseAmountCents / 100),
+      );
+      await detail.goBack();
+      await party.expectVisibleExpensesInOrder([updatedTitle, otherTitle]);
+      await expect(page.getByRole("dialog", { name: updatedTitle })).toBeHidden();
+    });
+
+    const dialog = page.getByRole("dialog", { name: "Delete expense" });
+    const cancel = dialog.getByRole("button", { name: "Cancel" });
+
+    await test.step("cancel deletion after holding the renamed expense", async () => {
+      const sheet = await holdExpense(party, updatedTitle);
+      await sheet.getByRole("button", { name: "Delete" }).click();
+      await expect(dialog).toContainText(updatedTitle);
+      await expect(cancel).toBeFocused();
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+      await party.expectVisibleExpensesInOrder([updatedTitle, otherTitle]);
+    });
+
+    await test.step("confirm deletion from the keyboard menu without leaving the log", async () => {
+      const card = party.expenseRow(updatedTitle);
+      await card.focus();
+      await page.keyboard.press("Tab");
+      const actions = page.getByRole("button", { name: `Expense actions ${updatedTitle}` });
+      await expect(actions).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(card).toBeFocused();
+      await expect(card).toHaveAttribute("data-focus-visible", "true");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      await expect(cancel).toBeFocused();
+      await dialog.getByRole("button", { name: "Delete expense" }).click();
+      await expect(dialog).toBeHidden();
+      await party.expectLoaded(partyId, "Weekend trip");
+      await expect(party.expenseRow(updatedTitle)).toHaveCount(0);
+      await expect(party.expenseRow(otherTitle)).toBeVisible();
+      await expect(page.getByText("Expense deleted")).toBeVisible();
     });
   });
 

@@ -2,4 +2,4 @@
 "@trizum/pwa": minor
 ---
 
-Long-press a single-payer expense in the list or open its three-dot menu in details and choose Duplicate. Review the copy with today's date and make any changes before saving it.
+Long-press an expense to edit, duplicate, or delete it. Deleting asks for confirmation. You can also duplicate a single-payer expense from its detail menu and review the copy with today's date before saving. Keyboard focus now stays visible around each expense in the list.
