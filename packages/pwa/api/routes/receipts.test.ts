@@ -362,28 +362,30 @@ describe("receipt analysis authorization and contract", () => {
     });
   });
   test.each([
-    "El Paso, TX 79925",
-    "USD 12.40 (all taxes included)",
-    "USD 12.40, all taxes included",
-  ])(
-    "returns a contextual currency with supporting receipt clues in %s",
-    async (currencyEvidence) => {
-      const { partyId, owner } = await boostedParty();
+    ["USD", "El Paso, TX 79925"],
+    ["USD", "USD 12.40 (all taxes included)"],
+    ["USD", "USD 12.40, all taxes included"],
+    ["EUR", "€"],
+    ["EUR", "€ 12.40"],
+    ["EUR", "GRAND TOTAL: 12.40 €"],
+    ["INR", "₹"],
+    ["SEK", "GRAND TOTAL: 12.40 kr (Stockholm)"],
+  ])("returns %s with supporting receipt clues in %s", async (currency, currencyEvidence) => {
+    const { partyId, owner } = await boostedParty();
 
-      const inferred = {
-        ...receipt,
-        currency: "USD",
-        currencyEvidence,
-        currencyEvidenceSource: "context",
-      };
+    const inferred = {
+      ...receipt,
+      currency,
+      currencyEvidence,
+      currencyEvidenceSource: "context",
+    };
 
-      run.mockResolvedValueOnce(completion(JSON.stringify(inferred)));
-      const response = await harness.requestReceipt(partyId, image, owner.cookie);
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toEqual(inferred);
-      expect(run).toHaveBeenCalledOnce();
-    },
-  );
+    run.mockResolvedValueOnce(completion(JSON.stringify(inferred)));
+    const response = await harness.requestReceipt(partyId, image, owner.cookie);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(inferred);
+    expect(run).toHaveBeenCalledOnce();
+  });
 
   test.each([
     ["printed", "€"],
@@ -393,6 +395,9 @@ describe("receipt analysis authorization and contract", () => {
     ["context", "TOTAL: 12.40 TRY"],
     ["context", "TOTAL: 12.40 ALL"],
     ["context", "12.40 kr"],
+    ["context", "TOTAL: 12.40 kr"],
+    ["context", "GRAND TOTAL: 12.40 kr"],
+    ["context", "GRAND TOTAL: 12.40 €"],
     ["context", "Rs. 12.40"],
     ["printed", "TOTAL: ALL 12.40"],
   ])(

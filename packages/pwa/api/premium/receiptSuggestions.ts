@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { receiptSchema, type Receipt } from "../../src/lib/api/receiptContract";
 import {
+  checkReceiptCurrencyEvidence,
   getPrintedReceiptCurrency,
   getSupportedReceiptCurrency,
-  hasConflictingReceiptCurrency,
-  hasReceiptCurrencyContext,
 } from "../../src/lib/receiptCurrency";
 import { providerResponseSchema, type ReceiptAI } from "./receiptExtraction";
 
@@ -72,9 +71,7 @@ export function toReceiptSuggestions({
   const source = evidence && getPrintedReceiptCurrency(evidence) ? "printed" : "context";
 
   const supported =
-    evidence &&
-    !hasConflictingReceiptCurrency(currency, evidence) &&
-    (source === "printed" || hasReceiptCurrencyContext(evidence)) &&
+    checkReceiptCurrencyEvidence(currency, evidence) === "supported" &&
     getSupportedReceiptCurrency({
       currency,
       currencyEvidence: evidence,

@@ -1,15 +1,14 @@
 import { isCurrencyCode, type CurrencyCode } from "./money";
 
-// Prices, a total label and shared abbreviations cannot establish a location.
-export function hasReceiptCurrencyContext(evidence: string | null) {
-  const words = evidence?.match(/[\p{L}\p{M}]+/gu) ?? [];
-
-  return words.some((word) => !/^(kr|rs|total)$/i.test(word));
-}
+// Amount labels and shared abbreviations are not location clues.
+const amountLabel =
+  /\b(?:(?:grand|final|net|gross|sub)\s+)?(?:total|subtotal|amount|balance)(?:\s+(?:due|paid|payable|to pay|a pagar))?\b/gi;
 
 // Gemma may quote multiple markers or label a printed marker as context.
-export function hasConflictingReceiptCurrency(currency: string | null, evidence: string | null) {
-  if (!evidence) return false;
+export function checkReceiptCurrencyEvidence(currency: string | null, evidence: string | null) {
+  if (!evidence) return "insufficient";
+
+  let hasMatchingMarker = false;
 
   // A note in parentheses starts a new phrase even when it follows a price.
   for (const part of evidence.split(/[/,;|\p{Ps}\p{Pe}\r\n]/u)) {
@@ -35,11 +34,21 @@ export function hasConflictingReceiptCurrency(currency: string | null, evidence:
         if (!besidePrice) continue;
       }
 
-      if (marker && marker !== currency) return true;
+      if (!marker) continue;
+
+      if (marker !== currency) return "conflict";
+      hasMatchingMarker = true;
     }
   }
 
-  return false;
+  if (hasMatchingMarker) return "supported";
+
+  const clues = evidence
+    .replace(/[^\p{L}\p{M}]+/gu, " ")
+    .replace(amountLabel, " ")
+    .replace(/\b(?:kr|rs)\b/gi, " ");
+
+  return /\p{L}/u.test(clues) ? "supported" : "insufficient";
 }
 
 // Printed markers only: shared symbols need contextual evidence instead.

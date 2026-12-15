@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { receiptSchema, type Receipt } from "../../src/lib/api/receiptContract";
 import {
+  checkReceiptCurrencyEvidence,
   getSupportedReceiptCurrency,
-  hasConflictingReceiptCurrency,
-  hasReceiptCurrencyContext,
 } from "../../src/lib/receiptCurrency";
 import type { CurrencyCode } from "../../src/lib/money";
 import {
@@ -14,12 +13,12 @@ import {
 import type { SupportedLocale } from "../../src/lib/locales";
 
 function checkCurrencyEvidence(receipt: Receipt): Receipt {
-  const missingContext =
-    receipt.currencyEvidenceSource === "context" &&
-    !hasReceiptCurrencyContext(receipt.currencyEvidence);
+  const evidence = checkReceiptCurrencyEvidence(receipt.currency, receipt.currencyEvidence);
 
-  if (!missingContext && !hasConflictingReceiptCurrency(receipt.currency, receipt.currencyEvidence))
-    return receipt;
+  const missingContext =
+    receipt.currencyEvidenceSource === "context" && evidence === "insufficient";
+
+  if (!missingContext && evidence !== "conflict") return receipt;
 
   return {
     ...receipt,
