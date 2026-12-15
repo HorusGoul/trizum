@@ -24,26 +24,7 @@ describe("receipt analysis authorization and contract", () => {
   let images: ReturnType<typeof createReceiptImageTestHarness>;
   beforeEach(async () => {
     harness = await createPartyBoostTestHarness();
-    run.mockReset().mockImplementation(async (...[model, input]) => {
-      if (model === "@cf/cloudflare/clef" && "questions" in input) {
-        return {
-          model: "clef",
-          answers: Object.fromEntries(
-            Object.keys(input.questions).map((field) => [
-              field,
-              {
-                type: "choice" as const,
-                choice: "supported" as const,
-                probabilities: { supported: 0.999, unsupported: 0.0005, unclear: 0.0005 },
-                confidence: 0.999,
-              },
-            ]),
-          ),
-        };
-      }
-
-      return completion(JSON.stringify(receipt));
-    });
+    run.mockReset().mockResolvedValue(completion(JSON.stringify(receipt)));
     limit.mockReset().mockResolvedValue({ success: true });
     images = createReceiptImageTestHarness();
     harness.env.IMAGES = images.images;
@@ -104,10 +85,10 @@ describe("receipt analysis authorization and contract", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("Server-Timing")).toMatch(
-      /^session;dur=[\d.]+, access;dur=[\d.]+, party;dur=[\d.]+, image;dur=[\d.]+, extraction;dur=[\d.]+, verification;dur=[\d.]+$/,
+      /^session;dur=[\d.]+, access;dur=[\d.]+, party;dur=[\d.]+, image;dur=[\d.]+, extraction;dur=[\d.]+$/,
     );
     await expect(response.json()).resolves.toEqual(receipt);
-    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenCalledOnce();
   });
 
   const compact = {
@@ -217,7 +198,7 @@ describe("receipt analysis authorization and contract", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
-  test("prepares a 5 MiB receipt before either AI model sees it", async () => {
+  test("prepares a 5 MiB receipt before sending it to Gemma", async () => {
     const { partyId, owner } = await boostedParty();
     const bytes = Buffer.alloc(5 * 1024 * 1024);
     bytes.set([0xff, 0xd8, 0xff]);
@@ -235,11 +216,7 @@ describe("receipt analysis authorization and contract", () => {
         }),
       ]),
     );
-    expect(run).toHaveBeenLastCalledWith(
-      "@cf/cloudflare/clef",
-      expect.objectContaining({ images: [images.preparedImage] }),
-      expect.any(Object),
-    );
+    expect(run).toHaveBeenCalledOnce();
   });
 
   test("keeps image processing failures private and never invokes AI", async () => {
@@ -278,10 +255,15 @@ describe("receipt analysis authorization and contract", () => {
     };
 
     run.mockResolvedValueOnce(completion(JSON.stringify(multilingualReceipt)));
-    const response = await harness.requestReceipt(partyId, image, owner.cookie);
+
+    const response = await harness.requestReceipt(partyId, image, owner.cookie, "en", {
+      includeItems: true,
+    });
+
     expect(response.status).toBe(200);
+    expect(response.headers.get("Server-Timing")).not.toContain("verification");
     await expect(response.json()).resolves.toEqual(multilingualReceipt);
-    expect(run).toHaveBeenCalledWith(
+    expect(run).toHaveBeenCalledExactlyOnceWith(
       "@cf/google/gemma-4-26b-a4b-it",
       expect.objectContaining({
         messages: expect.arrayContaining([
@@ -362,14 +344,7 @@ describe("receipt analysis authorization and contract", () => {
     expect(system).toMatchObject({
       content: expect.stringContaining("The party currency is GBP. Use it only to compare"),
     });
-    expect(run).toHaveBeenLastCalledWith(
-      "@cf/cloudflare/clef",
-      expect.objectContaining({
-        images: [images.preparedImage],
-        state: expect.objectContaining({ partyCurrency: "GBP", receipt: foreign }),
-      }),
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    );
+    expect(run).toHaveBeenCalledOnce();
     expect(system).toMatchObject({
       role: "system",
       content: expect.stringContaining(
@@ -400,18 +375,7 @@ describe("receipt analysis authorization and contract", () => {
     const response = await harness.requestReceipt(partyId, image, owner.cookie);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(inferred);
-    expect(run).toHaveBeenLastCalledWith(
-      "@cf/cloudflare/clef",
-      expect.objectContaining({
-        state: expect.objectContaining({ receipt: inferred }),
-        questions: expect.objectContaining({
-          currency: expect.objectContaining({
-            instructions: expect.stringContaining("distinguish plausible alternatives"),
-          }),
-        }),
-      }),
-      expect.any(Object),
-    );
+    expect(run).toHaveBeenCalledOnce();
   });
 
   test("does not expose ambiguous evidence as a confident currency marker", async () => {
@@ -426,13 +390,13 @@ describe("receipt analysis authorization and contract", () => {
       currencyEvidenceSource: null,
     });
   });
-  test("returns a sanitized failure when Clef is unavailable", async () => {
+  test("sanitizes a failed full extraction without retrying", async () => {
     const { partyId, owner } = await boostedParty();
-    run
-      .mockResolvedValueOnce(completion(JSON.stringify(receipt)))
-      .mockRejectedValueOnce(new Error("Private image and provider diagnostics"));
+    run.mockRejectedValueOnce(new Error("Private image and provider diagnostics"));
     const response = await harness.requestReceipt(partyId, image, owner.cookie);
     expect(response.status).toBe(503);
+    expect(run).toHaveBeenCalledOnce();
+    expect(response.headers.get("Server-Timing")).not.toContain("verification");
     await expect(response.json()).resolves.toEqual({
       error: { code: "unavailable", message: "Receipt analysis could not be completed." },
     });
@@ -512,6 +476,7 @@ describe("receipt analysis authorization and contract", () => {
   });
   test.each([
     "bad json",
+    JSON.stringify({ ...receipt, items: [{ ...receipt.items[0], unitPrice: 2.49 }] }),
     JSON.stringify({ ...receipt, total: 12.34 }),
     JSON.stringify({ ...receipt, total: "NaN" }),
     JSON.stringify({ ...receipt, currencyEvidence: { confidence: 0.99 } }),
@@ -521,6 +486,7 @@ describe("receipt analysis authorization and contract", () => {
     run.mockResolvedValueOnce(completion(response));
     const result = await harness.requestReceipt(partyId, image, owner.cookie);
     expect(result.status).toBe(503);
+    expect(run).toHaveBeenCalledOnce();
     await expect(result.json()).resolves.toEqual({
       error: { code: "unavailable", message: "Receipt analysis could not be completed." },
     });

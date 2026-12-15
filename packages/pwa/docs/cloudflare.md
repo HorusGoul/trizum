@@ -89,9 +89,8 @@ preview when testing the integration. See [`api/routes/spycat.ts`](../api/routes
 [`@cf/google/gemma-4-26b-a4b-it`](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
 vision model, high-detail image input, and strict JSON schema output. The extractor
 reads Gemma's chat-completion response and rejects truncated or refused output.
-The expense editor requests suggestions with one Gemma call and no item
-transcription. Full extraction remains the endpoint default and uses Clef
-for verification. See the [receipt API contract](./api.md#receipt-extraction).
+Both modes use one Gemma call. The expense editor skips item transcription.
+Full extraction includes item lines by default. See the [receipt API contract](./api.md#receipt-extraction).
 Thinking is disabled for direct extraction within the request timeout, and
 `store: false` disables optional output storage for distillation or evaluations.
 `wrangler.jsonc` supplies the binding; no
@@ -108,11 +107,8 @@ not hosted Images uploads or public image URLs. Image preparation happens only
 after authorization and the existing rate limit. Missing or failed bindings keep
 analysis silent through the existing sanitized error path.
 
-For full extraction, `AI` also runs [`@cf/cloudflare/clef`](https://developers.cloudflare.com/workers-ai/models/clef/)
-to verify extracted values against the prepared photo. Clef has an eight-second
-timeout after the 45-second extraction pass. See the [receipt API contract](./api.md#receipt-extraction)
-for per-field filtering and currency evidence rules. Native local Images tests
-exercise the codec offline with synthetic images; model calls remain injected.
+Native local Images tests exercise the codec offline with synthetic images.
+Tests inject all model responses.
 
 Local Vite development and preview servers disable remote binding connections
 by default so local runs, browser tests, and visual checks can boot without

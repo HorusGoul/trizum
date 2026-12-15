@@ -2,4 +2,4 @@
 "@trizum/pwa": patch
 ---
 
-Read receipt suggestions in one pass and preserve printed decimal places. The expense editor skips ambiguous totals and lets you review the suggested title, amount, and currency before saving.
+Read both receipt suggestions and full item lists in a single pass. The expense editor skips ambiguous totals and lets you review the suggested title, amount, and currency before saving.

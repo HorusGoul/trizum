@@ -58,12 +58,12 @@ above 12,000 pixels on either side or 100 megapixels are rejected. The normalize
 analysis image is not uploaded to hosted Images, cached, or written to Automerge;
 the stored attachment keeps its existing processing and sync behavior.
 
-`includeItems` defaults to `true` for full extraction. The expense editor sends
-`includeItems: false` for suggestions. A single Gemma call reads the printed
+Both modes use a single Gemma call with no second image check, retry or fallback
+model. `includeItems` defaults to `true` for full extraction. The expense editor
+sends `includeItems: false` for suggestions. In this mode Gemma reads the printed
 final amount, currency, evidence, merchant and one short category title in the
 receipt language. The Worker returns an empty `items` array. The prompt omits
-the party currency and app language. This path has no independent image
-verification, retry or fallback model.
+the party currency and app language.
 
 The Worker normalizes printed decimal commas and periods without rounding.
 It accepts grouped thousands with a decimal part (such as `1.240,50`), space
@@ -80,40 +80,29 @@ strings in major currency units. Quantities preserve the printed text and units;
 missing fields are `null`, and unreadable items produce an empty array. The
 extraction prompt requests the final printed total including tax and discounts,
 never tendered cash, change, or an inferred sum. Currency is a best-effort ISO code.
-Printed codes and unambiguous markers take priority. For full extraction, the models combine
+Printed codes and unambiguous markers take priority. For full extraction, Gemma combines
 visible address, country/region, postcode, phone prefix, tax identifiers, web
 domain and language clues to distinguish plausible currencies. Shared languages
 need corroborating clues; a strong locale association can support a likely
 default when nothing contradicts it. There is no hardcoded country/language
 mapping. `currencyEvidenceSource` distinguishes `printed` from `context`, and
-`currencyEvidence` explains the decisive receipt cues. Unsupported or conflicting
-inferences remain null.
-
-For full extraction, Gemma extracts the candidates, then `@cf/cloudflare/clef` compares them with the
-same prepared image. The verifier scores the merchant, each proposed title, the
-final total, currency plus its printed or contextual evidence, and the item lines independently
-as supported, unsupported, or unclear. Suggestions retain a strictly winning supported decision; model scores are not
-interpreted as calibrated accuracy percentages or compared to a near-certainty
-cutoff. Printed markers still undergo deterministic matching; contextual
-inferences must be supported independently by Clef against the image. These
-policies still need receipt-specific accuracy evaluation. Unverified fields are
-removed; rejecting an extracted currency also removes its total to prevent
-falling back to a party-currency amount. If verification fails or times out, the
-whole request fails quietly through the existing sanitized error path. Clef has
-an eight-second timeout after the bounded extraction pass. Empty extraction
-results skip verification. Neither image contents nor verifier scores are logged.
+`currencyEvidence` explains the decisive receipt cues. The Worker checks printed
+markers against the currency code and clears unsupported evidence. It validates
+the response schema, including item names, quantities and decimal prices.
+These checks cannot confirm that values match the photo. Invalid output,
+refusals and timeouts use the same sanitized error response in both modes.
 
 `Server-Timing` reports numeric durations in milliseconds for session lookup,
-access checks, party reads, image preparation, extraction, and verification.
+access checks, party reads, image preparation and extraction.
 Timed analysis stages report elapsed time even on failure; stages not reached
 are omitted. The
 header contains fixed stage names and durations only, without receipt data,
 identifiers, or provider errors. It can be inspected in browser developer tools
 to distinguish inference latency from authorization and image preparation.
 
-In full extraction, both models receive the party currency read from the already authorized party
-document. Their prompts explicitly use it only for verification and prohibit
-defaulting, guessing, or converting to that currency.
+For full extraction, Gemma receives the party currency from the authorized
+party document. The prompt allows comparison only and prohibits defaulting
+or converting to that currency.
 
 Full extraction returns up to three short activity titles in `titleSuggestions`, grounded in the
 receipt's items or clear context. The prompt requests the first title in the
