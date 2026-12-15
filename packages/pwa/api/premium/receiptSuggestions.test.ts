@@ -37,6 +37,10 @@ test.each([
   ["USD", "€"],
   ["USD", "EUR €"],
   ["USD", "USD / CAD"],
+  ["USD", "USD / cad"],
+  ["USD", "all / USD"],
+  ["USD", "12.40CA$"],
+  ["USD", "12.40 CA$"],
   ["USD", "CA$ Vancouver"],
   ["EUR", "USD €"],
   ["USD", "$"],
@@ -66,6 +70,9 @@ test.each([
   ["EUR", "EUR €"],
   ["CAD", "CA$ Vancouver"],
   ["USD", "All prices in USD"],
+  ["USD", "ALL PRICES IN USD"],
+  ["USD", "AMERICA$"],
+  ["CAD", "12.40CA$"],
 ])("keeps a total when all markers support %s in %s", (currency, evidence) => {
   expect(toReceiptSuggestions({ ...purchase, currency, evidence, amount: "12,40" })).toMatchObject({
     currency,

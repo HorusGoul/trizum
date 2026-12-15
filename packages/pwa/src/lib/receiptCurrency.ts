@@ -4,17 +4,23 @@ import { isCurrencyCode, type CurrencyCode } from "./money";
 export function hasConflictingReceiptCurrency(currency: string | null, evidence: string | null) {
   if (!evidence) return false;
 
-  const literal = getPrintedReceiptCurrency(evidence);
+  for (const part of evidence.split(/[/,;|]/)) {
+    // Consume entire words so CA$ matches after a price but never inside AMERICA$.
+    const tokens = part.match(/[A-Za-z]{2}\$|[\p{L}\p{M}]+|\p{Sc}/gu) ?? [];
 
-  if (literal) return literal !== currency;
+    const markers = tokens.map((token) =>
+      /^rp$/i.test(token) ? "IDR" : getPrintedReceiptCurrency(token),
+    );
 
-  // Match whole codes and qualified dollar signs. Avoid treating ordinary words
-  // like "all" or "try" in a location description as ISO codes.
-  for (const [token] of evidence.matchAll(/\b[A-Za-z]{2}\$|\p{L}+|\p{Sc}/gu)) {
-    if (/^[A-Za-z]{3}$/.test(token) && token !== token.toUpperCase()) continue;
-    const marker = /^rp$/i.test(token) ? "IDR" : getPrintedReceiptCurrency(token);
+    // ALL and TRY can be ordinary words in prose. In a list of markers,
+    // treat them as currency codes regardless of how the receipt is cased.
+    const hasProse = markers.includes(undefined);
 
-    if (marker && marker !== currency) return true;
+    for (const marker of markers) {
+      if (hasProse && (marker === "ALL" || marker === "TRY")) continue;
+
+      if (marker && marker !== currency) return true;
+    }
   }
 
   return false;

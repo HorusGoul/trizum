@@ -378,15 +378,20 @@ describe("receipt analysis authorization and contract", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
-  test.each(["printed", "context"])(
-    "withholds a full receipt total when %s evidence contradicts the currency",
-    async (currencyEvidenceSource) => {
+  test.each([
+    ["printed", "€"],
+    ["context", "€"],
+    ["context", "USD / cad"],
+    ["context", "12.40CA$"],
+  ])(
+    "withholds a full receipt total when %s evidence %s contradicts the currency",
+    async (currencyEvidenceSource, currencyEvidence) => {
       const { partyId, owner } = await boostedParty();
 
       const conflict = {
         ...receipt,
         currency: "USD",
-        currencyEvidence: "€",
+        currencyEvidence,
         currencyEvidenceSource,
       };
 
