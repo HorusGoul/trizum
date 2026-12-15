@@ -364,6 +364,10 @@ describe("receipt analysis authorization and contract", () => {
   test.each([
     ["USD", "El Paso, TX 79925"],
     ["USD", "USD $12.34"],
+    ["XCD", "EC$12.34"],
+    ["WST", "WS$12.34"],
+    ["KRW", "Seoul, KR 04524"],
+    ["RSD", "Belgrade, RS 11000"],
     ["USD", "USD 12.40 (all taxes included)"],
     ["USD", "USD 12.40, all taxes included"],
     ["EUR", "€"],
@@ -391,6 +395,10 @@ describe("receipt analysis authorization and contract", () => {
   test.each([
     ["printed", "€12.40 / $13.50", "EUR"],
     ["context", "€12.40 / $13.50", "EUR"],
+    ["context", "US$5.00 / EC$13.50"],
+    ["printed", "US$5.00 / EC$13.50"],
+    ["context", "WS$13.50"],
+    ["context", "Seoul, KR 04524 / 140 kr", "KRW"],
     ["printed", "€"],
     ["context", "€"],
     ["context", "USD / cad"],

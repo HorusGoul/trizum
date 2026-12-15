@@ -42,6 +42,8 @@ const sharedMarkers = new Map<string, readonly CurrencyCode[]>([
       "ZWL",
     ],
   ],
+  ["B$", ["BND", "BSD"]],
+  ["C$", ["CAD", "NIO"]],
   ["¥", ["CNY", "JPY"]],
   ["£", ["EGP", "FKP", "GBP", "GIP", "LBP", "SDG", "SHP", "SSP", "SYP"]],
   ["₩", ["KPW", "KRW"]],
@@ -55,10 +57,17 @@ export function checkReceiptCurrencyEvidence(currency: string | null, evidence: 
 
   let hasMatchingMarker = false;
 
+  // In an address like "Seoul, KR 04524", the digits after the country
+  // code are a postcode. Keep any separate prices on the same receipt.
+  const normalized = evidence
+    .normalize("NFKC")
+    .replace(/(\p{L},\s*|\p{Ll}\s+)(?:KR|RS)[ -]+\d{5}(?!\d|[.,]\d)/gu, "$1");
+
   // A note in parentheses starts a new phrase even when it follows a price.
-  for (const part of evidence.normalize("NFKC").split(/[/,;|\p{Ps}\p{Pe}\r\n]/u)) {
+  for (const part of normalized.split(/[/,;|\p{Ps}\p{Pe}\r\n]/u)) {
     // Consume entire words so CA$ matches after a price but never inside AMERICA$.
-    const tokens = part.match(/[A-Za-z]{1,2}\$|[\p{L}\p{M}]+|\p{Sc}|\p{Nd}+/gu) ?? [];
+    const tokens =
+      part.match(/(?:[a-z]{1,2}|bds|cuc|mop)\$|\$u(?!\p{L})|[\p{L}\p{M}]+|\p{Sc}|\p{Nd}+/giu) ?? [];
 
     const markers = tokens.map((token) => {
       if (/\p{Nd}/u.test(token)) return "number";
@@ -78,8 +87,10 @@ export function checkReceiptCurrencyEvidence(currency: string | null, evidence: 
       if (!marker) {
         const token = tokens[index].toUpperCase();
 
-        const shared =
-          sharedMarkers.get(token) ?? (token.endsWith("$") ? sharedMarkers.get("$") : undefined);
+        const shared = sharedMarkers.get(token);
+
+        // An unknown prefix cannot safely be treated as a bare dollar sign.
+        if (!shared && token.endsWith("$")) return "conflict";
 
         // A two-letter abbreviation may also be part of an address.
         if (!besidePrice && (token === "KR" || token === "RS")) continue;
@@ -98,7 +109,8 @@ export function checkReceiptCurrencyEvidence(currency: string | null, evidence: 
 
   if (hasMatchingMarker) return "supported";
 
-  const clues = evidence
+  const clues = normalized
+    .replace(/[bc]\$/gi, " ")
     .replace(/[^\p{L}\p{M}]+/gu, " ")
     .replace(amountLabel, " ")
     .replace(/\b(?:kr|rs)\b/gi, " ");
@@ -115,6 +127,30 @@ const currencyMarkers = new Map<string, CurrencyCode>([
   ["₴", "UAH"],
   ["₫", "VND"],
   ["฿", "THB"],
+  ["AR$", "ARS"],
+  ["BDS$", "BBD"],
+  ["BD$", "BMD"],
+  ["BZ$", "BZD"],
+  ["CL$", "CLP"],
+  ["CO$", "COP"],
+  ["CUC$", "CUC"],
+  ["CV$", "CVE"],
+  ["RD$", "DOP"],
+  ["FJ$", "FJD"],
+  ["GY$", "GYD"],
+  ["J$", "JMD"],
+  ["CI$", "KYD"],
+  ["L$", "LRD"],
+  ["MOP$", "MOP"],
+  ["N$", "NAD"],
+  ["SI$", "SBD"],
+  ["SR$", "SRD"],
+  ["T$", "TOP"],
+  ["TT$", "TTD"],
+  ["$U", "UYU"],
+  ["WS$", "WST"],
+  ["EC$", "XCD"],
+  ["Z$", "ZWL"],
   ["US$", "USD"],
   ["R$", "BRL"],
   ["A$", "AUD"],
