@@ -1022,10 +1022,9 @@ export function ScallopBand({
 
   return (
     <div className={cn("absolute flex flex-col overflow-hidden", className)}>
-      <div className="relative shrink-0 overflow-hidden" style={{ height: radius }}>
+      <div className="relative shrink-0 overflow-hidden" style={{ height: radius + 2 }}>
         <m.svg
           viewBox={`0 0 ${span * 2} ${radius + 2}`}
-          preserveAspectRatio="xMinYMax slice"
           className="absolute inset-y-0 left-0 h-full"
           style={{ width: span * 2 }}
           animate={reduceMotion ? undefined : { x: [0, -span] }}
@@ -1035,7 +1034,7 @@ export function ScallopBand({
           <path d={path} fill={color} transform={`translate(${span} 0)`} />
         </m.svg>
       </div>
-      <div className="-mt-px flex-1" style={{ backgroundColor: color }} />
+      <div className="-mt-[2px] flex-1" style={{ backgroundColor: color }} />
     </div>
   );
 }
