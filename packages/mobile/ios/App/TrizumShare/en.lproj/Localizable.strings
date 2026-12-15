@@ -1,4 +1,3 @@
-"instructions" = "After sending, open trizum within 2 minutes to choose a party and review your expense.";
-"continue" = "Send to trizum";
-"cancel" = "Cancel";
+"openManually" = "Open trizum within 2 minutes to choose a party for this photo.";
+"close" = "Close";
 "error" = "Couldn’t share this photo. Try another image.";

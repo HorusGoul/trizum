@@ -1,7 +1,7 @@
 import Foundation
 
-// The share extension cannot launch its containing app. Keep only the latest
-// confirmed transfer in the protected, non-backed-up app group cache.
+// The launch URL carries no photo data. Keep only the latest transfer in the
+// protected App Group cache until the app claims it on launch or resume.
 enum PhotoHandoff {
     private static var file: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.trizum.capacitor")?
