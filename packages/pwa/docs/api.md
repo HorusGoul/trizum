@@ -87,7 +87,8 @@ need corroborating clues; a strong locale association can support a likely
 default when nothing contradicts it. There is no hardcoded country/language
 mapping. `currencyEvidenceSource` distinguishes `printed` from `context`, and
 `currencyEvidence` explains the decisive receipt cues. The Worker checks printed
-markers against the currency code and clears unsupported evidence. It validates
+markers even when Gemma labels them as context. A conflicting marker removes
+the currency, its evidence and the total while preserving item lines. The Worker validates
 the response schema, including item names, quantities and decimal prices.
 These checks cannot confirm that values match the photo. Invalid output,
 refusals and timeouts use the same sanitized error response in both modes.

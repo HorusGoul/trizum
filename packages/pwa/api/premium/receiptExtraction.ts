@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { receiptSchema } from "../../src/lib/api/receiptContract";
-import { getSupportedReceiptCurrency } from "../../src/lib/receiptCurrency";
+import { receiptSchema, type Receipt } from "../../src/lib/api/receiptContract";
+import {
+  getSupportedReceiptCurrency,
+  hasConflictingReceiptCurrency,
+} from "../../src/lib/receiptCurrency";
 import type { CurrencyCode } from "../../src/lib/money";
 import {
   verifyReceipt,
@@ -8,6 +11,18 @@ import {
   type ReceiptVerificationResponse,
 } from "./receiptVerification";
 import type { SupportedLocale } from "../../src/lib/locales";
+
+function checkCurrencyEvidence(receipt: Receipt): Receipt {
+  if (!hasConflictingReceiptCurrency(receipt.currency, receipt.currencyEvidence)) return receipt;
+
+  return {
+    ...receipt,
+    currency: null,
+    total: null,
+    currencyEvidence: null,
+    currencyEvidenceSource: null,
+  };
+}
 
 const fullItemsPrompt =
   'items: purchased item lines. Preserve the quantity exactly as printed, including weights and units (e.g. "0,750 kg" or "2 x"); null if not printed, never assume 1. unitPrice and lineTotal are the printed per-unit and whole-line prices respectively; null if absent. Never substitute one for the other or invent prices. Do not include totals, taxes, tender or change as items.';
@@ -89,7 +104,7 @@ export async function extractGemmaCandidates(
   const completion = providerResponseSchema.parse(result).choices[0];
   const body: unknown = JSON.parse(completion.message.content);
 
-  const receipt = extractionSchema.parse(body);
+  const receipt = checkCurrencyEvidence(extractionSchema.parse(body));
   const currencySupported = getSupportedReceiptCurrency(receipt) !== undefined;
 
   return {

@@ -3,6 +3,7 @@ import { receiptSchema, type Receipt } from "../../src/lib/api/receiptContract";
 import {
   getPrintedReceiptCurrency,
   getSupportedReceiptCurrency,
+  hasConflictingReceiptCurrency,
 } from "../../src/lib/receiptCurrency";
 import { providerResponseSchema, type ReceiptAI } from "./receiptExtraction";
 
@@ -71,6 +72,7 @@ export function toReceiptSuggestions({
 
   const supported =
     evidence &&
+    !hasConflictingReceiptCurrency(currency, evidence) &&
     (source === "printed" || hasCurrencyContext(evidence, currency)) &&
     getSupportedReceiptCurrency({
       currency,
@@ -83,7 +85,7 @@ export function toReceiptSuggestions({
     titleSuggestions: title ? [title] : [],
     items: [],
     total: supported && amount ? printedTotal(amount.trim(), supported) : null,
-    currency,
+    currency: supported ? currency : null,
     currencyEvidence: supported ? evidence : null,
     currencyEvidenceSource: supported ? source : null,
   };

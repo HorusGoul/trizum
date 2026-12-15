@@ -1,5 +1,25 @@
 import { isCurrencyCode, type CurrencyCode } from "./money";
 
+// Gemma may quote multiple markers or label a printed marker as context.
+export function hasConflictingReceiptCurrency(currency: string | null, evidence: string | null) {
+  if (!evidence) return false;
+
+  const literal = getPrintedReceiptCurrency(evidence);
+
+  if (literal) return literal !== currency;
+
+  // Match whole codes and qualified dollar signs. Avoid treating ordinary words
+  // like "all" or "try" in a location description as ISO codes.
+  for (const [token] of evidence.matchAll(/\b[A-Za-z]{2}\$|\p{L}+|\p{Sc}/gu)) {
+    if (/^[A-Za-z]{3}$/.test(token) && token !== token.toUpperCase()) continue;
+    const marker = /^rp$/i.test(token) ? "IDR" : getPrintedReceiptCurrency(token);
+
+    if (marker && marker !== currency) return true;
+  }
+
+  return false;
+}
+
 // Printed markers only: shared symbols need contextual evidence instead.
 const currencyMarkers = new Map<string, CurrencyCode>([
   ["€", "EUR"],

@@ -35,6 +35,10 @@ test.each([
   ["IDR", null],
   ["IDR", "USD"],
   ["USD", "€"],
+  ["USD", "EUR €"],
+  ["USD", "USD / CAD"],
+  ["USD", "CA$ Vancouver"],
+  ["EUR", "USD €"],
   ["USD", "$"],
   ["JPY", "¥"],
   ["GBP", "£"],
@@ -51,8 +55,21 @@ test.each([
     merchantName: purchase.merchant,
     titleSuggestions: [purchase.title],
     total: null,
+    currency: null,
     currencyEvidence: null,
     currencyEvidenceSource: null,
     items: [],
+  });
+});
+
+test.each([
+  ["EUR", "EUR €"],
+  ["CAD", "CA$ Vancouver"],
+  ["USD", "All prices in USD"],
+])("keeps a total when all markers support %s in %s", (currency, evidence) => {
+  expect(toReceiptSuggestions({ ...purchase, currency, evidence, amount: "12,40" })).toMatchObject({
+    currency,
+    total: "12.40",
+    currencyEvidence: evidence,
   });
 });

@@ -378,6 +378,33 @@ describe("receipt analysis authorization and contract", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
+  test.each(["printed", "context"])(
+    "withholds a full receipt total when %s evidence contradicts the currency",
+    async (currencyEvidenceSource) => {
+      const { partyId, owner } = await boostedParty();
+
+      const conflict = {
+        ...receipt,
+        currency: "USD",
+        currencyEvidence: "€",
+        currencyEvidenceSource,
+      };
+
+      run.mockResolvedValueOnce(completion(JSON.stringify(conflict)));
+
+      const response = await harness.requestReceipt(partyId, image, owner.cookie);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual({
+        ...receipt,
+        total: null,
+        currency: null,
+        currencyEvidence: null,
+        currencyEvidenceSource: null,
+      });
+      expect(run).toHaveBeenCalledOnce();
+    },
+  );
+
   test("does not expose ambiguous evidence as a confident currency marker", async () => {
     const { partyId, owner } = await boostedParty();
     run.mockResolvedValueOnce(
