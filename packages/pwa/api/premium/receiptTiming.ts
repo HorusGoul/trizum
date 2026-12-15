@@ -3,7 +3,7 @@ export function createReceiptTiming() {
   const durations = new Map<string, number>();
 
   async function measure<T>(
-    stage: "access" | "party" | "image" | "extraction" | "verification",
+    stage: "access" | "party" | "image" | "extraction",
     task: () => Promise<T>,
   ) {
     const start = performance.now();
