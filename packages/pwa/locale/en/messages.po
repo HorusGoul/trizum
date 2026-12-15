@@ -4503,7 +4503,7 @@ msgstr "Remove payment method"
 msgid "Remove photo"
 msgstr "Remove photo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2347
+#: src/components/wrapped/WrappedSlides.tsx:2331
 msgid "Replay"
 msgstr "Replay"
 
@@ -4823,7 +4823,7 @@ msgstr "Share image"
 msgid "Share party"
 msgstr "Share party"
 
-#: src/components/wrapped/WrappedSlides.tsx:2337
+#: src/components/wrapped/WrappedSlides.tsx:2321
 msgid "Share receipt"
 msgstr "Share receipt"
 
@@ -5325,7 +5325,7 @@ msgstr "Tap to copy the phone number and pay through Bizum using your bank app."
 msgid "Tap to open {methodName} and pay."
 msgstr "Tap to open {methodName} and pay."
 
-#: src/components/wrapped/WrappedSlides.tsx:298
+#: src/components/wrapped/WrappedSlides.tsx:282
 msgid "Tap to start"
 msgstr "Tap to start"
 

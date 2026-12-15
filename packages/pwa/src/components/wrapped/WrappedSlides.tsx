@@ -169,7 +169,6 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
             drift={7}
             className="top-[8%] -left-[12%] h-16 w-[124%] -rotate-6"
           />
-          <SpinBurst color={pink} points={12} spin={18} className="top-[10%] left-[3%] size-20" />
           <SpinBurst
             color={vermilion}
             outline={paper}
@@ -179,14 +178,10 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
             direction={-1}
             className="top-[11%] -right-4 size-32"
           />
-          <SpinBurst color={lime} points={18} spin={15} className="top-[34%] -right-7 size-20" />
-          <SpinBurst color={pink} points={12} spin={24} className="top-[42%] -left-12 size-32" />
-          <CheckerBand className="top-[44%] -right-14 h-14 w-36 -rotate-12" />
-          <CheckerBand className="bottom-[19%] -left-14 h-12 w-[78%] -rotate-12" cell={12} />
           <Squiggle
             color={pink}
             drift={8}
-            className="bottom-[23%] -left-[12%] h-14 w-[124%] rotate-3"
+            className="bottom-[22%] -left-[12%] h-14 w-[124%] rotate-3"
           />
           <ScallopBand color={cobalt} className="inset-x-0 bottom-0 h-[18%]" drift={13} />
           <SpinBurst
@@ -195,12 +190,6 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
             inner={0.55}
             spin={20}
             className="-right-12 bottom-[7%] size-44"
-          />
-          <SpinBurst
-            color={cobalt}
-            points={12}
-            spin={16}
-            className="bottom-[12%] left-[34%] size-14"
           />
         </m.div>
       </PosterLayer>
@@ -285,14 +274,9 @@ export function CoverSlide({ card, variant = "live" }: WrappedSlideProps) {
           <m.p
             className="mt-[5cqh] flex max-w-[92%] items-center gap-2 rounded-full border-2 px-4 py-1.5 font-mono text-xs font-bold uppercase"
             style={{ borderColor: paper, color: paper, backgroundColor: ink }}
-            initial={{ opacity: 0 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: [0, 1, 0.6, 1] }}
-            transition={{
-              duration: 2.4,
-              delay: 1.3,
-              repeat: reduceMotion ? 0 : Infinity,
-              repeatDelay: 1,
-            }}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
           >
             <span className="truncate">
               <Trans>Tap to start</Trans>

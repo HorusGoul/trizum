@@ -4431,7 +4431,7 @@ msgstr "Eliminar método de pago"
 msgid "Remove photo"
 msgstr "Eliminar foto"
 
-#: src/components/wrapped/WrappedSlides.tsx:2347
+#: src/components/wrapped/WrappedSlides.tsx:2331
 msgid "Replay"
 msgstr "Volver a ver"
 
@@ -4751,7 +4751,7 @@ msgstr "Compartir imagen"
 msgid "Share party"
 msgstr "Compartir grupo"
 
-#: src/components/wrapped/WrappedSlides.tsx:2337
+#: src/components/wrapped/WrappedSlides.tsx:2321
 msgid "Share receipt"
 msgstr "Compartir ticket"
 
@@ -5249,7 +5249,7 @@ msgstr "Toca para copiar el número de teléfono y pagar por Bizum desde la apli
 msgid "Tap to open {methodName} and pay."
 msgstr "Toca para abrir {methodName} y pagar."
 
-#: src/components/wrapped/WrappedSlides.tsx:298
+#: src/components/wrapped/WrappedSlides.tsx:282
 msgid "Tap to start"
 msgstr "Toca para empezar"
 
