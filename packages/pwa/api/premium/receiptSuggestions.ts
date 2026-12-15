@@ -4,6 +4,7 @@ import {
   getPrintedReceiptCurrency,
   getSupportedReceiptCurrency,
   hasConflictingReceiptCurrency,
+  hasReceiptCurrencyContext,
 } from "../../src/lib/receiptCurrency";
 import { providerResponseSchema, type ReceiptAI } from "./receiptExtraction";
 
@@ -73,7 +74,7 @@ export function toReceiptSuggestions({
   const supported =
     evidence &&
     !hasConflictingReceiptCurrency(currency, evidence) &&
-    (source === "printed" || hasCurrencyContext(evidence, currency)) &&
+    (source === "printed" || hasReceiptCurrencyContext(evidence)) &&
     getSupportedReceiptCurrency({
       currency,
       currencyEvidence: evidence,
@@ -89,13 +90,6 @@ export function toReceiptSuggestions({
     currencyEvidence: supported ? evidence : null,
     currencyEvidenceSource: supported ? source : null,
   };
-}
-
-// Without a second image check, a shared symbol alone cannot establish location.
-function hasCurrencyContext(evidence: string, currency: string | null) {
-  if (/^rp\.?$/i.test(evidence)) return currency === "IDR";
-
-  return /\p{L}/u.test(evidence) && !/^(kr|rs)\.?$/i.test(evidence);
 }
 
 function printedTotal(amount: string, currency: string) {

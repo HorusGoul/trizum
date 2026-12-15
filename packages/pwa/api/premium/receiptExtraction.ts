@@ -3,6 +3,7 @@ import { receiptSchema, type Receipt } from "../../src/lib/api/receiptContract";
 import {
   getSupportedReceiptCurrency,
   hasConflictingReceiptCurrency,
+  hasReceiptCurrencyContext,
 } from "../../src/lib/receiptCurrency";
 import type { CurrencyCode } from "../../src/lib/money";
 import {
@@ -13,7 +14,12 @@ import {
 import type { SupportedLocale } from "../../src/lib/locales";
 
 function checkCurrencyEvidence(receipt: Receipt): Receipt {
-  if (!hasConflictingReceiptCurrency(receipt.currency, receipt.currencyEvidence)) return receipt;
+  const missingContext =
+    receipt.currencyEvidenceSource === "context" &&
+    !hasReceiptCurrencyContext(receipt.currencyEvidence);
+
+  if (!missingContext && !hasConflictingReceiptCurrency(receipt.currency, receipt.currencyEvidence))
+    return receipt;
 
   return {
     ...receipt,

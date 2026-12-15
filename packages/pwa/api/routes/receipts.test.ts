@@ -361,22 +361,29 @@ describe("receipt analysis authorization and contract", () => {
       content: expect.stringContaining("Do not hardcode a language-to-currency rule"),
     });
   });
-  test("returns a contextual currency with its supporting receipt clues", async () => {
-    const { partyId, owner } = await boostedParty();
+  test.each([
+    "El Paso, TX 79925",
+    "USD 12.40 (all taxes included)",
+    "USD 12.40, all taxes included",
+  ])(
+    "returns a contextual currency with supporting receipt clues in %s",
+    async (currencyEvidence) => {
+      const { partyId, owner } = await boostedParty();
 
-    const inferred = {
-      ...receipt,
-      currency: "USD",
-      currencyEvidence: "El Paso, TX 79925",
-      currencyEvidenceSource: "context",
-    };
+      const inferred = {
+        ...receipt,
+        currency: "USD",
+        currencyEvidence,
+        currencyEvidenceSource: "context",
+      };
 
-    run.mockResolvedValueOnce(completion(JSON.stringify(inferred)));
-    const response = await harness.requestReceipt(partyId, image, owner.cookie);
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual(inferred);
-    expect(run).toHaveBeenCalledOnce();
-  });
+      run.mockResolvedValueOnce(completion(JSON.stringify(inferred)));
+      const response = await harness.requestReceipt(partyId, image, owner.cookie);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual(inferred);
+      expect(run).toHaveBeenCalledOnce();
+    },
+  );
 
   test.each([
     ["printed", "€"],
@@ -384,9 +391,12 @@ describe("receipt analysis authorization and contract", () => {
     ["context", "USD / cad"],
     ["context", "12.40CA$"],
     ["context", "TOTAL: 12.40 TRY"],
+    ["context", "TOTAL: 12.40 ALL"],
+    ["context", "12.40 kr"],
+    ["context", "Rs. 12.40"],
     ["printed", "TOTAL: ALL 12.40"],
   ])(
-    "withholds a full receipt total when %s evidence %s contradicts the currency",
+    "withholds a full receipt total when %s evidence %s cannot support the currency",
     async (currencyEvidenceSource, currencyEvidence) => {
       const { partyId, owner } = await boostedParty();
 

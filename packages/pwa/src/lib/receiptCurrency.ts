@@ -1,10 +1,18 @@
 import { isCurrencyCode, type CurrencyCode } from "./money";
 
+// Prices, a total label and shared abbreviations cannot establish a location.
+export function hasReceiptCurrencyContext(evidence: string | null) {
+  const words = evidence?.match(/[\p{L}\p{M}]+/gu) ?? [];
+
+  return words.some((word) => !/^(kr|rs|total)$/i.test(word));
+}
+
 // Gemma may quote multiple markers or label a printed marker as context.
 export function hasConflictingReceiptCurrency(currency: string | null, evidence: string | null) {
   if (!evidence) return false;
 
-  for (const part of evidence.split(/[/,;|]/)) {
+  // A note in parentheses starts a new phrase even when it follows a price.
+  for (const part of evidence.split(/[/,;|\p{Ps}\p{Pe}\r\n]/u)) {
     // Consume entire words so CA$ matches after a price but never inside AMERICA$.
     const tokens = part.match(/[A-Za-z]{2}\$|[\p{L}\p{M}]+|\p{Sc}|\p{Nd}+/gu) ?? [];
 
