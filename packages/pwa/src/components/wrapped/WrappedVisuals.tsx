@@ -387,11 +387,13 @@ export function PosterHeadline({
 /** A row of zig-zag teeth; stretched to its box with a constant-width ink stroke. */
 function ZigEdge({ side, color, teeth }: { side: "top" | "bottom"; color: string; teeth: number }) {
   const width = teeth * 10;
-  let outline = "M0 10";
+  let teethPath = "M0 10";
 
   for (let index = 0; index < teeth; index++) {
-    outline += ` L${index * 10 + 5} 0 L${index * 10 + 10} 10`;
+    teethPath += ` L${index * 10 + 5} 0 L${index * 10 + 10} 10`;
   }
+
+  const outline = `M0 11.5 L${teethPath.slice(1)} L${width} 11.5`;
 
   return (
     <svg
@@ -399,11 +401,12 @@ function ZigEdge({ side, color, teeth }: { side: "top" | "bottom"; color: string
       viewBox={`0 0 ${width} 10`}
       preserveAspectRatio="none"
       className={cn(
-        "block h-[6.5px] w-full overflow-visible",
+        "mx-[1.25px] block h-[6.5px] overflow-visible",
         side === "top" ? "-mb-px" : "-mt-px rotate-180",
       )}
+      style={{ width: "calc(100% - 2.5px)" }}
     >
-      <path d={`M0 11.5 L${outline.slice(1)} L${width} 11.5 Z`} fill={color} />
+      <path d={`${outline} Z`} fill={color} />
       <path
         d={outline}
         fill="none"
@@ -1049,15 +1052,21 @@ export function Squiggle({
   drift?: number;
   thickness?: number;
 }) {
-  const reduceMotion = useReducedMotion();
-  const wave = "M-10 30 C 15 5, 35 5, 50 30 S 85 55, 100 30 S 135 5, 150 30 S 185 55, 210 30";
+  const isStatic = useWrappedStatic();
+  const reduceMotion = useReducedMotion() || isStatic;
+
+  // Exact 2-period symmetric sine wave (period = 100 across x = 0..200) inside a tall viewBox
+  // (height = 84, midY = 42, peak excursion ±13) so thick strokes never clip at top or bottom
+  // and translating `0% -> -50%` loops seamlessly.
+  const wave =
+    "M -50 42 Q -25 68 0 42 Q 25 16 50 42 Q 75 68 100 42 Q 125 16 150 42 Q 175 68 200 42 Q 225 16 250 42";
 
   return (
-    <div className={cn("absolute overflow-hidden", className)}>
+    <div className={cn("absolute overflow-visible", className)}>
       <m.svg
-        viewBox="0 0 200 60"
+        viewBox="0 0 200 84"
         preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-[200%]"
+        className="absolute inset-0 h-full w-[200%] overflow-visible"
         animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
         transition={{ duration: drift, repeat: Infinity, ease: "linear" }}
       >
