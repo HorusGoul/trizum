@@ -56,6 +56,16 @@ base64 -i Certificates.p12 | tr -d '\n'
 
 #### 2. Provisioning Profiles
 
+Register the ShareReceipt extension as `app.trizum.capacitor.ShareReceipt`.
+Enable App Groups on both that identifier and `app.trizum.capacitor`, then attach
+`group.app.trizum.capacitor` to both. The extension uses this group to pass one
+photo to the app. Regenerate both profiles after changing the capability.
+
+Fastlane refreshes both App Store profiles. For Ad Hoc builds, store the
+extension profile in `IOS_ADHOC_SHARE_PROVISIONING_PROFILE_BASE64` alongside the
+app profile. For manual Fastlane runs, pass the extension profile as
+`IOS_SHARE_PROVISIONING_PROFILE_BASE64` whenever you pass `IOS_PROVISIONING_PROFILE_BASE64`.
+
 Provisioning profiles link your app ID, certificate, and (for Ad Hoc) device UDIDs.
 The App Store and TestFlight workflows refresh the App Store provisioning
 profile in CI with the App Store Connect API key so the profile stays aligned

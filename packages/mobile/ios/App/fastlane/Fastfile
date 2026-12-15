@@ -20,6 +20,7 @@ require_relative "creative_assets"
 require_relative "creative_assets_api_client"
 
 IOS_APP_IDENTIFIER = "app.trizum.capacitor"
+IOS_SHARE_IDENTIFIER = "#{IOS_APP_IDENTIFIER}.ShareReceipt"
 IOS_APPSTORE_PROFILE_NAME = "App Store Profile"
 IOS_BUILD_PROCESSING_TIMEOUT_SECONDS = 10 * 60
 IOS_SCREENSHOT_PROCESSING_TIMEOUT_SECONDS = 5 * 60
@@ -34,6 +35,7 @@ IOS_ACTIVE_REVIEW_SUBMISSION_STATES = [
   Spaceship::ConnectAPI::ReviewSubmission::ReviewSubmissionState::CANCELING
 ].freeze
 IOS_ENTITLEMENTS_PATH = File.expand_path("../App/App.entitlements", __dir__)
+IOS_SHARE_ENTITLEMENTS_PATH = File.expand_path("../ShareReceipt/ShareReceipt.entitlements", __dir__)
 ADMOB_CONFIG_PATH = File.expand_path("../../../admob.config.json", __dir__)
 
 # Fastlane's screenshot sync makes reruns idempotent, but its beta
@@ -102,7 +104,7 @@ platform :ios do
   lane :upload_creative_assets do |options|
     uploader = creative_assets_uploader(options)
     uploader.run(
-      version: options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj"),
+      version: options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj", target: "App"),
       preflight: options[:preflight].to_s == "true"
     )
   end
@@ -162,13 +164,15 @@ platform :ios do
         )
       end
 
-      if refresh_provisioning_profile?(options[:type])
-        refresh_provisioning_profile
-      elsif ENV["IOS_PROVISIONING_PROFILE_BASE64"]
-        profile_path = "#{Dir.tmpdir}/profile.mobileprovision"
-        File.write(profile_path, Base64.decode64(ENV["IOS_PROVISIONING_PROFILE_BASE64"]))
-
-        install_ci_provisioning_profile(path: profile_path)
+      [IOS_APP_IDENTIFIER, IOS_SHARE_IDENTIFIER].each do |identifier|
+        if refresh_provisioning_profile?(options[:type])
+          refresh_provisioning_profile(identifier)
+        elsif ENV["IOS_PROVISIONING_PROFILE_BASE64"]
+          key = identifier == IOS_APP_IDENTIFIER ? "IOS_PROVISIONING_PROFILE_BASE64" : "IOS_SHARE_PROVISIONING_PROFILE_BASE64"
+          profile_path = "#{Dir.tmpdir}/#{identifier}.mobileprovision"
+          File.binwrite(profile_path, Base64.decode64(ENV.fetch(key)))
+          install_ci_provisioning_profile(path: profile_path, identifier: identifier)
+        end
       end
     end
   end
@@ -212,7 +216,8 @@ platform :ios do
     export_options = {}
     if ENV["PROVISIONING_PROFILE_NAME"]
       export_options[:provisioningProfiles] = {
-        IOS_APP_IDENTIFIER => ENV["PROVISIONING_PROFILE_NAME"]
+        IOS_APP_IDENTIFIER => ENV["PROVISIONING_PROFILE_NAME"],
+        IOS_SHARE_IDENTIFIER => ENV.fetch("SHARE_PROFILE_NAME")
       }
     end
 
@@ -224,7 +229,8 @@ platform :ios do
       build_settings.merge!({
         "CODE_SIGN_STYLE" => "Manual",
         "CODE_SIGN_IDENTITY" => "Apple Distribution",
-        "PROVISIONING_PROFILE_SPECIFIER" => ENV["PROVISIONING_PROFILE_NAME"]
+        "APP_PROFILE" => ENV["PROVISIONING_PROFILE_NAME"],
+        "SHARE_PROFILE" => ENV.fetch("SHARE_PROFILE_NAME")
       })
     end
 
@@ -255,7 +261,8 @@ platform :ios do
     export_options = {}
     if ENV["PROVISIONING_PROFILE_NAME"]
       export_options[:provisioningProfiles] = {
-        IOS_APP_IDENTIFIER => ENV["PROVISIONING_PROFILE_NAME"]
+        IOS_APP_IDENTIFIER => ENV["PROVISIONING_PROFILE_NAME"],
+        IOS_SHARE_IDENTIFIER => ENV.fetch("SHARE_PROFILE_NAME")
       }
     end
 
@@ -265,7 +272,8 @@ platform :ios do
       build_settings = {
         "CODE_SIGN_STYLE" => "Manual",
         "CODE_SIGN_IDENTITY" => "Apple Distribution",
-        "PROVISIONING_PROFILE_SPECIFIER" => ENV["PROVISIONING_PROFILE_NAME"]
+        "APP_PROFILE" => ENV["PROVISIONING_PROFILE_NAME"],
+        "SHARE_PROFILE" => ENV.fetch("SHARE_PROFILE_NAME")
       }
     end
 
@@ -309,7 +317,7 @@ platform :ios do
   lane :deploy_appstore do |options|
     build_release(build_number: options[:build_number])
     clear_in_progress_review_submission(
-      app_version: get_version_number(xcodeproj: "App.xcodeproj"),
+      app_version: get_version_number(xcodeproj: "App.xcodeproj", target: "App"),
       supersede: false
     )
     upload_to_app_store(
@@ -393,7 +401,7 @@ platform :ios do
     stage_creative_assets
     build_release(build_number: options[:build_number])
     clear_in_progress_review_submission(
-      app_version: get_version_number(xcodeproj: "App.xcodeproj"),
+      app_version: get_version_number(xcodeproj: "App.xcodeproj", target: "App"),
       supersede: submit_for_review
     )
 
@@ -491,7 +499,7 @@ platform :ios do
 
   desc "Print current version and build number"
   lane :current_version do
-    version = get_version_number(xcodeproj: "App.xcodeproj")
+    version = get_version_number(xcodeproj: "App.xcodeproj", target: "App")
     build = get_build_number(xcodeproj: "App.xcodeproj")
     UI.success("Current version: #{version} (#{build})")
   end
@@ -582,7 +590,7 @@ platform :ios do
       UI.user_error!("Unable to find App Store Connect app #{IOS_APP_IDENTIFIER}")
     end
 
-    app_version = options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj")
+    app_version = options[:app_version] || get_version_number(xcodeproj: "App.xcodeproj", target: "App")
     build_number = options[:build_number]
     build_number = get_build_number(xcodeproj: "App.xcodeproj") if build_number.nil? || build_number == "latest"
     timeout = options[:timeout] || IOS_BUILD_PROCESSING_TIMEOUT_SECONDS
@@ -606,7 +614,7 @@ platform :ios do
   end
 
   private_lane :next_pr_testflight_version do
-    release_version = get_version_number(xcodeproj: "App.xcodeproj")
+    release_version = get_version_number(xcodeproj: "App.xcodeproj", target: "App")
     major, minor, patch = version_segments(release_version)
     "#{major}.#{minor}.#{patch + 1}"
   end
@@ -649,7 +657,7 @@ platform :ios do
     type.to_s == "appstore" && ENV["IOS_REFRESH_PROVISIONING_PROFILE"] == "true"
   end
 
-  def refresh_provisioning_profile
+  def refresh_provisioning_profile(identifier)
     api_key = Actions.lane_context[SharedValues::APP_STORE_CONNECT_API_KEY]
     unless api_key
       UI.user_error!(
@@ -657,27 +665,30 @@ platform :ios do
       )
     end
 
+    name = ENV["IOS_APPSTORE_PROVISIONING_PROFILE_NAME"] || IOS_APPSTORE_PROFILE_NAME
+    name = "#{name} ShareReceipt" if identifier == IOS_SHARE_IDENTIFIER
     get_provisioning_profile(
-      app_identifier: IOS_APP_IDENTIFIER,
+      app_identifier: identifier,
       api_key: api_key,
       force: true,
-      filename: "appstore.mobileprovision",
+      filename: "#{identifier}.mobileprovision",
       output_path: Dir.tmpdir,
       platform: "ios",
-      provisioning_name: ENV["IOS_APPSTORE_PROVISIONING_PROFILE_NAME"] || IOS_APPSTORE_PROFILE_NAME,
+      provisioning_name: name,
       skip_install: false
     )
 
     profile_path = Actions.lane_context[SharedValues::SIGH_PROFILE_PATH]
-    install_ci_provisioning_profile(path: profile_path)
+    install_ci_provisioning_profile(path: profile_path, identifier: identifier)
   end
 
-  def install_ci_provisioning_profile(path:)
+  def install_ci_provisioning_profile(path:, identifier:)
     install_provisioning_profile(path: path)
 
     profile = parse_provisioning_profile(path)
-    ENV["PROVISIONING_PROFILE_NAME"] = profile.fetch("Name")
-    validate_profile_entitlements(profile)
+    app = identifier == IOS_APP_IDENTIFIER
+    ENV[app ? "PROVISIONING_PROFILE_NAME" : "SHARE_PROFILE_NAME"] = profile.fetch("Name")
+    validate_profile_entitlements(profile, app ? IOS_ENTITLEMENTS_PATH : IOS_SHARE_ENTITLEMENTS_PATH)
   end
 
   def parse_provisioning_profile(path)
@@ -687,10 +698,10 @@ platform :ios do
     Plist.parse_xml(profile_info)
   end
 
-  def validate_profile_entitlements(profile)
-    required_entitlements = Plist.parse_xml(IOS_ENTITLEMENTS_PATH)
+  def validate_profile_entitlements(profile, path)
+    required_entitlements = Plist.parse_xml(path)
     if required_entitlements.nil?
-      UI.user_error!("Unable to read app entitlements at #{IOS_ENTITLEMENTS_PATH}")
+      UI.user_error!("Unable to read app entitlements at #{path}")
     end
 
     profile_entitlements = profile["Entitlements"] || {}
@@ -713,8 +724,8 @@ platform :ios do
 
     UI.user_error!(
       "Provisioning profile #{profile.fetch("Name")} is missing required app entitlements: " \
-      "#{missing_entitlements.join(", ")}. Regenerate the App Store profile after enabling " \
-      "Sign in with Apple and Associated Domains for #{IOS_APP_IDENTIFIER}."
+      "#{missing_entitlements.join(", ")}. Regenerate the profile after enabling " \
+      "the required capabilities for this target."
     )
   end
 
