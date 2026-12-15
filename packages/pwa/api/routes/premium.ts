@@ -8,7 +8,8 @@ import { bodyLimit } from "hono/body-limit";
 import { analyzeReceiptRoute } from "../contracts/receipts";
 import { MAX_RECEIPT_REQUEST_BYTES } from "../../src/lib/api/receiptContract";
 import { prepareReceiptImage } from "../premium/receiptImage";
-import { extractReceipt } from "../premium/receiptExtraction";
+import { extractGemmaCandidates } from "../premium/receiptExtraction";
+import { extractReceiptSuggestions } from "../premium/receiptSuggestions";
 import { createReceiptTiming } from "../premium/receiptTiming";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Context } from "hono";
@@ -165,20 +166,13 @@ export const premiumRoute = premiumApp
           prepareReceiptImage(image, images),
         );
 
-        return c.json(
-          await extractReceipt(
-            preparedImage,
-            {
-              run: (model, input, options) =>
-                timing.measure(
-                  model === "@cf/google/gemma-4-26b-a4b-it" ? "extraction" : "verification",
-                  () => ai.run(model, input, options),
-                ),
-            },
-            { locale, partyCurrency, includeItems },
-          ),
-          200,
+        const receipt = await timing.measure("extraction", () =>
+          includeItems
+            ? extractGemmaCandidates(preparedImage, ai, { locale, partyCurrency })
+            : extractReceiptSuggestions(preparedImage, ai),
         );
+
+        return c.json(receipt, 200);
       } catch {
         // Provider errors can contain the image or extracted data; never log them.
         return c.json(

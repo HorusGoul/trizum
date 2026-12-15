@@ -1,8 +1,12 @@
-import { convertExpenseAmount, type ExpenseConversionValues } from "./currencyConversion";
+import {
+  convertExpenseAmount,
+  getExpenseConversionFields,
+  type ExpenseConversionValues,
+} from "./currencyConversion";
 import type { ExpenseUser } from "#src/lib/expenses.ts";
-import { convertToUnits } from "#src/lib/expenses.ts";
+import { convertFromUnits, convertToUnits } from "#src/lib/expenses.ts";
 import { createMoney, getMoneyAmount } from "#src/lib/money.ts";
-import { getExpenseUnitShares, type Expense } from "#src/models/expense.ts";
+import { getExpenseTotalAmount, getExpenseUnitShares, type Expense } from "#src/models/expense.ts";
 import { add, equal } from "dinero.js";
 
 export type ExpenseEditorShares = Expense["shares"];
@@ -14,6 +18,35 @@ export interface ExpenseEditorFormValues extends ExpenseConversionValues {
   paidBy: ExpenseUser;
   shares: ExpenseEditorShares;
   photos: Expense["photos"];
+}
+
+// Saving assigns the full amount to the editor's one payer.
+export function canEditExpense(expense: Expense) {
+  return Object.keys(expense.paidBy).length === 1;
+}
+
+export function getExpenseEditorValues(expense: Expense) {
+  return {
+    name: expense.name,
+    amount: convertFromUnits(getExpenseTotalAmount(expense)),
+    paidAt: expense.paidAt,
+    paidBy: Object.keys(expense.paidBy)[0],
+    shares: expense.shares,
+    photos: expense.photos,
+    originalAmount: expense.originalAmount ?? null,
+    exchangeRate: expense.exchangeRate ?? null,
+  };
+}
+
+export function createExpenseFromEditorValues(values: ExpenseEditorFormValues) {
+  return {
+    name: values.name,
+    paidAt: values.paidAt,
+    paidBy: { [values.paidBy]: convertToUnits(values.amount) },
+    ...getExpenseConversionFields(values),
+    shares: { ...values.shares },
+    photos: values.photos,
+  };
 }
 
 export interface ExpenseEditorValidationValues extends ExpenseConversionValues {

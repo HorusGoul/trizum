@@ -3,6 +3,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { CURRENCY_CODES } from "#src/lib/money.ts";
+import { checkReceiptCurrencyEvidence } from "./receiptCurrency";
 import {
   FALLBACK_CURRENCY_CODE,
   getCurrencyForLocale,
@@ -79,6 +80,20 @@ describe("getNameAfterPreset", () => {
 });
 
 describe("getCurrencyOptions", () => {
+  initializeI18n("en");
+
+  const qualifiedDollars = getCurrencyOptions().filter(
+    ({ symbol }) => symbol.includes("$") && symbol !== "$",
+  );
+
+  test.each(qualifiedDollars)(
+    "distinguishes the qualified dollar symbol $symbol for $id from USD",
+    ({ id, symbol }) => {
+      expect(checkReceiptCurrencyEvidence(id, `${id} ${symbol}12.40`)).toBe("supported");
+      expect(checkReceiptCurrencyEvidence("USD", `US$5 / ${symbol}12.40`)).toBe("conflict");
+    },
+  );
+
   test("offers every supported currency exactly once", () => {
     const ids = getCurrencyOptions().map((option) => option.id);
 
