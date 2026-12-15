@@ -28,7 +28,7 @@ function matchAmount(state: string, value: string) {
   const amount = printedTotal(numeric, "");
 
   if (!amount || Number(amount) <= 0) return;
-  const markers = new Set<string>();
+  const markers = new Map<string, string>();
   let found = false;
 
   for (const match of state.matchAll(/\d+(?:(?:[.,]\d+)|(?: \d{3}\b))*/g)) {
@@ -36,19 +36,26 @@ function matchAmount(state: string, value: string) {
     const before = state.slice(0, match.index);
     const after = state.slice(match.index + numeric.length);
 
-    if (/[-−(]\s*$/.test(before) || /^\s*[-−)]/.test(after)) continue;
+    if (
+      /[-−(] *(?:[\p{L}\p{Sc}]{1,3}\.?)? *$/u.test(before) ||
+      /^ *(?:[\p{L}\p{Sc}]{1,3}\.?)? *[-−)]/u.test(after)
+    )
+      continue;
     found = true;
     const prefix = /(?:^|[\s:])([^\s\d.,]{1,3}) *$/u.exec(before)?.[1];
     const suffix = /^ *([^\s\d.,]{1,3})(?:$|\s)/u.exec(after)?.[1];
 
     for (const marker of [prefix, suffix]) {
-      if (marker && getPrintedReceiptCurrency(marker)) markers.add(marker);
+      if (!marker) continue;
+      const code = getPrintedReceiptCurrency(marker);
+
+      if (code) markers.set(code, marker);
     }
   }
 
   if (!found) return;
 
-  return { amount, marker: markers.size === 1 ? [...markers][0] : undefined };
+  return { amount, marker: markers.size === 1 ? markers.values().next().value : undefined };
 }
 
 export async function extractOcrFlash(lines: ReceiptLine[], call: Transport) {

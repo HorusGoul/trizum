@@ -121,6 +121,9 @@ test("incomplete or invalid replies stop before verification and remain in paire
   const scores = summary(pairedRows(results));
   expect(scores.map((s) => s.errors)).toEqual([3, 3]);
   expect(scores.map((s) => s.calls)).toEqual([5, 4]);
+  const failed = summary(pairedRows(results.slice(1)));
+  expect(failed.map((s) => s.errors)).toEqual([3, 3]);
+  expect(failed.map((s) => s.calls)).toEqual([3, 3]);
   expect(pairedRows(results.map((r) => ({ ...r, beforeClef: undefined })))).toHaveLength(4);
 });
 

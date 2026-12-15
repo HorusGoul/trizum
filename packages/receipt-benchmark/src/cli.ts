@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile, mkdir, writeFile, appendFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { z } from "zod";
@@ -37,7 +38,7 @@ function revision() {
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
 
-    const changes = execFileSync("git", ["status", "--porcelain", "--", "."], {
+    const changes = execFileSync("git", ["status", "--porcelain"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -114,6 +115,12 @@ async function main() {
 
   const json = join(output, "run.json");
   const html = join(output, "report.html");
+  const reviewPath = join(output, "private-review.json");
+
+  if ((values.overview || (!values.report && !values.validate)) && existsSync(reviewPath))
+    throw new OptionError(
+      "This directory contains a private review. Choose a fresh --out directory.",
+    );
 
   if (values.overview) {
     if (!values.out || values.live || values.local || values.report)
@@ -399,8 +406,7 @@ async function main() {
   await save(join(output, "summary.json"), JSON.stringify(summary(pairedRows(rows)), null, 2));
   await save(html, render(run));
 
-  if (values.review)
-    await save(join(output, "private-review.json"), JSON.stringify(review, null, 2));
+  if (values.review) await save(reviewPath, JSON.stringify(review, null, 2));
   const errors = rows.filter((row) => row.status !== "ok").length;
   process.stdout.write(`${rows.length} scans · ${errors} errors\n${html}\n`);
 

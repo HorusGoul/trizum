@@ -1,6 +1,6 @@
 # Receipt benchmark
 
-Use this package to compare expense suggestions and evaluate full line-item extraction separately. The runner imports the PWA’s Gemma extraction, verification policy, receipt schema, currency checks and blank-draft suggestion logic. The candidate adapters live in this package.
+Use this package to compare expense suggestions and evaluate full line-item extraction separately. The runner imports the PWA’s Gemma extraction, verification policy, receipt schema, currency checks and blank-draft suggestion logic. The candidate adapters live in this package. The app uses single-call extraction. The verified pipelines are comparison controls, and the compact adapter has its own prompt and currency rules.
 
 Keep datasets, photos and OCR captures under `private/`. Save reports and experiment notes under `results/`. Both directories are ignored by Git. To repeat a comparison, use the same dataset seed, case selection, job count and locale. Record the Git revision and dataset digest from `run.json` with your local notes.
 
@@ -17,7 +17,7 @@ vp run benchmark:report
 
 Offline runs render fixture text into JPEGs, simulate OCR geometry and supply scripted, deliberately imperfect model answers. This checks the runner and scoring. It provides **no evidence of model speed or quality**. The report omits latency and cost in this mode.
 
-Paths are relative to this package. The default directories are `results/offline-suggestions`, `results/offline-items`, `results/live-suggestions` and `results/live-items`. Each run replaces the files in its destination. Use a fresh `--out` for each experiment. Open `report.html` locally and filter the scan table by pipeline, case, tag or issues. Read `summary.json` for aggregate metrics. Rebuild the HTML and summary from `run.json` with `vp run benchmark:report --out results/travel` without sending any requests.
+Paths are relative to this package. The default directories are `results/offline-suggestions`, `results/offline-items`, `results/live-suggestions` and `results/live-items`. A new run replaces existing reports. If the destination contains a private review, the runner refuses to reuse it. You can still rebuild that same run with `--report`. Use a fresh `--out` for each experiment. Open `report.html` locally and filter the scan table by pipeline, case, tag or issues. Read `summary.json` for aggregate metrics. Rebuild the HTML and summary from `run.json` with `vp run benchmark:report --out results/travel` without sending any requests.
 
 ## Import the public benchmark
 
@@ -74,7 +74,7 @@ vp run benchmark --local --pipeline clairic-mlx --items --dataset private/all-1/
 
 | Pipeline                    | Extraction                                                   | Verification         |
 | --------------------------- | ------------------------------------------------------------ | -------------------- |
-| `gemma+clef`                | Production Gemma baseline                                    | Clef                 |
+| `gemma+clef`                | Gemma reference with independent verification                | Clef                 |
 | `gemma+clef-2`              | Same Gemma prompt                                            | Clef 2               |
 | `clairic+clef-2`            | Clairic                                                      | Clef 2               |
 | `clairic-flash+clef-2`      | Clairic Flash                                                | Clef 2               |
@@ -89,7 +89,7 @@ vp run benchmark --local --pipeline clairic-mlx --items --dataset private/all-1/
 
 `--compare` runs the standard compatible pipelines. Select the OCR text uploads and grouping experiment explicitly. Native variants need a capture on every selected case in live mode and only support expense suggestions. Repeat `--pipeline` to select several distinct alternatives. The cloud text variants use the local text prompt with the same four-second extraction deadline as structured Flash. They only support expense suggestions. The full extraction mode requests a structured list from Clairic and requires item labels for every case. The unverified variants measure the effect of skipping verification. No candidate falls back to Gemma.
 
-Use `--pipeline gemma-grouping+clef-2` for a separate suggestions experiment. It adds separator guidance to the production Gemma system prompt and keeps the response schema and Clef 2 questions unchanged. It is excluded from `--compare` so it does not change the standard call budget.
+Use `--pipeline gemma-grouping+clef-2` for a separate suggestions experiment. It adds separator guidance to the reference Gemma system prompt and keeps the response schema and Clef 2 questions unchanged. It is excluded from `--compare` so it does not change the standard call budget.
 
 Clairic item prompts request printed price text. The adapter normalizes explicit decimal separators and optional currency markers, retaining precision for weighted unit prices. Ambiguous single thousands separators leave a price blank. It accepts the observed `clairic-27b` name only for Clairic. An invalid generated field can set the [aggregate truncation flag](https://developers.cloudflare.com/workers-ai/models/clairic-flash/). Check validity and completeness of each structured answer independently, and reject incomplete item lists.
 
@@ -99,7 +99,7 @@ Use these opt-in, suggestions-only pipelines to compare extraction with an ident
 
 | Pipeline                     | Workers AI model                                                                                          | Request                                                       |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `gemma+clef-2`               | [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)                    | Production prompt and receipt schema                          |
+| `gemma+clef-2`               | [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)                    | Reference prompt and receipt schema                           |
 | `qwen-3.8+clef-2`            | [Qwen 3.8 27B](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/)                          | Same chat request                                             |
 | `deepseek-v4.1-flash+clef-2` | [DeepSeek V4.1 Flash 1214](https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/) | Same chat request                                             |
 | `moondream-3.1+clef-2`       | [Moondream 3.1 9B A2B](https://developers.cloudflare.com/workers-ai/models/moondream3.1-9B-A2B/)          | Image query with a shorter JSON prompt and reasoning disabled |

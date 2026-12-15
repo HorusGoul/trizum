@@ -125,6 +125,16 @@ export async function scan({ sample, image, pipeline, round, items, live, transp
   };
 
   if (pipeline === "gemma-compact") row.compactOcrMs = live ? sample.ocr?.ms : 0;
+
+  // Null records a planned pair even when every extraction fails.
+  if (
+    !items &&
+    (isVisionCandidate(pipeline) ||
+      pipeline === "gemma+clef-2" ||
+      pipeline === "gemma-compact+clef-2" ||
+      pipeline === "ocr-flash+clef-2")
+  )
+    row.beforeClef = null;
   let deviceMs = 0;
   let verificationStart = 0;
   let receipt: Receipt | null = null;
@@ -219,13 +229,7 @@ export async function scan({ sample, image, pipeline, round, items, live, transp
       items: [],
     };
 
-    if (
-      !items &&
-      (isVisionCandidate(pipeline) ||
-        pipeline === "gemma+clef-2" ||
-        pipeline === "gemma-compact+clef-2" ||
-        pipeline === "ocr-flash+clef-2")
-    ) {
+    if (row.beforeClef === null) {
       row.beforeClef = { score: score(sample, receipt, false), usd, knownUsd: row.knownUsd };
     }
 

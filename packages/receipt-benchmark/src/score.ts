@@ -114,7 +114,7 @@ export const rowSchema = z.object({
   printedScores: z.object({ amount: scores, both: scores }).optional(),
   beforeClef: z
     .object({ score: scores, usd: z.number().nullable(), knownUsd: z.number().optional() })
-    .optional(),
+    .nullish(),
   extraction: z.number().nullable(),
   verification: z.number().nullable(),
   ms: z.number().nullable(),

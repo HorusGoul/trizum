@@ -36,7 +36,7 @@ const dollars = (value: number | null) => (value === null ? "—" : "$" + value.
 export function pairedRows(rows: Row[]) {
   // Older runs have no pre-verification scores. Never present their final
   // offers as the output of the extractor alone.
-  const paired = new Set(rows.flatMap((r) => (r.beforeClef ? [r.pipeline] : [])));
+  const paired = new Set(rows.flatMap((r) => (r.beforeClef !== undefined ? [r.pipeline] : [])));
 
   return rows.flatMap((row) => {
     if (row.pipeline === "gemma-compact") {

@@ -94,6 +94,11 @@ test("no paid fallback on missing, failed, empty or slow OCR", async () => {
 test.each([
   ["TOTAL 7,60 EUR", "7,60", "7.60", "EUR"],
   ["TOTAL €7,60", "7,60", "7.60", "EUR"],
+  ["TOTAL € 7,60 EUR", "7,60", "7.60", "EUR"],
+  ["TOTAL € 7,60 USD", "7,60", "7.60", null],
+  ["TOTAL - € 7,60", "7,60", null, null],
+  ["TOTAL 7,60 EUR−", "7,60", null, null],
+  ["TOTAL (EUR 7,60)", "7,60", null, null],
   ["TOTAL 7,60", "7,60 EUR", "7.60", null],
   ["TOTAL $7,60", "7,60", "7.60", null],
   ["TOTAL 7,60 EUR\nTOTAL 7,60 USD", "7,60", "7.60", null],
