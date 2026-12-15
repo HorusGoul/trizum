@@ -363,6 +363,7 @@ describe("receipt analysis authorization and contract", () => {
   });
   test.each([
     ["USD", "El Paso, TX 79925"],
+    ["USD", "USD $12.34"],
     ["USD", "USD 12.40 (all taxes included)"],
     ["USD", "USD 12.40, all taxes included"],
     ["EUR", "€"],
@@ -388,6 +389,8 @@ describe("receipt analysis authorization and contract", () => {
   });
 
   test.each([
+    ["printed", "€12.40 / $13.50", "EUR"],
+    ["context", "€12.40 / $13.50", "EUR"],
     ["printed", "€"],
     ["context", "€"],
     ["context", "USD / cad"],
@@ -402,12 +405,13 @@ describe("receipt analysis authorization and contract", () => {
     ["printed", "TOTAL: ALL 12.40"],
   ])(
     "withholds a full receipt total when %s evidence %s cannot support the currency",
-    async (currencyEvidenceSource, currencyEvidence) => {
+    async (currencyEvidenceSource, currencyEvidence, currency = "USD") => {
       const { partyId, owner } = await boostedParty();
 
       const conflict = {
         ...receipt,
-        currency: "USD",
+        currency,
+        total: "13.50",
         currencyEvidence,
         currencyEvidenceSource,
       };
