@@ -32,8 +32,8 @@ All monetary fields must be decimal strings in major currency units with a perio
 export interface ReceiptAI {
   run: (
     model: "@cf/google/gemma-4-26b-a4b-it" | "@cf/cloudflare/clef",
-    input: ChatCompletionsMessagesInput | ReceiptVerificationInput,
-    options?: AiOptions,
+    input: ReturnType<typeof gemmaInput> | ReceiptVerificationInput,
+    options?: { signal: AbortSignal },
   ) => Promise<ReceiptAIResponse | ReceiptVerificationResponse>;
 }
 
@@ -45,7 +45,7 @@ interface ReceiptAIResponse {
 }
 
 // Gemma uses chat completions. Reject truncated or refused output before reading it.
-const providerResponseSchema = z.object({
+export const providerResponseSchema = z.object({
   choices: z
     .array(
       z.object({
@@ -56,14 +56,25 @@ const providerResponseSchema = z.object({
     .length(1),
 });
 
-export async function extractReceipt(
+interface ReceiptOptions {
+  locale: SupportedLocale;
+  partyCurrency: CurrencyCode;
+  includeItems?: boolean;
+}
+
+export async function extractReceipt(image: string, ai: ReceiptAI, options: ReceiptOptions) {
+  const candidates = await extractGemmaCandidates(image, ai, options);
+
+  return verifyReceipt(image, candidates, ai, {
+    locale: options.locale,
+    partyCurrency: options.partyCurrency,
+  });
+}
+
+export async function extractGemmaCandidates(
   image: string,
   ai: ReceiptAI,
-  {
-    locale,
-    partyCurrency,
-    includeItems = true,
-  }: { locale: SupportedLocale; partyCurrency: CurrencyCode; includeItems?: boolean },
+  { locale, partyCurrency, includeItems = true }: ReceiptOptions,
 ) {
   const extractionSchema = includeItems
     ? receiptSchema
@@ -71,31 +82,7 @@ export async function extractReceipt(
 
   const result: unknown = await ai.run(
     "@cf/google/gemma-4-26b-a4b-it",
-    {
-      messages: [
-        {
-          role: "system",
-          content: `${receiptPrompt(includeItems)}\nThe party currency is ${partyCurrency}. Use it only to compare against the independently derived receipt currency. It is not evidence: never default or convert to it. Verify any different currency using the printed marker or the combined receipt context.\nThe app language is ${locale === "es" ? "Spanish" : "English"}. Prefer the receipt language for the first title and include an app-language alternative when different. Keep printed merchant and item names in their original language.`,
-        },
-        {
-          role: "user",
-          content: [{ type: "image_url", image_url: { url: image, detail: "high" } }],
-        },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "receipt",
-          strict: true,
-          schema: z.toJSONSchema(extractionSchema),
-        },
-      },
-      max_completion_tokens: 8192,
-      stream: false,
-      chat_template_kwargs: { enable_thinking: false },
-      store: false,
-      temperature: 0,
-    },
+    gemmaInput(image, locale, partyCurrency, includeItems, extractionSchema),
     { signal: AbortSignal.timeout(45_000) },
   );
 
@@ -105,14 +92,43 @@ export async function extractReceipt(
   const receipt = extractionSchema.parse(body);
   const currencySupported = getSupportedReceiptCurrency(receipt) !== undefined;
 
-  return verifyReceipt(
-    image,
-    {
-      ...receipt,
-      currencyEvidence: currencySupported ? receipt.currencyEvidence : null,
-      currencyEvidenceSource: currencySupported ? receipt.currencyEvidenceSource : null,
+  return {
+    ...receipt,
+    currencyEvidence: currencySupported ? receipt.currencyEvidence : null,
+    currencyEvidenceSource: currencySupported ? receipt.currencyEvidenceSource : null,
+  };
+}
+
+function gemmaInput(
+  image: string,
+  locale: SupportedLocale,
+  partyCurrency: CurrencyCode,
+  includeItems: boolean,
+  extractionSchema: typeof receiptSchema,
+) {
+  return {
+    messages: [
+      {
+        role: "system",
+        content: `${receiptPrompt(includeItems)}\nThe party currency is ${partyCurrency}. Use it only to compare against the independently derived receipt currency. It is not evidence: never default or convert to it. Verify any different currency using the printed marker or the combined receipt context.\nThe app language is ${locale === "es" ? "Spanish" : "English"}. Prefer the receipt language for the first title and include an app-language alternative when different. Keep printed merchant and item names in their original language.`,
+      },
+      {
+        role: "user",
+        content: [{ type: "image_url", image_url: { url: image, detail: "high" } }],
+      },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "receipt",
+        strict: true,
+        schema: z.toJSONSchema(extractionSchema),
+      },
     },
-    ai,
-    { locale, partyCurrency },
-  );
+    max_completion_tokens: 8192,
+    stream: false,
+    chat_template_kwargs: { enable_thinking: false },
+    store: false,
+    temperature: 0,
+  } as const;
 }
