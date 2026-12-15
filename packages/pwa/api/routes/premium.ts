@@ -9,6 +9,7 @@ import { analyzeReceiptRoute } from "../contracts/receipts";
 import { MAX_RECEIPT_REQUEST_BYTES } from "../../src/lib/api/receiptContract";
 import { prepareReceiptImage } from "../premium/receiptImage";
 import { extractReceipt } from "../premium/receiptExtraction";
+import { extractReceiptSuggestions } from "../premium/receiptSuggestions";
 import { createReceiptTiming } from "../premium/receiptTiming";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Context } from "hono";
@@ -165,6 +166,14 @@ export const premiumRoute = premiumApp
           prepareReceiptImage(image, images),
         );
 
+        if (!includeItems) {
+          const suggestions = await timing.measure("extraction", () =>
+            extractReceiptSuggestions(preparedImage, ai),
+          );
+
+          return c.json(suggestions, 200);
+        }
+
         return c.json(
           await extractReceipt(
             preparedImage,
@@ -175,7 +184,7 @@ export const premiumRoute = premiumApp
                   () => ai.run(model, input, options),
                 ),
             },
-            { locale, partyCurrency, includeItems },
+            { locale, partyCurrency },
           ),
           200,
         );

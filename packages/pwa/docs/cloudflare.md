@@ -89,9 +89,9 @@ preview when testing the integration. See [`api/routes/spycat.ts`](../api/routes
 [`@cf/google/gemma-4-26b-a4b-it`](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
 vision model, high-detail image input, and strict JSON schema output. The extractor
 reads Gemma's chat-completion response and rejects truncated or refused output.
-The expense editor requests suggestions without item transcription; full receipt
-extraction remains the endpoint default. Both paths verify their proposed fields
-with Clef. See the [receipt API contract](./api.md#receipt-extraction).
+The expense editor requests suggestions with one Gemma call and no item
+transcription. Full extraction remains the endpoint default and uses Clef
+for verification. See the [receipt API contract](./api.md#receipt-extraction).
 Thinking is disabled for direct extraction within the request timeout, and
 `store: false` disables optional output storage for distillation or evaluations.
 `wrangler.jsonc` supplies the binding; no
@@ -101,14 +101,14 @@ account. Automated tests inject the provider and never send real receipts to AI.
 
 `IMAGES` prepares the analysis copy from private bytes through the
 [Images binding](https://developers.cloudflare.com/images/optimization/binding/).
-The Worker accepts an 8 MiB decoded upload, then supplies the same JPEG to Gemma
-and Clef, capped at 3072 pixels per side and 4 MiB. One smaller encoding is allowed
+The Worker accepts an 8 MiB decoded upload, then prepares a JPEG for analysis
+capped at 3072 pixels per side and 4 MiB. One smaller encoding is allowed
 if needed. The attachment in Automerge is unchanged. This uses transformations,
 not hosted Images uploads or public image URLs. Image preparation happens only
 after authorization and the existing rate limit. Missing or failed bindings keep
 analysis silent through the existing sanitized error path.
 
-`AI` also runs [`@cf/cloudflare/clef`](https://developers.cloudflare.com/workers-ai/models/clef/)
+For full extraction, `AI` also runs [`@cf/cloudflare/clef`](https://developers.cloudflare.com/workers-ai/models/clef/)
 to verify extracted values against the prepared photo. Clef has an eight-second
 timeout after the 45-second extraction pass. See the [receipt API contract](./api.md#receipt-extraction)
 for per-field filtering and currency evidence rules. Native local Images tests

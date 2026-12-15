@@ -45,7 +45,7 @@ interface ReceiptAIResponse {
 }
 
 // Gemma uses chat completions. Reject truncated or refused output before reading it.
-const providerResponseSchema = z.object({
+export const providerResponseSchema = z.object({
   choices: z
     .array(
       z.object({

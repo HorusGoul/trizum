@@ -47,7 +47,7 @@ check of the boost owner's Premium and membership. The shared Automerge boost
 cache cannot authorize the request. Other party members do not need Premium.
 
 After authorization and rate limiting, the Worker uses the private `IMAGES`
-binding to validate the raster dimensions and prepare one JPEG for both models,
+binding to validate the raster dimensions and prepare one JPEG for analysis,
 with a five-second preparation deadline.
 The first pass preserves aspect ratio without cropping or upscaling, limits the
 long edge to 3072 pixels, and uses quality 85 with a white background and a single
@@ -58,13 +58,21 @@ above 12,000 pixels on either side or 100 megapixels are rejected. The normalize
 analysis image is not uploaded to hosted Images, cached, or written to Automerge;
 the stored attachment keeps its existing processing and sync behavior.
 
-`includeItems` is optional and defaults to `true`, preserving full item extraction.
-The expense editor sends `includeItems: false` because the suggestions sheet uses
-only the title, total, and currency. This mode still reads purchased items to
-ground titles but requires an empty `items` array instead of transcribing line
-quantities and prices. The other extraction rules and independent image
-verification remain unchanged. Callers that need item details can omit the flag
-or set it to `true`.
+`includeItems` defaults to `true` for full extraction. The expense editor sends
+`includeItems: false` for suggestions. A single Gemma call reads the printed
+final amount, currency, evidence, merchant and one short category title in the
+receipt language. The Worker returns an empty `items` array. The prompt omits
+the party currency and app language. This path has no independent image
+verification, retry or fallback model.
+
+The Worker normalizes printed decimal commas and periods without rounding.
+It accepts grouped thousands with a decimal part (such as `1.240,50`), space
+grouping, and groups of three separated by periods or commas without a decimal
+part only for Indonesian rupiah. It omits ambiguous totals. A missing or
+unsupported currency, missing evidence, a conflicting printed marker, or a
+bare shared symbol such as `$` or `¥` suppresses the total and currency evidence.
+The editor can still offer the title and merchant. Contextual evidence comes
+from Gemma and can be wrong, so users review suggestions before applying them.
 
 The response has `merchantName`, `titleSuggestions`, `total`, `currency`, `currencyEvidence`, `currencyEvidenceSource`, and `items`. Each item has
 `name`, `quantity`, `unitPrice`, and `lineTotal`. Monetary values are decimal
@@ -72,7 +80,7 @@ strings in major currency units. Quantities preserve the printed text and units;
 missing fields are `null`, and unreadable items produce an empty array. The
 extraction prompt requests the final printed total including tax and discounts,
 never tendered cash, change, or an inferred sum. Currency is a best-effort ISO code.
-Printed codes and unambiguous markers take priority. Otherwise, the models combine
+Printed codes and unambiguous markers take priority. For full extraction, the models combine
 visible address, country/region, postcode, phone prefix, tax identifiers, web
 domain and language clues to distinguish plausible currencies. Shared languages
 need corroborating clues; a strong locale association can support a likely
@@ -81,7 +89,7 @@ mapping. `currencyEvidenceSource` distinguishes `printed` from `context`, and
 `currencyEvidence` explains the decisive receipt cues. Unsupported or conflicting
 inferences remain null.
 
-Gemma extracts the candidates, then `@cf/cloudflare/clef` compares them with the
+For full extraction, Gemma extracts the candidates, then `@cf/cloudflare/clef` compares them with the
 same prepared image. The verifier scores the merchant, each proposed title, the
 final total, currency plus its printed or contextual evidence, and the item lines independently
 as supported, unsupported, or unclear. Suggestions retain a strictly winning supported decision; model scores are not
@@ -103,11 +111,11 @@ header contains fixed stage names and durations only, without receipt data,
 identifiers, or provider errors. It can be inspected in browser developer tools
 to distinguish inference latency from authorization and image preparation.
 
-Both models receive the party currency read from the already authorized party
+In full extraction, both models receive the party currency read from the already authorized party
 document. Their prompts explicitly use it only for verification and prohibit
 defaulting, guessing, or converting to that currency.
 
-`titleSuggestions` contains up to three short activity titles grounded in the
+Full extraction returns up to three short activity titles in `titleSuggestions`, grounded in the
 receipt's items or clear context. The prompt requests the first title in the
 receipt's predominant language when identifiable, followed by an app-language
 alternative if different (`en` or `es`; omitted locale defaults to English).
@@ -120,7 +128,7 @@ activity titles are omitted, and no model confidence percentages are shown.
 The sheet offers distinct activity titles and the merchant as horizontally
 scrollable choices. The chosen title is read-only until accepted into the draft.
 
-For meal titles, the prompt considers the printed transaction time and location
+For meal titles, the full extraction prompt considers the printed transaction time and location
 alongside the purchased items. It prefers neutral item or category titles when
 context is unclear or the meal would be implausible locally; a Spanish receipt
 for coffees at 18:00 should suggest coffee rather than breakfast. Upload time

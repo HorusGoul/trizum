@@ -1,0 +1,58 @@
+import { expect, test } from "vite-plus/test";
+import { toReceiptSuggestions } from "./receiptSuggestions";
+
+const purchase = { merchant: "Corner shop", title: "Groceries" };
+
+test.each([
+  ["16.000", "IDR", "Jakarta", "16000"],
+  ["16,000", "IDR", "Rp", "16000"],
+  ["1.248.000", "IDR", "IDR", "1248000"],
+  ["16.000", "EUR", "€", null],
+  ["1,240.55", "USD", "US$", "1240.55"],
+  ["1.040,04", "EUR", "€", "1040.04"],
+  ["16,00", "EUR", "EUR", "16.00"],
+  [" 1 000,5 ", "EUR", "€", "1000.5"],
+  ["1\u00a0234\u00a0567.00", "USD", "USD", "1234567.00"],
+  ["1\u202f000", "EUR", "€", "1000"],
+  ["1.000,050", "IDR", "Rp", null],
+  ["1.23.456", "IDR", "Rp", null],
+  ["9.999.999.999.999", "IDR", "Rp", null],
+  ["1,234.567", "IDR", "Rp", null],
+  ["-12.40", "EUR", "€", null],
+  ["€12.40", "EUR", "€", null],
+  [null, "EUR", "€", null],
+])("reads %s with %s evidence %s without rounding", (amount, currency, evidence, total) => {
+  expect(toReceiptSuggestions({ ...purchase, amount, currency, evidence })).toMatchObject({
+    total,
+    currency,
+    currencyEvidence: evidence,
+    currencyEvidenceSource: evidence === "Jakarta" || evidence === "Rp" ? "context" : "printed",
+    items: [],
+  });
+});
+
+test.each([
+  ["IDR", null],
+  ["IDR", "USD"],
+  ["USD", "€"],
+  ["USD", "$"],
+  ["JPY", "¥"],
+  ["GBP", "£"],
+  ["KRW", "₩"],
+  ["INR", "Rs"],
+  ["SEK", "kr"],
+  ["USD", "Rp."],
+  ["ZZZ", "Berlin"],
+  ["XTS", "XTS"],
+  ["XXX", "XXX"],
+  [null, "EUR"],
+])("withholds money but keeps titles for %s with evidence %s", (currency, evidence) => {
+  expect(toReceiptSuggestions({ ...purchase, amount: "12.00", currency, evidence })).toMatchObject({
+    merchantName: purchase.merchant,
+    titleSuggestions: [purchase.title],
+    total: null,
+    currencyEvidence: null,
+    currencyEvidenceSource: null,
+    items: [],
+  });
+});

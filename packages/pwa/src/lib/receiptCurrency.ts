@@ -17,6 +17,13 @@ const currencyMarkers = new Map<string, CurrencyCode>([
   ["SG$", "SGD"],
 ]);
 
+export function getPrintedReceiptCurrency(evidence: string): CurrencyCode | undefined {
+  const marker = evidence.trim().toUpperCase();
+  const code = currencyMarkers.get(marker) ?? marker;
+
+  return isCurrencyCode(code) && code !== "XXX" && code !== "XTS" ? code : undefined;
+}
+
 /** Printed markers are checked literally; contextual evidence is independently verified against the photo. */
 export function getSupportedReceiptCurrency(receipt: {
   currency: string | null;
@@ -35,7 +42,6 @@ export function getSupportedReceiptCurrency(receipt: {
     return undefined;
 
   if (currencyEvidenceSource === "context") return currency;
-  const marker = currencyEvidence.trim().toUpperCase();
 
-  return marker === currency || currencyMarkers.get(marker) === currency ? currency : undefined;
+  return getPrintedReceiptCurrency(currencyEvidence) === currency ? currency : undefined;
 }

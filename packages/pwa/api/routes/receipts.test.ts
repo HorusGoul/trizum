@@ -3,7 +3,7 @@ import { MAX_RECEIPT_REQUEST_BYTES } from "../../src/lib/api/receiptContract";
 import { createReceiptImageTestHarness } from "../premium/receiptImageTestHarness";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { createPartyBoostTestHarness } from "../premium/partyBoostTestHarness";
-import type { ReceiptAI } from "../premium/receiptExtraction";
+import type { ReceiptAnalysisAI } from "../premium/receiptSuggestions";
 
 const image = "data:image/jpeg;base64,/9j/AA==";
 
@@ -19,12 +19,12 @@ const receipt = {
 
 describe("receipt analysis authorization and contract", () => {
   let harness: Awaited<ReturnType<typeof createPartyBoostTestHarness>>;
-  const run = vi.fn<ReceiptAI["run"]>();
+  const run = vi.fn<ReceiptAnalysisAI["run"]>();
   const limit = vi.fn<RateLimit["limit"]>();
   let images: ReturnType<typeof createReceiptImageTestHarness>;
   beforeEach(async () => {
     harness = await createPartyBoostTestHarness();
-    run.mockReset().mockImplementation(async (model, input) => {
+    run.mockReset().mockImplementation(async (...[model, input]) => {
       if (model === "@cf/cloudflare/clef" && "questions" in input) {
         return {
           model: "clef",
@@ -109,47 +109,111 @@ describe("receipt analysis authorization and contract", () => {
     await expect(response.json()).resolves.toEqual(receipt);
     expect(run).toHaveBeenCalledTimes(2);
   });
-  test("can omit item transcription while still verifying every suggested field", async () => {
+
+  const compact = {
+    merchant: "Mercado",
+    title: "Fruta",
+    amount: "1.240,50",
+    currency: "EUR",
+    evidence: "€",
+  };
+
+  test("uses one private Gemma call for editor suggestions", async () => {
     const { partyId, owner } = await boostedParty();
-    const suggestions = { ...receipt, items: [] };
-    run.mockResolvedValueOnce(completion(JSON.stringify(suggestions)));
+    run.mockResolvedValueOnce(completion(JSON.stringify(compact)));
 
     const response = await harness.requestReceipt(partyId, image, owner.cookie, "en", {
       includeItems: false,
     });
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual(suggestions);
-    expect(gemmaInput().response_format).toMatchObject({
-      json_schema: { schema: { properties: { items: { maxItems: 0 } } } },
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Server-Timing")).toContain("extraction;dur=");
+    expect(response.headers.get("Server-Timing")).not.toContain("verification");
+    await expect(response.json()).resolves.toEqual({
+      merchantName: "Mercado",
+      titleSuggestions: ["Fruta"],
+      total: "1240.50",
+      currency: "EUR",
+      currencyEvidence: "€",
+      currencyEvidenceSource: "printed",
+      items: [],
     });
-    expect(run).toHaveBeenLastCalledWith(
-      "@cf/cloudflare/clef",
+    expect(run).toHaveBeenCalledOnce();
+    expect(run).toHaveBeenCalledWith(
+      "@cf/google/gemma-4-26b-a4b-it",
       expect.objectContaining({
-        state: expect.objectContaining({ receipt: suggestions }),
-        questions: expect.objectContaining({
-          merchant: expect.any(Object),
-          total: expect.any(Object),
-          currency: expect.any(Object),
-        }),
+        messages: [
+          { role: "system", content: expect.stringContaining("Never calculate") },
+          {
+            role: "user",
+            content: [
+              { type: "image_url", image_url: { url: images.preparedImage, detail: "high" } },
+            ],
+          },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: expect.objectContaining({
+            name: "compact",
+            strict: true,
+            schema: expect.objectContaining({
+              additionalProperties: false,
+              required: ["amount", "currency", "evidence", "merchant", "title"],
+            }),
+          }),
+        },
+        chat_template_kwargs: { enable_thinking: false },
+        store: false,
+        stream: false,
+        temperature: 0,
       }),
-      expect.any(Object),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
-    const verification = run.mock.calls[1][1];
-
-    if (!("questions" in verification)) throw new Error("Expected receipt verification");
-    expect(verification.questions).not.toHaveProperty("items");
   });
 
-  test("rejects item output that violates the requested suggestions-only schema", async () => {
+  test("requires a Boost before preparing an editor suggestion", async () => {
+    const member = await harness.createUser();
+    const partyId = harness.createParty();
+    member.join(partyId);
+
+    const response = await harness.requestReceipt(partyId, image, member.cookie, "en", {
+      includeItems: false,
+    });
+
+    expect(response.status).toBe(403);
+    expect(images.info).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    completion(JSON.stringify({ ...compact, items: receipt.items })),
+    completion(JSON.stringify({ ...compact, amount: 12.34 })),
+    completion("private invalid JSON"),
+    completion(JSON.stringify(compact), "length"),
+    {
+      choices: [
+        {
+          finish_reason: "stop",
+          message: { content: JSON.stringify(compact), refusal: "private refusal" },
+        },
+      ],
+    },
+    new Error("private provider failure"),
+  ])("sanitizes failed editor suggestions without another model call", async (result) => {
     const { partyId, owner } = await boostedParty();
-    run.mockResolvedValueOnce(completion(JSON.stringify(receipt)));
+
+    if (result instanceof Error) run.mockRejectedValueOnce(result);
+    else run.mockResolvedValueOnce(result);
 
     const response = await harness.requestReceipt(partyId, image, owner.cookie, "en", {
       includeItems: false,
     });
 
     expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: { code: "unavailable", message: "Receipt analysis could not be completed." },
+    });
     expect(run).toHaveBeenCalledOnce();
   });
 
