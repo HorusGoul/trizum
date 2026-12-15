@@ -16,6 +16,7 @@ const PROTECTED_AD_ROUTE_SEGMENTS = new Set([
   "reset-password",
   "redeem",
   "settings",
+  "share-receipt",
   "transfer-debt",
   "who",
 ]);

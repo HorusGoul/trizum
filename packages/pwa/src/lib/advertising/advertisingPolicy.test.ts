@@ -72,6 +72,7 @@ describe("advertising policy", () => {
     "/party/one/continue",
     "/settings",
     "/party/one/add",
+    "/share-receipt",
     "/party/one/who",
     "/party/one/settings/details",
     "/party/one/settings/participants",

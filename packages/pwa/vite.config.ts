@@ -383,6 +383,44 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: "prompt",
         workbox: {
+          // Workbox serializes this handler into the service worker. Keep the
+          // file in memory just long enough for the redirected app to claim it.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === "/share-receipt",
+              method: "POST",
+              handler: async ({ request, event }) => {
+                const key = crypto.randomUUID();
+                const redirect = new URL("/", request.url);
+                redirect.searchParams.set("sharedPhoto", key);
+                const form = request.formData().catch(() => null);
+                event.waitUntil(
+                  new Promise<void>((resolve) => {
+                    function finish() {
+                      clearTimeout(timeout);
+                      self.removeEventListener("message", claim);
+                      resolve();
+                    }
+
+                    function claim(message: MessageEvent) {
+                      if (message.data?.sharedPhoto !== key || !message.ports[0]) return;
+                      self.removeEventListener("message", claim);
+                      void form.then((data) => {
+                        const photos = data?.getAll("photo");
+                        message.ports[0].postMessage(photos?.length === 1 ? photos[0] : null);
+                        finish();
+                      });
+                    }
+
+                    const timeout = setTimeout(finish, 60000);
+                    self.addEventListener("message", claim);
+                  }),
+                );
+
+                return Response.redirect(redirect.href, 303);
+              },
+            },
+          ],
           globPatterns: ["**/*.{js,wasm,css,html,svg}"],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           additionalManifestEntries: [{ url: "/THIRD-PARTY-LICENSES.txt", revision: null }],
@@ -390,6 +428,12 @@ export default defineConfig(({ mode }) => {
         },
         outDir: "dist/client",
         manifest: {
+          share_target: {
+            action: "/share-receipt",
+            method: "POST",
+            enctype: "multipart/form-data",
+            params: { files: [{ name: "photo", accept: ["image/*"] }] },
+          },
           name: "trizum",
           short_name: "trizum",
           description,

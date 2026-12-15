@@ -17,6 +17,12 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>app.trizum.capacitor.share</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
 				<string>com.googleusercontent.apps.554871818976-adac4tobqolhrgp7e64siieslsc2jf84</string>
 			</array>
 		</dict>

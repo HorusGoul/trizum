@@ -267,6 +267,10 @@ msgstr "$Cashtag or Cash App link"
 msgid "1 {currency} = {rate} {partyCurrency}"
 msgstr "1 {currency} = {rate} {partyCurrency}"
 
+#: src/routes/share-receipt.tsx:60
+msgid "1 photo"
+msgstr "1 photo"
+
 #: src/routes/terms/-components/AccountAndUsageTerms.tsx:9
 msgid "1. Acceptance of These Terms"
 msgstr "1. Acceptance of These Terms"
@@ -507,7 +511,7 @@ msgstr "Add your name so others know who you are and how to pay you"
 msgid "Add, edit, and archive participants"
 msgstr "Add, edit, and archive participants"
 
-#: src/routes/party_.$partyId.add.tsx:130
+#: src/routes/party_.$partyId.add.tsx:154
 msgid "Adding expense..."
 msgstr "Adding expense..."
 
@@ -595,7 +599,7 @@ msgstr "Amount"
 msgid "Amount for {0}"
 msgstr "Amount for {0}"
 
-#: src/components/ExpenseEditor.tsx:795
+#: src/components/ExpenseEditor.tsx:806
 msgid "Amount for {participantName}"
 msgstr "Amount for {participantName}"
 
@@ -1075,6 +1079,10 @@ msgstr "Chinese Yuan"
 msgid "Choose a destination party"
 msgstr "Choose a destination party"
 
+#: src/routes/share-receipt.tsx:43
+msgid "Choose a party"
+msgstr "Choose a party"
+
 #: src/components/PaymentMethodsEditor.tsx:81
 msgid "Choose a payment method"
 msgstr "Choose a payment method"
@@ -1404,6 +1412,10 @@ msgstr "Could not open Premium. Please try again."
 msgid "Could not open the party"
 msgstr "Could not open the party"
 
+#: src/lib/receiveSharedPhoto.ts:29
+msgid "Could not open the shared photo. Try sharing one image again."
+msgstr "Could not open the shared photo. Try sharing one image again."
+
 #: src/lib/mcpMessages.ts:8
 msgid "Could not open trizum. Copy this link into your browser:"
 msgstr "Could not open trizum. Copy this link into your browser:"
@@ -1476,6 +1488,10 @@ msgstr "Create account"
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:281
 msgid "Create one to prefill common expense details and splits."
 msgstr "Create one to prefill common expense details and splits."
+
+#: src/routes/share-receipt.tsx:69
+msgid "Create or join a party, then share the photo again."
+msgstr "Create or join a party, then share the photo again."
 
 #: src/components/PartyCreationComposer.tsx:869
 msgid "Create party"
@@ -1556,7 +1572,7 @@ msgstr "Czech Koruna"
 msgid "Danish Krone"
 msgstr "Danish Krone"
 
-#: src/components/ExpenseEditor.tsx:497
+#: src/components/ExpenseEditor.tsx:508
 msgid "Date"
 msgstr "Date"
 
@@ -1589,7 +1605,7 @@ msgstr "Debt transferred"
 msgid "Decimal point"
 msgstr "Decimal point"
 
-#: src/components/ExpenseEditor.tsx:721
+#: src/components/ExpenseEditor.tsx:732
 msgid "Decrease shares for {participantName}"
 msgstr "Decrease shares for {participantName}"
 
@@ -1956,7 +1972,7 @@ msgstr "Exchange rate ({partyCurrency}/{currency})"
 msgid "Exchange rate must be greater than 0"
 msgstr "Exchange rate must be greater than 0"
 
-#: src/routes/party_.$partyId.add.tsx:156
+#: src/routes/party_.$partyId.add.tsx:195
 msgid "Expense added"
 msgstr "Expense added"
 
@@ -2036,12 +2052,12 @@ msgid "Explore Premium"
 msgstr "Explore Premium"
 
 #: src/components/AvatarPicker.tsx:125
-#: src/components/ExpenseEditor.tsx:1058
+#: src/components/ExpenseEditor.tsx:1096
 #: src/components/QRCodeScanner.tsx:129
 msgid "Failed to access camera"
 msgstr "Failed to access camera"
 
-#: src/routes/party_.$partyId.add.tsx:161
+#: src/routes/party_.$partyId.add.tsx:200
 msgid "Failed to add expense"
 msgstr "Failed to add expense"
 
@@ -2085,7 +2101,7 @@ msgstr "Failed to update expense"
 msgid "Failed to upload avatar. Please try again."
 msgstr "Failed to upload avatar. Please try again."
 
-#: src/components/ExpenseEditor.tsx:1031
+#: src/components/ExpenseEditor.tsx:1069
 msgid "Failed to upload, please try again"
 msgstr "Failed to upload, please try again"
 
@@ -2428,11 +2444,11 @@ msgstr "Importing attachments ({0} of {1})"
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
 
-#: src/components/ExpenseEditor.tsx:551
+#: src/components/ExpenseEditor.tsx:562
 msgid "Include all"
 msgstr "Include all"
 
-#: src/components/ExpenseEditor.tsx:757
+#: src/components/ExpenseEditor.tsx:768
 msgid "Increase shares for {participantName}"
 msgstr "Increase shares for {participantName}"
 
@@ -2907,9 +2923,13 @@ msgstr "Nepalese Rupee"
 msgid "Netherlands Antillean Guilder"
 msgstr "Netherlands Antillean Guilder"
 
-#: src/routes/party_.$partyId.add.tsx:173
+#: src/routes/party_.$partyId.add.tsx:215
 msgid "New expense"
 msgstr "New expense"
+
+#: src/routes/party_.$partyId.add.tsx:215
+msgid "New expense · {partyName}"
+msgstr "New expense · {partyName}"
 
 #: src/routes/party_.$partyId.timeline.tsx:50
 msgid "New expenses and settlements"
@@ -3006,6 +3026,10 @@ msgstr "No matching events"
 #: src/routes/party_.$partyId.who.tsx:689
 msgid "No matching participants"
 msgstr "No matching participants"
+
+#: src/routes/share-receipt.tsx:91
+msgid "No matching parties"
+msgstr "No matching parties"
 
 #: src/components/TimelineDetails.tsx:109
 msgid "No net changes"
@@ -3321,7 +3345,7 @@ msgstr "Paid as {currentParticipantName}"
 msgid "Paid at"
 msgstr "Paid at"
 
-#: src/components/ExpenseEditor.tsx:472
+#: src/components/ExpenseEditor.tsx:483
 #: src/components/Timeline.tsx:176
 #: src/components/TimelineDetails.tsx:131
 #: src/components/TimelineDetails.tsx:185
@@ -3904,7 +3928,7 @@ msgstr "Remove avatar"
 msgid "Remove payment method"
 msgstr "Remove payment method"
 
-#: src/components/ExpenseEditor.tsx:1147
+#: src/components/ExpenseEditor.tsx:1194
 msgid "Remove photo"
 msgstr "Remove photo"
 
@@ -4045,7 +4069,7 @@ msgstr "São Tomé and Príncipe Dobra"
 msgid "Saudi Riyal"
 msgstr "Saudi Riyal"
 
-#: src/components/ExpenseEditor.tsx:309
+#: src/components/ExpenseEditor.tsx:320
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
@@ -4088,6 +4112,10 @@ msgstr "Search emoji..."
 #: src/routes/party_.$partyId.who.tsx:668
 msgid "Search participants"
 msgstr "Search participants"
+
+#: src/routes/share-receipt.tsx:74
+msgid "Search parties"
+msgstr "Search parties"
 
 #: src/routes/index/-components/EmptyState.tsx:61
 msgid "Securely access your data on all your devices."
@@ -4201,6 +4229,10 @@ msgstr "Share usage analytics"
 msgid "Shared expenses"
 msgstr "Shared expenses"
 
+#: src/routes/share-receipt.tsx:56
+msgid "Shared photo"
+msgstr "Shared photo"
+
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:101
 msgid "Shared with everyone in this party"
 msgstr "Shared with everyone in this party"
@@ -4217,7 +4249,7 @@ msgstr "Shares"
 msgid "Shares for {0}"
 msgstr "Shares for {0}"
 
-#: src/components/ExpenseEditor.tsx:753
+#: src/components/ExpenseEditor.tsx:764
 msgid "Shares for {participantName}"
 msgstr "Shares for {participantName}"
 
@@ -4499,7 +4531,7 @@ msgstr "Stop trizum cloud on this device"
 msgid "Submit a Request"
 msgstr "Submit a Request"
 
-#: src/components/ExpenseEditor.tsx:309
+#: src/components/ExpenseEditor.tsx:320
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
@@ -4576,12 +4608,12 @@ msgstr "Switch my identity to {name}"
 msgid "Switch perspective"
 msgstr "Switch perspective"
 
-#: src/components/ExpenseEditor.tsx:779
+#: src/components/ExpenseEditor.tsx:790
 msgid "Switch to a set amount"
 msgstr "Switch to a set amount"
 
-#: src/components/ExpenseEditor.tsx:769
 #: src/components/ExpenseEditor.tsx:780
+#: src/components/ExpenseEditor.tsx:791
 msgid "Switch to fractional split"
 msgstr "Switch to fractional split"
 
@@ -4624,8 +4656,8 @@ msgstr "Tajikistani Somoni"
 
 #: src/components/AvatarPicker.tsx:172
 #: src/components/AvatarPicker.tsx:183
-#: src/components/ExpenseEditor.tsx:1078
-#: src/components/ExpenseEditor.tsx:1088
+#: src/components/ExpenseEditor.tsx:1116
+#: src/components/ExpenseEditor.tsx:1126
 msgid "Take photo"
 msgstr "Take photo"
 
@@ -4868,6 +4900,10 @@ msgstr "This permanently deletes your trizum cloud account, sign-in methods, and
 msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
+#: src/routes/share-receipt.tsx:48
+msgid "This photo is no longer available. Share it again to start a new expense."
+msgstr "This photo is no longer available. Share it again to start a new expense."
+
 #: src/routes/about/route.tsx:156
 msgid "This project uses various open source libraries and tools."
 msgstr "This project uses various open source libraries and tools."
@@ -4904,7 +4940,7 @@ msgstr "Timeframe"
 msgid "Timeline"
 msgstr "Timeline"
 
-#: src/components/ExpenseEditor.tsx:441
+#: src/components/ExpenseEditor.tsx:452
 #: src/components/ReceiptSuggestionsSheet.tsx:84
 #: src/components/ReceiptSuggestionsSheet.tsx:93
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:343
@@ -5172,14 +5208,14 @@ msgstr "Updating trizum..."
 msgid "Upload malware or content designed to disrupt or damage the Service"
 msgstr "Upload malware or content designed to disrupt or damage the Service"
 
-#: src/components/ExpenseEditor.tsx:929
+#: src/components/ExpenseEditor.tsx:967
 msgid "Upload or capture an image of your receipt"
 msgstr "Upload or capture an image of your receipt"
 
 #: src/components/AvatarPicker.tsx:177
 #: src/components/AvatarPicker.tsx:195
-#: src/components/ExpenseEditor.tsx:1083
-#: src/components/ExpenseEditor.tsx:1100
+#: src/components/ExpenseEditor.tsx:1121
+#: src/components/ExpenseEditor.tsx:1138
 msgid "Upload photo"
 msgstr "Upload photo"
 
@@ -5192,7 +5228,7 @@ msgstr "Uploading avatar..."
 msgid "Uploading pictures..."
 msgstr "Uploading pictures..."
 
-#: src/components/ExpenseEditor.tsx:999
+#: src/components/ExpenseEditor.tsx:1037
 msgid "Uploading..."
 msgstr "Uploading..."
 
@@ -5325,7 +5361,7 @@ msgstr "View on GitHub"
 msgid "View party"
 msgstr "View party"
 
-#: src/components/ExpenseEditor.tsx:1134
+#: src/components/ExpenseEditor.tsx:1181
 #: src/routes/party_.$partyId.expense.$expenseId/-components/PhotoItemById.tsx:10
 msgid "View photo"
 msgstr "View photo"
@@ -5675,6 +5711,10 @@ msgstr "Your Party Boost is active elsewhere and can be moved here."
 #: src/routes/party_.$partyId.continue.tsx:107
 msgid "Your party is ready"
 msgstr "Your party is ready"
+
+#: src/routes/share-receipt.tsx:63
+msgid "Your party will see this photo when you save the expense."
+msgstr "Your party will see this photo when you save the expense."
 
 #: src/components/PaymentMethodsEditor.tsx:79
 msgid "Your payment details are shared with people in your groups to help them settle debts with you."

@@ -1,3 +1,4 @@
+import { listenForSharedPhotos } from "./lib/receiveSharedPhoto.ts";
 import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
 import type {} from "./lib/testing/browserHarnessApi.ts";
@@ -276,6 +277,8 @@ function createAppRouter(history: RouterHistory) {
 // of the same screen (calculator, gallery, scanner) pushes a history entry without leaving
 // the screen: the stack's default, which compares pathnames.
 const stack = createStack({ history, createRouter: createAppRouter });
+
+listenForSharedPhotos(history);
 
 /** The router of the screen the user is looking at. */
 function getActiveRouter() {
