@@ -56,7 +56,7 @@ base64 -i Certificates.p12 | tr -d '\n'
 
 #### 2. Provisioning Profiles
 
-Register the ShareReceipt extension as `app.trizum.capacitor.ShareReceipt`.
+Register the TrizumShare extension as `app.trizum.capacitor.TrizumShare`.
 Enable App Groups on both that identifier and `app.trizum.capacitor`, then attach
 `group.app.trizum.capacitor` to both. The extension uses this group to pass one
 photo to the app. Regenerate both profiles after changing the capability.

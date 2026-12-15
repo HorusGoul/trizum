@@ -20,7 +20,7 @@ require_relative "creative_assets"
 require_relative "creative_assets_api_client"
 
 IOS_APP_IDENTIFIER = "app.trizum.capacitor"
-IOS_SHARE_IDENTIFIER = "#{IOS_APP_IDENTIFIER}.ShareReceipt"
+IOS_SHARE_IDENTIFIER = "#{IOS_APP_IDENTIFIER}.TrizumShare"
 IOS_APPSTORE_PROFILE_NAME = "App Store Profile"
 IOS_BUILD_PROCESSING_TIMEOUT_SECONDS = 10 * 60
 IOS_SCREENSHOT_PROCESSING_TIMEOUT_SECONDS = 5 * 60
@@ -35,7 +35,7 @@ IOS_ACTIVE_REVIEW_SUBMISSION_STATES = [
   Spaceship::ConnectAPI::ReviewSubmission::ReviewSubmissionState::CANCELING
 ].freeze
 IOS_ENTITLEMENTS_PATH = File.expand_path("../App/App.entitlements", __dir__)
-IOS_SHARE_ENTITLEMENTS_PATH = File.expand_path("../ShareReceipt/ShareReceipt.entitlements", __dir__)
+IOS_SHARE_ENTITLEMENTS_PATH = File.expand_path("../TrizumShare/TrizumShare.entitlements", __dir__)
 ADMOB_CONFIG_PATH = File.expand_path("../../../admob.config.json", __dir__)
 
 # Fastlane's screenshot sync makes reruns idempotent, but its beta
@@ -666,7 +666,7 @@ platform :ios do
     end
 
     name = ENV["IOS_APPSTORE_PROVISIONING_PROFILE_NAME"] || IOS_APPSTORE_PROFILE_NAME
-    name = "#{name} ShareReceipt" if identifier == IOS_SHARE_IDENTIFIER
+    name = "#{name} TrizumShare" if identifier == IOS_SHARE_IDENTIFIER
     get_provisioning_profile(
       app_identifier: identifier,
       api_key: api_key,

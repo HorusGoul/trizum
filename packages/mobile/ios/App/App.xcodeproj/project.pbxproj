@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1C42315370E5D8CBB073EB30 /* ShareReceipt.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 44A35BB750889CE94907A651 /* ShareReceipt.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C42315370E5D8CBB073EB30 /* TrizumShare.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 44A35BB750889CE94907A651 /* TrizumShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -32,7 +32,7 @@
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = CD2304487AF90318BB2E0D85;
-			remoteInfo = ShareReceipt;
+			remoteInfo = TrizumShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -43,7 +43,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				1C42315370E5D8CBB073EB30 /* ShareReceipt.appex in Embed App Extensions */,
+				1C42315370E5D8CBB073EB30 /* TrizumShare.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -54,7 +54,7 @@
 		00F1B8FA04E7D8A600BE0117 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		38A64D6648EED3B032F49B98 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
-		44A35BB750889CE94907A651 /* ShareReceipt.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareReceipt.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		44A35BB750889CE94907A651 /* TrizumShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TrizumShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -75,7 +75,7 @@
 		B10000000000000000000006 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B20000000000000000000002 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		DD525891DA97FB8031475548 /* PhotoHandoff.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoHandoff.swift; sourceTree = "<group>"; };
-		E1D615919CFFFD961F2E3BA5 /* ShareReceipt.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ShareReceipt.entitlements; sourceTree = "<group>"; };
+		E1D615919CFFFD961F2E3BA5 /* TrizumShare.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = TrizumShare.entitlements; sourceTree = "<group>"; };
 		F418804547CC3B85F0FA9EE2 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -115,7 +115,7 @@
 				504EC3051FED79650016851F /* Products */,
 				7F8756D8B27F46E3366F6CEA /* Pods */,
 				27E2DDA53C4D2A4D1A88CE4A /* Frameworks */,
-				59426E8A20D3CD3C5D8529CF /* ShareReceipt */,
+				59426E8A20D3CD3C5D8529CF /* TrizumShare */,
 			);
 			sourceTree = "<group>";
 		};
@@ -123,7 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
-				44A35BB750889CE94907A651 /* ShareReceipt.appex */,
+				44A35BB750889CE94907A651 /* TrizumShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -148,17 +148,17 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		59426E8A20D3CD3C5D8529CF /* ShareReceipt */ = {
+		59426E8A20D3CD3C5D8529CF /* TrizumShare */ = {
 			isa = PBXGroup;
 			children = (
 				7EAFB363D5ADDA2F992C3CC2 /* Info.plist */,
-				E1D615919CFFFD961F2E3BA5 /* ShareReceipt.entitlements */,
+				E1D615919CFFFD961F2E3BA5 /* TrizumShare.entitlements */,
 				DD525891DA97FB8031475548 /* PhotoHandoff.swift */,
 				F418804547CC3B85F0FA9EE2 /* ShareViewController.swift */,
 				7B475DC3C5BE626DB980A1D1 /* Localizable.strings */,
 			);
-			name = ShareReceipt;
-			path = ShareReceipt;
+			name = TrizumShare;
+			path = TrizumShare;
 			sourceTree = "<group>";
 		};
 		67FE387F584EAABCDF9DD1A6 /* iOS */ = {
@@ -202,9 +202,9 @@
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
 		};
-		CD2304487AF90318BB2E0D85 /* ShareReceipt */ = {
+		CD2304487AF90318BB2E0D85 /* TrizumShare */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DA9BF2151088604B282C6D7C /* Build configuration list for PBXNativeTarget "ShareReceipt" */;
+			buildConfigurationList = DA9BF2151088604B282C6D7C /* Build configuration list for PBXNativeTarget "TrizumShare" */;
 			buildPhases = (
 				F5CFEC7D355C7997F038BA49 /* Sources */,
 				509587FBCE40B5B614352932 /* Frameworks */,
@@ -214,9 +214,9 @@
 			);
 			dependencies = (
 			);
-			name = ShareReceipt;
-			productName = ShareReceipt;
-			productReference = 44A35BB750889CE94907A651 /* ShareReceipt.appex */;
+			name = TrizumShare;
+			productName = TrizumShare;
+			productReference = 44A35BB750889CE94907A651 /* TrizumShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -255,7 +255,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
-				CD2304487AF90318BB2E0D85 /* ShareReceipt */,
+				CD2304487AF90318BB2E0D85 /* TrizumShare */,
 			);
 		};
 /* End PBXProject section */
@@ -363,8 +363,8 @@
 /* Begin PBXTargetDependency section */
 		81DAA2B2561F9DF6EF04F9A1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = ShareReceipt;
-			target = CD2304487AF90318BB2E0D85 /* ShareReceipt */;
+			name = TrizumShare;
+			target = CD2304487AF90318BB2E0D85 /* TrizumShare */;
 			targetProxy = FD89F2BBDC4B222AA1E2C12D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -414,14 +414,14 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = ShareReceipt/ShareReceipt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TrizumShare/TrizumShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10170100;
 				DEVELOPMENT_TEAM = NYWQ2ZGWYB;
-				INFOPLIST_FILE = ShareReceipt/Info.plist;
+				INFOPLIST_FILE = TrizumShare/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.17.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.trizum.capacitor.ShareReceipt;
+				PRODUCT_BUNDLE_IDENTIFIER = app.trizum.capacitor.TrizumShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "$(SHARE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -597,14 +597,14 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = ShareReceipt/ShareReceipt.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TrizumShare/TrizumShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10170100;
 				DEVELOPMENT_TEAM = NYWQ2ZGWYB;
-				INFOPLIST_FILE = ShareReceipt/Info.plist;
+				INFOPLIST_FILE = TrizumShare/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.17.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.trizum.capacitor.ShareReceipt;
+				PRODUCT_BUNDLE_IDENTIFIER = app.trizum.capacitor.TrizumShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "$(SHARE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -635,7 +635,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DA9BF2151088604B282C6D7C /* Build configuration list for PBXNativeTarget "ShareReceipt" */ = {
+		DA9BF2151088604B282C6D7C /* Build configuration list for PBXNativeTarget "TrizumShare" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				35892760FB4B38E6A9BD84A5 /* Release */,
