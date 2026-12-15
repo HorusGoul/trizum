@@ -52,7 +52,7 @@ const buttonPlacements = {
  * - Touch: holding the card or row opens a sheet.
  *
  * Wrap a single `CardButton`, `CardLink`, `RowButton`, or `RowLink`. The
- * component places and sizes the button and keeps the content clear of it.
+ * component places and sizes the button and reserves room for it by default.
  */
 export function ItemActions({
   actions,
@@ -85,9 +85,10 @@ export function ItemActions({
   /**
    * What stays clear of the button. `item` narrows the whole card or row.
    * `marked` narrows only what is wrapped in `ItemActionsSpace`, so text below
-   * the button keeps the full width.
+   * the button keeps the full width. `overlay` floats a raised button above
+   * the content without reserving any space.
    */
-  clearance?: "item" | "marked";
+  clearance?: "item" | "marked" | "overlay";
   /** Control the open state to also open the actions from elsewhere, such as pressing the item. */
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
@@ -101,6 +102,7 @@ export function ItemActions({
   const [isOpenState, setIsOpenState] = useState(false);
   const [requestedSurface, setRequestedSurface] = useState<"menu" | "sheet" | null>(null);
   const hasMouse = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const isOverlay = clearance === "overlay";
   const isOpen = isOpenProp ?? isOpenState;
   const defaultSurface = hasMouse ? "menu" : "sheet";
   const open = isOpen ? (requestedSurface ?? defaultSurface) : null;
@@ -161,7 +163,7 @@ export function ItemActions({
         onLongPress: () => setOpen("sheet"),
         longPressDescription,
         pressableClassName: hasMouse && clearance === "item" ? "pe-14" : undefined,
-        spaceClassName: hasMouse ? "pe-14" : undefined,
+        spaceClassName: hasMouse && !isOverlay ? "pe-14" : undefined,
         onContextMenu: openFromRightClick,
       }}
     >
@@ -172,6 +174,7 @@ export function ItemActions({
           ref={buttonRef}
           id={buttonId}
           icon="lucide.ellipsis-vertical"
+          color={isOverlay ? "raised" : "transparent"}
           aria-label={label}
           aria-labelledby={itemLabelId ? `${buttonId} ${itemLabelId}` : undefined}
           aria-haspopup={hasMouse ? "menu" : "dialog"}
@@ -185,13 +188,16 @@ export function ItemActions({
             }
           }}
           className={cn(
-            "absolute z-10 text-neutral-600 transition-opacity dark:text-neutral-400",
+            "absolute z-10 opacity-0 transition-opacity data-[focus-visible]:opacity-100",
+            !isOverlay && "text-neutral-600 dark:text-neutral-400",
             buttonPlacements[placement],
             hasMouse
-              ? "opacity-0 group-focus-within/item-actions:opacity-100 group-hover/item-actions:opacity-100"
+              ? "group-hover/item-actions:opacity-100"
               : // Touch users hold the item instead, so the button only shows for keyboard focus.
-                "pointer-events-none opacity-0 data-[focus-visible]:pointer-events-auto data-[focus-visible]:opacity-100",
-            open === "menu" && "bg-neutral-950/5 opacity-100 dark:bg-white/10",
+                "pointer-events-none data-[focus-visible]:pointer-events-auto",
+            hasMouse && !isOverlay && "group-focus-within/item-actions:opacity-100",
+            open === "menu" && "opacity-100",
+            open === "menu" && !isOverlay && "bg-neutral-950/5 dark:bg-white/10",
           )}
         />
 

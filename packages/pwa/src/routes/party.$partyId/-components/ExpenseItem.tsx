@@ -78,6 +78,7 @@ export function ExpenseItem({
       title={expense.name}
       longPressDescription={t`Long press for expense actions`}
       placement="card"
+      clearance="overlay"
       actions={actions}
       onCloseEnd={() => {
         const action = afterClose.current;

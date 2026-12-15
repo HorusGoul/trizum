@@ -21,6 +21,12 @@ async function expectGalleryBackdrop(overlay: Locator, state: "dimmed" | "clear"
   );
 }
 
+async function expectActionVisibility(actions: Locator, state: "hidden" | "shown") {
+  // The button stays focusable when transparent, so toBeVisible() cannot detect its reveal.
+  // oxlint-disable-next-line trizum-e2e/no-decorative-css-assertions
+  await expect(actions).toHaveCSS("opacity", state === "shown" ? "1" : "0");
+}
+
 async function holdExpense(party: PartyPage, title: string) {
   const card = party.expenseRow(title);
   const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
@@ -265,6 +271,37 @@ test.describe("Expense log", () => {
     });
   });
 
+  test("floats the actions button over the amount without moving it on hover", async ({
+    harness,
+    page,
+  }) => {
+    const party = new PartyPage(page);
+    const title = "Cabin groceries";
+
+    await harness.joinSeededParty({
+      fixture: createImbalancedPartyFixture(),
+      participantName: defaultParticipants.blair.name,
+    });
+
+    const card = party.expenseRow(title);
+    const amount = card.getByText(formatAmountText(90));
+    const actions = page.getByRole("button", { name: `Expense actions ${title}` });
+
+    await expect(amount).toBeVisible();
+    await expectActionVisibility(actions, "hidden");
+    const before = await amount.boundingBox();
+    await card.hover();
+    await expectActionVisibility(actions, "shown");
+    const button = await actions.boundingBox();
+
+    expect(before).not.toBeNull();
+    expect(button).not.toBeNull();
+    expect(before!.x + before!.width).toBeGreaterThan(button!.x);
+    expect(await amount.boundingBox()).toEqual(before);
+    await actions.click();
+    await expect(page.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
+  });
+
   test("duplicates a saved expense from a touch hold or the detail menu", async ({
     harness,
     page,
@@ -362,6 +399,7 @@ test.describe("Expense log", () => {
       await page.keyboard.press("Tab");
       const actions = page.getByRole("button", { name: `Expense actions ${updatedTitle}` });
       await expect(actions).toBeFocused();
+      await expectActionVisibility(actions, "shown");
       await page.keyboard.press("Shift+Tab");
       await expect(card).toBeFocused();
       await expect(card).toHaveAttribute("data-focus-visible", "true");

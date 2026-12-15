@@ -2403,11 +2403,11 @@ msgstr "If you have questions about these Terms, please contact us:"
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:123
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:124
 msgid "Impact on {name}'s balance:"
 msgstr "Impact on {name}'s balance:"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:125
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:126
 msgid "Impact on my balance:"
 msgstr "Impact on my balance:"
 
