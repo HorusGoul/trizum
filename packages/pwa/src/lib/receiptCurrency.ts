@@ -6,18 +6,26 @@ export function hasConflictingReceiptCurrency(currency: string | null, evidence:
 
   for (const part of evidence.split(/[/,;|]/)) {
     // Consume entire words so CA$ matches after a price but never inside AMERICA$.
-    const tokens = part.match(/[A-Za-z]{2}\$|[\p{L}\p{M}]+|\p{Sc}/gu) ?? [];
+    const tokens = part.match(/[A-Za-z]{2}\$|[\p{L}\p{M}]+|\p{Sc}|\p{Nd}+/gu) ?? [];
 
-    const markers = tokens.map((token) =>
-      /^rp$/i.test(token) ? "IDR" : getPrintedReceiptCurrency(token),
-    );
+    const markers = tokens.map((token) => {
+      if (/\p{Nd}/u.test(token)) return "number";
 
-    // ALL and TRY can be ordinary words in prose. In a list of markers,
-    // treat them as currency codes regardless of how the receipt is cased.
+      return /^rp$/i.test(token) ? "IDR" : getPrintedReceiptCurrency(token);
+    });
+
+    // ALL and TRY can be ordinary words in prose. A neighboring price or
+    // a list of markers makes them currency codes even on a labeled line.
     const hasProse = markers.includes(undefined);
 
-    for (const marker of markers) {
-      if (hasProse && (marker === "ALL" || marker === "TRY")) continue;
+    for (const [index, marker] of markers.entries()) {
+      if (marker === "number") continue;
+
+      if (hasProse && (marker === "ALL" || marker === "TRY")) {
+        const besidePrice = markers[index - 1] === "number" || markers[index + 1] === "number";
+
+        if (!besidePrice) continue;
+      }
 
       if (marker && marker !== currency) return true;
     }

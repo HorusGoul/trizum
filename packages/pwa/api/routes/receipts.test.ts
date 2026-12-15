@@ -383,6 +383,8 @@ describe("receipt analysis authorization and contract", () => {
     ["context", "€"],
     ["context", "USD / cad"],
     ["context", "12.40CA$"],
+    ["context", "TOTAL: 12.40 TRY"],
+    ["printed", "TOTAL: ALL 12.40"],
   ])(
     "withholds a full receipt total when %s evidence %s contradicts the currency",
     async (currencyEvidenceSource, currencyEvidence) => {
