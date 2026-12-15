@@ -3,11 +3,11 @@ import { clone } from "@opentf/std";
 import { findExpenseById, type Expense } from "#src/models/expense.ts";
 import type { Party, PartyExpenseChunk } from "#src/models/party.ts";
 import { resolveExpenseChunkId } from "./expenseChunk.ts";
-import { getExpenseEditorValues } from "./expenseEditor.ts";
+import { canEditExpense, getExpenseEditorValues } from "./expenseEditor.ts";
 
 // The new expense form records a single payer and cannot recreate a debt transfer.
 function canDuplicateExpense(expense: Expense) {
-  return !expense.isTransfer && Object.keys(expense.paidBy).length === 1;
+  return !expense.isTransfer && canEditExpense(expense);
 }
 
 export function getDuplicateExpenseLink(partyId: string, expense: Expense) {

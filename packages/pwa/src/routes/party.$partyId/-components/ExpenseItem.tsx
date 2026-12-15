@@ -5,6 +5,7 @@ import { useNavigate } from "@trizum/router";
 import { CardLink } from "@trizum/ui/CardLink";
 import { ItemActions, type ItemAction } from "@trizum/ui/ItemActions";
 import { getDuplicateExpenseLink } from "#src/lib/duplicateExpense.ts";
+import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useParty } from "#src/hooks/useParty.js";
@@ -39,19 +40,21 @@ export function ExpenseItem({
     };
   }
 
+  const editAction: ItemAction = {
+    key: "edit",
+    icon: "lucide.pencil",
+    label: t`Edit`,
+    onAction: whenClosed(
+      () =>
+        void navigate({
+          to: "/party/$partyId/expense/$expenseId/edit",
+          params: { partyId, expenseId: expense.id },
+        }),
+    ),
+  };
+
   const actions: ItemAction[] = [
-    {
-      key: "edit",
-      icon: "lucide.pencil",
-      label: t`Edit`,
-      onAction: whenClosed(
-        () =>
-          void navigate({
-            to: "/party/$partyId/expense/$expenseId/edit",
-            params: { partyId, expenseId: expense.id },
-          }),
-      ),
-    },
+    ...(canEditExpense(expense) ? [editAction] : []),
     ...(duplicateLink
       ? [
           {

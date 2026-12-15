@@ -302,6 +302,36 @@ test.describe("Expense log", () => {
     await expect(page.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
   });
 
+  test("keeps multi-payer expenses out of the single-payer editor", async ({ harness, page }) => {
+    const party = new PartyPage(page);
+    const detail = new ExpenseDetailPage(page);
+    const fixture = createImbalancedPartyFixture();
+
+    const expense = {
+      ...fixture.expenses[0]!,
+      paidBy: {
+        [defaultParticipants.alex.id]: 6000,
+        [defaultParticipants.blair.id]: 3000,
+      },
+    };
+
+    await harness.joinSeededParty({
+      fixture: { ...fixture, expenses: [expense] },
+      participantName: defaultParticipants.blair.name,
+    });
+
+    const sheet = await holdExpense(party, expense.name);
+    await expect(sheet.getByRole("button", { name: "Delete" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Delete" }).click();
+    await detail.cancelDelete();
+
+    await party.openExpenseInLog(expense.name);
+    await detail.menuButton.click();
+    await expect(detail.deleteMenuItem).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
+  });
+
   test("duplicates a saved expense from a touch hold or the detail menu", async ({
     harness,
     page,

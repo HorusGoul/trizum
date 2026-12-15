@@ -1573,8 +1573,8 @@ msgstr "Predeterminada"
 msgid "Default template"
 msgstr "Plantilla predeterminada"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:130
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:68
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:133
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:71
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1682,8 +1682,8 @@ msgstr "Descargar en el App Store"
 msgid "Download the newest version from wherever you got trizum, or from GitHub."
 msgstr "Descarga la versión más reciente desde donde conseguiste trizum o desde GitHub."
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:123
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:60
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:126
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:63
 msgid "Duplicate"
 msgstr "Duplicar"
 
@@ -1725,7 +1725,7 @@ msgid "Easy Settling Up"
 msgstr "Saldar cuentas sin líos"
 
 #: src/components/PaymentMethodEditorRow.tsx:78
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:116
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:118
 #: src/routes/party.$partyId/-components/ExpenseItem.tsx:46
 msgid "Edit"
 msgstr "Editar"
@@ -1927,7 +1927,7 @@ msgstr "Tipo de cambio ({partyCurrency}/{currency})"
 msgid "Exchange rate must be greater than 0"
 msgstr "El tipo de cambio debe ser mayor que 0"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:76
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:79
 msgid "Expense actions"
 msgstr "Acciones del gasto"
 
@@ -2351,11 +2351,11 @@ msgstr "Si tienes preguntas sobre estos Términos, ponte en contacto con nosotro
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:124
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:127
 msgid "Impact on {name}'s balance:"
 msgstr "Impacto en el balance de {name}:"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:126
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:129
 msgid "Impact on my balance:"
 msgstr "Impacto en mi balance:"
 
@@ -2653,7 +2653,7 @@ msgstr "Cargando inicio de sesión…"
 msgid "Local filter only"
 msgstr "Filtro solo en este dispositivo"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:79
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:82
 msgid "Long press for expense actions"
 msgstr "Mantén pulsado para abrir las acciones del gasto"
 
@@ -2685,7 +2685,7 @@ msgstr "Ringgit Malasio"
 msgid "Maldivian Rufiyaa"
 msgstr "Rufiyaa Maldiva"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:172
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:175
 msgid "Malformed Party ID"
 msgstr "ID de grupo mal formado"
 
@@ -2735,7 +2735,7 @@ msgstr "Rupia de Mauricio"
 msgid "Me"
 msgstr "Yo"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:101
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:102
 #: src/routes/party.$partyId/route.tsx:224
 msgid "Menu"
 msgstr "Menú"

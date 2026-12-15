@@ -1,5 +1,6 @@
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { getDuplicateExpenseLink } from "#src/lib/duplicateExpense.ts";
+import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { ExpenseTimeline } from "#src/components/Timeline.tsx";
 import { Suspense } from "react";
 import { partyParent } from "#src/lib/routeParents.ts";
@@ -101,21 +102,23 @@ function ExpenseById() {
             <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
             <Popover placement="bottom end" offset={8}>
               <Menu>
-                <MenuItem
-                  href={{
-                    to: "/party/$partyId/expense/$expenseId/edit",
-                    params: {
-                      expenseId,
-                      partyId,
-                    },
-                    state: markExpenseEditOpenedFromDetailState,
-                  }}
-                >
-                  <Icon icon="lucide.pencil" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Edit</Trans>
-                  </span>
-                </MenuItem>
+                {canEditExpense(expense) ? (
+                  <MenuItem
+                    href={{
+                      to: "/party/$partyId/expense/$expenseId/edit",
+                      params: {
+                        expenseId,
+                        partyId,
+                      },
+                      state: markExpenseEditOpenedFromDetailState,
+                    }}
+                  >
+                    <Icon icon="lucide.pencil" width={20} height={20} className="mr-3" />
+                    <span className="h-3.5 leading-none">
+                      <Trans>Edit</Trans>
+                    </span>
+                  </MenuItem>
+                ) : null}
                 {duplicateLink ? (
                   <MenuItem href={duplicateLink}>
                     <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />

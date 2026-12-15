@@ -20,6 +20,11 @@ export interface ExpenseEditorFormValues extends ExpenseConversionValues {
   photos: Expense["photos"];
 }
 
+// Saving assigns the full amount to the editor's one payer.
+export function canEditExpense(expense: Expense) {
+  return Object.keys(expense.paidBy).length === 1;
+}
+
 export function getExpenseEditorValues(expense: Expense) {
   return {
     name: expense.name,
