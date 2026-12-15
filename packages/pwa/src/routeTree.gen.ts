@@ -18,6 +18,7 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RedeemRouteImport } from './routes/redeem'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ShareReceiptRouteImport } from './routes/share-receipt'
 import { Route as SupportRouteRouteImport } from './routes/support/route'
 import { Route as TermsRouteRouteImport } from './routes/terms/route'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
@@ -84,6 +85,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport
+} as any)
+const ShareReceiptRoute = ShareReceiptRouteImport.update({
+  id: '/share-receipt',
+  path: '/share-receipt',
   getParentRoute: () => rootRouteImport
 } as any)
 const SupportRouteRoute = SupportRouteRouteImport.update({
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/share-receipt': typeof ShareReceiptRoute
   '/support': typeof SupportRouteRoute
   '/terms': typeof TermsRouteRoute
   '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/share-receipt': typeof ShareReceiptRoute
   '/support': typeof SupportRouteRoute
   '/terms': typeof TermsRouteRoute
   '/': typeof HomeIndexRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
+  '/share-receipt': typeof ShareReceiptRoute
   '/support': typeof SupportRouteRoute
   '/terms': typeof TermsRouteRoute
   '/_home/': typeof HomeIndexRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/share-receipt'
     | '/support'
     | '/terms'
     | '/about/third-party-licenses'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/share-receipt'
     | '/support'
     | '/terms'
     | '/'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/redeem'
     | '/reset-password'
     | '/settings'
+    | '/share-receipt'
     | '/support'
     | '/terms'
     | '/_home/'
@@ -414,6 +426,7 @@ export interface RootRouteChildren {
   RedeemRoute: typeof RedeemRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
+  ShareReceiptRoute: typeof ShareReceiptRoute
   SupportRouteRoute: typeof SupportRouteRoute
   TermsRouteRoute: typeof TermsRouteRoute
   AboutThirdPartyLicensesRoute: typeof AboutThirdPartyLicensesRoute
@@ -472,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedeemRoute: RedeemRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
+  ShareReceiptRoute: ShareReceiptRoute,
   SupportRouteRoute: SupportRouteRoute,
   TermsRouteRoute: TermsRouteRoute,
   AboutThirdPartyLicensesRoute: AboutThirdPartyLicensesRoute,
@@ -556,6 +570,13 @@ declare module '@trizum/router' {
           path: '/settings'
           fullPath: '/settings'
           preLoaderRoute: typeof SettingsRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/share-receipt': {
+          id: '/share-receipt'
+          path: '/share-receipt'
+          fullPath: '/share-receipt'
+          preLoaderRoute: typeof ShareReceiptRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/support': {

@@ -1,10 +1,20 @@
+import { SharedReceiptContext } from "./SharedReceiptContext";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { BackButton } from "./BackButton";
-import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import {
+  Suspense,
+  use,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { IconButton } from "@trizum/ui/IconButton";
 import { useLingui } from "@lingui/react";
 import { validateExpenseTitle } from "#src/lib/validation.js";
@@ -118,6 +128,7 @@ export function ExpenseEditor({
   const { i18n } = useLingui();
   const { party } = useCurrentParty();
   const partyCurrency = party.currency;
+  const sharedReceipt = use(SharedReceiptContext);
   const saveInFlightRef = useRef(false);
   const savedValuesRef = useRef(defaultValues);
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
@@ -353,7 +364,7 @@ export function ExpenseEditor({
             onViewPhoto={onViewPhoto}
             participants={participants}
             photos={photos}
-            shouldAutoFocus={autoFocus}
+            shouldAutoFocus={autoFocus && !sharedReceipt}
           />
         </CurrencyContext>
         <CurrencyContext value={currency}>
@@ -897,6 +908,7 @@ function ReceiptPhotosField({
   userId: string | undefined;
   isBoosted: boolean;
 }) {
+  const shared = use(SharedReceiptContext);
   const rates = useExchangeRates(partyCurrency);
 
   const current = useStore(form.store, (state) =>
@@ -909,10 +921,25 @@ function ReceiptPhotosField({
     isBoosted,
     partyCurrency,
     current,
-    photoIds: value,
+    photoIds: shared ? [shared.photo.id, ...value] : value,
     getValues: () => getReceiptDraftValues(form.state.values, partyCurrency),
-    getPhotoIds: () => form.state.values.photos,
+    getPhotoIds: () =>
+      shared ? [shared.photo.id, ...form.state.values.photos] : form.state.values.photos,
   });
+
+  const scanSharedPhoto = useEffectEvent(() => {
+    if (shared?.claimScan()) analyze([{ photoId: shared.photo.id, image: shared.photo.image }]);
+  });
+
+  const sharedId = shared?.photo.id;
+  useEffect(() => {
+    if (!sharedId || !userId || !isBoosted) return;
+    // A cancelled mount must not send a receipt. The editor owns the one-use
+    // claim so changing currency or reopening a sheet cannot start a second scan.
+    const timer = setTimeout(scanSharedPhoto, 0);
+
+    return () => clearTimeout(timer);
+  }, [sharedId, userId, isBoosted]);
 
   return (
     <>
@@ -923,7 +950,18 @@ function ReceiptPhotosField({
           e.currentTarget.scrollLeft += e.deltaY;
         }}
       >
-        {value.length === 0 ? (
+        {shared ? (
+          <div className="relative isolate shrink-0">
+            <PhotoPreview url={shared.photo.image} onRemove={shared.remove} />
+            {scanningPhotoIds.includes(shared.photo.id) ? (
+              <div
+                aria-hidden="true"
+                className="receipt-scan-border pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {!shared && value.length === 0 ? (
           <div className="surface flex h-32 w-32 flex-col items-center justify-center rounded-2xl p-4 text-neutral-600 dark:text-neutral-400">
             <span className="text-center text-sm">
               <Trans>Upload or capture an image of your receipt</Trans>
@@ -1117,6 +1155,15 @@ interface CurrentPhotoProps {
 
 function CurrentPhoto({ photoId, onRemove, onViewPhoto }: CurrentPhotoProps) {
   const { url } = useMediaFile(photoId);
+
+  return <PhotoPreview url={url} onRemove={onRemove} onViewPhoto={onViewPhoto} />;
+}
+
+function PhotoPreview({
+  url,
+  onRemove,
+  onViewPhoto,
+}: Omit<CurrentPhotoProps, "photoId"> & { url: string }) {
   const { open } = use(MediaGalleryContext);
 
   function handleViewPhoto() {

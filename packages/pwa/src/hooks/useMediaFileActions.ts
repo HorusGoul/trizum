@@ -103,15 +103,16 @@ export function getMediaFileHelpers(
       }
     }
 
+    return storeMediaFile(processedBlob, { ...metadata, ...compressionMetadata });
+  }
+
+  async function storeMediaFile(blob: Blob, metadata: MediaMetadata) {
     // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder before the handle is exposed.
     const handle = repo.create<MediaFile>({
       id: "id" as DocumentId,
       type: "mediaFile",
-      encodedBlob: new RawString(await encodeBlob(processedBlob)),
-      metadata: omitUndefinedMetadataValues({
-        ...metadata,
-        ...compressionMetadata,
-      }),
+      encodedBlob: new RawString(await encodeBlob(blob)),
+      metadata: omitUndefinedMetadataValues(metadata),
     });
 
     handle.change((doc) => {
@@ -123,5 +124,6 @@ export function getMediaFileHelpers(
 
   return {
     createMediaFile,
+    storeMediaFile,
   };
 }
