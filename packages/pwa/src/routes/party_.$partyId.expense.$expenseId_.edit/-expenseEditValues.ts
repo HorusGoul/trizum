@@ -1,10 +1,8 @@
 import type { ExpenseEditorFormValues } from "#src/components/ExpenseEditor.tsx";
-import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
-import { convertToUnits } from "#src/lib/expenses.ts";
+import { createExpenseFromEditorValues, getExpenseEditorValues } from "#src/lib/expenseEditor.ts";
 import { patchMutate } from "#src/lib/patchMutate.ts";
 import {
   calculateExpenseHash,
-  getExpenseTotalAmount,
   getExpenseTransferFields,
   type Expense,
 } from "#src/models/expense.ts";
@@ -26,37 +24,17 @@ export function getExpenseEditSession(expense: Expense, now = Date.now()) {
 export function getExpenseEditValues(expense: Expense, now = Date.now()) {
   const currentExpense = shouldUseEditCopy(expense, now) ? expense.__editCopy : expense;
 
-  return {
-    name: currentExpense.name,
-    amount: getExpenseTotalAmount(currentExpense) / 100,
-    paidAt: currentExpense.paidAt,
-    paidBy: Object.keys(currentExpense.paidBy)[0],
-    shares: currentExpense.shares,
-    photos: currentExpense.photos,
-    originalAmount: currentExpense.originalAmount ?? null,
-    exchangeRate: currentExpense.exchangeRate ?? null,
-  };
+  return getExpenseEditorValues(currentExpense);
 }
 
 export function createExpenseFromEditValues(
   expense: Pick<Expense, "id" | "isTransfer" | "transferKind">,
   values: ExpenseEditorFormValues,
 ): Omit<Expense, "__hash"> {
-  const shares: Expense["shares"] = {};
-
-  Object.entries(values.shares).forEach(([participantId, share]) => {
-    shares[participantId] = share;
-  });
-
   return {
     id: expense.id,
-    name: values.name,
-    paidAt: values.paidAt,
-    paidBy: { [values.paidBy]: convertToUnits(values.amount) },
-    ...getExpenseConversionFields(values),
+    ...createExpenseFromEditorValues(values),
     ...getExpenseTransferFields(expense),
-    shares,
-    photos: values.photos,
   };
 }
 
