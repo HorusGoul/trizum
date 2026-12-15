@@ -1,5 +1,10 @@
+import { useId } from "react";
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { useNavigate } from "@trizum/router";
 import { CardLink } from "@trizum/ui/CardLink";
+import { ItemActions } from "@trizum/ui/ItemActions";
+import { getDuplicateExpenseLink } from "#src/lib/duplicateExpense.ts";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useParty } from "#src/hooks/useParty.js";
@@ -13,8 +18,11 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
   const { party } = useParty(partyId);
   const { viewingParticipant: participant, isViewingAsOther } = useViewingParticipant();
   const name = participant.name;
+  const titleId = useId();
+  const navigate = useNavigate();
+  const duplicateLink = getDuplicateExpenseLink(partyId, expense);
 
-  return (
+  const card = (
     <CardLink
       href={{
         to: "/party/$partyId/expense/$expenseId",
@@ -26,7 +34,9 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
       className="min-h-24 items-stretch gap-0 px-5 py-4"
     >
       <div className="flex flex-1 flex-col">
-        <span className="font-medium">{expense.name}</span>
+        <span id={titleId} className="font-medium">
+          {expense.name}
+        </span>
       </div>
 
       <div className="flex min-w-0 flex-col text-end wrap-anywhere">
@@ -61,5 +71,28 @@ export function ExpenseItem({ partyId, expense }: { partyId: string; expense: Ex
         </span>
       </div>
     </CardLink>
+  );
+
+  if (!duplicateLink) return card;
+
+  return (
+    <ItemActions
+      key={expense.id}
+      label={t`Expense actions`}
+      itemLabelId={titleId}
+      title={expense.name}
+      longPressDescription={t`Long press for expense actions`}
+      placement="card"
+      actions={[
+        {
+          key: "duplicate",
+          icon: "lucide.copy",
+          label: t`Duplicate`,
+          onAction: () => void navigate(duplicateLink),
+        },
+      ]}
+    >
+      {card}
+    </ItemActions>
   );
 }

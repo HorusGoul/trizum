@@ -254,6 +254,55 @@ test.describe("Expense log", () => {
     });
   });
 
+  test("duplicates a saved expense from a touch hold or the detail menu", async ({
+    harness,
+    page,
+  }) => {
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const detail = new ExpenseDetailPage(page);
+    const title = "Cabin groceries";
+
+    const { partyId } = await harness.joinSeededParty({
+      fixture: createImbalancedPartyFixture(),
+      participantName: defaultParticipants.blair.name,
+    });
+
+    await test.step("hold the card and cancel the prefilled copy", async () => {
+      const card = party.expenseRow(title);
+      const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
+      await card.dispatchEvent("pointerdown", { ...touch, buttons: 1 });
+      const sheet = page.getByRole("dialog", { name: title });
+      await expect(sheet).toBeVisible();
+      await page.dispatchEvent("body", "pointerup", { ...touch, buttons: 0 });
+      await sheet.getByRole("button", { name: "Duplicate" }).click();
+
+      await editor.expectLoaded();
+      await expect(editor.titleField).toHaveValue(title);
+      await expect(page.getByRole("textbox", { name: "Amount", exact: true })).toHaveValue("90");
+      await expect(page.getByRole("button", { name: "Alex Paid by" })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Amount for Casey" })).toHaveValue("30");
+      await editor.goBack();
+      await party.expectLoaded(partyId, "Weekend trip");
+      await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
+    });
+
+    await test.step("save a renamed copy from the detail menu and keep the original", async () => {
+      await party.openExpenseInLog(title);
+      await detail.menuButton.click();
+      await page.getByRole("menuitem", { name: "Duplicate" }).click();
+      await editor.expectLoaded();
+      await expect(editor.titleField).toHaveValue(title);
+      await editor.fillTitle("More groceries");
+      await editor.save();
+      await detail.expectLoaded(partyId, "More groceries", formatAmountText(90));
+      await detail.goBack();
+      await detail.expectLoaded(partyId, title, formatAmountText(90));
+      await detail.goBack();
+      await party.expectVisibleExpensesInOrder(["More groceries", title]);
+    });
+  });
+
   test("returns to the expense log after editing an expense and going back once", async ({
     harness,
     page,

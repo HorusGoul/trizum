@@ -1,4 +1,5 @@
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
+import { getDuplicateExpenseLink } from "#src/lib/duplicateExpense.ts";
 import { ExpenseTimeline } from "#src/components/Timeline.tsx";
 import { Suspense } from "react";
 import { partyParent } from "#src/lib/routeParents.ts";
@@ -96,6 +97,8 @@ function ExpenseById() {
     return "404 bruv";
   }
 
+  const duplicateLink = getDuplicateExpenseLink(partyId, expense);
+
   return (
     <>
       <div className="flex min-h-full flex-col">
@@ -122,6 +125,14 @@ function ExpenseById() {
                     <Trans>Edit</Trans>
                   </span>
                 </MenuItem>
+                {duplicateLink ? (
+                  <MenuItem href={duplicateLink}>
+                    <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />
+                    <span className="h-3.5 leading-none">
+                      <Trans>Duplicate</Trans>
+                    </span>
+                  </MenuItem>
+                ) : null}
                 <MenuItem onAction={() => setIsDeleteDialogOpen(true)}>
                   <Icon icon="lucide.trash" width={20} height={20} className="mr-3" />
                   <span className="h-3.5 leading-none">

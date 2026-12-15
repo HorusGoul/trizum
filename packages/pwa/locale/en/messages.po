@@ -507,7 +507,7 @@ msgstr "Add your name so others know who you are and how to pay you"
 msgid "Add, edit, and archive participants"
 msgstr "Add, edit, and archive participants"
 
-#: src/routes/party_.$partyId.add.tsx:130
+#: src/routes/party_.$partyId.add.tsx:142
 msgid "Adding expense..."
 msgstr "Adding expense..."
 
@@ -962,7 +962,7 @@ msgstr "Canadian Dollar"
 
 #: src/components/CloudSyncDialogs.tsx:476
 #: src/components/CloudSyncDialogs.tsx:643
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:241
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:252
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
@@ -1601,7 +1601,7 @@ msgstr "Default"
 msgid "Default template"
 msgstr "Default template"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:128
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:139
 msgid "Delete"
 msgstr "Delete"
 
@@ -1615,8 +1615,8 @@ msgstr "Delete account"
 msgid "Delete account?"
 msgstr "Delete account?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:202
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:230
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:213
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:241
 msgid "Delete expense"
 msgstr "Delete expense"
 
@@ -1624,7 +1624,7 @@ msgstr "Delete expense"
 msgid "Delete expense template?"
 msgstr "Delete expense template?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:212
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:223
 msgid "Delete expense?"
 msgstr "Delete expense?"
 
@@ -1709,6 +1709,11 @@ msgstr "Download on the App Store"
 msgid "Download the newest version from wherever you got trizum, or from GitHub."
 msgstr "Download the newest version from wherever you got trizum, or from GitHub."
 
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:132
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:90
+msgid "Duplicate"
+msgstr "Duplicate"
+
 #: src/lib/paymentMethods.ts:33
 #: src/lib/paymentMethods.ts:34
 msgid "e.g. @yourname"
@@ -1747,7 +1752,7 @@ msgid "Easy Settling Up"
 msgstr "Easy Settling Up"
 
 #: src/components/PaymentMethodEditorRow.tsx:78
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:122
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:125
 msgid "Edit"
 msgstr "Edit"
 
@@ -1956,7 +1961,11 @@ msgstr "Exchange rate ({partyCurrency}/{currency})"
 msgid "Exchange rate must be greater than 0"
 msgstr "Exchange rate must be greater than 0"
 
-#: src/routes/party_.$partyId.add.tsx:156
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:81
+msgid "Expense actions"
+msgstr "Expense actions"
+
+#: src/routes/party_.$partyId.add.tsx:161
 msgid "Expense added"
 msgstr "Expense added"
 
@@ -1977,7 +1986,7 @@ msgstr "Expense currency"
 msgid "Expense defaults"
 msgstr "Expense defaults"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:288
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:299
 msgid "Expense deleted"
 msgstr "Expense deleted"
 
@@ -2041,7 +2050,7 @@ msgstr "Explore Premium"
 msgid "Failed to access camera"
 msgstr "Failed to access camera"
 
-#: src/routes/party_.$partyId.add.tsx:161
+#: src/routes/party_.$partyId.add.tsx:166
 msgid "Failed to add expense"
 msgstr "Failed to add expense"
 
@@ -2057,7 +2066,7 @@ msgstr "Failed to copy party link to clipboard, please copy it manually"
 msgid "Failed to copy phone number to clipboard, please copy it manually"
 msgstr "Failed to copy phone number to clipboard, please copy it manually"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:276
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:287
 msgid "Failed to delete expense. Please try again."
 msgstr "Failed to delete expense. Please try again."
 
@@ -2392,11 +2401,11 @@ msgstr "If you have questions about these Terms, please contact us:"
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:51
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:61
 msgid "Impact on {name}'s balance:"
 msgstr "Impact on {name}'s balance:"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:53
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:63
 msgid "Impact on my balance:"
 msgstr "Impact on my balance:"
 
@@ -2694,6 +2703,10 @@ msgstr "Loading sign-in…"
 msgid "Local filter only"
 msgstr "Local filter only"
 
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:84
+msgid "Long press for expense actions"
+msgstr "Long press for expense actions"
+
 #: src/components/PartyListCard.tsx:71
 msgid "Long press for party actions"
 msgstr "Long press for party actions"
@@ -2722,7 +2735,7 @@ msgstr "Malaysian Ringgit"
 msgid "Maldivian Rufiyaa"
 msgstr "Maldivian Rufiyaa"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:257
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:268
 msgid "Malformed Party ID"
 msgstr "Malformed Party ID"
 
@@ -2772,7 +2785,7 @@ msgstr "Mauritian Rupee"
 msgid "Me"
 msgstr "Me"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:107
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:110
 #: src/routes/party.$partyId/route.tsx:224
 msgid "Menu"
 msgstr "Menu"
@@ -2907,7 +2920,7 @@ msgstr "Nepalese Rupee"
 msgid "Netherlands Antillean Guilder"
 msgstr "Netherlands Antillean Guilder"
 
-#: src/routes/party_.$partyId.add.tsx:173
+#: src/routes/party_.$partyId.add.tsx:178
 msgid "New expense"
 msgstr "New expense"
 
@@ -5544,7 +5557,7 @@ msgstr "You can manage or cancel a subscription through the Customer Center in t
 msgid "You can only transfer debt from actions where you are the one who owes the money."
 msgstr "You can only transfer debt from actions where you are the one who owes the money."
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:215
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:226
 msgid "You can restore this expense from Timeline."
 msgstr "You can restore this expense from Timeline."
 

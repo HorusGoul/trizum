@@ -40,6 +40,8 @@ import { getReceiptDraftValues, getReceiptSuggestions } from "#src/lib/receiptSu
 import type { Receipt } from "#src/lib/api/receiptContract.ts";
 import { convertToUnits } from "#src/lib/expenses.ts";
 import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
+import { getDuplicateExpenseLink, loadDuplicateExpense } from "#src/lib/duplicateExpense.ts";
+import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
 
 const appWorkerMock = vi.hoisted(() => ({
   recalculateBalances: vi.fn<(partyId: Party["id"]) => Promise<boolean>>(),
@@ -53,6 +55,101 @@ describe("getPartyHelpers", () => {
   beforeEach(() => {
     appWorkerMock.recalculateBalances.mockReset();
     getPartyHelpers = createPartyHelperFactory(appWorkerMock);
+  });
+
+  test.each(["plain", "foreign"] as const)(
+    "duplicates a saved %s expense independently of its live draft",
+    async (kind) => {
+      const { helpers, partyHandle, repo } = createPartyHelpers();
+      appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+      try {
+        const input = createExpenseInput();
+
+        if (kind === "foreign") {
+          input.originalAmount = { amount: 1250, currency: "USD" };
+          input.exchangeRate = 0.8;
+          input.shares = {
+            alice: { type: "exact", value: 400, originalAmount: 500 },
+            bob: { type: "divide", value: 2, originalAmount: 750 },
+          };
+          input.photos = [repo.create({}).documentId];
+        }
+
+        const source = await helpers.addExpenseToParty(input);
+        const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(source.id).chunkId);
+        const saved = getExpenseEditValues(chunk.doc().expenses[0]);
+        applyExpenseEditDraftChange(
+          chunk,
+          source.id,
+          saved,
+          { ...saved, name: "Unsaved" },
+          new Date(),
+          "bob",
+        );
+        const original = chunk.doc().expenses[0];
+        const before = Date.now();
+        const defaults = await loadDuplicateExpense(repo, partyHandle.doc(), source.id);
+        expect(defaults).toBeDefined();
+
+        if (!defaults) throw new Error("Missing duplicate");
+        expect(defaults.name).toBe(input.name);
+        expect(defaults.paidAt.getTime()).toBeGreaterThanOrEqual(before);
+        const form = new FormApi({ defaultValues: getExpenseEditorDraftValues(defaults) });
+        const unmount = form.mount();
+
+        try {
+          form.setFieldValue("name", "Another lunch");
+          const values = getExpenseEditorStoredValues(form.state.values, defaults);
+          const copy = await helpers.addExpenseToParty(createExpenseFromEditorValues(values));
+          const persisted = chunk.doc().expenses.find((expense) => expense.id === copy.id)!;
+          expect(copy.id).not.toBe(source.id);
+          expect(persisted).toEqual({
+            ...input,
+            id: copy.id,
+            __hash: calculateExpenseHash(persisted),
+            name: "Another lunch",
+            paidAt: defaults.paidAt,
+          });
+          expect(chunk.doc().expenses.find((expense) => expense.id === source.id)).toEqual(
+            original,
+          );
+          expect(original.__editCopy?.name).toBe("Unsaved");
+        } finally {
+          unmount();
+        }
+      } finally {
+        await repo.shutdown();
+      }
+    },
+  );
+
+  test("does not duplicate missing expenses, debt transfers or multiple payers as single-payer expenses", async () => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const transfer = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        isTransfer: true,
+      });
+
+      const shared = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        paidBy: { alice: 500, bob: 500 },
+      });
+
+      const party = partyHandle.doc();
+
+      for (const expense of [transfer, shared]) {
+        expect(getDuplicateExpenseLink(party.id, expense)).toBeUndefined();
+        expect(await loadDuplicateExpense(repo, party, expense.id)).toBeUndefined();
+      }
+
+      expect(await loadDuplicateExpense(repo, party, "missing")).toBeUndefined();
+    } finally {
+      await repo.shutdown();
+    }
   });
 
   test("schedules balance recalculation after expense mutations", async () => {
