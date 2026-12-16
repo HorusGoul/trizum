@@ -56,9 +56,9 @@ jobs:
           cache: true
 
       - name: vp run ${{ matrix.script }}
-        # The recursive root build also syncs Capacitor. Mobile jobs own that work.
+        # Pushes delegate Capacitor sync to mobile jobs. Exercise the full build weekly.
         run: |
-          if [[ "${{ matrix.script }}" == build ]]; then
+          if [[ "${{ matrix.script }}" == build && "${{ github.event_name }}" == push ]]; then
             vp run --filter './packages/*' --filter '!@trizum/mobile' build
           else
             vp run ${{ matrix.script }}

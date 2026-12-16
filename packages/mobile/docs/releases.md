@@ -18,9 +18,10 @@ commit range. CI runs all checks weekly and whenever the diff is uncertain.
 Ordinary PWA, UI and translation edits skip native jobs. Changes to the native
 projects, plugins, build inputs or Ruby pipelines select the affected checks.
 `Mobile Sync (android)` verifies the result of `Check Android` when it runs and
-performs its own sync for sync-only changes. The CI workspace build excludes
-the mobile wrapper so it doesn't run Capacitor a second time. Local and release
-builds still include the wrapper when selected.
+performs its own sync for sync-only changes. On pushes, the workspace build excludes
+the mobile wrapper so it doesn't run Capacitor a second time. The weekly run
+uses the full root build to exercise the production wrapper task and the
+default platform selection in `sync.sh`.
 
 A `workflow_dispatch` workflow is available for building mobile apps in CI. Navigate to **Actions > Mobile Build** in GitHub and select:
 

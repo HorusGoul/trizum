@@ -90,6 +90,8 @@ function checksFor(path: string): readonly Check[] {
 
   if (
     path === "packages/pwa/src/main.tsx" ||
+    path === "packages/pwa/src/routes/party.$partyId/-components/SharePartySheet.tsx" ||
+    path === "packages/pwa/src/lib/premium/premiumCommerce.ts" ||
     /^packages\/pwa\/src\/(lib|stack)\/native\w+\.ts$/.test(path) ||
     /^packages\/pwa\/src\/lib\/(advertising\/adMobSdk|premium\/revenueCatClient|auth-client)\.ts$/.test(
       path,
