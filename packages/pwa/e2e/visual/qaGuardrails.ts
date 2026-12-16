@@ -2,17 +2,21 @@ import type { Page, TestInfo } from "@playwright/test";
 
 type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 
+// Scroll offsets describe how far the content can still move in either direction.
+type Axis = "visible" | "clip" | { min: number; max: number };
+
 interface Clip {
   name: string;
   bounds: Box;
-  x: string;
-  y: string;
+  x: Axis;
+  y: Axis;
 }
 
 interface Control {
   label: string;
   bounds: Box;
   clips: Clip[];
+  viewportY?: Axis;
   focus?: { outline: number; shadow: string };
 }
 
@@ -54,6 +58,66 @@ function ringSize(focus: Control["focus"]) {
   return size;
 }
 
+// Scroll from the inside out. Each outer scroller moves the whole subtree,
+// so retain only shifts that already fit every inner clipping boundary.
+function checkAxis(
+  label: string,
+  bounds: Box,
+  clips: Clip[],
+  [axis, start, end]: readonly ["x" | "y", keyof Box, keyof Box],
+  padding: number,
+): Violation[] {
+  let min = 0;
+  let max = 0;
+
+  for (const clip of clips) {
+    const travel = clip[axis];
+
+    if (travel === "visible") continue;
+
+    if (travel !== "clip") {
+      min += travel.min;
+      max += travel.max;
+    }
+
+    const lower = clip.bounds[start] - bounds[start] + padding;
+    const upper = clip.bounds[end] - bounds[end] - padding;
+    // If even the best position cannot fit, report the remaining loss on
+    // both edges. A ring wider than its container can be clipped on both.
+    const best = Math.max(min, Math.min(max, (lower + upper) / 2));
+    const violations: Violation[] = [];
+
+    for (const [edge, pixels] of [
+      [start, lower - best],
+      [end, best - upper],
+    ] as const) {
+      if (pixels <= 1) continue;
+      violations.push({
+        kind: padding ? "focus-ring-clipped" : "control-clipped",
+        label,
+        ancestor: clip.name,
+        edge,
+        pixels: Math.round(pixels * 100) / 100,
+        bounds,
+        clip: clip.bounds,
+      });
+    }
+
+    if (violations.length) return violations;
+
+    min = Math.max(min, lower);
+    max = Math.min(max, upper);
+
+    // Preserve a reachable position when the only discrepancy is rounding.
+    if (min > max) {
+      min = best;
+      max = best;
+    }
+  }
+
+  return [];
+}
+
 export function checkLayout(
   screen: string,
   viewport: { width: number; height: number },
@@ -76,53 +140,30 @@ export function checkLayout(
     });
   }
 
-  for (const { label, bounds, clips, focus } of controls) {
+  let focusedRing = 0;
+
+  for (const { label, bounds, clips, focus, viewportY = "clip" } of controls) {
     const ring = ringSize(focus);
 
-    // Check each axis inside out. A real scrollport makes an offscreen item
-    // reachable, but cannot undo a hard clip inside it or reveal an outline
-    // beyond its last item. Vertical scrolling of the document is normal.
-    for (const [axis, start, end] of [
+    if (focus) focusedRing = ring;
+
+    const constraints: Clip[] = [
+      ...clips,
+      { name: "viewport", bounds: limits, x: "clip", y: viewportY },
+    ];
+
+    for (const edges of [
       ["x", "left", "right"],
       ["y", "top", "bottom"],
     ] as const) {
-      for (const clip of [...clips, { name: "viewport", bounds: limits, x: "clip", y: "auto" }]) {
-        const mode = clip[axis];
+      const clipped = checkAxis(label, bounds, constraints, edges, 0);
 
-        if (mode === "visible") continue;
-
-        const scrollable = mode === "auto" || mode === "scroll";
-        const before = clip.bounds[start] - bounds[start];
-        const after = bounds[end] - clip.bounds[end];
-
-        if (scrollable && (before > 1 || after > 1)) break;
-
-        for (const [edge, deficit] of [
-          [start, before],
-          [end, after],
-        ] as const) {
-          const clipped = deficit > 1;
-          const pixels = clipped ? deficit : deficit + ring;
-
-          if (pixels <= 1) continue;
-
-          violations.push({
-            kind: clipped ? "control-clipped" : "focus-ring-clipped",
-            label,
-            ancestor: clip.name,
-            edge,
-            pixels: Math.round(pixels * 100) / 100,
-            bounds,
-            clip: clip.bounds,
-          });
-        }
-
-        if (scrollable || before > 1 || after > 1) break;
-      }
+      if (clipped.length) violations.push(...clipped);
+      else if (ring) violations.push(...checkAxis(label, bounds, constraints, edges, ring));
     }
   }
 
-  return { screen, viewport, controls: controls.length, violations };
+  return { screen, viewport, controls: controls.length, focusedRing, violations };
 }
 
 /** Read the captured state without moving focus, scrolling or dismissing an overlay. */
@@ -170,18 +211,50 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
       'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]',
     );
 
-    function overflow(mode: string, range: number) {
-      return (mode === "auto" || mode === "scroll") && range <= 1 ? "clip" : mode;
+    function travel(mode: string, offset: number, range: number, reversed = false): Axis {
+      if (mode === "visible") return "visible";
+
+      if ((mode !== "auto" && mode !== "scroll") || range <= 0) return "clip";
+
+      return reversed ? { min: offset, max: offset + range } : { min: offset - range, max: offset };
     }
 
-    candidatesLoop: for (const element of candidates) {
-      if (!roots.some((root) => root.contains(element)) || !visible(element)) continue;
+    const root = document.scrollingElement ?? document.documentElement;
+    const rootOverflow = getComputedStyle(root).overflowY;
 
+    const documentY = travel(
+      rootOverflow === "visible" ? "auto" : rootOverflow,
+      root.scrollTop,
+      root.scrollHeight - viewport.height,
+    );
+
+    candidatesLoop: for (const candidate of candidates) {
+      if (!roots.some((root) => root.contains(candidate)) || !visible(candidate)) continue;
+
+      // React Aria focuses a visually hidden native input. Its label paints
+      // the keyboard outline on the adjacent checkbox or switch indicator.
+      const focused = candidate === document.activeElement;
+
+      const owner =
+        focused && candidate.matches('input[type="checkbox"], input[type="radio"]')
+          ? candidate.closest("label[data-focus-visible]")
+          : null;
+
+      const indicator =
+        owner &&
+        [...owner.children].find(
+          (child) =>
+            !child.contains(candidate) &&
+            visible(child) &&
+            getComputedStyle(child).outlineStyle !== "none",
+        );
+
+      const element = indicator || candidate;
       const bounds = box(element);
 
       if (bounds.right - bounds.left <= 1 || bounds.bottom - bounds.top <= 1) continue;
 
-      if (bounds.bottom <= 0 || bounds.top >= viewport.height) continue;
+      let fixed = getComputedStyle(element).position === "fixed";
 
       const clips: Clip[] = [];
 
@@ -191,6 +264,18 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
         ancestor = ancestor.parentElement
       ) {
         const style = getComputedStyle(ancestor);
+
+        // A viewport-fixed subtree escapes ordinary ancestor scrollports.
+        // A transformed ancestor instead makes it part of that container.
+        if (
+          fixed &&
+          style.transform === "none" &&
+          style.perspective === "none" &&
+          style.filter === "none" &&
+          !/(layout|paint|strict|content)/.test(style.contain)
+        )
+          continue;
+        fixed = style.position === "fixed";
 
         // React Aria puts native controls inside a visually hidden wrapper.
         if (style.clip === "rect(0px, 0px, 0px, 0px)" || style.clipPath === "inset(50%)")
@@ -210,27 +295,38 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
             right: left + ancestor.clientWidth,
             bottom: top + ancestor.clientHeight,
           },
-          x: overflow(style.overflowX, ancestor.scrollWidth - ancestor.clientWidth),
-          y: overflow(style.overflowY, ancestor.scrollHeight - ancestor.clientHeight),
+          x: travel(
+            style.overflowX,
+            ancestor.scrollLeft,
+            ancestor.scrollWidth - ancestor.clientWidth,
+            style.direction === "rtl",
+          ),
+          y: travel(
+            style.overflowY,
+            ancestor.scrollTop,
+            ancestor.scrollHeight - ancestor.clientHeight,
+            style.flexDirection === "column-reverse",
+          ),
         });
       }
 
       const control: Control = {
         label:
-          element.getAttribute("aria-label") ||
-          element.textContent?.trim().slice(0, 60) ||
-          label(element),
+          candidate.getAttribute("aria-label") ||
+          (owner ?? candidate).textContent?.trim().slice(0, 60) ||
+          label(candidate),
         bounds,
         clips,
+        viewportY: fixed ? "clip" : documentY,
       };
 
-      if (element === document.activeElement) {
+      if (focused) {
         const style = getComputedStyle(element);
         const width = Number.parseFloat(style.outlineWidth);
 
         control.focus = {
           outline:
-            width && style.outlineColor !== "rgba(0, 0, 0, 0)"
+            width && style.outlineStyle !== "none" && style.outlineColor !== "rgba(0, 0, 0, 0)"
               ? width + Number.parseFloat(style.outlineOffset)
               : 0,
           shadow: style.boxShadow,

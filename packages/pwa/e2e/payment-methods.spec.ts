@@ -177,6 +177,9 @@ test("copies a selected account number through native browser copying", async ({
   harness,
   browserName,
 }) => {
+  // Press feedback scales the row after mouse-down, moving the native text range.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
   const seeded = await harness.seedJoinedParty({
     fixture: createPaymentPartyFixture(),
     memberParticipantId: defaultParticipants.blair.id,

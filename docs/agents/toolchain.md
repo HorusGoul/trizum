@@ -28,6 +28,9 @@ Linked worktrees get a prefix derived from the full branch name. From
 `packages/pwa`, use `vp exec portless list` to see active routes. For a
 running server, `vp exec portless get trizum` prints the dev URL. Use
 `trizum-preview` for preview and `trizum-review` for the gallery.
+To choose a backend port, use `PORTLESS_APP_PORT=4201 vp run dev` or
+`PORTLESS_APP_PORT=4202 vp run preview`. A conflicting Vite `--port`
+would break the advertised route and fails at startup.
 
 From `packages/pwa`, run `vp exec portless proxy start` once before the first
 local browser test. The default HTTPS setup may request permission to trust

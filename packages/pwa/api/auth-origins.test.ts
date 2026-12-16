@@ -38,4 +38,11 @@ describe("auth origin trust", () => {
     expect(isTrustedOrigin("ionic://localhost", {})).toBe(true);
     expect(isTrustedOrigin("capacitor://localhost", {})).toBe(true);
   });
+
+  test.each([80, 81])("trusts the current loopback origin on port %i", (port) => {
+    const local = new URL(`http://127.0.0.1:${port}/api/auth/get-session`);
+    expect(isTrustedOrigin(local.origin, {}, local)).toBe(true);
+    expect(isTrustedOrigin("http://127.0.0.1:82", {}, local)).toBe(false);
+    expect(isTrustedOrigin(local.origin, {}, new URL("https://trizum.app"))).toBe(false);
+  });
 });

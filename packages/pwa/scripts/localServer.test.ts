@@ -1,6 +1,28 @@
 import { execFileSync } from "node:child_process";
+import { resolveConfig } from "vite-plus";
 import { expect, it } from "vite-plus/test";
-import { externalURL, previewServer } from "./localServer.ts";
+import { externalURL, portlessServer, previewServer } from "./localServer.ts";
+
+it.each(["server", "preview"] as const)("keeps the Vite %s on its registered port", async (key) => {
+  const routed = { PORTLESS_URL: "https://branch.trizum.localhost", PORT: "4123" };
+
+  const resolve = async (env: NodeJS.ProcessEnv, port?: number) => {
+    const config = await resolveConfig(
+      { configFile: false, plugins: [portlessServer(env)], [key]: { port } },
+      "serve",
+      "development",
+      "development",
+      key === "preview",
+    );
+
+    return config[key];
+  };
+
+  await expect(resolve(routed)).resolves.toMatchObject({ port: 4123, strictPort: true });
+  await expect(resolve(routed, 4123)).resolves.toMatchObject({ port: 4123, strictPort: true });
+  await expect(resolve(routed, 4201)).rejects.toThrow("PORTLESS_APP_PORT");
+  await expect(resolve({ PORTLESS: "0" }, 4201)).resolves.toMatchObject({ port: 4201 });
+});
 
 function readConfig(env: NodeJS.ProcessEnv, config = "playwright.config.ts") {
   const script = `import config from "../${config}"; process.stdout.write(JSON.stringify(config));`;

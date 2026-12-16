@@ -85,7 +85,11 @@ test("an edit link for a missing expense offers Timeline recovery", async ({ har
   });
 
   const path = `/party/${partyId}/expense/deleted-expense`;
-  await harness.goto(`${path}/edit`);
+  const editPath = `${path}/edit`;
+  await page.goto(`${editPath}?__internal_offline_only=true`, { waitUntil: "commit" });
+  await expect(waitForNavigationComplete(page, editPath, { timeout: 2500 })).rejects.toThrow(
+    /unexpectedURL/,
+  );
   await waitForNavigationComplete(page, path, { heading: "Expense not found" });
   await expect(activeScreen(page).getByRole("link", { name: "Timeline" })).toBeVisible();
 });

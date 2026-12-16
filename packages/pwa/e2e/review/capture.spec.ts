@@ -6,7 +6,7 @@ import {
   activeMenu,
   activeOverlay,
   activeScreen,
-  expectSaveAndNavigationComplete,
+  activeToast,
   waitForNavigationComplete,
 } from "../harness/activeScreen";
 import { stableScreenshot } from "../harness/stableScreenshot";
@@ -14,6 +14,11 @@ import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
+import { openLicenses } from "./licenses";
+import { HomePage } from "../pages/home.page";
+import { PartyPage } from "../pages/party.page";
+import { PayPage } from "../pages/pay.page";
+import { TransferDebtPage } from "../pages/transfer-debt.page";
 import { ExpenseDetailPage } from "../pages/expense-detail.page";
 import { inspectActiveScreenQa } from "../visual/qaGuardrails";
 import {
@@ -66,10 +71,32 @@ function createReviewPartyFixture() {
   };
 }
 
+async function openRoute({ page, harness }: CaptureContext, path: string, heading: string) {
+  await harness.goto(path);
+  await waitForNavigationComplete(page, path, {
+    ready: activeScreen(page).getByRole("heading", { name: heading, exact: true }),
+  });
+}
+
+async function openPartyMenu({ page, openParty }: CaptureContext) {
+  await openParty();
+  await activeScreen(page).getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(activeMenu(page)).toBeVisible();
+}
+
+async function openPromoCode({ page, harness }: CaptureContext, code = "") {
+  await harness.goto(code ? `/redeem?code=${code}` : "/redeem");
+  const field = activeScreen(page).getByRole("textbox", { name: "Promo code" });
+  await expect(field).toBeVisible();
+  await expect(field).toHaveValue(code);
+}
+
 async function openExpenseDetail({ page, openParty }: CaptureContext) {
   await openParty();
   await activeScreen(page).getByRole("link").filter({ hasText: "Cabin groceries" }).click();
-  await expect(activeScreen(page).getByRole("heading", { name: "Cabin groceries" })).toBeVisible();
+  await waitForNavigationComplete(page, /\/expense\/[^/?#]+(?:\?.*)?$/, {
+    heading: "Cabin groceries",
+  });
 }
 
 async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
@@ -78,65 +105,91 @@ async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
 }
 
 const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void>> = {
-  "home-empty": async ({ harness }) => harness.gotoHome(),
-  home: async ({ harness }) => harness.gotoHome(),
+  "home-empty": async ({ page, harness }) => {
+    await harness.gotoHome();
+    await expect(new HomePage(page).welcomeHeading).toBeVisible();
+  },
+  home: async ({ page, harness }) => {
+    await harness.gotoHome();
+    await new HomePage(page).expectPartyVisible("Weekend trip");
+  },
   "home-menu": async ({ page, harness }) => {
     await harness.gotoHome();
     await activeScreen(page).getByRole("button", { name: "Profile and app menu" }).click();
     await expect(activeMenu(page)).toBeVisible();
   },
-  "new-party": async ({ harness }) => harness.goto("/new"),
-  join: async ({ harness }) => harness.goto("/join"),
-  settings: async ({ harness }) => harness.goto("/settings"),
+  "new-party": (context) => openRoute(context, "/new", "New trizum"),
+  join: (context) => openRoute(context, "/join", "Join a party"),
+  settings: (context) => openRoute(context, "/settings", "Settings"),
   "settings-saved-toast": async ({ page, harness }) => {
     await harness.goto("/settings");
     await activeScreen(page).getByLabel("Username").fill("Alex R.");
     await activeScreen(page).getByRole("button", { name: "Save" }).click();
-    await expectSaveAndNavigationComplete(page, { expectedPath: "/", toastText: "Settings saved" });
+    await waitForNavigationComplete(page, "/", { ready: new HomePage(page).menuButton });
+    await expect(activeToast(page, "Settings saved")).toBeVisible();
   },
   "cloud-sync": async ({ page, harness }) => {
     await harness.goto("/settings/cloud-sync");
     await expect(activeDialog(page, "Sign in")).toBeVisible();
   },
-  archived: async ({ harness }) => harness.goto("/archived"),
-  about: async ({ harness }) => harness.goto("/about"),
-  "third-party-licenses": async ({ harness }) => harness.goto("/about/third-party-licenses"),
-  support: async ({ harness }) => harness.goto("/support"),
-  "privacy-policy": async ({ harness }) => harness.goto("/privacy-policy"),
-  terms: async ({ harness }) => harness.goto("/terms"),
-  "migrate-tricount": async ({ harness }) => harness.goto("/migrate/tricount"),
-  redeem: async ({ harness }) => harness.goto("/redeem"),
-  "redeem-code": async ({ harness }) => harness.goto("/redeem?code=TRIZUM-TEST"),
-  "reset-password": async ({ harness }) => harness.goto("/reset-password?token=review"),
-  "reset-password-invalid": async ({ harness }) => harness.goto("/reset-password"),
+  archived: (context) => openRoute(context, "/archived", "No archived parties"),
+  about: (context) => openRoute(context, "/about", "About"),
+  "third-party-licenses": ({ page, harness }) => openLicenses(page, harness),
+  support: (context) => openRoute(context, "/support", "Support"),
+  "privacy-policy": (context) => openRoute(context, "/privacy-policy", "Privacy Policy"),
+  terms: (context) => openRoute(context, "/terms", "Terms of Service"),
+  "migrate-tricount": (context) => openRoute(context, "/migrate/tricount", "Migrate from Tricount"),
+  redeem: (context) => openPromoCode(context),
+  "redeem-code": (context) => openPromoCode(context, "TRIZUM-TEST"),
+  "reset-password": async ({ page, harness }) => {
+    await harness.goto("/reset-password?token=review");
+    await expect(activeScreen(page).getByLabel("New password", { exact: true })).toBeVisible();
+  },
+  "reset-password-invalid": async ({ page, harness }) => {
+    await harness.goto("/reset-password");
+    await expect(
+      activeScreen(page).getByText("Password reset link is invalid or expired."),
+    ).toBeVisible();
+  },
   expenses: async ({ page, openParty }) => {
     await openParty();
     await expect(activeScreen(page).getByText("Cabin groceries")).toBeVisible();
   },
-  "party-menu": async ({ page, openParty }) => {
-    await openParty();
-    await activeScreen(page).getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(activeMenu(page)).toBeVisible();
+  "party-menu": openPartyMenu,
+  balances: async ({ page, openParty }) => {
+    await openParty("balances");
+    await expect(new PartyPage(page).balanceGuidanceHeading).toBeVisible();
   },
-  balances: async ({ openParty }) => openParty("balances"),
-  stats: async ({ harness, partyPath }) => harness.goto(`${partyPath}/stats`),
-  pay: async ({ harness, partyPath }) => harness.goto(`${partyPath}/pay?${settlementSearch}`),
-  "transfer-debt": async ({ harness, partyPath }) =>
-    harness.goto(`${partyPath}/transfer-debt?${settlementSearch}`),
-  "party-settings": async ({ harness, partyPath }) => harness.goto(`${partyPath}/settings`),
-  "party-settings-details": async ({ harness, partyPath }) =>
-    harness.goto(`${partyPath}/settings/details`),
-  "party-settings-participants": async ({ harness, partyPath }) =>
-    harness.goto(`${partyPath}/settings/participants`),
-  "party-settings-templates": async ({ harness, partyPath }) =>
-    harness.goto(`${partyPath}/settings/expense-templates`),
-  "template-editor": async ({ page, harness, partyPath }) => {
-    await harness.goto(`${partyPath}/settings/expense-templates/new`);
-    await expect(activeScreen(page).getByRole("heading", { name: "New template" })).toBeVisible();
+  stats: (context) => openRoute(context, `${context.partyPath}/stats`, "Party stats"),
+  pay: async ({ page, harness, partyPath }) => {
+    await harness.goto(`${partyPath}/pay?${settlementSearch}`);
+    await new PayPage(page).expectLoaded("Pay");
   },
-  share: async ({ harness, partyPath }) => harness.goto(`${partyPath}/share`),
-  who: async ({ harness, partyPath }) => harness.goto(`${partyPath}/who`),
-  "party-continue": async ({ harness, partyPath }) => harness.goto(`${partyPath}/continue`),
+  "transfer-debt": async ({ page, harness, partyPath }) => {
+    await harness.goto(`${partyPath}/transfer-debt?${settlementSearch}`);
+    await new TransferDebtPage(page).expectLoaded();
+  },
+  "party-settings": (context) =>
+    openRoute(context, `${context.partyPath}/settings`, "Party Settings"),
+  "party-settings-details": (context) =>
+    openRoute(context, `${context.partyPath}/settings/details`, "Party details"),
+  "party-settings-participants": (context) =>
+    openRoute(context, `${context.partyPath}/settings/participants`, "Participants"),
+  "party-settings-templates": (context) =>
+    openRoute(context, `${context.partyPath}/settings/expense-templates`, "Expense templates"),
+  "template-editor": (context) =>
+    openRoute(context, `${context.partyPath}/settings/expense-templates/new`, "New template"),
+  share: async (context) => {
+    const { page } = context;
+    await openPartyMenu(context);
+    await activeMenu(page).getByRole("menuitem", { name: "Share party" }).click();
+    const sheet = activeDialog(page, "Share party");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("figure", { name: "Invite QR code" })).toBeInViewport();
+  },
+  who: (context) => openRoute(context, `${context.partyPath}/who`, "Who are you?"),
+  "party-continue": (context) =>
+    openRoute(context, `${context.partyPath}/continue`, "Your party is ready"),
   "expense-detail": openExpenseDetail,
   "expense-detail-menu": async (context) => {
     await openExpenseDetail(context);
@@ -248,10 +301,12 @@ for (const mode of reviewModes) {
         let openParty: CaptureContext["openParty"] = async () => {};
 
         if (screen.id !== "home-empty") {
-          const party = await harness.seedJoinedParty({
-            fixture: createReviewPartyFixture(),
-            memberParticipantId: blair.id,
-          });
+          const fixture = createReviewPartyFixture();
+
+          const party =
+            screen.id === "who"
+              ? await harness.seedJoinableParty(fixture)
+              : await harness.seedJoinedParty({ fixture, memberParticipantId: blair.id });
 
           partyPath = `/party/${party.partyId}`;
           openParty = (tab) => harness.gotoParty(party.partyId, tab);
