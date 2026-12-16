@@ -34,9 +34,11 @@ invitation or queue comment. Treat that snapshot as unknown. Compare the
 current Mergify queue with the full discussion on the top PR and its parents,
 including inherited requests. Do not retry while the evidence is ambiguous.
 Keep the last receipt through incomplete reads so a push invalidates an old
-request even if its report appears again. The receipt retains invalidated
-command and report IDs across a pending retry. If Mergify ignores the retry,
-the earlier report still needs reconciliation.
+request even if its report appears again. The receipt keeps visible command
+and report IDs even when checks are missing. Each report retains its known
+command time so deleting the command cannot make an earlier queue entry
+valid. If Mergify ignores a retry after a push, the earlier report still
+needs reconciliation.
 
 At `verify-queue-gates`, independently verify current authorization, required
 checks and their sources, approvals, head and stack coverage under the

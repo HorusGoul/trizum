@@ -29,12 +29,16 @@ export type Snapshot = {
   } | null;
 };
 
+type Observation = { id: string; commandAt?: string; stale?: boolean };
+
 type Receipt = {
   url: string;
   headSha: string | null;
   request: string | null;
   requestCreatedAt?: string;
   report?: string;
+  history?: Observation[];
+  // Older receipts kept only the IDs behind a pending command.
   earlier?: string[];
   invalidated?: string[];
   state: "unknown" | "none" | "pending" | "queued" | "failed" | "cancelled" | "merged" | "closed";
@@ -134,23 +138,40 @@ function failureEvidence(pr: Snapshot, body: string, reason: Payload["dequeue_re
     .join(" · ");
 }
 
-function queueState(pr: Snapshot, previous?: Receipt): Receipt {
-  const base = { url: pr.url, headSha: pr.headSha, request: null };
+function restoreHistory(previous?: Receipt) {
+  const history = new Map<string, Observation>();
 
-  if (pr.state === "merged" || pr.state === "closed") return { ...base, state: pr.state };
+  if (!previous) return history;
 
-  const conversation = pr.conversation;
+  if (previous.history) {
+    for (const item of previous.history) history.set(item.id, { ...item });
+  } else {
+    for (const id of previous.earlier ?? []) history.set(id, { id });
 
-  if (
-    pr.state !== "open" ||
-    !pr.headSha ||
-    !conversation?.comments ||
-    conversation.truncated !== false ||
-    conversation.nextCursor !== null ||
-    !pr.checkRuns ||
-    pr.checks.incomplete
-  ) {
-    return { ...base, state: "unknown" };
+    if (previous.request) history.set(previous.request, { id: previous.request });
+
+    if (previous.report && previous.report !== previous.request) {
+      history.set(previous.report, { id: previous.report, commandAt: previous.requestCreatedAt });
+    }
+
+    for (const id of previous.invalidated ?? [])
+      history.set(id, { ...history.get(id), id, stale: true });
+  }
+
+  if (previous.revalidationRequested) {
+    for (const item of history.values()) {
+      if (item.id === previous.request || item.id === previous.report) item.stale = true;
+    }
+  }
+
+  return history;
+}
+
+function observe(pr: Snapshot, previous?: Receipt) {
+  const history = restoreHistory(previous);
+
+  if (previous && previous.headSha !== pr.headSha) {
+    for (const item of history.values()) item.stale = true;
   }
 
   // Mergify edits old reports, even after a replacement request. Preserve the
@@ -158,8 +179,9 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
   const events: Comment[] = [];
   let hasInvitation = false;
   let previousIgnored = false;
+  let ambiguous = false;
 
-  for (const comment of conversation.comments.toSorted(
+  for (const comment of (pr.conversation?.comments ?? []).toSorted(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
   )) {
     if (!isQueueActivity(comment)) continue;
@@ -171,58 +193,105 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
         hasInvitation = true;
       } else if (comment.body.includes(ignored)) {
         if (events.length < 2 || events.at(-1)?.body.trim() !== command) {
-          return { ...base, state: "unknown" };
+          ambiguous = true;
+          continue;
         }
 
         const duplicate = events.pop();
 
-        if (duplicate && duplicate.id === previous?.request) previousIgnored = true;
+        if (duplicate) {
+          if (duplicate.id === previous?.request) previousIgnored = true;
+
+          if (
+            !pr.conversation?.truncated &&
+            !pr.conversation?.nextCursor &&
+            !history.get(duplicate.id)?.stale
+          ) {
+            history.delete(duplicate.id);
+          }
+        }
       } else if (/mergify payload|queue/i.test(comment.body)) {
         events.push(comment);
       }
     }
   }
 
-  const last = events.at(-1);
-  const checks = pr.checkRuns.filter((run) => run.name === "Mergify Merge Queue");
+  // Learn from every visible attempt, even if a later command hides it or
+  // checks are missing. A deleted command cannot loosen a known time bound.
+  let request: Comment | undefined;
+
+  for (const event of events) {
+    const item = history.get(event.id) ?? { id: event.id };
+
+    if (event.body.trim() === command) {
+      request = event;
+    } else if (request) {
+      if (!item.commandAt || Date.parse(request.createdAt) > Date.parse(item.commandAt)) {
+        item.commandAt = request.createdAt;
+      }
+
+      if (history.get(request.id)?.stale) item.stale = true;
+    }
+
+    history.set(event.id, item);
+  }
+
+  return { history, request, last: events.at(-1), hasInvitation, previousIgnored, ambiguous };
+}
+
+function queueState(pr: Snapshot, previous?: Receipt): Receipt {
+  const base = { url: pr.url, headSha: pr.headSha, request: null };
+
+  if (pr.state === "merged" || pr.state === "closed") return { ...base, state: pr.state };
+
+  const observed = observe(pr, previous);
+  const { history, last, hasInvitation, previousIgnored, ambiguous } = observed;
+  const snapshot = { ...base, history: [...history.values()] };
+
+  if (
+    pr.state !== "open" ||
+    !pr.headSha ||
+    !pr.conversation?.comments ||
+    pr.conversation.truncated !== false ||
+    pr.conversation.nextCursor !== null ||
+    ambiguous
+  ) {
+    return { ...snapshot, state: "unknown" };
+  }
+
+  const incomplete =
+    !pr.checkRuns || pr.checks.incomplete || pr.checkRuns.some((check) => check.placeholder);
+
+  const checks = (pr.checkRuns ?? []).filter((run) => run.name === "Mergify Merge Queue");
 
   if (!last) {
     const idle =
       checks.length === 0 || (hasInvitation && checks.every((check) => check.status === "neutral"));
 
-    return { ...base, state: idle ? "none" : "unknown" };
+    return { ...snapshot, state: !incomplete && idle ? "none" : "unknown" };
   }
 
-  const request = events.findLast((event) => event.body.trim() === command) ?? last;
+  const request = observed.request ?? last;
 
   // Only an explicit ignored reply can send us back to an older attempt.
   if (previous?.request && previous.request !== request.id && !previousIgnored) {
     const newer = Date.parse(request.createdAt) > Date.parse(previous.requestCreatedAt ?? "");
 
-    if (!newer) return { ...base, state: "unknown" };
+    if (!newer) return { ...snapshot, state: "unknown" };
   }
 
   const current = {
-    ...base,
+    ...snapshot,
     request: request.id,
     requestCreatedAt: request.createdAt,
     report: last.body.trim() === command ? undefined : last.id,
   };
 
-  if (last.body.trim() === command) {
-    // The first snapshot may already show a duplicate hiding an active report.
-    // Keep its possible fallbacks until Mergify accepts or ignores the command.
-    const earlier = new Set(events.slice(0, -1).map((event) => event.id));
+  if (incomplete) return { ...current, state: "unknown" };
 
-    for (const id of previous?.earlier ?? []) earlier.add(id);
+  if (last.body.trim() === command) return { ...current, state: "pending" };
 
-    if (previous?.request && previous.request !== request.id) earlier.add(previous.request);
-
-    if (previous?.report) earlier.add(previous.report);
-
-    return { ...current, state: "pending", earlier: [...earlier] };
-  }
-
+  const commandAt = history.get(last.id)?.commandAt;
   const payload = report(last.body);
 
   if (payload?.state === "dequeued") {
@@ -245,9 +314,9 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
     payload?.state === "checking" &&
     !payload.dequeue_reason &&
     payload.queued_at &&
-    (request === last || Date.parse(payload.queued_at) >= Date.parse(request.createdAt)) &&
+    (commandAt === undefined || Date.parse(payload.queued_at) >= Date.parse(commandAt)) &&
     checks.length > 0 &&
-    checks.every((check) => check.status === "pending" && !check.placeholder)
+    checks.every((check) => check.status === "pending")
   ) {
     return { ...current, state: "queued" };
   }
@@ -270,7 +339,7 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
   if (samePR && previous.request && pr.state === "open" && !receipt.request) {
     receipt.request = previous.request;
     receipt.requestCreatedAt = previous.requestCreatedAt;
-    receipt.earlier = previous.earlier;
+    receipt.report = previous.report;
     receipt.state = "unknown";
   }
 
@@ -282,29 +351,13 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
 
   const changed = headChanged || requestChanged;
 
-  // An ignored retry can temporarily hide the old command. Its report can
-  // also become the request ID if the original command disappears.
-  if (samePR && pr.state === "open") {
-    if (sameRequest) receipt.report ??= previous.report;
-    const invalidated = new Set(previous.invalidated);
-
-    if (headChanged || previous.revalidationRequested) {
-      for (const id of previous.earlier ?? []) invalidated.add(id);
-
-      if (previous.request) invalidated.add(previous.request);
-
-      if (previous.report) invalidated.add(previous.report);
-    }
-
-    if (invalidated.size) receipt.invalidated = [...invalidated];
-
-    if (
-      !headChanged &&
-      ((receipt.request && invalidated.has(receipt.request)) ||
-        (receipt.report && invalidated.has(receipt.report)))
-    ) {
-      receipt.revalidationRequested = true;
-    }
+  if (
+    !headChanged &&
+    receipt.history?.some(
+      (item) => item.stale && (item.id === receipt.request || item.id === receipt.report),
+    )
+  ) {
+    receipt.revalidationRequested = true;
   }
 
   let next: string | undefined;
