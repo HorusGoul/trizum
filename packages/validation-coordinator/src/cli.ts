@@ -57,7 +57,7 @@ async function main() {
   }
 
   if (!command || !operation)
-    throw new Error("Usage: cli.ts status | <operation> <command> [args...]");
+    throw new Error("Usage: trizum-validate status | <operation> <command> [args...]");
 
   for (const signal of signals) process.on(signal, () => forward(signal));
 
