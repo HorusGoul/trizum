@@ -3,6 +3,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { evidenceName, type LayoutReport } from "./qaGuardrails.ts";
 import type { Failure } from "./pr-report.ts";
 import type { FullConfig, Reporter, TestCase, TestResult } from "@playwright/test/reporter";
 
@@ -15,6 +16,7 @@ interface Comparison {
   candidate?: string;
   diff?: string;
   error?: string;
+  qa?: LayoutReport | { error: string };
 }
 
 function escape(value: string) {
@@ -24,6 +26,19 @@ function escape(value: string) {
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ??
       character,
   );
+}
+
+function evidence(attachments: TestResult["attachments"]): Comparison["qa"] {
+  const json = attachments.find(({ name }) => name === evidenceName)?.body?.toString("utf8");
+
+  if (!json) return;
+
+  try {
+    // SAFETY: attachVisualQaEvidence serializes the report. It is rendered only as escaped JSON.
+    return JSON.parse(json) as LayoutReport;
+  } catch {
+    return { error: "Invalid visual QA attachment" };
+  }
 }
 
 async function image(file?: string) {
@@ -71,6 +86,7 @@ export default class VisualReporter implements Reporter {
         project,
         test,
         status: result.status,
+        qa: evidence(result.attachments),
         reference: await image(
           result.attachments.find((attachment) => attachment.name === "origin-main")?.path,
         ),
@@ -91,7 +107,7 @@ export default class VisualReporter implements Reporter {
         const frame = (label: string, source?: string) =>
           `<figure><figcaption>${label}</figcaption>${source ? `<a href="${source}" target="_blank"><img src="${source}" alt="${escape(comparison.name)} — ${label}"></a>` : "<p>No image captured</p>"}</figure>`;
 
-        return `<section data-comparison="${index}" ${index ? "hidden" : ""}><h2>${escape(comparison.name)}</h2><p>${escape(comparison.status)}</p><div class="images">${frame("origin/main", comparison.reference)}${frame("Design-system branch", comparison.candidate)}</div>${comparison.diff ? frame("Pixel differences", comparison.diff) : ""}${comparison.error ? `<details><summary>Failure details</summary><pre>${escape(comparison.error)}</pre></details>` : ""}</section>`;
+        return `<section data-comparison="${index}" ${index ? "hidden" : ""}><h2>${escape(comparison.name)}</h2><p>${escape(comparison.status)}</p><div class="images">${frame("origin/main", comparison.reference)}${frame("Design-system branch", comparison.candidate)}</div>${comparison.diff ? frame("Pixel differences", comparison.diff) : ""}${comparison.qa ? `<details><summary>Layout measurements</summary><pre>${escape(JSON.stringify(comparison.qa, null, 2))}</pre></details>` : ""}${comparison.error ? `<details><summary>Failure details</summary><pre>${escape(comparison.error)}</pre></details>` : ""}</section>`;
       })
       .join("");
 
@@ -112,7 +128,12 @@ export default class VisualReporter implements Reporter {
           candidate: this.candidate,
           passed,
           total: comparisons.length,
-          comparisons: comparisons.map(({ name, status, error }) => ({ name, status, error })),
+          comparisons: comparisons.map(({ name, status, error, qa }) => ({
+            name,
+            status,
+            error,
+            qa,
+          })),
         },
         null,
         2,
