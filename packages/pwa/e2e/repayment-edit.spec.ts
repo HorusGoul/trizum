@@ -1,3 +1,9 @@
+import {
+  activeDialog,
+  activeMenu,
+  activeScreen,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
@@ -14,6 +20,8 @@ for (const transferKind of [
     page,
   }) => {
     const name = "Blair paid Alex";
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
 
     const { partyId } = await harness.seedJoinedParty({
       fixture: {
@@ -35,13 +43,13 @@ for (const transferKind of [
 
     await harness.gotoParty(partyId, "expenses");
     const party = new PartyPage(page);
-    await page.getByRole("button", { name: `Expense actions ${name}` }).press("Enter");
-    await expect(page.getByRole("menuitem", { name: "Delete" })).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
+    await screen.getByRole("button", { name: `Expense actions ${name}` }).press("Enter");
+    await expect(menu.getByRole("menuitem", { name: "Delete" })).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
 
     if (transferKind === "cross-group-in" || transferKind === "cross-group-out") {
-      await page.getByRole("menuitem", { name: "Delete" }).click();
-      const dialog = page.getByRole("dialog", { name: "Delete from this party" });
+      await menu.getByRole("menuitem", { name: "Delete" }).click();
+      const dialog = activeDialog(page, "Delete from this party");
       await expect(dialog).toContainText(name);
       await expect(dialog).toContainText("The other party won’t change.");
       const cancel = dialog.getByRole("button", { name: "Cancel" });
@@ -54,7 +62,11 @@ for (const transferKind of [
 
     await party.openExpenseInLog(name);
     const detail = new ExpenseDetailPage(page);
-    await expect(detail.heading(name)).toBeVisible();
+    await waitForNavigationComplete(
+      page,
+      new RegExp(`/party/${partyId}/expense/[^/?#]+(?:\\?.*)?$`),
+      { ready: detail.heading(name) },
+    );
     const detailPath = new URL(page.url()).pathname;
 
     await detail.menuButton.click();
@@ -62,8 +74,7 @@ for (const transferKind of [
     await expect(detail.editMenuItem).toHaveCount(0);
 
     await harness.goto(`${detailPath}/edit`);
-    await expect(page).toHaveURL((url) => url.pathname === detailPath);
-    await expect(detail.heading(name)).toBeVisible();
+    await waitForNavigationComplete(page, detailPath, { ready: detail.heading(name) });
   });
 }
 
@@ -75,7 +86,6 @@ test("an edit link for a missing expense offers Timeline recovery", async ({ har
 
   const path = `/party/${partyId}/expense/deleted-expense`;
   await harness.goto(`${path}/edit`);
-  await expect(page).toHaveURL((url) => url.pathname === path);
-  await expect(page.getByRole("heading", { name: "Expense not found" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Timeline" })).toBeVisible();
+  await waitForNavigationComplete(page, path, { heading: "Expense not found" });
+  await expect(activeScreen(page).getByRole("link", { name: "Timeline" })).toBeVisible();
 });

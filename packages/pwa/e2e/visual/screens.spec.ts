@@ -1,6 +1,8 @@
 /// <reference types="node" />
 
 import { mkdir, writeFile } from "node:fs/promises";
+import { activeDialog, activeScreen } from "../harness/activeScreen";
+import { stableScreenshot } from "../harness/stableScreenshot";
 import path from "node:path";
 import { expect, type Page, type Route } from "@playwright/test";
 import { createBrowserHarness, test, type BrowserHarness } from "../harness/trizum.fixture";
@@ -47,36 +49,6 @@ async function signedOutSession(route: Route) {
       "access-control-allow-credentials": "true",
     },
   });
-}
-
-async function stableScreenshot(page: Page) {
-  let previous = await page.screenshot({
-    animations: "disabled",
-    caret: "hide",
-    fullPage: true,
-    scale: "css",
-  });
-
-  await expect
-    .poll(
-      async () => {
-        const next = await page.screenshot({
-          animations: "disabled",
-          caret: "hide",
-          fullPage: true,
-          scale: "css",
-        });
-
-        const stable = next.equals(previous);
-        previous = next;
-
-        return stable;
-      },
-      { intervals: [100], timeout: 10_000 },
-    )
-    .toBe(true);
-
-  return previous;
 }
 
 async function prepare(page: Page, harness: BrowserHarness, screen: Screen, locale: "en" | "es") {
@@ -140,10 +112,10 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
       );
     else {
       await harness.gotoParty(partyId);
-      await expect(page.getByText("Cabin groceries").first()).toBeVisible();
+      await expect(activeScreen(page).getByText("Cabin groceries")).toBeVisible();
 
       if (screen === "expense-detail")
-        await page.getByRole("link").filter({ hasText: "Cabin groceries" }).click();
+        await activeScreen(page).getByRole("link").filter({ hasText: "Cabin groceries" }).click();
 
       if (screen === "party-menu") {
         // Positioning must measure the same settled trigger on both versions.
@@ -151,8 +123,10 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
         await page.addStyleTag({
           content: "*, *::before, *::after { transition: none !important; }",
         });
-        await page.getByRole("button", { name: /^(Menu|Menú)$/ }).click();
-        await expect(page.getByRole("dialog")).toBeVisible();
+        await activeScreen(page)
+          .getByRole("button", { name: /^(Menu|Menú)$/ })
+          .click();
+        await expect(activeDialog(page)).toBeVisible();
       }
     }
   }
@@ -176,8 +150,7 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
           balances: "Balances",
         };
 
-  if (screen === "party-menu")
-    await expect(page.getByRole("dialog")).toContainText(labels.settings);
+  if (screen === "party-menu") await expect(activeDialog(page)).toContainText(labels.settings);
   else {
     const heading =
       screen === "pay"
@@ -198,16 +171,18 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
                     ? "Cabin groceries"
                     : /Weekend trip/;
 
-    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(
+      activeScreen(page).getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
   }
 
   if (screen === "balances") {
-    await expect(page.getByRole("tab", { name: labels.balances })).toHaveAttribute(
+    await expect(activeScreen(page).getByRole("tab", { name: labels.balances })).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await expect(
-      page.getByRole("heading", {
+      activeScreen(page).getByRole("heading", {
         name: locale === "es" ? "¿Cómo debería equilibrar?" : "How should I balance?",
       }),
     ).toBeVisible();
@@ -230,7 +205,7 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
     await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await expect
       .poll(() =>
-        page.getByRole("dialog").evaluate((dialog) => {
+        activeDialog(page).evaluate((dialog) => {
           const trigger = document.querySelector('[aria-expanded="true"]');
 
           if (!trigger) return false;
@@ -289,7 +264,12 @@ for (const locale of ["en", "es"] as const) {
         await referencePage.route("**/api/auth/get-session**", signedOutSession);
 
         try {
-          await prepare(referencePage, createBrowserHarness(referencePage), screen, locale);
+          await prepare(
+            referencePage,
+            createBrowserHarness(referencePage, "reference"),
+            screen,
+            locale,
+          );
           // Stabilize the reference itself before using it as the live baseline.
           const referenceImage = await stableScreenshot(referencePage);
           const baseline = testInfo.snapshotPath("screen.png");

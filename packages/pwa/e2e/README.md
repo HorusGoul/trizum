@@ -64,6 +64,29 @@ these fixture-based tests. Importing an expense file does not copy boosts.
 - When a journey only needs "an already joined party", prefer
   `harness.joinSeededParty(...)` over recreating the join flow in every test.
 
+## Active screens and navigation
+
+Use [the active screen helpers](./harness/activeScreen.ts) in page objects and
+journeys. A retained route can have the same title or controls as the top route.
+`activeScreen(page)` follows the current route and excludes parked and inert
+screens. A modal may leave no interactive screen. Use `activeDialog(page, name)`,
+`activeMenu(page)` or `activeOverlay(page, role, name)` for a sheet, popover or
+calculator. They find sibling portal layers and body portals. Use `activeToast`
+for notifications in the app shell.
+
+After an action, `waitForNavigationComplete` checks the URL, the router snapshot
+and the rendered layer. Supply a destination heading or ready locator for data
+loaded after navigation. `expectSaveAndNavigationComplete` can observe a toast
+before waiting for the destination. Check persistence by reopening the document
+without forcing storage to flush. See [the regression journeys](./active-screen.spec.ts).
+Use `waitForAppWorkerReady` before balance calculations. The E2E build exposes
+the stack and worker diagnostics. The reference side of visual comparisons also
+accepts older builds with only worker diagnostics.
+
+The `trizum-e2e/screen-readiness` rule flags unscoped generic page selectors,
+unnamed page headings and fixed waits. If elapsed time itself is under test,
+explain the exception beside the wait.
+
 ## Validation
 
 CI runs the full Chromium and WebKit suite across four weighted shards, with

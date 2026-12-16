@@ -1,10 +1,20 @@
 /// <reference types="node" />
 
-import { rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import {
+  activeDialog,
+  activeMenu,
+  activeOverlay,
+  activeScreen,
+  expectSaveAndNavigationComplete,
+  waitForNavigationComplete,
+} from "../harness/activeScreen";
+import { stableScreenshot } from "../harness/stableScreenshot";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
+import { ExpenseDetailPage } from "../pages/expense-detail.page";
 import {
   maxScrollShots,
   reviewModes,
@@ -57,13 +67,13 @@ function createReviewPartyFixture() {
 
 async function openExpenseDetail({ page, openParty }: CaptureContext) {
   await openParty();
-  await page.getByRole("link").filter({ hasText: "Cabin groceries" }).click();
-  await expect(page.getByRole("heading", { name: "Cabin groceries" })).toBeVisible();
+  await activeScreen(page).getByRole("link").filter({ hasText: "Cabin groceries" }).click();
+  await expect(activeScreen(page).getByRole("heading", { name: "Cabin groceries" })).toBeVisible();
 }
 
 async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
   await harness.goto(`${partyPath}/add`);
-  await expect(page.getByRole("heading", { name: "New expense" })).toBeVisible();
+  await expect(activeScreen(page).getByRole("heading", { name: "New expense" })).toBeVisible();
 }
 
 const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void>> = {
@@ -71,21 +81,21 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   home: async ({ harness }) => harness.gotoHome(),
   "home-menu": async ({ page, harness }) => {
     await harness.gotoHome();
-    await page.getByRole("button", { name: "Profile and app menu" }).click();
-    await expect(page.getByRole("menu")).toBeVisible();
+    await activeScreen(page).getByRole("button", { name: "Profile and app menu" }).click();
+    await expect(activeMenu(page)).toBeVisible();
   },
   "new-party": async ({ harness }) => harness.goto("/new"),
   join: async ({ harness }) => harness.goto("/join"),
   settings: async ({ harness }) => harness.goto("/settings"),
   "settings-saved-toast": async ({ page, harness }) => {
     await harness.goto("/settings");
-    await page.getByLabel("Username").fill("Alex R.");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Settings saved")).toBeVisible();
+    await activeScreen(page).getByLabel("Username").fill("Alex R.");
+    await activeScreen(page).getByRole("button", { name: "Save" }).click();
+    await expectSaveAndNavigationComplete(page, { expectedPath: "/", toastText: "Settings saved" });
   },
   "cloud-sync": async ({ page, harness }) => {
     await harness.goto("/settings/cloud-sync");
-    await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+    await expect(activeDialog(page, "Sign in")).toBeVisible();
   },
   archived: async ({ harness }) => harness.goto("/archived"),
   about: async ({ harness }) => harness.goto("/about"),
@@ -100,12 +110,12 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   "reset-password-invalid": async ({ harness }) => harness.goto("/reset-password"),
   expenses: async ({ page, openParty }) => {
     await openParty();
-    await expect(page.getByText("Cabin groceries").first()).toBeVisible();
+    await expect(activeScreen(page).getByText("Cabin groceries")).toBeVisible();
   },
   "party-menu": async ({ page, openParty }) => {
     await openParty();
-    await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(page.getByRole("menu")).toBeVisible();
+    await activeScreen(page).getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(activeMenu(page)).toBeVisible();
   },
   balances: async ({ openParty }) => openParty("balances"),
   stats: async ({ harness, partyPath }) => harness.goto(`${partyPath}/stats`),
@@ -121,7 +131,7 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
     harness.goto(`${partyPath}/settings/expense-templates`),
   "template-editor": async ({ page, harness, partyPath }) => {
     await harness.goto(`${partyPath}/settings/expense-templates/new`);
-    await expect(page.getByRole("heading", { name: "New template" })).toBeVisible();
+    await expect(activeScreen(page).getByRole("heading", { name: "New template" })).toBeVisible();
   },
   share: async ({ harness, partyPath }) => harness.goto(`${partyPath}/share`),
   who: async ({ harness, partyPath }) => harness.goto(`${partyPath}/who`),
@@ -129,46 +139,48 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   "expense-detail": openExpenseDetail,
   "expense-detail-menu": async (context) => {
     await openExpenseDetail(context);
-    await context.page.getByRole("button", { name: "Menu", exact: true }).click();
-    await expect(context.page.getByRole("menu")).toBeVisible();
+    await activeScreen(context.page).getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(activeMenu(context.page)).toBeVisible();
   },
   "expense-delete-dialog": async (context) => {
     await openExpenseDetail(context);
-    await context.page.getByRole("button", { name: "Menu", exact: true }).click();
-    await context.page.getByRole("menuitem", { name: "Delete" }).click();
-    await expect(context.page.getByRole("dialog")).toBeVisible();
+    await new ExpenseDetailPage(context.page).openDeleteConfirmation();
+    await expect(context.page.getByRole("dialog", { name: "Menu", exact: true })).toBeHidden();
   },
   "expense-form": openExpenseForm,
   "expense-form-filled": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByLabel("Title").fill("Pizza night");
-    await context.page.getByText("Include all").click();
+    await activeScreen(context.page).getByLabel("Title").fill("Pizza night");
+    await activeScreen(context.page).getByText("Include all").click();
   },
   "expense-form-validation": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByRole("button", { name: "Save" }).click();
-    await expect(context.page.getByText("Title is required")).toBeVisible();
+    await activeScreen(context.page).getByRole("button", { name: "Save" }).click();
+    await expect(activeScreen(context.page).getByText("Title is required")).toBeVisible();
   },
   "expense-form-calculator": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByLabel("Amount", { exact: true }).click();
-    await expect(context.page.getByRole("application", { name: "Calculator" })).toBeVisible();
+    await activeScreen(context.page).getByLabel("Amount", { exact: true }).click();
+    await expect(activeOverlay(context.page, "application", "Calculator")).toBeVisible();
   },
   "expense-form-select": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByRole("button", { name: /Currency/ }).click();
-    await expect(context.page.getByRole("listbox")).toBeVisible();
+    await activeScreen(context.page)
+      .getByRole("button", { name: /Currency/ })
+      .click();
+    await expect(activeOverlay(context.page, "listbox")).toBeVisible();
   },
   "expense-form-date-picker": async (context) => {
     await openExpenseForm(context);
-    await context.page.getByRole("button", { name: "Calendar" }).click();
-    await expect(context.page.getByRole("dialog")).toBeVisible();
+    await activeScreen(context.page).getByRole("button", { name: "Calendar" }).click();
+    await expect(activeDialog(context.page)).toBeVisible();
   },
   "expense-edit": async (context) => {
     await openExpenseDetail(context);
-    await context.page.getByRole("button", { name: "Menu", exact: true }).click();
-    await context.page.getByRole("menuitem", { name: "Edit" }).click();
-    await context.page.waitForURL(/\/edit/);
+    await new ExpenseDetailPage(context.page).openEdit();
+    await waitForNavigationComplete(context.page, /\/edit(?:[?#]|$)/, {
+      ready: activeScreen(context.page).getByLabel("Title"),
+    });
   },
 };
 
@@ -178,6 +190,8 @@ async function scrollMainScroller(page: Page) {
     const scrollers = [document.scrollingElement, ...document.querySelectorAll("*")].filter(
       (element): element is Element =>
         element !== null &&
+        !element.closest("[inert]") &&
+        element.checkVisibility({ visibilityProperty: true }) &&
         element.clientHeight > 300 &&
         element.scrollHeight - element.clientHeight > 40 &&
         (element === document.scrollingElement ||
@@ -251,21 +265,17 @@ for (const mode of reviewModes) {
         for (let shot = 1; shot <= shots; shot++) {
           if (shot > 1 && !(await scrollMainScroller(page))) break;
 
-          await page.evaluate(() => document.fonts.ready);
-          await page.waitForTimeout(500);
-          await page.screenshot({
-            path: path.join(outputDir, mode, reviewShotFileName(screen.id, shot)),
-            animations: "disabled",
-            caret: "hide",
-          });
+          const image = await stableScreenshot(page, "viewport");
+          await mkdir(path.join(outputDir, mode), { recursive: true });
+          const output = path.join(outputDir, mode, reviewShotFileName(screen.id, shot));
+          await writeFile(output, image);
           captured = shot;
         }
 
         // A page that got shorter must not keep its old scrolled screenshots.
         for (let shot = captured + 1; shot <= maxScrollShots; shot++) {
-          await rm(path.join(outputDir, mode, reviewShotFileName(screen.id, shot)), {
-            force: true,
-          });
+          const output = path.join(outputDir, mode, reviewShotFileName(screen.id, shot));
+          await rm(output, { force: true });
         }
       });
     }

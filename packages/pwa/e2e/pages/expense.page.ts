@@ -1,4 +1,5 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { waitForNavigationComplete } from "../harness/activeScreen";
 
 export class ExpensePage {
   readonly page: Page;
@@ -8,7 +9,8 @@ export class ExpensePage {
   }
 
   async expectLoaded(expenseName: string) {
-    await expect(this.page).toHaveURL(/\/party\/[^/]+\/expense\/[^/]+(?:\?.*)?$/);
-    await expect(this.page.getByRole("heading", { name: expenseName })).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/party\/[^/]+\/expense\/[^/]+(?:\?.*)?$/, {
+      heading: expenseName,
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 
 export class TransferDebtPage {
   readonly page: Page;
@@ -9,27 +10,25 @@ export class TransferDebtPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.partyStep = page.getByRole("region", {
+    const screen = activeScreen(page);
+    this.partyStep = screen.getByRole("region", {
       name: "Choose a destination party",
     });
-    this.participantStep = page.getByRole("region", {
+    this.participantStep = screen.getByRole("region", {
       name: "Choose who receives it",
     });
-    this.confirmationStep = page.getByRole("region", {
+    this.confirmationStep = screen.getByRole("region", {
       name: "Confirm transfer",
     });
-    this.confirmTransferButton = page.getByRole("button", {
+    this.confirmTransferButton = screen.getByRole("button", {
       name: "Confirm transfer",
     });
   }
 
   async expectLoaded() {
-    await expect(this.page).toHaveURL(/\/party\/[^/]+\/transfer-debt\?.+/);
-    await expect(
-      this.page.getByRole("heading", {
-        name: /^(Confirm transfer|Transfer debt)$/,
-      }),
-    ).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/party\/[^/]+\/transfer-debt\?.+/, {
+      heading: /^(Confirm transfer|Transfer debt)$/,
+    });
   }
 
   async expectSearchParams(params: { amount: string; fromId: string; toId: string }) {
@@ -49,14 +48,14 @@ export class TransferDebtPage {
   async expectParticipantStep() {
     await expect(this.participantStep).toBeVisible();
     await expect(this.partyStep).toBeHidden();
-    await expect(this.page.getByText("Choose who receives it")).toBeVisible();
+    await expect(activeScreen(this.page).getByText("Choose who receives it")).toBeVisible();
   }
 
   async expectConfirmationStep() {
     await expect(this.confirmationStep).toBeVisible();
     await expect(this.partyStep).toBeHidden();
     await expect(this.participantStep).toBeHidden();
-    await expect(this.page.getByText("Moved to")).toBeVisible();
+    await expect(activeScreen(this.page).getByText("Moved to")).toBeVisible();
   }
 
   async expectRecommendedParticipant(participantName: string) {
