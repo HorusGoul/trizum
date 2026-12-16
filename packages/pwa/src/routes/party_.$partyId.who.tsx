@@ -1,3 +1,4 @@
+import { showPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
 import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
@@ -349,9 +350,9 @@ function Who() {
         const participantName = joined.name;
 
         if (joined.status === "joined") {
-          toast.success(t({ message: `Welcome to the party, ${participantName}!` }));
+          showPartyEntryToast(t({ message: `Welcome to the party, ${participantName}!` }));
         } else {
-          toast.success(t({ message: `You're already in this party as ${participantName}` }));
+          showPartyEntryToast(t({ message: `You're already in this party as ${participantName}` }));
         }
       });
     } finally {
@@ -394,11 +395,11 @@ function Who() {
       const participantName = selected.name;
 
       if (selected.status === "joined") {
-        toast.success(t({ message: `Welcome to the party, ${participantName}!` }));
+        showPartyEntryToast(t({ message: `Welcome to the party, ${participantName}!` }));
       } else if (selected.status === "already-member") {
-        toast.success(t({ message: `You're already in this party as ${participantName}` }));
+        showPartyEntryToast(t({ message: `You're already in this party as ${participantName}` }));
       } else {
-        toast.success(t`You're now ${participantName} in this party`);
+        showPartyEntryToast(t`You're now ${participantName} in this party`);
       }
     });
   }
@@ -867,7 +868,7 @@ function PerspectiveSwitcher({
 
   function view() {
     setViewingParticipant(selected.id);
-    toast.success(t`Viewing as ${name}`);
+    showPartyEntryToast(t`Viewing as ${name}`);
     void leave();
   }
 

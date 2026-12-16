@@ -3,85 +3,103 @@ import { expect, test } from "./harness/trizum.fixture";
 
 test.use({ viewport: { width: 320, height: 568 } });
 
-test("sharing shows the party and edit access before anyone scans or shares", async ({
-  harness,
-  page,
-}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", { value: undefined });
-  });
+test.describe("party sharing", () => {
+  test.use({ hasTouch: true });
 
-  const fixture = createPartyFixture();
-  await harness.joinSeededParty({ fixture, participantName: defaultParticipants.alex.name });
-
-  const partyUrl = page.url();
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Share party" }).click();
-
-  const sheet = page.getByRole("dialog", { name: "Share party" });
-  await expect(sheet).toBeVisible();
-  await expect(page).toHaveURL(partyUrl);
-
-  const notice =
-    "Anyone with the QR code or link can view and edit this party. Share only with your group.";
-
-  const qr = sheet.getByRole("figure", { name: "Invite QR code" });
-  const action = sheet.getByRole("button", { name: "Copy party link" });
-
-  await expect(sheet.getByRole("button", { name: "Share party" })).toHaveCount(0);
-
-  await expect(
-    sheet.getByRole("heading", {
-      name: `${fixture.party.symbol} ${fixture.party.name}`,
-      exact: true,
-    }),
-  ).toBeInViewport({ ratio: 1 });
-  await expect(sheet.getByText(notice)).toBeInViewport({ ratio: 1 });
-  await expect(qr).toBeInViewport({ ratio: 1 });
-  await expect(qr).toHaveAccessibleDescription(notice);
-  await expect(action).toBeInViewport({ ratio: 1 });
-  await expect(action).toHaveAccessibleDescription(notice);
-
-  await expect(action).toBeEnabled();
-  await page.goBack();
-  await expect(sheet).toBeHidden();
-  await expect(page).toHaveURL(partyUrl);
-  await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
-});
-
-test("native sharing and copying use the same party invite", async ({ harness, page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "share", {
-      value: async ({ url }: ShareData) => sessionStorage.setItem("shared", url ?? ""),
+  test("sharing shows the party and edit access before anyone scans or shares", async ({
+    harness,
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (url: string) => sessionStorage.setItem("copied", url) },
+      });
     });
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (url: string) => sessionStorage.setItem("copied", url) },
+
+    const fixture = createPartyFixture();
+
+    const { partyId } = await harness.joinSeededParty({
+      fixture,
+      participantName: defaultParticipants.alex.name,
     });
+
+    await expect(page.getByText("Welcome to the party, Alex!")).toBeVisible();
+
+    const partyUrl = page.url();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Share party" }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Share party" });
+    await expect(sheet).toBeVisible();
+    await expect(page).toHaveURL(partyUrl);
+
+    const notice =
+      "Anyone with the QR code or link can view and edit this party. Share only with your group.";
+
+    const qr = sheet.getByRole("figure", { name: "Invite QR code" });
+    const action = sheet.getByRole("button", { name: "Copy party link" });
+
+    await expect(sheet.getByRole("button", { name: "Share party" })).toHaveCount(0);
+
+    await expect(
+      sheet.getByRole("heading", {
+        name: `${fixture.party.symbol} ${fixture.party.name}`,
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByText(notice)).toBeInViewport({ ratio: 1 });
+    await expect(qr).toBeInViewport({ ratio: 1 });
+    await expect(qr).toHaveAccessibleDescription(notice);
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await expect(action).toHaveAccessibleDescription(notice);
+
+    await action.tap({ force: true });
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("copied")))
+      .toContain(`/party/${partyId}?lang=`);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(partyUrl);
+    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
   });
 
-  const { partyId } = await harness.seedJoinedParty({
-    fixture: createPartyFixture(),
-    memberParticipantId: defaultParticipants.alex.id,
+  test("native sharing and copying use the same party invite", async ({ harness, page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", {
+        value: async ({ url }: ShareData) => sessionStorage.setItem("shared", url ?? ""),
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (url: string) => sessionStorage.setItem("copied", url) },
+      });
+    });
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.alex.id,
+    });
+
+    await harness.gotoParty(partyId);
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Share party" }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Share party" });
+    const share = sheet.getByRole("button", { name: "Share party" });
+    const copy = sheet.getByRole("button", { name: "Copy party link" });
+
+    await expect(share).toBeInViewport({ ratio: 1 });
+    await expect(copy).toBeInViewport({ ratio: 1 });
+    await share.click();
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("shared")))
+      .toContain(`/party/${partyId}?lang=`);
+    await expect(page.getByText("Party shared!")).toBeVisible();
+    // Hit the center immediately, without waiting for an overlay to disappear.
+    await copy.tap({ force: true });
+
+    const shared = await page.evaluate(() => sessionStorage.getItem("shared"));
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("copied"))).toBe(shared);
   });
-
-  await harness.gotoParty(partyId);
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Share party" }).click();
-
-  const sheet = page.getByRole("dialog", { name: "Share party" });
-  const share = sheet.getByRole("button", { name: "Share party" });
-  const copy = sheet.getByRole("button", { name: "Copy party link" });
-
-  await expect(share).toBeInViewport({ ratio: 1 });
-  await expect(copy).toBeInViewport({ ratio: 1 });
-  await share.click();
-  await expect
-    .poll(() => page.evaluate(() => sessionStorage.getItem("shared")))
-    .toContain(`/party/${partyId}?lang=`);
-  await copy.click();
-
-  const shared = await page.evaluate(() => sessionStorage.getItem("shared"));
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("copied"))).toBe(shared);
 });
 
 test("leaving opens a confirmation with focus on Cancel and keeps access after cancellation", async ({

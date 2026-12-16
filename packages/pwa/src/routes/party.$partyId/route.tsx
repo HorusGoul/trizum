@@ -1,3 +1,4 @@
+import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { Button } from "@trizum/ui/Button";
 import { RowLink } from "@trizum/ui/RowLink";
 import { parentAt } from "#src/lib/routeParents.ts";
@@ -320,7 +321,12 @@ function PartyById() {
                 </div>
               </MenuItem>
 
-              <MenuItem onAction={() => setIsShareSheetOpen(true)}>
+              <MenuItem
+                onAction={() => {
+                  dismissPartyEntryToast();
+                  setIsShareSheetOpen(true);
+                }}
+              >
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
                 <span className="h-3.5 leading-none">
                   <Trans>Share party</Trans>

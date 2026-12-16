@@ -60,14 +60,14 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
       url: shareUrl,
     });
 
-    toast.success(t`Party shared!`);
+    toast.success(t`Party shared!`, { position: "top-center" });
   }
 
   async function onCopyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       trackEvent("party_link_copied");
-      toast.success(t`Party link copied to clipboard!`);
+      toast.success(t`Party link copied to clipboard!`, { position: "top-center" });
     } catch {
       prompt(t`Failed to copy party link to clipboard, please copy it manually`, shareUrl);
     }
