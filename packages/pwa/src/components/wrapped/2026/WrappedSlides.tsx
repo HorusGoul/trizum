@@ -24,7 +24,6 @@ import {
   DottedRow,
   DottedRule,
   Drop,
-  Eyebrow,
   ExpensePosterWall,
   ExpenseEditorialIndex,
   ExpenseVerticalColumns,
@@ -2543,13 +2542,12 @@ export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideP
       </PosterLayer>
 
       <SlideFrame className="items-center pb-[5.25rem]">
-        <div className="flex w-full flex-col items-center pt-3 text-center">
-          <Eyebrow color={card.palette.eyebrow}>{card.eyebrow}</Eyebrow>
+        <div className="flex w-full flex-col items-center pt-4 text-center">
           <PosterHeadline
             palette={card.palette}
             size="text-[min(12.2cqw,6.8cqh)]"
             maxLines={2}
-            className="mt-2 max-w-[96%] text-center"
+            className="max-w-[96%] text-center"
           >
             {card.headline}
           </PosterHeadline>
