@@ -189,22 +189,14 @@ describe("joinPartyAsNewParticipant", () => {
     expect(reloadedList.username).toBe("Dani");
   });
 
-  test("reuses the flushed participant when retrying after a failed profile flush", async () => {
+  test("reuses the flushed participant and keeps peer edits when retrying a failed profile flush", async ({
+    onTestFinished,
+  }) => {
     const party = await createCreatorOnlyParty();
     const partyHandle: DocHandle<Party> = await repo.find<Party>(party.partyId);
     const partyListHandle = createPartyList(repo);
     const pendingJoinRef: PendingPartyJoinRef = { current: null };
-    const originalFlush = repo.flush.bind(repo);
-    let failOnce = true;
-
-    const flushSpy = vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
-      if (failOnce && docIds?.includes(partyListHandle.documentId)) {
-        failOnce = false;
-        throw new Error("Simulated storage error");
-      }
-
-      await originalFlush(docIds);
-    });
+    const flushSpy = failFlushOnce(partyListHandle.documentId);
 
     await expect(
       joinPartyAsNewParticipant({
@@ -216,16 +208,28 @@ describe("joinPartyAsNewParticipant", () => {
       }),
     ).rejects.toThrow("Simulated storage error");
 
-    const firstParticipantId = pendingJoinRef.current?.participantId;
+    const firstParticipantId = pendingJoinRef.current!.participantId;
 
     expect(firstParticipantId).toBeTruthy();
     expect(analytics.trackEvent).not.toHaveBeenCalled();
+
+    const peer = new Repo({ storage: storage.snapshot(), network: [] });
+    onTestFinished(() => peer.shutdown());
+    const peerParty = await peer.find<Party>(party.partyId);
+
+    const helpers = createPartyHelperFactory({ recalculateBalances: async () => true })(
+      peer,
+      peerParty,
+    );
+
+    helpers.setParticipantDetails(firstParticipantId, { paymentMethods: { venmo: "dani" } });
+    partyHandle.merge(peerParty);
 
     const joined = await joinPartyAsNewParticipant({
       repo,
       partyHandle,
       partyListHandle,
-      name: "Dani",
+      name: "Daniela",
       pendingJoinRef,
     });
 
@@ -235,6 +239,16 @@ describe("joinPartyAsNewParticipant", () => {
     expect(pendingJoinRef.current).toBeNull();
     expect(Object.keys(partyHandle.doc().participants)).toHaveLength(2);
     expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_joined");
+
+    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
+    onTestFinished(() => reopened.shutdown());
+    const reloadedParty = (await reopened.find<Party>(party.partyId)).doc();
+    const reloadedList = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
+    expect(reloadedList.participantInParties[party.partyId]).toBe(firstParticipantId);
+    expect(reloadedParty.participants[firstParticipantId]).toMatchObject({
+      name: "Daniela",
+      paymentMethods: { venmo: "dani" },
+    });
   });
 
   test("keeps an existing profile name and copies payment methods detached", async () => {
