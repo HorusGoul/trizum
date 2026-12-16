@@ -1,3 +1,4 @@
+import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { Button } from "@trizum/ui/Button";
 import { RowLink } from "@trizum/ui/RowLink";
 import { parentAt } from "#src/lib/routeParents.ts";
@@ -29,6 +30,7 @@ import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
 import { PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
 import { Balances } from "./-components/Balances.js";
+import { SharePartySheet } from "./-components/SharePartySheet.tsx";
 import { LeavePartyDialog } from "./-components/LeavePartyDialog.tsx";
 import { ExpenseLog } from "./-components/ExpenseLog.js";
 
@@ -76,6 +78,7 @@ function PartyById() {
   );
 
   const { removeParty } = usePartyList();
+  const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -146,6 +149,7 @@ function PartyById() {
     return <span>404 bruv</span>;
   }
 
+  const partyTitle = [party.symbol, party.name].filter(Boolean).join(" ");
   const participantName = viewingParticipant.name;
   const myName = participant.name;
 
@@ -166,9 +170,7 @@ function PartyById() {
     <div className="flex h-full max-h-full flex-col">
       <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
         <BackButton />
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          {[party.symbol, party.name].filter((v) => !!v).join(" ")}
-        </h1>
+        <h1 className="max-h-12 truncate px-4 text-xl font-medium">{partyTitle}</h1>
         <div className="flex-1" />
         {selectedTab === "balances" ? (
           <MenuTrigger>
@@ -345,9 +347,9 @@ function PartyById() {
               </MenuItem>
 
               <MenuItem
-                href={{
-                  to: "/party/$partyId/share",
-                  params: { partyId },
+                onAction={() => {
+                  dismissPartyEntryToast();
+                  setIsShareSheetOpen(true);
                 }}
               >
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
@@ -378,6 +380,14 @@ function PartyById() {
           </Popover>
         </MenuTrigger>
       </div>
+
+      <SharePartySheet
+        partyId={partyId}
+        partyName={party.name}
+        partyTitle={partyTitle}
+        isOpen={isShareSheetOpen}
+        onOpenChange={setIsShareSheetOpen}
+      />
 
       <LeavePartyDialog
         party={party}

@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # Pushes supersede pushes. A rerun can only replace a pending retry of the same revision.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.run_attempt == 1 && 'push' || github.event.pull_request.head.sha }}
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
 
 # `export-flags` runs the PR's code with no Cloudflare secret and uploads only
 # a JSON file; flagship-preview-sync.yml, which GitHub always runs from main,
@@ -25,10 +26,104 @@ concurrency:
 # GitHub Environments (not repository/org secrets) and keeping preview/shared
 # tokens free of Flagship write access. See packages/pwa/docs/cloudflare.md.
 jobs:
+  app-selection:
+    name: Select affected preview jobs
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'mergify/merge-queue/')
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      preview: ${{ steps.detect.outputs.preview }}
+    steps:
+      - &check-preview-head
+        name: Check that the preview revision is current
+        id: revision
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          live_head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq 'select(.state == "open") | .head.sha')
+          if [[ "$live_head" == "$EVENT_HEAD" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.revision.outputs.current == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: steps.revision.outputs.current == 'true'
+        with:
+          node-version-file: ".node-version"
+      - name: Detect affected apps
+        id: detect
+        if: steps.revision.outputs.current == 'true'
+        shell: bash
+        run: |
+          if [ -f tools/ci/app-selection.mts ]; then
+            node tools/ci/app-selection.mts
+          else
+            # The merge ref can have this workflow before the PR head has the selector.
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  outdated-preview:
+    name: Retire stale preview link
+    # Serialize writers across pushes and retries without dropping a pending deployment.
+    concurrency: &preview-writer
+      group: preview-writer-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    needs: [app-selection]
+    if: >-
+      github.event.action != 'opened' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'mergify/merge-queue/') &&
+      needs.app-selection.outputs.preview == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - *check-preview-head
+
+      - name: Mark an existing preview outdated
+        if: steps.revision.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          comment_id="$(
+            gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --paginate |
+              jq -r '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- trizum-pwa-preview -->"))) | .id' |
+              tail -n 1
+          )"
+
+          if [ -n "$comment_id" ]; then
+            body=$'<!-- trizum-pwa-preview -->\nThe previous PWA preview is outdated. The current changes do not need a preview.'
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment_id" -f body="$body" >/dev/null
+          fi
+
   export-flags:
     name: Export the PR's Flagship flags
     runs-on: ubuntu-latest
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    needs: [app-selection]
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'mergify/merge-queue/') &&
+      needs.app-selection.outputs.preview == 'true'
     timeout-minutes: 10
     permissions:
       contents: read
@@ -71,8 +166,13 @@ jobs:
 
   preview:
     name: Deploy Preview
+    concurrency: *preview-writer
     runs-on: ubuntu-latest
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    needs: [app-selection]
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'mergify/merge-queue/') &&
+      needs.app-selection.outputs.preview == 'true'
     timeout-minutes: 15
     permissions:
       contents: read
@@ -95,6 +195,8 @@ jobs:
           VITE_APP_AUTH_URL: ""
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+      - *check-preview-head
+
       # CLOUDFLARE_PREVIEW_API_TOKEN, when set, is a deploy-only token that this
       # workflow passes to Wrangler. Whenever it is unset, this step falls back
       # to CLOUDFLARE_API_TOKEN even if CLOUDFLARE_FLAGSHIP_API_TOKEN exists.
@@ -102,6 +204,7 @@ jobs:
       # write token in protected GitHub Environments rather than repo/org secrets.
       - name: Deploy PWA preview to Cloudflare
         id: deploy
+        if: steps.revision.outputs.current == 'true'
         uses: cloudflare/wrangler-action@v4
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -120,6 +223,7 @@ jobs:
           workingDirectory: packages/pwa
 
       - name: Comment preview URL
+        if: steps.revision.outputs.current == 'true'
         env:
           COMMAND_OUTPUT: ${{ steps.deploy.outputs.command-output }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
@@ -154,7 +258,7 @@ jobs:
 
           comment_id="$(
             gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --paginate |
-              jq -r '.[] | select(.user.type == "Bot" and (.body | contains("<!-- trizum-pwa-preview -->"))) | .id' |
+              jq -r '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- trizum-pwa-preview -->"))) | .id' |
               tail -n 1
           )"
 

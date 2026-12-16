@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   report:
-    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      !startsWith(github.event.workflow_run.head_branch, 'mergify/merge-queue/')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

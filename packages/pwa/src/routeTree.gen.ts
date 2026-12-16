@@ -29,7 +29,6 @@ import { Route as PartyPartyIdAddRouteImport } from './routes/party_.$partyId.ad
 import { Route as PartyPartyIdContinueRouteImport } from './routes/party_.$partyId.continue'
 import { Route as PartyPartyIdPayRouteRouteImport } from './routes/party_.$partyId.pay/route'
 import { Route as PartyPartyIdSettingsRouteRouteImport } from './routes/party_.$partyId.settings/route'
-import { Route as PartyPartyIdShareRouteImport } from './routes/party_.$partyId.share'
 import { Route as PartyPartyIdStatsRouteImport } from './routes/party_.$partyId.stats'
 import { Route as PartyPartyIdTimelineRouteImport } from './routes/party_.$partyId.timeline'
 import { Route as PartyPartyIdTransferDebtRouteRouteImport } from './routes/party_.$partyId.transfer-debt/route'
@@ -142,11 +141,6 @@ const PartyPartyIdSettingsRouteRoute = PartyPartyIdSettingsRouteRouteImport.upda
   path: '/party/$partyId/settings',
   getParentRoute: () => rootRouteImport
 } as any)
-const PartyPartyIdShareRoute = PartyPartyIdShareRouteImport.update({
-  id: '/party_/$partyId/share',
-  path: '/party/$partyId/share',
-  getParentRoute: () => rootRouteImport
-} as any)
 const PartyPartyIdStatsRoute = PartyPartyIdStatsRouteImport.update({
   id: '/party_/$partyId/stats',
   path: '/party/$partyId/stats',
@@ -228,7 +222,6 @@ export interface FileRoutesByFullPath {
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
   '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
   '/party/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
-  '/party/$partyId/share': typeof PartyPartyIdShareRoute
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party/$partyId/timeline': typeof PartyPartyIdTimelineRoute
   '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
@@ -261,7 +254,6 @@ export interface FileRoutesByTo {
   '/party/$partyId/add': typeof PartyPartyIdAddRoute
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
   '/party/$partyId/pay': typeof PartyPartyIdPayRouteRoute
-  '/party/$partyId/share': typeof PartyPartyIdShareRoute
   '/party/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party/$partyId/timeline': typeof PartyPartyIdTimelineRoute
   '/party/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
@@ -297,7 +289,6 @@ export interface FileRoutesById {
   '/party_/$partyId/continue': typeof PartyPartyIdContinueRoute
   '/party_/$partyId/pay': typeof PartyPartyIdPayRouteRoute
   '/party_/$partyId/settings': typeof PartyPartyIdSettingsRouteRouteWithChildren
-  '/party_/$partyId/share': typeof PartyPartyIdShareRoute
   '/party_/$partyId/stats': typeof PartyPartyIdStatsRoute
   '/party_/$partyId/timeline': typeof PartyPartyIdTimelineRoute
   '/party_/$partyId/transfer-debt': typeof PartyPartyIdTransferDebtRouteRoute
@@ -333,7 +324,6 @@ export interface FileRouteTypes {
     | '/party/$partyId/continue'
     | '/party/$partyId/pay'
     | '/party/$partyId/settings'
-    | '/party/$partyId/share'
     | '/party/$partyId/stats'
     | '/party/$partyId/timeline'
     | '/party/$partyId/transfer-debt'
@@ -366,7 +356,6 @@ export interface FileRouteTypes {
     | '/party/$partyId/add'
     | '/party/$partyId/continue'
     | '/party/$partyId/pay'
-    | '/party/$partyId/share'
     | '/party/$partyId/stats'
     | '/party/$partyId/timeline'
     | '/party/$partyId/transfer-debt'
@@ -401,7 +390,6 @@ export interface FileRouteTypes {
     | '/party_/$partyId/continue'
     | '/party_/$partyId/pay'
     | '/party_/$partyId/settings'
-    | '/party_/$partyId/share'
     | '/party_/$partyId/stats'
     | '/party_/$partyId/timeline'
     | '/party_/$partyId/transfer-debt'
@@ -435,7 +423,6 @@ export interface RootRouteChildren {
   PartyPartyIdContinueRoute: typeof PartyPartyIdContinueRoute
   PartyPartyIdPayRouteRoute: typeof PartyPartyIdPayRouteRoute
   PartyPartyIdSettingsRouteRoute: typeof PartyPartyIdSettingsRouteRouteWithChildren
-  PartyPartyIdShareRoute: typeof PartyPartyIdShareRoute
   PartyPartyIdStatsRoute: typeof PartyPartyIdStatsRoute
   PartyPartyIdTimelineRoute: typeof PartyPartyIdTimelineRoute
   PartyPartyIdTransferDebtRouteRoute: typeof PartyPartyIdTransferDebtRouteRoute
@@ -494,7 +481,6 @@ const rootRouteChildren: RootRouteChildren = {
   PartyPartyIdContinueRoute: PartyPartyIdContinueRoute,
   PartyPartyIdPayRouteRoute: PartyPartyIdPayRouteRoute,
   PartyPartyIdSettingsRouteRoute: PartyPartyIdSettingsRouteRouteWithChildren,
-  PartyPartyIdShareRoute: PartyPartyIdShareRoute,
   PartyPartyIdStatsRoute: PartyPartyIdStatsRoute,
   PartyPartyIdTimelineRoute: PartyPartyIdTimelineRoute,
   PartyPartyIdTransferDebtRouteRoute: PartyPartyIdTransferDebtRouteRoute,
@@ -647,13 +633,6 @@ declare module '@trizum/router' {
           path: '/party/$partyId/settings'
           fullPath: '/party/$partyId/settings'
           preLoaderRoute: typeof PartyPartyIdSettingsRouteRouteImport
-          parentRoute: typeof rootRouteImport
-        }
-    '/party_/$partyId/share': {
-          id: '/party_/$partyId/share'
-          path: '/party/$partyId/share'
-          fullPath: '/party/$partyId/share'
-          preLoaderRoute: typeof PartyPartyIdShareRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/party_/$partyId/stats': {

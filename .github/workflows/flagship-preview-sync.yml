@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
+      !startsWith(github.event.workflow_run.head_branch, 'mergify/merge-queue/') &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     # Shares the `flagship-sync` group with main's sync and production deploys,
@@ -40,6 +41,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - name: Check out main's Flagship sync
         uses: actions/checkout@v7
@@ -95,10 +97,29 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Recheck under the writer lock. An old successful run can still have
+      # a valid artifact after a newer preview changes a draft flag's type.
+      - name: Verify the exporting revision is still an open PR head
+        if: steps.trusted.outputs.available == 'true'
+        id: revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" --paginate \
+            -f state=open -f "head=$GITHUB_REPOSITORY_OWNER:$HEAD_BRANCH" |
+            jq -sr --arg repo "$GITHUB_REPOSITORY" --arg branch "$HEAD_BRANCH" --arg sha "$HEAD_SHA" '
+              any(.[][]; .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)
+              | "current=\(.)"' >> "$GITHUB_OUTPUT"
+
       # CLOUDFLARE_FLAGSHIP_API_TOKEN, when set, is a token that can write
       # Flagship but not deploy Workers.
       - name: Create new Cloudflare Flagship flags
-        if: steps.trusted.outputs.available == 'true'
+        if: steps.revision.outputs.current == 'true'
         shell: bash
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
