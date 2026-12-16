@@ -17,7 +17,7 @@ interface Control {
   bounds: Box;
   clips: Clip[];
   viewportY?: Axis;
-  focus?: { outline: number; shadow: string };
+  focus?: { outline: number; shadow: string; scale?: { x: number; y: number } };
 }
 
 interface Violation {
@@ -159,7 +159,10 @@ export function checkLayout(
       const clipped = checkAxis(label, bounds, constraints, edges, 0);
 
       if (clipped.length) violations.push(...clipped);
-      else if (ring) violations.push(...checkAxis(label, bounds, constraints, edges, ring));
+      else if (ring) {
+        const padding = ring * (focus?.scale?.[edges[0]] ?? 1);
+        violations.push(...checkAxis(label, bounds, constraints, edges, padding));
+      }
     }
   }
 
@@ -184,6 +187,17 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
       const { left, right, top, bottom } = element.getBoundingClientRect();
 
       return { left, right, top, bottom };
+    }
+
+    // Client and scroll metrics use layout pixels. The rendered border box
+    // includes axis-aligned scaling from the element and all its ancestors.
+    function viewportScale(element: Element, bounds: Box) {
+      if (!(element instanceof HTMLElement)) return { x: 1, y: 1 };
+
+      return {
+        x: element.offsetWidth ? (bounds.right - bounds.left) / element.offsetWidth : 1,
+        y: element.offsetHeight ? (bounds.bottom - bounds.top) / element.offsetHeight : 1,
+      };
     }
 
     function label(element: Element) {
@@ -233,6 +247,8 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
       if (paint || style.contain.includes("layout")) return true;
 
       const changes = style.willChange.split(/,\s*/);
+
+      if (changes.includes("contain")) return true;
 
       return fixedContainerProperties.some((property) => {
         const value = style.getPropertyValue(property);
@@ -286,7 +302,9 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
         ancestor = ancestor.parentElement
       ) {
         const style = getComputedStyle(ancestor);
-        const paint = /\b(paint|strict|content)\b/.test(style.contain);
+
+        const paint =
+          style.contentVisibility === "auto" || /\b(paint|strict|content)\b/.test(style.contain);
 
         // A fixed subtree escapes clips until it reaches its containing block.
         if (fixed && !containsFixed(style, paint)) continue;
@@ -305,26 +323,27 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
         const rect = ancestor.getBoundingClientRect();
 
         if (rect.width <= 1 && rect.height <= 1) continue candidatesLoop;
-        const left = rect.left + ancestor.clientLeft;
-        const top = rect.top + ancestor.clientTop;
+        const { x, y } = viewportScale(ancestor, rect);
+        const left = rect.left + ancestor.clientLeft * x;
+        const top = rect.top + ancestor.clientTop * y;
         clips.push({
           name: label(ancestor),
           bounds: {
             left,
             top,
-            right: left + ancestor.clientWidth,
-            bottom: top + ancestor.clientHeight,
+            right: left + ancestor.clientWidth * x,
+            bottom: top + ancestor.clientHeight * y,
           },
           x: travel(
             overflowX,
-            ancestor.scrollLeft,
-            ancestor.scrollWidth - ancestor.clientWidth,
+            ancestor.scrollLeft * x,
+            (ancestor.scrollWidth - ancestor.clientWidth) * x,
             style.direction === "rtl",
           ),
           y: travel(
             overflowY,
-            ancestor.scrollTop,
-            ancestor.scrollHeight - ancestor.clientHeight,
+            ancestor.scrollTop * y,
+            (ancestor.scrollHeight - ancestor.clientHeight) * y,
             style.flexDirection === "column-reverse",
           ),
         });
@@ -345,6 +364,7 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
         const width = Number.parseFloat(style.outlineWidth);
 
         control.focus = {
+          scale: viewportScale(element, bounds),
           outline:
             width && style.outlineStyle !== "none" && style.outlineColor !== "rgba(0, 0, 0, 0)"
               ? width + Number.parseFloat(style.outlineOffset)

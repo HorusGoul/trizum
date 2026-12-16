@@ -168,51 +168,107 @@ test("distinguishes fixed and nested clips from reachable controls without scrol
 });
 
 test("fixed controls respect their containing block and paint clips", async ({ page }) => {
-  const clipped = [
+  const styles = [
     "transform: translateX(0px)",
     "translate: 0px",
     "scale: 1",
     "rotate: 0deg",
     "will-change: transform",
     "will-change: opacity, transform",
+    "will-change: contain",
     "backdrop-filter: blur(2px)",
     "contain: layout",
   ].map((style) => `${style}; overflow: clip`);
 
-  clipped.push("contain: paint", "contain: strict", "contain: content");
+  styles.push("contain: paint", "contain: strict", "contain: content", "content-visibility: auto");
 
-  const styles = [...clipped, "contain: layout"];
+  const clipped = [
+    ...styles.map((style) => ({ style, pixels: 14 })),
+    { style: "scale: 0.8; overflow: clip", pixels: 11.2 },
+    { style: "scale: 1.2; overflow: clip", pixels: 16.8 },
+  ];
+
+  const cases = [
+    ...clipped,
+    { style: "contain: layout", pixels: 0 },
+    { style: "will-change: contain", pixels: 0 },
+  ];
+
   await page.setContent(`<!doctype html>
     <style>
-      main { display: grid; grid-template-columns: repeat(3, 200px); gap: 24px }
+      main { display: grid; grid-template-columns: repeat(4, 200px); gap: 40px; margin: 24px }
       section { height: 100px }
       button { position: fixed; width: 80px; height: 32px; bottom: 0; left: 0 }
       button + button { left: 100px; bottom: -14px }
     </style>
     <main data-stack-screen="1:flow">
-      ${styles
+      ${cases
         .map(
-          (style) => `<section style="${style}">
+          ({ style }) => `<section style="${style}">
         <button>Inside</button><button aria-label="${style}">Outside</button>
       </section>`,
         )
         .join("")}
     </main>`);
 
-  // Hit-test inside the last 14px independently of the inspector's geometry.
-  const reachable = await page.getByRole("button").evaluateAll((buttons) =>
-    buttons.map((button) => {
-      const { left, bottom } = button.getBoundingClientRect();
+  // Hit-test the lower edge independently of the inspector's geometry.
+  const reachable = () =>
+    page.getByRole("button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { left, width, bottom } = button.getBoundingClientRect();
 
-      return document.elementFromPoint(left + 40, bottom - 7) === button;
-    }),
-  );
+        return document.elementFromPoint(left + width / 2, bottom - 7) === button;
+      }),
+    );
 
-  expect(reachable).toEqual(styles.flatMap((style) => [true, style === "contain: layout"]));
+  await expect.poll(reachable).toEqual(cases.flatMap(({ pixels }) => [true, pixels === 0]));
 
   const report = await inspectActiveScreenQa(page, "fixed-containing-blocks");
-  expect(report.controls).toBe(styles.length * 2);
+  expect(report.controls).toBe(cases.length * 2);
   expect(report.violations).toMatchObject(
-    clipped.map((label) => ({ kind: "control-clipped", label, edge: "bottom", pixels: 14 })),
+    clipped.map(({ style, pixels }) => ({
+      kind: "control-clipped",
+      label: style,
+      edge: "bottom",
+      pixels,
+    })),
   );
+});
+
+test("scaled scrollports measure travel, borders and focus in viewport pixels", async ({
+  page,
+}) => {
+  await page.setContent(`<!doctype html>
+    <style>
+      section { width: 210px; margin: 30px; transform: scale(1.2, 0.8); transform-origin: top left }
+      section:first-child { width: 145px; height: 90px; overflow: clip }
+      div { width: 200px; height: 100px; overflow: auto; scrollbar-width: none; border: 5px solid }
+      button { display: block; width: 80px; height: 32px; margin: 168px 0 0 320px }
+      button:focus { outline: 5px solid red }
+    </style>
+    <main data-stack-screen="1:flow">
+      <section><div><button>Masked</button></div></section>
+      <section><div><button>Reachable</button></div></section>
+    </main>`);
+  const button = page.getByRole("button", { name: "Reachable" });
+  await page.evaluate(() =>
+    document.querySelectorAll("div").forEach((panel) => panel.scrollTo(75, 50)),
+  );
+  const report = await inspectActiveScreenQa(page, "scaled-scroll");
+  expect(report.violations).toMatchObject([
+    { kind: "control-clipped", label: "Masked", edge: "right", pixels: 72 },
+    { kind: "control-clipped", label: "Masked", edge: "bottom", pixels: 12 },
+  ]);
+  await button.evaluate((element) => element.focus({ preventScroll: true }));
+  const focused = await inspectActiveScreenQa(page, "scaled-ring");
+  expect(focused.violations.filter(({ label }) => label === "Reachable")).toMatchObject([
+    { kind: "focus-ring-clipped", edge: "right", pixels: 6 },
+    { kind: "focus-ring-clipped", edge: "bottom", pixels: 4 },
+  ]);
+  expect(
+    await button.evaluate((element) => [
+      element.parentElement?.scrollLeft,
+      element.parentElement?.scrollTop,
+    ]),
+  ).toEqual([75, 50]);
 });
