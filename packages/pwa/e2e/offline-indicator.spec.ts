@@ -106,10 +106,34 @@ test("shows the Spanish status above account controls with a native top inset", 
   const bottom = await indicator.evaluate((element) => element.getBoundingClientRect().bottom);
   await expectCenteredMessage(indicator, 44);
   await expect.poll(closeTop).toBeGreaterThanOrEqual(bottom);
+  const singleLineTop = await closeTop();
   await testInfo.attach("Cuenta sin conexión", {
     body: await page.screenshot({ animations: "disabled", scale: "css" }),
     contentType: "image/png",
   });
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectCenteredMessage(indicator, 44);
+
+  const wrapped = await indicator.evaluate((status) => {
+    const icon = status.querySelector("svg")!.getBoundingClientRect();
+    const banner = status.getBoundingClientRect();
+
+    return { bottom: banner.bottom, iconCenter: icon.top + icon.height / 2 };
+  });
+
+  // A second line adds one line of text, without repeating the row padding.
+  expect(wrapped.bottom - bottom).toBeCloseTo(16, 0);
+  expect(wrapped.iconCenter).toBeLessThan((44 + wrapped.bottom) / 2);
+  await expect.poll(closeTop).toBeGreaterThanOrEqual(wrapped.bottom);
+  await close.click({ trial: true });
+  await testInfo.attach("Wrapped offline status at 320 px", {
+    body: await page.screenshot({ animations: "disabled", scale: "css" }),
+    contentType: "image/png",
+  });
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect.poll(closeTop).toBe(singleLineTop);
   await context.setOffline(false);
   await expect(indicator).toBeHidden();
   await expect.poll(closeTop).toBe(initialTop);

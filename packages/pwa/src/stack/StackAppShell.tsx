@@ -39,18 +39,38 @@ export function StackAppShell({
   );
 }
 
+// Include the device inset and every line of text, even after a resize or locale change.
+function reserveOfflineInset(status: HTMLOutputElement | null) {
+  if (!status?.parentElement) return;
+
+  const root = status.parentElement;
+
+  const updateInset = () =>
+    root.style.setProperty("--offline-inset-top", `${status.getBoundingClientRect().height}px`);
+
+  const observer = new ResizeObserver(updateInset);
+  updateInset();
+  observer.observe(status);
+
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty("--offline-inset-top");
+  };
+}
+
 function OfflineIndicator() {
   const isOnline = useOnlineStatus();
 
   return (
     <output
+      ref={isOnline ? undefined : reserveOfflineInset}
       data-offline={!isOnline || undefined}
       data-react-aria-top-layer="true"
       className="pointer-events-none fixed inset-x-0 top-0 z-10"
     >
       {isOnline ? null : (
-        <span className="pt-safe px-safe-or-3 flex items-center justify-center gap-2 bg-neutral-900 text-center text-xs leading-(--offline-indicator-height) font-semibold tracking-tight text-white dark:bg-neutral-800 dark:text-neutral-50">
-          <Icon icon="lucide.wifi-off" className="size-4 shrink-0" />
+        <span className="pt-safe-offset-2 px-safe-or-3 block bg-neutral-900 pb-2 text-center text-xs leading-4 font-semibold tracking-tight text-balance text-white dark:bg-neutral-800 dark:text-neutral-50">
+          <Icon icon="lucide.wifi-off" className="me-2 inline-block size-4 align-middle" />
           <Trans>Offline. Your changes will sync when you reconnect.</Trans>
         </span>
       )}

@@ -50,15 +50,10 @@ body,
   width: 100%;
 }
 
-#root {
-  --device-inset-top: var(--safe-area-inset-top);
-  --offline-indicator-height: 2rem;
-}
-
 /* The status, screens and their portals are siblings. Keep the device inset
    on the status and reserve its height only inside the stack. */
 [data-offline] ~ :is([data-stack-screen], [data-stack-layer]) {
-  --safe-area-inset-top: calc(var(--device-inset-top) + var(--offline-indicator-height));
+  --safe-area-inset-top: var(--offline-inset-top);
 }
 
 /* The library's inline max-height uses env(), which misses the native inset. */
