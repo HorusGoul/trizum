@@ -309,8 +309,29 @@ jobs:
 
       - name: Build production and smoke-test images
         run: |
-          docker build --file packages/server/Dockerfile --target runtime --tag trizum-server-production .
-          docker build --file packages/server/Dockerfile --target runtime-local --tag trizum-server-smoke .
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+
+          build_image() {
+            local status=0
+            docker build "$@" 2>&1 | tee "$work/build.log" || status=$?
+            if (( status == 0 )) || [[ -d "$work/anonymous" ]]; then
+              return "$status"
+            fi
+
+            # Retry only rejected runner credentials for the two public Docker Hub images.
+            local token='https://auth\.docker\.io/token\?scope=repository%3A(docker%2Fdockerfile|library%2Fnode)%3Apull&service=registry\.docker\.io'
+            grep -Eq "failed to fetch oauth token: unexpected status from GET request to $token: 401 Unauthorized: incorrect username or password" \
+              "$work/build.log" || return "$status"
+            echo "::warning::Docker Hub rejected runner credentials. Retrying public pulls anonymously."
+            mkdir "$work/anonymous"
+            export DOCKER_CONFIG="$work/anonymous"
+            docker build "$@"
+          }
+
+          build_image --file packages/server/Dockerfile --target runtime --tag trizum-server-production .
+          build_image --file packages/server/Dockerfile --target runtime-local --tag trizum-server-smoke .
 
       - name: Check migrations and server health
         run: |
