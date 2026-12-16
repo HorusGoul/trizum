@@ -1,6 +1,8 @@
 import { expect, test } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
 
+test.use({ colorScheme: "dark" });
+
 test("keeps a remembered account after an offline reload and clears a revoked session on reconnect", async ({
   harness,
   page,
@@ -40,14 +42,17 @@ test("keeps a remembered account after an offline reload and clears a revoked se
   await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
   await page.getByRole("menuitem", { name: "Manage trizum cloud" }).click();
   await expect(page.getByText(user.email, { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText(
+  const accountNotice = page.getByRole("status").filter({ hasText: "Working offline" });
+  await expect(accountNotice).toHaveText(
     "Working offline. Your account will refresh when you reconnect.",
   );
+  // An unreachable account service alone does not mean the browser is offline.
+  await expect(page.getByText("Offline", { exact: true })).toBeHidden();
   await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeHidden();
 
   sessionState = "signed-out";
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
   await expect(page.getByText(user.email, { exact: true })).toBeHidden();
-  await expect(page.getByRole("status")).toBeHidden();
+  await expect(accountNotice).toBeHidden();
 });

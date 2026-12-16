@@ -1,7 +1,7 @@
 import { expect, test } from "./harness/trizum.fixture";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 
-test.use({ serviceWorkers: "allow" });
+test.use({ serviceWorkers: "allow", colorScheme: "dark" });
 
 test.skip(
   ({ browserName }) => browserName !== "chromium",
@@ -51,9 +51,15 @@ test("a real service worker preserves a synthetic party across offline reload an
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { name: fixture.party.name })).toBeVisible();
+    const indicator = page.getByRole("status").filter({ hasText: /^Offline$/ });
+    await expect(indicator).toBeVisible();
     await harness.goto(`/party/${partyId}?tab=balances`);
     await expect(page.getByRole("heading", { name: fixture.party.name })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath("offline-controlled-party.png") });
+    await expect(indicator).toBeVisible();
+    await testInfo.attach("Offline party after reload", {
+      body: await page.screenshot({ animations: "disabled", scale: "css" }),
+      contentType: "image/png",
+    });
     await testInfo.attach("service-worker-registration", {
       body: JSON.stringify(registration, null, 2),
       contentType: "application/json",
