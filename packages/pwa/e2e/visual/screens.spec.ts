@@ -255,6 +255,7 @@ for (const locale of ["en", "es"] as const) {
     for (const screen of screens) {
       test(`${screen} matches origin/main`, async ({
         page,
+        baseURL,
         browser,
         viewport,
         isMobile,
@@ -268,7 +269,10 @@ for (const locale of ["en", "es"] as const) {
 
         const referenceURL = process.env.PLAYWRIGHT_REFERENCE_URL;
 
-        if (!referenceURL) throw new Error("Missing reference URL");
+        if (!baseURL || !referenceURL) throw new Error("Missing candidate or reference URL");
+
+        if (new URL(baseURL).origin === new URL(referenceURL).origin)
+          throw new Error("Reference and candidate must have different origins.");
 
         const referenceContext = await browser.newContext({
           baseURL: referenceURL,
