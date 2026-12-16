@@ -111,7 +111,11 @@ test.describe("Home party management", () => {
 
       await recentPartyActionButton.click();
 
-      await expect(recentPartyActionButton).toBeVisible();
+      // The menu makes its trigger inert. Check that the expanded trigger
+      // remains visible behind it without trying to interact with the card.
+      await expect(
+        page.getByRole("button", { name: "Party actions Recent ski trip", expanded: true }),
+      ).toBeVisible();
       await expect(page.getByRole("menuitem", { name: "Archive party" })).toBeVisible();
 
       await page.keyboard.press("Escape");
@@ -179,6 +183,7 @@ test.describe("Home party management", () => {
     await test.step("a slow mouse click still opens the party", async () => {
       await partyLink.hover();
       await page.mouse.down();
+      // oxlint-disable-next-line trizum-e2e/screen-readiness -- Exercise the duration of a long press.
       await page.waitForTimeout(650);
       await page.mouse.up();
 
@@ -249,6 +254,7 @@ async function touchHold(target: Locator) {
   const touch = { pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
 
   await target.dispatchEvent("pointerdown", { ...touch, buttons: 1 });
+  // oxlint-disable-next-line trizum-e2e/screen-readiness -- Exercise the duration of a long press.
   await target.page().waitForTimeout(650);
   await target.dispatchEvent("pointerup", { ...touch, buttons: 0 });
 }

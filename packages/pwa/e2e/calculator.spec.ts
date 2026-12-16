@@ -369,6 +369,7 @@ test.describe("Expense calculator", () => {
       await expect(page).toHaveURL(/\/add\?calculator=amount$/);
       await expect(calculator.getByText("Amount", { exact: true })).toBeVisible();
 
+      // oxlint-disable-next-line trizum-e2e/screen-readiness -- Check that the dismissed or opened state survives the delayed focus events.
       await page.waitForTimeout(500);
       await expect(page).toHaveURL(/\/add\?calculator=amount$/);
       await expect(calculator).toBeVisible();
@@ -1090,6 +1091,7 @@ test.describe("Expense calculator", () => {
     await expect(amountField).not.toBeFocused();
     await expect(titleField).not.toBeFocused();
 
+    // oxlint-disable-next-line trizum-e2e/screen-readiness -- Check that the dismissed or opened state survives the delayed focus events.
     await page.waitForTimeout(1600);
     await expect(page).toHaveURL(/\/add$/);
     await expect(calculator).not.toBeVisible();
@@ -1222,6 +1224,7 @@ test.describe("Expense calculator", () => {
 
     await expect(calculator).not.toBeVisible();
     await expect(participantAmountField).not.toBeFocused();
+    // oxlint-disable-next-line trizum-e2e/screen-readiness -- Check that the dismissed or opened state survives the delayed focus events.
     await page.waitForTimeout(1600);
     await expect(page).toHaveURL(/\/add$/);
     await expect(calculator).not.toBeVisible();

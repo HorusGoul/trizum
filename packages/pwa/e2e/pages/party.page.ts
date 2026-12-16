@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeMenu, activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 
 export const balanceCalculationTimeout = 15_000;
 
@@ -23,38 +24,40 @@ export class PartyPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.addExpenseFab = page.getByRole("button", {
+    const screen = activeScreen(page);
+    this.addExpenseFab = screen.getByRole("button", {
       name: /Add an expense|Add or create/,
     });
-    this.balancesTab = page.getByRole("tab", { name: "Balances" });
-    this.expenseLogList = page.locator('[data-testid="expense-log-list"]');
-    this.balanceGuidanceHeading = page.getByRole("heading", {
+    this.balancesTab = screen.getByRole("tab", { name: "Balances" });
+    this.expenseLogList = screen.locator('[data-testid="expense-log-list"]');
+    this.balanceGuidanceHeading = screen.getByRole("heading", {
       name: "How should I balance?",
     });
-    this.debtFreeMessage = page.getByText("You're debt free!");
-    this.nobodyOwesYouMessage = page.getByText("Nobody owes you money!");
+    this.debtFreeMessage = screen.getByText("You're debt free!");
+    this.nobodyOwesYouMessage = screen.getByText("Nobody owes you money!");
   }
 
   heading(name: string | RegExp) {
-    return this.page.getByRole("heading", { name });
+    return activeScreen(this.page).getByRole("heading", { name });
   }
 
   expenseRow(title: string) {
-    return this.page.getByRole("link", {
+    return activeScreen(this.page).getByRole("link", {
       name: new RegExp(escapeRegExp(title)),
     });
   }
 
   async expectLoaded(partyId: string, partyName: string) {
-    await expect(this.page).toHaveURL(new RegExp(`/party/${partyId}(?:\\?.*)?$`));
-    await expect(this.heading(new RegExp(escapeRegExp(partyName)))).toBeVisible();
+    await waitForNavigationComplete(this.page, new RegExp(`/party/${partyId}(?:\\?.*)?$`), {
+      heading: new RegExp(escapeRegExp(partyName)),
+    });
     await expect(this.addExpenseFab).toBeVisible();
   }
 
   async openAddExpense() {
     await this.addExpenseFab.click();
 
-    const addExpenseMenuItem = this.page.getByRole("menuitem", {
+    const addExpenseMenuItem = activeMenu(this.page).getByRole("menuitem", {
       name: "Add an expense",
     });
 
@@ -114,7 +117,7 @@ export class PartyPage {
 
   async openBalances() {
     await this.balancesTab.click();
-    await expect(this.page).toHaveURL(/\/party\/[^?]+\?tab=balances(?:&.*)?$/);
+    await waitForNavigationComplete(this.page, /\/party\/[^?]+\?tab=balances(?:&.*)?$/);
   }
 
   async expectSettlementActionVisible(action: SettlementAction) {
@@ -178,7 +181,7 @@ export class PartyPage {
       timeout: balanceCalculationTimeout,
     });
     await expect(
-      this.page.getByRole("button", {
+      activeScreen(this.page).getByRole("button", {
         name: /^(Pay|Mark as paid|Transfer to another party)$/,
       }),
     ).toHaveCount(0, {
@@ -187,7 +190,9 @@ export class PartyPage {
   }
 
   private settlementActionCard(action: SettlementAction) {
-    return this.page
+    const screen = activeScreen(this.page);
+
+    return screen
       .getByTestId("balance-action-card")
       .filter({ hasText: action.fromLabel })
       .filter({ hasText: action.toLabel })
