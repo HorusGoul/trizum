@@ -72,6 +72,8 @@ void test("plugins, native bridges and dependency inputs select native validatio
     "packages/mobile/assets/splash.png",
     "packages/mobile/plugins/new-plugin.ts",
     "packages/pwa/src/stack/nativeBackGesture.ts",
+    "packages/pwa/src/routes/party.$partyId/-components/SharePartySheet.tsx",
+    "packages/pwa/src/lib/premium/premiumCommerce.ts",
     "packages/pwa/src/lib/advertising/adMobSdk.ts",
     "packages/pwa/package.json",
     "pnpm-lock.yaml",
