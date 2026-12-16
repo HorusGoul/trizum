@@ -2266,7 +2266,7 @@ function SplitFlapUnit({
                 className="pointer-events-none absolute inset-0"
                 style={{ backgroundColor: ink }}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0.24, 0] }}
+                animate={{ opacity: [0, 0.11, 0] }}
                 transition={{
                   duration: FLAP_FALL_DURATION + FLAP_LAND_DURATION,
                   times: [0, 0.45, 1],
@@ -2295,7 +2295,7 @@ function SplitFlapUnit({
                 className="pointer-events-none absolute inset-0"
                 style={{ backgroundColor: ink }}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.28 }}
+                animate={{ opacity: 0.13 }}
                 transition={{ duration: FLAP_FALL_DURATION, ease: FLAP_FALL_EASE }}
               />
             </m.div>
@@ -2324,7 +2324,7 @@ function SplitFlapUnit({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
                 style={{ backgroundColor: ink }}
-                initial={{ opacity: 0.3 }}
+                initial={{ opacity: 0.14 }}
                 animate={{ opacity: 0 }}
                 transition={{
                   duration: FLAP_LAND_DURATION,
@@ -2361,9 +2361,9 @@ function SplitFlapUnit({
           style={animateTick ? { transform: "translateZ(0)" } : undefined}
         >
           <span
-            className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2"
+            className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2"
             style={{
-              background: `linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.12) 34%, rgba(17,17,17,0.38) 46%, ${withAlpha(tileBg, 0.34)} 50%, rgba(17,17,17,0.28) 56%, rgba(17,17,17,0.09) 74%, rgba(17,17,17,0) 100%)`,
+              background: `linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.04) 28%, rgba(17,17,17,0.18) 45%, ${withAlpha(tileBg, 0.28)} 50%, rgba(17,17,17,0.14) 56%, rgba(17,17,17,0.03) 74%, rgba(17,17,17,0) 100%)`,
             }}
           />
           <span
