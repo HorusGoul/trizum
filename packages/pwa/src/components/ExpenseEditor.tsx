@@ -5,6 +5,7 @@ import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { BackButton } from "./BackButton";
 import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { useFilter } from "react-aria";
 import { IconButton } from "@trizum/ui/IconButton";
 import { useLingui } from "@lingui/react";
 import { validateExpenseTitle } from "#src/lib/validation.js";
@@ -60,6 +61,7 @@ import type { CurrencyCode } from "#src/lib/money.ts";
 import { ReceiptSuggestionsSheet } from "./ReceiptSuggestionsSheet";
 import { useReceiptSuggestions, type ReceiptImage } from "./useReceiptSuggestions";
 
+import { CalculatorValidationContext } from "./CalculatorValidationContext";
 import { CurrencyContext } from "./CurrencyContext";
 import {
   getExpenseEditorCurrencyAmount,
@@ -120,6 +122,7 @@ export function ExpenseEditor({
   const partyCurrency = party.currency;
   const saveInFlightRef = useRef(false);
   const savedValuesRef = useRef(defaultValues);
+  const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
 
   const unsortedParticipants = useExpenseParticipants({
@@ -213,9 +216,32 @@ export function ExpenseEditor({
   const photos = useStore(form.store, (state) => state.values.photos);
   const isDirty = useStore(form.store, (state) => state.isDirty);
 
+  const titleError = useStore(form.store, ({ fieldMeta }) =>
+    fieldMeta.name?.isTouched ? fieldMeta.name.errors.join(", ") : undefined,
+  );
+
+  const amountError = useStore(form.store, ({ fieldMeta }) =>
+    fieldMeta.amount?.isTouched ? fieldMeta.amount.errors.join(", ") : undefined,
+  );
+
   const validation = getExpenseEditorValidationResult(
     { amount: participantAmount, name, paidBy, shares, originalAmount, exchangeRate },
-    { isDirty, isPrefilled, mode },
+    {
+      isDirty,
+      isPrefilled,
+      mode,
+      fieldErrors: [
+        titleError,
+        !originalAmount && invalidCalculatorId !== "amount" ? amountError : undefined,
+        originalAmount &&
+        exchangeRate != null &&
+        exchangeRate <= 0 &&
+        invalidCalculatorId !== "exchangeRate"
+          ? t`Exchange rate must be greater than 0`
+          : undefined,
+        invalidCalculatorId ? t`Invalid calculation` : undefined,
+      ],
+    },
   );
 
   const isReceivingUpdatesRef = useRef(false);
@@ -335,7 +361,7 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (form.state.isSubmitting || saveInFlightRef.current) {
+          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) {
             return;
           }
 
@@ -343,32 +369,34 @@ export function ExpenseEditor({
         }}
         className="container mt-4 flex flex-col px-4"
       >
-        <CurrencyContext value={partyCurrency}>
-          <ExpenseDetailsFields
-            activeCalculatorId={activeCalculatorId}
-            createFieldFocusHandlers={createFieldFocusHandlers}
-            form={form}
-            onCloseCalculator={onCloseCalculator}
-            onOpenCalculator={onOpenCalculator}
-            onViewPhoto={onViewPhoto}
-            participants={participants}
-            photos={photos}
-            shouldAutoFocus={autoFocus}
-          />
-        </CurrencyContext>
-        <CurrencyContext value={currency}>
-          <ExpenseParticipantsSection
-            activeCalculatorId={activeCalculatorId}
-            amount={participantAmount}
-            calculatorAttachmentPhotoIds={photos}
-            onCloseCalculator={onCloseCalculator}
-            onIncludeAllChange={handleIncludeAllChange}
-            onOpenCalculator={onOpenCalculator}
-            onSharesChange={(shares) => form.setFieldValue("shares", shares)}
-            participants={participants}
-            shares={shares}
-          />
-        </CurrencyContext>
+        <CalculatorValidationContext value={{ invalidCalculatorId, setInvalidCalculatorId }}>
+          <CurrencyContext value={partyCurrency}>
+            <ExpenseDetailsFields
+              activeCalculatorId={activeCalculatorId}
+              createFieldFocusHandlers={createFieldFocusHandlers}
+              form={form}
+              onCloseCalculator={onCloseCalculator}
+              onOpenCalculator={onOpenCalculator}
+              onViewPhoto={onViewPhoto}
+              participants={participants}
+              photos={photos}
+              shouldAutoFocus={autoFocus}
+            />
+          </CurrencyContext>
+          <CurrencyContext value={currency}>
+            <ExpenseParticipantsSection
+              activeCalculatorId={activeCalculatorId}
+              amount={participantAmount}
+              calculatorAttachmentPhotoIds={photos}
+              onCloseCalculator={onCloseCalculator}
+              onIncludeAllChange={handleIncludeAllChange}
+              onOpenCalculator={onOpenCalculator}
+              onSharesChange={(shares) => form.setFieldValue("shares", shares)}
+              participants={participants}
+              shares={shares}
+            />
+          </CurrencyContext>
+        </CalculatorValidationContext>
 
         <div className="h-[calc(4rem+var(--calculator-mobile-scroll-allowance,0px))] shrink-0 transition-[height] duration-200 ease-out md:h-16" />
       </form>
@@ -536,19 +564,34 @@ export function ExpenseParticipantsSection({
   participants: PartyParticipant[];
   shares: ParticipantItemProps["shares"];
 }) {
-  const shareCount = Object.keys(shares).length;
   const currency = use(CurrencyContext);
+  const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
+  const [query, setQuery] = useState("");
+  const { contains } = useFilter({ sensitivity: "base" });
+  const participantCount = participants.length;
+  const shareCount = participants.filter(({ id }) => shares[id]).length;
+  const showSearch = participantCount > 6;
+  const search = query.trim();
+
+  const visibleParticipants = showSearch
+    ? participants.filter(
+        ({ id, name }) => activeCalculatorId === `share-${id}` || contains(name, search),
+      )
+    : participants;
 
   return (
     <div className={cn("mt-4 flex flex-col gap-2", className)}>
       {onIncludeAllChange ? (
         <div className="flex items-center justify-between px-4">
           <Checkbox
-            isSelected={shareCount === participants.length}
-            isIndeterminate={shareCount > 0 && shareCount < participants.length}
+            isSelected={shareCount === participantCount}
+            isIndeterminate={shareCount > 0 && shareCount < participantCount}
+            isDisabled={
+              invalidCalculatorId?.startsWith("share-") && shareCount === participantCount
+            }
             onChange={onIncludeAllChange}
           >
-            {t`Include all`}
+            {showSearch ? t`Include all (${participantCount})` : t`Include all`}
           </Checkbox>
           <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
             {currency}
@@ -556,8 +599,33 @@ export function ExpenseParticipantsSection({
         </div>
       ) : null}
 
+      {showSearch ? (
+        <AppTextField
+          type="search"
+          aria-label={t`Search participants`}
+          placeholder={t`Search participants`}
+          className="min-w-0 [&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
+          value={query}
+          onChange={setQuery}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+          }}
+        />
+      ) : null}
+
+      {showSearch && visibleParticipants.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-4">
+          <output className="text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>No matching participants</Trans>
+          </output>
+          <Button color="neutral" className="w-auto px-4 text-sm" onPress={() => setQuery("")}>
+            <Trans>Clear search</Trans>
+          </Button>
+        </div>
+      ) : null}
+
       <div className="space-y-2">
-        {participants.map((participant) => (
+        {visibleParticipants.map((participant) => (
           <ParticipantItem
             key={participant.id}
             participant={participant}
@@ -583,7 +651,7 @@ interface ParticipantItemProps {
   calculatorAttachmentPhotoIds: MediaFile["id"][];
   onCloseCalculator?: () => void;
   onOpenCalculator?: (calculatorId: string) => void;
-  onSharesChange: (shares: ExpenseEditorShares) => void;
+  onSharesChange: (shares: Updater<ExpenseEditorShares>) => void;
 }
 
 function ParticipantItem({
@@ -596,6 +664,7 @@ function ParticipantItem({
   onOpenCalculator,
   onSharesChange,
 }: ParticipantItemProps) {
+  const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
   const participantShare = shares[participant.id];
 
   function updateShares(shares: ExpenseEditorShares) {
@@ -704,6 +773,7 @@ function ParticipantItem({
       <div className="flex h-full items-center gap-3">
         <Checkbox
           isSelected={!!shares[participant.id]}
+          isDisabled={invalidCalculatorId === `share-${participant.id}`}
           onChange={onSelectParticipant}
           className="h-full flex-1 pl-4"
         >
@@ -792,6 +862,17 @@ function ParticipantItem({
             onCloseCalculator={onCloseCalculator}
             onOpenCalculator={onOpenCalculator}
             onChange={onExactAmountChange}
+            onRevert={() => {
+              // Restore the original split type and weight as well as its displayed amount.
+              onSharesChange((current) =>
+                current[participant.id] === participantShare
+                  ? current
+                  : {
+                      ...current,
+                      [participant.id]: participantShare,
+                    },
+              );
+            }}
             aria-label={t({ message: `Amount for ${participantName}` })}
           />
         </div>
@@ -801,6 +882,7 @@ function ParticipantItem({
 }
 
 interface ParticipantSplitAmountFieldProps {
+  onRevert: () => void;
   amount: number;
   shares: ExpenseEditorShares;
   participantId: ExpenseUser;
@@ -813,6 +895,7 @@ interface ParticipantSplitAmountFieldProps {
 }
 
 function ParticipantSplitAmountField({
+  onRevert,
   amount,
   shares,
   participantId,
@@ -829,6 +912,7 @@ function ParticipantSplitAmountField({
   return (
     <CurrencyField
       calculatorId={`share-${participantId}`}
+      onRevert={onRevert}
       calculatorAttachmentPhotoIds={calculatorAttachmentPhotoIds}
       activeCalculatorId={activeCalculatorId}
       onCloseCalculator={onCloseCalculator}

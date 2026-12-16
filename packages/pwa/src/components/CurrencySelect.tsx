@@ -8,12 +8,14 @@ export function CurrencySelect({
   onChange,
   onBlur,
   className,
+  isDisabled,
 }: {
   currency: CurrencyCode;
   partyCurrency: CurrencyCode;
   onChange: (currency: CurrencyCode) => void;
   onBlur?: () => void;
   className?: string;
+  isDisabled?: boolean;
 }) {
   const { t, i18n } = useLingui();
   const names = new Intl.DisplayNames([i18n.locale], { type: "currency" });
@@ -29,6 +31,7 @@ export function CurrencySelect({
       label={t`Currency`}
       items={currencies}
       selectedKey={currency}
+      isDisabled={isDisabled}
       className={className}
       onBlur={onBlur}
       onSelectionChange={(selection) => {

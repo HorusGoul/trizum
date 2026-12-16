@@ -1,5 +1,6 @@
 import { AppCurrencyField } from "@trizum/ui/fields/TextField";
-import React, { use, useEffect, useRef, useState } from "react";
+import React, { use, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CalculatorValidationContext } from "./CalculatorValidationContext";
 import { CurrencyContext } from "./CurrencyContext";
 import { useCalculatorMode } from "#src/hooks/useCalculatorMode.ts";
 import { CalculatorToolbar } from "./CalculatorToolbar";
@@ -19,6 +20,7 @@ type CalculatorFieldProps = React.ComponentProps<typeof AppCurrencyField> & {
   activeCalculatorId?: string;
   onOpenCalculator?: (calculatorId: string) => void;
   onCloseCalculator?: () => void;
+  onRevert?: () => void;
 };
 
 export type CurrencyFieldProps = Omit<CalculatorFieldProps, "currency">;
@@ -64,6 +66,7 @@ export function CalculatorField({
   activeCalculatorId,
   onOpenCalculator,
   onCloseCalculator,
+  onRevert,
   ...props
 }: CalculatorFieldProps) {
   if (props.isReadOnly || props.isDisabled) {
@@ -78,6 +81,7 @@ export function CalculatorField({
       activeCalculatorId={activeCalculatorId}
       onOpenCalculator={onOpenCalculator}
       onCloseCalculator={onCloseCalculator}
+      onRevert={onRevert}
     />
   );
 }
@@ -90,6 +94,7 @@ function useCurrencyFieldCalculator({
   calculatorId,
   fieldProps,
   onCloseCalculator,
+  onRevert,
   onMouseDownCapture,
   onOpenCalculator,
   onPointerDownCapture,
@@ -98,6 +103,7 @@ function useCurrencyFieldCalculator({
   calculatorId?: string;
   fieldProps: React.ComponentProps<typeof AppCurrencyField>;
   onCloseCalculator?: () => void;
+  onRevert?: () => void;
   onMouseDownCapture?: React.MouseEventHandler<HTMLDivElement>;
   onOpenCalculator?: (calculatorId: string) => void;
   onPointerDownCapture?: React.PointerEventHandler<HTMLDivElement>;
@@ -128,6 +134,7 @@ function useCurrencyFieldCalculator({
     value: clampCurrencyValue(fieldProps.value ?? 0, fieldProps.minValue),
     onChange: (value) => fieldProps.onChange?.(clampCurrencyValue(value, fieldProps.minValue)),
     currency: fieldProps.currency,
+    onRevert,
   });
 
   const calculatorFieldId =
@@ -158,6 +165,37 @@ function useCurrencyFieldCalculator({
     : state.isActive;
 
   const fieldLabel = getCalculatorFieldLabel(fieldProps);
+
+  const validation = use(CalculatorValidationContext);
+  const setInvalidCalculatorId = validation?.setInvalidCalculatorId;
+
+  useLayoutEffect(() => {
+    if (!state.isInvalid || !setInvalidCalculatorId) return;
+
+    setInvalidCalculatorId(calculatorFieldId);
+
+    return () => setInvalidCalculatorId(undefined);
+  }, [calculatorFieldId, setInvalidCalculatorId, state.isInvalid]);
+
+  // The read-only input is excluded from native validation. Guard its own form,
+  // including submits from a keyboard or a Save button outside the form.
+  useLayoutEffect(() => {
+    if (!state.isInvalid) {
+      return;
+    }
+
+    const form = fieldContainerRef.current?.closest("form");
+
+    function preventInvalidSubmit(event: SubmitEvent) {
+      event.preventDefault();
+      event.stopPropagation();
+      actions.commit();
+    }
+
+    form?.addEventListener("submit", preventInvalidSubmit);
+
+    return () => form?.removeEventListener("submit", preventInvalidSubmit);
+  }, [actions, state.isInvalid]);
 
   useEffect(() => {
     if (!isRouteControlled) {
@@ -254,6 +292,10 @@ function useCurrencyFieldCalculator({
 
   function openCalculator() {
     clearScheduledOpenCalculator();
+
+    // Tab can still move focus. Replacing the calculator route would discard the pending edit.
+    if (validation?.invalidCalculatorId) return;
+
     pendingRouteOpenCalculatorIdRef.current = calculatorFieldId;
     setCalculatorPresenceElementId(
       configuredPresenceElementId ?? getPresenceElementIdFromTarget(fieldContainerRef.current),
@@ -286,7 +328,6 @@ function useCurrencyFieldCalculator({
       isClosingFromRouteChange: false,
     }));
     blurFocusedCalculatorField();
-    actions.deactivate();
     window.requestAnimationFrame(blurFocusedCalculatorField);
 
     if (shouldCloseRoute) {
@@ -296,11 +337,13 @@ function useCurrencyFieldCalculator({
   }
 
   function commitCalculator() {
-    actions.commit();
-    closeCalculator({ suppressAutoOpen: true });
+    if (actions.commit()) {
+      closeCalculator({ suppressAutoOpen: true });
+    }
   }
 
   function dismissCalculator() {
+    actions.cancel();
     closeCalculator({ suppressAutoOpen: true });
   }
 
@@ -403,6 +446,7 @@ function EditableCalculatorField({
   activeCalculatorId,
   onOpenCalculator,
   onCloseCalculator,
+  onRevert,
   onPointerDownCapture,
   onMouseDownCapture,
   ...props
@@ -427,6 +471,7 @@ function EditableCalculatorField({
     calculatorId,
     fieldProps: props,
     onCloseCalculator,
+    onRevert,
     onMouseDownCapture,
     onOpenCalculator,
     onPointerDownCapture,
@@ -440,6 +485,8 @@ function EditableCalculatorField({
     >
       <AppCurrencyField
         {...props}
+        isInvalid={state.isInvalid ? state.showError : props.isInvalid}
+        errorMessage={state.isInvalid ? undefined : props.errorMessage}
         inputMode="none"
         isReadOnly
         onFocus={handleFocus}
@@ -453,6 +500,8 @@ function EditableCalculatorField({
       {shouldRenderCalculator && (
         <CalculatorToolbar
           expression={state.expression}
+          isInvalid={state.isInvalid}
+          showError={state.showError}
           cursorPosition={state.cursorPosition}
           selectionRange={state.selectionRange}
           onInsert={actions.insertAtCursor}

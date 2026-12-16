@@ -58,13 +58,12 @@ describe("evaluateExpression", () => {
     expect(evaluateExpression("12.50+3.25")).toBeCloseTo(15.75);
   });
 
-  test("should handle trailing operator", () => {
-    expect(evaluateExpression("12.50+")).toBe(12.5);
-  });
-
-  test("should handle trailing multiplication operator", () => {
-    expect(evaluateExpression("5*")).toBe(5);
-  });
+  test.each(["12.50+", "7-", "5*", "10/ ", "(2+3"])(
+    "rejects incomplete arithmetic %s",
+    (expression) => {
+      expect(evaluateExpression(expression)).toBeNull();
+    },
+  );
 
   test("should return null for division by zero", () => {
     expect(evaluateExpression("10/0")).toBeNull();
