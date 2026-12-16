@@ -49,12 +49,14 @@ const risks: Risk[] = [
   {
     area: "Balance synchronization",
     matches:
-      /^packages\/pwa\/src\/(lib\/(appWorker\/|automerge|expenseChunk|expenses\.)|hooks\/useParty\.|models\/(party|expense))/,
+      /^packages\/pwa\/src\/(lib\/(appWorker\/|automerge|expenseChunk|expenses\.|recalculatePartyBalances\.)|hooks\/useParty\.|models\/(party|expense))/,
     compare:
       "Delay an expense chunk and interrupt overlapping requests. Every caller must settle and incomplete data must preserve balances.",
     suites: [
+      "src/lib/recalculatePartyBalances.test.ts",
       "src/lib/appWorker/balanceSync.test.ts",
       "src/lib/appWorker/client.test.ts",
+      "api/mcp/expenseService.network.test.ts",
       "e2e/expense-log.spec.ts",
     ],
   },
@@ -183,17 +185,21 @@ export function reviewPlan(files: string[] | null) {
   return { selected, unit, browser, tasks };
 }
 
-export function reviewSummary(files: string[] | null) {
+export function reviewSummary(files: string[] | null, base?: string) {
   const { selected, unit, browser, tasks } = reviewPlan(files);
+
+  // Only print a Git-resolved commit. Branch names can contain shell syntax.
+  const command =
+    base && /^[a-f0-9]{40}$/.test(base)
+      ? `Run locally with \`vp run review:plan --base ${base} --run\`. Record results and gaps separately.`
+      : "";
 
   return (
     [
       "### Suggested regression checks",
       files === null ? "Diff unavailable. Showing all mapped areas." : "",
       ...selected.map((risk) => `- **${risk.area}** — ${risk.compare}`),
-      selected.length
-        ? "Run locally with `vp run review:plan --run`. Record results and gaps separately."
-        : "No mapped areas. Check affected callers manually.",
+      selected.length ? command : "No mapped areas. Check affected callers manually.",
       ...[...unit, ...browser].map((suite) => `- \`${suite}\``),
       ...tasks.map((task) => `- \`vp run ${task}\``),
       "This plan does not establish coverage or replace workspace checks.",
@@ -203,7 +209,7 @@ export function reviewSummary(files: string[] | null) {
   );
 }
 
-export function localFiles(base: string, cwd: string) {
+export function localDiff(base: string, cwd: string) {
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
 
@@ -215,7 +221,7 @@ export function localFiles(base: string, cwd: string) {
   const tracked = git("diff", "--no-renames", "--name-only", "-z", bases[0], "--");
   const added = git("ls-files", "--others", "--exclude-standard", "-z");
 
-  return (tracked + added).split("\0").filter(Boolean);
+  return { base: bases[0], files: (tracked + added).split("\0").filter(Boolean) };
 }
 
 function run(...args: string[]) {
@@ -236,9 +242,9 @@ if (import.meta.main) {
     },
   });
 
-  const files = localFiles(values.base, process.cwd());
+  const { files, base } = localDiff(values.base, process.cwd());
 
-  process.stdout.write(reviewSummary(files));
+  process.stdout.write(reviewSummary(files, base));
 
   if (values.run) {
     const { selected, unit, browser, tasks } = reviewPlan(files);

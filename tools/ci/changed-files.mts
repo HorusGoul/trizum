@@ -59,7 +59,7 @@ async function comparisonBase(event: Event, head: string) {
  * Only standard GitHub Actions environment variables are needed. A null result
  * means callers must select every check, including on scheduled runs.
  */
-export async function changedFiles(): Promise<string[] | null> {
+export async function eventDiff() {
   const path = process.env.GITHUB_EVENT_PATH;
 
   if (!path) return null;
@@ -78,10 +78,14 @@ export async function changedFiles(): Promise<string[] | null> {
     // Include both paths of a move, even across package boundaries.
     const diff = await git("diff", "--no-renames", "--name-only", "-z", base, head, "--");
 
-    return diff ? diff.slice(0, -1).split("\0") : [];
+    return { base, files: diff ? diff.slice(0, -1).split("\0") : [] };
   } catch {
     process.stderr.write("Unable to determine the full Git diff. Selecting all checks.\n");
 
     return null;
   }
+}
+
+export async function changedFiles(): Promise<string[] | null> {
+  return (await eventDiff())?.files ?? null;
 }

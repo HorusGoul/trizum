@@ -109,6 +109,44 @@ void test("missing pages and check placeholders cannot establish a clean read", 
   }
 });
 
+void test("required mobile skips follow the queue rules without masking failures", () => {
+  for (const name of [
+    "Mobile Sync (android)",
+    "Mobile Sync (ios)",
+    "Mobile Ruby (android)",
+    "Mobile Ruby (ios)",
+    "Check Android",
+  ]) {
+    const mobile = { ...check, name, status: "skipped" };
+    const skipped = { ...pr, checkRuns: [check, mobile] };
+    assert.equal(inspectLanding({ requested, pr: skipped }).next, "inspect-feedback", name);
+    assert.equal(inspectLanding({ ...input, pr: skipped }).next, "verify-queue-gates", name);
+
+    for (const status of ["failure", "cancelled", "neutral", "action-required"]) {
+      const failed = { ...pr, checkRuns: [check, { ...mobile, status }] };
+      assert.equal(inspectLanding({ ...input, pr: failed }).next, "address-blockers", name);
+    }
+
+    const failed = { ...skipped, checks: { ...pr.checks, failed: [name] } };
+    assert.equal(inspectLanding({ ...input, pr: failed }).next, "address-blockers", name);
+  }
+
+  for (const name of ["Check (build)", "Mobile Changes", "Mobile Sync (other)"]) {
+    const skipped = { ...pr, checkRuns: [check, { ...check, name, status: "skipped" }] };
+    assert.equal(inspectLanding({ ...input, pr: skipped }).next, "address-blockers", name);
+  }
+});
+
+void test("a neutral queue check alone cannot establish that a stacked PR is idle", () => {
+  const stacked = {
+    ...pr,
+    baseBranch: "parent",
+    checkRuns: [check, { name: "Mergify Merge Queue", status: "neutral" }],
+  };
+
+  assert.equal(inspectLanding({ ...input, pr: stacked }).next, "reconcile-snapshot");
+});
+
 void test("all blockers survive an old review decision, even on an outdated thread", () => {
   const blocked = {
     ...pr,
@@ -156,7 +194,7 @@ void test("only a later approval by the same reviewer supersedes requested chang
   assert.equal(inspectLanding({ ...input, pr: { ...pr, conversation } }).next, "inspect-feedback");
 });
 
-void test("a pending request, queue handoff, GitHub merge and requested release are distinct", () => {
+function queueExamples() {
   const command = {
     ...summary,
     id: "5",
@@ -166,7 +204,6 @@ void test("a pending request, queue handoff, GitHub merge and requested release 
   };
 
   const pending = { ...pr, conversation: { ...pr.conversation, comments: [summary, command] } };
-  assert.equal(inspectLanding({ ...input, pr: pending }).next, "await-queue-confirmation");
 
   const report = {
     ...command,
@@ -181,6 +218,66 @@ void test("a pending request, queue handoff, GitHub merge and requested release 
     conversation: { ...pr.conversation, comments: [summary, command, report] },
   };
 
+  return { command, report, pending, queued };
+}
+
+void test("incomplete reads after a push cannot revive an earlier request", () => {
+  const { command, pending, queued } = queueExamples();
+
+  for (const active of [pending, queued]) {
+    const previous = inspectLanding({ ...input, pr: active }).queue.receipt;
+    const pushed = { ...active, headSha: "def5678" };
+    const target = { ...requested, headSha: pushed.headSha, goal: "queue" } as const;
+    const newReview = inspectLanding({ requested: target, pr: pushed }).reviewKey;
+    assert.ok(newReview);
+
+    for (const partial of [
+      { ...pushed, conversation: { ...pushed.conversation, truncated: true } },
+      { ...pushed, checks: { ...pushed.checks, incomplete: true } },
+      { ...pushed, conversation: { ...pr.conversation, comments: [] } },
+    ]) {
+      const first = inspectLanding({ ...input, previous, pr: partial });
+      assert.equal(first.next, "revalidate-head");
+
+      const again = inspectLanding({
+        requested: target,
+        previous: first.queue.receipt,
+        pr: partial,
+      });
+
+      assert.equal(again.next, "reconcile-snapshot");
+
+      const complete = inspectLanding({
+        requested: target,
+        reviewed: newReview,
+        previous: again.queue.receipt,
+        pr: pushed,
+      });
+
+      assert.equal(complete.next, "reconcile-snapshot");
+
+      const retry = { ...command, id: "7", createdAt: "2026-12-10T00:02:00Z" };
+
+      const conversation = {
+        ...active.conversation,
+        comments: [...active.conversation.comments, retry],
+      };
+
+      const replacement = inspectLanding({
+        requested: target,
+        reviewed: newReview,
+        previous: complete.queue.receipt,
+        pr: { ...pushed, conversation },
+      });
+
+      assert.equal(replacement.next, "await-queue-confirmation");
+    }
+  }
+});
+
+void test("a pending request, queue handoff, GitHub merge and requested release are distinct", () => {
+  const { command, report, pending, queued } = queueExamples();
+  assert.equal(inspectLanding({ ...input, pr: pending }).next, "await-queue-confirmation");
   assert.equal(
     inspectLanding({ ...input, pr: queued, requested: { ...requested, goal: "queue" } }).next,
     "queued",

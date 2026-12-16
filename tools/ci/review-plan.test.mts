@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { localFiles, reviewPlan, reviewSummary } from "./review-plan.mts";
+import { localDiff, reviewPlan, reviewSummary } from "./review-plan.mts";
 
 void test("review shared writes across clients and include each affected suite once", () => {
   const files = ["packages/pwa/src/hooks/useParty.ts", "packages/pwa/api/mcp/expenseService.ts"];
@@ -18,6 +18,13 @@ void test("review shared writes across clients and include each affected suite o
   assert.ok(browser.includes("e2e/expense-log.spec.ts"));
   assert.equal(unit.length, new Set(unit).size);
   assert.deepEqual(reviewSummary(files), reviewSummary([...files].reverse()));
+});
+
+void test("the shared calculator exercises its own tests and both balance callers", () => {
+  const { unit } = reviewPlan(["packages/pwa/src/lib/recalculatePartyBalances.ts"]);
+  assert.ok(unit.includes("src/lib/recalculatePartyBalances.test.ts"));
+  assert.ok(unit.includes("src/lib/appWorker/balanceSync.test.ts"));
+  assert.ok(unit.includes("api/mcp/expenseService.network.test.ts"));
 });
 
 void test("map counterpart and failure paths without treating untrusted filenames as commands", () => {
@@ -49,6 +56,7 @@ void test("unknown CI diffs show every area and every mapped test exists", () =>
 
   assert.ok(selected.length > 0);
   assert.match(reviewSummary(null), /Diff unavailable/);
+  assert.doesNotMatch(reviewSummary(null), /--run/);
 
   for (const file of [...unit, ...browser]) {
     assert.ok(existsSync(new URL("../../packages/pwa/" + file, import.meta.url)), file);
@@ -79,7 +87,7 @@ void test("a local plan includes committed, staged, unstaged, removed and untrac
   writeFileSync(join(cwd, "modified"), "edit");
   put("new\nfile");
 
-  assert.deepEqual(localFiles("base", cwd).sort(), [
+  assert.deepEqual(localDiff("base", cwd).files.sort(), [
     "committed",
     "modified",
     "new\nfile",

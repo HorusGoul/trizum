@@ -238,6 +238,8 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
 
   if (changed && pr.state === "open") {
     if (receipt.state === "unknown") {
+      // Remember the push even if the first page cannot identify the current report.
+      if (headChanged && receipt.request) receipt.revalidationRequested = true;
       next = "Reconcile the current Mergify response with GitHub before proceeding.";
     } else if (receipt.state === "failed" && requestChanged) {
       next = "Investigate the dequeue reason and resolve the blocker before any retry.";

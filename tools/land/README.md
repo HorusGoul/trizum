@@ -29,6 +29,13 @@ changes requested and unresolved threads, including outdated lines. Reconcile
 any ambiguous queue state or incomplete read. A failed or cancelled request
 requires investigation and explicit authorization for a retry.
 
+On an upper stack branch, a neutral Mergify check can appear without an
+invitation or queue comment. Treat that snapshot as unknown. Compare the
+current Mergify queue with the full discussion on the top PR and its parents,
+including inherited requests. Do not retry while the evidence is ambiguous.
+Keep the last receipt through incomplete reads so a push invalidates an old
+request even if its report appears again.
+
 At `verify-queue-gates`, independently verify current authorization, required
 checks and their sources, approvals, head and stack coverage under the
 [land skill](../../.agents/skills/land/SKILL.md). The helper cannot establish

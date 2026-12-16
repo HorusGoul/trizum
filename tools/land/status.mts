@@ -5,6 +5,16 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { inspectQueue, isQueueActivity, type Comment, type Snapshot } from "./queue.mts";
 
+// Exact check-skipped exceptions in .mergify.yml. Gate and source verification
+// still belongs to the operator, even for an allowed skip.
+const allowedSkips = new Set([
+  "Mobile Ruby (android)",
+  "Mobile Ruby (ios)",
+  "Check Android",
+  "Mobile Sync (android)",
+  "Mobile Sync (ios)",
+]);
+
 type Thread = {
   id: string;
   isResolved: boolean;
@@ -153,6 +163,8 @@ export function inspectLanding({ pr, previous, requested, reviewed }: Input) {
 
   for (const check of checks) {
     if (check.status === "success" || check.status === "pending") continue;
+
+    if (check.status === "skipped" && allowedSkips.has(check.name)) continue;
 
     if (!check.required && (check.status === "skipped" || check.status === "neutral")) continue;
     failed.add(check.name);
