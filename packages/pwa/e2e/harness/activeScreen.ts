@@ -59,14 +59,18 @@ export function activeToast(
 }
 
 /** Match the router, the rendered layer and the top screen in the same observation. */
-export async function waitForStackSettled(page: Page, timeout?: number) {
+export async function waitForStackSettled(
+  page: Page,
+  timeout?: number,
+  expectedPath?: ExpectedPath,
+) {
   await expect
     .poll(
-      () =>
-        page.evaluate(() => {
+      async () => {
+        const snapshot = await page.evaluate(() => {
           const stack = window.__internal_getStackState?.();
 
-          if (!stack) return "Missing VITE_E2E_HARNESS stack hook";
+          if (!stack) return { error: "Missing VITE_E2E_HARNESS stack hook" };
 
           const screens = document.querySelectorAll(
             '[data-stack-screen]:not([inert], [data-stack-screen$=":parked"])',
@@ -85,6 +89,7 @@ export async function waitForStackSettled(page: Page, timeout?: number) {
             );
 
           return {
+            href: location.href,
             onRoute: stack.topPathname === location.pathname,
             transitioning: stack.isTransitioning,
             topLayer:
@@ -92,7 +97,18 @@ export async function waitForStackSettled(page: Page, timeout?: number) {
               layer?.getAttribute("data-stack-layer") === String(stack.topId),
             topScreen: (screens.length === 1 && screens[0] === top) || Boolean(covered),
           };
-        }),
+        });
+
+        if ("error" in snapshot) return snapshot.error;
+
+        const { href, ...state } = snapshot;
+
+        if (expectedPath !== undefined && !matchesExpectedPath(new URL(href), expectedPath)) {
+          return { ...state, expectedPath: String(expectedPath), unexpectedURL: href };
+        }
+
+        return state;
+      },
       { timeout, message: "Expected the rendered screen and layer to match the settled router" },
     )
     .toEqual({ onRoute: true, transitioning: false, topLayer: true, topScreen: true });
@@ -137,11 +153,7 @@ export async function waitForNavigationComplete(
   expectedPath: ExpectedPath,
   options?: NavigationCompleteOptions,
 ) {
-  await expect(page).toHaveURL((url) => matchesExpectedPath(url, expectedPath), {
-    timeout: options?.timeout,
-  });
-
-  await waitForStackSettled(page, options?.timeout);
+  await waitForStackSettled(page, options?.timeout, expectedPath);
 
   if (options?.heading !== undefined) {
     await expect(activeScreen(page).getByRole("heading", { name: options.heading })).toBeVisible({
@@ -153,6 +165,11 @@ export async function waitForNavigationComplete(
     await expect(options.ready).toBeVisible({
       timeout: options.timeout,
     });
+  }
+
+  // A loader can redirect while a heading or control is still pending.
+  if (options?.heading !== undefined || options?.ready !== undefined) {
+    await waitForStackSettled(page, options.timeout, expectedPath);
   }
 }
 

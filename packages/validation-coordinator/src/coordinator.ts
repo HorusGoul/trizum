@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -15,9 +15,16 @@ function alive(pid: number) {
   try {
     process.kill(pid, 0);
 
+    // On Linux an unreaped process still answers signal 0 but cannot write.
+    if (process.platform === "linux") {
+      const status = readFileSync(`/proc/${pid}/status`, "utf8");
+
+      return !/^State:\s+Z\b/m.test(status);
+    }
+
     return true;
   } catch (error) {
-    // Lack of permission is not evidence that the writer stopped.
+    // Lack of permission or an unavailable procfs cannot prove the writer stopped.
     return !(error instanceof Error && "code" in error && error.code === "ESRCH");
   }
 }
@@ -53,13 +60,14 @@ function gitPath(arg: string) {
   );
 }
 
+export function queuePath() {
+  return join(gitPath("--git-common-dir"), "trizum-validation.sqlite");
+}
+
 /** A local SQLite transaction protects each decision. Never hold it while waiting or running a task. */
 export function openQueue() {
   const tree = gitPath("--show-toplevel");
-
-  const db = new DatabaseSync(join(gitPath("--git-common-dir"), "trizum-validation.sqlite"), {
-    timeout: 5000,
-  });
+  const db = new DatabaseSync(queuePath(), { timeout: 5000 });
 
   db.exec(`CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, tree TEXT NOT NULL,
