@@ -13,7 +13,7 @@ spycatRoute.use("*", async (c, next) => {
   c.header("X-Content-Type-Options", "nosniff");
   const origin = c.req.header("Origin");
 
-  if (origin && !isTrustedOrigin(origin, c.env)) return c.body(null, 403);
+  if (origin && !isTrustedOrigin(origin, c.env, new URL(c.req.url))) return c.body(null, 403);
 
   if (
     isAutomatedBrowser({ userAgent: c.req.header("User-Agent") }) ||

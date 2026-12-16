@@ -1,21 +1,14 @@
 import { defineConfig } from "@playwright/test";
-import path from "node:path";
 import base from "./playwright.config.ts";
-
-const referenceURL = process.env.PLAYWRIGHT_REFERENCE_URL;
-
-if (!referenceURL)
-  throw new Error("Set PLAYWRIGHT_REFERENCE_URL to an origin/main E2E-harness build.");
+import { externalURL, previewServer } from "./scripts/localServer.ts";
 
 const referenceDir = process.env.PLAYWRIGHT_REFERENCE_DIR;
-const referencePort = new URL(referenceURL).port;
+const referenceURL = externalURL(process.env.PLAYWRIGHT_REFERENCE_URL);
 
-if (!base.use?.baseURL || new URL(base.use.baseURL).origin === new URL(referenceURL).origin) {
-  throw new Error("Reference and candidate must have different origins.");
-}
-
-if (referenceDir && !referencePort)
-  throw new Error("Use an explicit local port with PLAYWRIGHT_REFERENCE_DIR.");
+if (!referenceDir && !referenceURL)
+  throw new Error(
+    "Set PLAYWRIGHT_REFERENCE_DIR or PLAYWRIGHT_REFERENCE_URL for the reference build.",
+  );
 
 export default defineConfig({
   ...base,
@@ -32,7 +25,7 @@ export default defineConfig({
     ["./e2e/visual/reporter.ts"],
   ],
   metadata: {
-    reference: process.env.VISUAL_REFERENCE_SHA ?? referenceURL,
+    reference: process.env.VISUAL_REFERENCE_SHA ?? referenceURL ?? referenceDir,
     candidate: process.env.VISUAL_CANDIDATE_SHA ?? "working tree",
   },
   use: {
@@ -44,30 +37,17 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: [
-    ...(Array.isArray(base.webServer)
-      ? base.webServer
-      : base.webServer
-        ? [base.webServer]
-        : []
-    ).map((server) => ({ ...server, reuseExistingServer: false })),
-    ...(referenceDir
-      ? [
-          {
-            command: `vp run --filter @trizum/pwa preview --host 127.0.0.1 --port ${referencePort} --strictPort --outDir dist/client`,
-            cwd: path.resolve(referenceDir),
-            url: referenceURL,
-            reuseExistingServer: false,
-            timeout: 120_000,
-          },
-        ]
-      : []),
+    ...(Array.isArray(base.webServer) ? base.webServer : base.webServer ? [base.webServer] : []),
+    ...(referenceDir ? [{ ...previewServer("reference"), timeout: 120_000 }] : []),
   ],
   projects: (["chromium", "webkit"] as const).flatMap((browserName) => [
     {
+      workers: browserName === "webkit" ? 1 : undefined,
       name: `${browserName}-mobile`,
       use: { browserName, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
     {
+      workers: browserName === "webkit" ? 1 : undefined,
       name: `${browserName}-desktop`,
       use: {
         browserName,
