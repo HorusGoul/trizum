@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { AppleSignInPlugin } from "@capawesome/capacitor-apple-sign-in";
 import { getFailureMessage } from "./failureMessage.ts";
 import { Capacitor } from "@capacitor/core";
@@ -336,13 +337,15 @@ export async function requestMagicLinkEmail({
   }
 }
 
+const invalidTokenResponse = z.object({ code: z.literal("INVALID_TOKEN") });
+
 export async function resetPasswordWithToken({
   newPassword,
   token,
 }: {
   newPassword: string;
   token: string;
-}) {
+}): Promise<"success" | "invalid-token"> {
   const response = await fetchWithNativeAuth(getAuthEndpointURL("/reset-password"), {
     body: JSON.stringify({
       newPassword,
@@ -355,9 +358,15 @@ export async function resetPasswordWithToken({
     method: "POST",
   });
 
-  if (!response.ok) {
-    throw new Error(await getAuthErrorMessage(response, "Could not reset password."));
+  if (response.ok) return "success";
+
+  const body: unknown = await response.json().catch(() => null);
+
+  if (invalidTokenResponse.safeParse(body).success) {
+    return "invalid-token";
   }
+
+  throw new Error(getFailureMessage(body) ?? "Could not reset password.");
 }
 
 export async function deleteAuthUserAccount() {
