@@ -51,6 +51,12 @@ type Wait = (ms: number) => Promise<void>;
 
 const pollMs = 10_000;
 
+const deploymentMarkers = [
+  "<!-- trizum-pwa-preview -->",
+  "<!-- trizum-ios-testflight -->",
+  "<!-- trizum-android-internal-testing-artifacts -->",
+];
+
 const codex = new Set([
   "chatgpt-codex-connector[bot]",
   "github-actions[bot]",
@@ -164,6 +170,14 @@ function feedback(issues: Comment[], inline: Comment[], reviews: Review[], allow
     if (acknowledged !== -Infinity && time <= acknowledged) continue;
 
     if (body.startsWith("## Codex Review")) return unresolved;
+
+    if (body === "@mergifyio queue") continue;
+
+    if (
+      comment.user?.login === "github-actions[bot]" &&
+      deploymentMarkers.some((marker) => body.startsWith(marker))
+    )
+      continue;
 
     if (human(comment.user) && !body.startsWith("[codex]") && !body.includes("@codex review")) {
       return unresolved;

@@ -58,6 +58,26 @@ const cases = [
   },
   { name: "unanswered human comment", issues: [feedback], code: 2 },
   {
+    name: "reviewer's queue command",
+    issues: [{ ...feedback, body: "@mergifyio queue" }],
+    code: 0,
+  },
+  {
+    name: "feedback mentioning the queue command",
+    issues: [{ ...feedback, body: "@mergifyio queue\nPlease fix" }],
+    code: 2,
+  },
+  ...[
+    "<!-- trizum-pwa-preview -->\nPWA preview (pr-749): https://pr-749-trizum.horusdev.workers.dev",
+    "<!-- trizum-ios-testflight -->\nThis PR is available on TestFlight.",
+    "<!-- trizum-android-internal-testing-artifacts -->\nAndroid internal testing build is ready.",
+  ].map((body) => ({
+    name: `GitHub Actions deployment notice ${body.split("\n")[0]}`,
+    issues: [{ ...feedback, user: bot, body }],
+    code: 0,
+  })),
+  { name: "unrecognized Actions feedback", issues: [{ ...feedback, user: bot }], code: 2 },
+  {
     name: "edited feedback after acknowledgement",
     issues: [
       { ...feedback, updated_at: late },

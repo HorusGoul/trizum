@@ -148,10 +148,11 @@ function queueState(pr: Snapshot): Receipt {
   }
 
   const last = events.at(-1);
-  const check = pr.checkRuns.find((run) => run.name === "Mergify Merge Queue");
+  const checks = pr.checkRuns.filter((run) => run.name === "Mergify Merge Queue");
 
   if (!last) {
-    const idle = !check || (hasInvitation && check.status === "neutral");
+    const idle =
+      checks.length === 0 || (hasInvitation && checks.every((check) => check.status === "neutral"));
 
     return { ...base, state: idle ? "none" : "unknown" };
   }
@@ -181,7 +182,7 @@ function queueState(pr: Snapshot): Receipt {
 
   if (
     (payload?.state === "pending" || payload?.state === "queued") &&
-    (!check || check.status === "pending")
+    checks.every((check) => check.status === "pending")
   ) {
     return { ...current, state: payload.state };
   }
@@ -200,19 +201,22 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
   }
 
   const headChanged = samePR && previous.headSha !== pr.headSha;
-  const sameRequest = samePR && !headChanged && previous.request === receipt.request;
+  const sameRequest = samePR && previous.request === receipt.request;
 
-  const changed =
+  const requestChanged =
     !sameRequest || previous.state !== receipt.state || previous.evidence !== receipt.evidence;
 
+  const changed = headChanged || requestChanged;
+
   // A push and Mergify's cancellation can wake the host separately.
-  if (sameRequest && previous.revalidationRequested) receipt.revalidationRequested = true;
+  if (sameRequest && !headChanged && previous.revalidationRequested)
+    receipt.revalidationRequested = true;
   let next: string | undefined;
 
   if (changed && pr.state === "open") {
     if (receipt.state === "unknown") {
       next = "Reconcile the current Mergify response with GitHub before proceeding.";
-    } else if (receipt.state === "failed") {
+    } else if (receipt.state === "failed" && requestChanged) {
       next = "Investigate the dequeue reason and resolve the blocker before any retry.";
     } else if ((receipt.state === "cancelled" || headChanged) && !receipt.revalidationRequested) {
       receipt.revalidationRequested = true;

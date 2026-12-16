@@ -89,6 +89,26 @@ void test("#724 surfaces the failed batch once, then tracks a distinct replaceme
   assert.equal(replacement.receipt.evidence, undefined);
 });
 
+void test("#724 a push revalidates the head without repeating an unchanged failure", () => {
+  const failure = inspectQueue(snapshot(724, "21cabff", first, failed));
+  const pr = snapshot(724, "dd39aad7", first, failed);
+  const pushed = inspectQueue(pr, failure.receipt);
+  assert.equal(pushed.receipt.state, "failed");
+  assert.equal(pushed.receipt.evidence, failure.receipt.evidence);
+  assert.match(pushed.next ?? "", /Revalidate checks and reviews/);
+  const repeated = inspectQueue(pr, pushed.receipt);
+  assert.equal(repeated.changed, false);
+  assert.equal(repeated.next, undefined);
+
+  const updated = { ...failed, body: failed.body.replace("152027234764", "152027234765") };
+  assert.match(
+    inspectQueue(snapshot(724, "dd39aad7", first, updated), failure.receipt).next ?? "",
+    /Investigate/,
+  );
+  const retry = snapshot(724, "dd39aad7", { ...first, id: "replacement" }, failed);
+  assert.match(inspectQueue(retry, failure.receipt).next ?? "", /Investigate/);
+});
+
 void test("#692 a push invalidates the pending request even before the cancellation arrives", () => {
   const request = comment("7455011149", "2026-12-06T09:18:03Z", command, "operator");
   const pending = inspectQueue(snapshot(692, "fb49c37", request));
@@ -170,6 +190,10 @@ void test("an unchecked Mergify invitation is not a request", () => {
   assert.equal(idle.receipt.state, "none");
   assert.equal(idle.receipt.request, null);
   assert.equal(idle.next, undefined);
+  assert.equal(
+    inspectQueue({ ...pr, checkRuns: [check, { ...check, status: "failure" }] }).receipt.state,
+    "unknown",
+  );
   assert.equal(
     inspectQueue({ ...pr, checkRuns: [{ ...check, status: "pending" }] }).receipt.state,
     "unknown",
