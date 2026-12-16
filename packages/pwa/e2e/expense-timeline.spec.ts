@@ -276,6 +276,36 @@ test("the party timeline event sheet scrolls without expanding", async ({ harnes
   expect(await sheet.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(0);
 });
 
+test("the party timeline event sheet covers the bottom on rotation", async ({ harness, page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const path = new URL(page.url()).pathname.split("/expense/")[0];
+  await harness.navigate(`${path}/timeline`);
+  await page.getByRole("button", { name: /Blair edited Cabin groceries/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Cabin groceries" });
+  await expect
+    .poll(() => sheet.evaluate((el) => el.getBoundingClientRect().bottom))
+    .toBeCloseTo(844, 0);
+
+  // Freeze the spring so the first landscape layout cannot settle before we inspect it.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  await page.setViewportSize({ width: 844, height: 390 });
+
+  const bottom = await page.locator("[data-sheet-surface]").evaluate(
+    (surface) =>
+      new Promise<number>((resolve) => {
+        const observer = new ResizeObserver(() => {
+          observer.disconnect();
+          resolve(surface.getBoundingClientRect().bottom);
+        });
+
+        observer.observe(surface);
+      }),
+  );
+
+  expect(bottom).toBeGreaterThanOrEqual(390);
+});
+
 test("history covers upward overdrag and dismisses by visible height", async ({ page }) => {
   const { sheet, top } = await openHistory(page);
 

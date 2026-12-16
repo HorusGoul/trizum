@@ -1,35 +1,70 @@
-import type { ExpenseTransferKind } from "#src/models/expenseTransferKind.ts";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { useActionProp } from "@trizum/ui/useActionProp";
 import { cn } from "@trizum/ui/utils";
 import { useId } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
+import { toast } from "sonner";
+import { useCurrentParty } from "#src/hooks/useParty.ts";
+import { trackEvent } from "#src/lib/analytics.ts";
+import { getLogger } from "#src/lib/log.ts";
+import type { Expense } from "#src/models/expense.ts";
 
-export function ExpenseDeleteConfirmationDialog({
-  transferKind,
-  isOpen,
-  onConfirmAction,
-  onOpenChange,
-}: {
-  transferKind: ExpenseTransferKind | undefined;
-  isOpen: boolean;
-  onConfirmAction: () => Promise<void>;
-  onOpenChange: (isOpen: boolean) => void;
-}) {
-  const { t } = useLingui();
+const logger = getLogger("components", "ExpenseDeleteConfirmationDialog");
+
+interface DeleteDialogProps {
+  expense: Pick<Expense, "id" | "name" | "transferKind"> | undefined;
+  onClose: () => void;
+  onDeleted?: () => void;
+}
+
+export function ExpenseDeleteConfirmationDialog(props: DeleteDialogProps) {
+  const { removeExpense } = useCurrentParty();
+
+  return <ExpenseDeleteDialog {...props} removeExpense={removeExpense} />;
+}
+
+export function ExpenseDeleteDialog({
+  expense,
+  onClose,
+  onDeleted = onClose,
+  removeExpense,
+}: DeleteDialogProps & { removeExpense: (id: Expense["id"]) => Promise<boolean> }) {
   const descriptionId = useId();
-  const [isPending, confirmDelete] = useActionProp({ action: onConfirmAction });
+  const transferKind = expense?.transferKind;
   const isDebtTransfer = transferKind === "cross-group-in" || transferKind === "cross-group-out";
   const deleteLabel = isDebtTransfer ? t`Delete from this party` : t`Delete expense`;
+
+  const [isPending, confirmDelete] = useActionProp({
+    async action() {
+      if (!expense) return;
+
+      try {
+        if (await removeExpense(expense.id)) {
+          trackEvent("expense_deleted");
+          toast.success(t`Expense deleted`);
+        }
+      } catch (error) {
+        logger.error("Failed to delete expense", { error });
+        toast.error(t`Failed to delete expense. Please try again.`);
+
+        return;
+      }
+
+      onDeleted();
+    },
+  });
 
   return (
     <ModalOverlay
       isDismissable={!isPending}
       isKeyboardDismissDisabled={isPending}
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      isOpen={!!expense}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/45 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
@@ -65,6 +100,7 @@ export function ExpenseDeleteConfirmationDialog({
                     <Trans>Delete expense?</Trans>
                   )}
                 </h2>
+                <p className="line-clamp-2 wrap-anywhere">{expense?.name}</p>
                 <div
                   id={descriptionId}
                   className="flex flex-col gap-2 text-sm text-neutral-600 dark:text-neutral-400"
@@ -117,7 +153,7 @@ export function ExpenseDeleteConfirmationDialog({
                 autoFocus
                 color="neutral"
                 isDisabled={isPending}
-                onPress={() => onOpenChange(false)}
+                onPress={onClose}
                 type="button"
               >
                 <Trans>Cancel</Trans>

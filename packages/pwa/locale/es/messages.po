@@ -426,7 +426,7 @@ msgstr "Sin anuncios para ti"
 msgid "ADB Unit of Account"
 msgstr "Unidad de Cuenta del BAsD"
 
-#: src/components/CalculatorToolbar.tsx:1651
+#: src/components/CalculatorToolbar.tsx:1652
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:256
 #: src/routes/party_.$partyId.settings/expense-templates.tsx:266
 msgid "Add"
@@ -503,7 +503,7 @@ msgstr "Añade tu nombre para que otros sepan quién eres y cómo pagarte"
 msgid "Add, edit, and archive participants"
 msgstr "Añadir, editar y archivar participantes"
 
-#: src/routes/party_.$partyId.add.tsx:130
+#: src/routes/party_.$partyId.add.tsx:142
 msgid "Adding expense..."
 msgstr "Añadiendo gasto..."
 
@@ -695,11 +695,11 @@ msgstr "Florín Arubeño"
 msgid "At least one participant is required"
 msgstr "Se requiere al menos un participante"
 
-#: src/components/CalculatorToolbar.tsx:1261
+#: src/components/CalculatorToolbar.tsx:1262
 msgid "Attachment preview"
 msgstr "Vista previa del adjunto"
 
-#: src/components/CalculatorToolbar.tsx:1230
+#: src/components/CalculatorToolbar.tsx:1231
 #: src/routes/party_.$partyId.expense.$expenseId/-components/Photos.tsx:26
 msgid "Attachments"
 msgstr "Adjuntos"
@@ -768,7 +768,7 @@ msgstr "Volver a configuración"
 msgid "Back to sign in"
 msgstr "Volver a iniciar sesión"
 
-#: src/components/CalculatorToolbar.tsx:1679
+#: src/components/CalculatorToolbar.tsx:1680
 msgid "Backspace"
 msgstr "Retroceso"
 
@@ -903,7 +903,7 @@ msgstr "información sobre la responsabilidad de datos empresariales"
 msgid "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 msgstr "Al acceder al Servicio o utilizarlo, aceptas estos Términos y nuestra <0>Política de privacidad</0>. Si no estás de acuerdo, no utilices el Servicio."
 
-#: src/components/CalculatorToolbar.tsx:1688
+#: src/components/CalculatorToolbar.tsx:1689
 msgid "Calculate result"
 msgstr "Calcular resultado"
 
@@ -911,12 +911,12 @@ msgstr "Calcular resultado"
 msgid "Calculated from the original amount and exchange rate"
 msgstr "Calculado a partir del importe original y el tipo de cambio"
 
-#: src/components/CalculatorToolbar.tsx:1096
-#: src/components/CalculatorToolbar.tsx:1116
+#: src/components/CalculatorToolbar.tsx:1097
+#: src/components/CalculatorToolbar.tsx:1117
 msgid "Calculator"
 msgstr "Calculadora"
 
-#: src/components/CalculatorToolbar.tsx:1503
+#: src/components/CalculatorToolbar.tsx:1504
 msgid "Calculator expression"
 msgstr "Expresión de calculadora"
 
@@ -942,7 +942,7 @@ msgstr "Dólar Canadiense"
 
 #: src/components/CloudSyncDialogs.tsx:476
 #: src/components/CloudSyncDialogs.tsx:643
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:123
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:159
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
@@ -1071,7 +1071,7 @@ msgstr "Elige la moneda para los gastos de este grupo"
 msgid "Choose who receives it"
 msgstr "Elige quién la recibe"
 
-#: src/components/CalculatorToolbar.tsx:1558
+#: src/components/CalculatorToolbar.tsx:1559
 msgid "Clear all"
 msgstr "Borrar todo"
 
@@ -1088,7 +1088,7 @@ msgstr "Borrar búsqueda"
 msgid "Close"
 msgstr "Cerrar"
 
-#: src/components/CalculatorToolbar.tsx:1249
+#: src/components/CalculatorToolbar.tsx:1250
 msgid "Close attachment preview"
 msgstr "Cerrar vista previa del adjunto"
 
@@ -1096,7 +1096,7 @@ msgstr "Cerrar vista previa del adjunto"
 msgid "Close calculator"
 msgstr "Cerrar calculadora"
 
-#: src/components/CalculatorToolbar.tsx:1576
+#: src/components/CalculatorToolbar.tsx:1577
 msgid "Close parenthesis"
 msgstr "Cerrar paréntesis"
 
@@ -1557,7 +1557,7 @@ msgstr "Transferencia de deuda a otro grupo"
 msgid "Debt transferred"
 msgstr "Deuda transferida"
 
-#: src/components/CalculatorToolbar.tsx:1670
+#: src/components/CalculatorToolbar.tsx:1671
 msgid "Decimal point"
 msgstr "Punto decimal"
 
@@ -1573,7 +1573,8 @@ msgstr "Predeterminada"
 msgid "Default template"
 msgstr "Plantilla predeterminada"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:136
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:141
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:71
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1587,7 +1588,7 @@ msgstr "Eliminar cuenta"
 msgid "Delete account?"
 msgstr "¿Eliminar cuenta?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:25
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:38
 msgid "Delete expense"
 msgstr "Eliminar gasto"
 
@@ -1595,11 +1596,11 @@ msgstr "Eliminar gasto"
 msgid "Delete expense template?"
 msgstr "¿Eliminar la plantilla de gasto?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:65
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:100
 msgid "Delete expense?"
 msgstr "¿Eliminar gasto?"
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:25
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:38
 msgid "Delete from this party"
 msgstr "Eliminar de este Grupo"
 
@@ -1608,7 +1609,7 @@ msgstr "Eliminar de este Grupo"
 msgid "Delete template"
 msgstr "Eliminar plantilla"
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:63
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:98
 msgid "Delete this side of the transfer?"
 msgstr "¿Eliminar esta parte de la transferencia?"
 
@@ -1668,7 +1669,7 @@ msgstr "Descartar"
 msgid "Dismiss Premium banner"
 msgstr "Ocultar el banner de Premium"
 
-#: src/components/CalculatorToolbar.tsx:1585
+#: src/components/CalculatorToolbar.tsx:1586
 msgid "Divide"
 msgstr "Dividir"
 
@@ -1687,6 +1688,11 @@ msgstr "Descargar en el App Store"
 #: src/components/ForcedUpdateGate.tsx:129
 msgid "Download the newest version from wherever you got trizum, or from GitHub."
 msgstr "Descarga la versión más reciente desde donde conseguiste trizum o desde GitHub."
+
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:134
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:63
+msgid "Duplicate"
+msgstr "Duplicar"
 
 #: src/lib/paymentMethods.ts:33
 #: src/lib/paymentMethods.ts:34
@@ -1726,7 +1732,8 @@ msgid "Easy Settling Up"
 msgstr "Saldar cuentas sin líos"
 
 #: src/components/PaymentMethodEditorRow.tsx:78
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:129
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:126
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:46
 msgid "Edit"
 msgstr "Editar"
 
@@ -1746,7 +1753,7 @@ msgstr "Editado {time} por {actor}"
 msgid "Editing {0}"
 msgstr "Editando {0}"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:210
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:213
 msgid "Editing {expenseName}"
 msgstr "Editando {expenseName}"
 
@@ -1927,7 +1934,11 @@ msgstr "Tipo de cambio ({partyCurrency}/{currency})"
 msgid "Exchange rate must be greater than 0"
 msgstr "El tipo de cambio debe ser mayor que 0"
 
-#: src/routes/party_.$partyId.add.tsx:156
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:79
+msgid "Expense actions"
+msgstr "Acciones del gasto"
+
+#: src/routes/party_.$partyId.add.tsx:161
 msgid "Expense added"
 msgstr "Gasto añadido"
 
@@ -1948,7 +1959,7 @@ msgstr "Moneda del gasto"
 msgid "Expense defaults"
 msgstr "Valores predeterminados del gasto"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:209
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:47
 msgid "Expense deleted"
 msgstr "Gasto eliminado"
 
@@ -1989,7 +2000,7 @@ msgstr "Título del gasto"
 msgid "Expense title is too long"
 msgstr "El título del gasto es demasiado largo"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:182
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:185
 msgid "Expense updated"
 msgstr "Gasto actualizado"
 
@@ -2012,7 +2023,7 @@ msgstr "Descubre Premium"
 msgid "Failed to access camera"
 msgstr "Error al acceder a la cámara"
 
-#: src/routes/party_.$partyId.add.tsx:161
+#: src/routes/party_.$partyId.add.tsx:166
 msgid "Failed to add expense"
 msgstr "Error al añadir el gasto"
 
@@ -2024,7 +2035,7 @@ msgstr "Error al copiar el enlace del grupo al portapapeles, por favor cópialo 
 msgid "Failed to copy phone number to clipboard, please copy it manually"
 msgstr "Error al copiar el número de teléfono al portapapeles, por favor cópialo manualmente"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:197
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:51
 msgid "Failed to delete expense. Please try again."
 msgstr "No se pudo eliminar el gasto. Inténtalo de nuevo."
 
@@ -2044,7 +2055,7 @@ msgstr "Error al marcar el gasto como pagado"
 msgid "Failed to transfer debt"
 msgstr "No se pudo transferir la deuda"
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:187
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:190
 msgid "Failed to update expense"
 msgstr "Error al actualizar el gasto"
 
@@ -2355,11 +2366,11 @@ msgstr "Si tienes preguntas sobre estos Términos, ponte en contacto con nosotro
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:51
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:127
 msgid "Impact on {name}'s balance:"
 msgstr "Impacto en el balance de {name}:"
 
-#: src/routes/party.$partyId/-components/ExpenseItem.tsx:53
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:129
 msgid "Impact on my balance:"
 msgstr "Impacto en mi balance:"
 
@@ -2657,6 +2668,10 @@ msgstr "Cargando inicio de sesión…"
 msgid "Local filter only"
 msgstr "Filtro solo en este dispositivo"
 
+#: src/routes/party.$partyId/-components/ExpenseItem.tsx:82
+msgid "Long press for expense actions"
+msgstr "Mantén pulsado para abrir las acciones del gasto"
+
 #: src/components/PartyListCard.tsx:71
 msgid "Long press for party actions"
 msgstr "Mantén pulsado para abrir las acciones del grupo"
@@ -2685,7 +2700,7 @@ msgstr "Ringgit Malasio"
 msgid "Maldivian Rufiyaa"
 msgstr "Rufiyaa Maldiva"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:182
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:183
 msgid "Malformed Party ID"
 msgstr "ID de grupo mal formado"
 
@@ -2735,7 +2750,7 @@ msgstr "Rupia de Mauricio"
 msgid "Me"
 msgstr "Yo"
 
-#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:113
+#: src/routes/party_.$partyId.expense.$expenseId/route.tsx:110
 #: src/routes/party.$partyId/route.tsx:224
 msgid "Menu"
 msgstr "Menú"
@@ -2819,7 +2834,7 @@ msgstr "Movida a"
 msgid "Mozambican Metical"
 msgstr "Metical Mozambiqueño"
 
-#: src/components/CalculatorToolbar.tsx:1607
+#: src/components/CalculatorToolbar.tsx:1608
 msgid "Multiply"
 msgstr "Multiplicar"
 
@@ -2870,7 +2885,7 @@ msgstr "Rupia Nepalí"
 msgid "Netherlands Antillean Guilder"
 msgstr "Florín de las Antillas Neerlandesas"
 
-#: src/routes/party_.$partyId.add.tsx:173
+#: src/routes/party_.$partyId.add.tsx:178
 msgid "New expense"
 msgstr "Nuevo gasto"
 
@@ -3178,7 +3193,7 @@ msgstr "Abrir en trizum"
 msgid "Open last party on launch"
 msgstr "Abrir el último grupo al abrir la app"
 
-#: src/components/CalculatorToolbar.tsx:1567
+#: src/components/CalculatorToolbar.tsx:1568
 msgid "Open parenthesis"
 msgstr "Abrir paréntesis"
 
@@ -4462,7 +4477,7 @@ msgstr "Enviar sugerencia"
 msgid "Submitting..."
 msgstr "Enviando..."
 
-#: src/components/CalculatorToolbar.tsx:1629
+#: src/components/CalculatorToolbar.tsx:1630
 msgid "Subtract"
 msgstr "Restar"
 
@@ -4697,7 +4712,7 @@ msgstr "La nueva deuda está ahora en <0>{destinationPartyName}</0>, donde <2>{d
 msgid "The newest version of trizum needs a newer version of iOS."
 msgstr "La versión más reciente de trizum necesita una versión más nueva de iOS."
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:88
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:124
 msgid "The other party won’t change. To undo the transfer, open that party, check the amount and date, and delete the matching entry."
 msgstr "El otro Grupo no cambiará. Para deshacer la transferencia, abre ese Grupo, comprueba el importe y la fecha y elimina el registro correspondiente."
 
@@ -4829,11 +4844,11 @@ msgstr "Esto elimina permanentemente tu cuenta de trizum cloud, los métodos de 
 msgid "This project uses various open source libraries and tools."
 msgstr "Este proyecto utiliza varias bibliotecas y herramientas de código abierto."
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:76
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:112
 msgid "This removes only this party’s entry. The debt will count toward balances here again."
 msgstr "Solo se elimina el registro de este Grupo. La deuda volverá a contar en los balances de este Grupo."
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:81
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:117
 msgid "This removes only this party’s entry. The debt will no longer count toward balances here."
 msgstr "Solo se elimina el registro de este Grupo. La deuda dejará de contar en los balances de este Grupo."
 
@@ -5114,7 +5129,7 @@ msgstr "Actualización necesaria"
 msgid "Update who you are in this party so that we can show you the expenses and stats that matter to you."
 msgstr "Actualiza quién eres en este grupo para que podamos mostrarte los gastos y estadísticas que te importan."
 
-#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:153
+#: src/routes/party_.$partyId.expense.$expenseId_.edit/route.tsx:156
 msgid "Updating expense..."
 msgstr "Actualizando gasto..."
 
@@ -5489,7 +5504,7 @@ msgstr "Puedes gestionar o cancelar una suscripción mediante el Centro de atenc
 msgid "You can only transfer debt from actions where you are the one who owes the money."
 msgstr "Solo puedes transferir deudas de acciones en las que tú eres quien debe el dinero."
 
-#: src/routes/party_.$partyId.expense.$expenseId/-components/ExpenseDeleteConfirmationDialog.tsx:96
+#: src/components/ExpenseDeleteConfirmationDialog.tsx:132
 msgid "You can restore this expense from Timeline."
 msgstr "Puedes restaurar este gasto desde la cronología."
 

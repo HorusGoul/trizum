@@ -34,7 +34,25 @@ for (const transferKind of [
     });
 
     await harness.gotoParty(partyId, "expenses");
-    await new PartyPage(page).openExpenseInLog(name);
+    const party = new PartyPage(page);
+    await page.getByRole("button", { name: `Expense actions ${name}` }).press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Delete" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
+
+    if (transferKind === "cross-group-in" || transferKind === "cross-group-out") {
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      const dialog = page.getByRole("dialog", { name: "Delete from this party" });
+      await expect(dialog).toContainText(name);
+      await expect(dialog).toContainText("The other party won’t change.");
+      const cancel = dialog.getByRole("button", { name: "Cancel" });
+      await expect(cancel).toBeFocused();
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+    } else {
+      await page.keyboard.press("Escape");
+    }
+
+    await party.openExpenseInLog(name);
     const detail = new ExpenseDetailPage(page);
     await expect(detail.heading(name)).toBeVisible();
     const detailPath = new URL(page.url()).pathname;
@@ -48,3 +66,16 @@ for (const transferKind of [
     await expect(detail.heading(name)).toBeVisible();
   });
 }
+
+test("an edit link for a missing expense offers Timeline recovery", async ({ harness, page }) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  const path = `/party/${partyId}/expense/deleted-expense`;
+  await harness.goto(`${path}/edit`);
+  await expect(page).toHaveURL((url) => url.pathname === path);
+  await expect(page.getByRole("heading", { name: "Expense not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Timeline" })).toBeVisible();
+});

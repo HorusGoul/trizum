@@ -50,11 +50,12 @@ describe("recalculatePartyBalances", () => {
 
     await recalculatePartyBalances(repo, party.id);
 
-    expect(find).toHaveBeenCalledWith(party.id);
-    expect(find).toHaveBeenCalledWith(chunk1.id);
-    expect(find).toHaveBeenCalledWith(chunk1Balances.id);
-    expect(find).toHaveBeenCalledWith(chunk2.id);
-    expect(find).toHaveBeenCalledWith(chunk2Balances.id);
+    expect(find).toHaveBeenCalledWith(party.id, { signal: undefined });
+    const options = expect.objectContaining({ allowableStates: ["ready", "unavailable"] });
+    expect(find).toHaveBeenCalledWith(chunk1.id, options);
+    expect(find).toHaveBeenCalledWith(chunk1Balances.id, options);
+    expect(find).toHaveBeenCalledWith(chunk2.id, options);
+    expect(find).toHaveBeenCalledWith(chunk2Balances.id, options);
     expect(chunk1BalancesHandle.change).toHaveBeenCalledOnce();
     expect(chunk2BalancesHandle.change).not.toHaveBeenCalled();
     expect(chunk1Balances.balances).toEqual(
@@ -126,11 +127,15 @@ function createRepoMock() {
   };
 }
 
-interface TestDocHandle<T> extends Pick<DocHandle<T>, "change" | "doc" | "documentId"> {}
+interface TestDocHandle<T> extends Pick<
+  DocHandle<T>,
+  "change" | "doc" | "documentId" | "isUnavailable"
+> {}
 
 function createHandle<T>(documentId: DocumentId, document: T): TestDocHandle<T> {
   return {
     documentId,
+    isUnavailable: () => false,
     doc: vi.fn<() => T>(() => document),
     change: vi.fn<(changeFn: (doc: T) => void) => void>((changeFn) => changeFn(document)),
   };

@@ -686,6 +686,21 @@ it("locks the choice from the first tap while it is stored and opened", async ()
   }
 });
 
+it("rejects Pay links with invalid amounts in minor units", async () => {
+  const { router, party } = await setup(true);
+
+  const payMatch = (amount: number) =>
+    router
+      .matchRoutes(`/party/${party.documentId}/pay`, { fromId: "alice", toId: "bob", amount })
+      .at(-1);
+
+  for (const amount of [-3000, 0, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(payMatch(amount)?.searchError).toHaveProperty("message", "Missing search params");
+  }
+
+  expect(payMatch(3000)?.search).toEqual({ fromId: "alice", toId: "bob", amount: 3000 });
+});
+
 it("keeps another pair’s debt read-only when viewing as the debtor or opening Pay directly", async () => {
   function Debt() {
     return <BalanceActionItem fromId="bob" toId="carol" amount={3000} canTransferDebt />;

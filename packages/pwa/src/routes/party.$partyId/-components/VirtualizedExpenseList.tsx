@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { List, useDynamicRowHeight, useListRef, type RowComponentProps } from "react-window";
 import { useScrollRestorationCache } from "#src/hooks/useScrollRestorationCache.ts";
 import type { Expense } from "#src/models/expense.js";
 import { Skeleton } from "@trizum/ui/Skeleton";
+import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { ExpenseItem } from "./ExpenseItem.js";
 
 const EXPENSE_ROW_GAP = 16;
@@ -14,6 +15,7 @@ interface ExpenseListRowProps {
   partyId: string;
   loaderIndex: number;
   spacerIndex: number;
+  onDelete: (expenseId: string) => void;
 }
 
 function ExpenseListRow({
@@ -23,6 +25,7 @@ function ExpenseListRow({
   loaderIndex,
   partyId,
   spacerIndex,
+  onDelete,
   style,
 }: RowComponentProps<ExpenseListRowProps>) {
   if (index === spacerIndex) {
@@ -43,7 +46,12 @@ function ExpenseListRow({
       {index === loaderIndex ? (
         <Skeleton className="h-24 w-full rounded-3xl" />
       ) : (
-        <ExpenseItem partyId={partyId} expense={expenses[index]} />
+        <ExpenseItem
+          key={expenses[index].id}
+          partyId={partyId}
+          expense={expenses[index]}
+          onDelete={onDelete}
+        />
       )}
     </div>
   );
@@ -63,6 +71,7 @@ export function VirtualizedExpenseList({
   loadNext: () => void;
 }) {
   const listRef = useListRef(null);
+  const [deleteId, setDeleteId] = useState<string>();
   const scrollRestorationCache = useScrollRestorationCache(`party-${partyId}-expense-list`);
 
   const rowHeight = useDynamicRowHeight({
@@ -121,8 +130,12 @@ export function VirtualizedExpenseList({
         rowComponent={ExpenseListRow}
         rowCount={rowCount}
         rowHeight={rowHeight}
-        rowProps={{ expenses, partyId, loaderIndex, spacerIndex }}
+        rowProps={{ expenses, partyId, loaderIndex, spacerIndex, onDelete: setDeleteId }}
         style={{ height: "100%", width: "100%" }}
+      />
+      <ExpenseDeleteConfirmationDialog
+        expense={deleteId ? expenses.find((expense) => expense.id === deleteId) : undefined}
+        onClose={() => setDeleteId(undefined)}
       />
     </div>
   );

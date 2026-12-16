@@ -1,6 +1,6 @@
 import { getHeads, hasHeads, type Heads } from "@automerge/automerge/slim";
 import type { DocHandle, DocumentId, Repo } from "@automerge/automerge-repo/slim";
-import type { Party, PartyExpenseChunk } from "#src/models/party.ts";
+import type { Party } from "#src/models/party.ts";
 import { recalculatePartyBalances } from "#src/lib/recalculatePartyBalances.ts";
 
 export interface DocumentHeads {
@@ -25,14 +25,17 @@ export async function createRecalculateBalancesRequest(
   signal = AbortSignal.timeout(balanceSyncTimeout),
 ): Promise<RecalculateBalancesRequest> {
   const partyHandle = await repo.find<Party>(partyId, { signal });
-  const party = partyHandle.doc();
-  const partyHeads = snapshotHeads(partyHandle);
+  const documents = [snapshotHeads(partyHandle)];
 
-  const chunks = await Promise.all(
-    party.chunkRefs.map((ref) => repo.find<PartyExpenseChunk>(ref.chunkId, { signal })),
-  );
+  // Only ready handles can have local edits. Let the worker open older chunks
+  // from storage or the sync server without materializing them on the UI thread.
+  for (const { chunkId } of partyHandle.doc().chunkRefs) {
+    const chunk = repo.handles[chunkId];
 
-  return { partyId, documents: [partyHeads, ...chunks.map(snapshotHeads)] };
+    if (chunk?.isReady()) documents.push(snapshotHeads(chunk));
+  }
+
+  return { partyId, documents };
 }
 
 /** Adapter readiness does not imply that a peer has received the caller's edits. */
@@ -51,7 +54,16 @@ export async function waitForDocumentHeads(
   try {
     await Promise.all(
       documents.map(async ({ documentId, heads }) => {
-        const handle = await repo.find(documentId, { signal: waitingSignal });
+        const handle = await repo.find(documentId, {
+          signal: waitingSignal,
+          allowableStates: ["ready", "unavailable"],
+        });
+
+        // A newly created or restored document can arrive after the local lookup.
+        if (handle.isUnavailable()) {
+          await handle.whenReady(["ready", "deleted"], { signal: waitingSignal });
+        }
+
         waitingSignal.throwIfAborted();
 
         if (hasHeads(handle.doc(), heads)) return;
@@ -100,9 +112,30 @@ export async function recalculateSynchronizedBalances(
   repo: Repo,
   request: RecalculateBalancesRequest,
   signal = AbortSignal.timeout(balanceSyncTimeout),
-): Promise<DocumentHeads[]> {
-  await waitForDocumentHeads(repo, request.documents, signal);
-  await recalculatePartyBalances(repo, request.partyId, signal);
+): Promise<DocumentHeads[] | false> {
+  try {
+    await waitForDocumentHeads(repo, request.documents, signal);
+  } catch (error) {
+    // An input still missing at the deadline is retryable without a worker restart.
+    if (
+      signal.reason instanceof DOMException &&
+      signal.reason.name === "TimeoutError" &&
+      (error === signal.reason || (error instanceof DOMException && error.name === "AbortError")) &&
+      request.documents.some(
+        ({ documentId }) =>
+          documentId !== request.partyId && repo.handles[documentId]?.isUnavailable(),
+      )
+    ) {
+      return false;
+    }
+
+    throw error;
+  }
+
+  const calculated = await recalculatePartyBalances(repo, request.partyId, signal);
+
+  if (!calculated) return false;
+
   const party = (await repo.find<Party>(request.partyId, { signal })).doc();
 
   const balances = await Promise.all(

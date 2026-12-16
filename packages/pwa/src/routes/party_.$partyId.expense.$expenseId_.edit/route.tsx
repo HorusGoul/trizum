@@ -1,3 +1,4 @@
+import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { expenseEditorSearchSchema } from "#src/lib/routerSearch.ts";
@@ -51,22 +52,24 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit"
   async loader({ location, context, params: { expenseId, partyId } }) {
     const { party } = await guardParticipatingInParty(partyId, context, location);
 
-    const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
+    if (party.chunkRefs.length) {
+      const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
 
-    // SAFETY: resolveExpenseChunkId returns an expense chunk ID from this party's chunkRefs.
-    const chunk = (await documentCache.readAsync(context.repo, chunkId)) as
-      | PartyExpenseChunk
-      | undefined;
+      // SAFETY: resolveExpenseChunkId returns an expense chunk ID from this party's chunkRefs.
+      const chunk = (await documentCache.readAsync(context.repo, chunkId)) as
+        | PartyExpenseChunk
+        | undefined;
 
-    if (chunk && findExpenseById(chunk.expenses, expenseId)[0]?.isTransfer) {
-      throw redirect({
-        to: "/party/$partyId/expense/$expenseId",
-        params: { partyId, expenseId },
-        replace: true,
-      });
+      const expense = chunk && findExpenseById(chunk.expenses, expenseId)[0];
+
+      if (expense && canEditExpense(expense)) return { chunkId };
     }
 
-    return { chunkId };
+    throw redirect({
+      to: "/party/$partyId/expense/$expenseId",
+      params: { partyId, expenseId },
+      replace: true,
+    });
   },
 });
 

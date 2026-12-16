@@ -1,15 +1,17 @@
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
+import { getDuplicateExpenseLink } from "#src/lib/duplicateExpense.ts";
+import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { ExpenseTimeline } from "#src/components/Timeline.tsx";
 import { Suspense } from "react";
 import { partyParent } from "#src/lib/routeParents.ts";
 import { optionalSearchNumberSchema } from "#src/lib/routerSearch.ts";
-import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { BackButton } from "#src/components/BackButton.js";
+import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
@@ -17,17 +19,12 @@ import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { documentCache, useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import type { PartyExpenseChunk } from "#src/models/party.js";
-import { toast } from "sonner";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
-import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { RouteMediaGallery } from "#src/components/RouteMediaGallery.tsx";
 import { useRouteMediaGallery } from "#src/components/useRouteMediaGallery.ts";
-import { closeRouteState } from "#src/lib/navigationHistory.ts";
-import { getLogger } from "#src/lib/log.ts";
 import { useState } from "react";
 import { markExpenseEditOpenedFromDetailState } from "../party_.$partyId.expense.$expenseId_.edit/-expenseEditRouteState.ts";
-import { ExpenseDeleteConfirmationDialog } from "./-components/ExpenseDeleteConfirmationDialog.tsx";
 import { Amount } from "./-components/Amount.js";
 import { MissingExpense } from "./-components/MissingExpense.tsx";
 import { PaidAt } from "./-components/PaidAt.js";
@@ -39,8 +36,6 @@ import { Shares } from "./-components/Shares.js";
 interface ExpenseSearchParams {
   media?: number;
 }
-
-const logger = getLogger("routes", "ExpenseDetail");
 
 export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
   parent: partyParent,
@@ -77,7 +72,7 @@ function ExpenseById() {
 }
 
 function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
-  const { expenseId, partyId, expense, onDeleteExpense, isLoading } = useExpense(chunkId);
+  const { expenseId, partyId, expense, isLoading } = useExpense(chunkId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -102,6 +97,8 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
     return <MissingExpense partyId={partyId} />;
   }
 
+  const duplicateLink = getDuplicateExpenseLink(partyId, expense);
+
   return (
     <>
       <div className="flex min-h-full flex-col">
@@ -113,7 +110,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
             <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
             <Popover placement="bottom end" offset={8}>
               <Menu>
-                {!expense.isTransfer && (
+                {canEditExpense(expense) ? (
                   <MenuItem
                     href={{
                       to: "/party/$partyId/expense/$expenseId/edit",
@@ -129,7 +126,15 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
                       <Trans>Edit</Trans>
                     </span>
                   </MenuItem>
-                )}
+                ) : null}
+                {duplicateLink ? (
+                  <MenuItem href={duplicateLink}>
+                    <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />
+                    <span className="h-3.5 leading-none">
+                      <Trans>Duplicate</Trans>
+                    </span>
+                  </MenuItem>
+                ) : null}
                 <MenuItem onAction={() => setIsDeleteDialogOpen(true)}>
                   <Icon icon="lucide.trash" width={20} height={20} className="mr-3" />
                   <span className="h-3.5 leading-none">
@@ -164,54 +169,25 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
       />
 
       <ExpenseDeleteConfirmationDialog
-        transferKind={expense.transferKind}
-        isOpen={isDeleteDialogOpen}
-        onConfirmAction={onDeleteExpense}
-        onOpenChange={setIsDeleteDialogOpen}
+        expense={isDeleteDialogOpen ? expense : undefined}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onDeleted={() => router.back()}
       />
     </>
   );
 }
 
 function useExpense(chunkId: PartyExpenseChunk["id"]) {
-  const { history } = useRouter();
   const { partyId, expenseId } = Route.useParams();
-  const currentLocation = useLocation();
-  const navigate = useNavigate();
 
   if (!isValidDocumentId(partyId)) throw new Error(t`Malformed Party ID`);
 
   const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId);
 
-  const { removeExpense } = useCurrentParty();
-
   const expense = chunk && findExpenseById(chunk.expenses, expenseId)[0];
-
-  async function onDeleteExpense() {
-    if (expenseId === undefined) return;
-
-    try {
-      await removeExpense(expenseId);
-    } catch (error) {
-      logger.error("Failed to delete expense", { error });
-      toast.error(t`Failed to delete expense. Please try again.`);
-
-      return;
-    }
-
-    closeRouteState(currentLocation, history, () => {
-      void navigate({
-        href: `/party/${partyId}`,
-        replace: true,
-      });
-    });
-    trackEvent("expense_deleted");
-    toast.success(t`Expense deleted`);
-  }
 
   return {
     partyId,
-    onDeleteExpense,
     expense,
     expenseId,
     isLoading: handle?.inState(["loading"]),

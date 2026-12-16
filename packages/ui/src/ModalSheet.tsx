@@ -131,7 +131,7 @@ export function ModalSheet({
       />
       <Sheet
         // Keep focus changes from scrolling the overlay into the overdrag fill.
-        className={expands ? "overflow-clip!" : undefined}
+        className="overflow-clip!"
         disableDismiss={disableDismiss ?? !isDismissable}
         detent={detent}
         dragCloseThreshold={

@@ -2,13 +2,12 @@ import type { LogRecord } from "@trizum/logging";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Party } from "#src/models/party.ts";
-import type { DocumentHeads, RecalculateBalancesRequest } from "./balanceSync.ts";
 import type { AppWorkerApi, AppWorkerInitializeOptions } from "./proxy.ts";
 import type { WorkerAdapter, WorkerEndpoint } from "./WorkerAdapter.ts";
 
 type InitializeWorker = (options: AppWorkerInitializeOptions) => Promise<void>;
 
-type RecalculateBalances = (request: RecalculateBalancesRequest) => Promise<DocumentHeads[]>;
+type RecalculateBalances = AppWorkerApi["recalculateBalances"];
 
 type DispatchEvent = (event: Event) => boolean;
 
@@ -96,6 +95,22 @@ describe("app worker client", () => {
     vi.unstubAllGlobals();
   });
 
+  test("keeps the worker available for another refresh after missing history", async () => {
+    const api = createWorkerApiMock();
+    api.recalculateBalances.mockResolvedValueOnce(false);
+    proxyMock.workerApis.push(api);
+    const { repo } = createRepoMock();
+    const { appWorker, initializeAppWorker } = createClient();
+
+    await initializeAppWorker({ repo, wssUrl: "", isOfflineOnly: true });
+
+    await expect(appWorker.recalculateBalances(partyId)).resolves.toBe(false);
+    await expect(appWorker.recalculateBalances(partyId)).resolves.toBe(true);
+    expect(api.recalculateBalances).toHaveBeenCalledTimes(2);
+    expect(TestWorker.instances).toHaveLength(1);
+    expect(dispatchEvent).not.toHaveBeenCalled();
+  });
+
   test("restarts the worker and retries when a worker call fails", async () => {
     const firstApi = createWorkerApiMock({
       recalculateBalances: () => Promise.reject(new Error("worker failed")),
@@ -127,6 +142,7 @@ describe("app worker client", () => {
     );
     expect(secondApi.initialize).toHaveBeenCalledWith(
       expect.objectContaining({
+        mainPeerId: repo.peerId,
         wssUrl: "wss://sync.example.test",
         isOfflineOnly: false,
       }),

@@ -38,7 +38,7 @@ export const Route = createFileRoute("/party_/$partyId/pay")({
       .object({
         fromId: z.string().min(1),
         toId: z.string().min(1),
-        amount: z.number().refine((amount) => amount !== 0),
+        amount: z.number().int().positive(),
       })
       .safeParse(search);
 
@@ -155,7 +155,7 @@ function RouteComponent() {
           </div>
 
           <div className="flex shrink-0 items-center">
-            <CurrencyText currency={party.currency} amount={Math.abs(amount)} className="text-xl" />
+            <CurrencyText currency={party.currency} amount={amount} className="text-xl" />
           </div>
         </div>
 

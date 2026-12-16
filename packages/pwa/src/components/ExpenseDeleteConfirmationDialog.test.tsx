@@ -6,11 +6,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { PwaUIProvider } from "#src/components/PwaUIProvider.tsx";
 import type { ExpenseTransferKind } from "#src/models/expenseTransferKind.ts";
-import { ExpenseDeleteConfirmationDialog } from "./ExpenseDeleteConfirmationDialog.tsx";
+import { ExpenseDeleteDialog } from "./ExpenseDeleteConfirmationDialog.tsx";
+
+const removeExpense = vi.fn<(id: string) => Promise<boolean>>().mockResolvedValue(true);
 
 let root: Root;
 
 beforeEach(() => {
+  removeExpense.mockClear();
   i18n.load("en", {});
   i18n.activate("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -23,18 +26,16 @@ afterEach(async () => {
 });
 
 async function openDialog(transferKind: ExpenseTransferKind | undefined) {
-  const onConfirmAction = vi.fn<() => Promise<void>>().mockResolvedValue();
-  const onOpenChange = vi.fn<(isOpen: boolean) => void>();
+  const onClose = vi.fn<() => void>();
 
   await act(async () => {
     root.render(
       <I18nProvider i18n={i18n}>
         <PwaUIProvider>
-          <ExpenseDeleteConfirmationDialog
-            isOpen
-            transferKind={transferKind}
-            onConfirmAction={onConfirmAction}
-            onOpenChange={onOpenChange}
+          <ExpenseDeleteDialog
+            removeExpense={removeExpense}
+            expense={{ id: "test-id", name: "Blair paid Alex", transferKind }}
+            onClose={onClose}
           />
         </PwaUIProvider>
       </I18nProvider>,
@@ -47,14 +48,14 @@ async function openDialog(transferKind: ExpenseTransferKind | undefined) {
   const button = (label: string) =>
     [...dialog.querySelectorAll("button")].find((item) => item.textContent === label)!;
 
-  return { description, button, onConfirmAction, onOpenChange };
+  return { description, button, onClose };
 }
 
 test.each([
   ["cross-group-out", "The debt will count toward balances here again."],
   ["cross-group-in", "The debt will no longer count toward balances here."],
 ] as const)("explains %s deletion and defaults to Cancel", async (kind, effect) => {
-  const { description, button, onConfirmAction, onOpenChange } = await openDialog(kind);
+  const { description, button, onClose } = await openDialog(kind);
   expect(description.textContent).toContain("This removes only this party’s entry.");
   expect(description.textContent).toContain(effect);
   expect(description.textContent).toContain("The other party won’t change.");
@@ -63,15 +64,15 @@ test.each([
   );
   await expect.poll(() => document.activeElement).toBe(button("Cancel"));
   await act(async () => button("Cancel").click());
-  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
-  expect(onConfirmAction).not.toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalledOnce();
+  expect(removeExpense).not.toHaveBeenCalled();
 });
 
 test("deletes only after explicit confirmation", async () => {
-  const { button, onConfirmAction } = await openDialog("cross-group-in");
-  expect(onConfirmAction).not.toHaveBeenCalled();
+  const { button } = await openDialog("cross-group-in");
+  expect(removeExpense).not.toHaveBeenCalled();
   await act(async () => button("Delete from this party").click());
-  expect(onConfirmAction).toHaveBeenCalledOnce();
+  expect(removeExpense).toHaveBeenCalledExactlyOnceWith("test-id");
 });
 
 test.each([undefined, "settlement"] as const)("keeps the standard dialog for %s", async (kind) => {
