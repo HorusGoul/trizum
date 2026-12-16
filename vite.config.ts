@@ -281,6 +281,10 @@ const toolingConfig = {
         command: "node tools/merge-preflight.mts",
         cache: false,
       },
+      "review:plan": {
+        command: "node tools/ci/review-plan.mts",
+        cache: false,
+      },
       preview: {
         command: "vp run @trizum/pwa#preview",
         cache: false,
