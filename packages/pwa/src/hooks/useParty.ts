@@ -1,3 +1,4 @@
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { watchRestores } from "#src/lib/restoreConflicts.ts";
 import {
@@ -145,6 +146,51 @@ export interface PartyParticipantsUpdate {
   updated?: Record<PartyParticipant["id"], PartyParticipantChange>;
 }
 
+type ParticipantUpdateIssue =
+  | { code: "duplicate-name"; name: string }
+  | { code: "no-active-participants" };
+
+// Compare the final names against the latest document. Reserve unchanged names first so
+// legacy namesakes can stay and two people can swap names in a single save.
+function getParticipantUpdateIssue(
+  participants: Party["participants"],
+  added: PartyParticipant[],
+  updated: Record<PartyParticipant["id"], PartyParticipantChange>,
+): ParticipantUpdateIssue | undefined {
+  const reserved = new Set<string>();
+  const pending: string[] = [];
+  let hasActive = false;
+
+  for (const participant of Object.values(participants)) {
+    const change = updated[participant.id];
+
+    if (!(change?.isArchived ?? participant.isArchived)) hasActive = true;
+
+    const current = normalizeParticipantName(participant.name);
+    const restoring = participant.isArchived && change?.isArchived === false;
+    const renamed = change?.name !== undefined && normalizeParticipantName(change.name) !== current;
+
+    if (renamed || restoring) pending.push(change.name ?? participant.name);
+    else reserved.add(current);
+  }
+
+  for (const participant of added) {
+    if (participants[participant.id]) continue;
+
+    if (!participant.isArchived) hasActive = true;
+    pending.push(participant.name);
+  }
+
+  if (!hasActive) return { code: "no-active-participants" };
+
+  for (const name of pending) {
+    const key = normalizeParticipantName(name);
+
+    if (reserved.has(key)) return { code: "duplicate-name", name: name.trim() };
+    reserved.add(key);
+  }
+}
+
 export function createPartyHelperFactory(
   worker: Pick<typeof appWorker, "recalculateBalances"> = appWorker,
 ) {
@@ -201,6 +247,10 @@ export function createPartyHelperFactory(
      * payment methods are never written back from a stale copy.
      */
     async function updateParticipants({ added = [], updated = {} }: PartyParticipantsUpdate) {
+      const issue = getParticipantUpdateIssue(handle.doc().participants, added, updated);
+
+      if (issue) return issue;
+
       const events: TimelineEvent[] = [];
       handle.change((doc) => {
         for (const participant of added) {

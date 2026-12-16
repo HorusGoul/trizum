@@ -1,5 +1,7 @@
-import { t } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { AppEmojiField } from "#src/components/AppEmojiField.tsx";
+import { getCurrencyOptions } from "#src/lib/currencies.ts";
+import type { CurrencyCode } from "#src/lib/money.ts";
 import type { AppFormApi } from "#src/lib/reactFormTypes.ts";
 import {
   validatePartyDescription,
@@ -9,7 +11,19 @@ import {
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import type { PartyDetailsFormValues } from "./types.js";
 
-export function PartySettingsDetailsFields({ form }: { form: AppFormApi<PartyDetailsFormValues> }) {
+export function PartySettingsDetailsFields({
+  form,
+  currency,
+}: {
+  form: AppFormApi<PartyDetailsFormValues>;
+  currency: CurrencyCode;
+}) {
+  const { t, i18n } = useLingui();
+
+  const currencyName = getCurrencyOptions(i18n.locale).find(
+    (option) => option.id === currency,
+  )?.name;
+
   return (
     <>
       <div className="flex items-start gap-2">
@@ -79,6 +93,21 @@ export function PartySettingsDetailsFields({ form }: { form: AppFormApi<PartyDet
           />
         )}
       </form.Field>
+
+      <dl className="flex flex-col gap-2">
+        <dt className="text-sm leading-none font-medium text-neutral-950 dark:text-neutral-50">
+          <Trans>Currency</Trans>
+        </dt>
+        <dd className="surface flex flex-wrap items-baseline gap-x-2 rounded-2xl px-3.5 py-2">
+          <span className="font-semibold text-neutral-950 dark:text-neutral-50">{currency}</span>
+          {currencyName && currencyName !== currency ? (
+            <span className="text-neutral-600 dark:text-neutral-400">{currencyName}</span>
+          ) : null}
+        </dd>
+        <dd className="text-sm text-neutral-600 dark:text-neutral-400">
+          <Trans>Currency can't be changed after the party is created.</Trans>
+        </dd>
+      </dl>
     </>
   );
 }

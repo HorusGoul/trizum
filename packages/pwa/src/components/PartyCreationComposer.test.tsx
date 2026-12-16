@@ -372,6 +372,85 @@ test("splits pasted comma-separated names into separate rows", async () => {
   expect(await storedNames(onCreated)).toEqual(["Ana", "Blair", "Casey", "Dev"]);
 });
 
+test("pastes lines into the selected text and keeps the following friends in place", async () => {
+  await render(async () => undefined, "Ana");
+  await type(getInput("Add a friend"), "B---o, Dani");
+
+  const [first, dani] = getInputs("Friend name");
+
+  await focus(first!);
+  first!.setSelectionRange(1, 4);
+
+  const paste = new Event("paste", { bubbles: true, cancelable: true });
+
+  Object.defineProperty(paste, "clipboardData", {
+    value: { getData: (format: string) => (format === "text/plain" ? "en, Casey\r\n\nCle" : "") },
+  });
+  await act(async () => {
+    first!.dispatchEvent(paste);
+  });
+
+  expect(paste.defaultPrevented).toBe(true);
+  expect(friendRowValues()).toEqual(["Ben", "Casey", "Cleo", "Dani", ""]);
+
+  const friends = getInputs("Friend name");
+
+  expect(friends[0]).toBe(first);
+  expect(friends[3]).toBe(dani);
+  expect(document.activeElement).toBe(friends[2]);
+  expect(friends[2]!.selectionStart).toBe("Cleo".length);
+});
+
+test("waits for composition to end before splitting names or advancing on Enter", async () => {
+  await render(async () => undefined, "Ana");
+
+  const input = getInput("Add a friend");
+
+  await focus(input);
+  await act(async () => {
+    input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  });
+  await type(input, "Ben, Cleo");
+  await act(async () => {
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
+    );
+  });
+
+  expect(friendRowValues()).toEqual(["Ben, Cleo", ""]);
+  expect(document.activeElement).toBe(input);
+
+  await act(async () => {
+    input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+  });
+
+  expect(friendRowValues()).toEqual(["Ben", "Cleo", ""]);
+  expect(document.activeElement).toBe(getInputs("Friend name")[1]);
+});
+
+test("focuses a newly split invalid name when submitting before composition ends", async () => {
+  await render(async () => undefined, "Ana");
+  await type(getInput("Party name"), "Flat");
+
+  const input = getInput("Add a friend");
+  const longName = "c".repeat(51);
+
+  await focus(input);
+  await act(async () => {
+    input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  });
+  await type(input, `Ben, ${longName}`);
+  await submit();
+
+  expect(friendRowValues()).toEqual(["Ben", longName, ""]);
+  expect(getReviewSheet()).toBeNull();
+
+  const invalid = getInputs("Friend name")[1];
+
+  expect(document.activeElement).toBe(invalid);
+  expect(invalid!.getAttribute("aria-invalid")).toBe("true");
+});
+
 test("drops a friend row cleared and left empty", async () => {
   await render(async () => undefined, "Ana");
   await type(getInput("Add a friend"), "Ben");
