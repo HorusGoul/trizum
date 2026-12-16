@@ -17,6 +17,7 @@ import { expect, test } from "./harness/trizum.fixture";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
 import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { PartyPage } from "./pages/party.page";
+import { openLicenses } from "./review/licenses";
 
 test.describe("Active-screen test framework", () => {
   test("ignores retained and exiting overlays but finds body portals and sheet siblings", async ({
@@ -188,5 +189,39 @@ test.describe("Active-screen test framework", () => {
       fromLabel: `${defaultParticipants.blair.name} (me)`,
       toLabel: defaultParticipants.alex.name,
     });
+  });
+
+  test("gallery waits for license text even when the loading heading is visible", async ({
+    page,
+    harness,
+  }) => {
+    let release = () => {};
+
+    const response = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    await page.route("**/THIRD-PARTY-LICENSES.txt", async (route) => {
+      await response;
+      await route.fulfill({ contentType: "text/plain", body: "Delayed license text" });
+    });
+
+    let ready = false;
+
+    const opening = openLicenses(page, harness).then(() => {
+      ready = true;
+    });
+
+    try {
+      const screen = activeScreen(page);
+      await expect(screen.getByText("Loading licenses...")).toBeVisible();
+      await expect(screen.getByRole("heading", { name: "Third-Party Licenses" })).toBeVisible();
+      expect(ready).toBe(false);
+    } finally {
+      release();
+    }
+
+    await opening;
+    await expect(activeScreen(page).getByText("Delayed license text")).toBeVisible();
   });
 });
