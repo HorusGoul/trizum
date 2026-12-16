@@ -93,3 +93,68 @@ test("an edit link for a missing expense offers Timeline recovery", async ({ har
   await waitForNavigationComplete(page, path, { heading: "Expense not found" });
   await expect(activeScreen(page).getByRole("link", { name: "Timeline" })).toBeVisible();
 });
+
+test("a missing expense edit waits for the party read before redirecting to Timeline recovery", async ({
+  harness,
+  page,
+}) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  const path = `/party/${partyId}/expense/deleted-expense`;
+  const editPath = `${path}/edit`;
+  await page.addInitScript((id) => {
+    // oxlint-disable-next-line typescript/unbound-method -- Restore the original method and call it with the same object store.
+    const openCursor = IDBObjectStore.prototype.openCursor;
+    IDBObjectStore.prototype.openCursor = function (query, direction) {
+      const request = openCursor.call(this, query, direction);
+
+      if (
+        this.transaction.db.name === "trizum" &&
+        query instanceof IDBKeyRange &&
+        query.lower[0] === id
+      ) {
+        IDBObjectStore.prototype.openCursor = openCursor;
+        // Let IndexedDB deliver every row. Hold only the final callback that
+        // resolves Automerge's loadRange for this party.
+        request.addEventListener("success", (event) => {
+          if (request.result) return;
+          event.stopImmediatePropagation();
+          Object.assign(window, {
+            releasePartyRead: () => request.onsuccess?.call(request, event),
+          });
+        });
+      }
+
+      return request;
+    };
+  }, partyId);
+
+  await page.goto(`${editPath}?__internal_offline_only=true`, { waitUntil: "commit" });
+
+  const release = await page.waitForFunction(() => {
+    // SAFETY: Only this document's init script installs this callback.
+    return (window as Window & { releasePartyRead?: () => void }).releasePartyRead;
+  });
+
+  try {
+    await expect(activeScreen(page)).toBeAttached();
+    await expect
+      .poll(() => page.evaluate(() => window.__internal_getStackState?.()))
+      .toMatchObject({
+        topPathname: editPath,
+        isTransitioning: false,
+        isLoading: true,
+      });
+    await expect(waitForNavigationComplete(page, editPath, { timeout: 500 })).rejects.toThrow(
+      "Top route is still loading",
+    );
+  } finally {
+    await release.evaluate((resume) => resume?.());
+  }
+
+  await waitForNavigationComplete(page, path, { heading: "Expense not found" });
+  await expect(activeScreen(page).getByRole("link", { name: "Timeline" })).toBeVisible();
+});
