@@ -52,7 +52,7 @@ body,
 
 #root {
   --device-inset-top: var(--safe-area-inset-top);
-  --offline-indicator-height: 1.25rem;
+  --offline-indicator-height: 2rem;
 }
 
 /* The status, screens and their portals are siblings. Keep the device inset

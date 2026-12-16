@@ -1,9 +1,39 @@
+import type { Locator } from "@playwright/test";
 import { createSettlementPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 import { NewTrizumPage } from "./pages/new-trizum.page";
 import { PayPage } from "./pages/pay.page";
 
-test.use({ colorScheme: "dark", viewport: { width: 390, height: 844 } });
+test.use({ colorScheme: "dark", viewport: { width: 390, height: 844 }, serviceWorkers: "allow" });
+
+// Install the app's cached sprite before disconnecting. Playwright only supports
+// service workers in Chromium.
+test.beforeEach(async ({ browserName, harness, page }) => {
+  if (browserName !== "chromium") return;
+
+  await harness.gotoHome();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+});
+
+async function expectCenteredMessage(indicator: Locator, topInset = 0) {
+  const gaps = await indicator.locator("span").evaluate((status) => {
+    const range = document.createRange();
+    range.selectNodeContents(status);
+    const content = range.getBoundingClientRect();
+    const banner = status.getBoundingClientRect();
+
+    return {
+      left: content.left - banner.left,
+      right: banner.right - content.right,
+      top: content.top - banner.top,
+      bottom: banner.bottom - content.bottom,
+    };
+  });
+
+  expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
+  expect(Math.min(gaps.left, gaps.right)).toBeGreaterThanOrEqual(12);
+  expect(Math.min(gaps.top - topInset, gaps.bottom)).toBeGreaterThanOrEqual(6);
+}
 
 test("keeps one offline status through payment, expense history and Back", async ({
   context,
@@ -31,6 +61,7 @@ test("keeps one offline status through payment, expense history and Back", async
   const payment = new PayPage(page);
   await payment.expectLoaded("Pay");
   await expect(indicator).toBeVisible();
+  await expectCenteredMessage(indicator);
   await testInfo.attach("Offline payment", {
     body: await page.screenshot({ animations: "disabled", scale: "css" }),
     contentType: "image/png",
@@ -73,7 +104,7 @@ test("shows the Spanish status above account controls with a native top inset", 
   await expect(indicator).toBeVisible();
   await expect(indicator).toHaveText("Sin red. Tus cambios se sincronizarán al reconectar.");
   const bottom = await indicator.evaluate((element) => element.getBoundingClientRect().bottom);
-  expect(bottom).toBeGreaterThan(44);
+  await expectCenteredMessage(indicator, 44);
   await expect.poll(closeTop).toBeGreaterThanOrEqual(bottom);
   await testInfo.attach("Cuenta sin conexión", {
     body: await page.screenshot({ animations: "disabled", scale: "css" }),

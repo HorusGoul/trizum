@@ -49,8 +49,8 @@ function OfflineIndicator() {
       className="pointer-events-none fixed inset-x-0 top-0 z-10"
     >
       {isOnline ? null : (
-        <span className="pt-safe px-safe flex items-center justify-center gap-1.5 bg-neutral-900 text-xs leading-(--offline-indicator-height) font-semibold text-white dark:bg-neutral-800 dark:text-neutral-50">
-          <Icon icon="lucide.wifi-off" className="size-4" />
+        <span className="pt-safe px-safe-or-3 flex items-center justify-center gap-2 bg-neutral-900 text-center text-xs leading-(--offline-indicator-height) font-semibold tracking-tight text-white dark:bg-neutral-800 dark:text-neutral-50">
+          <Icon icon="lucide.wifi-off" className="size-4 shrink-0" />
           <Trans>Offline. Your changes will sync when you reconnect.</Trans>
         </span>
       )}
