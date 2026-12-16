@@ -17,7 +17,13 @@ export function usePressed(onPressChange?: (isPressed: boolean) => void) {
   const pressedAt = useRef(0);
   const release = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => clearTimeout(release.current), []);
+  useEffect(() => {
+    return () => {
+      clearTimeout(release.current);
+      // A hidden Activity keeps state but cancels effects, including the pending release.
+      setIsPressing(false);
+    };
+  }, []);
 
   function handlePressChange(next: boolean) {
     clearTimeout(release.current);
