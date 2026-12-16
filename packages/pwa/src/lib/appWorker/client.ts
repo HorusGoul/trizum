@@ -19,6 +19,7 @@ export interface InitializeAppWorkerOptions {
 interface AppWorkerClient {
   api: AppWorkerApi;
   initializePromise: Promise<void>;
+  pendingCalls: Set<(error: Error) => void>;
   options: InitializeAppWorkerOptions;
   repoNetworkAdapter: MessageChannelNetworkAdapter;
   repoPort: MessagePort;
@@ -97,6 +98,7 @@ export function createAppWorkerClient({
     appWorkerClient = {
       api,
       initializePromise,
+      pendingCalls: new Set(),
       options: { repo, wssUrl, isOfflineOnly },
       repoNetworkAdapter,
       repoPort: repoChannel.port1,
@@ -123,11 +125,15 @@ export function createAppWorkerClient({
     try {
       return await callAppWorkerApi(client, methodName, 1, call);
     } catch (error) {
-      logger.warning("Restarting app worker after failed method call", {
-        methodName,
-        attempt: 1,
-        error,
-      });
+      if (isFullAppRestartRequired) throw error;
+
+      if (appWorkerClient === client) {
+        logger.warning("Restarting app worker after failed method call", {
+          methodName,
+          attempt: 1,
+          error,
+        });
+      }
 
       let restartedClient: AppWorkerClient | null = null;
 
@@ -142,6 +148,8 @@ export function createAppWorkerClient({
 
         return result;
       } catch (restartError) {
+        if (isFullAppRestartRequired) throw restartError;
+
         logger.error("App worker method call failed after restart", {
           methodName,
           attempt: 2,
@@ -168,9 +176,21 @@ export function createAppWorkerClient({
 
     logger.debug("App worker method call started", { methodName, attempt });
 
+    // Terminating a worker drops replies even after comctx's heartbeat succeeded.
+    // Let every interrupted caller use the same replacement and its usual retry.
+    let interrupt!: (error: Error) => void;
+
+    const interrupted = new Promise<never>((_, reject) => {
+      interrupt = reject;
+    });
+
+    client.pendingCalls.add(interrupt);
+
     try {
-      await client.initializePromise;
-      const result = await call(client.api);
+      const result = await Promise.race([
+        client.initializePromise.then(() => call(client.api)),
+        interrupted,
+      ]);
 
       logger.debug("App worker method call succeeded", {
         methodName,
@@ -188,6 +208,8 @@ export function createAppWorkerClient({
       });
 
       throw error;
+    } finally {
+      client.pendingCalls.delete(interrupt);
     }
   }
 
@@ -211,6 +233,10 @@ export function createAppWorkerClient({
   }
 
   function destroyAppWorkerClient(client: AppWorkerClient) {
+    const error = new Error("App worker terminated during method call");
+
+    for (const reject of client.pendingCalls) reject(error);
+
     try {
       client.options.repo.networkSubsystem.removeNetworkAdapter(client.repoNetworkAdapter);
     } finally {

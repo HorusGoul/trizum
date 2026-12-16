@@ -173,6 +173,58 @@ describe("app worker client", () => {
     expect(dispatchEvent).not.toHaveBeenCalled();
   });
 
+  test("replays both balance requests on one replacement when a concurrent call fails", async () => {
+    const firstApi = createInterruptedWorker();
+    const secondApi = createWorkerApiMock();
+    proxyMock.workerApis.push(firstApi, secondApi);
+    const { repo } = createRepoMock();
+    const { appWorker, initializeAppWorker } = createClient();
+    await initializeAppWorker({ repo, wssUrl: "", isOfflineOnly: true });
+
+    const party = await repo.find<Party>(partyId);
+    const refresh = appWorker.recalculateBalances(partyId);
+    await vi.waitFor(() => expect(firstApi.recalculateBalances).toHaveBeenCalledOnce());
+
+    party.change((doc) => {
+      doc.name = "Updated party";
+    });
+
+    const explicit = appWorker.recalculateBalances(partyId);
+
+    await expect(Promise.all([refresh, explicit])).resolves.toEqual([true, true]);
+    expect(TestWorker.instances).toHaveLength(2);
+    expect(TestWorker.instances[0]?.terminate).toHaveBeenCalledOnce();
+    expect(loggerMock.warning).toHaveBeenCalledOnce();
+    expect(secondApi.recalculateBalances).toHaveBeenCalledTimes(2);
+    expect(firstApi.recalculateBalances.mock.calls[0]).not.toEqual(
+      firstApi.recalculateBalances.mock.calls[1],
+    );
+    expect(secondApi.recalculateBalances.mock.calls).toEqual(
+      firstApi.recalculateBalances.mock.calls,
+    );
+    expect(dispatchEvent).not.toHaveBeenCalled();
+  });
+
+  test("rejects all interrupted calls and requests one app restart if the replacement fails", async () => {
+    proxyMock.workerApis.push(createInterruptedWorker(), createInterruptedWorker());
+    const { repo } = createRepoMock();
+    const { appWorker, initializeAppWorker } = createClient();
+    await initializeAppWorker({ repo, wssUrl: "", isOfflineOnly: true });
+
+    const results = await Promise.allSettled([
+      appWorker.recalculateBalances(partyId),
+      appWorker.recalculateBalances(partyId),
+    ]);
+
+    expect(results).toMatchObject([
+      { status: "rejected", reason: new Error("worker failed") },
+      { status: "rejected", reason: new Error("App worker terminated during method call") },
+    ]);
+    expect(TestWorker.instances).toHaveLength(2);
+    expect(TestWorker.instances[1]?.terminate).toHaveBeenCalledOnce();
+    expect(dispatchEvent).toHaveBeenCalledOnce();
+  });
+
   test("restarts the worker when initialization failed before a worker call", async () => {
     const firstApi = createWorkerApiMock({
       initialize: () => Promise.reject(new Error("worker init failed")),
@@ -266,6 +318,24 @@ describe("app worker client", () => {
     expect(dispatchEvent).toHaveBeenCalledTimes(2);
   });
 });
+
+function createInterruptedWorker() {
+  const api = createWorkerApiMock();
+  let fail!: (error: Error) => void;
+
+  const background = new Promise<never>((_, reject) => {
+    fail = reject;
+  });
+
+  // Both calls reached the worker. Termination prevents the second reply.
+  api.recalculateBalances.mockReturnValueOnce(background).mockImplementationOnce(() => {
+    fail(new Error("worker failed"));
+
+    return new Promise(() => {});
+  });
+
+  return api;
+}
 
 function createWorkerApiMock({
   initialize = () => Promise.resolve(),
