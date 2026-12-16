@@ -257,11 +257,11 @@ const toolingConfig = {
     },
     tasks: {
       "validation:status": {
-        command: "node packages/validation-coordinator/src/cli.ts status",
+        command: "trizum-validate status",
         cache: false,
       },
       check: {
-        command: "node packages/validation-coordinator/src/cli.ts check vp run check:workspace",
+        command: "trizum-validate check vp run check:workspace",
         cache: false,
       },
       "check:workspace": {
@@ -286,7 +286,7 @@ const toolingConfig = {
         cache: false,
       },
       test: {
-        command: "node packages/validation-coordinator/src/cli.ts test vp run test:workspace",
+        command: "trizum-validate test vp run test:workspace",
         cache: false,
       },
       "test:workspace": {
@@ -306,8 +306,7 @@ const toolingConfig = {
         command: "node --test tools/merge-preflight.test.mts",
       },
       "test:coverage": {
-        command:
-          "node packages/validation-coordinator/src/cli.ts test vp run --filter './packages/*' test --coverage",
+        command: "trizum-validate test vp run --filter './packages/*' test --coverage",
         cache: false,
       },
     },
