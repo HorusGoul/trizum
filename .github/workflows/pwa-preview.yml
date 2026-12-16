@@ -28,9 +28,7 @@ jobs:
   export-flags:
     name: Export the PR's Flagship flags
     runs-on: ubuntu-latest
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !startsWith(github.head_ref, 'mergify/merge-queue/')
+    if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     permissions:
       contents: read
@@ -74,9 +72,7 @@ jobs:
   preview:
     name: Deploy Preview
     runs-on: ubuntu-latest
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !startsWith(github.head_ref, 'mergify/merge-queue/')
+    if: github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 15
     permissions:
       contents: read
