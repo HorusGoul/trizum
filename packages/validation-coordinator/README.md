@@ -16,6 +16,8 @@ available slots. A request blocked on a worktree or browser leaves capacity
 for unrelated work. Nested tasks reuse a running request for that worktree.
 The queue stores operation names and process metadata and omits command arguments.
 If a coordinator dies, its direct child retains the slot until it exits.
+On Linux, a zombie no longer holds a slot. Nested and bypassed builds stay
+in the caller's process group so a browser timeout can stop the whole build.
 A surviving descendant of a terminated child is outside this check.
 
 To schedule an additional command from the root, run
@@ -23,7 +25,9 @@ To schedule an additional command from the root, run
 Use `e2e` or `visual` for a browser request. Set
 `TRIZUM_VALIDATION_MAX_CONCURRENCY=1` consistently across shells on a smaller
 machine. CI skips scheduling. Set `TRIZUM_VALIDATION_COORDINATOR_DISABLE=1`
-to bypass it for a single invocation. Direct commands such as `vp test`,
+to bypass it for a single invocation. If the common Git directory is read-only,
+use that override and run one task at a time. Queue status still requires
+access to the database. Direct commands such as `vp test`,
 long-running dev servers, other clones and other machines run independently.
 A prebuilt test uses the current build on disk. Use `test:e2e` to keep its
 build and browser run together.

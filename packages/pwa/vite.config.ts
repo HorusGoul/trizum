@@ -22,6 +22,7 @@ import { sentryCloudflareVitePlugin } from "@sentry/cloudflare/vite";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { createIconSpritePlugin } from "@trizum/icon-sprite/vite";
 import iconSpriteConfig from "./iconSprite.config.mjs";
+import { portlessServer } from "./scripts/localServer.ts";
 
 const ReactCompilerConfig = {};
 const sentryOrg = "horusdev";
@@ -124,10 +125,6 @@ export default defineConfig(({ mode }) => {
   // SAFETY: These plugins implement the Vite hooks accepted by Vite+; their published types refer to a separate Vite package version.
   // SAFETY: The WASM plugin implements Vite hooks accepted by Vite+; its published types refer to a separate Vite package version.
   return {
-    // Portless injects flags for vp dev and supplies PORT for vp preview.
-    preview: process.env.PORTLESS_URL
-      ? { host: "127.0.0.1", port: Number(process.env.PORT), strictPort: true }
-      : undefined,
     run: {
       tasks: {
         build: {
@@ -380,6 +377,7 @@ export default defineConfig(({ mode }) => {
       name: "pwa",
     },
     plugins: [
+      portlessServer(),
       ...(isTest
         ? []
         : [
