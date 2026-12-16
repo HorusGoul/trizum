@@ -79,7 +79,11 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
-    await harness.navigate(`/party/${partyId}/settings/participants`);
+    const settingsPath = `/party/${partyId}/settings`;
+    const participantsLink = page.getByRole("link", { name: /^Participants\b/ });
+    await harness.navigate(settingsPath);
+    await participantsLink.click();
+    await expect(page).toHaveURL(`${settingsPath}/participants`);
     const people = page.getByRole("textbox", { name: "Participant name", exact: true });
     const friends = page.getByRole("textbox", { name: "Friend name", exact: true });
     const save = page.getByRole("button", { name: "Save", exact: true });
@@ -103,10 +107,16 @@ test.describe("Settings forms", () => {
     await save.click();
     await expect(page.getByText("Participants saved!")).toBeVisible();
 
-    await harness.navigate(`/party/${partyId}/settings/participants`);
+    // The toast can appear before the browser finishes going back to settings.
+    await expect(page).toHaveURL(settingsPath);
+    await participantsLink.click();
+    await expect(page).toHaveURL(`${settingsPath}/participants`);
     await expect(people).toHaveCount(5);
+    await expect(friends).toHaveCount(0);
     const savedNames = await Promise.all((await people.all()).map((person) => person.inputValue()));
-    expect(savedNames).toEqual(expect.arrayContaining(["Robin", "Taylor", "Taylor B"]));
+    expect(savedNames).toEqual(
+      expect.arrayContaining(["Alex", "Casey", "Robin", "Taylor", "Taylor B"]),
+    );
   });
 
   test("saves every new participant including the name still being typed", async ({
