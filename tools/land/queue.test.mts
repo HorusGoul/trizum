@@ -52,6 +52,80 @@ function checking(queuedAt: string) {
 
 const pendingCheck = { name: "Mergify Merge Queue", status: "pending" };
 
+function read(pr: Snapshot, previous?: Parameters<typeof inspectQueue>[1]) {
+  const { receipt } = inspectQueue(pr, previous);
+  const saved: typeof receipt = JSON.parse(JSON.stringify(receipt));
+
+  return saved;
+}
+
+for (const page of [{ truncated: true }, { nextCursor: "next" }]) {
+  const label = Object.keys(page)[0];
+  const active = snapshot(724, "same", first, report);
+  const retry = comment("retry", "2026-12-14T21:12:00Z", command, "operator");
+  const fresh = { ...report, id: "fresh", createdAt: "2026-12-14T21:12:01Z" };
+  const replacement = snapshot(724, "same", first, report, retry, fresh);
+
+  function partial(...comments: typeof active.conversation.comments) {
+    return { ...active, conversation: { ...active.conversation, ...page, comments } };
+  }
+
+  void test(`${label} retains a pending retry until an explicit reply or replacement`, () => {
+    const pending = read(partial(duplicate), read(active));
+    assert.equal(pending.state, "unknown");
+    const older = read(partial(first, report), read(partial(), pending));
+    const missing = read(active, older);
+    assert.equal(missing.state, "unknown");
+    assert.equal(missing.request, duplicate.id);
+    assert.equal(missing.requestCreatedAt, duplicate.createdAt);
+    assert.equal(read(active, missing).state, "unknown");
+    const original = read(snapshot(724, "same", first, report, duplicate, ignored), missing);
+    assert.equal(original.state, "queued");
+    assert.equal(original.revalidationRequested, undefined);
+    const accepted = read(replacement, missing);
+    assert.equal(accepted.state, "queued");
+    assert.equal(accepted.revalidationRequested, undefined);
+  });
+
+  void test(`${label} cannot confirm an attempt first observed during a head change`, () => {
+    const idle = read(snapshot(724, "old"));
+    const visible = read(partial(first, report), idle);
+    assert.equal(visible.state, "unknown");
+    const again = read(partial(), visible);
+    const stale = read(active, again);
+    assert.equal(stale.revalidationRequested, true);
+    assert.equal(read(active, stale).revalidationRequested, true);
+    const accepted = read(replacement, stale);
+    assert.equal(accepted.state, "queued");
+    assert.equal(accepted.revalidationRequested, undefined);
+  });
+
+  void test(`${label} keeps the same report when its command appears on another page`, () => {
+    for (const prior of [undefined, read(active)]) {
+      const reportOnly = read(partial(report), prior);
+      const restored = read(active, reportOnly);
+      assert.equal(restored.state, "queued");
+      assert.equal(restored.revalidationRequested, undefined);
+      const unrelated = snapshot(724, "same", first, { ...report, id: "different" });
+      assert.equal(read(unrelated, reportOnly).state, "unknown");
+    }
+
+    const latest = read(partial(fresh), read(replacement));
+    assert.equal(read(snapshot(724, "same", first, report, fresh), latest).state, "unknown");
+    assert.equal(read(replacement, latest).state, "queued");
+
+    const idle = read(snapshot(724, "old"));
+    const commandOnly = read(partial(first), idle);
+    const missing = read(snapshot(724, "same", report), commandOnly);
+    assert.equal(missing.revalidationRequested, true);
+
+    const retryOnly = read(partial(duplicate), idle);
+    const fallback = read(snapshot(724, "same", first, report, duplicate, ignored), retryOnly);
+    assert.equal(fallback.revalidationRequested, true);
+    assert.equal(read(replacement, fallback).revalidationRequested, undefined);
+  });
+}
+
 void test("incomplete reads retain visible attempts behind a duplicate without confirming them", () => {
   const entry = checking(report.createdAt);
   const active = { ...snapshot(724, "old", first, entry, duplicate), checkRuns: [pendingCheck] };

@@ -170,9 +170,7 @@ function restoreHistory(previous?: Receipt) {
 function observe(pr: Snapshot, previous?: Receipt) {
   const history = restoreHistory(previous);
 
-  if (previous && previous.headSha !== pr.headSha) {
-    for (const item of history.values()) item.stale = true;
-  }
+  const partial = pr.conversation?.truncated !== false || pr.conversation.nextCursor !== null;
 
   // Mergify edits old reports, even after a replacement request. Preserve the
   // original order and pair an ignored command with its immediate bot reply.
@@ -192,6 +190,9 @@ function observe(pr: Snapshot, previous?: Receipt) {
       if (comment.body.trimEnd().endsWith(invitation)) {
         hasInvitation = true;
       } else if (comment.body.includes(ignored)) {
+        // A missing page can hide the actual command this reply belongs to.
+        if (partial) continue;
+
         if (events.length < 2 || events.at(-1)?.body.trim() !== command) {
           ambiguous = true;
           continue;
@@ -202,13 +203,7 @@ function observe(pr: Snapshot, previous?: Receipt) {
         if (duplicate) {
           if (duplicate.id === previous?.request) previousIgnored = true;
 
-          if (
-            !pr.conversation?.truncated &&
-            !pr.conversation?.nextCursor &&
-            !history.get(duplicate.id)?.stale
-          ) {
-            history.delete(duplicate.id);
-          }
+          if (!history.get(duplicate.id)?.stale) history.delete(duplicate.id);
         }
       } else if (/mergify payload|queue/i.test(comment.body)) {
         events.push(comment);
@@ -236,7 +231,19 @@ function observe(pr: Snapshot, previous?: Receipt) {
     history.set(event.id, item);
   }
 
-  return { history, request, last: events.at(-1), hasInvitation, previousIgnored, ambiguous };
+  // Include attempts first seen on the page that revealed the push.
+  if (previous && previous.headSha !== pr.headSha) {
+    for (const item of history.values()) item.stale = true;
+  }
+
+  return {
+    history,
+    request,
+    last: events.at(-1),
+    hasInvitation,
+    previousIgnored,
+    incomplete: partial || ambiguous,
+  };
 }
 
 function queueState(pr: Snapshot, previous?: Receipt): Receipt {
@@ -245,22 +252,19 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
   if (pr.state === "merged" || pr.state === "closed") return { ...base, state: pr.state };
 
   const observed = observe(pr, previous);
-  const { history, last, hasInvitation, previousIgnored, ambiguous } = observed;
+  const { history, last, hasInvitation, previousIgnored } = observed;
   const snapshot = { ...base, history: [...history.values()] };
 
-  if (
+  // Incomplete snapshots cannot confirm a handoff, but still advance the
+  // latest known request so a later page cannot silently roll it back.
+  const incomplete =
     pr.state !== "open" ||
     !pr.headSha ||
     !pr.conversation?.comments ||
-    pr.conversation.truncated !== false ||
-    pr.conversation.nextCursor !== null ||
-    ambiguous
-  ) {
-    return { ...snapshot, state: "unknown" };
-  }
-
-  const incomplete =
-    !pr.checkRuns || pr.checks.incomplete || pr.checkRuns.some((check) => check.placeholder);
+    observed.incomplete ||
+    !pr.checkRuns ||
+    pr.checks.incomplete ||
+    pr.checkRuns.some((check) => check.placeholder);
 
   const checks = (pr.checkRuns ?? []).filter((run) => run.name === "Mergify Merge Queue");
 
@@ -273,11 +277,23 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
 
   const request = observed.request ?? last;
 
-  // Only an explicit ignored reply can send us back to an older attempt.
-  if (previous?.request && previous.request !== request.id && !previousIgnored) {
+  // A report-only page uses the report as its request. Seeing its command
+  // again restores the same attempt, even though the command predates it.
+  if (previous?.request && previous.request !== request.id) {
+    const sameReport =
+      previous.request === last.id &&
+      previous.report === last.id &&
+      history.get(last.id)?.commandAt === request.createdAt;
+
     const newer = Date.parse(request.createdAt) > Date.parse(previous.requestCreatedAt ?? "");
 
-    if (!newer) return { ...snapshot, state: "unknown" };
+    if (!sameReport && !previousIgnored && !newer) return { ...snapshot, state: "unknown" };
+
+    // Neither an older fallback nor a report alone proves a new request
+    // after a push. Wait for a distinct, newer command.
+    if (previous.revalidationRequested && (!observed.request || !newer)) {
+      return { ...snapshot, state: "unknown" };
+    }
   }
 
   const current = {
