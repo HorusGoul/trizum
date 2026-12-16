@@ -11,6 +11,7 @@ import {
   calculatePartyWrapped,
   getExpenseBalanceDeltas,
   getExpenseCreatedAtFromId,
+  getWrappedCountdownParts,
   getWrappedWeekday,
   pickNotableExpenseNames,
 } from "./partyWrapped.ts";
@@ -1080,5 +1081,77 @@ describe("group monthly activity and podium", () => {
     expect(result.settlements.biggestCrossGroup?.fromId).toBe("carol");
     expect(result.settlements.biggestCrossGroup?.toId).toBe("alice");
     expect(result.settlements.biggestCrossGroup?.amount).toBe(6000);
+  });
+});
+
+describe("year-end countdown metadata", () => {
+  test("marks the year in progress before Jan 1 and computes DST-safe day-of-year and parts", () => {
+    const dec20 = new Date(2026, 11, 20, 17, 17, 41);
+
+    const result = calculatePartyWrapped({
+      expenses: [bill("Dinner", 4000, new Date(2026, 5, 10), "alice", split("alice", "bob"))],
+      participants,
+      currentParticipantId: "alice",
+      year: 2026,
+      now: dec20,
+    });
+
+    expect(result.countdown.isYearInProgress).toBe(true);
+    expect(result.countdown.dayOfYear).toBe(354);
+    expect(result.countdown.totalDaysInYear).toBe(365);
+    expect(result.countdown.yearElapsedPercent).toBe(97);
+
+    const parts = getWrappedCountdownParts(
+      result.countdown.yearEndsAtMs,
+      result.countdown.capturedAtMs,
+    );
+
+    expect(parts).toEqual({
+      remainingMs: new Date(2027, 0, 1).getTime() - dec20.getTime(),
+      days: 11,
+      hours: 6,
+      minutes: 42,
+      seconds: 19,
+      isComplete: false,
+    });
+  });
+
+  test("marks the year closed at midnight on Jan 1 of the next year and clamps countdown parts to zero", () => {
+    const jan1 = new Date(2027, 0, 1, 0, 0, 0);
+
+    const result = calculatePartyWrapped({
+      expenses: [bill("Dinner", 4000, new Date(2026, 5, 10), "alice", split("alice", "bob"))],
+      participants,
+      currentParticipantId: "alice",
+      year: 2026,
+      now: jan1,
+    });
+
+    expect(result.countdown.isYearInProgress).toBe(false);
+    expect(result.countdown.dayOfYear).toBe(365);
+    expect(result.countdown.yearElapsedPercent).toBe(100);
+
+    expect(getWrappedCountdownParts(result.countdown.yearEndsAtMs, jan1.getTime() + 5000)).toEqual({
+      remainingMs: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isComplete: true,
+    });
+  });
+
+  test("accounts for leap years in totalDaysInYear", () => {
+    const result = calculatePartyWrapped({
+      expenses: [],
+      participants,
+      currentParticipantId: "alice",
+      year: 2024,
+      now: new Date(2024, 11, 20, 12, 0, 0),
+    });
+
+    expect(result.countdown.isYearInProgress).toBe(true);
+    expect(result.countdown.totalDaysInYear).toBe(366);
+    expect(result.countdown.dayOfYear).toBe(355);
   });
 });

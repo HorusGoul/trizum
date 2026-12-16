@@ -1,5 +1,9 @@
 import { plural, t } from "@lingui/core/macro";
-import type { PartyWrappedResult, PartyWrappedWeekday } from "#src/lib/partyWrapped.ts";
+import {
+  getWrappedCountdownParts,
+  type PartyWrappedResult,
+  type PartyWrappedWeekday,
+} from "#src/lib/partyWrapped.ts";
 import type { CurrencyCode } from "#src/lib/money.ts";
 import {
   WRAPPED_CHRONOTYPE_PALETTES,
@@ -1453,6 +1457,80 @@ export function buildWrappedShareCards({
     ],
   });
 
+  const { countdown } = wrapped;
+  const nextYear = year + 1;
+  const countdownParts = getWrappedCountdownParts(countdown.yearEndsAtMs, countdown.capturedAtMs);
+  const dayOfYearCount = format.number(countdown.dayOfYear);
+  const totalDaysCount = format.number(countdown.totalDaysInYear);
+  const elapsedPercentLabel = format.percent(countdown.yearElapsedPercent);
+  const countdownDays = format.number(countdownParts.days);
+  const countdownHours = format.number(countdownParts.hours);
+
+  const countdownCard = countdown.isYearInProgress
+    ? card("countdown", {
+        eyebrow: t({
+          comment: "Wrapped countdown slide eyebrow pointing to the upcoming year",
+          message: `Until ${nextYear}`,
+        }),
+        headline: t({
+          comment: "Wrapped countdown headline shown before the year ends",
+          message: `${year} isn't over yet`,
+        }),
+        visual: {
+          kind: "countdown",
+          yearEndsAtMs: countdown.yearEndsAtMs,
+          capturedAtMs: countdown.capturedAtMs,
+          dayOfYearLabel: t({
+            comment:
+              "Wrapped countdown progress label showing current day out of total days in the year",
+            message: `Day ${dayOfYearCount} of ${totalDaysCount}`,
+          }),
+          elapsedPercent: countdown.yearElapsedPercent,
+          elapsedPercentLabel,
+          unitLabels: {
+            days: t({ comment: "Short uppercase countdown unit label for days", message: "Days" }),
+            hours: t({ comment: "Short uppercase countdown unit label for hours", message: "Hrs" }),
+            minutes: t({
+              comment: "Short uppercase countdown unit label for minutes",
+              message: "Min",
+            }),
+            seconds: t({
+              comment: "Short uppercase countdown unit label for seconds",
+              message: "Sec",
+            }),
+          },
+          ticketTitle: t({
+            comment:
+              "Wrapped countdown ticket primary line explaining Wrapped stays live until Dec 31",
+            message: "Every bill before Dec 31 still counts",
+          }),
+          ticketSubtitle: t({
+            comment: "Wrapped countdown ticket subline inviting users back after the year ends",
+            message: "Replay in January for the final cut",
+          }),
+          completeTitle: t({
+            comment:
+              "Wrapped countdown ticket headline shown if the clock hits midnight on New Year's Eve",
+            message: `Happy ${nextYear}!`,
+          }),
+          completeSubtitle: t({
+            comment: "Wrapped countdown ticket subline shown once the year closes at midnight",
+            message: `${year} is officially in the books`,
+          }),
+        },
+        lines: [
+          t({
+            comment: "Plain-text share line for the Wrapped countdown slide",
+            message: `${countdownDays}d ${countdownHours}h left in ${year}`,
+          }),
+          t({
+            comment: "Plain-text share subline for the Wrapped countdown slide",
+            message: "Every bill before Dec 31 still counts.",
+          }),
+        ],
+      })
+    : null;
+
   const activeCards: WrappedShareCard[] = [
     cover,
     amountsCard,
@@ -1468,6 +1546,7 @@ export function buildWrappedShareCards({
     ...(hasSettlements || !hasCrossGroupTransfers ? [settledCard] : []),
     ...(debtTransfersCard ? [debtTransfersCard] : []),
     podiumCard,
+    ...(countdownCard ? [countdownCard] : []),
     summaryCard,
   ];
 

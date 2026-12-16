@@ -161,6 +161,10 @@ msgstr "{count, plural, one {# día} other {# días}}"
 msgid "{count, plural, one {# event} other {# events}}"
 msgstr "{count, plural, one {# evento} other {# eventos}}"
 
+#. Plain-text share line for the Wrapped countdown slide
+msgid "{countdownDays}d {countdownHours}h left in {year}"
+msgstr "Quedan {countdownDays} d {countdownHours} h de {year}"
+
 msgid "{crossGroupCount, plural, one {# group transfer ⇄} other {# group transfers ⇄}}"
 msgstr "{crossGroupCount, plural, one {# traspaso entre grupos ⇄} other {# traspasos entre grupos ⇄}}"
 
@@ -333,6 +337,14 @@ msgstr "Actividad {year}"
 #. Rubber stamp on the Wrapped summary receipt when balances naturally ended at zero
 msgid "{year} even ✓"
 msgstr "{year} en paz ✓"
+
+#. Wrapped countdown ticket subline shown once the year closes at midnight
+msgid "{year} is officially in the books"
+msgstr "{year} ya es historia"
+
+#. Wrapped countdown headline shown before the year ends
+msgid "{year} isn't over yet"
+msgstr "{year} aún no ha terminado"
 
 #. Rubber stamp on the Wrapped summary receipt
 msgid "{year} settled ✓"
@@ -1390,6 +1402,14 @@ msgstr "Corona Danesa"
 msgid "Date"
 msgstr "Fecha"
 
+#. Wrapped countdown progress label showing current day out of total days in the year
+msgid "Day {dayOfYearCount} of {totalDaysCount}"
+msgstr "Día {dayOfYearCount} de {totalDaysCount}"
+
+#. Short uppercase countdown unit label for days
+msgid "Days"
+msgstr "Días"
+
 msgid "Debt being moved"
 msgstr "Deuda que se va a mover"
 
@@ -1686,6 +1706,14 @@ msgstr "Evento"
 msgid "Every bill balanced out on its own — not a single transfer needed."
 msgstr "Los gastos se equilibraron solos, sin una sola transferencia."
 
+#. Wrapped countdown ticket primary line explaining Wrapped stays live until Dec 31
+msgid "Every bill before Dec 31 still counts"
+msgstr "Cada gasto hasta el 31 dic cuenta"
+
+#. Plain-text share subline for the Wrapped countdown slide
+msgid "Every bill before Dec 31 still counts."
+msgstr "Cada gasto hasta el 31 dic cuenta."
+
 msgid "Every day was a quiet day"
 msgstr "Todos los días fueron tranquilos"
 
@@ -1949,6 +1977,10 @@ msgstr "Dólar Guyanés"
 msgid "Haitian Gourde"
 msgstr "Gourde Haitiano"
 
+#. Wrapped countdown ticket headline shown if the clock hits midnight on New Year's Eve
+msgid "Happy {nextYear}!"
+msgstr "¡Feliz {nextYear}!"
+
 msgid "Harass, threaten, defraud, impersonate, or harm another person"
 msgstr "Acosar, amenazar, defraudar, suplantar o perjudicar a otra persona"
 
@@ -2015,6 +2047,10 @@ msgstr "¿Cómo debería equilibrar?"
 
 msgid "How to pay?"
 msgstr "¿Cómo pagar?"
+
+#. Short uppercase countdown unit label for hours
+msgid "Hrs"
+msgstr "Hrs"
 
 msgid "Hungarian Forint"
 msgstr "Forinto Húngaro"
@@ -2398,6 +2434,10 @@ msgstr "Migración en progreso"
 
 msgid "Migration successful"
 msgstr "Migración exitosa"
+
+#. Short uppercase countdown unit label for minutes
+msgid "Min"
+msgstr "Min"
 
 msgid "Missing search params"
 msgstr "Faltan parámetros de búsqueda"
@@ -3360,6 +3400,10 @@ msgstr "Eliminar foto"
 msgid "Replay"
 msgstr "Volver a ver"
 
+#. Wrapped countdown ticket subline inviting users back after the year ends
+msgid "Replay in January for the final cut"
+msgstr "Vuelve en enero para el resultado final"
+
 msgid "Replay the group's year"
 msgstr "Revive el año del Grupo"
 
@@ -3505,6 +3549,10 @@ msgstr "Buscar emoji..."
 
 msgid "Search participants"
 msgstr "Buscar participantes"
+
+#. Short uppercase countdown unit label for seconds
+msgid "Sec"
+msgstr "Seg"
 
 msgid "Securely access your data on all your devices."
 msgstr "Accede de forma segura a tus datos en todos tus dispositivos."
@@ -4370,6 +4418,10 @@ msgstr "Unidad Previsional"
 
 msgid "Unpin party"
 msgstr "Desfijar grupo"
+
+#. Wrapped countdown slide eyebrow pointing to the upcoming year
+msgid "Until {nextYear}"
+msgstr "Hasta {nextYear}"
 
 msgid "Update"
 msgstr "Actualizar"

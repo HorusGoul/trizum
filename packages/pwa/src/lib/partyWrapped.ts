@@ -295,10 +295,57 @@ export interface PartyWrappedTickerExpenses {
   banker: string[];
 }
 
+export interface PartyWrappedCountdown {
+  /** True only while `now` falls inside `year` (`yearStart <= now < yearEnd`). */
+  isYearInProgress: boolean;
+  /** Local timestamp (ms) when `year` closes (`Jan 1 00:00:00` of `year + 1`). */
+  yearEndsAtMs: number;
+  /** Snapshot timestamp (ms) used to build this Wrapped result. */
+  capturedAtMs: number;
+  /** 1-based local day of the year (`1..365`, or `1..366` in a leap year). */
+  dayOfYear: number;
+  /** Total calendar days in `year` (365 or 366). */
+  totalDaysInYear: number;
+  /** 0–100 integer share of the year elapsed at `capturedAtMs`. */
+  yearElapsedPercent: number;
+}
+
+export interface PartyWrappedCountdownParts {
+  remainingMs: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  isComplete: boolean;
+}
+
+/** Splits the remaining time until `yearEndsAtMs` into whole days, hours, minutes, and seconds. */
+export function getWrappedCountdownParts(
+  yearEndsAtMs: number,
+  nowMs: number,
+): PartyWrappedCountdownParts {
+  const remainingMs = Math.max(0, yearEndsAtMs - nowMs);
+  const totalSeconds = Math.floor(remainingMs / 1000);
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return {
+    remainingMs,
+    days,
+    hours,
+    minutes,
+    seconds,
+    isComplete: remainingMs <= 0,
+  };
+}
+
 export interface PartyWrappedResult {
   year: number;
   currentParticipant: PartyWrappedPerson;
   hasActivity: boolean;
+  countdown: PartyWrappedCountdown;
   summary: PartyWrappedSummary;
   amounts: PartyWrappedAmounts;
   months: PartyWrappedMonths;
@@ -380,6 +427,7 @@ export function calculatePartyWrapped({
   const payers = calculatePayers(groupExpenses, getName);
   const weekdays = calculateWeekdays(groupExpenses, yourExpenses);
   const podium = calculatePodium(groupExpenses, currentParticipantId, getName);
+  const countdown = calculateCountdown(year, yearStart, yearEnd, now);
 
   return {
     year,
@@ -388,6 +436,7 @@ export function calculatePartyWrapped({
       name: getName(currentParticipantId),
     },
     hasActivity: groupExpenses.length > 0 || transfers.length > 0,
+    countdown,
     summary,
     amounts: calculateAmounts(yourExpenses, currentParticipantId, getName),
     months,
@@ -1773,5 +1822,32 @@ function calculateSettlements(
     crossGroupInCount,
     crossGroupInAmount,
     biggestCrossGroup,
+  };
+}
+
+function calculateCountdown(
+  year: number,
+  yearStart: Date,
+  yearEnd: Date,
+  now: Date,
+): PartyWrappedCountdown {
+  const startMs = yearStart.getTime();
+  const endMs = yearEnd.getTime();
+  const nowMs = now.getTime();
+  const isYearInProgress = nowMs >= startMs && nowMs < endMs;
+  const totalDaysInYear = Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / DAY_MS);
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const yearStartUtc = Date.UTC(year, 0, 1);
+  const rawDayOfYear = Math.floor((todayUtc - yearStartUtc) / DAY_MS) + 1;
+  const dayOfYear = Math.min(totalDaysInYear, Math.max(1, rawDayOfYear));
+  const elapsedRatio = Math.min(1, Math.max(0, (nowMs - startMs) / Math.max(1, endMs - startMs)));
+
+  return {
+    isYearInProgress,
+    yearEndsAtMs: endMs,
+    capturedAtMs: nowMs,
+    dayOfYear,
+    totalDaysInYear,
+    yearElapsedPercent: Math.round(elapsedRatio * 100),
   };
 }

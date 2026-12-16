@@ -123,3 +123,42 @@ describe("buildWrappedShareCards settled vs debtTransfers slides", () => {
     expect(ids).not.toContain("debtTransfers");
   });
 });
+
+describe("buildWrappedShareCards conditional countdown slide", () => {
+  const party = { name: "Tokyo Trip", symbol: "🗼" };
+  const format = createWrappedFormatters("en-US", "EUR");
+
+  it("places the countdown slide directly before summary while the year is still in progress", () => {
+    const wrapped = calculatePartyWrapped({
+      expenses: [makeBill("e1", "Shinkansen", 20000, new Date(2026, 3, 10))],
+      participants: PARTICIPANTS,
+      currentParticipantId: "alice",
+      year: 2026,
+      now: new Date(2026, 11, 20, 17, 17, 41),
+    });
+
+    const cards = buildWrappedShareCards({ wrapped, party, format });
+    const ids = cards.map((card) => card.slideId);
+
+    expect(ids).toContain("countdown");
+    expect(ids.indexOf("countdown")).toBe(ids.indexOf("summary") - 1);
+    expect(cards.every((card, index) => card.slideIndex === index)).toBe(true);
+  });
+
+  it("omits the countdown slide once the year has ended", () => {
+    const wrapped = calculatePartyWrapped({
+      expenses: [makeBill("e1", "Shinkansen", 20000, new Date(2026, 3, 10))],
+      participants: PARTICIPANTS,
+      currentParticipantId: "alice",
+      year: 2026,
+      now: new Date(2027, 0, 1, 0, 0, 0),
+    });
+
+    const cards = buildWrappedShareCards({ wrapped, party, format });
+    const ids = cards.map((card) => card.slideId);
+
+    expect(ids).not.toContain("countdown");
+    expect(ids.at(-1)).toBe("summary");
+    expect(cards.every((card, index) => card.slideIndex === index)).toBe(true);
+  });
+});

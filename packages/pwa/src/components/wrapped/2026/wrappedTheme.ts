@@ -20,6 +20,7 @@ export const WRAPPED_SLIDE_IDS = [
   "settled",
   "debtTransfers",
   "podium",
+  "countdown",
   "summary",
 ] as const;
 
@@ -318,6 +319,16 @@ export const WRAPPED_PALETTES = {
     secondary: cobalt,
     tertiary: paper,
   },
+  countdown: {
+    scheme: "dark",
+    canvas: vermilion,
+    text: paper,
+    eyebrow: paper,
+    shadowText: true,
+    accent: lime,
+    secondary: cobalt,
+    tertiary: pink,
+  },
   summary: {
     scheme: "dark",
     canvas: ink,
@@ -526,6 +537,24 @@ export type WrappedShareVisual =
       crewLabel: string;
       yourPosition: string | null;
       empty: string;
+    }
+  | {
+      kind: "countdown";
+      yearEndsAtMs: number;
+      capturedAtMs: number;
+      dayOfYearLabel: string;
+      elapsedPercent: number;
+      elapsedPercentLabel: string;
+      unitLabels: {
+        days: string;
+        hours: string;
+        minutes: string;
+        seconds: string;
+      };
+      ticketTitle: string;
+      ticketSubtitle: string;
+      completeTitle: string;
+      completeSubtitle: string;
     }
   | {
       kind: "summary";

@@ -1,10 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { m, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { cn } from "@trizum/ui/utils";
-import type { PartyWrappedResult } from "#src/lib/partyWrapped.ts";
+import { getWrappedCountdownParts, type PartyWrappedResult } from "#src/lib/partyWrapped.ts";
 import type { Party } from "#src/models/party.ts";
 import {
   WRAPPED_INK,
@@ -23,6 +23,7 @@ import {
   DottedRow,
   DottedRule,
   Drop,
+  Eyebrow,
   ExpensePosterWall,
   ExpenseEditorialIndex,
   ExpenseVerticalColumns,
@@ -2186,7 +2187,237 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
   );
 }
 
-// 11 · Summary ---------------------------------------------------------------------------
+// 13b · Countdown (conditional, only while the year is still in progress) -----------------
+
+function formatFlipDigits(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+function SplitFlapUnit({
+  value,
+  label,
+  accent,
+  animateTick,
+}: {
+  value: string;
+  label: string;
+  accent?: boolean;
+  animateTick: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col items-center">
+      <div
+        className={cn(
+          "relative flex aspect-[0.82] w-full items-center justify-center overflow-hidden rounded-[0.65rem]",
+          "border-[2.5px] border-[#111111]",
+        )}
+        style={{ backgroundColor: accent ? lime : paper, color: ink }}
+      >
+        <m.span
+          key={animateTick ? value : "static"}
+          initial={animateTick ? { y: -3, opacity: 0.72 } : false}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className={cn(
+            "relative z-[1] block w-full px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+            value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
+          )}
+        >
+          {value}
+        </m.span>
+
+        {/* Mechanical split-flap crease + left/right hinge pins */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] h-[2px] -translate-y-1/2"
+          style={{ backgroundColor: ink }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -left-[1px] z-[3] h-3.5 w-[5px] -translate-y-1/2 rounded-r-[2px] border-[1.5px] border-l-0 border-[#111111]"
+          style={{ backgroundColor: paper }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -right-[1px] z-[3] h-3.5 w-[5px] -translate-y-1/2 rounded-l-[2px] border-[1.5px] border-r-0 border-[#111111]"
+          style={{ backgroundColor: paper }}
+        />
+      </div>
+
+      <FitText
+        as="span"
+        minPx={8}
+        className="mt-1.5 max-w-full font-mono text-[10.5px] font-bold tracking-[0.1em] uppercase"
+        style={{ color: ink }}
+      >
+        {label}
+      </FitText>
+    </div>
+  );
+}
+
+export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideProps) {
+  const visual = visualOf(card, "countdown");
+  const isStatic = useWrappedStatic();
+  const reduceMotion = useReducedMotion() || isStatic;
+  const shouldTick = variant === "live" && !isStatic;
+  const [elapsedMs, setElapsedMs] = useState(0);
+
+  useEffect(() => {
+    if (!shouldTick) return;
+
+    const startedAtMs = Date.now();
+
+    const timer = window.setInterval(() => {
+      setElapsedMs(Date.now() - startedAtMs);
+    }, 250);
+
+    return () => window.clearInterval(timer);
+  }, [shouldTick]);
+
+  if (!visual) return null;
+
+  const currentNowMs = shouldTick ? visual.capturedAtMs + elapsedMs : visual.capturedAtMs;
+  const parts = getWrappedCountdownParts(visual.yearEndsAtMs, currentNowMs);
+  const progressRatio = parts.isComplete ? 1 : visual.elapsedPercent / 100;
+  const animateTick = shouldTick && !reduceMotion;
+
+  const units = [
+    {
+      key: "days",
+      value: formatFlipDigits(parts.days),
+      label: visual.unitLabels.days,
+      accent: true,
+    },
+    { key: "hours", value: formatFlipDigits(parts.hours), label: visual.unitLabels.hours },
+    { key: "minutes", value: formatFlipDigits(parts.minutes), label: visual.unitLabels.minutes },
+    { key: "seconds", value: formatFlipDigits(parts.seconds), label: visual.unitLabels.seconds },
+  ];
+
+  return (
+    <>
+      <PosterLayer>
+        <Halftone color={ink} origin="100% 0%" dot={9} className="top-[3%] -right-8 h-[34%] w-52" />
+        <SpinBurst
+          color={cobalt}
+          points={12}
+          inner={0.56}
+          spin={64}
+          className="-bottom-14 -left-14 size-44"
+        />
+        {COUNTDOWN_SPARKLES.map((sparkle) => (
+          <svg
+            key={`${sparkle.top}-${sparkle.left ?? sparkle.right}`}
+            viewBox="-10 -10 20 20"
+            className="absolute"
+            style={{
+              top: sparkle.top,
+              left: sparkle.left,
+              right: sparkle.right,
+              width: sparkle.size,
+              height: sparkle.size,
+            }}
+          >
+            <path
+              d="M0 -9 L0 9 M-7.8 -4.5 L7.8 4.5 M7.8 -4.5 L-7.8 4.5"
+              stroke={pink}
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+          </svg>
+        ))}
+      </PosterLayer>
+
+      <SlideFrame className="items-center pb-[5.25rem]">
+        <div className="flex w-full flex-col items-center pt-3 text-center">
+          <Eyebrow color={card.palette.eyebrow}>{card.eyebrow}</Eyebrow>
+          <PosterHeadline
+            palette={card.palette}
+            size="text-[min(12.2cqw,6.8cqh)]"
+            maxLines={2}
+            className="mt-2 max-w-[96%] text-center"
+          >
+            {card.headline}
+          </PosterHeadline>
+        </div>
+
+        <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-5">
+          <Drop tilt={-1.5} delay={0.14} className="w-[96%]">
+            <div
+              className={cn(
+                "rounded-[1.25rem] border-[3px] border-[#111111] p-3.5",
+                "shadow-[6px_6px_0_#111111]",
+              )}
+              style={{ backgroundColor: paper, color: ink }}
+            >
+              <div className="grid grid-cols-4 gap-2">
+                {units.map((unit) => (
+                  <SplitFlapUnit
+                    key={unit.key}
+                    value={unit.value}
+                    label={unit.label}
+                    accent={unit.accent}
+                    animateTick={animateTick}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-3.5">
+                <InkBar
+                  ratio={progressRatio}
+                  color={lime}
+                  track={paper}
+                  delay={0.35}
+                  className="h-[1.35rem]"
+                />
+                <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.06em] uppercase">
+                  <FitText as="span" minPx={8.5} className="min-w-0">
+                    {visual.dayOfYearLabel}
+                  </FitText>
+                  <span className="shrink-0 tabular-nums">
+                    {parts.isComplete ? format.percent(100) : visual.elapsedPercentLabel}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Drop>
+
+          <Reveal delay={0.48} distance={10} className="w-[92%]">
+            <TicketStub className="py-3 text-center">
+              <FitText
+                minPx={10}
+                className="text-[14px] leading-tight font-black tracking-[-0.02em] uppercase"
+              >
+                {parts.isComplete ? visual.completeTitle : visual.ticketTitle}
+              </FitText>
+              <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.04em] uppercase">
+                <span aria-hidden="true" style={{ color: pink }}>
+                  ★
+                </span>
+                <FitText as="span" minPx={8.5} className="min-w-0">
+                  {parts.isComplete ? visual.completeSubtitle : visual.ticketSubtitle}
+                </FitText>
+              </div>
+            </TicketStub>
+          </Reveal>
+        </div>
+      </SlideFrame>
+    </>
+  );
+}
+
+const COUNTDOWN_SPARKLES: Array<{
+  top: string;
+  left?: string;
+  right?: string;
+  size: number;
+}> = [
+  { top: "36%", right: "10%", size: 12 },
+  { top: "73%", right: "8%", size: 18 },
+  { top: "79%", left: "8%", size: 10 },
+];
+
+// 14 · Summary ---------------------------------------------------------------------------
 
 export function SummarySlide({
   card,

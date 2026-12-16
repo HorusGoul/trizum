@@ -5,6 +5,7 @@ import {
   BalancesSlide,
   BankerSlide,
   ChronotypeSlide,
+  CountdownSlide,
   CoverSlide,
   DebtTransfersSlide,
   GroupMonthsSlide,
@@ -33,5 +34,6 @@ export const WRAPPED_SLIDE_COMPONENTS: Record<WrappedSlideId, ComponentType<Wrap
   settled: SettledSlide,
   debtTransfers: DebtTransfersSlide,
   podium: PodiumSlide,
+  countdown: CountdownSlide,
   summary: SummarySlide,
 };
