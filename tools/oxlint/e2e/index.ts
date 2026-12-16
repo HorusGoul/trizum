@@ -1,5 +1,6 @@
 import { eslintCompatPlugin } from "vite-plus/lint/plugins";
 
+import { screenReadinessRule } from "./rules/screen-readiness.ts";
 import { noClassSelectorsRule } from "./rules/no-class-selectors.ts";
 import { noDecorativeCssAssertionsRule } from "./rules/no-decorative-css-assertions.ts";
 
@@ -7,6 +8,7 @@ import { noDecorativeCssAssertionsRule } from "./rules/no-decorative-css-asserti
 const e2ePlugin = eslintCompatPlugin({
   meta: { name: "trizum-e2e" },
   rules: {
+    "screen-readiness": screenReadinessRule,
     "no-class-selectors": noClassSelectorsRule,
     "no-decorative-css-assertions": noDecorativeCssAssertionsRule,
   },
