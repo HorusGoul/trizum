@@ -1,4 +1,11 @@
 import {
+  activeMenu,
+  activeScreen,
+  activeToast,
+  expectSaveAndNavigationComplete,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
+import {
   createCreatorOnlyPartyFixture,
   createPartyFixture,
   defaultParticipants,
@@ -12,34 +19,43 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
     const updatedPartyName = "Updated weekend trip";
+    const partyPath = `/party/${seededParty.partyId}`;
+    const settingsPath = `${partyPath}/settings`;
 
-    await harness.navigate(`/party/${seededParty.partyId}`);
-    await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings" }).click();
-    await expect(page.getByRole("heading", { name: "Party Settings" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "People", level: 2 })).toBeVisible();
-    await page
+    await harness.navigate(partyPath);
+    await screen.getByRole("button", { name: "Menu" }).click();
+    await menu.getByRole("menuitem", { name: "Settings" }).click();
+    await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
+    await expect(screen.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "People", level: 2 })).toBeVisible();
+    await screen
       .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
       .click();
-    await expect(page.getByRole("heading", { name: "Party details" })).toBeVisible();
+    await waitForNavigationComplete(page, `${settingsPath}/details`, { heading: "Party details" });
 
-    const nameField = page.getByLabel("Name", { exact: true });
+    const nameField = screen.getByLabel("Name", { exact: true });
 
     await nameField.fill(updatedPartyName);
-    await page.getByRole("button", { name: "Save" }).click();
+    await screen.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByText("Party details saved!")).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/party/${seededParty.partyId}/settings(?:\\?.*)?$`));
+    await expectSaveAndNavigationComplete(page, {
+      expectedPath: settingsPath,
+      toastText: "Party details saved!",
+      heading: "Party Settings",
+    });
 
-    await page.getByRole("button", { name: "Go Back" }).click();
-    await expect(page).toHaveURL(new RegExp(`/party/${seededParty.partyId}(?:\\?.*)?$`));
+    await screen.getByRole("button", { name: "Go Back" }).click();
+    await waitForNavigationComplete(page, partyPath);
 
-    await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings" }).click();
-    await page.getByRole("link", { name: /Updated weekend trip/ }).click();
-    await expect(page.getByLabel("Name", { exact: true })).toHaveValue(updatedPartyName);
+    await screen.getByRole("button", { name: "Menu" }).click();
+    await menu.getByRole("menuitem", { name: "Settings" }).click();
+    await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
+    await screen.getByRole("link", { name: /Updated weekend trip/ }).click();
+    await waitForNavigationComplete(page, `${settingsPath}/details`, { heading: "Party details" });
+    await expect(screen.getByLabel("Name", { exact: true })).toHaveValue(updatedPartyName);
   });
 
   test("keeps party details draft values when validation fails", async ({ harness, page }) => {
@@ -48,26 +64,27 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
+    const screen = activeScreen(page);
     const draftDescription = "Keep this description after a failed save";
+    const detailsPath = `/party/${seededParty.partyId}/settings/details`;
 
     await harness.navigate(`/party/${seededParty.partyId}/settings`);
-    await expect(page.getByRole("heading", { name: "Party Settings" })).toBeVisible();
-    await page
+    await expect(screen.getByRole("heading", { name: "Party Settings" })).toBeVisible();
+    await screen
       .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
       .click();
+    await waitForNavigationComplete(page, detailsPath, { heading: "Party details" });
 
-    const nameField = page.getByLabel("Name", { exact: true });
-    const descriptionField = page.getByLabel("Description");
+    const nameField = screen.getByLabel("Name", { exact: true });
+    const descriptionField = screen.getByLabel("Description");
 
     await descriptionField.fill(draftDescription);
     await nameField.fill("");
     await nameField.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
 
-    await expect(page).toHaveURL(
-      new RegExp(`/party/${seededParty.partyId}/settings/details(?:\\?.*)?$`),
-    );
+    await expect(page).toHaveURL(new RegExp(`${detailsPath}(?:\\?.*)?$`));
     await expect(descriptionField).toHaveValue(draftDescription);
-    await expect(page.getByText("Title is required")).toBeVisible();
+    await expect(screen.getByText("Title is required")).toBeVisible();
   });
 
   test("rejects duplicate renames and pasted names without losing edits", async ({
@@ -79,15 +96,17 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
+    const screen = activeScreen(page);
     const settingsPath = `/party/${partyId}/settings`;
-    const participantsLink = page.getByRole("link", { name: /^Participants\b/ });
+    const participantsPath = `${settingsPath}/participants`;
+    const participantsLink = screen.getByRole("link", { name: /^Participants\b/ });
     await harness.navigate(settingsPath);
     await participantsLink.click();
-    await expect(page).toHaveURL(`${settingsPath}/participants`);
-    const people = page.getByRole("textbox", { name: "Participant name", exact: true });
-    const friends = page.getByRole("textbox", { name: "Friend name", exact: true });
-    const save = page.getByRole("button", { name: "Save", exact: true });
-    const error = page.getByRole("alert").filter({ hasText: "Add an initial or last name" });
+    await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
+    const people = screen.getByRole("textbox", { name: "Participant name", exact: true });
+    const friends = screen.getByRole("textbox", { name: "Friend name", exact: true });
+    const save = screen.getByRole("button", { name: "Save", exact: true });
+    const error = screen.getByRole("alert").filter({ hasText: "Add an initial or last name" });
     const firstName = await people.first().inputValue();
     const renamed = people.nth(1);
     await renamed.fill(firstName.toUpperCase());
@@ -97,7 +116,7 @@ test.describe("Settings forms", () => {
     await renamed.fill("Robin");
     await expect(error).toBeHidden();
 
-    await page.getByRole("textbox", { name: "Add a friend" }).fill("Taylor, Taylor");
+    await screen.getByRole("textbox", { name: "Add a friend" }).fill("Taylor, Taylor");
     await save.click();
     await expect(error).toContainText("Taylor");
     await expect(renamed).toHaveValue("Robin");
@@ -105,12 +124,14 @@ test.describe("Settings forms", () => {
     await friends.last().fill("Taylor B");
     await expect(error).toBeHidden();
     await save.click();
-    await expect(page.getByText("Participants saved!")).toBeVisible();
+    await expectSaveAndNavigationComplete(page, {
+      expectedPath: settingsPath,
+      toastText: "Participants saved!",
+      heading: "Party Settings",
+    });
 
-    // The toast can appear before the browser finishes going back to settings.
-    await expect(page).toHaveURL(settingsPath);
     await participantsLink.click();
-    await expect(page).toHaveURL(`${settingsPath}/participants`);
+    await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
     await expect(people).toHaveCount(5);
     await expect(friends).toHaveCount(0);
     const savedNames = await Promise.all((await people.all()).map((person) => person.inputValue()));
@@ -128,41 +149,53 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
-    await harness.navigate(`/party/${seededParty.partyId}`);
-    await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings" }).click();
-    await page
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
+    const partyPath = `/party/${seededParty.partyId}`;
+    const settingsPath = `${partyPath}/settings`;
+    const participantsPath = `${settingsPath}/participants`;
+
+    await harness.navigate(partyPath);
+    await screen.getByRole("button", { name: "Menu" }).click();
+    await menu.getByRole("menuitem", { name: "Settings" }).click();
+    await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
+    await screen
       .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
       .click();
-    await expect(page.getByRole("heading", { name: "Participants" })).toBeVisible();
+    await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
 
-    const addFriend = page.getByRole("textbox", { name: "Add a friend" });
-    const friends = page.getByRole("textbox", { name: "Friend name" });
+    const addFriend = screen.getByRole("textbox", { name: "Add a friend" });
+    const friends = screen.getByRole("textbox", { name: "Friend name" });
 
-    const participants = page.getByRole("textbox", { name: "Participant name" });
+    const participants = screen.getByRole("textbox", { name: "Participant name" });
     await expect(participants.nth(0)).toHaveValue("Alex");
     await expect(participants.nth(1)).toHaveValue("Blair");
     await expect(participants.nth(2)).toHaveValue("Casey");
     await addFriend.fill("Taylor, Riley");
     await expect(friends.first()).toHaveValue("Taylor");
     await expect(friends.last()).toHaveValue("Riley");
-    await page.getByRole("button", { name: "Remove Riley" }).click();
+    await screen.getByRole("button", { name: "Remove Riley" }).click();
     await addFriend.fill(" Morgan ");
     await expect(friends.last()).toBeFocused();
-    await page.getByRole("button", { name: "Save" }).click();
+    await screen.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByText("Participants saved!")).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/party/${seededParty.partyId}/settings(?:\\?.*)?$`));
+    await expectSaveAndNavigationComplete(page, {
+      expectedPath: settingsPath,
+      toastText: "Participants saved!",
+      heading: "Party Settings",
+    });
 
-    await page.getByRole("button", { name: "Go Back" }).click();
-    await expect(page).toHaveURL(new RegExp(`/party/${seededParty.partyId}(?:\\?.*)?$`));
+    await screen.getByRole("button", { name: "Go Back" }).click();
+    await waitForNavigationComplete(page, partyPath);
 
-    await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings" }).click();
-    await page
+    await screen.getByRole("button", { name: "Menu" }).click();
+    await menu.getByRole("menuitem", { name: "Settings" }).click();
+    await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
+    await screen
       .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
       .click();
-    await expect(page.getByRole("textbox", { name: "Participant name" })).toHaveCount(5);
+    await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
+    await expect(participants).toHaveCount(5);
     await expect(participants.nth(3)).toHaveValue("Morgan");
     await expect(participants.nth(4)).toHaveValue("Taylor");
     await expect(addFriend).toBeEmpty();
@@ -178,32 +211,34 @@ test.describe("Settings forms", () => {
       memberParticipantId: defaultParticipants.alex.id,
     });
 
+    const screen = activeScreen(page);
     await harness.navigate(`/party/${seededParty.partyId}/settings/participants`);
 
-    const save = page.getByRole("button", { name: "Save" });
-    const addFriend = page.getByRole("textbox", { name: "Add a friend" });
-    const friend = page.getByRole("textbox", { name: "Friend name" });
-    const required = page.getByText("At least one participant is required");
+    const save = screen.getByRole("button", { name: "Save" });
+    const addFriend = screen.getByRole("textbox", { name: "Add a friend" });
+    const friend = screen.getByRole("textbox", { name: "Friend name" });
+    const required = screen.getByText("At least one participant is required");
 
     await addFriend.fill("   ");
     await expect(save).toBeHidden();
-    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await screen.getByRole("button", { name: "Archive", exact: true }).click();
     await expect(required).toBeVisible();
     await expect(save).toBeHidden();
-    await page.getByRole("button", { name: "Restore", exact: true }).click();
+    await screen.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(required).toBeHidden();
-    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await screen.getByRole("button", { name: "Archive", exact: true }).click();
     await addFriend.fill("x".repeat(51));
     await expect(required).toBeHidden();
     await save.click();
-    await expect(page.getByText("Name must be less than 50 characters")).toBeVisible();
+    await expect(screen.getByText("Name must be less than 50 characters")).toBeVisible();
     await expect(friend).toBeFocused();
     await friend.fill("Morgan");
     await save.click();
-    await expect(page.getByText("Participants saved!")).toBeVisible();
+    await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
   test("returns from user settings after saving", async ({ harness, page }) => {
+    const screen = activeScreen(page);
     const updatedUsername = "Saved Harness User";
 
     await harness.seedPartyList({
@@ -211,21 +246,25 @@ test.describe("Settings forms", () => {
       phone: "",
     });
     await harness.navigate("/settings");
-    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
 
-    const usernameField = page.getByLabel("Username");
+    const usernameField = screen.getByLabel("Username");
 
     await usernameField.fill(updatedUsername);
-    await page.getByRole("button", { name: "Save" }).click();
+    await screen.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByText("Settings saved")).toBeVisible();
-    await expect(page).toHaveURL(/\/(?:\?.*)?$/);
+    await expectSaveAndNavigationComplete(page, {
+      expectedPath: "/",
+      toastText: "Settings saved",
+    });
 
     await harness.navigate("/settings");
-    await expect(page.getByLabel("Username")).toHaveValue(updatedUsername);
+    await expect(screen.getByLabel("Username")).toHaveValue(updatedUsername);
   });
 
   test("keeps user settings draft values when validation fails", async ({ harness, page }) => {
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
     const draftPhoneNumber = "+34612345678";
 
     await harness.seedPartyList({
@@ -233,21 +272,21 @@ test.describe("Settings forms", () => {
       phone: "",
     });
     await harness.navigate("/settings");
-    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
 
-    const usernameField = page.getByLabel("Username");
-    await page.getByRole("button", { name: /Add payment method/ }).click();
-    await page.getByRole("menuitem", { name: "Bizum", exact: true }).click();
-    const phoneField = page.getByRole("textbox", { name: "Bizum", exact: true });
+    const usernameField = screen.getByLabel("Username");
+    await screen.getByRole("button", { name: /Add payment method/ }).click();
+    await menu.getByRole("menuitem", { name: "Bizum", exact: true }).click();
+    const phoneField = screen.getByRole("textbox", { name: "Bizum", exact: true });
 
     await phoneField.fill(draftPhoneNumber);
     await usernameField.fill("");
     await usernameField.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
 
     await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
-    await expect(page.getByRole("button", { name: "Bizum actions", exact: true })).toContainText(
+    await expect(screen.getByRole("button", { name: "Bizum actions", exact: true })).toContainText(
       draftPhoneNumber,
     );
-    await expect(page.getByText("A name for the participant is required")).toBeVisible();
+    await expect(screen.getByText("A name for the participant is required")).toBeVisible();
   });
 });
