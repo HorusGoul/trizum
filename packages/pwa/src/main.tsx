@@ -171,11 +171,13 @@ const repo = new Repo({
 
 const deferredPartyListImports = new Map<DocumentId, Uint8Array>();
 
-void initializeAppWorker({
+const workerInitialization = initializeAppWorker({
   repo,
   wssUrl: WSS_URL,
   isOfflineOnly,
-}).catch((error) => {
+});
+
+void workerInitialization.catch((error) => {
   logger.error("Failed to initialize app worker", { error });
 });
 
@@ -210,6 +212,34 @@ window.__internal_createDeferredPartyListState = async (seed: InternalPartyListS
 if (import.meta.env.VITE_E2E_HARNESS === "true") {
   const { installPartyBoostBrowserSeed } = await import("../e2e/harness/partyBoostBrowserSeed");
   installPartyBoostBrowserSeed(repo);
+
+  let initialWorkerStatus = "pending";
+
+  void workerInitialization.then(
+    () => {
+      initialWorkerStatus = "ready";
+    },
+    () => {
+      initialWorkerStatus = "failed";
+    },
+  );
+
+  // Inspect existing handles only. Opening missing documents could change the sync under test.
+  window.__internal_getBalanceDocumentStates = (partyId) => {
+    const handle = repo.handles[partyId];
+    // SAFETY: The fixture passes the party ID returned by createPartyFromMigrationData.
+    const party = handle?.isReady() ? (handle.doc() as Party) : undefined;
+
+    return {
+      initialWorkerStatus,
+      connectedPeers: repo.peers.length,
+      party: handle?.state ?? "missing",
+      chunks: (party?.chunkRefs ?? []).map(({ chunkId, balancesId }) => ({
+        expenses: repo.handles[chunkId]?.state ?? "missing",
+        balances: repo.handles[balancesId]?.state ?? "missing",
+      })),
+    };
+  };
 }
 
 window.__internal_getDocumentState = (documentId: DocumentId) => {
