@@ -219,6 +219,28 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
       return reversed ? { min: offset, max: offset + range } : { min: offset - range, max: offset };
     }
 
+    const fixedContainerProperties = [
+      "transform",
+      "translate",
+      "scale",
+      "rotate",
+      "perspective",
+      "filter",
+      "backdrop-filter",
+    ];
+
+    function containsFixed(style: CSSStyleDeclaration, paint: boolean) {
+      if (paint || style.contain.includes("layout")) return true;
+
+      const changes = style.willChange.split(/,\s*/);
+
+      return fixedContainerProperties.some((property) => {
+        const value = style.getPropertyValue(property);
+
+        return (value !== "" && value !== "none") || changes.includes(property);
+      });
+    }
+
     const root = document.scrollingElement ?? document.documentElement;
     const rootOverflow = getComputedStyle(root).overflowY;
 
@@ -264,24 +286,22 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
         ancestor = ancestor.parentElement
       ) {
         const style = getComputedStyle(ancestor);
+        const paint = /\b(paint|strict|content)\b/.test(style.contain);
 
-        // A viewport-fixed subtree escapes ordinary ancestor scrollports.
-        // A transformed ancestor instead makes it part of that container.
-        if (
-          fixed &&
-          style.transform === "none" &&
-          style.perspective === "none" &&
-          style.filter === "none" &&
-          !/(layout|paint|strict|content)/.test(style.contain)
-        )
-          continue;
+        // A fixed subtree escapes clips until it reaches its containing block.
+        if (fixed && !containsFixed(style, paint)) continue;
         fixed = style.position === "fixed";
 
         // React Aria puts native controls inside a visually hidden wrapper.
         if (style.clip === "rect(0px, 0px, 0px, 0px)" || style.clipPath === "inset(50%)")
           continue candidatesLoop;
 
-        if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+        // Paint containment clips even visible overflow. Preserve the travel
+        // of real scrollports, including those with paint containment.
+        const overflowX = paint && style.overflowX === "visible" ? "clip" : style.overflowX;
+        const overflowY = paint && style.overflowY === "visible" ? "clip" : style.overflowY;
+
+        if (overflowX === "visible" && overflowY === "visible") continue;
         const rect = ancestor.getBoundingClientRect();
 
         if (rect.width <= 1 && rect.height <= 1) continue candidatesLoop;
@@ -296,13 +316,13 @@ export async function inspectActiveScreenQa(page: Page, screen: string) {
             bottom: top + ancestor.clientHeight,
           },
           x: travel(
-            style.overflowX,
+            overflowX,
             ancestor.scrollLeft,
             ancestor.scrollWidth - ancestor.clientWidth,
             style.direction === "rtl",
           ),
           y: travel(
-            style.overflowY,
+            overflowY,
             ancestor.scrollTop,
             ancestor.scrollHeight - ancestor.clientHeight,
             style.flexDirection === "column-reverse",

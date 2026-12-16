@@ -149,13 +149,14 @@ test("distinguishes fixed and nested clips from reachable controls without scrol
       <button style="position:fixed;top:-50px">Offscreen</button>
       <div style="width:140px;overflow:clip"><div class="carousel"><button>Clipped</button></div></div>
       <div class="carousel"><button>Reachable</button></div>
+      <div class="carousel" style="contain:paint"><button>Painted carousel</button></div>
       <div style="margin-top:800px;height:20px;overflow:clip"><button>Below clip</button></div>
       <button>Below fold</button>
     </main>`);
   const carousel = activeScreen(page).getByRole("button", { name: "Clipped" });
   await carousel.evaluate((button) => button.parentElement?.scrollTo(100, 0));
   const report = await inspectActiveScreenQa(page, "nested");
-  expect(report.controls).toBe(6);
+  expect(report.controls).toBe(7);
   expect(report.violations).toMatchObject([
     { kind: "control-clipped", label: "Fixed", edge: "bottom", pixels: 14 },
     { kind: "control-clipped", label: "Offscreen", edge: "top", pixels: 50 },
@@ -164,4 +165,54 @@ test("distinguishes fixed and nested clips from reachable controls without scrol
   ]);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await carousel.evaluate((button) => button.parentElement?.scrollLeft)).toBe(100);
+});
+
+test("fixed controls respect their containing block and paint clips", async ({ page }) => {
+  const clipped = [
+    "transform: translateX(0px)",
+    "translate: 0px",
+    "scale: 1",
+    "rotate: 0deg",
+    "will-change: transform",
+    "will-change: opacity, transform",
+    "backdrop-filter: blur(2px)",
+    "contain: layout",
+  ].map((style) => `${style}; overflow: clip`);
+
+  clipped.push("contain: paint", "contain: strict", "contain: content");
+
+  const styles = [...clipped, "contain: layout"];
+  await page.setContent(`<!doctype html>
+    <style>
+      main { display: grid; grid-template-columns: repeat(3, 200px); gap: 24px }
+      section { height: 100px }
+      button { position: fixed; width: 80px; height: 32px; bottom: 0; left: 0 }
+      button + button { left: 100px; bottom: -14px }
+    </style>
+    <main data-stack-screen="1:flow">
+      ${styles
+        .map(
+          (style) => `<section style="${style}">
+        <button>Inside</button><button aria-label="${style}">Outside</button>
+      </section>`,
+        )
+        .join("")}
+    </main>`);
+
+  // Hit-test inside the last 14px independently of the inspector's geometry.
+  const reachable = await page.getByRole("button").evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { left, bottom } = button.getBoundingClientRect();
+
+      return document.elementFromPoint(left + 40, bottom - 7) === button;
+    }),
+  );
+
+  expect(reachable).toEqual(styles.flatMap((style) => [true, style === "contain: layout"]));
+
+  const report = await inspectActiveScreenQa(page, "fixed-containing-blocks");
+  expect(report.controls).toBe(styles.length * 2);
+  expect(report.violations).toMatchObject(
+    clipped.map((label) => ({ kind: "control-clipped", label, edge: "bottom", pixels: 14 })),
+  );
 });
