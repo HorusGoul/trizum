@@ -43,6 +43,9 @@ type Payload = {
 const command = "@mergifyio queue";
 const ignored = "Command `queue` ignored because it is already running from a previous command.";
 
+const invitation =
+  "- [ ] Queue this pull request once it meets the queue conditions <!-- mergify:queue-control:queue -->";
+
 function isMergify(comment: Comment) {
   return comment.author === "mergify" || comment.author === "mergify[bot]";
 }
@@ -120,6 +123,7 @@ function queueState(pr: Snapshot): Receipt {
   // Mergify edits old reports, even after a replacement request. Preserve the
   // original order and pair an ignored command with its immediate bot reply.
   const events: Comment[] = [];
+  let hasInvitation = false;
 
   for (const comment of conversation.comments.toSorted(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
@@ -129,7 +133,9 @@ function queueState(pr: Snapshot): Receipt {
     if (comment.body.trim() === command) {
       events.push(comment);
     } else if (isMergify(comment)) {
-      if (comment.body.includes(ignored)) {
+      if (comment.body.trimEnd().endsWith(invitation)) {
+        hasInvitation = true;
+      } else if (comment.body.includes(ignored)) {
         if (events.length < 2 || events.at(-1)?.body.trim() !== command) {
           return { ...base, state: "unknown" };
         }
@@ -144,7 +150,11 @@ function queueState(pr: Snapshot): Receipt {
   const last = events.at(-1);
   const check = pr.checkRuns.find((run) => run.name === "Mergify Merge Queue");
 
-  if (!last) return { ...base, state: check ? "unknown" : "none" };
+  if (!last) {
+    const idle = !check || (hasInvitation && check.status === "neutral");
+
+    return { ...base, state: idle ? "none" : "unknown" };
+  }
 
   const request = events.findLast((event) => event.body.trim() === command)?.id ?? last.id;
   const current = { ...base, request };

@@ -157,6 +157,28 @@ void test("a review or an imitation status cannot replace a queue request", () =
   assert.equal(inspectQueue(pr).receipt.state, "pending");
 });
 
+void test("an unchecked Mergify invitation is not a request", () => {
+  const control = comment(
+    "control",
+    "2026-12-16T12:33:42Z",
+    "Tick the box to add this pull request to the merge queue (same as `@mergifyio queue`). If it does not match the queue conditions yet, it enters the queue once it does.\n\n- [ ] Queue this pull request once it meets the queue conditions <!-- mergify:queue-control:queue -->",
+  );
+
+  const check = { name: "Mergify Merge Queue", status: "neutral" };
+  const pr = { ...snapshot(749, "6a08129", control), checkRuns: [check] };
+  const idle = inspectQueue(pr);
+  assert.equal(idle.receipt.state, "none");
+  assert.equal(idle.receipt.request, null);
+  assert.equal(idle.next, undefined);
+  assert.equal(
+    inspectQueue({ ...pr, checkRuns: [{ ...check, status: "pending" }] }).receipt.state,
+    "unknown",
+  );
+  assert.equal(inspectQueue(snapshot(749, "6a08129", first, control)).receipt.state, "pending");
+  control.body = control.body.replace("[ ]", "[x]");
+  assert.equal(inspectQueue(pr).receipt.state, "unknown");
+});
+
 void test("a disappearing command remains ambiguous across wakes on that PR only", () => {
   const pending = inspectQueue(
     snapshot(724, "21cabff", first, {
