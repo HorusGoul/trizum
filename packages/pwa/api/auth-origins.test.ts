@@ -16,6 +16,20 @@ describe("auth origin trust", () => {
     expect(isTrustedOrigin("https://pr-190-trizum.pages.dev", {})).toBe(false);
   });
 
+  test("isolates localhost subdomains by scheme, host and port", () => {
+    const local = new URL("https://branch.trizum.localhost:8443/api/auth/get-session");
+    expect(isTrustedOrigin(local.origin, {}, local)).toBe(true);
+    expect(isTrustedOrigin("https://other.trizum.localhost:8443", {}, local)).toBe(false);
+    expect(isTrustedOrigin("http://branch.trizum.localhost:8443", {}, local)).toBe(false);
+    expect(isTrustedOrigin("https://branch.trizum.localhost", {}, local)).toBe(false);
+    expect(isTrustedOrigin(local.origin, {}, new URL("https://trizum.app"))).toBe(false);
+
+    for (const host of ["notlocalhost", "localhost.example", "trizum.localhost.example"]) {
+      const url = new URL(`https://${host}`);
+      expect(isTrustedOrigin(url.origin, {}, url)).toBe(false);
+    }
+  });
+
   test("keeps local app origins available for development", () => {
     expect(isTrustedOrigin("http://localhost", {})).toBe(true);
     expect(isTrustedOrigin("https://localhost", {})).toBe(true);

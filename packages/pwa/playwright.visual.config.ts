@@ -1,30 +1,14 @@
 import { defineConfig } from "@playwright/test";
-import path from "node:path";
 import base from "./playwright.config.ts";
-
-import { host, serverURL } from "./scripts/localServer.ts";
+import { externalURL, previewServer } from "./scripts/localServer.ts";
 
 const referenceDir = process.env.PLAYWRIGHT_REFERENCE_DIR;
+const referenceURL = externalURL(process.env.PLAYWRIGHT_REFERENCE_URL);
 
-if (!referenceDir && !process.env.PLAYWRIGHT_REFERENCE_URL)
+if (!referenceDir && !referenceURL)
   throw new Error(
     "Set PLAYWRIGHT_REFERENCE_DIR or PLAYWRIGHT_REFERENCE_URL for the reference build.",
   );
-
-const referenceURL = serverURL("visual-reference");
-const reference = new URL(referenceURL);
-
-if (
-  referenceDir &&
-  (reference.protocol !== "http:" || reference.hostname !== host || !reference.port)
-)
-  throw new Error("Use http://127.0.0.1 with an explicit port for PLAYWRIGHT_REFERENCE_DIR.");
-
-if (!base.use?.baseURL || new URL(base.use.baseURL).origin === reference.origin)
-  throw new Error("Reference and candidate must have different origins.");
-
-// Playwright workers read the reference URL when creating a second browser context.
-process.env.PLAYWRIGHT_REFERENCE_URL = referenceURL;
 
 export default defineConfig({
   ...base,
@@ -41,7 +25,7 @@ export default defineConfig({
     ["./e2e/visual/reporter.ts"],
   ],
   metadata: {
-    reference: process.env.VISUAL_REFERENCE_SHA ?? referenceURL,
+    reference: process.env.VISUAL_REFERENCE_SHA ?? referenceURL ?? referenceDir,
     candidate: process.env.VISUAL_CANDIDATE_SHA ?? "working tree",
   },
   use: {
@@ -54,17 +38,7 @@ export default defineConfig({
   },
   webServer: [
     ...(Array.isArray(base.webServer) ? base.webServer : base.webServer ? [base.webServer] : []),
-    ...(referenceDir
-      ? [
-          {
-            command: `vp run --filter @trizum/pwa preview --host 127.0.0.1 --port ${reference.port} --strictPort --outDir dist/client`,
-            cwd: path.resolve(referenceDir),
-            url: referenceURL,
-            reuseExistingServer: false,
-            timeout: 120_000,
-          },
-        ]
-      : []),
+    ...(referenceDir ? [{ ...previewServer("reference"), timeout: 120_000 }] : []),
   ],
   projects: (["chromium", "webkit"] as const).flatMap((browserName) => [
     {
