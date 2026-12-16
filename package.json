@@ -8,7 +8,7 @@
     "agent-browser": "agent-browser",
     "agent-browser:install": "agent-browser install",
     "browserslist:update-db": "vp dlx update-browserslist-db@latest",
-    "build": "vp run -r build",
+    "build": "trizum-validate build vp run --filter './packages/*' build",
     "lingui:extract": "vp run --filter @trizum/pwa --filter @trizum/ui lingui:extract",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
@@ -34,6 +34,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "catalog:",
     "@oxlint/plugins": "catalog:",
+    "@trizum/validation-coordinator": "link:packages/validation-coordinator",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",

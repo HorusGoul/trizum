@@ -109,9 +109,13 @@ jobs:
           VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run --filter @trizum/pwa build
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Compare reference and candidate
-        run: vp run --filter @trizum/pwa test:visual
+        run: |
+          # GitHub's shared container home is writable by other users.
+          export PORTLESS_STATE_DIR
+          PORTLESS_STATE_DIR=$(mktemp -d /tmp/portless.XXXXXXXX)
+          vp run --filter @trizum/pwa test:visual
         env:
-          PLAYWRIGHT_REFERENCE_URL: http://127.0.0.1:4174
+          PORTLESS_HTTPS: "0"
           PLAYWRIGHT_REFERENCE_DIR: ${{ github.workspace }}/.visual-reference
           VISUAL_REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
           VISUAL_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

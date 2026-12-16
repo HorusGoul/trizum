@@ -11,7 +11,7 @@ export function createApiCorsMiddleware() {
         return undefined;
       }
 
-      return isTrustedOrigin(origin, c.env) ? origin : undefined;
+      return isTrustedOrigin(origin, c.env, new URL(c.req.url)) ? origin : undefined;
     },
   });
 }

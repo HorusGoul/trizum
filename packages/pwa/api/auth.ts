@@ -50,7 +50,7 @@ export function createAuth(
   }
 
   const socialProviders = createSocialProviders(env);
-  const trustedOrigins = getTrustedOrigins(env);
+  const trustedOrigins = getTrustedOrigins(env, requestUrl);
   const requireEmailVerification = shouldRequireEmailVerification(env);
   const db = services.database ?? getApiDb(env.DB);
   const sendEmail = services.sendEmail ?? ((message: AuthEmail) => sendAuthEmail(env, message));
@@ -67,11 +67,14 @@ export function createAuth(
       schema,
     }),
     secret,
-    baseURL: {
-      allowedHosts: getAllowedHosts(env),
-      fallback: env.BETTER_AUTH_URL ?? "https://trizum.app",
-      protocol: "auto",
-    },
+    // Better Auth expands bare hosts to both schemes under automatic protocol detection.
+    baseURL: isLocalRequest
+      ? requestUrl.origin
+      : {
+          allowedHosts: getAllowedHosts(env),
+          fallback: env.BETTER_AUTH_URL ?? "https://trizum.app",
+          protocol: "auto",
+        },
     trustedOrigins,
     session: {
       expiresIn: SESSION_EXPIRES_IN_SECONDS,
