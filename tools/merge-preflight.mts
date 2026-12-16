@@ -45,22 +45,47 @@ function source(...args: string[]) {
   ).stdout.trimEnd();
 }
 
-function resolveCommit(ref: string) {
-  try {
-    return source("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`);
-  } catch {
-    throw new Error(
-      `Cannot resolve ${JSON.stringify(ref)} locally. Verify the ref and refresh missing objects separately.`,
-    );
-  }
+function commitResolver() {
+  // Older Git silently ignores GIT_NO_LAZY_FETCH. In partial clones use
+  // the equivalent flag so unsupported Git fails before looking up objects.
+  const keys = source("config", "--name-only", "--list", "-z").split("\0");
+
+  const partial = keys.some((key) =>
+    /^(extensions\.partialclone|remote\..+\.(promisor|partialclonefilter))$/i.test(key),
+  );
+
+  const options = partial ? ["--no-lazy-fetch"] : [];
+
+  return (ref: string) => {
+    try {
+      return source(...options, "rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`);
+    } catch {
+      const hint = partial
+        ? "Check Git supports --no-lazy-fetch and the commit is available locally."
+        : "Verify the ref and refresh missing objects separately.";
+
+      throw new Error(`Cannot resolve ${JSON.stringify(ref)} locally. ${hint}`);
+    }
+  };
 }
 
 function originMain() {
   try {
-    return source("ls-remote", "--exit-code", "origin", "refs/heads/main").split("\t")[0];
+    const rows = source("ls-remote", "--exit-code", "origin", "refs/heads/main");
+
+    // ls-remote patterns also match suffixes like refs/heads/a/refs/heads/main.
+    for (const row of rows.split("\n")) {
+      const [sha, ref] = row.split("\t");
+
+      if (ref === "refs/heads/main") {
+        return sha;
+      }
+    }
   } catch {
     throw new Error("Cannot read origin/main. Check connectivity, access and the remote branch.");
   }
+
+  throw new Error("The remote did not advertise origin/main.");
 }
 
 // merge-tree writes trees and blobs. Keep them and the synthetic squash commits
@@ -157,6 +182,7 @@ function preflight(directory: string) {
     throw new Error("Shallow history. Rerun in a complete checkout.");
   }
 
+  const resolveCommit = commitResolver();
   const head = resolveCommit(values.head);
   const base = resolveCommit(values.base ?? originMain());
   const preview = createPreview(directory);

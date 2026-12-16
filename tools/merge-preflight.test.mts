@@ -71,6 +71,20 @@ void test("reads the advertised main tip even when origin/main is stale", (t) =>
   assert.equal(git("rev-parse", "origin/main"), git("rev-parse", "main^"));
 });
 
+void test("only the exact main ref counts even when ls-remote matches a suffix first", (t) => {
+  const { git, commit, check } = fixture(t);
+
+  git("branch", "a/refs/heads/main");
+  git("branch", "feature");
+  commit("upstream", "shared");
+  git("switch", "-q", "feature");
+  commit("local", "shared");
+
+  assert.match(check(1), /1 behind: conflicting\n  "shared"/);
+  git("branch", "-m", "main", "renamed");
+  assert.match(check(2), /Unknown: .*origin\/main/);
+});
+
 void test("a missing remote tip stays unknown without fetching or falling back to a cached ref", (t) => {
   const { git, check } = fixture(t);
   const upstream = fixture(t);
@@ -86,6 +100,11 @@ void test("a missing remote tip stays unknown without fetching or falling back t
   assert.ok(output.includes(tip));
   assert.equal(git("cat-file", "--batch-check", "--batch-all-objects"), before);
   assert.equal(git("rev-parse", "origin/main"), git("rev-parse", "main"));
+
+  git("config", "remote.origin.promisor", "true");
+  assert.match(check(2, "--base", tip), /Unknown:/);
+  git("config", "--unset", "remote.origin.promisor");
+  assert.equal(git("cat-file", "--batch-check", "--batch-all-objects"), before);
 });
 
 void test("#725 conflicts with queued #726 in Pay and both catalogs without changing the checkout", (t) => {
