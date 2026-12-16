@@ -97,6 +97,12 @@ party. Other journeys keep service workers blocked for independent contexts.
 
 ### CI build/setup path
 
+The [app selector](../../../tools/ci/app-selection.mts) runs the full suite
+for app changes, individual specs, shared inputs and uncertain diffs. The
+required `E2E` check accepts an intentional skip only if the selector succeeded
+and the image, shard and report jobs all skipped. Otherwise it requires all
+three stages to succeed.
+
 Each shard runs in the version-pinned official Playwright Noble container on
 an `ubuntu-24.04` host. The image includes browsers and their system dependencies,
 so shards do not run apt or download browsers. The setup-vp action installs

@@ -11,8 +11,14 @@ connected repository builds.
 
 - Production deploys run after a changeset release updates the PWA version or
   changelog on `main`.
-- Pull requests get Cloudflare preview deployments from the `PWA Preview`
-  workflow, which updates a PR comment with the latest preview URL.
+- For same-repository pull requests, `PWA Preview` uses the
+  [app selector](../../../tools/ci/app-selection.mts) to decide whether to
+  export flags and deploy a preview. It updates a PR comment with the latest
+  preview URL when it deploys. Unrelated changes and temporary Mergify queue
+  branches skip both jobs. If a PR drops its last preview-related change,
+  the workflow replaces its old link with an outdated notice. PRs that predate
+  the selector still get a preview. Retries are grouped by revision so an
+  older rerun cannot replace a pending retry of the current commit.
 
 Configure the [GitHub Actions secrets](#github-actions-secrets) before deploying.
 
@@ -236,8 +242,9 @@ delete re-reads it and skips a flag that is gone or no longer tagged
      pull request. GitHub always runs a `workflow_run` workflow from the
      default branch, so a PR can't edit this job, even by changing its own
      workflows. It checks out only `main`, downloads the artifact from the
-     triggering run, and runs `main`'s sync script with `--create-only
-     --desired-json`, which validates the file again and reads the account and
+     triggering run, and checks that its branch and commit still match an open
+     PR in this repository. Only then does it run `main`'s sync script with
+     `--create-only --desired-json`, which validates the file again and reads the account and
      app from `main`'s `wrangler.jsonc`. It installs dependencies without the
      cache, which the PR's jobs can write. Until `main` has the sync script, or
      when the PR exported no flags, it skips with a notice.
