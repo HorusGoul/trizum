@@ -243,12 +243,16 @@ test("scaled scrollports measure travel, borders and focus in viewport pixels", 
       section { width: 210px; margin: 30px; transform: scale(1.2, 0.8); transform-origin: top left }
       section:first-child { width: 145px; height: 90px; overflow: clip }
       div { width: 200px; height: 100px; overflow: auto; scrollbar-width: none; border: 5px solid }
-      button { display: block; width: 80px; height: 32px; margin: 168px 0 0 320px }
+      /* Keep the scroll extent independent of platform fonts and native button styling. */
+      button {
+        appearance: none; display: block; box-sizing: border-box;
+        width: 80px; height: 32px; margin: 168px 0 0 320px; border: 0; padding: 0;
+      }
       button:focus { outline: 5px solid red }
     </style>
     <main data-stack-screen="1:flow">
-      <section><div><button>Masked</button></div></section>
-      <section><div><button>Reachable</button></div></section>
+      <section><div><button aria-label="Masked"></button></div></section>
+      <section><div><button aria-label="Reachable"></button></div></section>
     </main>`);
   const button = page.getByRole("button", { name: "Reachable" });
   await page.evaluate(() =>
