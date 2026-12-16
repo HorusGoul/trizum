@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # A rerun of an older revision must not cancel the current preview.
+  cancel-in-progress: ${{ github.run_attempt == 1 }}
 
 # `export-flags` runs the PR's code with no Cloudflare secret and uploads only
 # a JSON file; flagship-preview-sync.yml, which GitHub always runs from main,
@@ -67,7 +68,22 @@ jobs:
     permissions:
       pull-requests: write
     steps:
+      - &check-preview-head
+        name: Check that the preview revision is current
+        id: revision
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          live_head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha)
+          if [[ "$live_head" == "$EVENT_HEAD" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Mark an existing preview outdated
+        if: steps.revision.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -165,6 +181,8 @@ jobs:
           VITE_APP_AUTH_URL: ""
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+      - *check-preview-head
+
       # CLOUDFLARE_PREVIEW_API_TOKEN, when set, is a deploy-only token that this
       # workflow passes to Wrangler. Whenever it is unset, this step falls back
       # to CLOUDFLARE_API_TOKEN even if CLOUDFLARE_FLAGSHIP_API_TOKEN exists.
@@ -172,6 +190,7 @@ jobs:
       # write token in protected GitHub Environments rather than repo/org secrets.
       - name: Deploy PWA preview to Cloudflare
         id: deploy
+        if: steps.revision.outputs.current == 'true'
         uses: cloudflare/wrangler-action@v4
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -190,6 +209,7 @@ jobs:
           workingDirectory: packages/pwa
 
       - name: Comment preview URL
+        if: steps.revision.outputs.current == 'true'
         env:
           COMMAND_OUTPUT: ${{ steps.deploy.outputs.command-output }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
