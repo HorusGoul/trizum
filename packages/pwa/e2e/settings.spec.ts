@@ -129,7 +129,13 @@ test.describe("Settings forms", () => {
     const addFriend = page.getByRole("textbox", { name: "Add a friend" });
     const friends = page.getByRole("textbox", { name: "Friend name" });
 
+    const participants = page.getByRole("textbox", { name: "Participant name" });
+    await expect(participants.nth(0)).toHaveValue("Alex");
+    await expect(participants.nth(1)).toHaveValue("Blair");
+    await expect(participants.nth(2)).toHaveValue("Casey");
     await addFriend.fill("Taylor, Riley");
+    await expect(friends.first()).toHaveValue("Taylor");
+    await expect(friends.last()).toHaveValue("Riley");
     await page.getByRole("button", { name: "Remove Riley" }).click();
     await addFriend.fill(" Morgan ");
     await expect(friends.last()).toBeFocused();
@@ -147,8 +153,8 @@ test.describe("Settings forms", () => {
       .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
       .click();
     await expect(page.getByRole("textbox", { name: "Participant name" })).toHaveCount(5);
-    await expect(page.locator('input[value="Taylor"]')).toBeVisible();
-    await expect(page.locator('input[value="Morgan"]')).toBeVisible();
+    await expect(participants.nth(3)).toHaveValue("Morgan");
+    await expect(participants.nth(4)).toHaveValue("Taylor");
     await expect(addFriend).toBeEmpty();
     await expect(friends).toHaveCount(0);
   });

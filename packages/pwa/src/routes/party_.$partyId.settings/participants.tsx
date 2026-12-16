@@ -1,7 +1,7 @@
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute } from "@trizum/router";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/party_/$partyId/settings/participants")({
 });
 
 function PartyParticipantSettings() {
+  const { i18n } = useLingui();
   const { partyId } = Route.useParams();
   const { party, updateParticipants } = useParty(partyId);
 
@@ -41,7 +42,10 @@ function PartyParticipantSettings() {
   const [emptyFriend] = useState(createEmptyFriendRow);
 
   const defaultValues: PartyParticipantsFormValues = {
-    participants: Object.values(party.participants),
+    // Sort once when loading the participants so rows stay put during edits.
+    participants: Object.values(party.participants).sort((a, b) =>
+      a.name.localeCompare(b.name, i18n.locale),
+    ),
     friends: [emptyFriend],
   };
 

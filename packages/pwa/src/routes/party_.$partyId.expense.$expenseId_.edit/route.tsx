@@ -1,3 +1,4 @@
+import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { expenseEditorSearchSchema } from "#src/lib/routerSearch.ts";
@@ -18,7 +19,7 @@ import { findExpenseById, calculateExpenseHash, type Expense } from "#src/models
 import type { PartyExpenseChunk } from "#src/models/party.ts";
 import { type DocHandleChangePayload } from "@automerge/automerge-repo";
 import { clone } from "@opentf/std";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
+import { createFileRoute, redirect, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
@@ -51,10 +52,24 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit"
   async loader({ location, context, params: { expenseId, partyId } }) {
     const { party } = await guardParticipatingInParty(partyId, context, location);
 
-    const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
-    await documentCache.readAsync(context.repo, chunkId);
+    if (party.chunkRefs.length) {
+      const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
 
-    return { chunkId };
+      // SAFETY: resolveExpenseChunkId returns an expense chunk ID from this party's chunkRefs.
+      const chunk = (await documentCache.readAsync(context.repo, chunkId)) as
+        | PartyExpenseChunk
+        | undefined;
+
+      const expense = chunk && findExpenseById(chunk.expenses, expenseId)[0];
+
+      if (expense && canEditExpense(expense)) return { chunkId };
+    }
+
+    throw redirect({
+      to: "/party/$partyId/expense/$expenseId",
+      params: { partyId, expenseId },
+      replace: true,
+    });
   },
 });
 

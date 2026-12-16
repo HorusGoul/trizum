@@ -32,6 +32,8 @@ import { ArchiveBalanceNotice } from "./party_.$partyId.settings/-components/Arc
 import { Balances } from "./party.$partyId/-components/Balances.tsx";
 import { ExpenseLog } from "./party.$partyId/-components/ExpenseLog.tsx";
 import type { Party, PartyExpenseChunk, PartyExpenseChunkBalances } from "#src/models/party.ts";
+import { Route as PayRoute } from "./party_.$partyId.pay/route.tsx";
+import { BalanceActionItem } from "./party.$partyId/-components/BalanceActionItem.tsx";
 import { Route as WhoRoute } from "./party_.$partyId.who.tsx";
 
 let repo: Repo;
@@ -129,6 +131,16 @@ async function setup(
 
   const whoRoute = WhoRoute.update(whoRouteOptions);
 
+  const payRouteOptions = {
+    getParentRoute: () => rootRoute,
+    id: "/party_/$partyId/pay",
+    path: "/party/$partyId/pay",
+    loader: PayRoute.options.loader,
+    component: PayRoute.options.component,
+  };
+
+  const payRoute = PayRoute.update(payRouteOptions);
+
   const partyRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/party/$partyId",
@@ -140,6 +152,7 @@ async function setup(
     context: { repo },
     routeTree: rootRoute.addChildren([
       whoRoute,
+      payRoute,
       partyRoute,
       createRoute({ getParentRoute: () => rootRoute, path: "/" }),
     ]),
@@ -671,6 +684,56 @@ it("locks the choice from the first tap while it is stored and opened", async ()
     expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
   } finally {
     await act(async () => finishNavigation());
+  }
+});
+
+it("rejects Pay links with invalid amounts in minor units", async () => {
+  const { router, party } = await setup(true);
+
+  const payMatch = (amount: number) =>
+    router
+      .matchRoutes(`/party/${party.documentId}/pay`, { fromId: "alice", toId: "bob", amount })
+      .at(-1);
+
+  for (const amount of [-3000, 0, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(payMatch(amount)?.searchError).toHaveProperty("message", "Missing search params");
+  }
+
+  expect(payMatch(3000)?.search).toEqual({ fromId: "alice", toId: "bob", amount: 3000 });
+});
+
+it("keeps another pair’s debt read-only when viewing as the debtor or opening Pay directly", async () => {
+  function Debt() {
+    return <BalanceActionItem fromId="bob" toId="carol" amount={3000} canTransferDebt />;
+  }
+
+  const { party, profile, router } = await setup(true, undefined, Debt);
+  await act(async () => {
+    party.change((doc) => {
+      doc.participants.carol = { id: "carol", name: "Carol" };
+    });
+  });
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  const card = container.querySelector('[data-testid="balance-action-card"]');
+  expect(card?.textContent).toContain("Bob");
+  expect(card?.textContent).toContain("Carol");
+  expect(card?.textContent).toContain("30,00");
+  expect(card?.querySelector("button")).toBeNull();
+
+  await act(async () =>
+    router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
+  );
+  expect(container.textContent).toContain("Only the payer or recipient");
+  expect(findButton("Mark as paid")).toBeUndefined();
+
+  for (const id of ["bob", "carol", "alice"]) {
+    await act(async () => {
+      profile.change((doc) => {
+        doc.participantInParties[party.documentId] = id;
+      });
+    });
+    expect(!!findButton("Mark as paid")).toBe(id !== "alice");
   }
 });
 

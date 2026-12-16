@@ -86,7 +86,7 @@ export function PartyParticipantsField({
             ) : null}
 
             {archived.length > 0 ? (
-              <section className="surface overflow-hidden rounded-3xl">
+              <section className="surface overflow-hidden rounded-3xl pb-2">
                 <h2 className="px-4 pt-4 pb-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
                   <Trans>Archived participants</Trans>
                 </h2>

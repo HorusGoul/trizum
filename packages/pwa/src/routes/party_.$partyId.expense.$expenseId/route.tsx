@@ -26,6 +26,7 @@ import { useRouteMediaGallery } from "#src/components/useRouteMediaGallery.ts";
 import { useState } from "react";
 import { markExpenseEditOpenedFromDetailState } from "../party_.$partyId.expense.$expenseId_.edit/-expenseEditRouteState.ts";
 import { Amount } from "./-components/Amount.js";
+import { MissingExpense } from "./-components/MissingExpense.tsx";
 import { PaidAt } from "./-components/PaidAt.js";
 import { ExchangeRate } from "./-components/ExchangeRate";
 import { PaidBy } from "./-components/PaidBy.js";
@@ -52,6 +53,8 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
   async loader({ context, params: { expenseId, partyId }, location }) {
     const { party } = await guardParticipatingInParty(partyId, context, location);
 
+    if (!party.chunkRefs.length) return { chunkId: null };
+
     const chunkId = await resolveExpenseChunkId(context.repo, party, expenseId);
     await documentCache.readAsync(context.repo, chunkId);
 
@@ -60,7 +63,16 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId")({
 });
 
 function ExpenseById() {
-  const { expenseId, partyId, expense, isLoading } = useExpense();
+  const { chunkId } = Route.useLoaderData();
+  const { partyId } = Route.useParams();
+
+  if (!chunkId) return <MissingExpense partyId={partyId} />;
+
+  return <ExpenseInChunk chunkId={chunkId} />;
+}
+
+function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
+  const { expenseId, partyId, expense, isLoading } = useExpense(chunkId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -77,16 +89,12 @@ function ExpenseById() {
     history: router.history,
   });
 
-  if (expenseId === undefined) {
-    return <span>Invalid Expense ID</span>;
-  }
-
   if (isLoading) {
     return null;
   }
 
   if (!expense) {
-    return "404 bruv";
+    return <MissingExpense partyId={partyId} />;
   }
 
   const duplicateLink = getDuplicateExpenseLink(partyId, expense);
@@ -169,23 +177,19 @@ function ExpenseById() {
   );
 }
 
-function useExpense() {
+function useExpense(chunkId: PartyExpenseChunk["id"]) {
   const { partyId, expenseId } = Route.useParams();
 
   if (!isValidDocumentId(partyId)) throw new Error(t`Malformed Party ID`);
 
-  const { chunkId } = Route.useLoaderData();
+  const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId);
 
-  const [chunk, handle] = useSuspenseDocument<PartyExpenseChunk>(chunkId, {
-    required: true,
-  });
-
-  const [expense, _expenseIndex] = findExpenseById(chunk.expenses, expenseId);
+  const expense = chunk && findExpenseById(chunk.expenses, expenseId)[0];
 
   return {
     partyId,
     expense,
     expenseId,
-    isLoading: handle.inState(["loading"]),
+    isLoading: handle?.inState(["loading"]),
   };
 }
