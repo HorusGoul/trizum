@@ -56,9 +56,6 @@ test("a real service worker preserves a synthetic party across offline reload an
     await harness.goto(`/party/${partyId}?tab=balances`);
     await expect(page.getByRole("heading", { name: fixture.party.name })).toBeVisible();
     await expect(indicator).toBeVisible();
-    await expect
-      .poll(() => indicator.locator("svg").evaluate((icon: SVGSVGElement) => icon.getBBox().width))
-      .toBeGreaterThan(0);
     await testInfo.attach("Offline party after reload", {
       body: await page.screenshot({ animations: "disabled", scale: "css" }),
       contentType: "image/png",

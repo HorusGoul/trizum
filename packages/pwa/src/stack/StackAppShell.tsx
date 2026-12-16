@@ -3,7 +3,6 @@
 
 import { Trans } from "@lingui/react/macro";
 import { useRouterState, type RegisteredRouter } from "@trizum/router";
-import { Icon } from "@trizum/ui/Icon";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { AdvertisingController } from "#src/components/AdvertisingController.tsx";
 import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
@@ -70,7 +69,6 @@ function OfflineIndicator() {
     >
       {isOnline ? null : (
         <span className="pt-safe-offset-2 px-safe-or-3 block bg-neutral-900 pb-2 text-center text-xs leading-4 font-semibold tracking-tight text-balance text-white dark:bg-neutral-800 dark:text-neutral-50">
-          <Icon icon="lucide.wifi-off" className="me-2 inline-block size-4 align-middle" />
           <Trans>Offline. Your changes will sync when you reconnect.</Trans>
         </span>
       )}
