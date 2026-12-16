@@ -28,6 +28,7 @@ import { calculateBalancesByParticipant, type Expense } from "#src/models/expens
 import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
 import { PaidBy } from "./party_.$partyId.expense.$expenseId/-components/PaidBy.tsx";
 import { Shares } from "./party_.$partyId.expense.$expenseId/-components/Shares.tsx";
+import { ArchiveBalanceNotice } from "./party_.$partyId.settings/-components/ArchiveBalanceNotice.tsx";
 import { Balances } from "./party.$partyId/-components/Balances.tsx";
 import { ExpenseLog } from "./party.$partyId/-components/ExpenseLog.tsx";
 import type { Party, PartyExpenseChunk, PartyExpenseChunkBalances } from "#src/models/party.ts";
@@ -1255,4 +1256,76 @@ it("updates a kept-alive Balances screen when returning from /who and resetting"
 
   await press("Reset view");
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));
+});
+
+it("explains both sides of an archived balance until the debt is settled", async () => {
+  function Notices() {
+    return (
+      <>
+        <ArchiveBalanceNotice participant={{ id: "alice", name: "Alice" }} />
+        <ArchiveBalanceNotice participant={{ id: "bob", name: "Bob" }} />
+      </>
+    );
+  }
+
+  const { party } = await setup(true, undefined, Notices, (id) => `/party/${id}`);
+  const partyId = party.documentId;
+
+  async function addPayment(fromId: string, toId: string, amount: number) {
+    const createdAt = new Date();
+
+    const expense: Expense = {
+      id: `${fromId}:chunk`,
+      name: "Payment",
+      paidAt: createdAt,
+      paidBy: { [fromId]: amount },
+      shares: { [toId]: { type: "divide", value: 1 } },
+      photos: [],
+      __hash: fromId,
+    };
+
+    const chunk = repo.create<PartyExpenseChunk>({
+      id: partyId,
+      partyId,
+      type: "expenseChunk",
+      createdAt,
+      expenses: [expense],
+      maxSize: 100,
+    });
+
+    const balances = repo.create<PartyExpenseChunkBalances>({
+      id: partyId,
+      partyId,
+      type: "expenseChunkBalances",
+      balances: calculateBalancesByParticipant([expense], party.doc().participants),
+    });
+
+    await act(async () => {
+      party.change((doc) => {
+        doc.chunkRefs.push({
+          chunkId: chunk.documentId,
+          balancesId: balances.documentId,
+          createdAt,
+        });
+      });
+    });
+
+    return balances;
+  }
+
+  await addPayment("alice", "bob", 1234);
+  await vi.waitFor(() => expect(container.textContent).toMatch(/Bob still owes 12,34\s*€/));
+  expect(container.textContent).toMatch(/Alice is still owed 12,34\s*€/);
+  expect(container.textContent).toContain("Archiving keeps past expenses and debts.");
+  expect(container.textContent).toContain("Choose Restore");
+  expect(container.textContent).toContain("settle up in Balances");
+
+  const repayment = await addPayment("bob", "alice", 1234);
+  await vi.waitFor(() => expect(container.querySelector("output")).toBeNull());
+
+  await act(async () => {
+    documentCache.cache(undefined, repo, repayment.documentId);
+  });
+  expect(container.textContent).toContain("Archiving keeps past expenses and debts.");
+  expect(container.textContent).not.toContain("12,34");
 });

@@ -224,10 +224,14 @@ function PasswordSignInForm({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onUseMagicLink: () => void;
 }) {
+  const hasEmail = authEmail.trim().length > 0;
+
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit}>
       {authError ? <AuthErrorAlert message={authError} /> : null}
       <AppTextField
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- Switching sign-in methods replaces the empty email field.
+        autoFocus={!hasEmail}
         errorMessage={authEmailError ?? undefined}
         isDisabled={isAuthPending}
         isInvalid={Boolean(authEmailError)}
@@ -238,6 +242,8 @@ function PasswordSignInForm({
         value={authEmail}
       />
       <AppTextField
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- The user chose password sign-in after entering their email.
+        autoFocus={hasEmail}
         errorMessage={authPasswordError ?? undefined}
         isDisabled={isAuthPending}
         isInvalid={Boolean(authPasswordError)}

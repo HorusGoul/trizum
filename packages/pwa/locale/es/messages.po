@@ -13,6 +13,10 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
+#: src/routes/party_.$partyId.settings/participants.tsx:74
+msgid "“{name}” is already used. Add an initial or last name."
+msgstr "“{name}” ya está en uso. Añade una inicial o un apellido."
+
 #: src/routes/party_.$partyId.pay/route.tsx:196
 #: src/routes/party_.$partyId.pay/route.tsx:202
 #: src/routes/party.$partyId/-components/BalanceActionItem.tsx:37
@@ -179,6 +183,10 @@ msgstr "{name}"
 msgid "{name} is debt free!"
 msgstr "¡{name} no tiene deudas!"
 
+#: src/routes/party_.$partyId.settings/-components/ArchiveBalanceNotice.tsx:52
+msgid "{name} is still owed {amount}."
+msgstr "A {name} aún le deben {amount}."
+
 #: src/components/Timeline.tsx:79
 msgid "{name} joined the party"
 msgstr "{name} se unió al Grupo"
@@ -186,6 +194,10 @@ msgstr "{name} se unió al Grupo"
 #: src/routes/party.$partyId/-components/Balances.tsx:142
 msgid "{name} owes money to people"
 msgstr "{name} debe dinero a otras personas"
+
+#: src/routes/party_.$partyId.settings/-components/ArchiveBalanceNotice.tsx:48
+msgid "{name} still owes {amount}."
+msgstr "{name} aún debe {amount}."
 
 #: src/routes/party_.$partyId.who.tsx:804
 msgid "{name} will be the default payer for new expenses."
@@ -440,11 +452,11 @@ msgstr "Unidad de Cuenta del BAsD"
 msgid "Add"
 msgstr "Sumar"
 
-#: src/components/PartyCreationComposer.tsx:606
+#: src/components/FriendRows.tsx:158
 msgid "Add a friend"
 msgstr "Añadir a alguien"
 
-#: src/components/PartyCreationComposer.tsx:504
+#: src/components/PartyCreationComposer.tsx:368
 msgid "Add a note or description…"
 msgstr "Añade una nota o descripción…"
 
@@ -465,11 +477,11 @@ msgstr "Añade los detalles del gasto para empezar"
 msgid "Add expenses to this party to unlock totals, rankings, and individual spend."
 msgstr "Añade gastos a este grupo para desbloquear totales, rankings y gasto individual."
 
-#: src/components/PartyCreationComposer.tsx:627
+#: src/components/FriendRows.tsx:179
 msgid "Add friend"
 msgstr "Añadir persona"
 
-#: src/components/PartyCreationComposer.tsx:542
+#: src/components/PartyCreationComposer.tsx:406
 msgid "Add friends now or invite them later"
 msgstr "Añade a tus amigos ahora o invítalos más tarde"
 
@@ -656,7 +668,7 @@ msgstr "Apple o Google procesa el pago a través de tu cuenta de la tienda. triz
 msgid "Arab Accounting Dinar"
 msgstr "Dinar Contable Árabe"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:56
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:59
 msgid "Archive"
 msgstr "Archivar"
 
@@ -676,7 +688,7 @@ msgstr "Archivar grupo"
 msgid "Archived"
 msgstr "Archivado"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:83
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:91
 msgid "Archived participants"
 msgstr "Participantes archivados"
 
@@ -696,6 +708,10 @@ msgstr "Grupos archivados"
 msgid "Archived parties live here until you restore them to the home screen."
 msgstr "Los grupos archivados se quedan aquí hasta que los restaures al inicio."
 
+#: src/routes/party_.$partyId.settings/-components/ArchiveBalanceNotice.tsx:68
+msgid "Archiving keeps past expenses and debts. Choose Restore to undo archiving. The payer or recipient can settle up in Balances."
+msgstr "Al archivar a una persona, sus gastos y deudas se mantienen. Elige Restaurar para deshacerlo. Quien paga o recibe el dinero puede saldar la deuda en Balances."
+
 #: src/lib/currencies.ts:259
 msgid "Argentine Peso"
 msgstr "Peso Argentino"
@@ -708,7 +724,8 @@ msgstr "Dram Armenio"
 msgid "Aruban Florin"
 msgstr "Florín Arubeño"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:37
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:29
+#: src/routes/party_.$partyId.settings/participants.tsx:76
 msgid "At least one participant is required"
 msgstr "Se requiere al menos un participante"
 
@@ -1357,7 +1374,7 @@ msgstr "No se pudo copiar el código. Selecciónalo y cópialo del campo de arri
 msgid "Could not copy the support ID."
 msgstr "No se pudo copiar el ID de soporte."
 
-#: src/components/PartyCreationComposer.tsx:413
+#: src/components/PartyCreationComposer.tsx:277
 msgid "Could not create the party"
 msgstr "No se pudo crear el Grupo"
 
@@ -1393,7 +1410,7 @@ msgstr "No se pudo cargar el estado de trizum cloud"
 msgid "Could not open Premium. Please try again."
 msgstr "No se ha podido abrir Premium. Inténtalo de nuevo."
 
-#: src/components/PartyCreationComposer.tsx:413
+#: src/components/PartyCreationComposer.tsx:277
 #: src/routes/party_.$partyId.who.tsx:244
 msgid "Could not open the party"
 msgstr "No se pudo abrir el Grupo"
@@ -1471,7 +1488,7 @@ msgstr "Crear cuenta"
 msgid "Create one to prefill common expense details and splits."
 msgstr "Crea una para rellenar automáticamente los detalles y repartos habituales."
 
-#: src/components/PartyCreationComposer.tsx:869
+#: src/components/PartyCreationComposer.tsx:663
 msgid "Create party"
 msgstr "Crear Grupo"
 
@@ -1500,14 +1517,19 @@ msgid "Cuban Peso"
 msgstr "Peso Cubano"
 
 #: src/components/CurrencySelect.tsx:31
-#: src/components/PartyCreationComposer.tsx:811
+#: src/components/PartyCreationComposer.tsx:605
 #: src/components/PartyDetailsControls.tsx:109
 #: src/components/PartyDetailsControls.tsx:130
 #: src/components/ReceiptSuggestionsSheet.tsx:121
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:99
 msgid "Currency"
 msgstr "Moneda"
 
-#: src/components/PartyCreationComposer.tsx:773
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:108
+msgid "Currency can't be changed after the party is created."
+msgstr "No puedes cambiar la moneda una vez creado el Grupo."
+
+#: src/components/PartyCreationComposer.tsx:567
 msgid "Currency can't be changed later. You can update everything else in party settings."
 msgstr "La moneda no se puede cambiar después. Puedes editar todo lo demás en los ajustes del Grupo."
 
@@ -1652,10 +1674,10 @@ msgstr "Ofrecer y, cuando esté permitido, personalizar y medir la publicidad m�
 msgid "Describe how to pay you, including the service name and your payment details."
 msgstr "Explica cómo pagarte, incluyendo el nombre del servicio y tus datos de pago."
 
-#: src/components/PartyCreationComposer.tsx:482
-#: src/components/PartyCreationComposer.tsx:494
-#: src/components/PartyCreationComposer.tsx:524
-#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:69
+#: src/components/PartyCreationComposer.tsx:346
+#: src/components/PartyCreationComposer.tsx:358
+#: src/components/PartyCreationComposer.tsx:388
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:83
 msgid "Description"
 msgstr "Descripción"
 
@@ -1785,8 +1807,8 @@ msgstr "Libra Egipcia"
 
 #: src/components/CloudSyncAccountSettings.tsx:68
 #: src/components/CloudSyncSignInForm.tsx:90
-#: src/components/CloudSyncSignInForm.tsx:235
-#: src/components/CloudSyncSignInForm.tsx:308
+#: src/components/CloudSyncSignInForm.tsx:239
+#: src/components/CloudSyncSignInForm.tsx:314
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -1806,7 +1828,7 @@ msgstr "Los correos no coinciden"
 msgid "Email link"
 msgstr "Enviar enlace"
 
-#: src/components/CloudSyncSignInForm.tsx:316
+#: src/components/CloudSyncSignInForm.tsx:322
 msgid "Email me a sign-in link"
 msgstr "Enviarme un enlace de inicio de sesión"
 
@@ -2148,7 +2170,7 @@ msgstr "Para un código de suscripción personalizado, elige un plan y continúa
 msgid "For payments through Bizum or similar services"
 msgstr "Para pagos mediante Bizum o servicios similares"
 
-#: src/components/CloudSyncSignInForm.tsx:275
+#: src/components/CloudSyncSignInForm.tsx:281
 msgid "Forgot password?"
 msgstr "¿Olvidaste tu contraseña?"
 
@@ -2160,7 +2182,7 @@ msgstr "¿Encontraste un error? Avísanos en GitHub y lo solucionaremos."
 msgid "Frequently Asked Questions"
 msgstr "Preguntas frecuentes"
 
-#: src/components/PartyCreationComposer.tsx:606
+#: src/components/FriendRows.tsx:158
 msgid "Friend name"
 msgstr "Nombre de la persona"
 
@@ -2337,7 +2359,7 @@ msgstr "¿Cómo canjeo mi código?"
 msgid "How do I share a group with friends?"
 msgstr "¿Cómo comparto un Grupo con mis amigos?"
 
-#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:25
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:39
 msgid "How do you want to call this party?"
 msgstr "¿Cómo quieres llamar a este grupo?"
 
@@ -2562,7 +2584,7 @@ msgstr "Dinar Jordano"
 msgid "Jump back into the groups you use most"
 msgstr "Vuelve a los grupos que más usas"
 
-#: src/components/PartyCreationComposer.tsx:851
+#: src/components/PartyCreationComposer.tsx:645
 msgid "Just you for now. Invite friends anytime."
 msgstr "Por ahora solo tú. Invita a tus amigos cuando quieras."
 
@@ -2756,7 +2778,7 @@ msgstr "Gestionar plantillas de gasto"
 msgid "Manage Premium"
 msgstr "Gestionar Premium"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:20
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantsField.tsx:60
 msgid "Manage the participants list. Existing members can only be archived."
 msgstr "Gestiona la lista de participantes. Los miembros existentes solo pueden ser archivados."
 
@@ -2883,7 +2905,7 @@ msgid "Myanma Kyat"
 msgstr "Kyat Birmano"
 
 #: src/components/TimelineDetails.tsx:111
-#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:24
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:38
 #: src/routes/party_.$partyId.settings/expense-templates_.$templateId.tsx:303
 #: src/routes/party.$partyId/route.tsx:180
 msgid "Name"
@@ -2965,7 +2987,7 @@ msgstr "Nueva versión disponible para descargar"
 msgid "New Zealand Dollar"
 msgstr "Dólar Neozelandés"
 
-#: src/components/PartyCreationComposer.tsx:681
+#: src/components/PartyCreationComposer.tsx:475
 msgid "Next"
 msgstr "Siguiente"
 
@@ -3286,7 +3308,7 @@ msgstr "Abre el menú de tu Grupo, elige Compartir grupo y envía el enlace o mu
 msgid "Open your groups on another device"
 msgstr "Abre tus Grupos en otro dispositivo"
 
-#: src/components/PartyCreationComposer.tsx:527
+#: src/components/PartyCreationComposer.tsx:391
 msgid "Optional"
 msgstr "Opcional"
 
@@ -3394,7 +3416,7 @@ msgstr "Pago parcial a {toName}"
 msgid "participant"
 msgstr "participante"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:37
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:43
 msgid "Participant name"
 msgstr "Nombre del participante"
 
@@ -3404,11 +3426,11 @@ msgstr "participantes"
 
 #: src/components/PartyStatsView.tsx:338
 #: src/routes/party_.$partyId.settings/index.tsx:47
-#: src/routes/party_.$partyId.settings/participants.tsx:102
+#: src/routes/party_.$partyId.settings/participants.tsx:117
 msgid "Participants"
 msgstr "Participantes"
 
-#: src/routes/party_.$partyId.settings/participants.tsx:56
+#: src/routes/party_.$partyId.settings/participants.tsx:90
 msgid "Participants saved!"
 msgstr "¡Participantes guardados!"
 
@@ -3457,7 +3479,7 @@ msgstr "Party Boost no disponible"
 msgid "Party created"
 msgstr "Grupo creado"
 
-#: src/components/PartyCreationComposer.tsx:422
+#: src/components/PartyCreationComposer.tsx:286
 #: src/routes/party_.$partyId.settings/details.tsx:82
 msgid "Party details"
 msgstr "Detalles del grupo"
@@ -3475,12 +3497,12 @@ msgstr "Clasificación del grupo"
 msgid "Party link copied to clipboard!"
 msgstr "¡Enlace del grupo copiado al portapapeles!"
 
-#: src/components/PartyCreationComposer.tsx:830
+#: src/components/PartyCreationComposer.tsx:624
 msgid "Party members"
 msgstr "Miembros del Grupo"
 
-#: src/components/PartyCreationComposer.tsx:433
-#: src/components/PartyCreationComposer.tsx:450
+#: src/components/PartyCreationComposer.tsx:297
+#: src/components/PartyCreationComposer.tsx:314
 msgid "Party name"
 msgstr "Nombre del Grupo"
 
@@ -3492,7 +3514,7 @@ msgstr "Grupo fijado"
 msgid "Party restored to home"
 msgstr "Grupo restaurado al inicio"
 
-#: src/components/PartyCreationComposer.tsx:474
+#: src/components/PartyCreationComposer.tsx:338
 msgid "Party settings"
 msgstr "Ajustes del Grupo"
 
@@ -3521,7 +3543,7 @@ msgid "Party unpinned"
 msgstr "Grupo desfijado"
 
 #: src/components/CloudSyncAccountSettings.tsx:75
-#: src/components/CloudSyncSignInForm.tsx:245
+#: src/components/CloudSyncSignInForm.tsx:251
 msgid "Password"
 msgstr "Contraseña"
 
@@ -3596,7 +3618,7 @@ msgstr "Usuario o enlace de PayPal.Me"
 msgid "People"
 msgstr "Personas"
 
-#: src/components/PartyCreationComposer.tsx:595
+#: src/components/FriendRows.tsx:142
 msgid "People in this party"
 msgstr "Personas en este Grupo"
 
@@ -3916,7 +3938,7 @@ msgstr "Recargar"
 msgid "Remove"
 msgstr "Eliminar"
 
-#: src/components/PartyCreationComposer.tsx:655
+#: src/components/FriendRows.tsx:223
 msgid "Remove {friendName}"
 msgstr "Quitar a {friendName}"
 
@@ -3961,7 +3983,7 @@ msgstr "Reiniciar app"
 msgid "Restart trizum"
 msgstr "Reiniciar trizum"
 
-#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:56
+#: src/routes/party_.$partyId.settings/-components/PartyParticipantRow.tsx:59
 msgid "Restore"
 msgstr "Restaurar"
 
@@ -4024,8 +4046,8 @@ msgstr "Política de privacidad de RevenueCat"
 msgid "Review expense"
 msgstr "Revisar gasto"
 
-#: src/components/PartyCreationComposer.tsx:759
-#: src/components/PartyCreationComposer.tsx:770
+#: src/components/PartyCreationComposer.tsx:553
+#: src/components/PartyCreationComposer.tsx:564
 msgid "Review party"
 msgstr "Revisa el Grupo"
 
@@ -4077,7 +4099,7 @@ msgstr "Riyal Saudí"
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
-#: src/routes/party_.$partyId.settings/participants.tsx:112
+#: src/routes/party_.$partyId.settings/participants.tsx:134
 #: src/routes/party_.$partyId.who.tsx:402
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:114
@@ -4314,12 +4336,12 @@ msgstr "Inicia sesión en trizum para vincular la oferta que has canjeado a tu c
 msgid "Sign in to your trizum account before redeeming."
 msgstr "Inicia sesión en tu cuenta de trizum antes de canjear el código."
 
-#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:271
 msgid "Sign in with magic link"
 msgstr "Iniciar sesión con enlace mágico"
 
-#: src/components/CloudSyncSignInForm.tsx:259
-#: src/components/CloudSyncSignInForm.tsx:322
+#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:328
 msgid "Sign in with password"
 msgstr "Iniciar sesión con contraseña"
 
@@ -4533,7 +4555,7 @@ msgstr "Enviar sugerencia"
 #: src/routes/migrate_.tricount/-components/IdleState.tsx:52
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
-#: src/routes/party_.$partyId.settings/participants.tsx:112
+#: src/routes/party_.$partyId.settings/participants.tsx:134
 #: src/routes/party_.$partyId.who.tsx:402
 #: src/routes/reset-password.tsx:86
 #: src/routes/settings.tsx:114
@@ -4619,8 +4641,8 @@ msgstr "Cambiar a división fraccional"
 msgid "Switching identity changes the default payer and who receives your payment details."
 msgstr "Al cambiar de identidad, cambia quién paga por defecto y con quién se sincronizan tus datos de pago."
 
-#: src/components/PartyCreationComposer.tsx:425
-#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:47
+#: src/components/PartyCreationComposer.tsx:289
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:61
 msgid "Symbol"
 msgstr "Símbolo"
 
@@ -5447,7 +5469,7 @@ msgstr "¡Bienvenido al grupo, {participantName}!"
 msgid "Welcome to trizum"
 msgstr "Bienvenid@ a trizum"
 
-#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:70
+#: src/routes/party_.$partyId.settings/-components/PartySettingsDetailsFields.tsx:84
 msgid "What is this party about?"
 msgstr "¿De qué trata este grupo?"
 
@@ -5491,8 +5513,8 @@ msgstr "¿Quién eres?"
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "¿Quién está invitado a este grupo? Puedes añadir más participantes más tarde."
 
-#: src/components/PartyCreationComposer.tsx:539
-#: src/components/PartyCreationComposer.tsx:827
+#: src/components/PartyCreationComposer.tsx:403
+#: src/components/PartyCreationComposer.tsx:621
 msgid "Who's in?"
 msgstr "¿Quién se apunta?"
 
@@ -5525,8 +5547,8 @@ msgid "Yesterday"
 msgstr "Ayer"
 
 #: src/components/ParticipantBadge.tsx:24
-#: src/components/PartyCreationComposer.tsx:587
-#: src/components/PartyCreationComposer.tsx:839
+#: src/components/PartyCreationComposer.tsx:451
+#: src/components/PartyCreationComposer.tsx:633
 msgid "You"
 msgstr "Tú"
 
@@ -5677,8 +5699,8 @@ msgstr "Tu conexión a internet puede ser demasiado lenta."
 msgid "Your link and import options are kept so you can try again."
 msgstr "Guardamos tu enlace y las opciones de importación para que puedas volver a intentarlo."
 
-#: src/components/PartyCreationComposer.tsx:549
-#: src/components/PartyCreationComposer.tsx:565
+#: src/components/PartyCreationComposer.tsx:413
+#: src/components/PartyCreationComposer.tsx:429
 #: src/routes/party_.$partyId.who.tsx:518
 msgid "Your name"
 msgstr "Tu nombre"

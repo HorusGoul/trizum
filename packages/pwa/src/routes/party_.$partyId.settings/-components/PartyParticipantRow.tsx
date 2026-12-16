@@ -1,27 +1,33 @@
-import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
+import { IconButton } from "@trizum/ui/IconButton";
+import { FieldError } from "@trizum/ui/fields/Field";
+import { Input, TextField } from "@trizum/ui/fields/TextField";
+import { cn } from "@trizum/ui/utils";
+import { framelessInput } from "#src/components/FriendRows.tsx";
+import { InitialAvatar } from "#src/components/InitialAvatar.tsx";
 import type { AppFormApi } from "#src/lib/reactFormTypes.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.js";
-import { IconButton } from "@trizum/ui/IconButton";
-import { AppTextField } from "@trizum/ui/fields/TextField";
+import type { PartyParticipant } from "#src/models/party.js";
+import { ArchiveBalanceNotice } from "./ArchiveBalanceNotice.js";
 import type { PartyParticipantsFormValues } from "./types.js";
 
 export function PartyParticipantRow({
   form,
   index,
-  isArchived = false,
+  isDisabled,
   onArchiveToggle,
-  onRemove,
   participant,
 }: {
   form: AppFormApi<PartyParticipantsFormValues>;
   index: number;
-  isArchived?: boolean;
+  isDisabled: boolean;
   onArchiveToggle: () => void;
-  onRemove?: () => void;
-  participant: PartyParticipantsFormValues["participants"][number];
+  participant: PartyParticipant;
 }) {
+  const { t } = useLingui();
+
   return (
-    <div className="flex w-full gap-2">
+    <div>
       <form.Field
         name={`participants[${index}].name`}
         validators={{
@@ -29,35 +35,45 @@ export function PartyParticipantRow({
         }}
       >
         {(field) => (
-          <AppTextField
+          <TextField
             name={field.name}
             value={field.state.value}
             onChange={field.handleChange}
             onBlur={field.handleBlur}
             aria-label={t`Participant name`}
-            className="w-full"
-            errorMessage={field.state.meta.errors?.join(", ")}
-            isInvalid={field.state.meta.isTouched && field.state.meta.errors?.length > 0}
-            isDisabled={isArchived}
-          />
+            autoComplete="off"
+            isInvalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
+            isDisabled={isDisabled || participant.isArchived}
+            className="flex flex-col gap-1 py-1.5 pr-2 pl-4"
+          >
+            <div className="flex min-h-10 items-center gap-3">
+              <InitialAvatar name={field.state.value} className="size-9 text-sm" />
+              <Input
+                className={cn(
+                  framelessInput,
+                  "min-w-0 flex-1 scroll-mt-6 scroll-mb-32 py-1.5 text-base text-neutral-950 dark:text-neutral-50",
+                )}
+              />
+              <IconButton
+                icon={participant.isArchived ? "lucide.archive-restore" : "lucide.archive"}
+                aria-label={participant.isArchived ? t`Restore` : t`Archive`}
+                onPress={onArchiveToggle}
+                className="size-10 shrink-0 text-neutral-500 dark:text-neutral-400"
+                iconClassName="size-4"
+                slot={null}
+                isDisabled={isDisabled}
+              />
+            </div>
+            <FieldError className="pl-12">{field.state.meta.errors.join(", ")}</FieldError>
+          </TextField>
         )}
       </form.Field>
 
-      {"__isNew" in participant && !isArchived ? (
-        <IconButton
-          icon="lucide.trash"
-          aria-label={t`Remove`}
-          onPress={onRemove}
-          className="shrink-0"
-        />
-      ) : (
-        <IconButton
-          icon={isArchived ? "lucide.archive-restore" : "lucide.archive"}
-          aria-label={isArchived ? t`Restore` : t`Archive`}
-          onPress={onArchiveToggle}
-          className="shrink-0"
-        />
-      )}
+      {participant.isArchived ? (
+        <div className="px-4 pb-3 empty:hidden">
+          <ArchiveBalanceNotice participant={participant} />
+        </div>
+      ) : null}
     </div>
   );
 }
