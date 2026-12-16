@@ -250,6 +250,11 @@ jobs:
           path: packages/pwa/all-blob-reports
           merge-multiple: true
 
+      - name: Summarize Playwright timings
+        working-directory: packages/pwa
+        continue-on-error: true
+        run: node scripts/summarizePlaywright.ts >> "$GITHUB_STEP_SUMMARY"
+
       - name: Merge Playwright Reports
         working-directory: packages/pwa
         # Keep the checkout for source snippets. Only the CLI is needed to
