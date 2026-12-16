@@ -23,9 +23,5 @@ export default defineConfig({
     timezoneId: "UTC",
     reducedMotion: "reduce",
   },
-  webServer:
-    base.webServer && !Array.isArray(base.webServer)
-      ? { ...base.webServer, reuseExistingServer: true }
-      : base.webServer,
   projects: [{ name: "review", use: { browserName: "chromium" } }],
 });

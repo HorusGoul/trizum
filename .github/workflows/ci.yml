@@ -186,8 +186,13 @@ jobs:
         # Shards 1 and 3 include the slow expense journeys. Recheck the
         # distribution with --list and merged report timings on Playwright upgrades.
         env:
+          PORTLESS_HTTPS: "0"
           PWTEST_SHARD_WEIGHTS: "3:6:2:5"
-        run: vp run --filter @trizum/pwa test:e2e:prebuilt --shard=${{ matrix.shard }}/4
+        run: |
+          # GitHub's shared container home is writable by other users.
+          export PORTLESS_STATE_DIR
+          PORTLESS_STATE_DIR=$(mktemp -d /tmp/portless.XXXXXXXX)
+          vp run --filter @trizum/pwa test:e2e:prebuilt --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright Blob Report
         if: ${{ !cancelled() }}

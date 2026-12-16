@@ -4,6 +4,49 @@ import { HomePage } from "./pages/home.page";
 import { JoinTrizumPage } from "./pages/join-trizum.page";
 import { NewTrizumPage } from "./pages/new-trizum.page";
 
+test("the local preview serves both the app and a signed-out Worker session @smoke", async ({
+  request,
+  baseURL,
+  harness,
+}) => {
+  test.skip(
+    Boolean(process.env.PLAYWRIGHT_BASE_URL),
+    "External builds may serve static assets only.",
+  );
+
+  // An unrecognized local hostname can serve the app shell while auth returns 500.
+  const session = await request.get("/api/auth/get-session", {
+    headers: { Origin: new URL(baseURL!).origin },
+    maxRedirects: 0,
+  });
+
+  expect(session.status()).toBe(200);
+  expect(await session.json()).toBeNull();
+
+  // An empty form reaches validation on this checkout. A different local
+  // origin must be rejected before form validation. Neither creates a session.
+  const local = new URL(baseURL!);
+  expect(local.hostname).toMatch(/\.localhost$/);
+  const other = new URL(local);
+  other.hostname = "another-worktree.trizum-test.localhost";
+
+  for (const [url, status] of [
+    [local, 400],
+    [other, 403],
+  ] as const) {
+    const form = await request.post("/api/auth/sign-in/email", {
+      headers: { Origin: url.origin, Cookie: "probe=1" },
+      data: {},
+      maxRedirects: 0,
+    });
+
+    expect(form.status(), url.origin).toBe(status);
+  }
+
+  await harness.seedPartyList({ username: "Alex", phone: "", locale: "en", hue: 250 });
+  expect(await harness.readPartyList()).toMatchObject({ username: "Alex" });
+});
+
 test.describe("Home smoke @smoke", () => {
   test("shows the empty-state actions on the home screen", async ({ page }) => {
     const homePage = new HomePage(page);
