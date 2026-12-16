@@ -75,6 +75,15 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
 
 ## Review Handling
 
+- Follow the [review process](../../../CONTRIBUTING.md#review-process) while
+  CI runs. Inspect Pullfrog review bodies as well as inline threads and PR
+  discussion on every sweep. Follow pagination to the end, including older
+  heads and late feedback. A clean watcher result can miss findings in a
+  `COMMENTED` review.
+- For Pullfrog, address each summary finding in a consolidated `[codex]` PR
+  comment referencing the review. Reply inline to each affected thread.
+  Include the decision, fix SHA and test evidence where applicable. Verify
+  thread resolution separately from replies and check the reviewed head SHA.
 - Before implementing feedback, check it against the user's intent and task
   context. If it conflicts or needs clarification, explain the issue in the
   review thread and ask before changing code.
@@ -91,15 +100,19 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
   deploy status comments.
 - If multiple reviewers comment in the same thread, respond to each comment
   (batching is fine) before closing the thread.
-- Fetch review comments via `gh api` and reply with a prefixed comment.
-- Use review comment endpoints (not issue comments) to find inline feedback:
+- When using `gh api`, fetch all three feedback sources and reply with a
+  prefixed comment in the correct place:
+  - List submitted reviews, including summary-only feedback:
+    ```
+    gh api --paginate repos/{owner}/{repo}/pulls/<pr_number>/reviews
+    ```
   - List PR review comments:
     ```
-    gh api repos/{owner}/{repo}/pulls/<pr_number>/comments
+    gh api --paginate repos/{owner}/{repo}/pulls/<pr_number>/comments
     ```
   - PR issue comments (top-level discussion):
     ```
-    gh api repos/{owner}/{repo}/issues/<pr_number>/comments
+    gh api --paginate repos/{owner}/{repo}/issues/<pr_number>/comments
     ```
   - Reply to a specific review comment:
     ```
