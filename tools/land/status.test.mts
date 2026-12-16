@@ -342,9 +342,13 @@ void test("incomplete reads after a push cannot revive an earlier request", () =
 });
 
 for (const missingCommand of [false, true]) {
-  for (const readPending of [false, true]) {
+  for (const order of [
+    "one read",
+    "retry after push",
+    "retry before push",
+    "retry on first read",
+  ]) {
     const history = missingCommand ? "report alone" : "command and report";
-    const order = readPending ? "separate reads" : "one read";
 
     void test(`an ignored retry cannot revive stale evidence (${history}, ${order})`, () => {
       const { command, report, queued } = queueExamples();
@@ -379,13 +383,35 @@ for (const missingCommand of [false, true]) {
         });
 
       assert.equal(read(stale).next, "reconcile-snapshot");
-      const before = readPending ? read(stale, retry).queue.receipt : stale;
+      let before = order === "retry after push" ? read(stale, retry).queue.receipt : stale;
+
+      if (order === "retry before push" || order === "retry on first read") {
+        const sameHead = (events: typeof comments, receipt?: typeof previous) =>
+          inspectLanding({
+            ...input,
+            requested: { ...requested, goal: "queue" },
+            previous: receipt,
+            pr: { ...queued, conversation: { ...queued.conversation, comments: events } },
+          });
+
+        const pending = sameHead(
+          [summary, command, report, retry],
+          order === "retry before push" ? previous : undefined,
+        );
+
+        assert.equal(pending.next, "await-queue-confirmation");
+        const original = sameHead([...comments, retry, ignored], pending.queue.receipt);
+        assert.equal(original.next, "queued");
+        before = inspectLanding({ ...input, previous: pending.queue.receipt, pr: partial }).queue
+          .receipt;
+      } else {
+        const accepted = { ...report, id: "9", createdAt: "2026-12-10T00:03:00Z" };
+        assert.equal(read(before, retry, accepted).next, "queued");
+      }
+
       const result = read(before, retry, ignored);
       assert.equal(result.next, "reconcile-snapshot");
       assert.equal(read(result.queue.receipt, retry, ignored).next, "reconcile-snapshot");
-
-      const accepted = { ...report, id: "9", createdAt: "2026-12-10T00:03:00Z" };
-      assert.equal(read(before, retry, accepted).next, "queued");
 
       const replacement = { ...command, id: "10", createdAt: "2026-12-10T00:04:00Z" };
       const fresh = { ...report, id: "11", createdAt: "2026-12-10T00:05:00Z" };

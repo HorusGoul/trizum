@@ -35,6 +35,7 @@ type Receipt = {
   request: string | null;
   requestCreatedAt?: string;
   report?: string;
+  earlier?: string[];
   invalidated?: string[];
   state: "unknown" | "none" | "pending" | "queued" | "failed" | "cancelled" | "merged" | "closed";
   revalidationRequested?: boolean;
@@ -208,7 +209,19 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
     report: last.body.trim() === command ? undefined : last.id,
   };
 
-  if (last.body.trim() === command) return { ...current, state: "pending" };
+  if (last.body.trim() === command) {
+    // The first snapshot may already show a duplicate hiding an active report.
+    // Keep its possible fallbacks until Mergify accepts or ignores the command.
+    const earlier = new Set(events.slice(0, -1).map((event) => event.id));
+
+    for (const id of previous?.earlier ?? []) earlier.add(id);
+
+    if (previous?.request && previous.request !== request.id) earlier.add(previous.request);
+
+    if (previous?.report) earlier.add(previous.report);
+
+    return { ...current, state: "pending", earlier: [...earlier] };
+  }
 
   const payload = report(last.body);
 
@@ -257,6 +270,7 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
   if (samePR && previous.request && pr.state === "open" && !receipt.request) {
     receipt.request = previous.request;
     receipt.requestCreatedAt = previous.requestCreatedAt;
+    receipt.earlier = previous.earlier;
     receipt.state = "unknown";
   }
 
@@ -275,6 +289,8 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
     const invalidated = new Set(previous.invalidated);
 
     if (headChanged || previous.revalidationRequested) {
+      for (const id of previous.earlier ?? []) invalidated.add(id);
+
       if (previous.request) invalidated.add(previous.request);
 
       if (previous.report) invalidated.add(previous.report);
