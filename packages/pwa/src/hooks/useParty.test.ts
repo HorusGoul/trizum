@@ -8,9 +8,11 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 import {
+  calculateBalancesByParticipant,
   calculateExpenseHash,
   createSettlementExpense,
   decodeExpenseId,
+  simplifyBalanceTransactions,
   type Expense,
 } from "#src/models/expense.ts";
 import type { Party, PartyExpenseChunk, PartyParticipant } from "#src/models/party.ts";
@@ -840,6 +842,56 @@ describe("getPartyHelpers", () => {
       }
     },
   );
+
+  test("a partial repayment leaves only the unpaid cent to settle in Automerge", async () => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const lunch = await helpers.addExpenseToParty(createExpenseInput());
+      const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(lunch.id).chunkId);
+
+      const suggestions = () =>
+        simplifyBalanceTransactions(
+          calculateBalancesByParticipant(chunk.doc().expenses, partyHandle.doc().participants),
+        );
+
+      const [suggestion] = suggestions();
+      expect(suggestion).toEqual({ fromId: "bob", toId: "alice", amount: -500 });
+
+      const partial = await helpers.addExpenseToParty(
+        createSettlementExpense({
+          ...suggestion,
+          name: "Partial payment to Alice",
+          paidAt: new Date(),
+          amount: convertToUnits(4.99),
+        }),
+      );
+
+      const saved = chunk.doc().expenses.find((expense) => expense.id === partial.id);
+      expect(saved).toMatchObject({
+        paidBy: { bob: 499 },
+        shares: { alice: { type: "divide", value: 1 } },
+        isTransfer: true,
+        transferKind: "settlement",
+      });
+      expect(suggestions()).toEqual([{ fromId: "bob", toId: "alice", amount: -1 }]);
+
+      const [remainder] = suggestions();
+      await helpers.addExpenseToParty(
+        createSettlementExpense({
+          ...remainder,
+          name: "Paid debt to Alice",
+          paidAt: new Date(),
+          amount: Math.abs(remainder.amount),
+        }),
+      );
+      expect(suggestions()).toEqual([]);
+      expect(chunk.doc().expenses.find((expense) => expense.id === lunch.id)).toEqual(lunch);
+    } finally {
+      await repo.shutdown();
+    }
+  });
 
   test("persists settlement transferKind and preserves it through live edit copies and repeated saves", async () => {
     const { helpers, repo } = createPartyHelpers();
