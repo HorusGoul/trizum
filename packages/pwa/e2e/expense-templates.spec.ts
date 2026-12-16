@@ -456,8 +456,7 @@ test.describe("Expense templates", () => {
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();
 
     await harness.navigate(`/party/${seededParty.partyId}/settings/participants`);
-    await page.getByLabel("New participant name").fill("Morgan");
-    await page.getByRole("button", { name: "Add participant" }).click();
+    await page.getByRole("textbox", { name: "Add a friend" }).fill("Morgan");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("Participants saved!")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();
