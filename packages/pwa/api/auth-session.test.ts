@@ -109,3 +109,32 @@ describe("session renewal", () => {
     expect(sessionExpiresAt()).toBeGreaterThan(Date.now() + DAY_MS * 29);
   });
 });
+
+describe("worktree server origins", () => {
+  it.each(["127.0.0.1:39101", "localhost:39102"])(
+    "trusts exactly the current loopback port on %s",
+    (host) => {
+      const { options } = createTestAuth(new Request(`http://${host}/api/auth/get-session`));
+
+      expect(options.baseURL).toMatchObject({ allowedHosts: expect.arrayContaining([host]) });
+      expect(options.trustedOrigins).toContain(`http://${host}`);
+      expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39103");
+      expect(options.trustedOrigins).not.toContain("http://untrusted.localhost:39101");
+    },
+  );
+
+  it.each(["https://trizum.app", "https://untrusted.example", "http://other.localhost:39101"])(
+    "keeps origin defaults on %s",
+    (base) => {
+      const { options } = createTestAuth(
+        new Request(base + "/api/auth/get-session", {
+          headers: { Origin: "http://127.0.0.1:39101", "X-Forwarded-Host": "127.0.0.1:39101" },
+        }),
+      );
+
+      expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39101");
+      expect(options.trustedOrigins).not.toContain("http://other.localhost:39101");
+      expect(options.trustedOrigins).not.toContain("https://untrusted.example");
+    },
+  );
+});

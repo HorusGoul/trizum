@@ -11,6 +11,7 @@ import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { host, serverArgs } from "../../scripts/localServer.ts";
 import {
   maxScrollShots,
   reviewGroups,
@@ -22,8 +23,7 @@ import {
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const outputDir = path.resolve(packageDir, process.env.VISUAL_REVIEW_DIR ?? "visual-review");
-const port = Number(process.env.VISUAL_REVIEW_PORT ?? 4310);
-const host = "127.0.0.1";
+const { port } = serverArgs("review", process.argv.slice(2));
 
 interface CaptureStatus {
   state: "idle" | "running" | "passed" | "failed";
@@ -89,7 +89,7 @@ function scheduleBroadcast() {
 function startCapture(requestedIds: readonly string[]) {
   if (captureProcess) return;
 
-  const args = ["exec", "playwright", "test", "--config", "playwright.review.config.ts"];
+  const args = ["run", "review:capture"];
 
   const screenIds = reviewScreens
     .map((screen) => screen.id)

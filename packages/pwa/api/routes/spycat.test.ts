@@ -32,6 +32,31 @@ beforeEach(() => {
   );
 });
 
+it("shares the preview origin with auth and rejects unrelated loopback ports", async () => {
+  const local = "http://127.0.0.1:39101";
+
+  for (const [origin, status] of [
+    [local, 204],
+    ["http://127.0.0.1:39102", 403],
+  ] as const) {
+    const response = await app.request(
+      local + "/api/spycat/collect",
+      {
+        method: "POST",
+        headers: { Origin: origin, DNT: "1" },
+      },
+      env,
+    );
+
+    expect(response.status).toBe(status);
+    expect(response.headers.get("access-control-allow-origin")).toBe(
+      origin === local ? local : null,
+    );
+  }
+
+  expect(service.fetch).not.toHaveBeenCalled();
+});
+
 it("answers native preflight locally and returns readable native responses", async () => {
   const response = await app.request(
     `${base}/collect`,

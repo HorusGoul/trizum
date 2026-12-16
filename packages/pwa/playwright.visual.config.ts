@@ -2,20 +2,29 @@ import { defineConfig } from "@playwright/test";
 import path from "node:path";
 import base from "./playwright.config.ts";
 
-const referenceURL = process.env.PLAYWRIGHT_REFERENCE_URL;
-
-if (!referenceURL)
-  throw new Error("Set PLAYWRIGHT_REFERENCE_URL to an origin/main E2E-harness build.");
+import { host, serverURL } from "./scripts/localServer.ts";
 
 const referenceDir = process.env.PLAYWRIGHT_REFERENCE_DIR;
-const referencePort = new URL(referenceURL).port;
 
-if (!base.use?.baseURL || new URL(base.use.baseURL).origin === new URL(referenceURL).origin) {
+if (!referenceDir && !process.env.PLAYWRIGHT_REFERENCE_URL)
+  throw new Error(
+    "Set PLAYWRIGHT_REFERENCE_DIR or PLAYWRIGHT_REFERENCE_URL for the reference build.",
+  );
+
+const referenceURL = serverURL("visual-reference");
+const reference = new URL(referenceURL);
+
+if (
+  referenceDir &&
+  (reference.protocol !== "http:" || reference.hostname !== host || !reference.port)
+)
+  throw new Error("Use http://127.0.0.1 with an explicit port for PLAYWRIGHT_REFERENCE_DIR.");
+
+if (!base.use?.baseURL || new URL(base.use.baseURL).origin === reference.origin)
   throw new Error("Reference and candidate must have different origins.");
-}
 
-if (referenceDir && !referencePort)
-  throw new Error("Use an explicit local port with PLAYWRIGHT_REFERENCE_DIR.");
+// Playwright workers read the reference URL when creating a second browser context.
+process.env.PLAYWRIGHT_REFERENCE_URL = referenceURL;
 
 export default defineConfig({
   ...base,
@@ -44,16 +53,11 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: [
-    ...(Array.isArray(base.webServer)
-      ? base.webServer
-      : base.webServer
-        ? [base.webServer]
-        : []
-    ).map((server) => ({ ...server, reuseExistingServer: false })),
+    ...(Array.isArray(base.webServer) ? base.webServer : base.webServer ? [base.webServer] : []),
     ...(referenceDir
       ? [
           {
-            command: `vp run --filter @trizum/pwa preview --host 127.0.0.1 --port ${referencePort} --strictPort --outDir dist/client`,
+            command: `vp run --filter @trizum/pwa preview --host 127.0.0.1 --port ${reference.port} --strictPort --outDir dist/client`,
             cwd: path.resolve(referenceDir),
             url: referenceURL,
             reuseExistingServer: false,
@@ -64,10 +68,12 @@ export default defineConfig({
   ],
   projects: (["chromium", "webkit"] as const).flatMap((browserName) => [
     {
+      workers: browserName === "webkit" ? 1 : undefined,
       name: `${browserName}-mobile`,
       use: { browserName, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
     {
+      workers: browserName === "webkit" ? 1 : undefined,
       name: `${browserName}-desktop`,
       use: {
         browserName,

@@ -25,22 +25,37 @@ interface AuthOriginEnv {
   BETTER_AUTH_TRUSTED_ORIGINS?: string;
 }
 
-export function getAllowedHosts(env: AuthOriginEnv) {
-  return [...DEFAULT_ALLOWED_HOSTS, ...splitList(env.BETTER_AUTH_ALLOWED_HOSTS)];
+export function getAllowedHosts(env: AuthOriginEnv, requestUrl?: URL) {
+  const hosts = [...DEFAULT_ALLOWED_HOSTS, ...splitList(env.BETTER_AUTH_ALLOWED_HOSTS)];
+
+  // Worktrees listen on distinct ports. Only add the Worker request URL's
+  // loopback host, never a wildcard, caller Origin or forwarded host.
+  if (
+    requestUrl?.protocol === "http:" &&
+    requestUrl.port &&
+    isLocalhost(requestUrl.hostname) &&
+    !hosts.includes(requestUrl.host)
+  ) {
+    hosts.push(requestUrl.host);
+  }
+
+  return hosts;
 }
 
-export function getTrustedOrigins(env: AuthOriginEnv) {
+export function getTrustedOrigins(env: AuthOriginEnv, requestUrl?: URL) {
   return [
     ...new Set([
       ...DEFAULT_TRUSTED_ORIGINS,
-      ...getAllowedHosts(env).flatMap(getTrustedOriginsForAllowedHost),
+      ...getAllowedHosts(env, requestUrl).flatMap(getTrustedOriginsForAllowedHost),
       ...splitList(env.BETTER_AUTH_TRUSTED_ORIGINS),
     ]),
   ];
 }
 
-export function isTrustedOrigin(origin: string, env: AuthOriginEnv) {
-  return getTrustedOrigins(env).some((trustedOrigin) => matchesPattern(origin, trustedOrigin));
+export function isTrustedOrigin(origin: string, env: AuthOriginEnv, requestUrl?: URL) {
+  return getTrustedOrigins(env, requestUrl).some((trustedOrigin) =>
+    matchesPattern(origin, trustedOrigin),
+  );
 }
 
 export function splitList(value: string | undefined) {

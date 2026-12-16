@@ -23,7 +23,19 @@ and package scripts run their prerequisites. The workspace root rejects direct
 `vp dev` and `vp build` commands.
 
 For local PWA development and preview, run `vp run dev` and `vp run preview`
-from the workspace root.
+from the workspace root. Each service binds to a stable port derived from
+the checkout path. Run `node packages/pwa/scripts/localServer.ts url dev`
+or replace `dev` with `preview`, `playwright`, `visual-reference` or `review` to
+print the configured URL. This command does not probe a running server.
+If the port is occupied, pass `--port 4201` or set `PORT` for dev or preview.
+See the [E2E guide](../../packages/pwa/e2e/README.md) for browser overrides.
+Use separate browser profiles when testing different local accounts. Cookies
+on the same hostname can cross ports.
+
+Local root checks, tests and builds share a [validation queue](../../packages/validation-coordinator/README.md)
+with PWA validation tasks. Run `vp run validation:status` to see the running
+and waiting processes across linked worktrees. A focused PWA unit test uses
+`vp run --filter @trizum/pwa test api/auth-origins.test.ts`.
 
 The root `prepare` script uses `vp config --no-agent` to install hooks without
 rewriting `AGENTS.md`. Keep that flag so installs preserve the minimal guide.

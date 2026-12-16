@@ -50,7 +50,8 @@ export function createAuth(
   }
 
   const socialProviders = createSocialProviders(env);
-  const trustedOrigins = getTrustedOrigins(env);
+  const allowedHosts = getAllowedHosts(env, requestUrl);
+  const trustedOrigins = getTrustedOrigins(env, requestUrl);
   const requireEmailVerification = shouldRequireEmailVerification(env);
   const db = services.database ?? getApiDb(env.DB);
   const sendEmail = services.sendEmail ?? ((message: AuthEmail) => sendAuthEmail(env, message));
@@ -68,7 +69,7 @@ export function createAuth(
     }),
     secret,
     baseURL: {
-      allowedHosts: getAllowedHosts(env),
+      allowedHosts,
       fallback: env.BETTER_AUTH_URL ?? "https://trizum.app",
       protocol: "auto",
     },

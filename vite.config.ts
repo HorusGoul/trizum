@@ -252,7 +252,15 @@ const toolingConfig = {
       tasks: true,
     },
     tasks: {
+      "validation:status": {
+        command: "node packages/validation-coordinator/src/cli.ts status",
+        cache: false,
+      },
       check: {
+        command: "node packages/validation-coordinator/src/cli.ts check vp run check:workspace",
+        cache: false,
+      },
+      "check:workspace": {
         command: "vp run --filter @trizum/pwa check && vp check",
         dependsOn: [
           "@trizum/logging#build",
@@ -274,6 +282,10 @@ const toolingConfig = {
         cache: false,
       },
       test: {
+        command: "node packages/validation-coordinator/src/cli.ts test vp run test:workspace",
+        cache: false,
+      },
+      "test:workspace": {
         command: "vp run --filter './packages/*' test",
         dependsOn: ["test:ci", "test:lint-plugins", "test:merge-preflight", "test:land"],
       },
@@ -290,7 +302,9 @@ const toolingConfig = {
         command: "node --test tools/merge-preflight.test.mts",
       },
       "test:coverage": {
-        command: "vp run --filter './packages/*' test --coverage",
+        command:
+          "node packages/validation-coordinator/src/cli.ts test vp run --filter './packages/*' test --coverage",
+        cache: false,
       },
     },
   },

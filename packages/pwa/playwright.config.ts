@@ -4,10 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
-const host = "127.0.0.1";
-const localBaseURL = `http://${host}:${port}`;
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? localBaseURL;
+import { host, serverURL } from "./scripts/localServer.ts";
+
+const baseURL = serverURL("playwright");
+const port = new URL(baseURL).port || "80";
 const cwd = path.dirname(fileURLToPath(import.meta.url));
 
 const webServerCommand = [
@@ -23,7 +23,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: 2,
   reporter: process.env.CI ? [["github"], ["blob"], ["./scripts/playwrightTimings.ts"]] : "list",
   use: {
     baseURL,
@@ -34,8 +34,8 @@ export default defineConfig({
     ? undefined
     : {
         command: webServerCommand,
-        url: localBaseURL,
-        reuseExistingServer: !process.env.CI,
+        url: baseURL,
+        reuseExistingServer: false,
         cwd,
       },
   projects: [
@@ -48,7 +48,7 @@ export default defineConfig({
     {
       name: "webkit",
       // Concurrent WebKit expense journeys can miss assertions under CPU contention.
-      workers: process.env.CI ? 1 : undefined,
+      workers: 1,
       use: {
         ...devices["Desktop Safari"],
       },

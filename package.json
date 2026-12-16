@@ -8,7 +8,7 @@
     "agent-browser": "agent-browser",
     "agent-browser:install": "agent-browser install",
     "browserslist:update-db": "vp dlx update-browserslist-db@latest",
-    "build": "vp run -r build",
+    "build": "node packages/validation-coordinator/src/cli.ts build vp run --filter './packages/*' build",
     "lingui:extract": "vp run --filter @trizum/pwa --filter @trizum/ui lingui:extract",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",

@@ -130,7 +130,10 @@ VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run --filter @trizum/pwa b
 PLAYWRIGHT_PORT=4188 vp run --filter @trizum/pwa test:e2e:prebuilt e2e/smoke.spec.ts --workers=1
 ```
 
-`PLAYWRIGHT_PORT` overrides the preview port (default 4173). Pass Playwright
+Local Playwright previews use a checkout-specific loopback port. Print it with
+`node packages/pwa/scripts/localServer.ts url playwright` from the workspace
+root. Set `PLAYWRIGHT_PORT` to override it. CI defaults to 4173. A busy port
+fails startup. Only `PLAYWRIGHT_BASE_URL` selects an existing server. Pass Playwright
 flags directly, without a literal `--` separator. See the
 [CI workflow](../../../.github/workflows/ci.yml) and
 [Playwright config](../playwright.config.ts) for implementation details.
@@ -154,12 +157,13 @@ Build an isolated checkout of the desired `origin/main` SHA with
 
 ```sh
 PLAYWRIGHT_REFERENCE_DIR=/absolute/path/to/reference-checkout \
-PLAYWRIGHT_REFERENCE_URL=http://127.0.0.1:4174 \
 VISUAL_REFERENCE_SHA=<reference-sha> VISUAL_CANDIDATE_SHA=<candidate-sha> \
 vp run --filter @trizum/pwa test:visual
 ```
 
-The command starts previews for both builds; it builds the candidate automatically.
+The command starts separate previews and builds the candidate automatically.
+The reference directory defaults to its own port. To override that port, set
+`PLAYWRIGHT_REFERENCE_URL` to an HTTP URL on 127.0.0.1 with an explicit port.
 `PLAYWRIGHT_SKIP_BUILD=true` reuses an existing candidate E2E build. An already
 running reference deployment can be supplied with `PLAYWRIGHT_REFERENCE_URL` alone,
 provided it exposes the E2E harness. Both URLs must use different origins so their
@@ -227,8 +231,8 @@ a PR's untrusted workflow code.
 Use the gallery to look at every screen in dark and light mode while changing
 styles. It is a review aid, not a test: nothing compares the screenshots.
 
-- `vp run --filter @trizum/pwa review` serves the gallery on
-  `http://127.0.0.1:4310` (override with `VISUAL_REVIEW_PORT`). The page updates
+- `vp run --filter @trizum/pwa review` prints the checkout-specific gallery URL.
+  Override the port with `VISUAL_REVIEW_PORT`. The page updates
   on its own whenever a screenshot changes. Its Recapture button runs the capture
   suite; with text in the filter box it recaptures only the matching screens.
 - `vp run --filter @trizum/pwa review:capture` runs the capture suite alone. Pass

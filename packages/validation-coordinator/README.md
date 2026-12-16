@@ -1,0 +1,27 @@
+# Local validation coordinator
+
+The root `vp run check`, `vp run test` and `vp run build` tasks, plus the PWA
+check, test, build, Playwright and gallery capture tasks, enter the queue before
+their prerequisites run. Start them as usual. Inspect waiting and running jobs
+with `vp run validation:status`. A null child PID means the request is waiting.
+Use Ctrl-C in the requesting terminal to cancel it.
+
+The coordinator runs TypeScript directly with the workspace Node runtime.
+Each local Git clone has one SQLite queue in its common Git directory.
+Linked worktrees share two running slots and one browser slot. One worktree
+can run one top-level request at a time because code generation, Wrangler
+state and build outputs share paths. Requests for the same worktree or browser
+run in arrival order. Nested tasks reuse a running request for that worktree.
+The queue stores operation names and process metadata and omits command arguments.
+If a coordinator dies, its direct child retains the slot until it exits.
+A surviving descendant of a terminated child is outside this check.
+
+To schedule an additional command from the root, run
+`node packages/validation-coordinator/src/cli.ts test <command> [args...]`.
+Use `e2e` or `visual` for a browser request. Set
+`TRIZUM_VALIDATION_MAX_CONCURRENCY=1` consistently across shells on a smaller
+machine. CI skips scheduling. Set `TRIZUM_VALIDATION_COORDINATOR_DISABLE=1`
+to bypass it for a single invocation. Direct commands such as `vp test`,
+long-running dev servers, other clones and other machines run independently.
+A prebuilt test uses the current build on disk. Use `test:e2e` to keep its
+build and browser run together.
