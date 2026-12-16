@@ -2,10 +2,11 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const moduleUrl = new URL("./changed-files.mts", import.meta.url);
 
@@ -62,7 +63,7 @@ function fixture(t: TestContext) {
   git("update-ref", "refs/remotes/origin/main", base);
   git("switch", "-qc", "feature");
 
-  return { git, commit, diff, base };
+  return { git, commit, diff, base, cwd, env };
 }
 
 function push(before: string) {
@@ -106,6 +107,44 @@ void test("PR previews use the event base and checked-out PR head, even for a st
   assert.deepEqual(diff("pull_request", payload, "preview", base), ["child"]);
   commit("wrong-checkout");
   assert.equal(diff("pull_request", payload), null);
+});
+
+void test("local and CI rerun instructions preserve the stack comparison", (t) => {
+  const { cwd, env, git, commit } = fixture(t);
+  const parent = commit("packages/pwa/src/components/Parent.tsx");
+  git("tag", "parent;untrusted");
+  const head = commit("packages/pwa/playwright.config.ts");
+  const cli = fileURLToPath(new URL("./review-plan.mts", import.meta.url));
+
+  const plan = (...args: string[]) =>
+    execFileSync(process.execPath, [cli, ...args], { cwd, env, encoding: "utf8" });
+
+  const summary = plan("--base", "parent;untrusted");
+  assert.match(plan(), /active-screen\.spec/);
+  assert.doesNotMatch(summary, /active-screen\.spec|untrusted/);
+  assert.match(summary, /smoke\.spec/);
+  const command = summary.match(/vp run review:plan --base ([a-f0-9]{40}) --run/);
+  assert.ok(command);
+  assert.equal(command[1], parent);
+  assert.equal(plan("--base", command[1]), summary);
+
+  const event = join(cwd, ".git", "event.json");
+  const output = join(cwd, ".git", "summary");
+  writeFileSync(
+    event,
+    JSON.stringify({ pull_request: { base: { sha: parent }, head: { sha: head } } }),
+  );
+  execFileSync(process.execPath, [fileURLToPath(new URL("./app-selection.mts", import.meta.url))], {
+    cwd,
+    env: {
+      ...env,
+      GITHUB_EVENT_NAME: "pull_request",
+      GITHUB_EVENT_PATH: event,
+      GITHUB_STEP_SUMMARY: output,
+      GITHUB_OUTPUT: join(cwd, ".git", "output"),
+    },
+  });
+  assert.equal(readFileSync(output, "utf8"), summary);
 });
 
 void test("default-branch pushes compare the entire delivered range and preserve both rename paths", (t) => {

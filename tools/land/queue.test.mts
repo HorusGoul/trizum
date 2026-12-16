@@ -44,6 +44,163 @@ const ignored = comment(
 
 const job = `${repo}/actions/runs/49394023768/job/152027234764`;
 
+function checking(queuedAt: string) {
+  const body = payload("checking").replace('"checking"', `"checking","queued_at":"${queuedAt}"`);
+
+  return { ...report, body };
+}
+
+const pendingCheck = { name: "Mergify Merge Queue", status: "pending" };
+
+function read(pr: Snapshot, previous?: Parameters<typeof inspectQueue>[1]) {
+  const { receipt } = inspectQueue(pr, previous);
+  const saved: typeof receipt = JSON.parse(JSON.stringify(receipt));
+
+  return saved;
+}
+
+for (const page of [{ truncated: true }, { nextCursor: "next" }]) {
+  const label = Object.keys(page)[0];
+  const active = snapshot(724, "same", first, report);
+  const retry = comment("retry", "2026-12-14T21:12:00Z", command, "operator");
+  const fresh = { ...report, id: "fresh", createdAt: "2026-12-14T21:12:01Z" };
+  const replacement = snapshot(724, "same", first, report, retry, fresh);
+
+  function partial(...comments: typeof active.conversation.comments) {
+    return { ...active, conversation: { ...active.conversation, ...page, comments } };
+  }
+
+  void test(`${label} retains a pending retry until an explicit reply or replacement`, () => {
+    const pending = read(partial(duplicate), read(active));
+    assert.equal(pending.state, "unknown");
+    const older = read(partial(first, report), read(partial(), pending));
+    const missing = read(active, older);
+    assert.equal(missing.state, "unknown");
+    assert.equal(missing.request, duplicate.id);
+    assert.equal(missing.requestCreatedAt, duplicate.createdAt);
+    assert.equal(read(active, missing).state, "unknown");
+    const original = read(snapshot(724, "same", first, report, duplicate, ignored), missing);
+    assert.equal(original.state, "queued");
+    assert.equal(original.revalidationRequested, undefined);
+    const accepted = read(replacement, missing);
+    assert.equal(accepted.state, "queued");
+    assert.equal(accepted.revalidationRequested, undefined);
+  });
+
+  void test(`${label} cannot confirm an attempt first observed during a head change`, () => {
+    const idle = read(snapshot(724, "old"));
+    const visible = read(partial(first, report), idle);
+    assert.equal(visible.state, "unknown");
+    const again = read(partial(), visible);
+    const stale = read(active, again);
+    assert.equal(stale.revalidationRequested, true);
+    assert.equal(read(active, stale).revalidationRequested, true);
+    const accepted = read(replacement, stale);
+    assert.equal(accepted.state, "queued");
+    assert.equal(accepted.revalidationRequested, undefined);
+  });
+
+  void test(`${label} keeps the same report when its command appears on another page`, () => {
+    for (const prior of [undefined, read(active)]) {
+      const reportOnly = read(partial(report), prior);
+      const restored = read(active, reportOnly);
+      assert.equal(restored.state, "queued");
+      assert.equal(restored.revalidationRequested, undefined);
+      const unrelated = snapshot(724, "same", first, { ...report, id: "different" });
+      assert.equal(read(unrelated, reportOnly).state, "unknown");
+    }
+
+    const latest = read(partial(fresh), read(replacement));
+    assert.equal(read(snapshot(724, "same", first, report, fresh), latest).state, "unknown");
+    assert.equal(read(replacement, latest).state, "queued");
+
+    const idle = read(snapshot(724, "old"));
+    const commandOnly = read(partial(first), idle);
+    const missing = read(snapshot(724, "same", report), commandOnly);
+    assert.equal(missing.revalidationRequested, true);
+
+    const retryOnly = read(partial(duplicate), idle);
+    const fallback = read(snapshot(724, "same", first, report, duplicate, ignored), retryOnly);
+    assert.equal(fallback.revalidationRequested, true);
+    assert.equal(read(replacement, fallback).revalidationRequested, undefined);
+  });
+}
+
+void test("incomplete reads retain visible attempts behind a duplicate without confirming them", () => {
+  const entry = checking(report.createdAt);
+  const active = { ...snapshot(724, "old", first, entry, duplicate), checkRuns: [pendingCheck] };
+
+  const pushed = {
+    ...snapshot(724, "new"),
+    conversation: { comments: [], truncated: true, nextCursor: null },
+  };
+
+  const final = { ...snapshot(724, "new", entry, duplicate, ignored), checkRuns: [pendingCheck] };
+
+  for (const initial of [
+    active,
+    { ...active, checks: { incomplete: true } },
+    { ...active, checkRuns: undefined },
+    { ...active, conversation: { ...active.conversation, truncated: true } },
+  ]) {
+    const observed = inspectQueue(initial).receipt;
+    assert.equal(observed.state, initial === active ? "pending" : "unknown");
+    const partial = inspectQueue(pushed, observed).receipt;
+    assert.equal(partial.state, "unknown");
+    const stale = inspectQueue(final, partial).receipt;
+    assert.equal(stale.revalidationRequested, true);
+    assert.equal(inspectQueue(final, stale).receipt.revalidationRequested, true);
+
+    const retry = comment("retry", "2026-12-14T21:12:00Z", command, "operator");
+    const fresh = { ...checking(retry.createdAt), id: "fresh", createdAt: "2026-12-14T21:12:01Z" };
+    const replacement = snapshot(724, "new", ...final.conversation.comments, retry, fresh);
+    const confirmed = inspectQueue({ ...replacement, checkRuns: [pendingCheck] }, stale).receipt;
+    assert.equal(confirmed.state, "queued");
+    assert.equal(confirmed.revalidationRequested, undefined);
+  }
+});
+
+void test("deleting a command cannot relax its report's timestamp check", () => {
+  for (const queuedAt of ["2026-12-07T21:09:01Z", report.createdAt]) {
+    const entry = checking(queuedAt);
+    const expected = queuedAt === report.createdAt ? "queued" : "unknown";
+    const active = { ...snapshot(724, "old", first, entry), checkRuns: [pendingCheck] };
+    const observed = inspectQueue(active).receipt;
+    assert.equal(observed.state, expected);
+    const without = { ...snapshot(724, "old", entry), checkRuns: [pendingCheck] };
+    const missing = inspectQueue(without, observed).receipt;
+    assert.equal(missing.state, expected);
+    assert.equal(inspectQueue(without, missing).receipt.state, expected);
+    assert.equal(
+      inspectQueue(without, { ...observed, history: undefined }).receipt.state,
+      expected,
+    );
+
+    const partial = inspectQueue({ ...active, checks: { incomplete: true } }).receipt;
+    assert.equal(partial.state, "unknown");
+    const pending = inspectQueue(snapshot(724, "old", entry, duplicate), partial).receipt;
+    const fallback = snapshot(724, "old", entry, duplicate, ignored);
+    assert.equal(
+      inspectQueue({ ...fallback, checkRuns: [pendingCheck] }, pending).receipt.state,
+      expected,
+    );
+  }
+});
+
+void test("older receipts keep pending and invalidated IDs on the same PR only", () => {
+  const pending = inspectQueue(snapshot(724, "old", first, report, duplicate)).receipt;
+  const legacy = { ...pending, history: undefined, earlier: [first.id, report.id] };
+  const current = snapshot(724, "new", report, duplicate, ignored);
+  const stale = inspectQueue(current, legacy).receipt;
+  assert.equal(inspectQueue(current, stale).receipt.revalidationRequested, true);
+  const invalidated = { ...legacy, headSha: "new", earlier: [], invalidated: [report.id] };
+  assert.equal(inspectQueue(current, invalidated).receipt.revalidationRequested, true);
+  assert.equal(
+    inspectQueue(snapshot(723, "new", report), invalidated).receipt.revalidationRequested,
+    undefined,
+  );
+});
+
 const failed = {
   ...report,
   editedAt: "2026-12-14T21:41:54Z",
