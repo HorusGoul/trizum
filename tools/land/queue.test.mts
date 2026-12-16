@@ -1,0 +1,176 @@
+/// <reference types="node" />
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { inspectQueue, type Snapshot } from "./queue.mts";
+
+const repo = "https://github.com/HorusGoul/trizum";
+const command = "@mergifyio queue";
+
+function comment(id: string, createdAt: string, body: string, author = "mergify") {
+  return { kind: "issue-comment", id, createdAt, body, author };
+}
+
+function snapshot(number: number, headSha: string, ...comments: ReturnType<typeof comment>[]) {
+  return {
+    url: `${repo}/pull/${number}`,
+    state: "open",
+    headSha,
+    checks: {},
+    checkRuns: [],
+    conversation: { comments, truncated: false, nextCursor: null },
+  } satisfies Snapshot;
+}
+
+function payload(state: string) {
+  return `<!---
+DO NOT EDIT
+-*- Mergify Payload -*-
+{"version":1,"state":"${state}"}
+-*- Mergify Payload End -*-
+-->`;
+}
+
+// Reduced issue histories. The same status comment is edited throughout an attempt.
+const first = comment("7713963712", "2026-12-14T21:08:55Z", command, "operator");
+const report = comment("status", "2026-12-14T21:09:01Z", payload("queued"));
+const duplicate = comment("7714034558", "2026-12-14T21:11:35Z", command, "operator");
+
+const ignored = comment(
+  "reply",
+  "2026-12-14T21:11:42Z",
+  "> `queue`\n\n#### ☑️ Command `queue` ignored because it is already running from a previous command.",
+);
+
+const job = `${repo}/actions/runs/49394023768/job/152027234764`;
+
+const failed = {
+  ...report,
+  editedAt: "2026-12-14T21:41:54Z",
+  body: `<!---
+-*- Mergify Payload -*-
+{"version":1,"state":"dequeued","dequeue_reason":{"code":"CHECKS_FAILED","checks":["Check Android"]}}
+-*- Mergify Payload End -*-
+-->
+<!-- mergify:report {"timeline":[{"title":"Passed","status":"done","detail":"draft #730"},{"title":"Checks failed","status":"failed","detail":"draft #731"},{"title":"[Check Android](${job})","status":"failed"}]} -->`,
+};
+
+void test("#724 keeps the original request when the second command was ignored", () => {
+  const active = inspectQueue(snapshot(724, "21cabff", first, report));
+  assert.equal(active.receipt.state, "queued");
+  assert.equal(active.next, undefined);
+
+  const wake = inspectQueue(
+    snapshot(724, "21cabff", ignored, first, duplicate, report),
+    active.receipt,
+  );
+
+  assert.deepEqual(wake.receipt, active.receipt);
+  assert.equal(wake.changed, false);
+  assert.equal(wake.next, undefined);
+});
+
+void test("#724 surfaces the failed batch once, then tracks a distinct replacement", () => {
+  const pr = snapshot(724, "21cabff", first, failed, duplicate, ignored);
+  const failure = inspectQueue(pr);
+  assert.equal(failure.receipt.state, "failed");
+  assert.equal(failure.receipt.request, first.id);
+  assert.equal(
+    failure.receipt.evidence,
+    `CHECKS_FAILED · Check Android · ${repo}/pull/731 · ${job}`,
+  );
+  assert.match(failure.next ?? "", /resolve/);
+  assert.equal(inspectQueue(pr, failure.receipt).next, undefined);
+
+  pr.conversation.comments.push(comment("7714829270", "2026-12-14T21:41:46Z", command, "operator"));
+  const replacement = inspectQueue(pr, failure.receipt);
+  assert.equal(replacement.receipt.state, "pending");
+  assert.equal(replacement.receipt.request, "7714829270");
+  assert.equal(replacement.receipt.evidence, undefined);
+});
+
+void test("#692 a push invalidates the pending request even before the cancellation arrives", () => {
+  const request = comment("7455011149", "2026-12-06T09:18:03Z", command, "operator");
+  const pending = inspectQueue(snapshot(692, "fb49c37", request));
+  const pushed = snapshot(692, "09a5272", request);
+  const pushWake = inspectQueue(pushed, pending.receipt);
+  assert.match(pushWake.next ?? "", /Revalidate/);
+  pushed.conversation.comments.push(
+    comment(
+      "cancel",
+      "2026-12-06T09:21:18Z",
+      "> `queue`\n\n#### 🛑 The queue request has been cancelled: new commits were pushed",
+    ),
+  );
+  const cancelled = inspectQueue(pushed, pending.receipt);
+  assert.equal(cancelled.receipt.state, "cancelled");
+  assert.equal(cancelled.receipt.headSha, "09a5272");
+  assert.match(cancelled.next ?? "", /checks and reviews/);
+  assert.equal(inspectQueue(pushed, pushWake.receipt).next, undefined);
+  assert.equal(inspectQueue(pushed, cancelled.receipt).changed, false);
+});
+
+void test("clean handoff waits for GitHub confirmation and reports completion once", () => {
+  const pr = snapshot(700, "abcdef0");
+  assert.equal(inspectQueue(pr).receipt.state, "none");
+  pr.conversation.comments.push(first);
+  const pending = inspectQueue(pr);
+  assert.equal(pending.receipt.state, "pending");
+  assert.equal(pending.next, undefined);
+  pr.conversation.comments.push(report);
+  assert.equal(inspectQueue(pr).receipt.state, "queued");
+  pr.conversation.comments.push(comment("done", "2026-12-14T21:12:00Z", payload("merged")));
+  assert.equal(inspectQueue(pr).receipt.state, "unknown");
+  const merged = { ...pr, state: "merged" } satisfies Snapshot;
+  const result = inspectQueue(merged);
+  assert.equal(result.receipt.state, "merged");
+  assert.equal(result.next, undefined);
+  assert.equal(inspectQueue(merged, result.receipt).changed, false);
+  assert.equal(inspectQueue({ ...pr, state: "closed" }).receipt.state, "closed");
+});
+
+void test("missing, contradictory and inherited evidence cannot yield an empty history", () => {
+  const pr = snapshot(723, "abc1234", report);
+  assert.equal(inspectQueue(pr).receipt.state, "queued");
+
+  for (const partial of [
+    { ...pr, headSha: null },
+    { ...pr, checks: { incomplete: true } },
+    { ...pr, conversation: { ...pr.conversation, truncated: true } },
+    { ...pr, checkRuns: [{ name: "Mergify Merge Queue", status: "failure" }] },
+    snapshot(723, "abc1234", ignored),
+    snapshot(723, "abc1234", first, { ...report, body: "Mergify Payload unreadable" }),
+  ]) {
+    assert.equal(inspectQueue(partial).receipt.state, "unknown");
+  }
+});
+
+void test("a review or an imitation status cannot replace a queue request", () => {
+  const pr = snapshot(
+    724,
+    "21cabff",
+    first,
+    { ...failed, author: "someone" },
+    { ...ignored, kind: "review-comment" },
+  );
+
+  assert.equal(inspectQueue(pr).receipt.state, "pending");
+});
+
+void test("a disappearing command remains ambiguous across wakes on that PR only", () => {
+  const pending = inspectQueue(
+    snapshot(724, "21cabff", first, {
+      ...report,
+      body: payload("pending"),
+    }),
+  );
+
+  assert.equal(pending.receipt.state, "pending");
+  const empty = snapshot(724, "21cabff");
+  const missing = inspectQueue(empty, pending.receipt);
+  assert.equal(missing.receipt.state, "unknown");
+  assert.equal(missing.receipt.request, first.id);
+  assert.match(missing.next ?? "", /Reconcile/);
+  assert.equal(inspectQueue(empty, missing.receipt).changed, false);
+  assert.equal(inspectQueue(snapshot(723, "21cabff"), missing.receipt).receipt.state, "none");
+});

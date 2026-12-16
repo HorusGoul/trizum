@@ -271,7 +271,10 @@ const toolingConfig = {
       },
       test: {
         command: "vp run --filter './packages/*' test",
-        dependsOn: ["test:lint-plugins"],
+        dependsOn: ["test:lint-plugins", "test:land"],
+      },
+      "test:land": {
+        command: "node --test tools/land/*.test.mts",
       },
       "test:lint-plugins": {
         command: "node --test tools/oxlint/*.test.ts",
