@@ -10,6 +10,18 @@ release AAB bundling without Play Store or release signing credentials. Use
 this as the required dry-run for Gradle, Android Gradle Plugin, SDK, or native
 Android project changes.
 
+On branch pushes, [Mobile Changes](../../../tools/ci/mobile-changes.mts)
+checks the full diff from the default branch's merge base, including earlier
+pushes and cumulative queue candidates. Default-branch pushes use the delivered
+commit range. CI runs all checks weekly and whenever the diff is uncertain.
+
+Ordinary PWA, UI and translation edits skip native jobs. Changes to the native
+projects, plugins, build inputs or Ruby pipelines select the affected checks.
+`Mobile Sync (android)` verifies the result of `Check Android` when it runs and
+performs its own sync for sync-only changes. The CI workspace build excludes
+the mobile wrapper so it doesn't run Capacitor a second time. Local and release
+builds still include the wrapper when selected.
+
 A `workflow_dispatch` workflow is available for building mobile apps in CI. Navigate to **Actions > Mobile Build** in GitHub and select:
 
 - **Platform**: `android`, `ios`, or `both`

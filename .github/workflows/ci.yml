@@ -2,12 +2,15 @@ name: CI
 
 on:
   push:
+  schedule:
+    # Exercise every check weekly, even when no native inputs changed.
+    - cron: "27 4 * * 1"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -16,87 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      android: ${{ steps.detect.outputs.android }}
-      ios: ${{ steps.detect.outputs.ios }}
+      androidBuild: ${{ steps.detect.outputs.androidBuild }}
+      androidSync: ${{ steps.detect.outputs.androidSync }}
+      iosSync: ${{ steps.detect.outputs.iosSync }}
+      androidRuby: ${{ steps.detect.outputs.androidRuby }}
+      iosRuby: ${{ steps.detect.outputs.iosRuby }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
       - name: Detect mobile changes
         id: detect
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          before="${{ github.event.before }}"
-          after="${{ github.sha }}"
-          default_branch="${{ github.event.repository.default_branch }}"
-
-          if [[ -z "$before" || "$before" =~ ^0+$ ]]; then
-            git fetch --no-tags origin "$default_branch"
-            before="$(git merge-base "origin/$default_branch" "$after")"
-          elif ! git cat-file -e "$before^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$default_branch"
-            before="$(git merge-base "origin/$default_branch" "$after")"
-          fi
-
-          changed_files="$(git diff --name-only "$before" "$after")"
-
-          matches_any() {
-            local pattern
-            for pattern in "$@"; do
-              if grep -Eq "$pattern" <<< "$changed_files"; then
-                return 0
-              fi
-            done
-            return 1
-          }
-
-          shared_mobile_patterns=(
-            '^\.github/workflows/ci\.yml$'
-            '^\.github/actions/setup-mobile-ruby/'
-            '^mise\.toml$'
-            '^package\.json$'
-            '^pnpm-lock\.yaml$'
-            '^pnpm-workspace\.yaml$'
-            '^vite\.config\.ts$'
-            '^packages/ui/'
-            '^packages/icon-sprite/'
-            '^packages/logging/'
-            '^packages/mobile/(assets|dist|src)/'
-            '^packages/mobile/(capacitor\.config\.ts|capacitor\.log\.ts|check-ruby-pipelines\.sh|check-sync-clean\.sh|copy-client\.sh|generate-icons\.sh|package\.json|sync\.sh|tsconfig(\.capacitor)?\.json|vite\.config\.ts)$'
-            '^packages/pwa/(iconSprite\.config\.d\.mts|iconSprite\.config\.mjs|index\.html|lingui\.config\.ts|package\.json|postcss\.config\.js|pwa-assets\.config\.ts|tailwind\.config\.js|tsconfig(\.[^.]+)?\.json|vite\.config\.ts)$'
-            '^packages/pwa/(locale|public|src)/'
-          )
-          android_patterns=(
-            '^packages/mobile/android/'
-            '^packages/mobile/check-android\.sh$'
-          )
-          ios_patterns=(
-            '^packages/mobile/ios/'
-          )
-
-          android=false
-          ios=false
-
-          if matches_any "${shared_mobile_patterns[@]}" "${android_patterns[@]}"; then
-            android=true
-          fi
-
-          if matches_any "${shared_mobile_patterns[@]}" "${ios_patterns[@]}"; then
-            ios=true
-          fi
-
-          {
-            echo "android=$android"
-            echo "ios=$ios"
-          } >> "$GITHUB_OUTPUT"
-
-          echo "Changed files:"
-          printf '%s\n' "$changed_files"
-          echo "android=$android"
-          echo "ios=$ios"
+        run: node tools/ci/mobile-changes.mts
 
   check:
     name: Check
@@ -118,7 +56,13 @@ jobs:
           cache: true
 
       - name: vp run ${{ matrix.script }}
-        run: vp run ${{ matrix.script }}
+        # The recursive root build also syncs Capacitor. Mobile jobs own that work.
+        run: |
+          if [[ "${{ matrix.script }}" == build ]]; then
+            vp run --filter './packages/*' --filter '!@trizum/mobile' build
+          else
+            vp run ${{ matrix.script }}
+          fi
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
@@ -323,7 +267,7 @@ jobs:
     name: Mobile Ruby (android)
     runs-on: ubuntu-latest
     needs: [mobile-changes]
-    if: needs.mobile-changes.outputs.android == 'true'
+    if: needs.mobile-changes.outputs.androidRuby == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -347,7 +291,7 @@ jobs:
     name: Mobile Ruby (ios)
     runs-on: xcode-27
     needs: [mobile-changes]
-    if: needs.mobile-changes.outputs.ios == 'true'
+    if: needs.mobile-changes.outputs.iosRuby == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -372,7 +316,7 @@ jobs:
     runs-on: ubuntu-latest
     # check:android builds its own PWA. The check matrix gates merging independently.
     needs: [mobile-changes]
-    if: needs.mobile-changes.outputs.android == 'true'
+    if: needs.mobile-changes.outputs.androidBuild == 'true'
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -438,19 +382,27 @@ jobs:
   mobile-sync-android:
     name: Mobile Sync (android)
     runs-on: ubuntu-latest
-    needs: [mobile-changes]
-    if: needs.mobile-changes.outputs.android == 'true'
+    needs: [mobile-changes, check-android]
+    if: ${{ !cancelled() && needs.mobile-changes.outputs.androidSync == 'true' }}
     timeout-minutes: 15
     steps:
+      # check-android.sh already runs check-sync-clean.sh before Gradle.
+      - name: Require the Android build's sync check
+        if: needs.mobile-changes.outputs.androidBuild == 'true'
+        run: test "${{ needs.check-android.result }}" = success
+
       - uses: actions/checkout@v7
+        if: &standalone-sync needs.mobile-changes.outputs.androidBuild == 'false'
         with:
           fetch-depth: 0
       - uses: voidzero-dev/setup-vp@v1
+        if: *standalone-sync
         with:
           node-version-file: ".node-version"
           cache: true
 
       - name: Check Capacitor sync
+        if: *standalone-sync
         run: vp run --filter @trizum/mobile sync:check:android
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -459,7 +411,7 @@ jobs:
     name: Mobile Sync (ios)
     runs-on: xcode-27
     needs: [mobile-changes]
-    if: needs.mobile-changes.outputs.ios == 'true'
+    if: needs.mobile-changes.outputs.iosSync == 'true'
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -482,6 +434,7 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
   autofix:
+    if: github.event_name == 'push'
     name: Autofix & Extract Messages
     runs-on: ubuntu-latest
     permissions:
