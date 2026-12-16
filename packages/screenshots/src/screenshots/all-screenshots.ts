@@ -1,9 +1,14 @@
 import { screenshot } from "#src/screenshot.ts";
+import { activeScreen, waitForStackSettled } from "#src/seedParty.ts";
 import type { Page } from "playwright";
 
 async function waitForSelectedTabPanel(page: Page): Promise<void> {
   await page.waitForFunction(() => {
-    const selectedTab = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    const active = document.querySelector(
+      '[data-stack-screen]:not([inert], [data-stack-screen$=":parked"])',
+    );
+
+    const selectedTab = active?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     const panelId = selectedTab?.getAttribute("aria-controls");
     const selectedPanel = panelId ? document.getElementById(panelId) : null;
     const scroller = selectedPanel?.parentElement;
@@ -21,13 +26,14 @@ async function waitForSelectedTabPanel(page: Page): Promise<void> {
 
 screenshot("balances", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
+  const screen = activeScreen(page);
 
-  await page
+  await screen
     .getByRole("tab", {
       name: /balances|balance/i,
     })
     .click();
-  await page.getByText(/how should i balance|cómo debería equilibrar/i).waitFor();
+  await screen.getByText(/how should i balance|cómo debería equilibrar/i).waitFor();
   await waitForSelectedTabPanel(page);
 
   await takeScreenshot();
@@ -39,69 +45,59 @@ screenshot("expense-log", async ({ takeScreenshot, setupParty }) => {
   await takeScreenshot();
 });
 
+async function openExpenseDetails(page: Page) {
+  const screen = activeScreen(page);
+  const name = /breakfast churros|churros para desayunar/i;
+  await screen.getByRole("link", { name }).click();
+  await page.waitForURL(/\/expense\/[^/?#]+(?:[?#]|$)/);
+  await waitForStackSettled(page);
+  await screen.getByRole("heading", { name }).waitFor();
+}
+
 screenshot("expense-details", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
-
-  await page
-    .getByRole("link", {
-      name: /breakfast churros|churros para desayunar/i,
-    })
-    .click();
-
-  await page
-    .getByRole("heading", {
-      name: /breakfast churros|churros para desayunar/i,
-    })
-    .waitFor({
-      state: "visible",
-    });
-
+  await openExpenseDetails(page);
   await takeScreenshot();
 });
 
 screenshot("expense-editor", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
-
-  await page
-    .getByRole("link", {
-      name: /breakfast churros|churros para desayunar/i,
-    })
-    .click();
-  // The party page stays mounted during the stack transition, so its heading
-  // can coexist with the expense heading; wait for the expense route itself.
-  await page.waitForURL(/\/expense\/[^/?#]+(?:[?#]|$)/);
-  await page
-    .getByRole("heading", {
-      name: /breakfast churros|churros para desayunar/i,
-    })
-    .waitFor({
-      state: "visible",
-    });
-
+  await openExpenseDetails(page);
+  const screen = activeScreen(page);
   const expenseUrl = new URL(page.url());
   await page.goto(`${expenseUrl.pathname}/edit`);
-  await page.getByRole("textbox", { name: /^(title|título)$/i }).waitFor();
+  await waitForStackSettled(page);
+  await screen.getByRole("textbox", { name: /^(title|título)$/i }).waitFor();
 
   await takeScreenshot();
 });
 
 screenshot("stats", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
+  const screen = activeScreen(page);
 
-  await page.getByRole("button", { name: /menu|menú/i }).click();
-  await page.getByRole("menuitem", { name: /stats|estadísticas/i }).click();
-  await page.getByRole("heading", { name: /party stats|estadísticas del grupo/i }).waitFor();
-  await page.getByText(/total spent|total gastado/i).waitFor();
+  const menu = page
+    .getByRole("menu")
+    .and(page.locator(":not([inert] *, [data-exiting], [data-exiting] *)"));
+
+  await screen.getByRole("button", { name: /menu|menú/i }).click();
+  await menu.getByRole("menuitem", { name: /stats|estadísticas/i }).click();
+  await page.waitForURL(/\/stats(?:[?#]|$)/);
+  await waitForStackSettled(page);
+  await screen.getByRole("heading", { name: /party stats|estadísticas del grupo/i }).waitFor();
+  await screen.getByText(/total spent|total gastado/i).waitFor();
 
   await takeScreenshot();
 });
 
 screenshot("group-members", async ({ page, takeScreenshot, setupParty }) => {
   await setupParty();
+  const screen = activeScreen(page);
 
   const partyUrl = new URL(page.url());
   await page.goto(`${partyUrl.pathname}/who`);
-  await page.getByRole("radio", { name: "Modest" }).waitFor();
+  await waitForStackSettled(page);
+  await screen.getByRole("radio", { name: "Modest" }).waitFor();
 
   await takeScreenshot();
 });
