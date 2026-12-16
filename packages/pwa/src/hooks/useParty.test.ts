@@ -1491,9 +1491,14 @@ describe("Timeline persistence", () => {
     });
   });
 
-  test.for(["expense only", "expense and history"] as const)(
-    "retracts only the rejected deletion when a peer edit arrives mid-save (%s)",
-    async (delivery, { onTestFinished }) => {
+  test.for([
+    { delivery: "expense only", hash: "stale" },
+    { delivery: "expense only", hash: "refreshed" },
+    { delivery: "expense and history", hash: "stale" },
+    { delivery: "expense and history", hash: "refreshed" },
+  ] as const)(
+    "retracts only the rejected deletion when a peer edit arrives mid-save ($delivery, $hash hash)",
+    async ({ delivery, hash }, { onTestFinished }) => {
       const storage = createMemoryStorage();
       const { helpers, repo, partyHandle } = createPartyHelpers(storage);
       onTestFinished(() => repo.shutdown());
@@ -1511,10 +1516,9 @@ describe("Timeline persistence", () => {
       const peerChunk = await peer.find<PartyExpenseChunk>(chunk.documentId);
       const peerHistory = await peer.find<PartyTimelineChunk>(historyId);
       const edited = { ...peerChunk.doc().expenses[0], name: "Edited" };
-      await getPartyHelpers(peer, peerParty).updateExpense({
-        ...edited,
-        __hash: calculateExpenseHash(edited),
-      });
+      const peerHash = hash === "stale" ? expense.__hash : calculateExpenseHash(edited);
+      await getPartyHelpers(peer, peerParty).updateExpense({ ...edited, __hash: peerHash });
+      expect(peerChunk.doc().expenses[0].__hash).toBe(peerHash);
       expect(peerHistory.doc().entries.map((entry) => entry.type)).toEqual([
         "expense.updated",
         "expense.created",
