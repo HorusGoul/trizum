@@ -181,7 +181,10 @@ function ExpenseEditorValidationDialog({ issues }: { issues: ExpenseEditorValida
 
             <ul className="flex flex-col divide-y divide-neutral-950/5 dark:divide-white/10">
               {issues.map((issue) => (
-                <ExpenseEditorValidationIssueItem issue={issue} key={issue.code} />
+                <ExpenseEditorValidationIssueItem
+                  issue={issue}
+                  key={issue.code === "field-error" ? issue.message : issue.code}
+                />
               ))}
             </ul>
 
@@ -199,6 +202,19 @@ function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValid
   const currency = use(CurrencyContext);
 
   switch (issue.code) {
+    case "missing-participants":
+    case "field-error":
+      return (
+        <li className="py-4">
+          <h3 className="font-medium">
+            {issue.code === "field-error" ? (
+              issue.message
+            ) : (
+              <Trans>Include at least one person</Trans>
+            )}
+          </h3>
+        </li>
+      );
     case "shares-total-mismatch":
       return (
         <li className="py-4">
