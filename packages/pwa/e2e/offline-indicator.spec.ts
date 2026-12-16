@@ -18,10 +18,11 @@ test("keeps one offline status through payment, expense history and Back", async
   await harness.gotoParty(partyId, "balances");
   const pay = page.getByRole("button", { name: "Pay", exact: true });
   await expect(pay).toBeVisible();
-  const indicator = page.getByRole("status").filter({ hasText: /^Offline$/ });
+  const indicator = page.getByRole("status").filter({ hasText: /^Offline\./ });
   await expect(indicator).toBeHidden();
 
   await context.setOffline(true);
+  await expect(indicator).toHaveText("Offline. Your changes will sync when you reconnect.");
   await expect(indicator).toBeVisible();
   // Screens and portals stay siblings of the status, with no new layout parent.
   await expect(page.locator("[data-offline] ~ [data-stack-screen]:not([inert])")).toBeVisible();
@@ -54,6 +55,7 @@ test("shows the Spanish status above account controls with a native top inset", 
   harness,
   page,
 }, testInfo) => {
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
   await harness.seedPartyList({ username: "Alex", phone: "", locale: "es" });
   await harness.gotoHome();
@@ -67,8 +69,9 @@ test("shows the Spanish status above account controls with a native top inset", 
   const closeTop = () => close.evaluate((element) => element.getBoundingClientRect().top);
   const initialTop = await closeTop();
   await context.setOffline(true);
-  const indicator = page.getByRole("status").filter({ hasText: "Sin conexión" });
+  const indicator = page.getByRole("status").filter({ hasText: "Sin red." });
   await expect(indicator).toBeVisible();
+  await expect(indicator).toHaveText("Sin red. Tus cambios se sincronizarán al reconectar.");
   const bottom = await indicator.evaluate((element) => element.getBoundingClientRect().bottom);
   expect(bottom).toBeGreaterThan(44);
   await expect.poll(closeTop).toBeGreaterThanOrEqual(bottom);
@@ -98,7 +101,7 @@ test("keeps a tall sheet's drag handle below the offline status", async ({
   await expect(page.locator('[data-sheet-state="open"]')).toBeVisible();
   await handle.click({ trial: true });
   await context.setOffline(true);
-  const indicator = page.getByRole("status").filter({ hasText: /^Offline$/ });
+  const indicator = page.getByRole("status").filter({ hasText: /^Offline\./ });
   await expect(indicator).toBeVisible();
   const bottom = await indicator.evaluate((element) => element.getBoundingClientRect().bottom);
   await expect

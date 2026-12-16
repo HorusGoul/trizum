@@ -47,7 +47,7 @@ test("keeps a remembered account after an offline reload and clears a revoked se
     "Working offline. Your account will refresh when you reconnect.",
   );
   // An unreachable account service alone does not mean the browser is offline.
-  await expect(page.getByText("Offline", { exact: true })).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: /^Offline\./ })).toBeHidden();
   await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeHidden();
 
   sessionState = "signed-out";

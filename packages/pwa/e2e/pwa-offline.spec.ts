@@ -51,7 +51,7 @@ test("a real service worker preserves a synthetic party across offline reload an
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { name: fixture.party.name })).toBeVisible();
-    const indicator = page.getByRole("status").filter({ hasText: /^Offline$/ });
+    const indicator = page.getByRole("status").filter({ hasText: /^Offline\./ });
     await expect(indicator).toBeVisible();
     await harness.goto(`/party/${partyId}?tab=balances`);
     await expect(page.getByRole("heading", { name: fixture.party.name })).toBeVisible();
