@@ -127,14 +127,16 @@ The usual `test:e2e` command builds automatically; to reuse a harness build:
 
 ```sh
 VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run --filter @trizum/pwa build
-PLAYWRIGHT_PORT=4188 vp run --filter @trizum/pwa test:e2e:prebuilt e2e/smoke.spec.ts --workers=1
+vp run --filter @trizum/pwa test:e2e:prebuilt e2e/smoke.spec.ts --workers=1
 ```
 
-Local Playwright previews use a checkout-specific loopback port. Print it with
-`node packages/pwa/scripts/localServer.ts url playwright` from the workspace
-root. Set `PLAYWRIGHT_PORT` to override it. CI defaults to 4173. A busy port
-fails startup. Only `PLAYWRIGHT_BASE_URL` selects an existing server. Pass Playwright
-flags directly, without a literal `--` separator. See the
+Portless starts a fresh `trizum-test` route for each run. A linked worktree
+adds its branch prefix. Playwright waits for its own preview to start before
+using the URL. If the route is busy, stop the owner or choose a separate
+`PORTLESS_PREFIX`. CI uses the same flow over HTTP inside its isolated
+Playwright container. Only `PLAYWRIGHT_BASE_URL` selects an existing server.
+For local HTTPS, [set up Portless trust](../../../docs/agents/toolchain.md)
+before running the suite. Pass Playwright flags directly, without a literal `--` separator. See the
 [CI workflow](../../../.github/workflows/ci.yml) and
 [Playwright config](../playwright.config.ts) for implementation details.
 
@@ -162,8 +164,8 @@ vp run --filter @trizum/pwa test:visual
 ```
 
 The command starts separate previews and builds the candidate automatically.
-The reference directory defaults to its own port. To override that port, set
-`PLAYWRIGHT_REFERENCE_URL` to an HTTP URL on 127.0.0.1 with an explicit port.
+Portless runs the reference under `trizum-reference` using the candidate’s
+Portless installation so older reference checkouts also work.
 `PLAYWRIGHT_SKIP_BUILD=true` reuses an existing candidate E2E build. An already
 running reference deployment can be supplied with `PLAYWRIGHT_REFERENCE_URL` alone,
 provided it exposes the E2E harness. Both URLs must use different origins so their
@@ -232,8 +234,7 @@ Use the gallery to look at every screen in dark and light mode while changing
 styles. It is a review aid, not a test: nothing compares the screenshots.
 
 - `vp run --filter @trizum/pwa review` prints the checkout-specific gallery URL.
-  Override the port with `VISUAL_REVIEW_PORT`. The page updates
-  on its own whenever a screenshot changes. Its Recapture button runs the capture
+  The page updates whenever a screenshot changes. Its Recapture button runs the capture
   suite; with text in the filter box it recaptures only the matching screens.
 - `vp run --filter @trizum/pwa review:capture` runs the capture suite alone. Pass
   `--grep <screen id>` to limit it, or `--grep light` for one mode.

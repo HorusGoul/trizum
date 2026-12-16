@@ -111,7 +111,7 @@ jobs:
       - name: Compare reference and candidate
         run: vp run --filter @trizum/pwa test:visual
         env:
-          PLAYWRIGHT_REFERENCE_URL: http://127.0.0.1:4174
+          PORTLESS_HTTPS: "0"
           PLAYWRIGHT_REFERENCE_DIR: ${{ github.workspace }}/.visual-reference
           VISUAL_REFERENCE_SHA: ${{ steps.reference.outputs.sha }}
           VISUAL_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

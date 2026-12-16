@@ -26,8 +26,9 @@ test("the local preview serves both the app and a signed-out Worker session @smo
   // An empty form reaches validation on this checkout. A different local
   // origin must be rejected before form validation. Neither creates a session.
   const local = new URL(baseURL!);
+  expect(local.hostname).toMatch(/\.localhost$/);
   const other = new URL(local);
-  other.port = local.port === "39999" ? "39998" : "39999";
+  other.hostname = "another-worktree.trizum-test.localhost";
 
   for (const [url, status] of [
     [local, 400],

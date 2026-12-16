@@ -1030,6 +1030,9 @@ importers:
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
+      portless:
+        specifier: 0.19.0
+        version: 0.19.0
       rollup:
         specifier: 'catalog:'
         version: 4.65.1
@@ -9667,6 +9670,12 @@ packages:
   pofile-ts@4.0.3:
     resolution: {integrity: sha512-sz1pnjgEfPyZ+QvaeX3NtCmbYnEvG01LZRLoN/uXoLtPZtxCIH5IctL7yXXc0fFyk/fqV6K8g3hlNfr6IJwupA==}
     engines: {node: '>=20'}
+
+  portless@0.19.0:
+    resolution: {integrity: sha512-jZA0QywbnspCb6oer17k1HGKUfzT35eWnSSWvBD7bpO9d4UQkJZ6rnjzHrmocFGC/pdi5rn4rdzPjXeDoT9Jig==}
+    engines: {node: '>=24'}
+    os: [darwin, linux, win32]
+    hasBin: true
 
   possible-typed-array-names@1.0.0:
     resolution: {integrity: sha512-d7Uw+eZoloe0EHDIYoe+bQ5WXnGMOpmiZFTuMWCwpjzzkL2nTjcKiAk4hh8TjnGye2TwWOk3UXucZ+3rbmBa8Q==}
@@ -19256,6 +19265,8 @@ snapshots:
   pngjs@7.0.0: {}
 
   pofile-ts@4.0.3: {}
+
+  portless@0.19.0: {}
 
   possible-typed-array-names@1.0.0: {}
 
