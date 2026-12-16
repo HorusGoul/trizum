@@ -346,7 +346,7 @@ export class PartyExpenses {
 
     if (expense.isTransfer)
       throw new McpToolError(
-        "Edit or remove transfers in trizum so linked settlement records stay consistent.",
+        "To correct transfers, delete and record them again in trizum. For a moved debt, delete the matching entry in each party before moving it again.",
       );
 
     if (calculateExpenseHash(expense) !== version)

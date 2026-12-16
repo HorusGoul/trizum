@@ -10,6 +10,7 @@ import { Icon } from "@trizum/ui/Icon";
 import { QRCode } from "@trizum/ui/QRCode";
 import { createFileRoute } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
+import { useId } from "react";
 import { toast } from "sonner";
 import { Share } from "@capacitor/share";
 import { getAppLink } from "#src/lib/link.ts";
@@ -32,6 +33,7 @@ function RouteComponent() {
   const shareUrl = getPartyShareUrl(partyId, getSupportedLocale(i18n.locale));
   const { canShare } = Route.useLoaderData();
   const partyName = party.name;
+  const accessNoticeId = useId();
 
   async function onShareParty() {
     if (canShare) {
@@ -65,8 +67,27 @@ function RouteComponent() {
         </h1>
       </div>
 
-      <div className="container mt-16 flex flex-1 flex-col items-center">
-        <div className="surface relative flex aspect-square w-full max-w-60 items-center justify-center rounded-3xl p-4">
+      <main className="pb-safe-offset-6 container mt-4 flex flex-1 flex-col items-center gap-4 px-4 text-center">
+        <div className="w-full max-w-sm space-y-2">
+          <h2 className="text-xl font-semibold wrap-anywhere text-neutral-950 dark:text-neutral-50">
+            {partyName}
+          </h2>
+          <p
+            id={accessNoticeId}
+            className="text-sm text-pretty text-neutral-600 dark:text-neutral-400"
+          >
+            <Trans>
+              Anyone with the QR code or link can view and edit this party. Share only with your
+              group.
+            </Trans>
+          </p>
+        </div>
+
+        <figure
+          aria-label={t`Invite QR code`}
+          aria-describedby={accessNoticeId}
+          className="surface flex aspect-square w-full max-w-60 items-center justify-center rounded-3xl p-2"
+        >
           <QRCode
             value={shareUrl}
             size="xl"
@@ -86,11 +107,12 @@ function RouteComponent() {
               },
             }}
           />
-        </div>
+        </figure>
 
         <Button
+          aria-describedby={accessNoticeId}
           color="accent"
-          className="mt-8 w-full max-w-56 font-medium"
+          className="w-full max-w-60 font-medium"
           onPress={() => void onShareParty()}
         >
           {canShare ? (
@@ -105,7 +127,7 @@ function RouteComponent() {
             </>
           )}
         </Button>
-      </div>
+      </main>
     </div>
   );
 }

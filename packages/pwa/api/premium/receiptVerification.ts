@@ -45,7 +45,7 @@ const answerSchema = z
       0.0001,
   );
 
-const verificationSchema = z.object({
+export const verificationSchema = z.object({
   model: z.string().min(1),
   answers: z.record(z.string(), answerSchema),
 });

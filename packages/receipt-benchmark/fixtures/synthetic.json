@@ -1,0 +1,135 @@
+[
+  {
+    "id": "cafe",
+    "tags": ["travel", "es", "cash"],
+    "locale": "es",
+    "partyCurrency": "USD",
+    "lines": [
+      "Cafe Mirador",
+      "2 Cafes                    3,60",
+      "Tostada                    4,00",
+      "IVA incluido               0,69",
+      "TOTAL                  7,60 EUR",
+      "Efectivo                  10,00",
+      "Cambio                     2,40"
+    ],
+    "expected": {
+      "total": "7.60",
+      "currency": "EUR",
+      "titles": ["Cafe Mirador", "Cafes"],
+      "items": [
+        { "name": "Cafes", "quantity": "2", "unitPrice": null, "lineTotal": "3.60" },
+        { "name": "Tostada", "quantity": null, "unitPrice": null, "lineTotal": "4.00" }
+      ]
+    }
+  },
+  {
+    "id": "market",
+    "tags": ["travel", "en", "weight"],
+    "lines": [
+      "Pine Market",
+      "Apples  0.750 kg @ 2.490   1.87",
+      "Rice                       4.00",
+      "TOTAL                 US$ 5.87"
+    ],
+    "expected": {
+      "total": "5.87",
+      "currency": "USD",
+      "titles": ["Pine Market", "Groceries"],
+      "items": [
+        { "name": "Apples", "quantity": "0.750 kg", "unitPrice": "2.490", "lineTotal": "1.87" },
+        { "name": "Rice", "quantity": null, "unitPrice": null, "lineTotal": "4.00" }
+      ]
+    }
+  },
+  {
+    "id": "shared",
+    "tags": ["travel", "ambiguous"],
+    "lines": [
+      "River Diner",
+      "Pasta                     17.50",
+      "Water                      2.50",
+      "Tax                        1.20",
+      "TOTAL                    $21.20",
+      "Suggested tip 20%          4.24"
+    ],
+    "expected": {
+      "total": null,
+      "currency": null,
+      "titles": ["River Diner", "Pasta"],
+      "items": [
+        { "name": "Pasta", "quantity": null, "unitPrice": null, "lineTotal": "17.50" },
+        { "name": "Water", "quantity": null, "unitPrice": null, "lineTotal": "2.50" }
+      ]
+    }
+  },
+  {
+    "id": "discount",
+    "tags": ["es", "discount"],
+    "locale": "es",
+    "lines": [
+      "La Huerta",
+      "Sopa                       6,80",
+      "Descuento                 -1,00",
+      "TOTAL                  5,80 EUR"
+    ],
+    "expected": {
+      "total": "5.80",
+      "currency": "EUR",
+      "titles": ["La Huerta", "Sopa"],
+      "items": [{ "name": "Sopa", "quantity": null, "unitPrice": null, "lineTotal": "6.80" }]
+    }
+  },
+  {
+    "id": "taxi",
+    "tags": ["travel", "en", "integer"],
+    "lines": ["East Taxi", "Fare                    1800", "TOTAL               JPY 1800"],
+    "expected": {
+      "total": "1800",
+      "currency": "JPY",
+      "titles": ["Taxi", "East Taxi"],
+      "items": [{ "name": "Fare", "quantity": null, "unitPrice": null, "lineTotal": "1800" }]
+    }
+  },
+  {
+    "id": "partial",
+    "tags": ["partial", "en"],
+    "lines": [
+      "City Hotel",
+      "Room                    180.00",
+      "Deposit paid            100.00",
+      "Amount due           EUR 80.00"
+    ],
+    "expected": {
+      "total": "180.00",
+      "currency": "EUR",
+      "titles": ["City Hotel", "Room"],
+      "items": [{ "name": "Room", "quantity": null, "unitPrice": null, "lineTotal": "180.00" }]
+    }
+  },
+  {
+    "id": "poster",
+    "tags": ["negative"],
+    "lines": ["SUMMER FESTIVAL", "Saturday 19:30", "Tickets from EUR 20.00"],
+    "expected": { "total": null, "currency": null, "titles": [], "items": [] }
+  },
+  {
+    "id": "duplicate",
+    "tags": ["en", "duplicate"],
+    "lines": [
+      "Books and More",
+      "Atlas                     9.99",
+      "Atlas                     9.99",
+      "Grand Total          EUR 19.98"
+    ],
+    "expected": {
+      "total": "19.98",
+      "currency": "EUR",
+      "titles": ["Books and More", "Books"],
+      "items": [
+        { "name": "Atlas", "quantity": null, "unitPrice": null, "lineTotal": "9.99" },
+        { "name": "Atlas", "quantity": null, "unitPrice": null, "lineTotal": "9.99" }
+      ]
+    }
+  }
+]

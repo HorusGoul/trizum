@@ -164,8 +164,9 @@ test.describe("Browser harness", () => {
     await expect(page.getByRole("menuitem", { name: "Sign in to trizum cloud" })).toBeVisible();
     await page.keyboard.press("Escape");
     await homePage.openCloudSync();
-    await page.getByRole("button", { name: "Sign in with password" }).click();
     await page.getByLabel("Email").fill(user.email);
+    await page.getByRole("button", { name: "Sign in with password" }).click();
+    await expect(page.getByLabel("Password")).toBeFocused();
     await page.getByLabel("Password").fill("test-password");
     await page.evaluate(() => {
       // SAFETY: This test installs and reads only its own optional window probe fields; they are not application APIs.

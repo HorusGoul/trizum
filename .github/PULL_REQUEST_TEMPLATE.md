@@ -2,6 +2,16 @@
 
 <!-- What does this PR do? Why is this change needed? -->
 
+## Risks and tests
+
+<!-- Before first review, fill one row per behavior at risk. Include the normal case,
+a failure or boundary case and other callers. Name tests run and any gaps.
+For a small change, one sentence with the same information is enough. -->
+
+| What must stay true | Paths and cases | Expected result | Test evidence or gap |
+| ------------------- | --------------- | --------------- | -------------------- |
+|                     |                 |                 |                      |
+
 ## Related Issues
 
 <!-- Link related issues without closing keywords: Related to #123 -->

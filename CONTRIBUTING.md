@@ -238,9 +238,46 @@ For new features or large changes, consider opening a **draft PR** early to get 
 
 ### Review Process
 
-- PRs require review before merging
-- Address feedback promptly
-- Be open to suggestions and discussion
+**Before first review**, fill in the [PR template](./.github/PULL_REQUEST_TEMPLATE.md)
+with the behavior that must hold, where it could break and how you checked it.
+Pair a failing example with a similar valid case that the fix must preserve.
+Name tests or manual checks, their results and any gaps. One sentence is enough
+for a small change.
+
+Start with the main path, then vary the input, caller or order of operations.
+These examples show how to pick cases for the same behavior across paths.
+
+| Behavior at risk | Cases to compare                                                                                                           | What to verify                                                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Receipt totals   | Mixed symbols, codes before and after amounts, `Belgrade, RS 11000` versus `USD 40.00 / Total RS 12000`                    | Check [suggestions](./packages/pwa/api/premium/receiptSuggestions.test.ts) and [full extraction](./packages/pwa/api/routes/receipts.test.ts). Preserve address evidence but reject a conflicting price even if the label changes case. |
+| Flag evaluation  | Disabled with a value opposite the registry default, missing or invalid                                                    | [Serve the configured disabled value](./packages/pwa/api/routes/feature-flags.test.ts) and fall back for missing or invalid values.                                                                                                    |
+| Flag sync        | Preview drafts with matching and changed types, deployment with an environment-scoped token                                | Test [draft promotion and recovery](./packages/pwa/scripts/flagshipSync.test.ts). Separately inspect the [production job](./.github/workflows/pwa-production-deploy.yml) for approval and credential scope before writes.              |
+| Expense history  | Discarded drafts, two people editing the same field, payer and split changes together, deletion after adding a participant | Check attribution and changed fields across [PWA](./packages/pwa/src/hooks/useParty.test.ts) and [MCP](./packages/pwa/api/mcp/expenseService.network.test.ts). Delete and restore through a real Automerge document.                   |
+
+**Reviewers, including Pullfrog**, trace the full change on the first pass.
+Use the matrix as a starting point. Check other callers and nearby failure
+cases and report related examples in the same pass. Group findings by root
+cause, highest severity first. Keep independent defects separate. For each group,
+give the affected locations, a reproducible input, expected and actual
+behavior, impact and a regression test. List related variants together,
+preserving each finding's severity and any inline threads.
+
+**Authors**, read review bodies (including advisory bullets), inline threads
+and PR discussion. Acknowledge every finding promptly, including those on
+older commits. Explain what you accept, question or disagree with. Extend
+the matrix with related cases. Cover the whole accepted group with regression
+tests and a fix in one pass before pushing. Report the commit and evidence in
+each affected thread. Explain deferrals and what would reopen them. Escalate
+unresolved correctness concerns to a maintainer in any round, even when
+Pullfrog labels them advisory.
+
+**On each new head**, summarize what changed and which cases passed or remain
+open. Reviewers should verify the fixes against the original examples, then
+check the changed paths and their callers for new regressions. Expand the
+review if assumptions changed. Report newly discovered defects even outside
+the original findings. Keep prior decisions unless new evidence changes them.
+Every new head needs fresh checks and review. Before merging, obtain all
+required reviews and resolve every thread after addressing its feedback.
 
 ## Questions?
 

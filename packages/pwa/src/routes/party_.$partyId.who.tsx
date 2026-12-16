@@ -1,3 +1,6 @@
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
@@ -25,7 +28,10 @@ import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
+import {
+  useMultipleSuspenseDocument,
+  useSuspenseDocument,
+} from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
   abandonPendingJoin,
@@ -39,7 +45,7 @@ import {
 } from "#src/lib/joinParty.ts";
 import { createSubmissionState, submitThenNavigate } from "#src/lib/submitThenNavigate.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.ts";
-import type { Party, PartyParticipant } from "#src/models/party.ts";
+import type { Party, PartyExpenseChunkBalances, PartyParticipant } from "#src/models/party.ts";
 import { Suspense, useEffect, useId, useRef, type ReactNode, useState } from "react";
 import { Radio, RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
@@ -77,6 +83,43 @@ function getSuggestedName(username: string | undefined): string {
   return validatePartyParticipantName(name) === null ? name : "";
 }
 
+function useParticipantSearch(participants: PartyParticipant[]) {
+  const [query, setQuery] = useState("");
+  const showSearch = participants.length > 6;
+  const term = showSearch ? normalizeParticipantName(query) : "";
+
+  const visible = term
+    ? participants.filter((person) => normalizeParticipantName(person.name).includes(term))
+    : participants;
+
+  return { query, setQuery, showSearch, visible };
+}
+
+function ParticipantSearch({
+  value,
+  onChange,
+  isDisabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  isDisabled?: boolean;
+}) {
+  const { t } = useLingui();
+  const label = t`Search participants`;
+
+  return (
+    <AppTextField
+      type="search"
+      aria-label={label}
+      placeholder={label}
+      value={value}
+      onChange={onChange}
+      isDisabled={isDisabled}
+      className="[&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
+    />
+  );
+}
+
 function Who() {
   const { t } = useLingui();
   const params = Route.useParams();
@@ -96,6 +139,8 @@ function Who() {
   const partyName = party.name;
   const headingId = useId();
   const newNameInputId = useId();
+  const joinHeader = useRef<HTMLDivElement>(null);
+  const joinFooter = useRef<HTMLDivElement>(null);
   const [isAddSelfOpen, setIsAddSelfOpen] = useState(false);
   const [newName, setNewName] = useState(() => getSuggestedName(partyList.username));
   // Once the user edits the name, reopening the sheet keeps their text, such as after a
@@ -315,7 +360,7 @@ function Who() {
     }
   }
 
-  async function selectExistingParticipant(participantId: string) {
+  async function selectExistingParticipant(participantId: string, confirmedName?: string) {
     if (submissionRef.current.isBusy) return;
 
     const pendingSelection = pendingSelectionRef.current;
@@ -341,6 +386,7 @@ function Who() {
         partyHandle,
         partyListHandle,
         participantId,
+        confirmedName,
         pendingSelectionRef,
         pendingJoinRef,
       });
@@ -357,12 +403,22 @@ function Who() {
     });
   }
 
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+
   const form = useForm({
     defaultValues: {
       participantId: liveMembership?.id ?? "",
     } satisfies WhoFormValues,
     onSubmit: async ({ value }) => {
-      if (value.participantId) await selectExistingParticipant(value.participantId);
+      if (!value.participantId) return;
+
+      if (!submissionRef.current.completed && duplicateNumbers.has(value.participantId)) {
+        setConfirmingId(value.participantId);
+
+        return;
+      }
+
+      await selectExistingParticipant(value.participantId);
     },
   });
 
@@ -374,10 +430,16 @@ function Who() {
     (participant) => participant.id !== pendingJoinParticipantId,
   );
 
+  const { query, setQuery, showSearch, visible } = useParticipantSearch(participants);
+  const duplicateNumbers = getDuplicateParticipantNumbers(participants);
+  const confirming = participants.find((participant) => participant.id === confirmingId);
+  const name = confirming?.name;
+
   if (!needsToJoin && !isAddSelfOpen) {
     return (
       <PerspectiveSwitcher
-        partyName={partyName}
+        party={party}
+        duplicateNumbers={duplicateNumbers}
         participants={participants}
         leave={leave}
         switchIdentity={selectExistingParticipant}
@@ -390,8 +452,26 @@ function Who() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center justify-between px-2">
+      <div
+        ref={joinHeader}
+        className={cn(
+          "container flex items-center justify-between gap-3 px-2",
+          showSearch
+            ? "pt-safe-offset-3 sticky top-0 z-10 bg-neutral-100 pb-3 dark:bg-black"
+            : "mt-safe h-16",
+        )}
+      >
         <BackButton />
+
+        {showSearch ? (
+          <form.Subscribe selector={(state) => state.values.participantId}>
+            {(id) => (
+              <output className="flex-1 truncate text-center font-medium text-neutral-950 dark:text-neutral-50">
+                {participants.find((person) => person.id === id)?.name}
+              </output>
+            )}
+          </form.Subscribe>
+        ) : null}
 
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
           {([canSubmit, isSubmitting, isDirty]) =>
@@ -411,8 +491,8 @@ function Who() {
         </form.Subscribe>
       </div>
 
-      <div className="pb-safe-offset-6 container flex flex-1 flex-col gap-6 px-4">
-        <div className="flex flex-col gap-2 px-1 pt-2">
+      <div className="container flex flex-1 flex-col gap-2 px-4">
+        <div className="mb-4 flex flex-col gap-2 px-1 pt-2">
           <h1
             id={headingId}
             className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50"
@@ -428,8 +508,33 @@ function Who() {
           </p>
         </div>
 
+        {showSearch ? (
+          <ParticipantSearch value={query} onChange={setQuery} isDisabled={isLocked} />
+        ) : null}
+
         <form
           id={formId}
+          onFocusCapture={({ target }) => {
+            const row = target.closest("label");
+
+            if (!row) return;
+
+            // Native focus scrolling sees only the hidden radio, not its label or sticky bars.
+            requestAnimationFrame(() => {
+              if (document.activeElement !== target || !joinFooter.current) return;
+
+              const { top, bottom } = row.getBoundingClientRect();
+              const lowerEdge = joinFooter.current.getBoundingClientRect().top;
+
+              const upperEdge = Math.max(
+                0,
+                joinHeader.current?.getBoundingClientRect().bottom ?? 0,
+              );
+
+              if (bottom > lowerEdge) window.scrollBy(0, bottom - lowerEdge);
+              else if (top < upperEdge) window.scrollBy(0, top - upperEdge);
+            });
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
@@ -439,25 +544,43 @@ function Who() {
             {(field) => (
               <RadioGroup
                 aria-labelledby={headingId}
-                value={field.state.value}
+                // Reset React Aria's last focused radio when filtering it out. Keep the
+                // actual selection in the form so clearing the filter restores the check.
+                key={query}
+                value={visible.find((person) => person.id === field.state.value)?.id ?? null}
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 isDisabled={isLocked}
                 className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10"
               >
-                {participants.map((participant) => (
+                {visible.map((participant) => (
                   <ParticipantRadio
                     key={participant.id}
                     value={participant.id}
                     name={participant.name}
+                    description={
+                      <NamesakeDetails
+                        party={party}
+                        participantId={participant.id}
+                        option={duplicateNumbers.get(participant.id)}
+                      />
+                    }
                   />
                 ))}
               </RadioGroup>
             )}
           </form.Field>
+          {showSearch && visible.length === 0 ? (
+            <output className="block py-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
+              <Trans>No matching participants</Trans>
+            </output>
+          ) : null}
         </form>
 
-        <div className="mt-auto flex flex-col gap-3">
+        <div
+          ref={joinFooter}
+          className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black"
+        >
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
@@ -485,6 +608,51 @@ function Who() {
           </Button>
         </div>
       </div>
+
+      {confirming && (
+        <ModalSheet
+          isOpen
+          onOpenChange={(open) => {
+            if (!open) setConfirmingId(null);
+          }}
+        >
+          <ModalSheetHeader>
+            <ModalSheetSection className="flex flex-col gap-1">
+              <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
+                <Trans>Join as {name}?</Trans>
+              </ModalSheetTitle>
+              <NamesakeDetails
+                party={party}
+                participantId={confirming.id}
+                option={duplicateNumbers.get(confirming.id)}
+              />
+              <ModalSheetDescription>
+                <Trans>
+                  More than one person has this name. Joining adds your profile and payment details
+                  to this entry. If you're unsure, check with the person who invited you.
+                </Trans>
+              </ModalSheetDescription>
+            </ModalSheetSection>
+          </ModalSheetHeader>
+          <ModalSheetContent>
+            <ModalSheetSection className="flex flex-col gap-3 pt-3">
+              <Button
+                color="accent"
+                size="lg"
+                onPress={() => {
+                  setConfirmingId(null);
+                  void selectExistingParticipant(confirming.id, confirming.name);
+                }}
+              >
+                <Trans>This is me</Trans>
+              </Button>
+              <Button color="neutral" size="lg" onPress={() => setConfirmingId(null)}>
+                <Trans>Cancel</Trans>
+              </Button>
+            </ModalSheetSection>
+          </ModalSheetContent>
+        </ModalSheet>
+      )}
 
       <ModalSheet
         isOpen={isAddSelfOpen}
@@ -552,13 +720,70 @@ function Who() {
   );
 }
 
+function NamesakeDetails({
+  party,
+  participantId,
+  option,
+}: {
+  party: Party;
+  participantId: string;
+  option?: number;
+}) {
+  if (option === undefined) return null;
+
+  return (
+    <span className="block text-sm text-neutral-600 dark:text-neutral-400">
+      <Trans>Option {option}</Trans>
+      <Suspense fallback={null}>
+        <NamesakeBalance party={party} participantId={participantId} />
+      </Suspense>
+    </span>
+  );
+}
+
+function NamesakeBalance({ party, participantId }: { party: Party; participantId: string }) {
+  // A missing chunk would show a misleading partial balance. Keep the numbered option usable.
+  const chunks = useMultipleSuspenseDocument<PartyExpenseChunkBalances>(
+    party.chunkRefs.map((ref) => ref.balancesId),
+  );
+
+  let balance = 0;
+
+  for (const { doc } of chunks) {
+    if (!doc?.balances) return null;
+    const entry = doc.balances[participantId];
+
+    if (!entry) continue;
+
+    if (!Number.isSafeInteger(entry.stats?.balance)) return null;
+    balance += entry.stats.balance;
+  }
+
+  const amount = formatCurrencyAmount(Math.abs(balance), party.currency, "$0.00");
+
+  return (
+    <>
+      {" · "}
+      {balance < 0 ? (
+        <Trans>Owes {amount}</Trans>
+      ) : balance > 0 ? (
+        <Trans>Is owed {amount}</Trans>
+      ) : (
+        <Trans>Settled up</Trans>
+      )}
+    </>
+  );
+}
+
 function ParticipantRadio({
   value,
   name,
+  description,
   children,
 }: {
   value: string;
   name: string;
+  description?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -580,8 +805,11 @@ function ParticipantRadio({
             isPressed && "motion-safe:scale-[0.98]",
           )}
         >
-          <span className="min-w-0 flex-1 truncate text-base font-medium text-neutral-950 dark:text-neutral-50">
-            {name}
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-medium wrap-anywhere text-neutral-950 dark:text-neutral-50">
+              {name}
+            </span>
+            {description}
           </span>
           {children}
           <Icon
@@ -600,7 +828,8 @@ function ParticipantRadio({
 }
 
 function PerspectiveSwitcher({
-  partyName,
+  party,
+  duplicateNumbers,
   participants,
   leave,
   switchIdentity,
@@ -608,7 +837,8 @@ function PerspectiveSwitcher({
   isLocked,
   isStored,
 }: {
-  partyName: string;
+  party: Party;
+  duplicateNumbers: ReadonlyMap<string, number>;
   participants: PartyParticipant[];
   leave: () => Promise<void>;
   switchIdentity: (id: string) => Promise<void>;
@@ -628,18 +858,12 @@ function PerspectiveSwitcher({
   } = useViewingParticipant();
 
   const [selectedId, setSelectedId] = useState(viewingParticipant.id);
-  const [query, setQuery] = useState("");
+  const { query, setQuery, showSearch, visible } = useParticipantSearch(participants);
   const [confirming, setConfirming] = useState(false);
   const selected = participants.find((person) => person.id === selectedId) ?? me;
   const name = selected.name;
   const myName = me.name;
-  const showSearch = participants.length > 6;
-
-  const visible = showSearch
-    ? participants.filter((person) =>
-        person.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-      )
-    : participants;
+  const partyName = party.name;
 
   function view() {
     setViewingParticipant(selected.id);
@@ -652,8 +876,8 @@ function PerspectiveSwitcher({
       <div className="mt-safe container flex h-16 items-center px-2">
         <BackButton />
       </div>
-      <div className="container flex flex-1 flex-col gap-5 px-4">
-        <div className="flex flex-col gap-2 px-1 pt-2">
+      <div className="container flex flex-1 flex-col gap-2 px-4">
+        <div className="mb-3 flex flex-col gap-2 px-1 pt-2">
           <h1 id={headingId} className="text-3xl font-bold tracking-tight">
             <Trans>Switch perspective</Trans>
           </h1>
@@ -663,14 +887,7 @@ function PerspectiveSwitcher({
             </Trans>
           </p>
         </div>
-        {showSearch ? (
-          <AppTextField
-            label={t`Search participants`}
-            value={query}
-            onChange={setQuery}
-            className="[&_input]:text-base"
-          />
-        ) : null}
+        {showSearch ? <ParticipantSearch value={query} onChange={setQuery} /> : null}
         <RadioGroup
           aria-labelledby={headingId}
           value={selected.id}
@@ -679,7 +896,18 @@ function PerspectiveSwitcher({
           className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10"
         >
           {visible.map((person) => (
-            <ParticipantRadio key={person.id} value={person.id} name={person.name}>
+            <ParticipantRadio
+              key={person.id}
+              value={person.id}
+              name={person.name}
+              description={
+                <NamesakeDetails
+                  party={party}
+                  participantId={person.id}
+                  option={duplicateNumbers.get(person.id)}
+                />
+              }
+            >
               <ParticipantBadge participantId={person.id} showYou />
             </ParticipantRadio>
           ))}
@@ -776,6 +1004,11 @@ function PerspectiveSwitcher({
             <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
               <Trans>Switch identity to {name}?</Trans>
             </ModalSheetTitle>
+            <NamesakeDetails
+              party={party}
+              participantId={selected.id}
+              option={duplicateNumbers.get(selected.id)}
+            />
             <ModalSheetDescription>
               <Trans>This changes who you are in this party across your devices.</Trans>
             </ModalSheetDescription>

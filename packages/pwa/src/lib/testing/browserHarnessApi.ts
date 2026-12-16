@@ -13,6 +13,12 @@ export interface BrowserHarnessApi {
     seed: InternalPartyListSeed,
   ): Promise<InternalPartyListSeedResult>;
   __internal_getDocumentState(documentId: DocumentId): string | undefined;
+  __internal_getBalanceDocumentStates?: (partyId: DocumentId) => {
+    initialWorkerStatus: string;
+    connectedPeers: number;
+    party: string;
+    chunks: { expenses: string; balances: string }[];
+  };
   __internal_releaseDeferredPartyListState(partyListId: DocumentId): void;
   __internal_seedPartyListState(seed: InternalPartyListSeed): Promise<InternalPartyListSeedResult>;
   __internal_readPartyListState(): Promise<InternalPartyListSnapshot>;

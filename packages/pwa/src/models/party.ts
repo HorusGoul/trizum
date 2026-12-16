@@ -44,6 +44,8 @@ export type BalancesSortedBy = "name" | "balance-ascending" | "balance-descendin
 export interface PartyParticipant {
   id: ExpenseUser;
   name: string;
+  /** Original name when an import numbered a namesake, until explicitly renamed. */
+  importedAlias?: string;
   phone?: string;
   paymentMethods?: PaymentMethods;
   avatarId?: MediaFile["id"] | null;

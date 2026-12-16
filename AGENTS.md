@@ -10,6 +10,7 @@ linting, and type checks, `vp run test` for tests, and `vp run build` for builds
 Read only the guidance relevant to the task:
 
 - **Before editing or performing Git/PR operations:** [Git workflow](./docs/agents/git-workflow.md).
+- **Preparing, reviewing or responding to a PR:** [Review process and risk matrix](./CONTRIBUTING.md#review-process).
 - **Changing code:** [Coding conventions](./docs/agents/coding.md), the affected
   package's README, and any deeper `AGENTS.md` files.
 - **Changing application UI or client state:** [PWA conventions](./docs/agents/pwa.md).

@@ -11,16 +11,18 @@ Follow the repo's [Git workflow](../../../docs/agents/git-workflow.md).
 Mergify handles CI gates, review requirements, branch updates, and squash
 merging according to [`.mergify.yml`](../../../.mergify.yml).
 
-1. Identify the requested PR, or find the current branch's PR with `gh pr view`.
+1. Identify the requested PR and confirm the user's explicit authorization
+   covers the intended PR or stack. Use the host's PR tools when available,
+   otherwise find the current branch's PR with `gh pr view`.
 2. Monitor CI, reviews, and changes to the PR head before queueing. Address
    feedback and failures, resolve conflicts, and push any fixes. A new head
    needs fresh checks and review. Reply to review feedback with `[codex]`.
-   Use the host's PR watcher while waiting. Where no host watcher is available,
-   run `python3 .agents/skills/land/land_watch.py` from the PR branch. It exits
-   with 0 when checks pass and feedback is addressed, 2 for review feedback,
-   3 for failed/missing checks, 4 for a new head, or 5 for conflicts.
-3. Once the current head has passing CI and no outstanding feedback, post a
-   comment containing exactly `@mergifyio queue`:
+   Use the host's PR watcher while waiting. Only if the host has no watcher,
+   run `node tools/land/watch.mts` from the repository root on the PR branch.
+   See [fallback watcher results](../../../tools/land/README.md#watch-without-a-host-watcher).
+3. [Check for an existing request](#queue-status) immediately before posting.
+   Only with authorization, fresh passing CI, every review obligation met and
+   no active request, post a comment containing exactly `@mergifyio queue`:
 
    ```sh
    gh pr comment <number-or-url> --body '@mergifyio queue'
@@ -34,6 +36,28 @@ merging according to [`.mergify.yml`](../../../.mergify.yml).
 
 Queueing is the handoff to Mergify. Monitor until merge only when requested,
 using the host's PR watcher when available.
+
+## Queue status
+
+Read fresh PR state, checks, comments and threads before acting on each wake.
+Use the existing host watch across wakes. A wake never authorizes a command.
+In T3, use the [local queue helper](../../../tools/land/README.md) on the same
+read before posting and when processing a response. Elsewhere, inspect the
+exact command and Mergify response in the full PR conversation.
+
+- A pending command, ignored duplicate or queued layer already has a request.
+  Keep the original request, including one inherited through a stack. Never
+  repeat a command to probe status or after an ambiguous send.
+- For incomplete or conflicting evidence, reconcile the current request with
+  Mergify first. A push invalidates prior verification. For a cancellation,
+  rejection or failed batch, inspect the cause and any remaining stack, then
+  repeat all checks and reviews on the current heads. Never automatically
+  requeue. A retry requires explicit authorization covering that retry.
+- Give the requested handoff or terminal result once. Between them, handle
+  routine work within scope and surface only a new blocker needing the user.
+  Include the PR, head, request state, relevant draft and failed job links if
+  available, and one decision or next step. Skip repeated status messages.
+  Always process new checks and feedback, even if queue status is unchanged.
 
 ## PR Stacks
 
@@ -75,6 +99,15 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
 
 ## Review Handling
 
+- Follow the [review process](../../../CONTRIBUTING.md#review-process) while
+  CI runs. Inspect Pullfrog review bodies as well as inline threads and PR
+  discussion on every sweep. Follow pagination to the end, including older
+  heads and late feedback. A clean watcher result can miss findings in a
+  `COMMENTED` review.
+- For Pullfrog, address each summary finding in a consolidated `[codex]` PR
+  comment referencing the review. Reply inline to each affected thread.
+  Include the decision, fix SHA and test evidence where applicable. Verify
+  thread resolution separately from replies and check the reviewed head SHA.
 - Before implementing feedback, check it against the user's intent and task
   context. If it conflicts or needs clarification, explain the issue in the
   review thread and ask before changing code.
@@ -91,15 +124,19 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
   deploy status comments.
 - If multiple reviewers comment in the same thread, respond to each comment
   (batching is fine) before closing the thread.
-- Fetch review comments via `gh api` and reply with a prefixed comment.
-- Use review comment endpoints (not issue comments) to find inline feedback:
+- When using `gh api`, fetch all three feedback sources and reply with a
+  prefixed comment in the correct place:
+  - List submitted reviews, including summary-only feedback:
+    ```
+    gh api --paginate repos/{owner}/{repo}/pulls/<pr_number>/reviews
+    ```
   - List PR review comments:
     ```
-    gh api repos/{owner}/{repo}/pulls/<pr_number>/comments
+    gh api --paginate repos/{owner}/{repo}/pulls/<pr_number>/comments
     ```
   - PR issue comments (top-level discussion):
     ```
-    gh api repos/{owner}/{repo}/issues/<pr_number>/comments
+    gh api --paginate repos/{owner}/{repo}/issues/<pr_number>/comments
     ```
   - Reply to a specific review comment:
     ```

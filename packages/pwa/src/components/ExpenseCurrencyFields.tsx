@@ -3,6 +3,7 @@ import { useStore } from "@tanstack/react-form";
 import { useLingui } from "@lingui/react/macro";
 import type { ExpenseEditorFormValues } from "./ExpenseEditor";
 import type { AppFormApi } from "../lib/reactFormTypes";
+import { CalculatorValidationContext } from "./CalculatorValidationContext";
 import { CurrencyContext } from "./CurrencyContext";
 import { CalculatorField, CurrencyField } from "./CurrencyField";
 import type { CurrencyFieldProps } from "./CurrencyField";
@@ -33,6 +34,7 @@ export function ExpenseCurrencyFields({
 }: ExpenseCurrencyFieldsProps) {
   const { t } = useLingui();
   const partyCurrency = use(CurrencyContext);
+  const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
   const table = useExchangeRates(partyCurrency);
   const original = useStore(form.store, (state) => state.values.originalAmount);
   const exchangeRate = useStore(form.store, (state) => state.values.exchangeRate);
@@ -141,7 +143,8 @@ export function ExpenseCurrencyFields({
       <CurrencySelect
         currency={currency}
         partyCurrency={partyCurrency}
-        className="min-w-0"
+        isDisabled={!!invalidCalculatorId}
+        className={original ? "min-w-0" : "min-w-0 self-start"}
         onChange={(key) => {
           calculatorProps.onCloseCalculator?.();
           setExpenseEditorCurrency(

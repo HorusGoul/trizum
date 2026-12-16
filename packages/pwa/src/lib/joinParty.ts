@@ -1,3 +1,4 @@
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { appendTimeline } from "#src/models/timeline.ts";
 import type { DocHandle, Repo } from "@automerge/automerge-repo/slim";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -680,6 +681,7 @@ export async function selectExistingParticipant({
   partyHandle,
   partyListHandle,
   participantId,
+  confirmedName,
   pendingSelectionRef,
   pendingJoinRef,
 }: {
@@ -687,6 +689,8 @@ export async function selectExistingParticipant({
   partyHandle: DocHandle<Party>;
   partyListHandle: DocHandle<PartyList>;
   participantId: PartyParticipant["id"];
+  /** Name shown when the user explicitly confirmed this namesake. */
+  confirmedName?: string;
   pendingSelectionRef: PendingPartySelectionRef;
   pendingJoinRef?: PendingPartyJoinRef;
 }): Promise<SelectParticipantResult> {
@@ -776,6 +780,19 @@ export async function selectExistingParticipant({
   if (!latestParticipant) return failAsRemoved();
 
   if (attempt.isJoining) {
+    // Rollback can yield to sync. Recheck before copying any profile details.
+    const duplicates = getDuplicateParticipantNumbers(
+      Object.values(partyHandle.doc().participants),
+    );
+
+    if (
+      latestParticipant.isArchived ||
+      ((duplicates.has(participantId) || confirmedName !== undefined) &&
+        confirmedName !== latestParticipant.name)
+    ) {
+      throw new Error("The participant selection needs confirmation");
+    }
+
     const profileParticipant = createProfileParticipant(
       participantId,
       latestParticipant.name,
