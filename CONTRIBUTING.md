@@ -245,6 +245,13 @@ Name tests or manual checks, their results and any gaps. One sentence is enough
 for a small change.
 
 Start with the main path, then vary the input, caller or order of operations.
+Run `vp run review:plan` at the root to match the branch and local edits to
+regression cases. Use `--base <ref>` for a stack parent instead of
+`origin/main`. Add `--run` to execute the mapped suites in sequence.
+With no match, the runner stops and leaves test selection to you. The CI app
+selection summary also lists suggested cases. These suggestions supplement
+the required workspace checks and never change which checks CI selects.
+
 These examples show how to pick cases for the same behavior across paths.
 
 | Behavior at risk | Cases to compare                                                                                                           | What to verify                                                                                                                                                                                                                         |

@@ -1,8 +1,45 @@
 # Landing helpers
 
-Run from the repository root. The queue and effort commands process local JSON
-on stdin. Only the fallback watcher reads GitHub. None of these commands posts
+Run from the repository root. The status, queue and effort commands process local
+JSON on stdin. Only the fallback watcher reads GitHub. None of these commands posts
 comments or modifies a PR. Run the offline fixtures with `vp run test:land`.
+
+## Check what remains before handoff
+
+Use `node tools/land/status.mts < snapshot.json` on each fresh T3 read. Supply
+one JSON object with the following fields. This includes the queue inspection,
+so a second call to `queue.mts` is unnecessary.
+
+- `pr` is the structured result of `pull_request_read` with `include` set to
+  `["checks", "comments", "threads"]` and `includeResolved: true`. Reconcile
+  missing pages and incomplete inline replies before proceeding.
+- `requested` records the authorized PR `url`, verified `headSha` and requested
+  `goal` of `queue`, `merge` or `release`. Keep this target across reads. Never
+  infer authorization from a wake or automatically advance the pinned head.
+- `previous` is the last `queue.receipt` for this PR, if available.
+- Omit `reviewed` initially. At `inspect-feedback`, check summaries, discussion
+  and inline comments under the [review process](../../CONTRIBUTING.md#review-process).
+  Only after addressing all obligations on this snapshot, save its `reviewKey`
+  locally and pass it as `reviewed` on future reads. Never copy it automatically.
+
+Act on the top-level `next` even if `queue.changed` is false. An unchanged
+advisory survives CI reruns and Mergify updates. A push, retarget, edited
+review or new reply requires a fresh inspection. Check `blockers` for failures,
+changes requested and unresolved threads, including outdated lines. Reconcile
+any ambiguous queue state or incomplete read. A failed or cancelled request
+requires investigation and explicit authorization for a retry.
+
+At `verify-queue-gates`, independently verify current authorization, required
+checks and their sources, approvals, head and stack coverage under the
+[land skill](../../.agents/skills/land/SKILL.md). The helper cannot establish
+these from a snapshot. Never post or retry based on its output alone.
+
+Keep the host watch during `await-checks`, `await-queue-confirmation` and
+`await-merge`. A confirmed `queued` handoff completes a queue-only request.
+For a merge request wait for GitHub's `merged` state. For a release request,
+`verify-release` means a merge was confirmed and the requested publication
+still needs independent evidence. A closed, unmerged PR completes none of
+these goals.
 
 ## Watch without a host watcher
 

@@ -3,11 +3,13 @@
 
 import { readFileSync } from "node:fs";
 
-type Comment = {
+export type Comment = {
   kind: string;
   author: string | null;
   id: string;
   createdAt: string;
+  editedAt?: string | null;
+  reviewState?: string | null;
   body: string;
 };
 
@@ -17,7 +19,9 @@ export type Snapshot = {
   state: "open" | "closed" | "merged";
   headSha: string | null;
   checks: { incomplete?: boolean | null };
-  checkRuns?: { name: string; status: string }[] | null;
+  checkRuns?:
+    | { name: string; status: string; placeholder?: boolean | null; required?: boolean | null }[]
+    | null;
   conversation?: {
     comments?: Comment[] | null;
     truncated: boolean;
@@ -49,6 +53,12 @@ const invitation =
 
 function isMergify(comment: Comment) {
   return comment.author === "mergify" || comment.author === "mergify[bot]";
+}
+
+export function isQueueActivity(comment: Comment) {
+  return (
+    comment.kind === "issue-comment" && (isMergify(comment) || comment.body.trim() === command)
+  );
 }
 
 function report(body: string) {
@@ -130,11 +140,11 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
   for (const comment of conversation.comments.toSorted(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
   )) {
-    if (comment.kind !== "issue-comment") continue;
+    if (!isQueueActivity(comment)) continue;
 
     if (comment.body.trim() === command) {
       events.push(comment);
-    } else if (isMergify(comment)) {
+    } else {
       if (comment.body.trimEnd().endsWith(invitation)) {
         hasInvitation = true;
       } else if (comment.body.includes(ignored)) {

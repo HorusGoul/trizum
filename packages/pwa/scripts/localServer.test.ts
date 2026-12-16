@@ -95,6 +95,7 @@ it("matches CLI discovery and starts a private preview with bounded browser work
     webServer: {
       url,
       reuseExistingServer: false,
+      timeout: 240_000,
       command: expect.stringContaining("VITE_E2E_HARNESS=true"),
     },
   });
@@ -131,6 +132,7 @@ it("honors prebuilt previews and only skips startup for an explicit external tar
     use: { baseURL: url },
     webServer: {
       url,
+      timeout: 60_000,
       command: "vp run preview --host 127.0.0.1 --port 4188 --strictPort --outDir dist/client",
       reuseExistingServer: false,
     },

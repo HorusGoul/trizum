@@ -34,6 +34,8 @@ export default defineConfig({
     ? undefined
     : {
         command: webServerCommand,
+        // A cold harness build can outlast the preview's startup budget on shared hosts.
+        timeout: process.env.PLAYWRIGHT_SKIP_BUILD === "true" ? 60_000 : 240_000,
         url: baseURL,
         reuseExistingServer: false,
         cwd,
