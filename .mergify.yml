@@ -2,60 +2,6 @@
 # Install the Mergify GitHub App and add it to applicable GitHub rulesets'
 # bypass lists with Exempt mode. Those permissions cannot be set in this file.
 
-# Serial queues can reuse green PR checks when only disjoint scopes landed.
-# For example, UI and server source can land independently. A PWA change
-# overlaps both, and adding pnpm-lock.yaml to any of these blocks reuse.
-# https://docs.mergify.com/merge-queue/direct-merge/
-scopes:
-  source:
-    files:
-      client:
-        # Native builds embed the PWA. Screenshots, MCP and the receipt
-        # benchmark also share code or tests with it.
-        include:
-          - &pwa "packages/pwa/{src,api,e2e,locale,public,migrations}/**"
-          - &client "packages/{ui,icon-sprite,mcp,mobile,screenshots,receipt-benchmark}/src/**"
-          - &native "packages/mobile/{android,ios}/**"
-          - &design "packages/ui/{stories,icons}/**"
-      sync:
-        # Keep both ends of the Automerge protocol together.
-        include:
-          - *pwa
-          - &server "packages/server/{src,drizzle}/**"
-      docs:
-        include:
-          - &guides "{docs,refactors}/**/*.md"
-          - &package-guides "packages/{mobile,pwa,screenshots,server}/docs/**/*.md"
-          - &root-docs "{README,AGENTS,CONTRIBUTING,CODE_OF_CONDUCT,CONTEXT,WORKFLOW}.md"
-          - &skills ".agents/skills/*/SKILL.md"
-          - &pr-template ".github/PULL_REQUEST_TEMPLATE.md"
-      merge-tools:
-        include:
-          - &land "tools/land/*.{mts,md}"
-          - &preflight "tools/merge-preflight.{mts,test.mts}"
-      release-notes:
-        include:
-          - &changesets ".changeset/*.md"
-  # A single unmatched path makes the entire PR a barrier, even alongside
-  # scoped files. This covers CI, manifests, lockfiles, logging, shared build
-  # config and new packages. Only exempt paths assigned to a scope above.
-  barrier_files:
-    include: ["**"]
-    exclude:
-      - *pwa
-      - *client
-      - *native
-      - *design
-      - *server
-      - *guides
-      - *package-guides
-      - *root-docs
-      - *skills
-      - *pr-template
-      - *land
-      - *preflight
-      - *changesets
-
 merge_queue:
   # Validate up to five cumulative queue candidates concurrently, then merge
   # in order. Each candidate includes the PRs ahead of it in the queue.
