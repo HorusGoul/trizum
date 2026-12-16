@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { activeScreen } from "./harness/activeScreen";
 import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { stableScreenshot } from "./harness/stableScreenshot";
@@ -20,38 +21,79 @@ for (const viewport of [
 
     const screen = activeScreen(page);
 
-    async function check(name: string) {
+    async function check(name: string, target: Locator) {
       await test.step(name, async () => {
+        await page.keyboard.press("Tab");
+        await expect(target).toBeFocused();
         await stableScreenshot(page, "viewport");
 
         const report = await inspectActiveScreenQa(page, name);
         await attachVisualQaEvidence(testInfo, report);
         expect(report.viewport).toEqual(viewport);
         expect(report.controls).toBeGreaterThan(0);
+        expect(report.focusedRing).toBeGreaterThan(0);
         expect(report.violations).toEqual([]);
+        await expect(target).toBeFocused();
       });
     }
 
     await harness.gotoHome();
     await expect(screen.getByText("Weekend trip")).toBeVisible();
-    await page.keyboard.press("Tab");
-    await check("home");
+    await check("home", screen.getByRole("button", { name: "Profile and app menu" }));
 
     await harness.goto("/settings");
     await expect(screen.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-    await check("settings");
+    const back = screen.getByRole("button", { name: "Go Back" });
+    await check("settings", back);
+
+    await back.evaluate((button) => {
+      Object.assign(button.style, { position: "fixed", bottom: "-14px" });
+    });
+    const displaced = await inspectActiveScreenQa(page, "fixed-back");
+    expect(displaced.violations).toContainEqual(
+      expect.objectContaining({
+        kind: "control-clipped",
+        label: "Go Back",
+        edge: "bottom",
+        pixels: 14,
+      }),
+    );
 
     await harness.gotoParty(party.partyId, "expenses");
     await expect(screen.getByText("Cabin groceries")).toBeVisible();
-    await check("party-expenses");
+    await check("party-expenses", back);
 
     await harness.gotoParty(party.partyId, "balances");
     await expect(screen.getByRole("heading", { name: "How should I balance?" })).toBeVisible();
-    await check("party-balances");
+    await check("party-balances", back);
 
     await harness.goto(`/party/${party.partyId}/add`);
     await expect(screen.getByRole("heading", { name: "New expense", exact: true })).toBeVisible();
-    await check("expense-form");
+    const checkbox = screen.getByRole("checkbox", { name: "Include all", exact: true });
+    await checkbox.press("Shift+Tab");
+    await expect(checkbox).not.toBeFocused();
+    await check("expense-form", checkbox);
+
+    await checkbox.evaluate((input) => {
+      const label = input.closest("label");
+
+      if (!label) throw new Error("Missing checkbox label");
+      label.style.overflow = "clip";
+    });
+    const after = await inspectActiveScreenQa(page, "clipped-include-all");
+
+    for (const edge of ["left", "top", "bottom"]) {
+      expect(after.violations).toContainEqual(
+        expect.objectContaining({
+          kind: "focus-ring-clipped",
+          label: "Include all",
+          edge,
+          pixels: 4,
+        }),
+      );
+    }
+
+    await expect(checkbox).toBeFocused();
   });
 }
 
@@ -89,4 +131,37 @@ test("reports overflow and keyboard focus clipping only on the active surface", 
     }),
   );
   await expect(field).toBeFocused();
+});
+
+test("distinguishes fixed and nested clips from reachable controls without scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.setContent(`<!doctype html>
+    <style>
+      body { margin: 0 }
+      button { display: block; width: 80px; height: 32px }
+      .carousel { width: 200px; overflow-x: auto }
+      .carousel button { margin-left: 320px }
+    </style>
+    <main data-stack-screen="1:flow">
+      <div style="position:fixed;bottom:-14px"><button>Fixed</button></div>
+      <button style="position:fixed;top:-50px">Offscreen</button>
+      <div style="width:140px;overflow:clip"><div class="carousel"><button>Clipped</button></div></div>
+      <div class="carousel"><button>Reachable</button></div>
+      <div style="margin-top:800px;height:20px;overflow:clip"><button>Below clip</button></div>
+      <button>Below fold</button>
+    </main>`);
+  const carousel = activeScreen(page).getByRole("button", { name: "Clipped" });
+  await carousel.evaluate((button) => button.parentElement?.scrollTo(100, 0));
+  const report = await inspectActiveScreenQa(page, "nested");
+  expect(report.controls).toBe(6);
+  expect(report.violations).toMatchObject([
+    { kind: "control-clipped", label: "Fixed", edge: "bottom", pixels: 14 },
+    { kind: "control-clipped", label: "Offscreen", edge: "top", pixels: 50 },
+    { kind: "control-clipped", label: "Clipped", edge: "right", pixels: 60 },
+    { kind: "control-clipped", label: "Below clip", edge: "bottom", pixels: 12 },
+  ]);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await carousel.evaluate((button) => button.parentElement?.scrollLeft)).toBe(100);
 });

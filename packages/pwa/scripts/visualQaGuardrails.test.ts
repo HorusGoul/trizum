@@ -8,7 +8,7 @@ import VisualReporter from "../e2e/visual/reporter";
 const viewport = { width: 360, height: 640 };
 const bounds = { top: 10, left: 20, right: 180, bottom: 60 };
 const control = { label: "Save", bounds, clips: [] };
-const clip = { name: "panel", bounds, x: "hidden", y: "clip" };
+const clip = { name: "panel", bounds, x: "clip", y: "clip" } as const;
 
 test("page width tolerates rounding but catches real overflow", () => {
   expect(checkLayout("home", viewport, 361, []).violations).toEqual([]);
@@ -18,21 +18,62 @@ test("page width tolerates rounding but catches real overflow", () => {
 });
 
 test("normal vertical scrolling is allowed, horizontal displacement is reported", () => {
-  const wide = { ...control, bounds: { ...bounds, left: -7, bottom: 670 } };
+  const wide = {
+    ...control,
+    bounds: { ...bounds, left: -7, top: 620, bottom: 670 },
+    viewportY: { min: -30, max: 0 },
+  };
+
   expect(checkLayout("home", viewport, 360, [wide]).violations).toMatchObject([
     { kind: "control-clipped", edge: "left", pixels: 7 },
   ]);
 });
 
 test("a carousel can reveal an item but cannot undo nested clipping", () => {
-  const carousel = { ...clip, x: "auto", y: "scroll" };
-  const button = { ...control, bounds: { ...bounds, right: 400, bottom: 70 }, clips: [carousel] };
+  const carousel = { ...clip, x: { min: -220, max: 0 }, y: { min: -10, max: 0 } };
+
+  const button = {
+    ...control,
+    bounds: { ...bounds, left: 240, top: 20, right: 400, bottom: 70 },
+    clips: [carousel],
+  };
+
   expect(checkLayout("home", viewport, 360, [button]).violations).toEqual([]);
   expect(
     checkLayout("home", viewport, 360, [{ ...button, clips: [clip, carousel] }]).violations,
   ).toMatchObject([
     { kind: "control-clipped", edge: "right", pixels: 220 },
     { kind: "control-clipped", edge: "bottom", pixels: 10 },
+  ]);
+});
+
+test("outer constraints use only travel that the inner scrollport permits", () => {
+  const carousel = { ...clip, x: { min: -100, max: 50 } };
+  const mask = { ...clip, name: "mask", bounds: { ...bounds, right: 120 } };
+
+  const item = {
+    ...control,
+    bounds: { ...bounds, left: 200, right: 280 },
+    clips: [carousel, mask],
+  };
+
+  expect(checkLayout("home", viewport, 360, [item]).violations).toMatchObject([
+    { ancestor: "mask", edge: "right", pixels: 60 },
+  ]);
+
+  const outer = { ...mask, x: { min: -60, max: 0 } };
+  expect(
+    checkLayout("home", viewport, 360, [{ ...item, clips: [carousel, outer] }]).violations,
+  ).toEqual([]);
+});
+
+test("partly scrolled content can move back but cannot reveal a ring past the start", () => {
+  const panel = { ...clip, x: { min: -80, max: 20 } };
+  const item = { ...control, bounds: { left: 0, right: 50, top: 20, bottom: 45 }, clips: [panel] };
+  expect(checkLayout("home", viewport, 360, [item]).violations).toEqual([]);
+  const focused = { ...item, focus: { outline: 4, shadow: "none" } };
+  expect(checkLayout("home", viewport, 360, [focused]).violations).toMatchObject([
+    { kind: "focus-ring-clipped", edge: "left", pixels: 4 },
   ]);
 });
 
