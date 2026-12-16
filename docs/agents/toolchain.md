@@ -22,8 +22,27 @@ Use pnpm through Vite+ (`vp`). Workspace commands are listed in the
 and package scripts run their prerequisites. The workspace root rejects direct
 `vp dev` and `vp build` commands.
 
-For local PWA development and preview, run `vp run dev` and `vp run preview`
-from the workspace root.
+Run `vp run dev` or `vp run preview` at the workspace root. The PWA uses
+[Portless](https://portless.sh/) to assign a backend port and print the local URL.
+Linked worktrees get a prefix derived from the full branch name. From
+`packages/pwa`, use `vp exec portless list` to see active routes. For a
+running server, `vp exec portless get trizum` prints the dev URL. Use
+`trizum-preview` for preview and `trizum-review` for the gallery.
+To choose a backend port, use `PORTLESS_APP_PORT=4201 vp run dev` or
+`PORTLESS_APP_PORT=4202 vp run preview`. A conflicting Vite `--port`
+would break the advertised route and fails at startup.
+
+From `packages/pwa`, run `vp exec portless proxy start` once before the first
+local browser test. The default HTTPS setup may request permission to trust
+its local certificate authority. To use HTTP without changing the trust store
+or hosts file on a machine that resolves `*.localhost`, run
+`vp exec portless proxy start --unprivileged` instead.
+See the [E2E guide](../../packages/pwa/e2e/README.md) for browser tests.
+
+Local root checks, tests and builds share a [validation queue](../../packages/validation-coordinator/README.md)
+with PWA validation tasks. Run `vp run validation:status` to see the running
+and waiting processes across linked worktrees. A focused PWA unit test uses
+`vp run --filter @trizum/pwa test api/auth-origins.test.ts`.
 
 The root `prepare` script uses `vp config --no-agent` to install hooks without
 rewriting `AGENTS.md`. Keep that flag so installs preserve the minimal guide.
