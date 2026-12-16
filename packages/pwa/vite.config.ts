@@ -22,6 +22,7 @@ import { sentryCloudflareVitePlugin } from "@sentry/cloudflare/vite";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { createIconSpritePlugin } from "@trizum/icon-sprite/vite";
 import iconSpriteConfig from "./iconSprite.config.mjs";
+import { portlessServer } from "./scripts/localServer.ts";
 
 const ReactCompilerConfig = {};
 const sentryOrg = "horusdev";
@@ -99,6 +100,8 @@ try {
 
 const fullVersion = `${appVersion}-${appCommit}`;
 
+// Keep task definitions literal so Vite+ can discover them before workspace
+// plugins have been built. Acquire the local slot before running prerequisites.
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const isTest = mode === "test" || process.env.VITEST === "true";
@@ -125,6 +128,10 @@ export default defineConfig(({ mode }) => {
     run: {
       tasks: {
         build: {
+          command: "trizum-validate build vp run build:inner",
+          cache: false,
+        },
+        "build:inner": {
           command: "NODE_ENV=production vp build",
           dependsOn: [
             "@trizum/mcp#build",
@@ -154,7 +161,11 @@ export default defineConfig(({ mode }) => {
           },
         },
         check: {
-          command: "vp check . && vp exec wrangler d1 migrations apply DB --local",
+          command: "trizum-validate check vp run check:inner",
+          cache: false,
+        },
+        "check:inner": {
+          command: "vp check . && vp exec wrangler d1 migrations apply DB --local --force",
           dependsOn: [
             "@trizum/mcp#build",
             "@trizum/analytics#build",
@@ -184,7 +195,7 @@ export default defineConfig(({ mode }) => {
           dependsOn: ["build"],
         },
         dev: {
-          command: "vp dev",
+          command: "portless run --name trizum vp dev",
           cache: false,
           dependsOn: [
             "@trizum/mcp#build",
@@ -224,11 +235,16 @@ export default defineConfig(({ mode }) => {
           cache: false,
         },
         preview: {
-          command: "vp preview",
+          command: "portless run --name trizum-preview vp preview",
           cache: false,
         },
         test: {
-          command: "vp test .",
+          command: "trizum-validate test vp run test:inner",
+          cache: false,
+        },
+        "test:inner": {
+          // A literal "." also matches every suite when a caller passes focused filters.
+          command: "vp test run",
           dependsOn: [
             "@trizum/mcp#build",
             "@trizum/analytics#build",
@@ -242,6 +258,10 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "test:e2e": {
+          command: "trizum-validate e2e vp run test:e2e:inner",
+          cache: false,
+        },
+        "test:e2e:inner": {
           command: "vp exec playwright test",
           cache: false,
           dependsOn: [
@@ -257,6 +277,10 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "test:visual": {
+          command: "trizum-validate visual vp run test:visual:inner",
+          cache: false,
+        },
+        "test:visual:inner": {
           command:
             "vp exec tsc -p tsconfig.visual.json && vp exec playwright test --config playwright.visual.config.ts",
           cache: false,
@@ -272,6 +296,10 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "review:capture": {
+          command: "trizum-validate visual vp run review:capture:inner",
+          cache: false,
+        },
+        "review:capture:inner": {
           command: "vp exec playwright test --config playwright.review.config.ts",
           cache: false,
           dependsOn: [
@@ -287,25 +315,22 @@ export default defineConfig(({ mode }) => {
           ],
         },
         review: {
-          command: "node e2e/review/server.ts",
+          command: "portless run --name trizum-review node e2e/review/server.ts",
           cache: false,
-          dependsOn: [
-            "@trizum/mcp#build",
-            "@trizum/analytics#build",
-            "@trizum/logging#build",
-            "@trizum/react-suspense-cache#build",
-            "@trizum/revenuecat-api#build",
-            "@trizum/ui#build",
-            "@trizum/router-dev#build",
-            "@trizum/stack-motion#build",
-            "codegen",
-          ],
         },
         "test:e2e:prebuilt": {
+          command: "trizum-validate e2e vp run test:e2e:prebuilt:inner",
+          cache: false,
+        },
+        "test:e2e:prebuilt:inner": {
           command: "PLAYWRIGHT_SKIP_BUILD=true vp exec playwright test",
           cache: false,
         },
         "test:e2e:headed": {
+          command: "trizum-validate e2e vp run test:e2e:headed:inner",
+          cache: false,
+        },
+        "test:e2e:headed:inner": {
           command: "vp exec playwright test --headed",
           cache: false,
           dependsOn: [
@@ -352,6 +377,7 @@ export default defineConfig(({ mode }) => {
       name: "pwa",
     },
     plugins: [
+      portlessServer(),
       ...(isTest
         ? []
         : [
