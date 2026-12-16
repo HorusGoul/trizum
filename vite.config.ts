@@ -275,7 +275,10 @@ const toolingConfig = {
       },
       test: {
         command: "vp run --filter './packages/*' test",
-        dependsOn: ["test:lint-plugins", "test:merge-preflight", "test:land"],
+        dependsOn: ["test:ci", "test:lint-plugins", "test:merge-preflight", "test:land"],
+      },
+      "test:ci": {
+        command: "node --test tools/ci/*.test.mts",
       },
       "test:land": {
         command: "node --test tools/land/*.test.mts",
