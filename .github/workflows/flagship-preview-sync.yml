@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
+      !startsWith(github.event.workflow_run.head_branch, 'mergify/merge-queue/') &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     # Shares the `flagship-sync` group with main's sync and production deploys,
