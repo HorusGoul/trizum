@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { act, type ReactNode } from "react";
+import { act, Activity, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { CardLink } from "@trizum/ui/CardLink";
 import { RowButton } from "@trizum/ui/RowButton";
 import { RowLink } from "@trizum/ui/RowLink";
 
@@ -88,6 +89,35 @@ test("a disabled link that can be held cannot be reached or followed", async () 
   expect(link.getAttribute("tabindex")).toBeNull();
   expect(link.getAttribute("aria-disabled")).toBe("true");
 });
+
+test.each(["plain", "long-press"])(
+  "a %s card returns at full size after quick navigation",
+  async (kind) => {
+    vi.useFakeTimers();
+
+    const onLongPress = kind === "long-press" ? () => {} : undefined;
+
+    const screen = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <CardLink href="/details" onLongPress={onLongPress}>
+          Details
+        </CardLink>
+      </Activity>
+    );
+
+    await render(screen("visible"));
+    const link = container.querySelector("a")!;
+    link.addEventListener("click", (event) => event.preventDefault());
+    await act(async () => link.click());
+    expect(link.className).toContain("scale-[0.97]");
+
+    // The stack hides the previous screen before the minimum press time elapses.
+    await render(screen("hidden"));
+    await act(async () => vi.advanceTimersByTime(300));
+    await render(screen("visible"));
+    expect(link.className).not.toContain("scale-[0.97]");
+  },
+);
 
 test("a hold cancels only the click that ends it", async () => {
   vi.useFakeTimers();
