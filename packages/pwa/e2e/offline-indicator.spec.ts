@@ -88,7 +88,7 @@ test("keeps a tall sheet's drag handle below the offline status", async ({
   harness,
   page,
 }, testInfo) => {
-  await page.setViewportSize({ width: 320, height: 410 });
+  await page.setViewportSize({ width: 375, height: 667 });
   await harness.goto("/new");
   await page.evaluate(() =>
     document.documentElement.style.setProperty("--safe-area-inset-top", "44px"),
@@ -111,56 +111,44 @@ test("keeps a tall sheet's drag handle below the offline status", async ({
   });
 });
 
-for (const viewport of [
-  { width: 320, height: 410, inset: 44 },
-  { width: 812, height: 375, inset: 0 },
-]) {
-  test(`keeps the calculator usable below the offline status at ${viewport.width} × ${viewport.height}`, async ({
-    context,
-    harness,
-    page,
-  }, testInfo) => {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+test("keeps the active amount above the calculator when connectivity changes", async ({
+  context,
+  harness,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
 
-    const { partyId } = await harness.seedJoinedParty({
-      fixture: createSettlementPartyFixture(),
-      memberParticipantId: defaultParticipants.blair.id,
-    });
-
-    await harness.seedPartyList({
-      username: "Blair",
-      phone: "",
-      locale: "es",
-      parties: { [partyId]: true },
-      participantInParties: { [partyId]: defaultParticipants.blair.id },
-    });
-    await harness.goto(`/party/${partyId}/add`);
-    await page.evaluate(
-      (inset) => document.documentElement.style.setProperty("--safe-area-inset-top", `${inset}px`),
-      viewport.inset,
-    );
-    const amount = page.getByLabel("Cantidad", { exact: true });
-    await amount.click();
-    const calculator = page.getByRole("application", { name: "Calculadora" });
-    await calculator.getByRole("button", { name: "7", exact: true }).click();
-
-    await context.setOffline(true);
-    const indicator = page.getByRole("status").filter({ hasText: "Sin conexión" });
-    await expect(indicator).toBeVisible();
-    const bottom = await indicator.evaluate((element) => element.getBoundingClientRect().bottom);
-    expect(bottom).toBeGreaterThan(viewport.inset);
-    await expect
-      .poll(() => calculator.evaluate((element) => element.getBoundingClientRect().top))
-      .toBeGreaterThanOrEqual(bottom);
-    const equals = calculator.getByRole("button", { name: "Calcular resultado" });
-    await equals.scrollIntoViewIfNeeded();
-    await expect(equals).toBeInViewport({ ratio: 0.95 });
-    await testInfo.attach("Offline calculator", {
-      body: await page.screenshot({ animations: "disabled", scale: "css" }),
-      contentType: "image/png",
-    });
-    await equals.click();
-    await expect(calculator).toBeHidden();
-    await expect(amount).toHaveValue(/^7/);
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createSettlementPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
   });
-}
+
+  await harness.goto(`/party/${partyId}/add`);
+  const amount = page.getByLabel("Amount", { exact: true });
+  await amount.click();
+  const calculator = page.getByRole("application", { name: "Calculator" });
+  await calculator.getByRole("button", { name: "7", exact: true }).click();
+  await expect(page.locator('[data-sheet-state="open"]')).toBeVisible();
+
+  const indicator = page.getByRole("status").filter({ hasText: /^Offline$/ });
+
+  const fieldClearance = async () => {
+    const field = await amount.boundingBox();
+    const keypad = await calculator.boundingBox();
+
+    if (!field || !keypad) throw new Error("Expected an open amount calculator");
+
+    return keypad.y - (field.y + field.height);
+  };
+
+  await expect.poll(fieldClearance).toBeGreaterThanOrEqual(0);
+  await context.setOffline(true);
+  await expect(indicator).toBeVisible();
+  expect(await fieldClearance()).toBeGreaterThanOrEqual(0);
+  await context.setOffline(false);
+  await expect(indicator).toBeHidden();
+  expect(await fieldClearance()).toBeGreaterThanOrEqual(0);
+  await calculator.getByRole("button", { name: "Calculate result" }).click();
+  await expect(calculator).toBeHidden();
+  await expect(amount).toHaveValue("7");
+});

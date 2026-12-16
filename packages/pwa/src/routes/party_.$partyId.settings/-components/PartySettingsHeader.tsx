@@ -9,7 +9,7 @@ export function PartySettingsHeader({
   title: ReactNode;
 }) {
   return (
-    <div className="mt-safe container flex h-16 items-center px-2">
+    <div className="pt-safe container flex h-[calc(4rem+var(--device-inset-top,0px))] shrink-0 items-center px-2">
       <BackButton />
 
       <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>

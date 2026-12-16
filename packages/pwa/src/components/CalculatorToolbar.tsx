@@ -1073,10 +1073,10 @@ export function CalculatorToolbar({
     />
   );
 
-  // Both calculator layouts inherit the screen's safe area from its overlay layer.
-  const overlayMountPoint = portalContainer?.() ?? undefined;
-
   if (!isLargeScreen) {
+    // Mounted in its screen's overlay layer, so it moves with the screen.
+    const overlayMountPoint = portalContainer?.() ?? undefined;
+
     return (
       <Sheet
         // The focused amount field never opens a virtual keyboard (inputmode="none"), but the
@@ -1123,8 +1123,6 @@ export function CalculatorToolbar({
     return null;
   }
 
-  const top = `max(${desktopPopoverPosition.top}px, calc(var(--safe-area-inset-top) + ${DESKTOP_POPOVER_MARGIN}px))`;
-
   return createPortal(
     <div
       ref={toolbarRef}
@@ -1133,15 +1131,15 @@ export function CalculatorToolbar({
       data-presence-proxy-element-id={presenceElementId}
       className="surface-overlay shadow-overlay fixed z-50 overflow-y-auto rounded-3xl"
       style={{
-        top,
+        top: desktopPopoverPosition.top,
         left: desktopPopoverPosition.left,
         width: desktopPopoverPosition.width,
-        maxHeight: `calc(100dvh - ${top} - ${DESKTOP_POPOVER_MARGIN}px)`,
+        maxHeight: `calc(100vh - ${DESKTOP_POPOVER_MARGIN * 2}px)`,
       }}
     >
       {calculatorContent}
     </div>,
-    overlayMountPoint ?? document.body,
+    document.body,
   );
 }
 
@@ -1430,7 +1428,7 @@ function CalculatorContent({
   );
 
   return (
-    <div className="flex min-h-0 flex-col gap-1.5 px-2 py-2">
+    <div className="flex flex-col gap-1.5 px-2 py-2">
       {isLargeScreen ? (
         <div>{header}</div>
       ) : (
@@ -1458,7 +1456,7 @@ function CalculatorContent({
           onInsert={onInsert}
         />
       ) : (
-        <Sheet.Content disableDrag>
+        <Sheet.Content disableDrag disableScroll>
           <CalculatorKeypad
             onBackspace={onBackspace}
             onClear={onClear}
