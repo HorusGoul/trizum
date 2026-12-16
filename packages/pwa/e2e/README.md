@@ -91,9 +91,15 @@ party. Other journeys keep service workers blocked for independent contexts.
 
 Each shard runs in the version-pinned official Playwright Noble container on
 an `ubuntu-24.04` host. The image includes browsers and their system dependencies,
-so shards do not run apt or download browsers. The setup-vp action still installs
-the repository's Node version and workspace packages; its package cache is
-independent of the browsers bundled in the image.
+so shards do not run apt or download browsers. The setup-vp action installs
+the repository's Node version, root tools, and the workspace dependencies of
+the PWA and `@trizum/router-dev`. The PWA calls the router build through a
+Vite+ task, so the PWA package filter alone would miss its build tools.
+You can reproduce the shard install in a clean checkout.
+
+```sh
+vp install --frozen-lockfile --filter root --filter '@trizum/pwa...' --filter '@trizum/router-dev...'
+```
 
 The `playwright-image` job in the [CI workflow](../../../.github/workflows/ci.yml)
 derives the image tag (`v<version>-noble`) from the `@playwright/test` catalog

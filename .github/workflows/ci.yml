@@ -190,6 +190,9 @@ jobs:
         with:
           node-version-file: ".node-version"
           cache: true
+          # The PWA build calls router-dev as a task outside its dependency graph.
+          run-install: |
+            args: ['--frozen-lockfile', '--filter', 'root', '--filter', '@trizum/pwa...', '--filter', '@trizum/router-dev...']
 
       - name: Verify Playwright image version
         working-directory: packages/pwa
