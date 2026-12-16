@@ -135,10 +135,8 @@ export function createAppWorkerClient({
         });
       }
 
-      let restartedClient: AppWorkerClient | null = null;
-
       try {
-        restartedClient = restartAppWorkerClient(client);
+        const restartedClient = restartAppWorkerClient(client);
         const result = await callAppWorkerApi(restartedClient, methodName, 2, call);
 
         logger.info("App worker method call succeeded after restart", {
@@ -157,9 +155,8 @@ export function createAppWorkerClient({
         });
         markFullAppRestartRequired(methodName);
 
-        if (restartedClient) {
-          clearAppWorkerClient(restartedClient);
-        }
+        // A newer call may have replaced the worker that ran this retry.
+        clearAppWorkerClient();
 
         throw restartError;
       }
@@ -214,25 +211,18 @@ export function createAppWorkerClient({
   }
 
   function restartAppWorkerClient(failedClient: AppWorkerClient) {
-    if (appWorkerClient !== failedClient) {
-      return getAppWorkerClient(requireAppWorkerOptions());
-    }
-
-    destroyAppWorkerClient(failedClient);
-    appWorkerClient = null;
+    if (appWorkerClient === failedClient) clearAppWorkerClient();
 
     return getAppWorkerClient(requireAppWorkerOptions());
   }
 
-  function clearAppWorkerClient(client: AppWorkerClient) {
-    if (appWorkerClient === client) {
-      appWorkerClient = null;
-    }
+  function clearAppWorkerClient() {
+    const client = appWorkerClient;
 
-    destroyAppWorkerClient(client);
-  }
+    if (!client) return;
 
-  function destroyAppWorkerClient(client: AppWorkerClient) {
+    appWorkerClient = null;
+
     const error = new Error("App worker terminated during method call");
 
     for (const reject of client.pendingCalls) reject(error);

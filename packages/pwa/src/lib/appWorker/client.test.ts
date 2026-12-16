@@ -225,6 +225,34 @@ describe("app worker client", () => {
     expect(dispatchEvent).toHaveBeenCalledOnce();
   });
 
+  test("clears the active worker when a new call interrupts an older retry", async () => {
+    const firstApi = createWorkerApiMock();
+    firstApi.recalculateBalances.mockRejectedValueOnce(new Error("worker failed"));
+    const secondApi = createWorkerApiMock();
+    secondApi.recalculateBalances
+      .mockImplementationOnce(() => new Promise(() => {}))
+      .mockRejectedValueOnce(new Error("new call failed"));
+    proxyMock.workerApis.push(firstApi, secondApi, createWorkerApiMock());
+    const { repo, networkSubsystem } = createRepoMock();
+    const { appWorker, initializeAppWorker } = createClient();
+    await initializeAppWorker({ repo, wssUrl: "", isOfflineOnly: true });
+
+    const refresh = appWorker.recalculateBalances(partyId);
+    await vi.waitFor(() => expect(secondApi.recalculateBalances).toHaveBeenCalledOnce());
+
+    const results = await Promise.allSettled([refresh, appWorker.recalculateBalances(partyId)]);
+
+    expect(results.map((result) => result.status)).toEqual(["rejected", "rejected"]);
+    expect(dispatchEvent).toHaveBeenCalledOnce();
+    expect(TestWorker.instances).toHaveLength(3);
+
+    for (const worker of TestWorker.instances) expect(worker.terminate).toHaveBeenCalledOnce();
+
+    expect(networkSubsystem.removeNetworkAdapter.mock.calls).toEqual(
+      networkSubsystem.addNetworkAdapter.mock.calls,
+    );
+  });
+
   test("restarts the worker when initialization failed before a worker call", async () => {
     const firstApi = createWorkerApiMock({
       initialize: () => Promise.reject(new Error("worker init failed")),
