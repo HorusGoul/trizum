@@ -633,6 +633,32 @@ describe("joinPartyAsNewParticipant when the party changes while it is stored", 
 });
 
 describe("selectExistingParticipant", () => {
+  test.each(["alice", "bob"])(
+    "requires confirmation for imported namesake %s",
+    async (participantId) => {
+      const { partyHandle, partyListHandle, partyId } = await createPartyWithFriends();
+
+      partyHandle.change((doc) => {
+        doc.participants.bob.name = "Alice (2)";
+        doc.participants.bob.importedAlias = "Alice";
+      });
+      const before = partyHandle.doc().participants[participantId];
+
+      await expect(
+        selectExistingParticipant({
+          repo,
+          partyHandle,
+          partyListHandle,
+          participantId,
+          pendingSelectionRef: { current: null },
+          pendingJoinRef: { current: null },
+        }),
+      ).rejects.toThrow("needs confirmation");
+      expect(partyListHandle.doc().participantInParties[partyId]).toBeUndefined();
+      expect(partyHandle.doc().participants[participantId]).toEqual(before);
+    },
+  );
+
   test("checks for namesakes again after awaiting a pending join cleanup", async () => {
     const { partyHandle, partyListHandle, partyId } = await createPartyWithFriends();
 

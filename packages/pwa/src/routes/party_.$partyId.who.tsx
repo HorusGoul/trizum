@@ -115,7 +115,7 @@ function ParticipantSearch({
       value={value}
       onChange={onChange}
       isDisabled={isDisabled}
-      className="[&_input]:text-base"
+      className="[&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
     />
   );
 }
@@ -436,7 +436,8 @@ function Who() {
   if (!needsToJoin && !isAddSelfOpen) {
     return (
       <PerspectiveSwitcher
-        partyName={partyName}
+        party={party}
+        duplicateNumbers={duplicateNumbers}
         participants={participants}
         leave={leave}
         switchIdentity={selectExistingParticipant}
@@ -487,7 +488,7 @@ function Who() {
         </form.Subscribe>
       </div>
 
-      <div className="pb-safe-offset-6 container flex flex-1 flex-col gap-2 px-4">
+      <div className="container flex flex-1 flex-col gap-2 px-4">
         <div className="mb-4 flex flex-col gap-2 px-1 pt-2">
           <h1
             id={headingId}
@@ -534,7 +535,7 @@ function Who() {
                     value={participant.id}
                     name={participant.name}
                     description={
-                      <JoinParticipantDetails
+                      <NamesakeDetails
                         party={party}
                         participantId={participant.id}
                         option={duplicateNumbers.get(participant.id)}
@@ -552,7 +553,7 @@ function Who() {
           ) : null}
         </form>
 
-        <div className="mt-auto flex flex-col gap-3 pt-4">
+        <div className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black">
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
@@ -593,7 +594,7 @@ function Who() {
               <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
                 <Trans>Join as {name}?</Trans>
               </ModalSheetTitle>
-              <JoinParticipantDetails
+              <NamesakeDetails
                 party={party}
                 participantId={confirming.id}
                 option={duplicateNumbers.get(confirming.id)}
@@ -692,7 +693,7 @@ function Who() {
   );
 }
 
-function JoinParticipantDetails({
+function NamesakeDetails({
   party,
   participantId,
   option,
@@ -707,13 +708,13 @@ function JoinParticipantDetails({
     <span className="block text-sm text-neutral-600 dark:text-neutral-400">
       <Trans>Option {option}</Trans>
       <Suspense fallback={null}>
-        <JoinParticipantBalance party={party} participantId={participantId} />
+        <NamesakeBalance party={party} participantId={participantId} />
       </Suspense>
     </span>
   );
 }
 
-function JoinParticipantBalance({ party, participantId }: { party: Party; participantId: string }) {
+function NamesakeBalance({ party, participantId }: { party: Party; participantId: string }) {
   // A missing chunk would show a misleading partial balance. Keep the numbered option usable.
   const chunks = useMultipleSuspenseDocument<PartyExpenseChunkBalances>(
     party.chunkRefs.map((ref) => ref.balancesId),
@@ -778,7 +779,7 @@ function ParticipantRadio({
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-base font-medium text-neutral-950 dark:text-neutral-50">
+            <span className="block text-base font-medium wrap-anywhere text-neutral-950 dark:text-neutral-50">
               {name}
             </span>
             {description}
@@ -800,7 +801,8 @@ function ParticipantRadio({
 }
 
 function PerspectiveSwitcher({
-  partyName,
+  party,
+  duplicateNumbers,
   participants,
   leave,
   switchIdentity,
@@ -808,7 +810,8 @@ function PerspectiveSwitcher({
   isLocked,
   isStored,
 }: {
-  partyName: string;
+  party: Party;
+  duplicateNumbers: ReadonlyMap<string, number>;
   participants: PartyParticipant[];
   leave: () => Promise<void>;
   switchIdentity: (id: string) => Promise<void>;
@@ -833,6 +836,7 @@ function PerspectiveSwitcher({
   const selected = participants.find((person) => person.id === selectedId) ?? me;
   const name = selected.name;
   const myName = me.name;
+  const partyName = party.name;
 
   function view() {
     setViewingParticipant(selected.id);
@@ -865,7 +869,18 @@ function PerspectiveSwitcher({
           className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10"
         >
           {visible.map((person) => (
-            <ParticipantRadio key={person.id} value={person.id} name={person.name}>
+            <ParticipantRadio
+              key={person.id}
+              value={person.id}
+              name={person.name}
+              description={
+                <NamesakeDetails
+                  party={party}
+                  participantId={person.id}
+                  option={duplicateNumbers.get(person.id)}
+                />
+              }
+            >
               <ParticipantBadge participantId={person.id} showYou />
             </ParticipantRadio>
           ))}
@@ -962,6 +977,11 @@ function PerspectiveSwitcher({
             <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
               <Trans>Switch identity to {name}?</Trans>
             </ModalSheetTitle>
+            <NamesakeDetails
+              party={party}
+              participantId={selected.id}
+              option={duplicateNumbers.get(selected.id)}
+            />
             <ModalSheetDescription>
               <Trans>This changes who you are in this party across your devices.</Trans>
             </ModalSheetDescription>

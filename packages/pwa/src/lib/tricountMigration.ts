@@ -139,7 +139,7 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     const participantId = createParticipantId(member.id);
     participants[participantId] = {
       id: participantId,
-      name: assignName(memberName),
+      ...assignName(memberName),
     };
 
     participantIdByMembershipId.set(member.id, participantId);
@@ -303,7 +303,7 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
     if (number === undefined) {
       nextNumber.set(key, 2);
 
-      return original;
+      return { name: original };
     }
 
     let candidate = participantNameWithSuffix(original, ` (${number})`);
@@ -316,7 +316,7 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
     reserved.add(normalizeParticipantName(candidate));
     nextNumber.set(key, number + 1);
 
-    return candidate;
+    return { name: candidate, importedAlias: original };
   };
 }
 

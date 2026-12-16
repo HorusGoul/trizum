@@ -240,6 +240,7 @@ export function createPartyHelperFactory(
               previousName: current.name,
             });
             current.name = change.name;
+            delete current.importedAlias;
           }
 
           if ("isArchived" in change) {

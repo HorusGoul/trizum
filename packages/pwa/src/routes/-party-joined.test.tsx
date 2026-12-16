@@ -19,6 +19,7 @@ import { Repo } from "@automerge/automerge-repo";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
+import { parseTricountData } from "#src/lib/tricountMigration.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { bindAnalytics, initializeAnalytics } from "#src/lib/analytics.ts";
@@ -32,6 +33,8 @@ import { Route as PartyRoute } from "./party.$partyId/route.tsx";
 import { Balances } from "./party.$partyId/-components/Balances.tsx";
 import { ExpenseLog } from "./party.$partyId/-components/ExpenseLog.tsx";
 import type { Party, PartyExpenseChunk, PartyExpenseChunkBalances } from "#src/models/party.ts";
+import { Route as PayRoute } from "./party_.$partyId.pay/route.tsx";
+import { BalanceActionItem } from "./party.$partyId/-components/BalanceActionItem.tsx";
 import { Route as WhoRoute } from "./party_.$partyId.who.tsx";
 
 let repo: Repo;
@@ -129,6 +132,16 @@ async function setup(
 
   const whoRoute = WhoRoute.update(whoRouteOptions);
 
+  const payRouteOptions = {
+    getParentRoute: () => rootRoute,
+    id: "/party_/$partyId/pay",
+    path: "/party/$partyId/pay",
+    loader: PayRoute.options.loader,
+    component: PayRoute.options.component,
+  };
+
+  const payRoute = PayRoute.update(payRouteOptions);
+
   const partyRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/party/$partyId",
@@ -140,6 +153,7 @@ async function setup(
     context: { repo },
     routeTree: rootRoute.addChildren([
       whoRoute,
+      payRoute,
       partyRoute,
       createRoute({ getParentRoute: () => rootRoute, path: "/" }),
     ]),
@@ -427,67 +441,119 @@ it("counts a join once and does not count revisiting or switching as another joi
   await vi.waitFor(() => expect(events()).toEqual(["party_joined", "party_participant_switched"]));
 });
 
-it("shows namesakes’ balances and only shares profile details with the confirmed participant", async () => {
-  const { profile, party, events } = await setup();
-  const partyId = party.documentId;
+it.each(["legacy", "Tricount"])(
+  "shows %s namesakes’ balances before and after confirming a join",
+  async (source) => {
+    const { profile, party, events, router } = await setup();
+    const partyId = party.documentId;
 
-  const dinner: Expense = {
-    id: "dinner:chunk",
-    name: "Dinner",
-    paidAt: new Date(),
-    paidBy: { alice: 2000 },
-    shares: { bob: { type: "divide", value: 1 } },
-    photos: [],
-    __hash: "dinner",
-  };
+    const imported = source === "Tricount";
+    const first = imported ? "TCM_1" : "alice";
+    const second = imported ? "TCM_2" : "bob";
 
-  const balances = repo.create<PartyExpenseChunkBalances>({
-    id: partyId,
-    partyId,
-    type: "expenseChunkBalances",
-    balances: calculateBalancesByParticipant([dinner], party.doc().participants),
-  });
+    const parsed = imported
+      ? parseTricountData({
+          Response: [
+            {
+              Registry: {
+                id: 1,
+                title: "Trip",
+                currency: "EUR",
+                description: null,
+                memberships: [1, 2].map((id) => ({
+                  RegistryMembershipNonUser: { id, alias: { display_name: "Alex" } },
+                })),
+                all_registry_entry: [],
+              },
+              Token: { token: "test" },
+              UserPerson: { id: 1 },
+            },
+          ],
+        }).party.participants
+      : null;
 
-  await act(async () => {
-    profile.change((doc) => {
-      doc.paymentMethods = { venmo: "my-private-handle" };
+    const participants: Party["participants"] = parsed
+      ? Object.fromEntries(
+          Object.values(parsed).map(({ id, name, importedAlias }) => [
+            id,
+            importedAlias ? { id, name, importedAlias } : { id, name },
+          ]),
+        )
+      : { alice: { id: first, name: "Alex" }, bob: { id: second, name: "Alex" } };
+
+    const dinner: Expense = {
+      id: "dinner:chunk",
+      name: "Dinner",
+      paidAt: new Date(),
+      paidBy: { [first]: 2000 },
+      shares: { [second]: { type: "divide", value: 1 } },
+      photos: [],
+      __hash: "dinner",
+    };
+
+    const balances = repo.create<PartyExpenseChunkBalances>({
+      id: partyId,
+      partyId,
+      type: "expenseChunkBalances",
+      balances: calculateBalancesByParticipant([dinner], participants),
     });
-    party.change((doc) => {
-      doc.participants.alice.name = "Alex";
-      doc.participants.alice.paymentMethods = { venmo: "other-private-handle" };
-      doc.participants.bob.name = "Alex";
-      doc.chunkRefs.push({
-        chunkId: partyId,
-        balancesId: balances.documentId,
-        createdAt: new Date(),
+
+    await act(async () => {
+      profile.change((doc) => {
+        doc.paymentMethods = { venmo: "my-private-handle" };
+      });
+      party.change((doc) => {
+        doc.participants = participants;
+        doc.participants[first]!.paymentMethods = { venmo: "other-private-handle" };
+        doc.chunkRefs.push({
+          chunkId: partyId,
+          balancesId: balances.documentId,
+          createdAt: new Date(),
+        });
       });
     });
-  });
 
-  const heads = () => [getHeads(profile.doc()), getHeads(party.doc())];
-  const before = heads();
-  expect(container.textContent).toContain("Is owed 20,00");
-  expect(container.textContent).toContain("Owes 20,00");
-  expect(container.textContent).not.toContain("private-handle");
-  await select("Is owed");
-  await submit();
-  const dialog = () => document.querySelector('[role="dialog"]')?.textContent;
-  expect(dialog()).toContain("Is owed 20,00");
-  expect(dialog()).not.toContain("private-handle");
-  await press("Cancel");
-  expect(heads()).toEqual(before);
-  expect(events()).toEqual([]);
+    const heads = () => [getHeads(profile.doc()), getHeads(party.doc())];
+    const before = heads();
+    expect(container.textContent).toContain("Is owed 20,00");
+    expect(container.textContent).toContain("Owes 20,00");
+    expect(container.textContent).not.toContain("private-handle");
+    await select("Is owed");
+    await submit();
+    const dialog = () => document.querySelector('[role="dialog"]')?.textContent;
+    expect(dialog()).toContain("Is owed 20,00");
+    expect(dialog()).not.toContain("private-handle");
+    await press("Cancel");
+    expect(heads()).toEqual(before);
+    expect(events()).toEqual([]);
 
-  await select("Owes");
-  await submit();
-  expect(dialog()).toContain("Owes 20,00");
-  expect(heads()).toEqual(before);
-  await press("This is me");
-  await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
-  expect(profile.doc().participantInParties[partyId]).toBe("bob");
-  expect(party.doc().participants.bob.paymentMethods).toEqual({ venmo: "my-private-handle" });
-  expect(party.doc().participants.alice.paymentMethods).toEqual({ venmo: "other-private-handle" });
-});
+    await select("Owes");
+    await submit();
+    expect(dialog()).toContain("Owes 20,00");
+    expect(heads()).toEqual(before);
+    await press("This is me");
+    await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
+    expect(profile.doc().participantInParties[partyId]).toBe(second);
+    expect(party.doc().participants[second]!.paymentMethods).toEqual({
+      venmo: "my-private-handle",
+    });
+    expect(party.doc().participants[first]!.paymentMethods).toEqual({
+      venmo: "other-private-handle",
+    });
+
+    await act(async () => {
+      await router.navigate({ href: `/party/${partyId}/who` });
+    });
+    expect(container.textContent).toContain("Switch perspective");
+    expect(container.textContent).toContain("Owes 20,00");
+    await select("Is owed 20,00");
+    await press("Switch my identity to Alex");
+    expect(dialog()).toContain("Is owed 20,00");
+    expect(dialog()).not.toContain("private-handle");
+    await press("Cancel");
+    expect(profile.doc().participantInParties[partyId]).toBe(second);
+  },
+);
 
 it("numbers similar names even with equal balances and allows joining separately", async () => {
   const { profile, party } = await setup();
@@ -814,6 +880,56 @@ it("locks the choice from the first tap while it is stored and opened", async ()
     expect(Object.keys(party.doc().participants)).toEqual(["alice", "bob"]);
   } finally {
     await act(async () => finishNavigation());
+  }
+});
+
+it("rejects Pay links with invalid amounts in minor units", async () => {
+  const { router, party } = await setup(true);
+
+  const payMatch = (amount: number) =>
+    router
+      .matchRoutes(`/party/${party.documentId}/pay`, { fromId: "alice", toId: "bob", amount })
+      .at(-1);
+
+  for (const amount of [-3000, 0, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    expect(payMatch(amount)?.searchError).toHaveProperty("message", "Missing search params");
+  }
+
+  expect(payMatch(3000)?.search).toEqual({ fromId: "alice", toId: "bob", amount: 3000 });
+});
+
+it("keeps another pair’s debt read-only when viewing as the debtor or opening Pay directly", async () => {
+  function Debt() {
+    return <BalanceActionItem fromId="bob" toId="carol" amount={3000} canTransferDebt />;
+  }
+
+  const { party, profile, router } = await setup(true, undefined, Debt);
+  await act(async () => {
+    party.change((doc) => {
+      doc.participants.carol = { id: "carol", name: "Carol" };
+    });
+  });
+  await select("Bob");
+  await press("View as Bob (read-only)");
+  const card = container.querySelector('[data-testid="balance-action-card"]');
+  expect(card?.textContent).toContain("Bob");
+  expect(card?.textContent).toContain("Carol");
+  expect(card?.textContent).toContain("30,00");
+  expect(card?.querySelector("button")).toBeNull();
+
+  await act(async () =>
+    router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
+  );
+  expect(container.textContent).toContain("Only the payer or recipient");
+  expect(findButton("Mark as paid")).toBeUndefined();
+
+  for (const id of ["bob", "carol", "alice"]) {
+    await act(async () => {
+      profile.change((doc) => {
+        doc.participantInParties[party.documentId] = id;
+      });
+    });
+    expect(!!findButton("Mark as paid")).toBe(id !== "alice");
   }
 });
 

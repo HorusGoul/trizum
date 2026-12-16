@@ -77,7 +77,7 @@ test("Back dismisses Leave before navigating away from the party", async ({ harn
   await expect(page).toHaveURL(homeUrl);
 });
 
-test("participant search has a compact accessible label and stays close to the list", async ({
+test("joining keeps search close to the list and the new participant action in view", async ({
   harness,
   page,
 }) => {
@@ -111,7 +111,60 @@ test("participant search has a compact accessible label and stays close to the l
   const gap = listBox.y - searchBox.y - searchBox.height;
   expect(gap).toBeGreaterThanOrEqual(0);
   expect(gap).toBeLessThanOrEqual(10);
+
+  const prompt = page.getByText("Not on the list?");
+  const addSelf = page.getByRole("button", { name: "Join as someone new" });
+  await expect(prompt).toBeInViewport({ ratio: 1 });
+  await expect(addSelf).toBeInViewport({ ratio: 1 });
+
   await search.fill("grace");
   await expect(page.getByRole("radio")).toHaveCount(1);
-  await expect(page.getByRole("radio", { name: "Grace" })).toBeVisible();
+  const grace = page.getByRole("radio", { name: "Grace" });
+  await expect(grace).toBeVisible();
+  await expect(addSelf).toBeInViewport({ ratio: 1 });
+
+  await search.clear();
+  await expect(page.getByRole("radio")).toHaveCount(7);
+  await page.getByRole("radiogroup").getByText("Grace").click();
+  await expect(grace).toBeChecked();
+  await expect(prompt).toBeInViewport({ ratio: 1 });
+  await expect(addSelf).toBeInViewport({ ratio: 1 });
+  await addSelf.click();
+  await expect(page.getByRole("dialog", { name: "Join as someone new" })).toBeVisible();
+});
+
+test("numbered namesakes stay readable and require confirmation on a narrow screen", async ({
+  harness,
+  page,
+}) => {
+  const fixture = createPartyFixture();
+  const name = "Alexandra".repeat(5);
+  const numbered = `${name} (2)`;
+
+  const { joinCode } = await harness.seedJoinableParty({
+    ...fixture,
+    party: {
+      ...fixture.party,
+      participants: {
+        first: { id: "first", name },
+        second: { id: "second", name: numbered, importedAlias: name },
+      },
+    },
+  });
+
+  await harness.navigate("/join");
+  await page.getByLabel("Link or code").fill(joinCode);
+  await page.getByRole("button", { name: "Join" }).click();
+
+  for (const label of [name, numbered]) {
+    const row = page.getByRole("radiogroup").getByText(label, { exact: true });
+    await expect(row).toBeVisible();
+    expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await row.click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("This is me")).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+  }
 });

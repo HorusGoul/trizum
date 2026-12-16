@@ -6,6 +6,7 @@ import {
   type Expense,
 } from "#src/models/expense.ts";
 import type { Party } from "#src/models/party.ts";
+import { getDuplicateParticipantNumbers } from "./participantNames.ts";
 import { migrationDataSchema } from "./api/migrationContract.ts";
 import { parseTricountData, type TricountResponse } from "./tricountMigration.ts";
 
@@ -37,8 +38,8 @@ describe("parseTricountData", () => {
 
     const expected = {
       TCM_1: { id: "TCM_1", name: "Alex" },
-      TCM_2: { id: "TCM_2", name: "Alex (2)" },
-      TCM_3: { id: "TCM_3", name: "Alex (3)" },
+      TCM_2: { id: "TCM_2", name: "Alex (2)", importedAlias: "Alex" },
+      TCM_3: { id: "TCM_3", name: "Alex (3)", importedAlias: "Alex" },
     };
 
     for (const order of [memberships, memberships.slice().reverse()]) {
@@ -66,6 +67,10 @@ describe("parseTricountData", () => {
       ],
     });
 
+    const { participants } = parseTricountData(data).party;
+    const numbers = getDuplicateParticipantNumbers(Object.values(participants));
+
+    expect([...numbers.keys()].sort()).toEqual(["TCM_1", "TCM_2"]);
     expect(getBalancesByParticipantName(data)).toStrictEqual({
       José: 0,
       "JOSE (3)": 1200,
@@ -84,7 +89,7 @@ describe("parseTricountData", () => {
 
     expect(parseTricountData(data).party.participants).toStrictEqual({
       TCM_1: { id: "TCM_1", name },
-      TCM_2: { id: "TCM_2", name: `${prefix} (2)` },
+      TCM_2: { id: "TCM_2", name: `${prefix} (2)`, importedAlias: name },
     });
   });
 
