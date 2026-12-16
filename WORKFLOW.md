@@ -199,7 +199,9 @@ Required workpad structure:
 
 When the issue has an attached PR:
 
-1. Read top-level PR comments, inline review comments, and review summaries.
+1. Follow the [review process](./CONTRIBUTING.md#review-process) across
+   top-level PR comments, inline threads and review summaries, including
+   Pullfrog advisories. Group related fixes while tracking each finding.
 2. Treat only actionable comments and reviews from the configured reviewer
    login(s), Codex reviews, and actionable bot feedback as blocking until either:
    - code/docs/tests were updated, or
