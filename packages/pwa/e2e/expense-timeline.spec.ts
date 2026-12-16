@@ -327,6 +327,7 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
 
   async function releaseSlowly() {
     // Let the pointer velocity decay so the release tests distance, not a flick.
+    // oxlint-disable-next-line trizum-e2e/screen-readiness -- The release velocity is part of the gesture under test.
     await page.waitForTimeout(200);
     await page.mouse.up();
   }

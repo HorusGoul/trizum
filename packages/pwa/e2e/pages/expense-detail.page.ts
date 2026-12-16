@@ -1,4 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import {
+  activeDialog,
+  activeMenu,
+  activeScreen,
+  waitForNavigationComplete,
+} from "../harness/activeScreen";
 
 export class ExpenseDetailPage {
   readonly page: Page;
@@ -10,24 +16,26 @@ export class ExpenseDetailPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.backButton = page.getByRole("button", { name: "Go Back" });
-    this.menuButton = page.getByRole("button", { name: "Menu" });
-    this.editMenuItem = page.getByRole("menuitem", { name: "Edit" });
-    this.deleteMenuItem = page.getByRole("menuitem", { name: "Delete" });
-    this.deleteDialog = page.getByRole("dialog", { name: "Delete expense" });
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
+    this.backButton = screen.getByRole("button", { name: "Go Back" });
+    this.menuButton = screen.getByRole("button", { name: "Menu" });
+    this.editMenuItem = menu.getByRole("menuitem", { name: "Edit" });
+    this.deleteMenuItem = menu.getByRole("menuitem", { name: "Delete" });
+    this.deleteDialog = activeDialog(page, "Delete expense");
   }
 
   heading(title: string) {
-    return this.page.getByRole("heading", { name: title });
+    return activeScreen(this.page).getByRole("heading", { name: title });
   }
 
   async expectLoaded(partyId: string, title: string, amountText: string) {
-    await expect(this.page).toHaveURL(new RegExp(`/party/${partyId}/expense/[^/?#]+(?:\\?.*)?$`));
-    await expect(this.heading(title)).toBeVisible();
-    // The expense log stays mounted, hidden, under this screen and shows the same amount.
-    await expect(
-      this.page.getByText(amountText, { exact: false }).filter({ visible: true }),
-    ).toBeVisible();
+    await waitForNavigationComplete(
+      this.page,
+      new RegExp(`/party/${partyId}/expense/[^/?#]+(?:\\?.*)?$`),
+      { ready: this.heading(title) },
+    );
+    await expect(activeScreen(this.page).getByText(amountText, { exact: false })).toBeVisible();
   }
 
   async goBack() {
