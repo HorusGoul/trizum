@@ -1,7 +1,7 @@
+import { showPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { useLingui } from "@lingui/react/macro";
 import { useRef } from "react";
 import { createFileRoute, useNavigate } from "@trizum/router";
-import { toast } from "sonner";
 import {
   PartyCreationComposer,
   type CreatedPartyResult,
@@ -23,7 +23,7 @@ function New() {
   async function onCreated({ partyId }: CreatedPartyResult) {
     if (!hasAnnouncedRef.current) {
       hasAnnouncedRef.current = true;
-      toast.success(t`Party created`);
+      showPartyEntryToast(t`Party created`);
     }
 
     await navigate({
