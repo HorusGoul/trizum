@@ -27,6 +27,12 @@ const inline = { ...feedback, pull_request_review_id: 3 };
 const review = { user: human, state: "CHANGES_REQUESTED", submitted_at: early };
 const codex = { ...feedback, user: bot, body: "## Codex Review — correctness" };
 
+const visualReport = {
+  ...feedback,
+  user: bot,
+  body: "<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: `dd39aad7ccc7a7a816b66d7c138c6426a563086e` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/49397840299/attempts/1) · [Full report (download)](https://github.com/HorusGoul/trizum/actions/runs/49397840299/artifacts/16811088340)\n\n**All 80 visual comparisons passed.** Previous failure images have been cleared.",
+};
+
 const cases = [
   {
     name: "current successful rerun supersedes failure and ignores Mergify queue status",
@@ -77,6 +83,36 @@ const cases = [
     code: 0,
   })),
   { name: "unrecognized Actions feedback", issues: [{ ...feedback, user: bot }], code: 2 },
+  { name: "passing visual report with green checks", issues: [visualReport], code: 0 },
+  {
+    name: "passing visual report leaves failed prerequisites visible",
+    issues: [visualReport],
+    checks: [failed],
+    code: 3,
+  },
+  {
+    name: "visual report marker alone does not dismiss a publication failure",
+    issues: [
+      {
+        ...visualReport,
+        body: visualReport.body.replace(
+          "All 80 visual comparisons passed.",
+          "Visual report publication failed.",
+        ),
+      },
+    ],
+    code: 2,
+  },
+  {
+    name: "passing visual report alongside a Codex review",
+    issues: [visualReport, codex],
+    code: 2,
+  },
+  {
+    name: "a reviewer quoting a passing visual report",
+    issues: [{ ...visualReport, user: human }],
+    code: 2,
+  },
   {
     name: "edited feedback after acknowledgement",
     issues: [

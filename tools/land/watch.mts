@@ -57,6 +57,18 @@ const deploymentMarkers = [
   "<!-- trizum-android-internal-testing-artifacts -->",
 ];
 
+function informationalNotice(body: string) {
+  if (deploymentMarkers.some((marker) => body.startsWith(marker))) return true;
+
+  // The visual publisher reuses one marker for passes, failures and cancellations.
+  return (
+    body.startsWith("<!-- trizum-visual-regression -->") &&
+    /\n\*\*All [1-9]\d* visual comparisons passed\.\*\* Previous failure images have been cleared\.$/.test(
+      body,
+    )
+  );
+}
+
 const codex = new Set([
   "chatgpt-codex-connector[bot]",
   "github-actions[bot]",
@@ -173,11 +185,7 @@ function feedback(issues: Comment[], inline: Comment[], reviews: Review[], allow
 
     if (body === "@mergifyio queue") continue;
 
-    if (
-      comment.user?.login === "github-actions[bot]" &&
-      deploymentMarkers.some((marker) => body.startsWith(marker))
-    )
-      continue;
+    if (comment.user?.login === "github-actions[bot]" && informationalNotice(body)) continue;
 
     if (human(comment.user) && !body.startsWith("[codex]") && !body.includes("@codex review")) {
       return unresolved;
