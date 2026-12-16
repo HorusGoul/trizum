@@ -23,11 +23,13 @@ function Fixture({ values }: { values: ExpenseEditorFormValues }) {
   }, [api]);
 
   return (
-    <ExpenseCurrencyFields
-      form={api}
-      photos={[]}
-      createFieldFocusHandlers={(field) => ({ onFocus() {}, onBlur: field.handleBlur })}
-    />
+    <form>
+      <ExpenseCurrencyFields
+        form={api}
+        photos={[]}
+        createFieldFocusHandlers={(field) => ({ onFocus() {}, onBlur: field.handleBlur })}
+      />
+    </form>
   );
 }
 
@@ -154,6 +156,38 @@ async function choose(currency: string) {
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
+
+test.each(["10/0", "10+", "(10"])(
+  "blocks submission of %s and lets the user correct it",
+  async (expression) => {
+    await render();
+    const amount = field("Amount");
+    const editor = amount.form;
+
+    if (!editor) throw new Error("Missing amount form");
+
+    await enter(amount, expression);
+    expect(form.state.values.amount).toBe(100);
+    expect(document.querySelector('[aria-label="Calculator"] [role="alert"]')?.textContent).toBe(
+      "Invalid calculation",
+    );
+
+    const submit = new Event("submit", { bubbles: true, cancelable: true });
+
+    await act(async () => {
+      editor.dispatchEvent(submit);
+    });
+    expect(submit.defaultPrevented).toBe(true);
+
+    await press(amount, "Delete");
+    await press(amount, "4");
+    expect(form.state.values.amount).toBe(4);
+    expect(document.querySelector('[aria-label="Calculator"] [role="alert"]')).toBeNull();
+    expect(editor.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))).toBe(
+      true,
+    );
+  },
+);
 
 test("reopening a foreign expense preserves its saved rate through a late reference refresh", async () => {
   let resolve!: (response: Response) => void;

@@ -1,8 +1,9 @@
+import { CalculatorValidationContext } from "#src/components/CalculatorValidationContext.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useForm, useStore } from "@tanstack/react-form";
+import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { createFileRoute, notFound, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -124,6 +125,7 @@ function ExpenseTemplateEditor() {
     onCloseCalculator: closeCalculator,
   };
 
+  const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
   const formId = useId();
 
@@ -188,6 +190,8 @@ function ExpenseTemplateEditor() {
       defaultTemplateName,
     ),
     onSubmit: ({ value }) => {
+      if (invalidCalculatorId) return;
+
       if (isNew && Object.keys(party.expenseTemplates ?? {}).length >= MAX_EXPENSE_TEMPLATES) {
         announceTemplateLimit();
 
@@ -237,7 +241,7 @@ function ExpenseTemplateEditor() {
   );
 
   function setShares(
-    nextShares: ExpenseTemplateEditorValues["shares"],
+    nextShares: Updater<ExpenseTemplateEditorValues["shares"]>,
     nextSelection: ExpenseTemplateEditorValues["participantSelection"] = "specific",
   ) {
     form.setFieldValue("shares", nextShares);
@@ -274,7 +278,7 @@ function ExpenseTemplateEditor() {
     returnToTemplates();
   }
 
-  return (
+  const editor = (
     <div className="flex min-h-full flex-col">
       <ExpenseTemplateEditorHeader form={form} formId={formId} isNew={isNew} partyId={partyId} />
 
@@ -371,6 +375,7 @@ function ExpenseTemplateEditor() {
                 <form.Field name="currency">
                   {(field) => (
                     <CurrencySelect
+                      isDisabled={!!invalidCalculatorId}
                       currency={currency}
                       partyCurrency={partyCurrency}
                       className="min-w-0"
@@ -389,6 +394,7 @@ function ExpenseTemplateEditor() {
                     <form.Field name="exchangeRateMode">
                       {(field) => (
                         <AppSelect
+                          isDisabled={invalidCalculatorId === "exchangeRate"}
                           label={t`Exchange rate`}
                           selectedKey={field.state.value}
                           className="min-w-0"
@@ -481,6 +487,7 @@ function ExpenseTemplateEditor() {
                   id={ALWAYS_INCLUDE_EVERYONE_ID}
                   aria-label={t`Always include everyone`}
                   aria-describedby={ALWAYS_INCLUDE_EVERYONE_DESCRIPTION_ID}
+                  isDisabled={invalidCalculatorId?.startsWith("share-")}
                   isSelected={participantSelection === "all"}
                   onChange={includeAllParticipants}
                 />
@@ -518,5 +525,11 @@ function ExpenseTemplateEditor() {
         onOpenChange={setIsDeleteSheetOpen}
       />
     </div>
+  );
+
+  return (
+    <CalculatorValidationContext value={{ invalidCalculatorId, setInvalidCalculatorId }}>
+      {editor}
+    </CalculatorValidationContext>
   );
 }

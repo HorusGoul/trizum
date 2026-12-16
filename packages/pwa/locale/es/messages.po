@@ -1789,6 +1789,12 @@ msgstr "Importando datos de Tricount..."
 msgid "Include all"
 msgstr "Incluir todos"
 
+msgid "Include all ({participantCount})"
+msgstr "Incluir a todos ({participantCount})"
+
+msgid "Include at least one person"
+msgstr "Incluye al menos a una persona"
+
 msgid "Increase shares for {participantName}"
 msgstr "Aumentar las partes de {participantName}"
 
@@ -1800,6 +1806,9 @@ msgstr "Totales individuales"
 
 msgid "Indonesian Rupiah"
 msgstr "Rupia Indonesia"
+
+msgid "Invalid calculation"
+msgstr "Cálculo no válido"
 
 msgid "Invalid QR code. This doesn't appear to be a trizum party code."
 msgstr "Código QR no válido. No parece ser un código de grupo de trizum."

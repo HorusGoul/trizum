@@ -8,13 +8,8 @@ export function evaluateExpression(expr: string): number | null {
 
   if (trimmed === "") return null;
 
-  // Strip trailing operator so incomplete expressions still resolve
-  const cleaned = trimmed.replace(/[+\-*/]\s*$/, "").trim();
-
-  if (cleaned === "") return null;
-
   try {
-    const result: unknown = evaluate(cleaned);
+    const result: unknown = evaluate(trimmed);
 
     const parsed = expressionResultSchema.safeParse(result);
 
