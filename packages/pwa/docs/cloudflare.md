@@ -11,8 +11,10 @@ connected repository builds.
 
 - Production deploys run after a changeset release updates the PWA version or
   changelog on `main`.
-- Pull requests get Cloudflare preview deployments from the `PWA Preview`
-  workflow, which updates a PR comment with the latest preview URL.
+- For same-repository pull requests, `PWA Preview` uses the
+  [app selector](../../../tools/ci/app-selection.mts) to decide whether to
+  export flags and deploy a preview. It updates a PR comment with the latest
+  preview URL when it deploys. Unrelated changes skip both jobs.
 
 Configure the [GitHub Actions secrets](#github-actions-secrets) before deploying.
 

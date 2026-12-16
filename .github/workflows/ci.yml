@@ -66,8 +66,30 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+  app-selection:
+    name: Select affected app checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      storybook: ${{ steps.detect.outputs.storybook }}
+      e2e: ${{ steps.detect.outputs.e2e }}
+      server: ${{ steps.detect.outputs.server }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
+      - name: Detect affected apps
+        id: detect
+        run: node tools/ci/app-selection.mts
+
   storybook:
     name: Storybook
+    needs: [app-selection]
+    if: needs.app-selection.outputs.storybook == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,6 +103,8 @@ jobs:
 
   playwright-image:
     name: Resolve Playwright image
+    needs: [app-selection]
+    if: needs.app-selection.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -175,10 +199,10 @@ jobs:
           if-no-files-found: error
 
   e2e-report:
-    name: E2E
+    name: Merge Playwright reports
     runs-on: ubuntu-latest
-    needs: [e2e]
-    if: ${{ !cancelled() }}
+    needs: [app-selection, e2e]
+    if: ${{ !cancelled() && needs.app-selection.outputs.e2e == 'true' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
@@ -221,12 +245,53 @@ jobs:
             fi
           done
 
-      - name: Require all E2E shards to pass
-        if: ${{ always() && needs.e2e.result != 'success' }}
+  # Mergify requires success for both checks. Only an explicit negative
+  # decision with all corresponding jobs skipped counts as a successful no-op.
+  e2e-check:
+    name: E2E
+    needs: [app-selection, playwright-image, e2e, e2e-report]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - &reject-cancellation
+        name: Reject a cancelled run
+        if: cancelled()
         run: exit 1
+      - name: Require the image, all shards and the merged report
+        env:
+          DETECTED: ${{ needs.app-selection.result }}
+          SELECTED: ${{ needs.app-selection.outputs.e2e }}
+          RESULTS: ${{ needs.playwright-image.result }} ${{ needs.e2e.result }} ${{ needs.e2e-report.result }}
+        run: &require-selected-checks |
+          echo "Selection: $DETECTED ($SELECTED). Jobs: $RESULTS"
+          [[ "$DETECTED" == success ]] || exit 1
+          case "$SELECTED" in
+            true) expected=success ;;
+            false) expected=skipped ;;
+            *) exit 1 ;;
+          esac
+          [[ "$RESULTS" =~ ^$expected(" "$expected)*$ ]]
 
   server-container:
     name: Server Container
+    needs: [app-selection, server-smoke]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - *reject-cancellation
+      - name: Require the server smoke test
+        env:
+          DETECTED: ${{ needs.app-selection.result }}
+          SELECTED: ${{ needs.app-selection.outputs.server }}
+          RESULTS: ${{ needs.server-smoke.result }}
+        run: *require-selected-checks
+
+  server-smoke:
+    name: Build and smoke-test server images
+    needs: [app-selection]
+    if: needs.app-selection.outputs.server == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
