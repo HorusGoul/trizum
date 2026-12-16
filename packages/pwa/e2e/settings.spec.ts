@@ -70,6 +70,45 @@ test.describe("Settings forms", () => {
     await expect(page.getByText("Title is required")).toBeVisible();
   });
 
+  test("rejects duplicate renames and pasted names without losing edits", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+    const people = page.getByRole("textbox", { name: "Participant name", exact: true });
+    const friends = page.getByRole("textbox", { name: "Friend name", exact: true });
+    const save = page.getByRole("button", { name: "Save", exact: true });
+    const error = page.getByRole("alert").filter({ hasText: "Add an initial or last name" });
+    const firstName = await people.first().inputValue();
+    const renamed = people.nth(1);
+    await renamed.fill(firstName.toUpperCase());
+    await save.click();
+    await expect(error).toBeFocused();
+    await expect(error).toContainText(firstName.toUpperCase());
+    await renamed.fill("Robin");
+    await expect(error).toBeHidden();
+
+    await page.getByRole("textbox", { name: "Add a friend" }).fill("Taylor, Taylor");
+    await save.click();
+    await expect(error).toContainText("Taylor");
+    await expect(renamed).toHaveValue("Robin");
+    await expect(friends).toHaveCount(2);
+    await friends.last().fill("Taylor B");
+    await expect(error).toBeHidden();
+    await save.click();
+    await expect(page.getByText("Participants saved!")).toBeVisible();
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+    await expect(people).toHaveCount(5);
+    const savedNames = await Promise.all((await people.all()).map((person) => person.inputValue()));
+    expect(savedNames).toEqual(expect.arrayContaining(["Robin", "Taylor", "Taylor B"]));
+  });
+
   test("saves every new participant including the name still being typed", async ({
     harness,
     page,

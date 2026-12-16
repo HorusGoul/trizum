@@ -1,0 +1,14 @@
+/results/
+/private/
+
+# Keep local notes and generated files out of custom output directories too.
+FINDINGS.md
+run.json
+summary.json
+scans.jsonl
+private-review.json
+report.html
+overview.html
+overview.json
+manifest.json
+provenance.json

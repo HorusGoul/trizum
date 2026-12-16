@@ -51,7 +51,7 @@ function headline(party: Party, entry: TimelineEntry, scoped: boolean) {
         const recipient = participantName(party, entry.participants[0]);
         const payer = participantName(party, Object.keys(entry.paidBy)[0]);
 
-        return t`${payer} settled ${amount} with ${recipient}`;
+        return t`${payer} paid ${amount} to ${recipient}`;
       }
 
       return scoped ? t`${actor} created this expense` : t`${actor} added ${name}`;

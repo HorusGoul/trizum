@@ -36,6 +36,8 @@ function PartyParticipantSettings() {
   const returnToSettings = useBackNavigation();
 
   const formId = useId();
+  const [saveError, setSaveError] = useState<string>();
+  const saveErrorRef = useRef<HTMLParagraphElement>(null);
   const [emptyFriend] = useState(createEmptyFriendRow);
 
   const defaultValues: PartyParticipantsFormValues = {
@@ -50,6 +52,7 @@ function PartyParticipantSettings() {
 
   const form = useForm({
     defaultValues,
+    listeners: { onChange: () => setSaveError(undefined) },
     onSubmitInvalid: ({ value }) => {
       const invalid = value.friends.find((row) => getFriendError(row) !== null);
 
@@ -59,7 +62,21 @@ function PartyParticipantSettings() {
     onSubmit: async ({ value }) => {
       const changes = getParticipantChanges(baselineRef.current, value);
 
-      await updateParticipants(changes);
+      const issue = await updateParticipants(changes);
+
+      if (issue) {
+        if (issue.code === "duplicate-name") {
+          const { name } = issue;
+          setSaveError(t`“${name}” is already used. Add an initial or last name.`);
+        } else {
+          setSaveError(t`At least one participant is required`);
+        }
+
+        window.requestAnimationFrame(() => saveErrorRef.current?.focus());
+
+        return;
+      }
+
       trackEvent("party_participants_updated");
 
       const participants = toPartyParticipantRecord([...value.participants, ...changes.added]);
@@ -131,6 +148,16 @@ function PartyParticipantSettings() {
         }}
         className="container mt-4 flex flex-col px-4"
       >
+        {saveError && (
+          <p
+            role="alert"
+            tabIndex={-1}
+            ref={saveErrorRef}
+            className="text-danger-600 dark:text-danger-400 mb-3 text-sm font-medium"
+          >
+            {saveError}
+          </p>
+        )}
         <form.Subscribe selector={(state) => [state.isSubmitting, state.submissionAttempts > 0]}>
           {([isSubmitting, showErrors]) => (
             <PartyParticipantsField form={form} isDisabled={isSubmitting} showErrors={showErrors} />

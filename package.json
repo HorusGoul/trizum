@@ -18,7 +18,10 @@
     "syncpack:fix": "vp exec syncpack fix && vp exec syncpack format",
     "typecheck": "vp check --no-fmt --no-lint",
     "prepare": "vp config --no-agent && skills-npm",
-    "doctor": "vp exec react-doctor"
+    "doctor": "vp exec react-doctor",
+    "benchmark": "vp run --filter @trizum/receipt-benchmark benchmark",
+    "benchmark:import": "vp run --filter @trizum/receipt-benchmark benchmark:import",
+    "benchmark:report": "vp run --filter @trizum/receipt-benchmark benchmark:report"
   },
   "dependencies": {
     "@changesets/cli": "catalog:",

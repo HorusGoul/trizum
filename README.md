@@ -51,14 +51,15 @@ We welcome contributions! See our [Contributing Guide](./CONTRIBUTING.md) for de
 
 ## 📦 Packages
 
-| Package                                         | Description                                                      |
-| ----------------------------------------------- | ---------------------------------------------------------------- |
-| [`@trizum/pwa`](./packages/pwa)                 | Main web application. React + Vite PWA for iOS, Android, and web |
-| [`@trizum/mobile`](./packages/mobile)           | Native mobile apps wrapper using Capacitor (Android & iOS)       |
-| [`@trizum/server`](./packages/server)           | Sync server. Hono + Automerge repo for WebSocket synchronization |
-| [`@trizum/screenshots`](./packages/screenshots) | Automated screenshot generation for app stores using Playwright  |
-| [`@trizum/logging`](./packages/logging)         | Shared LogTape logging conventions and configuration helpers     |
-| [`@trizum/tsconfig`](./packages/tsconfig)       | Shared TypeScript configuration                                  |
+| Package                                                     | Description                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@trizum/pwa`](./packages/pwa)                             | Main web application. React + Vite PWA for iOS, Android, and web |
+| [`@trizum/mobile`](./packages/mobile)                       | Native mobile apps wrapper using Capacitor (Android & iOS)       |
+| [`@trizum/server`](./packages/server)                       | Sync server. Hono + Automerge repo for WebSocket synchronization |
+| [`@trizum/screenshots`](./packages/screenshots)             | Automated screenshot generation for app stores using Playwright  |
+| [`@trizum/receipt-benchmark`](./packages/receipt-benchmark) | Compare receipt extraction and verification pipelines            |
+| [`@trizum/logging`](./packages/logging)                     | Shared LogTape logging conventions and configuration helpers     |
+| [`@trizum/tsconfig`](./packages/tsconfig)                   | Shared TypeScript configuration                                  |
 
 ## 📝 License
 
