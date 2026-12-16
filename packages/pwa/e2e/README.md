@@ -66,17 +66,15 @@ these fixture-based tests. Importing an expense file does not copy boosts.
 
 ## Validation
 
-When the [app selector](../../../tools/ci/app-selection.mts) selects E2E,
 CI runs the full Chromium and WebKit suite across four shards, with one worker
-per shard. This includes changes to individual specs. To run a shard locally,
+per shard, alongside the check/build/unit-test jobs. To run a shard locally,
 use `vp run --filter @trizum/pwa test:e2e --shard=1/4` (replace `1` with
 `2`, `3`, or `4` for the other shards).
 
 Each CI shard uploads a blob report, including retry traces and failure
-screenshots. CI merges these into the `playwright-report` artifact on successful
-and failed runs. Reports are retained for seven days. The required `E2E` check
-accepts a successful run with all four reports or an explicit skip from the
-selector.
+screenshots. The `E2E` job merges these into the `playwright-report` artifact
+on successful and failed runs and requires every shard to pass. Reports are
+retained for seven days.
 
 `pwa-offline.spec.ts` explicitly allows real service workers in Chromium to
 verify activation, cached offline reload, and deep navigation with a synthetic
@@ -90,6 +88,12 @@ party. Other journeys keep service workers blocked for independent contexts.
 - `vp run --filter @trizum/pwa test:e2e e2e/smoke.spec.ts`
 
 ### CI build/setup path
+
+The [app selector](../../../tools/ci/app-selection.mts) runs the full suite
+for app changes, individual specs, shared inputs and uncertain diffs. The
+required `E2E` check accepts an intentional skip only if the selector succeeded
+and the image, shard and report jobs all skipped. Otherwise it requires all
+three stages to succeed.
 
 Each shard runs in the version-pinned official Playwright Noble container on
 an `ubuntu-24.04` host. The image includes browsers and their system dependencies,

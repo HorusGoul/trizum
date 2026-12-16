@@ -14,7 +14,8 @@ connected repository builds.
 - For same-repository pull requests, `PWA Preview` uses the
   [app selector](../../../tools/ci/app-selection.mts) to decide whether to
   export flags and deploy a preview. It updates a PR comment with the latest
-  preview URL when it deploys. Unrelated changes skip both jobs.
+  preview URL when it deploys. Unrelated changes and temporary Mergify queue
+  branches skip both jobs.
 
 Configure the [GitHub Actions secrets](#github-actions-secrets) before deploying.
 
