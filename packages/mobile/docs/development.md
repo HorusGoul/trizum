@@ -59,7 +59,7 @@ DEV_URL=http://YOUR_LOCAL_IP:5173
 
 ```bash
 cd packages/pwa
-vp run dev -- --host
+PORTLESS=0 vp run dev --host
 ```
 
 3. Run on device/simulator:

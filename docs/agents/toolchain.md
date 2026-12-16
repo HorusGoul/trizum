@@ -22,15 +22,19 @@ Use pnpm through Vite+ (`vp`). Workspace commands are listed in the
 and package scripts run their prerequisites. The workspace root rejects direct
 `vp dev` and `vp build` commands.
 
-For local PWA development and preview, run `vp run dev` and `vp run preview`
-from the workspace root. Each service binds to a stable port derived from
-the checkout path. Run `node packages/pwa/scripts/localServer.ts url dev`
-or replace `dev` with `preview`, `playwright`, `visual-reference` or `review` to
-print the configured URL. This command does not probe a running server.
-If the port is occupied, pass `--port 4201` or set `PORT` for dev or preview.
-See the [E2E guide](../../packages/pwa/e2e/README.md) for browser overrides.
-Use separate browser profiles when testing different local accounts. Cookies
-on the same hostname can cross ports.
+Run `vp run dev` or `vp run preview` at the workspace root. The PWA uses
+[Portless](https://portless.sh/) to assign a backend port and print the local URL.
+Linked worktrees get a prefix derived from the full branch name. From
+`packages/pwa`, use `vp exec portless list` to see active routes. For a
+running server, `vp exec portless get trizum` prints the dev URL. Use
+`trizum-preview` for preview and `trizum-review` for the gallery.
+
+From `packages/pwa`, run `vp exec portless proxy start` once before the first
+local browser test. The default HTTPS setup may request permission to trust
+its local certificate authority. To use HTTP without changing the trust store
+or hosts file on a machine that resolves `*.localhost`, run
+`vp exec portless proxy start --unprivileged` instead.
+See the [E2E guide](../../packages/pwa/e2e/README.md) for browser tests.
 
 Local root checks, tests and builds share a [validation queue](../../packages/validation-coordinator/README.md)
 with PWA validation tasks. Run `vp run validation:status` to see the running
