@@ -1,6 +1,29 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { getMigrationData } from "./data/migration-data.ts";
 import type { StoreLocale } from "./store-design.ts";
+
+// Store captures also run against the public build, which has no E2E stack hook.
+export function activeScreen(page: Page): Locator {
+  return page.locator('[data-stack-screen]:not([inert], [data-stack-screen$=":parked"])');
+}
+
+export async function waitForStackSettled(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const screens = document.querySelectorAll(
+      '[data-stack-screen]:not([inert], [data-stack-screen$=":parked"])',
+    );
+
+    const layers = document.querySelectorAll("[data-stack-layer]:not([inert])");
+
+    return (
+      screens.length === 1 &&
+      layers.length === 1 &&
+      screens[0]
+        .getAttribute("data-stack-screen")
+        ?.startsWith(`${layers[0].getAttribute("data-stack-layer")}:`)
+    );
+  });
+}
 
 export async function seedScreenshotParty(page: Page, locale: StoreLocale): Promise<string> {
   await page.waitForFunction(
