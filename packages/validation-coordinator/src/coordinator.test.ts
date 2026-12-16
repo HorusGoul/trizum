@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -193,4 +195,22 @@ test("queued requests block only conflicting work", () => {
   expect(canStart([queued], { ...queued, id: 2, tree: "two", operation: "test" }, 2)).toBe(true);
   expect(canStart([queued], { ...queued, id: 2, tree: "two", operation: "e2e" }, 2)).toBe(false);
   expect(canStart([queued], { ...queued, id: 2, operation: "test" }, 2)).toBe(false);
+});
+
+test("the oldest runnable requests get the available slots across worktrees", () => {
+  const first = { id: 1, owner: 100, child: null, operation: "test", tree: "one" };
+  const second = { ...first, id: 2, tree: "two" };
+  const third = { ...first, id: 3, tree: "three" };
+  const running = { ...first, id: 4, tree: "four", child: 101, operation: "e2e" };
+  expect(canStart([first, second, third], third, 2)).toBe(false);
+  expect(canStart([first, second, running], second, 2)).toBe(false);
+  expect(canStart([first, second, running], first, 2)).toBe(true);
+
+  // Neither a busy checkout nor a second browser should strand the free slot.
+  const blocked = [
+    { ...first, tree: "four" },
+    { ...second, operation: "visual" },
+  ];
+
+  expect(canStart([...blocked, third, running], third, 2)).toBe(true);
 });
