@@ -56,6 +56,7 @@ import {
   WRAPPED_PILL,
   posterTextStyle,
 } from "./wrappedInk.ts";
+import { WRAPPED_EASE_OUT } from "./wrappedMotion.ts";
 import { useWrappedStatic } from "./wrappedStaticContext.ts";
 
 const { paper, ink, vermilion, lime, cobalt, pink } = WRAPPED_INK;
@@ -2189,57 +2190,185 @@ export function PodiumSlide({ card, party }: WrappedSlideProps) {
 
 // 13b · Countdown (conditional, only while the year is still in progress) -----------------
 
+/** Gravity acceleration for the falling top flap before the bottom flap snaps in (`easeInCubic`). */
+const FLAP_FALL_EASE = [0.32, 0, 0.67, 0] as const;
+const FLAP_FALL_DURATION = 0.16;
+const FLAP_LAND_DURATION = 0.21;
+
 function formatFlipDigits(value: number) {
   return String(value).padStart(2, "0");
 }
 
+function FlapDigitHalf({ value, half }: { value: string; half: "top" | "bottom" }) {
+  return (
+    <span
+      className={cn(
+        "flex h-[200%] w-full items-center justify-center px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+        value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
+        half === "bottom" && "-translate-y-1/2",
+      )}
+    >
+      {value}
+    </span>
+  );
+}
+
 function SplitFlapUnit({
   value,
+  prevValue,
+  flipId,
   label,
   accent,
   animateTick,
+  isLive,
 }: {
   value: string;
+  prevValue: string;
+  flipId: number;
   label: string;
   accent?: boolean;
   animateTick: boolean;
+  isLive: boolean;
 }) {
+  const tileBg = accent ? lime : paper;
+  const [settledFlipId, setSettledFlipId] = useState(0);
+  const showFlip = animateTick && flipId > 0 && flipId !== settledFlipId && prevValue !== value;
+
   return (
     <div className="flex min-w-0 flex-col items-center">
       <div
         className={cn(
-          "relative flex aspect-[0.82] w-full items-center justify-center overflow-hidden rounded-[0.65rem]",
+          "relative aspect-[0.82] w-full overflow-hidden rounded-[0.65rem]",
           "border-[2.5px] border-[#111111]",
         )}
-        style={{ backgroundColor: accent ? lime : paper, color: ink }}
+        style={{ backgroundColor: tileBg, color: ink }}
       >
-        <m.span
-          key={animateTick ? value : "static"}
-          initial={animateTick ? { y: -3, opacity: 0.72 } : false}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          className={cn(
-            "relative z-[1] block w-full px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
-            value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
-          )}
-        >
-          {value}
-        </m.span>
+        {showFlip ? (
+          <>
+            {/* 1. Static upper back: reveals the new digit's top half as the old leaf falls away. */}
+            <div
+              className="absolute inset-x-0 top-0 z-[1] h-1/2 overflow-hidden"
+              style={{ backgroundColor: tileBg }}
+            >
+              <FlapDigitHalf value={value} half="top" />
+            </div>
 
-        {/* Mechanical split-flap crease + left/right hinge pins */}
+            {/* 2. Static lower back: holds the previous digit's bottom half until the new leaf lands. */}
+            <div
+              className="absolute inset-x-0 bottom-0 z-[1] h-1/2 overflow-hidden"
+              style={{ backgroundColor: tileBg }}
+            >
+              <FlapDigitHalf value={prevValue} half="bottom" />
+              <m.div
+                key={`cast-${flipId}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundColor: ink }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.24, 0] }}
+                transition={{
+                  duration: FLAP_FALL_DURATION + FLAP_LAND_DURATION,
+                  times: [0, 0.45, 1],
+                  ease: "linear",
+                }}
+              />
+            </div>
+
+            {/* 3. Falling top flap: previous digit folds 0deg → -90deg around the center hinge. */}
+            <m.div
+              key={`top-${flipId}`}
+              className="absolute inset-x-0 top-0 z-[2] h-1/2 overflow-hidden border-b border-[#111111]/45"
+              style={{
+                backgroundColor: tileBg,
+                transformOrigin: "50% 100%",
+                transformPerspective: 280,
+                backfaceVisibility: "hidden",
+              }}
+              initial={{ rotateX: 0 }}
+              animate={{ rotateX: -90 }}
+              transition={{ duration: FLAP_FALL_DURATION, ease: FLAP_FALL_EASE }}
+            >
+              <FlapDigitHalf value={prevValue} half="top" />
+              <m.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundColor: ink }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.28 }}
+                transition={{ duration: FLAP_FALL_DURATION, ease: FLAP_FALL_EASE }}
+              />
+            </m.div>
+
+            {/* 4. Landing bottom flap: new digit swings 90deg → 0deg and snaps flat on the lower half. */}
+            <m.div
+              key={`bottom-${flipId}`}
+              className="absolute inset-x-0 bottom-0 z-[3] h-1/2 overflow-hidden border-t border-[#111111]/45"
+              style={{
+                backgroundColor: tileBg,
+                transformOrigin: "50% 0%",
+                transformPerspective: 280,
+                backfaceVisibility: "hidden",
+              }}
+              initial={{ rotateX: 90 }}
+              animate={{ rotateX: 0 }}
+              transition={{
+                duration: FLAP_LAND_DURATION,
+                delay: FLAP_FALL_DURATION,
+                ease: WRAPPED_EASE_OUT,
+              }}
+              onAnimationComplete={() => setSettledFlipId(flipId)}
+            >
+              <FlapDigitHalf value={value} half="bottom" />
+              <m.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundColor: ink }}
+                initial={{ opacity: 0.3 }}
+                animate={{ opacity: 0 }}
+                transition={{
+                  duration: FLAP_LAND_DURATION,
+                  delay: FLAP_FALL_DURATION,
+                  ease: WRAPPED_EASE_OUT,
+                }}
+              />
+            </m.div>
+          </>
+        ) : (
+          <div className="relative z-[1] flex size-full items-center justify-center">
+            <m.span
+              key={isLive && !animateTick && flipId > 0 ? flipId : "static"}
+              initial={isLive && !animateTick && flipId > 0 ? { opacity: 0.45 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className={cn(
+                "block w-full px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+                value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
+              )}
+            >
+              {value}
+            </m.span>
+          </div>
+        )}
+
+        {/* Clean physical split gap slicing the digits + whisper-thin hairline crease + hinge pins */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] h-[2px] -translate-y-1/2"
-          style={{ backgroundColor: ink }}
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-[2.5px] -translate-y-1/2"
+          style={{ backgroundColor: tileBg }}
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -left-[1px] z-[3] h-3.5 w-[5px] -translate-y-1/2 rounded-r-[2px] border-[1.5px] border-l-0 border-[#111111]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-px -translate-y-1/2"
+          style={{ backgroundColor: "rgba(17, 17, 17, 0.22)" }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -left-[1px] z-[5] h-3 w-[4px] -translate-y-1/2 rounded-r-[2px] border-[1.5px] border-l-0 border-[#111111]"
           style={{ backgroundColor: paper }}
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -right-[1px] z-[3] h-3.5 w-[5px] -translate-y-1/2 rounded-l-[2px] border-[1.5px] border-r-0 border-[#111111]"
+          className="pointer-events-none absolute top-1/2 -right-[1px] z-[5] h-3 w-[4px] -translate-y-1/2 rounded-l-[2px] border-[1.5px] border-r-0 border-[#111111]"
           style={{ backgroundColor: paper }}
         />
       </div>
@@ -2261,24 +2390,85 @@ export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideP
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
   const shouldTick = variant === "live" && !isStatic;
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const yearEndsAtMs = visual?.yearEndsAtMs ?? 0;
+  const capturedAtMs = visual?.capturedAtMs ?? 0;
+  const clockKey = `${yearEndsAtMs}:${capturedAtMs}`;
+
+  const [tick, setTick] = useState(() => {
+    const initial = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
+
+    return {
+      key: clockKey,
+      current: initial,
+      prev: initial,
+      flipIds: { days: 0, hours: 0, minutes: 0, seconds: 0 },
+    };
+  });
 
   useEffect(() => {
     if (!shouldTick) return;
 
     const startedAtMs = Date.now();
+    const initial = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
 
     const timer = window.setInterval(() => {
-      setElapsedMs(Date.now() - startedAtMs);
-    }, 250);
+      const next = getWrappedCountdownParts(
+        yearEndsAtMs,
+        capturedAtMs + (Date.now() - startedAtMs),
+      );
+
+      setTick((state) => {
+        const base =
+          state.key === clockKey
+            ? state
+            : {
+                key: clockKey,
+                current: initial,
+                prev: initial,
+                flipIds: { days: 0, hours: 0, minutes: 0, seconds: 0 },
+              };
+
+        const daysChanged = next.days !== base.current.days;
+        const hoursChanged = next.hours !== base.current.hours;
+        const minutesChanged = next.minutes !== base.current.minutes;
+        const secondsChanged = next.seconds !== base.current.seconds;
+
+        if (!daysChanged && !hoursChanged && !minutesChanged && !secondsChanged) {
+          return base;
+        }
+
+        return {
+          key: clockKey,
+          current: next,
+          prev: base.current,
+          flipIds: {
+            days: base.flipIds.days + (daysChanged ? 1 : 0),
+            hours: base.flipIds.hours + (hoursChanged ? 1 : 0),
+            minutes: base.flipIds.minutes + (minutesChanged ? 1 : 0),
+            seconds: base.flipIds.seconds + (secondsChanged ? 1 : 0),
+          },
+        };
+      });
+    }, 200);
 
     return () => window.clearInterval(timer);
-  }, [shouldTick]);
+  }, [shouldTick, yearEndsAtMs, capturedAtMs, clockKey]);
 
   if (!visual) return null;
 
-  const currentNowMs = shouldTick ? visual.capturedAtMs + elapsedMs : visual.capturedAtMs;
-  const parts = getWrappedCountdownParts(visual.yearEndsAtMs, currentNowMs);
+  const fallbackParts = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
+
+  const activeTick =
+    shouldTick && tick.key === clockKey
+      ? tick
+      : {
+          current: fallbackParts,
+          prev: fallbackParts,
+          flipIds: { days: 0, hours: 0, minutes: 0, seconds: 0 },
+        };
+
+  const parts = activeTick.current;
+  const prevParts = activeTick.prev;
   const progressRatio = parts.isComplete ? 1 : visual.elapsedPercent / 100;
   const animateTick = shouldTick && !reduceMotion;
 
@@ -2286,12 +2476,32 @@ export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideP
     {
       key: "days",
       value: formatFlipDigits(parts.days),
+      prevValue: formatFlipDigits(prevParts.days),
+      flipId: activeTick.flipIds.days,
       label: visual.unitLabels.days,
       accent: true,
     },
-    { key: "hours", value: formatFlipDigits(parts.hours), label: visual.unitLabels.hours },
-    { key: "minutes", value: formatFlipDigits(parts.minutes), label: visual.unitLabels.minutes },
-    { key: "seconds", value: formatFlipDigits(parts.seconds), label: visual.unitLabels.seconds },
+    {
+      key: "hours",
+      value: formatFlipDigits(parts.hours),
+      prevValue: formatFlipDigits(prevParts.hours),
+      flipId: activeTick.flipIds.hours,
+      label: visual.unitLabels.hours,
+    },
+    {
+      key: "minutes",
+      value: formatFlipDigits(parts.minutes),
+      prevValue: formatFlipDigits(prevParts.minutes),
+      flipId: activeTick.flipIds.minutes,
+      label: visual.unitLabels.minutes,
+    },
+    {
+      key: "seconds",
+      value: formatFlipDigits(parts.seconds),
+      prevValue: formatFlipDigits(prevParts.seconds),
+      flipId: activeTick.flipIds.seconds,
+      label: visual.unitLabels.seconds,
+    },
   ];
 
   return (
@@ -2355,9 +2565,12 @@ export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideP
                   <SplitFlapUnit
                     key={unit.key}
                     value={unit.value}
+                    prevValue={unit.prevValue}
+                    flipId={unit.flipId}
                     label={unit.label}
                     accent={unit.accent}
                     animateTick={animateTick}
+                    isLive={shouldTick}
                   />
                 ))}
               </div>
