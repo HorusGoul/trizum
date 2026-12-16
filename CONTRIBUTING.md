@@ -245,6 +245,13 @@ Name tests or manual checks, their results and any gaps. One sentence is enough
 for a small change.
 
 Start with the main path, then vary the input, caller or order of operations.
+Run `vp run review:plan` at the root to match the branch and local edits to
+regression cases. Use `--base <ref>` for a stack parent instead of
+`origin/main`. Add `--run` to execute the mapped suites in sequence.
+With no match, the runner stops and leaves test selection to you. The CI app
+selection summary also lists suggested cases. These suggestions supplement
+the required workspace checks and never change which checks CI selects.
+
 These examples show how to pick cases for the same behavior across paths.
 
 | Behavior at risk | Cases to compare                                                                                                           | What to verify                                                                                                                                                                                                                         |
@@ -271,13 +278,20 @@ each affected thread. Explain deferrals and what would reopen them. Escalate
 unresolved correctness concerns to a maintainer in any round, even when
 Pullfrog labels them advisory.
 
+**Limit Pullfrog advisory review to two rounds per PR.** Count each distinct
+commit Pullfrog reviews once. Allow an initial pass and one follow-up on the
+latest revision. Fix pushes and parent syncs never reset the count. After two
+rounds, defer further non-blocking Pullfrog feedback. Skip extra pushes for
+those advisories and proceed without waiting for optional reviews.
+
 **On each new head**, summarize what changed and which cases passed or remain
 open. Reviewers should verify the fixes against the original examples, then
 check the changed paths and their callers for new regressions. Expand the
 review if assumptions changed. Report newly discovered defects even outside
 the original findings. Keep prior decisions unless new evidence changes them.
-Every new head needs fresh checks and review. Before merging, obtain all
-required reviews and resolve every thread after addressing its feedback.
+Before merging, address all blocking findings and human feedback, resolve every
+review thread and verify that the final head passes required CI and has all
+required reviews and approvals.
 
 ## Questions?
 

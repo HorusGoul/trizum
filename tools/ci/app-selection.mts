@@ -1,7 +1,8 @@
 /// <reference types="node" />
 
 import { appendFile } from "node:fs/promises";
-import { changedFiles } from "./changed-files.mts";
+import { eventDiff } from "./changed-files.mts";
+import { reviewSummary } from "./review-plan.mts";
 
 const all = ["e2e", "server", "storybook", "preview"] as const;
 
@@ -78,7 +79,13 @@ if (import.meta.main) {
 
   if (!output) throw new Error("Missing GITHUB_OUTPUT");
 
-  for (const [name, selected] of Object.entries(appSelection(await changedFiles()))) {
+  const diff = await eventDiff();
+  const files = diff?.files ?? null;
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+
+  if (summary) await appendFile(summary, reviewSummary(files, diff?.base));
+
+  for (const [name, selected] of Object.entries(appSelection(files))) {
     const line = `${name}=${selected}\n`;
     process.stdout.write(line);
     await appendFile(output, line);
