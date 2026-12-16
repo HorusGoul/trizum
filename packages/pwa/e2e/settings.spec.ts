@@ -1,4 +1,8 @@
-import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import {
+  createCreatorOnlyPartyFixture,
+  createPartyFixture,
+  defaultParticipants,
+} from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
 test.describe("Settings forms", () => {
@@ -66,7 +70,49 @@ test.describe("Settings forms", () => {
     await expect(page.getByText("Title is required")).toBeVisible();
   });
 
-  test("saves participants from their own subsection", async ({ harness, page }) => {
+  test("rejects duplicate renames and pasted names without losing edits", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+    const people = page.getByRole("textbox", { name: "Participant name", exact: true });
+    const friends = page.getByRole("textbox", { name: "Friend name", exact: true });
+    const save = page.getByRole("button", { name: "Save", exact: true });
+    const error = page.getByRole("alert").filter({ hasText: "Add an initial or last name" });
+    const firstName = await people.first().inputValue();
+    const renamed = people.nth(1);
+    await renamed.fill(firstName.toUpperCase());
+    await save.click();
+    await expect(error).toBeFocused();
+    await expect(error).toContainText(firstName.toUpperCase());
+    await renamed.fill("Robin");
+    await expect(error).toBeHidden();
+
+    await page.getByRole("textbox", { name: "Add a friend" }).fill("Taylor, Taylor");
+    await save.click();
+    await expect(error).toContainText("Taylor");
+    await expect(renamed).toHaveValue("Robin");
+    await expect(friends).toHaveCount(2);
+    await friends.last().fill("Taylor B");
+    await expect(error).toBeHidden();
+    await save.click();
+    await expect(page.getByText("Participants saved!")).toBeVisible();
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+    await expect(people).toHaveCount(5);
+    const savedNames = await Promise.all((await people.all()).map((person) => person.inputValue()));
+    expect(savedNames).toEqual(expect.arrayContaining(["Robin", "Taylor", "Taylor B"]));
+  });
+
+  test("saves every new participant including the name still being typed", async ({
+    harness,
+    page,
+  }) => {
     const seededParty = await harness.seedJoinedParty({
       fixture: createPartyFixture(),
       memberParticipantId: defaultParticipants.blair.id,
@@ -80,8 +126,19 @@ test.describe("Settings forms", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Participants" })).toBeVisible();
 
-    await page.getByLabel("New participant name").fill("Morgan");
-    await page.getByRole("button", { name: "Add participant" }).click();
+    const addFriend = page.getByRole("textbox", { name: "Add a friend" });
+    const friends = page.getByRole("textbox", { name: "Friend name" });
+
+    const participants = page.getByRole("textbox", { name: "Participant name" });
+    await expect(participants.nth(0)).toHaveValue("Alex");
+    await expect(participants.nth(1)).toHaveValue("Blair");
+    await expect(participants.nth(2)).toHaveValue("Casey");
+    await addFriend.fill("Taylor, Riley");
+    await expect(friends.first()).toHaveValue("Taylor");
+    await expect(friends.last()).toHaveValue("Riley");
+    await page.getByRole("button", { name: "Remove Riley" }).click();
+    await addFriend.fill(" Morgan ");
+    await expect(friends.last()).toBeFocused();
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByText("Participants saved!")).toBeVisible();
@@ -95,7 +152,45 @@ test.describe("Settings forms", () => {
     await page
       .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
       .click();
-    await expect(page.locator('input[value="Morgan"]')).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Participant name" })).toHaveCount(5);
+    await expect(participants.nth(3)).toHaveValue("Morgan");
+    await expect(participants.nth(4)).toHaveValue("Taylor");
+    await expect(addFriend).toBeEmpty();
+    await expect(friends).toHaveCount(0);
+  });
+
+  test("requires a valid replacement when archiving the last participant", async ({
+    harness,
+    page,
+  }) => {
+    const seededParty = await harness.seedJoinedParty({
+      fixture: createCreatorOnlyPartyFixture(),
+      memberParticipantId: defaultParticipants.alex.id,
+    });
+
+    await harness.navigate(`/party/${seededParty.partyId}/settings/participants`);
+
+    const save = page.getByRole("button", { name: "Save" });
+    const addFriend = page.getByRole("textbox", { name: "Add a friend" });
+    const friend = page.getByRole("textbox", { name: "Friend name" });
+    const required = page.getByText("At least one participant is required");
+
+    await addFriend.fill("   ");
+    await expect(save).toBeHidden();
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(required).toBeVisible();
+    await expect(save).toBeHidden();
+    await page.getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(required).toBeHidden();
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await addFriend.fill("x".repeat(51));
+    await expect(required).toBeHidden();
+    await save.click();
+    await expect(page.getByText("Name must be less than 50 characters")).toBeVisible();
+    await expect(friend).toBeFocused();
+    await friend.fill("Morgan");
+    await save.click();
+    await expect(page.getByText("Participants saved!")).toBeVisible();
   });
 
   test("returns from user settings after saving", async ({ harness, page }) => {

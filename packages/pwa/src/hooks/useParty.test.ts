@@ -312,6 +312,107 @@ describe("getPartyHelpers", () => {
     expect(Object.keys(partyHandle.doc().participants).sort()).toEqual(["alice", "bob"]);
   });
 
+  test("rejects pasted names that collide with each other or an existing participant", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    const before = partyHandle.doc();
+
+    for (const added of [
+      [createParticipant("c", "Sam Lee"), createParticipant("d", " sám-LEE ")],
+      [createParticipant("c", "Carol"), createParticipant("d", " BOB ")],
+    ]) {
+      const issue = await helpers.updateParticipants({
+        added,
+        updated: { alice: { name: "Allie" } },
+      });
+
+      expect(issue).toMatchObject({ code: "duplicate-name" });
+      expect(partyHandle.doc()).toEqual(before);
+    }
+  });
+
+  test("checks renamed participants against the final list, allowing a name swap", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+
+    expect(await helpers.updateParticipants({ updated: { bob: { name: "Alicé" } } })).toEqual({
+      code: "duplicate-name",
+      name: "Alicé",
+    });
+    expect(partyHandle.doc().participants.bob?.name).toBe("Bob");
+
+    await helpers.updateParticipants({
+      updated: { alice: { name: "Bob" }, bob: { name: "Alice" } },
+    });
+    expect(partyHandle.doc().participants).toMatchObject({
+      alice: { name: "Bob" },
+      bob: { name: "Alice" },
+    });
+  });
+
+  test("allows unrelated edits to legacy namesakes but requires a distinct name on restore", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    partyHandle.change((doc) => {
+      doc.participants.bob!.name = "Alice";
+    });
+
+    await helpers.updateParticipants({ added: [createParticipant("carol", "Carol")] });
+    expect(partyHandle.doc().participants.carol?.name).toBe("Carol");
+    await helpers.updateParticipants({ updated: { bob: { isArchived: true } } });
+
+    expect(
+      await helpers.updateParticipants({ updated: { bob: { isArchived: false } } }),
+    ).toMatchObject({
+      code: "duplicate-name",
+    });
+    expect(partyHandle.doc().participants.bob?.isArchived).toBe(true);
+
+    await helpers.updateParticipants({ updated: { bob: { name: "Alice B", isArchived: false } } });
+    expect(partyHandle.doc().participants.bob).toEqual({ id: "bob", name: "Alice B" });
+  });
+
+  test("uses synced names and archives before applying any pending edits", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+    const peer = new Repo({ network: [] });
+    onTestFinished(() => peer.shutdown());
+    const other = peer.clone(partyHandle);
+    const archiveAlice = { updated: { alice: { isArchived: true } } };
+
+    other.change((doc) => {
+      doc.participants.bob!.isArchived = true;
+      doc.participants.bob!.name = "Robert";
+    });
+    partyHandle.merge(other);
+    const synced = partyHandle.doc();
+
+    expect(await helpers.updateParticipants(archiveAlice)).toEqual({
+      code: "no-active-participants",
+    });
+    expect(
+      await helpers.updateParticipants({ added: [createParticipant("new", "Robert")] }),
+    ).toMatchObject({
+      code: "duplicate-name",
+    });
+    expect(partyHandle.doc()).toEqual(synced);
+
+    await helpers.updateParticipants({
+      ...archiveAlice,
+      added: [createParticipant("new", "Alex")],
+    });
+    expect(partyHandle.doc().participants.alice?.isArchived).toBe(true);
+    expect(partyHandle.doc().participants.new?.name).toBe("Alex");
+  });
+
   test("never brings back someone removed meanwhile when saving a rename of them", async () => {
     const { helpers, partyHandle } = createPartyHelpers();
 

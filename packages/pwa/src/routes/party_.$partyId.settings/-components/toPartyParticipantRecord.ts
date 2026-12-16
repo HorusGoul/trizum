@@ -8,13 +8,7 @@ export function toPartyParticipantRecord(
   const result: Party["participants"] = {};
 
   for (const participant of participants) {
-    const savedParticipant: PartyParticipant =
-      "__isNew" in participant
-        ? {
-            id: participant.id,
-            name: participant.name,
-          }
-        : { ...participant };
+    const savedParticipant = { ...participant };
 
     // Nested Automerge objects must be detached before writing the record back.
     if (savedParticipant.paymentMethods !== undefined) {
@@ -35,18 +29,17 @@ export function toPartyParticipantRecord(
  */
 export function getParticipantChanges(
   baseline: readonly PartyParticipant[],
-  participants: PartyParticipantsFormValues["participants"],
+  { participants, friends }: PartyParticipantsFormValues,
 ): Required<PartyParticipantsUpdate> {
   const baselineById = new Map(baseline.map((participant) => [participant.id, participant]));
-  const added: PartyParticipant[] = [];
+
+  const added = friends
+    .map(({ id, name }) => ({ id, name: name.trim() }))
+    .filter(({ name }) => name.length > 0);
+
   const updated: Record<PartyParticipant["id"], PartyParticipantChange> = {};
 
   for (const participant of participants) {
-    if ("__isNew" in participant) {
-      added.push({ id: participant.id, name: participant.name });
-      continue;
-    }
-
     const original = baselineById.get(participant.id);
 
     // Not a row the form started from, so there is nothing to compare it with.
