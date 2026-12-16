@@ -58,10 +58,12 @@ test.describe("party sharing", () => {
     await expect
       .poll(() => page.evaluate(() => sessionStorage.getItem("copied")))
       .toContain(`/party/${partyId}?lang=`);
+    await expect(sheet.getByRole("status")).toHaveText("Party link copied to clipboard!");
     await page.goBack();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(partyUrl);
-    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Menu", exact: true }).tap({ force: true });
+    await expect(page.getByRole("menuitem", { name: "Share party" })).toBeVisible();
   });
 
   test("native sharing and copying use the same party invite", async ({ harness, page }) => {
@@ -79,7 +81,7 @@ test.describe("party sharing", () => {
       memberParticipantId: defaultParticipants.alex.id,
     });
 
-    await harness.gotoParty(partyId);
+    await harness.gotoParty(partyId, "balances");
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await page.getByRole("menuitem", { name: "Share party" }).click();
 
@@ -93,12 +95,16 @@ test.describe("party sharing", () => {
     await expect
       .poll(() => page.evaluate(() => sessionStorage.getItem("shared")))
       .toContain(`/party/${partyId}?lang=`);
-    await expect(page.getByText("Party shared!")).toBeVisible();
+    await expect(sheet.getByRole("status")).toHaveText("Party shared!");
     // Hit the center immediately, without waiting for an overlay to disappear.
     await copy.tap({ force: true });
 
     const shared = await page.evaluate(() => sessionStorage.getItem("shared"));
     await expect.poll(() => page.evaluate(() => sessionStorage.getItem("copied"))).toBe(shared);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await page.getByRole("button", { name: "Menu", exact: true }).tap({ force: true });
+    await expect(page.getByRole("menuitem", { name: "Share party" })).toBeVisible();
   });
 });
 

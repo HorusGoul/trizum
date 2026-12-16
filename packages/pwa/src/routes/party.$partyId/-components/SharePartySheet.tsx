@@ -12,7 +12,6 @@ import {
   ModalSheetSection,
 } from "@trizum/ui/ModalSheet";
 import { useEffect, useId, useState } from "react";
-import { toast } from "sonner";
 import { Share } from "@capacitor/share";
 import { getAppLink } from "#src/lib/link.ts";
 import { getSupportedLocale, type SupportedLocale } from "#src/lib/locales.js";
@@ -45,13 +44,23 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
   const { i18n } = useLingui();
   const shareUrl = getPartyShareUrl(partyId, getSupportedLocale(i18n.locale));
   const [canShare, setCanShare] = useState(false);
+  const [confirmation, setConfirmation] = useState<"share" | "copy">();
+  const accessNoticeId = useId();
+
   useEffect(() => {
     void Share.canShare().then(
       ({ value }) => setCanShare(value),
       () => setCanShare(false),
     );
   }, []);
-  const accessNoticeId = useId();
+
+  useEffect(() => {
+    if (!confirmation) return;
+
+    const timer = setTimeout(() => setConfirmation(undefined), 2000);
+
+    return () => clearTimeout(timer);
+  }, [confirmation]);
 
   async function onShareParty() {
     trackEvent("party_share_requested");
@@ -60,14 +69,14 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
       url: shareUrl,
     });
 
-    toast.success(t`Party shared!`, { position: "top-center" });
+    setConfirmation("share");
   }
 
   async function onCopyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       trackEvent("party_link_copied");
-      toast.success(t`Party link copied to clipboard!`, { position: "top-center" });
+      setConfirmation("copy");
     } catch {
       prompt(t`Failed to copy party link to clipboard, please copy it manually`, shareUrl);
     }
@@ -120,7 +129,10 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
             className="font-medium"
             onPress={() => void onShareParty()}
           >
-            <Icon icon="lucide.share" className="mr-2 size-5" />
+            <Icon
+              icon={confirmation === "share" ? "lucide.check" : "lucide.share"}
+              className="mr-2 size-5"
+            />
             <Trans>Share party</Trans>
           </Button>
         )}
@@ -131,9 +143,16 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
           className="font-medium"
           onPress={() => void onCopyLink()}
         >
-          <Icon icon="lucide.copy" className="mr-2 size-5" />
+          <Icon
+            icon={confirmation === "copy" ? "lucide.check" : "lucide.copy"}
+            className="mr-2 size-5"
+          />
           <Trans>Copy party link</Trans>
         </Button>
+        <output className="sr-only">
+          {confirmation === "share" && <Trans>Party shared!</Trans>}
+          {confirmation === "copy" && <Trans>Party link copied to clipboard!</Trans>}
+        </output>
       </div>
     </ModalSheetSection>
   );
