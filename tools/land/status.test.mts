@@ -275,6 +275,59 @@ void test("incomplete reads after a push cannot revive an earlier request", () =
   }
 });
 
+for (const missingCommand of [false, true]) {
+  for (const readPending of [false, true]) {
+    const history = missingCommand ? "report alone" : "command and report";
+    const order = readPending ? "separate reads" : "one read";
+
+    void test(`an ignored retry cannot revive stale evidence (${history}, ${order})`, () => {
+      const { command, report, queued } = queueExamples();
+      const previous = inspectLanding({ ...input, pr: queued }).queue.receipt;
+      const pushed = { ...queued, headSha: "def5678" };
+      const target = { ...requested, headSha: pushed.headSha, goal: "queue" } as const;
+      const newReview = inspectLanding({ requested: target, pr: pushed }).reviewKey;
+      assert.ok(newReview);
+
+      const partial = { ...pushed, conversation: { ...pushed.conversation, truncated: true } };
+      const stale = inspectLanding({ ...input, previous, pr: partial }).queue.receipt;
+      const retry = { ...command, id: "7", createdAt: "2026-12-10T00:02:00Z" };
+
+      const ignored = {
+        ...report,
+        id: "8",
+        createdAt: "2026-12-10T00:03:00Z",
+        body: "Command `queue` ignored because it is already running from a previous command.",
+      };
+
+      const comments = missingCommand ? [summary, report] : [summary, command, report];
+
+      const read = (receipt: typeof stale, ...events: typeof comments) =>
+        inspectLanding({
+          requested: target,
+          reviewed: newReview,
+          previous: receipt,
+          pr: {
+            ...pushed,
+            conversation: { ...pushed.conversation, comments: [...comments, ...events] },
+          },
+        });
+
+      assert.equal(read(stale).next, "reconcile-snapshot");
+      const before = readPending ? read(stale, retry).queue.receipt : stale;
+      const result = read(before, retry, ignored);
+      assert.equal(result.next, "reconcile-snapshot");
+      assert.equal(read(result.queue.receipt, retry, ignored).next, "reconcile-snapshot");
+
+      const accepted = { ...report, id: "9", createdAt: "2026-12-10T00:03:00Z" };
+      assert.equal(read(before, retry, accepted).next, "queued");
+
+      const replacement = { ...command, id: "10", createdAt: "2026-12-10T00:04:00Z" };
+      const fresh = { ...report, id: "11", createdAt: "2026-12-10T00:05:00Z" };
+      assert.equal(read(result.queue.receipt, retry, ignored, replacement, fresh).next, "queued");
+    });
+  }
+}
+
 void test("a pending request, queue handoff, GitHub merge and requested release are distinct", () => {
   const { command, report, pending, queued } = queueExamples();
   assert.equal(inspectLanding({ ...input, pr: pending }).next, "await-queue-confirmation");

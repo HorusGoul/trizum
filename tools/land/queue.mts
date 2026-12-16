@@ -34,6 +34,8 @@ type Receipt = {
   headSha: string | null;
   request: string | null;
   requestCreatedAt?: string;
+  report?: string;
+  invalidated?: string[];
   state: "unknown" | "none" | "pending" | "queued" | "failed" | "cancelled" | "merged" | "closed";
   revalidationRequested?: boolean;
   evidence?: string;
@@ -180,7 +182,12 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
     if (!newer) return { ...base, state: "unknown" };
   }
 
-  const current = { ...base, request: request.id, requestCreatedAt: request.createdAt };
+  const current = {
+    ...base,
+    request: request.id,
+    requestCreatedAt: request.createdAt,
+    report: last.body.trim() === command ? undefined : last.id,
+  };
 
   if (last.body.trim() === command) return { ...current, state: "pending" };
 
@@ -231,9 +238,29 @@ export function inspectQueue(pr: Snapshot, previous?: Receipt) {
 
   const changed = headChanged || requestChanged;
 
-  // A push and Mergify's cancellation can wake the host separately.
-  if (sameRequest && !headChanged && previous.revalidationRequested)
-    receipt.revalidationRequested = true;
+  // An ignored retry can temporarily hide the old command. Its report can
+  // also become the request ID if the original command disappears.
+  if (samePR && pr.state === "open") {
+    if (sameRequest) receipt.report ??= previous.report;
+    const invalidated = new Set(previous.invalidated);
+
+    if (headChanged || previous.revalidationRequested) {
+      if (previous.request) invalidated.add(previous.request);
+
+      if (previous.report) invalidated.add(previous.report);
+    }
+
+    if (invalidated.size) receipt.invalidated = [...invalidated];
+
+    if (
+      !headChanged &&
+      ((receipt.request && invalidated.has(receipt.request)) ||
+        (receipt.report && invalidated.has(receipt.report)))
+    ) {
+      receipt.revalidationRequested = true;
+    }
+  }
+
   let next: string | undefined;
 
   if (changed && pr.state === "open") {
