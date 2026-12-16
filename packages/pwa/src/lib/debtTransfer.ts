@@ -1,4 +1,4 @@
-import { normalizeParticipantName } from "#src/lib/participantNames.ts";
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
 import type { Expense } from "#src/models/expense.ts";
 import type { PartyParticipant } from "#src/models/party.ts";
 

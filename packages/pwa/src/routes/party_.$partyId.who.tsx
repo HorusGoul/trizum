@@ -1,7 +1,5 @@
-import {
-  getDuplicateParticipantNumbers,
-  normalizeParticipantName,
-} from "#src/lib/participantNames.ts";
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
@@ -95,6 +93,31 @@ function useParticipantSearch(participants: PartyParticipant[]) {
     : participants;
 
   return { query, setQuery, showSearch, visible };
+}
+
+function ParticipantSearch({
+  value,
+  onChange,
+  isDisabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  isDisabled?: boolean;
+}) {
+  const { t } = useLingui();
+  const label = t`Search participants`;
+
+  return (
+    <AppTextField
+      type="search"
+      aria-label={label}
+      placeholder={label}
+      value={value}
+      onChange={onChange}
+      isDisabled={isDisabled}
+      className="[&_input]:text-base"
+    />
+  );
 }
 
 function Who() {
@@ -464,8 +487,8 @@ function Who() {
         </form.Subscribe>
       </div>
 
-      <div className="pb-safe-offset-6 container flex flex-1 flex-col gap-6 px-4">
-        <div className="flex flex-col gap-2 px-1 pt-2">
+      <div className="pb-safe-offset-6 container flex flex-1 flex-col gap-2 px-4">
+        <div className="mb-4 flex flex-col gap-2 px-1 pt-2">
           <h1
             id={headingId}
             className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50"
@@ -482,13 +505,7 @@ function Who() {
         </div>
 
         {showSearch ? (
-          <AppTextField
-            label={t`Search participants`}
-            value={query}
-            onChange={setQuery}
-            isDisabled={isLocked}
-            className="[&_input]:text-base"
-          />
+          <ParticipantSearch value={query} onChange={setQuery} isDisabled={isLocked} />
         ) : null}
 
         <form
@@ -535,7 +552,7 @@ function Who() {
           ) : null}
         </form>
 
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-3 pt-4">
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
@@ -828,8 +845,8 @@ function PerspectiveSwitcher({
       <div className="mt-safe container flex h-16 items-center px-2">
         <BackButton />
       </div>
-      <div className="container flex flex-1 flex-col gap-5 px-4">
-        <div className="flex flex-col gap-2 px-1 pt-2">
+      <div className="container flex flex-1 flex-col gap-2 px-4">
+        <div className="mb-3 flex flex-col gap-2 px-1 pt-2">
           <h1 id={headingId} className="text-3xl font-bold tracking-tight">
             <Trans>Switch perspective</Trans>
           </h1>
@@ -839,14 +856,7 @@ function PerspectiveSwitcher({
             </Trans>
           </p>
         </div>
-        {showSearch ? (
-          <AppTextField
-            label={t`Search participants`}
-            value={query}
-            onChange={setQuery}
-            className="[&_input]:text-base"
-          />
-        ) : null}
+        {showSearch ? <ParticipantSearch value={query} onChange={setQuery} /> : null}
         <RadioGroup
           aria-labelledby={headingId}
           value={selected.id}

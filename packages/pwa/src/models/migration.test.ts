@@ -223,7 +223,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
             currency: "EUR",
             memberships: [
               { RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } } },
-              { RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } } },
+              { RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } } },
             ],
             all_registry_entry: [
               {
@@ -248,7 +248,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
                     {
                       amount: { currency: "EUR", value: "-10.00" },
                       membership: {
-                        RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                        RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } },
                       },
                       type: "RATIO",
                       share_ratio: 1,
@@ -266,7 +266,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
                   date: "2026-01-02 12:00:00.000000",
                   type_transaction: "BALANCE",
                   membership_owned: {
-                    RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                    RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } },
                   },
                   allocations: [
                     {
@@ -312,6 +312,16 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
     const dinner = chunk.expenses.find((expense) => expense.name === "Dinner")!;
     const reimbursement = chunk.expenses.find((expense) => expense.name === "Reimbursement")!;
     const legacyTransfer = chunk.expenses.find((expense) => expense.name === "Legacy transfer")!;
+
+    expect(party.participants.TCM_1?.name).toBe("Alice");
+    expect(party.participants.TCM_2?.name).toBe("Alice (2)");
+    expect(dinner.paidBy).toEqual({ TCM_1: 2000 });
+    expect(dinner.shares).toEqual({
+      TCM_1: { type: "divide", value: 1 },
+      TCM_2: { type: "divide", value: 1 },
+    });
+    expect(reimbursement.paidBy).toEqual({ TCM_2: 1000 });
+    expect(reimbursement.shares).toEqual({ TCM_1: { type: "exact", value: 1000 } });
 
     expect(dinner.isTransfer).toBe(false);
     expect(Object.hasOwn(dinner, "transferKind")).toBe(false);

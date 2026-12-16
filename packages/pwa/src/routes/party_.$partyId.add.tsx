@@ -1,5 +1,6 @@
 import { partyParent } from "#src/lib/routeParents.ts";
-import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
+import { loadDuplicateExpense } from "#src/lib/duplicateExpense.ts";
+import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
 import {
   expenseEditorSearchSchema,
   optionalNonemptySearchTextSchema,
@@ -7,13 +8,9 @@ import {
 import { getFailureMessage } from "#src/lib/failureMessage.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
+import { createFileRoute, redirect, useLocation, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-
-import { type Expense } from "#src/models/expense.js";
-import { convertToUnits } from "#src/lib/expenses.js";
 import { getLogger } from "#src/lib/log.ts";
-
 import { toast } from "sonner";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.js";
@@ -31,6 +28,7 @@ interface AddExpenseSearchParams {
   calculator?: string;
   media?: number;
   template?: string;
+  duplicate?: string;
 }
 
 const logger = getLogger("routes", "AddExpense");
@@ -42,13 +40,32 @@ export const Route = createFileRoute("/party_/$partyId/add")({
 
   validateSearch: (search): AddExpenseSearchParams => {
     return expenseEditorSearchSchema
-      .extend({ template: optionalNonemptySearchTextSchema })
+      .extend({
+        template: optionalNonemptySearchTextSchema,
+        duplicate: optionalNonemptySearchTextSchema,
+      })
       .parse(search);
   },
 
-  loaderDeps: ({ search }) => ({ template: search.template }),
+  loaderDeps: ({ search }) => ({ template: search.template, duplicate: search.duplicate }),
   async loader({ context, params, location, deps }) {
     const { party } = await guardParticipatingInParty(params.partyId, context, location);
+
+    if (deps.duplicate) {
+      const duplicate = await loadDuplicateExpense(context.repo, party, deps.duplicate);
+
+      if (!duplicate) {
+        throw redirect({
+          to: "/party/$partyId",
+          params,
+          search: { tab: "expenses" },
+          replace: true,
+        });
+      }
+
+      return { duplicate };
+    }
+
     const template = deps.template ? party.expenseTemplates?.[deps.template] : undefined;
 
     const exchangeRates =
@@ -65,7 +82,7 @@ export const Route = createFileRoute("/party_/$partyId/add")({
 function AddExpense() {
   const { party, partyId, addExpenseToParty } = useCurrentParty();
   const search = Route.useSearch();
-  const { exchangeRates } = Route.useLoaderData();
+  const { exchangeRates, duplicate } = Route.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
   const router = useRouter();
   const currentLocation = useLocation();
@@ -102,47 +119,35 @@ function AddExpense() {
     history: router.history,
   });
 
-  // Track photos for gallery - updates when form changes
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [initialExpense] = useState(() => {
+    if (duplicate) return { defaultValues: duplicate, source: "duplicate" };
 
-  // Custom-only affects the picker; direct add URLs intentionally fall back to Blank.
-  const [initialExpense] = useState(() => ({
-    defaultValues: resolveExpenseTemplateValues({
-      currentParticipantId: participant.id,
-      now: new Date(),
-      party,
-      templateId: search.template,
-      exchangeRates,
-    }),
-    isPrefilled: Boolean(search.template && party.expenseTemplates?.[search.template]),
-  }));
+    // Custom-only affects the picker; direct add URLs intentionally fall back to Blank.
+    return {
+      defaultValues: resolveExpenseTemplateValues({
+        currentParticipantId: participant.id,
+        now: new Date(),
+        party,
+        templateId: search.template,
+        exchangeRates,
+      }),
+      source: search.template && party.expenseTemplates?.[search.template] ? "template" : "blank",
+    };
+  });
+
+  const [photos, setPhotos] = useState<string[]>(initialExpense.defaultValues.photos);
 
   async function onCreateExpense(values: ExpenseEditorFormValues) {
     try {
-      // Create shares based on the form values
-      const shares: Expense["shares"] = {};
-
-      // Use the shares directly from the form
-      Object.entries(values.shares).forEach(([participantId, share]) => {
-        shares[participantId] = share;
-      });
-
       toast.loading(t`Adding expense...`, {
         id: "add-expense",
       });
 
-      const expense = await addExpenseToParty({
-        name: values.name,
-        paidAt: values.paidAt,
-        paidBy: { [values.paidBy]: convertToUnits(values.amount) },
-        ...getExpenseConversionFields(values),
-        shares,
-        photos: values.photos,
-      });
+      const expense = await addExpenseToParty(createExpenseFromEditorValues(values));
 
       trackEvent("expense_created");
 
-      if (initialExpense.isPrefilled) trackEvent("expense_template_used");
+      if (initialExpense.source === "template") trackEvent("expense_template_used");
       await navigate({
         to: "/party/$partyId/expense/$expenseId",
         replace: true,
@@ -169,7 +174,7 @@ function AddExpense() {
     <>
       <ExpenseEditor
         mode="create"
-        isPrefilled={initialExpense.isPrefilled}
+        isPrefilled={initialExpense.source !== "blank"}
         title={t`New expense`}
         onSubmit={onCreateExpense}
         onChange={(_prev, current) => setPhotos(current.photos)}

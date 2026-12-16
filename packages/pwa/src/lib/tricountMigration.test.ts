@@ -28,6 +28,66 @@ beforeEach(() => {
 });
 
 describe("parseTricountData", () => {
+  test("numbers repeated names by membership ID regardless of response order", () => {
+    const memberships = [
+      createMembership(3, "Alex"),
+      createMembership(1, "Alex"),
+      createMembership(2, "Alex"),
+    ];
+
+    const expected = {
+      TCM_1: { id: "TCM_1", name: "Alex" },
+      TCM_2: { id: "TCM_2", name: "Alex (2)" },
+      TCM_3: { id: "TCM_3", name: "Alex (3)" },
+    };
+
+    for (const order of [memberships, memberships.slice().reverse()]) {
+      const data = createTricountResponse({ memberships: order, entries: [] });
+
+      expect(parseTricountData(data).party.participants).toStrictEqual(expected);
+    }
+  });
+
+  test("reserves existing names and matches ID-less transactions by the original alias", () => {
+    const data = createTricountResponse({
+      memberships: [
+        createMembership(1, "José"),
+        createMembership(2, "  JOSE  "),
+        createMembership(3, "Jose (2)"),
+      ],
+      entries: [
+        createEntry({
+          id: 1,
+          amount: "12.00",
+          description: "Lunch",
+          paidBy: "  JOSE  ",
+          allocations: [createAmountAllocation("Jose (2)", "12.00")],
+        }),
+      ],
+    });
+
+    expect(getBalancesByParticipantName(data)).toStrictEqual({
+      José: 0,
+      "JOSE (3)": 1200,
+      "Jose (2)": -1200,
+    });
+  });
+
+  test("fits the suffix into the participant name limit without splitting an emoji", () => {
+    const prefix = "A".repeat(45);
+    const name = `${prefix}🌙Sam`;
+
+    const data = createTricountResponse({
+      memberships: [createMembership(1, name), createMembership(2, name)],
+      entries: [],
+    });
+
+    expect(parseTricountData(data).party.participants).toStrictEqual({
+      TCM_1: { id: "TCM_1", name },
+      TCM_2: { id: "TCM_2", name: `${prefix} (2)` },
+    });
+  });
+
   test.each(["0.9", undefined])(
     "preserves foreign-currency metadata with rate %s without converting totals or exact shares again",
     (rate) => {

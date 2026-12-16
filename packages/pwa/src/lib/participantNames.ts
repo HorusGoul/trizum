@@ -1,14 +1,5 @@
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
 import type { PartyParticipant } from "#src/models/party.ts";
-
-export function normalizeParticipantName(name: string) {
-  return name
-    .trim()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/['’.-]+/g, " ")
-    .replace(/\s+/g, " ");
-}
 
 /** Number namesakes in the full list so filtering never changes their labels. */
 export function getDuplicateParticipantNumbers(participants: PartyParticipant[]) {

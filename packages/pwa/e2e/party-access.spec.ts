@@ -76,3 +76,42 @@ test("Back dismisses Leave before navigating away from the party", async ({ harn
   await page.goBack();
   await expect(page).toHaveURL(homeUrl);
 });
+
+test("participant search has a compact accessible label and stays close to the list", async ({
+  harness,
+  page,
+}) => {
+  const fixture = createPartyFixture();
+
+  const { joinCode } = await harness.seedJoinableParty({
+    ...fixture,
+    party: {
+      ...fixture.party,
+      participants: {
+        ...fixture.party.participants,
+        drew: { id: "drew", name: "Drew" },
+        ellis: { id: "ellis", name: "Ellis" },
+        fran: { id: "fran", name: "Fran" },
+        grace: { id: "grace", name: "Grace" },
+      },
+    },
+  });
+
+  await harness.navigate("/join");
+  await page.getByLabel("Link or code").fill(joinCode);
+  await page.getByRole("button", { name: "Join" }).click();
+  const search = page.getByRole("searchbox", { name: "Search participants" });
+  await expect(search).toHaveAttribute("placeholder", "Search participants");
+  await expect(page.getByText("Search participants", { exact: true })).toHaveCount(0);
+
+  const searchBox = await search.boundingBox();
+  const listBox = await page.getByRole("radiogroup").boundingBox();
+
+  if (!searchBox || !listBox) throw new Error("Missing participant search or list");
+  const gap = listBox.y - searchBox.y - searchBox.height;
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThanOrEqual(10);
+  await search.fill("grace");
+  await expect(page.getByRole("radio")).toHaveCount(1);
+  await expect(page.getByRole("radio", { name: "Grace" })).toBeVisible();
+});

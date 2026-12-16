@@ -89,9 +89,8 @@ preview when testing the integration. See [`api/routes/spycat.ts`](../api/routes
 [`@cf/google/gemma-4-26b-a4b-it`](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
 vision model, high-detail image input, and strict JSON schema output. The extractor
 reads Gemma's chat-completion response and rejects truncated or refused output.
-The expense editor requests suggestions without item transcription; full receipt
-extraction remains the endpoint default. Both paths verify their proposed fields
-with Clef. See the [receipt API contract](./api.md#receipt-extraction).
+Both modes use one Gemma call. The expense editor skips item transcription.
+Full extraction includes item lines by default. See the [receipt API contract](./api.md#receipt-extraction).
 Thinking is disabled for direct extraction within the request timeout, and
 `store: false` disables optional output storage for distillation or evaluations.
 `wrangler.jsonc` supplies the binding; no
@@ -101,18 +100,15 @@ account. Automated tests inject the provider and never send real receipts to AI.
 
 `IMAGES` prepares the analysis copy from private bytes through the
 [Images binding](https://developers.cloudflare.com/images/optimization/binding/).
-The Worker accepts an 8 MiB decoded upload, then supplies the same JPEG to Gemma
-and Clef, capped at 3072 pixels per side and 4 MiB. One smaller encoding is allowed
+The Worker accepts an 8 MiB decoded upload, then prepares a JPEG for analysis
+capped at 3072 pixels per side and 4 MiB. One smaller encoding is allowed
 if needed. The attachment in Automerge is unchanged. This uses transformations,
 not hosted Images uploads or public image URLs. Image preparation happens only
 after authorization and the existing rate limit. Missing or failed bindings keep
 analysis silent through the existing sanitized error path.
 
-`AI` also runs [`@cf/cloudflare/clef`](https://developers.cloudflare.com/workers-ai/models/clef/)
-to verify extracted values against the prepared photo. Clef has an eight-second
-timeout after the 45-second extraction pass. See the [receipt API contract](./api.md#receipt-extraction)
-for per-field filtering and currency evidence rules. Native local Images tests
-exercise the codec offline with synthetic images; model calls remain injected.
+Native local Images tests exercise the codec offline with synthetic images.
+Tests inject all model responses.
 
 Local Vite development and preview servers disable remote binding connections
 by default so local runs, browser tests, and visual checks can boot without

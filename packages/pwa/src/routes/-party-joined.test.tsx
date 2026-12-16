@@ -333,15 +333,17 @@ it("filters more than six active names before joining and keeps the selected nam
       doc.participants.g = { id: "g", name: "Grace", isArchived: true };
     });
   });
-  expect(container.textContent).not.toContain("Search participants");
+  expect(container.querySelector('input[type="search"]')).toBeNull();
   await act(async () => {
     party.change((doc) => {
       doc.participants.g!.isArchived = false;
     });
   });
 
-  expect(container.textContent).toContain("Search participants");
-  const search = container.querySelector<HTMLInputElement>('input:not([type="radio"])')!;
+  expect(container.textContent).not.toContain("Search participants");
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  expect(search.placeholder).toBe("Search participants");
+  expect(search.getAttribute("aria-label")).toBe("Search participants");
   expect(search.form).toBeNull();
   await typeName(search, "  RaC  ");
   expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(1);
@@ -383,7 +385,11 @@ it("offers search in large parties and clears the local filter on a confirmed sw
       for (const id of ["C", "D", "E", "F", "G"]) doc.participants[id] = { id, name: id };
     });
   });
-  await typeName(container.querySelector<HTMLInputElement>('input:not([type="radio"])')!, "bob");
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  expect(search.placeholder).toBe("Search participants");
+  expect(search.getAttribute("aria-label")).toBe("Search participants");
+  expect(container.textContent).not.toContain("Search participants");
+  await typeName(search, "bob");
   expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(1);
   await select("Bob");
   await press("View as Bob (read-only)");

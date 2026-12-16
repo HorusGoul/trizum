@@ -8,9 +8,11 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 import {
+  calculateBalancesByParticipant,
   calculateExpenseHash,
   createSettlementExpense,
   decodeExpenseId,
+  simplifyBalanceTransactions,
   type Expense,
 } from "#src/models/expense.ts";
 import type { Party, PartyExpenseChunk, PartyParticipant } from "#src/models/party.ts";
@@ -40,6 +42,8 @@ import { getReceiptDraftValues, getReceiptSuggestions } from "#src/lib/receiptSu
 import type { Receipt } from "#src/lib/api/receiptContract.ts";
 import { convertToUnits } from "#src/lib/expenses.ts";
 import { getExpenseConversionFields } from "#src/lib/currencyConversion.ts";
+import { getDuplicateExpenseLink, loadDuplicateExpense } from "#src/lib/duplicateExpense.ts";
+import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
 
 const appWorkerMock = vi.hoisted(() => ({
   recalculateBalances: vi.fn<(partyId: Party["id"]) => Promise<boolean>>(),
@@ -53,6 +57,101 @@ describe("getPartyHelpers", () => {
   beforeEach(() => {
     appWorkerMock.recalculateBalances.mockReset();
     getPartyHelpers = createPartyHelperFactory(appWorkerMock);
+  });
+
+  test.each(["plain", "foreign"] as const)(
+    "duplicates a saved %s expense independently of its live draft",
+    async (kind) => {
+      const { helpers, partyHandle, repo } = createPartyHelpers();
+      appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+      try {
+        const input = createExpenseInput();
+
+        if (kind === "foreign") {
+          input.originalAmount = { amount: 1250, currency: "USD" };
+          input.exchangeRate = 0.8;
+          input.shares = {
+            alice: { type: "exact", value: 400, originalAmount: 500 },
+            bob: { type: "divide", value: 2, originalAmount: 750 },
+          };
+          input.photos = [repo.create({}).documentId];
+        }
+
+        const source = await helpers.addExpenseToParty(input);
+        const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(source.id).chunkId);
+        const saved = getExpenseEditValues(chunk.doc().expenses[0]);
+        applyExpenseEditDraftChange(
+          chunk,
+          source.id,
+          saved,
+          { ...saved, name: "Unsaved" },
+          new Date(),
+          "bob",
+        );
+        const original = chunk.doc().expenses[0];
+        const before = Date.now();
+        const defaults = await loadDuplicateExpense(repo, partyHandle.doc(), source.id);
+        expect(defaults).toBeDefined();
+
+        if (!defaults) throw new Error("Missing duplicate");
+        expect(defaults.name).toBe(input.name);
+        expect(defaults.paidAt.getTime()).toBeGreaterThanOrEqual(before);
+        const form = new FormApi({ defaultValues: getExpenseEditorDraftValues(defaults) });
+        const unmount = form.mount();
+
+        try {
+          form.setFieldValue("name", "Another lunch");
+          const values = getExpenseEditorStoredValues(form.state.values, defaults);
+          const copy = await helpers.addExpenseToParty(createExpenseFromEditorValues(values));
+          const persisted = chunk.doc().expenses.find((expense) => expense.id === copy.id)!;
+          expect(copy.id).not.toBe(source.id);
+          expect(persisted).toEqual({
+            ...input,
+            id: copy.id,
+            __hash: calculateExpenseHash(persisted),
+            name: "Another lunch",
+            paidAt: defaults.paidAt,
+          });
+          expect(chunk.doc().expenses.find((expense) => expense.id === source.id)).toEqual(
+            original,
+          );
+          expect(original.__editCopy?.name).toBe("Unsaved");
+        } finally {
+          unmount();
+        }
+      } finally {
+        await repo.shutdown();
+      }
+    },
+  );
+
+  test("does not duplicate missing expenses, debt transfers or multiple payers as single-payer expenses", async () => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const transfer = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        isTransfer: true,
+      });
+
+      const shared = await helpers.addExpenseToParty({
+        ...createExpenseInput(),
+        paidBy: { alice: 500, bob: 500 },
+      });
+
+      const party = partyHandle.doc();
+
+      for (const expense of [transfer, shared]) {
+        expect(getDuplicateExpenseLink(party.id, expense)).toBeUndefined();
+        expect(await loadDuplicateExpense(repo, party, expense.id)).toBeUndefined();
+      }
+
+      expect(await loadDuplicateExpense(repo, party, "missing")).toBeUndefined();
+    } finally {
+      await repo.shutdown();
+    }
   });
 
   test("schedules balance recalculation after expense mutations", async () => {
@@ -743,6 +842,56 @@ describe("getPartyHelpers", () => {
       }
     },
   );
+
+  test("a partial repayment leaves only the unpaid cent to settle in Automerge", async () => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    appWorkerMock.recalculateBalances.mockResolvedValue(true);
+
+    try {
+      const lunch = await helpers.addExpenseToParty(createExpenseInput());
+      const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(lunch.id).chunkId);
+
+      const suggestions = () =>
+        simplifyBalanceTransactions(
+          calculateBalancesByParticipant(chunk.doc().expenses, partyHandle.doc().participants),
+        );
+
+      const [suggestion] = suggestions();
+      expect(suggestion).toEqual({ fromId: "bob", toId: "alice", amount: -500 });
+
+      const partial = await helpers.addExpenseToParty(
+        createSettlementExpense({
+          ...suggestion,
+          name: "Partial payment to Alice",
+          paidAt: new Date(),
+          amount: convertToUnits(4.99),
+        }),
+      );
+
+      const saved = chunk.doc().expenses.find((expense) => expense.id === partial.id);
+      expect(saved).toMatchObject({
+        paidBy: { bob: 499 },
+        shares: { alice: { type: "divide", value: 1 } },
+        isTransfer: true,
+        transferKind: "settlement",
+      });
+      expect(suggestions()).toEqual([{ fromId: "bob", toId: "alice", amount: -1 }]);
+
+      const [remainder] = suggestions();
+      await helpers.addExpenseToParty(
+        createSettlementExpense({
+          ...remainder,
+          name: "Paid debt to Alice",
+          paidAt: new Date(),
+          amount: Math.abs(remainder.amount),
+        }),
+      );
+      expect(suggestions()).toEqual([]);
+      expect(chunk.doc().expenses.find((expense) => expense.id === lunch.id)).toEqual(lunch);
+    } finally {
+      await repo.shutdown();
+    }
+  });
 
   test("persists settlement transferKind and preserves it through live edit copies and repeated saves", async () => {
     const { helpers, repo } = createPartyHelpers();
