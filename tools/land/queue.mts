@@ -44,6 +44,7 @@ type Receipt = {
 type Payload = {
   version: number;
   state: string;
+  queued_at?: string | null;
   dequeue_reason?: { code?: string; checks?: string[] };
 };
 
@@ -71,7 +72,25 @@ function report(body: string) {
   try {
     const payload: Payload = JSON.parse(match[1]);
 
-    if (payload.version === 1) return payload;
+    if (payload.version !== 1) return;
+
+    // Mergify can already be in the queue while waiting for a batch.
+    if (payload.state === "checking") {
+      const timestamp = payload.queued_at;
+
+      const iso =
+        /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+      if (!timestamp?.match(iso)) return;
+
+      // Date.parse normalizes impossible dates such as February 31.
+      const day = timestamp.slice(0, 10);
+
+      if (!Number.isFinite(Date.parse(timestamp)) || !new Date(day).toISOString().startsWith(day))
+        return;
+    }
+
+    return payload;
   } catch {
     // An unreadable report must keep the request on hold.
   }
@@ -207,6 +226,17 @@ function queueState(pr: Snapshot, previous?: Receipt): Receipt {
       state: "cancelled",
       evidence: last.body.includes("new commits were pushed") ? "New commits pushed" : last.id,
     };
+  }
+
+  if (
+    payload?.state === "checking" &&
+    !payload.dequeue_reason &&
+    payload.queued_at &&
+    (request === last || Date.parse(payload.queued_at) >= Date.parse(request.createdAt)) &&
+    checks.length > 0 &&
+    checks.every((check) => check.status === "pending" && !check.placeholder)
+  ) {
+    return { ...current, state: "queued" };
   }
 
   if (

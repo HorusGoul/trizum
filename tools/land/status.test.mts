@@ -221,6 +221,72 @@ function queueExamples() {
   return { command, report, pending, queued };
 }
 
+void test("a checking report needs a queue entry timestamp and a pending Mergify check", () => {
+  const { command, report, queued } = queueExamples();
+  const queueCheck = { name: "Mergify Merge Queue", status: "pending" };
+
+  // Reduced from Mergify's waiting-for-batch report on #775.
+  const entry = {
+    version: 1,
+    state: "checking",
+    queued_at: "2026-12-16T19:44:56.632927+00:00",
+    step: "waiting_for_batch",
+  };
+
+  function snapshot(payload: { queued_at?: string | null; dequeue_reason?: { code: string } }) {
+    const body = `-*- Mergify Payload -*-\n${JSON.stringify(payload)}\n-*- Mergify Payload End -*-`;
+
+    const comments = [
+      summary,
+      { ...command, createdAt: "2026-12-16T19:44:55Z" },
+      { ...report, body, createdAt: "2026-12-16T19:44:57Z" },
+    ];
+
+    return {
+      ...queued,
+      checks: { ...pr.checks, pending: 1 },
+      checkRuns: [check, queueCheck],
+      conversation: { ...pr.conversation, comments },
+    };
+  }
+
+  const active = snapshot(entry);
+  const result = inspectLanding({ ...input, pr: active });
+  assert.equal(result.next, "await-merge");
+  assert.equal(
+    inspectLanding({ ...input, requested: { ...requested, goal: "queue" }, pr: active }).next,
+    "queued",
+  );
+
+  for (const ambiguous of [
+    snapshot({ ...entry, queued_at: undefined }),
+    snapshot({ ...entry, queued_at: null }),
+    snapshot({ ...entry, queued_at: "invalid" }),
+    snapshot({ ...entry, queued_at: "2027-02-31T12:00:00Z" }),
+    snapshot({ ...entry, queued_at: "2026-12-09T12:00:00Z" }),
+    snapshot({ ...entry, dequeue_reason: { code: "CHECKS_FAILED" } }),
+    { ...active, checks: { ...active.checks, incomplete: true } },
+    { ...active, checkRuns: [check] },
+    { ...active, checkRuns: [check, { ...queueCheck, status: "neutral" }] },
+    { ...active, checkRuns: [check, { ...queueCheck, placeholder: true }] },
+    { ...active, checkRuns: [check, queueCheck, { ...queueCheck, status: "failure" }] },
+  ]) {
+    assert.equal(inspectLanding({ ...input, pr: ambiguous }).next, "reconcile-snapshot");
+  }
+
+  const pushed = { ...active, headSha: "def5678" };
+  const stale = inspectLanding({ ...input, pr: pushed, previous: result.queue.receipt });
+  assert.equal(stale.next, "revalidate-head");
+  assert.equal(
+    inspectLanding({
+      pr: pushed,
+      requested: { ...requested, headSha: pushed.headSha },
+      previous: stale.queue.receipt,
+    }).next,
+    "reconcile-snapshot",
+  );
+});
+
 void test("incomplete reads after a push cannot revive an earlier request", () => {
   const { command, pending, queued } = queueExamples();
 
