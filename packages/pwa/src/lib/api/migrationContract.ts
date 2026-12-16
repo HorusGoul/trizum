@@ -6,6 +6,7 @@ export const migrationParticipantSchema = z.object({
   avatarId: z.string().nullable().optional(),
   balancesSortedBy: z.enum(["name", "balance-ascending", "balance-descending"]).optional(),
   id: z.string(),
+  importedAlias: z.string().optional(),
   isArchived: z.boolean().optional(),
   name: z.string(),
   personalMode: z.boolean().optional(),

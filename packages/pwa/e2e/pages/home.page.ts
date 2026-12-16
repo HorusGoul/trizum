@@ -22,7 +22,8 @@ export class HomePage {
       name: /Open your groups on another device/,
     });
     this.joinPartyLink = page.getByRole("link", {
-      name: "Join with a code",
+      name: "Join a party",
+      exact: true,
     });
     this.migrateFromTricountLink = page.getByRole("link", {
       name: "Import from Tricount",
@@ -44,6 +45,9 @@ export class HomePage {
     await expect(this.createPartyLink).toBeVisible();
     await expect(this.cloudSyncLink).toBeVisible();
     await expect(this.joinPartyLink).toBeVisible();
+    const joinHint = "Use an invite link, QR code, or party code.";
+    await expect(this.page.getByText(joinHint)).toBeVisible();
+    await expect(this.joinPartyLink).toHaveAccessibleDescription(joinHint);
     await expect(this.migrateFromTricountLink).toBeVisible();
   }
 

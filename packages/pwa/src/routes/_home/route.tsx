@@ -207,7 +207,7 @@ function Home() {
                     <MenuItem href={{ to: "/join" }}>
                       <Icon icon="lucide.ampersand" width={20} height={20} className="mr-3" />
                       <span className="h-3.5 leading-none">
-                        <Trans>Join a Party</Trans>
+                        <Trans>Join a party</Trans>
                       </span>
                     </MenuItem>
                     <MenuItem href={{ to: "/new" }}>

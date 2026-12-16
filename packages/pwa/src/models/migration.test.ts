@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import type { PartyExpenseChunk } from "./party";
 import type { Party } from "./party";
 import { i18n } from "@lingui/core";
+import { getPartyHelpers } from "#src/hooks/useParty.ts";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { calculateExpenseHash } from "./expense";
 import { migrationDataSchema } from "../lib/api/migrationContract";
 import { parseTricountData, type TricountResponse } from "../lib/tricountMigration";
@@ -223,7 +225,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
             currency: "EUR",
             memberships: [
               { RegistryMembershipNonUser: { id: 1, alias: { display_name: "Alice" } } },
-              { RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } } },
+              { RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } } },
             ],
             all_registry_entry: [
               {
@@ -248,7 +250,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
                     {
                       amount: { currency: "EUR", value: "-10.00" },
                       membership: {
-                        RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                        RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } },
                       },
                       type: "RATIO",
                       share_ratio: 1,
@@ -266,7 +268,7 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
                   date: "2026-01-02 12:00:00.000000",
                   type_transaction: "BALANCE",
                   membership_owned: {
-                    RegistryMembershipNonUser: { id: 2, alias: { display_name: "Bob" } },
+                    RegistryMembershipNonUser: { id: 2, alias: { display_name: "Alice" } },
                   },
                   allocations: [
                     {
@@ -313,6 +315,16 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
     const reimbursement = chunk.expenses.find((expense) => expense.name === "Reimbursement")!;
     const legacyTransfer = chunk.expenses.find((expense) => expense.name === "Legacy transfer")!;
 
+    expect(party.participants.TCM_1?.name).toBe("Alice");
+    expect(party.participants.TCM_2?.name).toBe("Alice (2)");
+    expect(dinner.paidBy).toEqual({ TCM_1: 2000 });
+    expect(dinner.shares).toEqual({
+      TCM_1: { type: "divide", value: 1 },
+      TCM_2: { type: "divide", value: 1 },
+    });
+    expect(reimbursement.paidBy).toEqual({ TCM_2: 1000 });
+    expect(reimbursement.shares).toEqual({ TCM_1: { type: "exact", value: 1000 } });
+
     expect(dinner.isTransfer).toBe(false);
     expect(Object.hasOwn(dinner, "transferKind")).toBe(false);
     expect(dinner.__hash).toBe(calculateExpenseHash(dinner));
@@ -324,6 +336,21 @@ test("persists Tricount settlement transferKind and omits it on non-transfer or 
     expect(legacyTransfer.isTransfer).toBe(true);
     expect(Object.hasOwn(legacyTransfer, "transferKind")).toBe(false);
     expect(legacyTransfer.__hash).toBe(calculateExpenseHash(legacyTransfer));
+
+    const handle = await repo.find<Party>(partyId);
+    const helpers = getPartyHelpers(repo, handle, { skipTimeline: true });
+
+    const namesakes = () =>
+      getDuplicateParticipantNumbers(Object.values(handle.doc().participants));
+
+    expect(namesakes().size).toBe(2);
+    await helpers.updateParticipants({ updated: { TCM_2: { isArchived: true } } });
+    expect(namesakes().size).toBe(0);
+    await helpers.updateParticipants({ updated: { TCM_2: { isArchived: false } } });
+    expect(namesakes().size).toBe(2);
+    await helpers.updateParticipants({ updated: { TCM_2: { name: "Alice Smith" } } });
+    expect(handle.doc().participants.TCM_2?.importedAlias).toBeUndefined();
+    expect(namesakes().size).toBe(0);
   } finally {
     await repo.shutdown();
   }

@@ -1,4 +1,5 @@
 import { isCurrencyCode } from "./money";
+import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
 import { getLogger } from "#src/lib/log.js";
 import type { Expense } from "#src/models/expense.js";
 import type {
@@ -130,6 +131,7 @@ export function parseTricountData(data: TricountResponse): MigrationData {
   const participantIdByMembershipId = new Map<number, string>();
   const participantIdByName = new Map<string, string>();
   const memberships = registry.memberships.slice().sort(compareMembershipEntries);
+  const assignName = createParticipantNameAssigner(memberships);
 
   for (const membership of memberships) {
     const member = membership.RegistryMembershipNonUser;
@@ -137,11 +139,12 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     const participantId = createParticipantId(member.id);
     participants[participantId] = {
       id: participantId,
-      name: memberName,
+      ...assignName(memberName),
     };
 
     participantIdByMembershipId.set(member.id, participantId);
 
+    // References without an ID still use the original Tricount alias.
     if (!participantIdByName.has(memberName)) {
       participantIdByName.set(memberName, participantId);
     }
@@ -269,6 +272,51 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     party,
     expenses,
     photos,
+  };
+}
+
+function participantNameWithSuffix(name: string, suffix = "") {
+  // Leave room for the suffix without cutting a UTF-16 surrogate pair.
+  const prefix = name
+    .trim()
+    .slice(0, 50 - suffix.length)
+    .replace(/[\uD800-\uDBFF]$/u, "");
+
+  return prefix.trimEnd() + suffix;
+}
+
+function createParticipantNameAssigner(memberships: TricountRegistryMembership[]) {
+  // Reserve original names first so a later "Alex (2)" never has to be renamed.
+  const reserved = new Set(
+    memberships.map(({ RegistryMembershipNonUser: member }) =>
+      normalizeParticipantName(participantNameWithSuffix(member.alias.display_name)),
+    ),
+  );
+
+  const nextNumber = new Map<string, number>();
+
+  return (name: string) => {
+    const original = participantNameWithSuffix(name);
+    const key = normalizeParticipantName(original);
+    let number = nextNumber.get(key);
+
+    if (number === undefined) {
+      nextNumber.set(key, 2);
+
+      return { name: original };
+    }
+
+    let candidate = participantNameWithSuffix(original, ` (${number})`);
+
+    while (reserved.has(normalizeParticipantName(candidate))) {
+      number++;
+      candidate = participantNameWithSuffix(original, ` (${number})`);
+    }
+
+    reserved.add(normalizeParticipantName(candidate));
+    nextNumber.set(key, number + 1);
+
+    return { name: candidate, importedAlias: original };
   };
 }
 
