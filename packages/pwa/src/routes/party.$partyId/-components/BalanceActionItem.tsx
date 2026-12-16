@@ -26,6 +26,7 @@ export function BalanceActionItem({
   const from = party.participants[fromId];
   const to = party.participants[toId];
   const isFromMe = fromId === me.id;
+  const canSettle = isFromMe || toId === me.id;
   const navigate = useNavigate();
 
   return (
@@ -48,34 +49,14 @@ export function BalanceActionItem({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <Button
-          color="neutral"
-          className="px-4 font-semibold"
-          onPress={() =>
-            void navigate({
-              to: "/party/$partyId/pay",
-              params: {
-                partyId: party.id,
-              },
-              search: {
-                fromId,
-                toId,
-                amount: Math.abs(amount),
-              },
-            })
-          }
-        >
-          {isFromMe ? <Trans>Pay</Trans> : <Trans>Mark as paid</Trans>}
-        </Button>
-
-        {isFromMe && canTransferDebt ? (
+      {canSettle ? (
+        <div className="flex flex-col gap-1">
           <Button
-            color="transparent"
-            className="px-4 text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
+            color="neutral"
+            className="px-4 font-semibold"
             onPress={() =>
               void navigate({
-                to: "/party/$partyId/transfer-debt",
+                to: "/party/$partyId/pay",
                 params: {
                   partyId: party.id,
                 },
@@ -87,16 +68,38 @@ export function BalanceActionItem({
               })
             }
           >
-            <Icon
-              icon="lucide.corner-down-right"
-              width={16}
-              height={16}
-              className="mr-2 shrink-0"
-            />
-            <Trans>Transfer to another party</Trans>
+            {isFromMe ? <Trans>Pay</Trans> : <Trans>Mark as paid</Trans>}
           </Button>
-        ) : null}
-      </div>
+
+          {isFromMe && canTransferDebt ? (
+            <Button
+              color="transparent"
+              className="px-4 text-sm font-medium text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
+              onPress={() =>
+                void navigate({
+                  to: "/party/$partyId/transfer-debt",
+                  params: {
+                    partyId: party.id,
+                  },
+                  search: {
+                    fromId,
+                    toId,
+                    amount: Math.abs(amount),
+                  },
+                })
+              }
+            >
+              <Icon
+                icon="lucide.corner-down-right"
+                width={16}
+                height={16}
+                className="mr-2 shrink-0"
+              />
+              <Trans>Transfer to another party</Trans>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
