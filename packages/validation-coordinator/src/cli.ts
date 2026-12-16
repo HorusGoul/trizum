@@ -4,11 +4,11 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { constants } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
-import { openQueue } from "./coordinator.ts";
+import { openQueue, queuePath } from "./coordinator.ts";
 
 const [operation, command, ...args] = process.argv.slice(2);
 const signals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
-const grouped = process.platform !== "win32" && !process.stdin.isTTY;
+let grouped = false;
 let child: ChildProcess | undefined;
 let interrupted: NodeJS.Signals | undefined;
 
@@ -26,6 +26,9 @@ function forward(signal: NodeJS.Signals) {
 }
 
 function launch(token?: string) {
+  // Only a slot owner needs its own process group. Playwright must be able
+  // to tear down nested and bypassed builds together with its web server.
+  grouped = token !== undefined && process.platform !== "win32" && !process.stdin.isTTY;
   child = spawn(command!, args, {
     stdio: "inherit",
     detached: grouped,
@@ -113,4 +116,15 @@ async function main() {
   }
 }
 
-process.exitCode = await main();
+try {
+  process.exitCode = await main();
+} catch (error) {
+  if (!(error instanceof Error && "code" in error && error.code === "ERR_SQLITE_ERROR"))
+    throw error;
+
+  process.stderr.write(
+    `Validation queue ${queuePath()}: ${error.message}\n` +
+      "If Git metadata is read-only, run one task at a time with TRIZUM_VALIDATION_COORDINATOR_DISABLE=1.\n",
+  );
+  process.exitCode = 1;
+}
