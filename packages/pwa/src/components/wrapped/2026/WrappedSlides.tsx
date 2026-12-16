@@ -2351,24 +2351,30 @@ function SplitFlapUnit({
           </div>
         )}
 
-        {/* Shaded mechanical hinge crease: soft depth gradient + translucent center glint */}
-        <span
+        {/*
+          Keep the hinge crease + pins on one stable compositor layer in live mode so they
+          never promote/demote across 3D flap ticks inside the tilted board.
+        */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-3.5 -translate-y-1/2"
-          style={{
-            background: `linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.12) 34%, rgba(17,17,17,0.38) 46%, ${withAlpha(tileBg, 0.34)} 50%, rgba(17,17,17,0.28) 56%, rgba(17,17,17,0.09) 74%, rgba(17,17,17,0) 100%)`,
-          }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -left-[1px] z-[5] h-3 w-[4px] -translate-y-1/2 rounded-r-[2px] border-[1.5px] border-l-0 border-[#111111]"
-          style={{ backgroundColor: paper }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -right-[1px] z-[5] h-3 w-[4px] -translate-y-1/2 rounded-l-[2px] border-[1.5px] border-r-0 border-[#111111]"
-          style={{ backgroundColor: paper }}
-        />
+          className="pointer-events-none absolute inset-0 z-[4]"
+          style={animateTick ? { transform: "translateZ(0)" } : undefined}
+        >
+          <span
+            className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2"
+            style={{
+              background: `linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.12) 34%, rgba(17,17,17,0.38) 46%, ${withAlpha(tileBg, 0.34)} 50%, rgba(17,17,17,0.28) 56%, rgba(17,17,17,0.09) 74%, rgba(17,17,17,0) 100%)`,
+            }}
+          />
+          <span
+            className="absolute top-1/2 -left-[1px] h-3 w-[4px] -translate-y-1/2 rounded-r-[2px] border-[1.5px] border-l-0 border-[#111111]"
+            style={{ backgroundColor: paper }}
+          />
+          <span
+            className="absolute top-1/2 -right-[1px] h-3 w-[4px] -translate-y-1/2 rounded-l-[2px] border-[1.5px] border-r-0 border-[#111111]"
+            style={{ backgroundColor: paper }}
+          />
+        </div>
       </div>
 
       <FitText
