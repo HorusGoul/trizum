@@ -88,6 +88,21 @@ test.each([
     content: 'msgid "Open"\nmsgstr "Abrir"\nmsgstr "Abierto"\n\nmsgid "Incomplete"',
     error: /one translation per message/,
   },
+  {
+    reason: "an indented second translation",
+    content: 'msgid "Open"\nmsgstr "Abrir"\n  msgstr "Abierto"',
+    error: /one translation per message/,
+  },
+  {
+    reason: "an indexed second translation",
+    content: 'msgid "Open"\nmsgstr "Abrir"\nmsgstr[0] "Abierto"',
+    error: /one translation per message/,
+  },
+  {
+    reason: "a single indexed translation under an indented key",
+    content: '  msgid "Open"\n  msgstr[0] "Abrir"',
+    error: /one translation per message/,
+  },
 ])("extraction leaves translations with $reason untouched", async ({ content, error }) => {
   const { catalog, extract } = await fixture();
   const filename = catalog.getFilename("es");
