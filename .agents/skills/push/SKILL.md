@@ -26,7 +26,8 @@ description:
 ## Steps
 
 1. Identify current branch and confirm remote state.
-2. Run local validation (`make -C elixir all`) before pushing.
+2. Run the [merge preflight](#merge-preflight) on the intended final commit,
+   then follow [local validation and release requirements](../../../docs/agents/validation-and-releases.md).
 3. Push branch to `origin` with upstream tracking if needed, using whatever
    remote URL is already configured.
 4. If push is not clean/rejected:
@@ -45,7 +46,7 @@ description:
      describes the change outcome
    - For branch updates, explicitly reconsider whether current PR title still
      matches the latest scope; update it if it no longer does.
-6. Write/update PR body explicitly using `.github/pull_request_template.md`:
+6. Write/update PR body explicitly using [the PR template](../../../.github/PULL_REQUEST_TEMPLATE.md):
    - Fill every section with concrete content for this change.
    - Replace all placeholder comments (`<!-- ... -->`).
    - Link related issues without closing keywords, for example
@@ -55,8 +56,48 @@ description:
      scope (all intended work on the branch), not just the newest commits,
      including newly added work, removed work, or changed approach.
    - Do not reuse stale description text from earlier iterations.
-7. Validate PR body with `mix pr_body.check` and fix all reported issues.
+7. Check the rendered PR body against the template and fix any omissions.
 8. Reply with the PR URL from `gh pr view`.
+
+## Merge preflight
+
+From the workspace root, run `vp run merge-preflight` while the branch is
+still being prepared for its final push. It checks committed HEAD against the
+advertised `origin/main` SHA without fetching or updating the checkout.
+For a local snapshot or replay, use `--base <ref>` and optionally `--head <ref>`.
+A snapshot alone cannot establish remote freshness.
+
+Check the stack (`gh stack view --json` when available) and current Mergify
+queue status. Pass the confirmed heads ahead of this PR, once each in landing
+order, bottom layer first. For a queued PR followed by a stack parent, use
+their locally available commit SHAs.
+
+```sh
+vp run merge-preflight --before "$queued_sha" --before "$parent_sha"
+```
+
+The tool compares HEAD with each predecessor directly and after each successive
+squash, including where a batch might split. A queued PR can be ahead of HEAD
+without being a required base. Omit already landed layers. If order or heads
+are unavailable, report that gap. Never infer queue membership from open PRs.
+
+- **Current or stale but clean (0)** — Git found no conflicts in the supplied
+  comparisons. For a stale standalone branch, integrate main once with the
+  `pull` skill while work is active. Avoid repeated update pushes if main moves
+  during CI. Let Mergify verify the combination.
+- **Conflicting (1)** — Inspect the named paths and coordinate overlapping work.
+  Use `pull` for current main conflicts. For a stack that partially landed,
+  follow [stack recovery](../land/SKILL.md#pr-stacks) and compare the resulting
+  tree with the intended changes. A predicted conflict after a future squash
+  does not require waiting for a parent to land.
+- **Unknown (2)** — Verify refs, connectivity and complete history. If needed,
+  fetch missing commits separately and rerun. Treat untested combinations as
+  unknown, including layers after a conflicting predecessor.
+
+Repeat validation and obtain fresh checks and review for changed heads.
+This advisory preview never authorizes queueing. Follow the
+[Git workflow](../../../docs/agents/git-workflow.md) and leave queue timing
+and all landing checks to the [land skill](../land/SKILL.md).
 
 ## Commands
 
@@ -64,8 +105,10 @@ description:
 # Identify branch
 branch=$(git branch --show-current)
 
-# Minimal validation gate
-make -C elixir all
+# Validate from the workspace root after preflight
+vp run check
+vp run test
+vp run build
 
 # Initial push: respect the current origin remote.
 git push -u origin HEAD
@@ -96,16 +139,13 @@ else
   gh pr edit --title "$pr_title"
 fi
 
-# Write/edit PR body to match .github/pull_request_template.md before validation.
+# Write/edit PR body to match .github/PULL_REQUEST_TEMPLATE.md before validation.
 # Example workflow:
 # 1) open the template and draft body content for this PR
 # 2) gh pr edit --body-file /tmp/pr_body.md
 # 3) for branch updates, re-check that title/body still match current diff
 
-tmp_pr_body=$(mktemp)
-gh pr view --json body -q .body > "$tmp_pr_body"
-(cd elixir && mix pr_body.check --file "$tmp_pr_body")
-rm -f "$tmp_pr_body"
+gh pr view --json body -q .body
 
 # Show PR URL for the reply
 gh pr view --json url -q .url
