@@ -9,6 +9,7 @@ import type { Party } from "#src/models/party.ts";
 import {
   WRAPPED_INK,
   WRAPPED_TICKER_BANDS,
+  withAlpha,
   type WrappedShareCard,
   type WrappedShareSide,
   type WrappedShareVisual,
@@ -2203,9 +2204,9 @@ function FlapDigitHalf({ value, half }: { value: string; half: "top" | "bottom" 
   return (
     <span
       className={cn(
-        "flex h-[200%] w-full items-center justify-center px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+        "absolute inset-x-0 flex h-[200%] items-center justify-center px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+        half === "top" ? "top-0" : "bottom-0",
         value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
-        half === "bottom" && "-translate-y-1/2",
       )}
     >
       {value}
@@ -2245,7 +2246,7 @@ function SplitFlapUnit({
       >
         {showFlip ? (
           <>
-            {/* 1. Static upper back: reveals the new digit's top half as the old leaf falls away. */}
+            {/* 1. Static upper half: reveals the incoming digit's top half as the old leaf falls. */}
             <div
               className="absolute inset-x-0 top-0 z-[1] h-1/2 overflow-hidden"
               style={{ backgroundColor: tileBg }}
@@ -2253,7 +2254,7 @@ function SplitFlapUnit({
               <FlapDigitHalf value={value} half="top" />
             </div>
 
-            {/* 2. Static lower back: holds the previous digit's bottom half until the new leaf lands. */}
+            {/* 2. Static lower half: holds the outgoing bottom half until the new leaf lands. */}
             <div
               className="absolute inset-x-0 bottom-0 z-[1] h-1/2 overflow-hidden"
               style={{ backgroundColor: tileBg }}
@@ -2277,7 +2278,7 @@ function SplitFlapUnit({
             {/* 3. Falling top flap: previous digit folds 0deg → -90deg around the center hinge. */}
             <m.div
               key={`top-${flipId}`}
-              className="absolute inset-x-0 top-0 z-[2] h-1/2 overflow-hidden border-b border-[#111111]/45"
+              className="absolute inset-x-0 top-0 z-[2] h-1/2 overflow-hidden"
               style={{
                 backgroundColor: tileBg,
                 transformOrigin: "50% 100%",
@@ -2302,7 +2303,7 @@ function SplitFlapUnit({
             {/* 4. Landing bottom flap: new digit swings 90deg → 0deg and snaps flat on the lower half. */}
             <m.div
               key={`bottom-${flipId}`}
-              className="absolute inset-x-0 bottom-0 z-[3] h-1/2 overflow-hidden border-t border-[#111111]/45"
+              className="absolute inset-x-0 bottom-0 z-[3] h-1/2 overflow-hidden"
               style={{
                 backgroundColor: tileBg,
                 transformOrigin: "50% 0%",
@@ -2341,7 +2342,7 @@ function SplitFlapUnit({
               animate={{ opacity: 1 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               className={cn(
-                "block w-full px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
+                "absolute inset-0 flex items-center justify-center px-1 text-center leading-none font-black tracking-[-0.05em] tabular-nums",
                 value.length >= 3 ? "text-[min(8.8cqw,4.6cqh)]" : "text-[min(12.2cqw,6.2cqh)]",
               )}
             >
@@ -2350,16 +2351,13 @@ function SplitFlapUnit({
           </div>
         )}
 
-        {/* Clean physical split gap slicing the digits + whisper-thin hairline crease + hinge pins */}
+        {/* Shaded mechanical hinge crease: soft depth gradient + translucent center glint */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-[2.5px] -translate-y-1/2"
-          style={{ backgroundColor: tileBg }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-px -translate-y-1/2"
-          style={{ backgroundColor: "rgba(17, 17, 17, 0.22)" }}
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-[4] h-3.5 -translate-y-1/2"
+          style={{
+            background: `linear-gradient(to bottom, rgba(17,17,17,0) 0%, rgba(17,17,17,0.12) 34%, rgba(17,17,17,0.38) 46%, ${withAlpha(tileBg, 0.34)} 50%, rgba(17,17,17,0.28) 56%, rgba(17,17,17,0.09) 74%, rgba(17,17,17,0) 100%)`,
+          }}
         />
         <span
           aria-hidden="true"
