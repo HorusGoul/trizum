@@ -144,7 +144,7 @@ export function ExpenseCurrencyFields({
         currency={currency}
         partyCurrency={partyCurrency}
         isDisabled={!!invalidCalculatorId}
-        className="min-w-0"
+        className={original ? "min-w-0" : "min-w-0 self-start"}
         onChange={(key) => {
           calculatorProps.onCloseCalculator?.();
           setExpenseEditorCurrency(

@@ -14,7 +14,6 @@ import { CurrencyField } from "./CurrencyField";
 import { convertToUnits } from "#src/lib/expenses.js";
 import { toast } from "sonner";
 import { useExpenseParticipants } from "#src/hooks/useExpenseParticipants.ts";
-import { Alert, AlertTitle } from "@trizum/ui/Alert";
 import { Checkbox } from "@trizum/ui/Checkbox";
 import type { PartyParticipant } from "#src/models/party.ts";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
@@ -122,7 +121,6 @@ export function ExpenseEditor({
   const { party } = useCurrentParty();
   const partyCurrency = party.currency;
   const saveInFlightRef = useRef(false);
-  const participantPromptRef = useRef<HTMLDivElement>(null);
   const savedValuesRef = useRef(defaultValues);
   const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
@@ -167,13 +165,6 @@ export function ExpenseEditor({
           mode,
         },
       );
-
-      if (submissionValidation.missingField === "shares") {
-        participantPromptRef.current?.focus({ preventScroll: true });
-        participantPromptRef.current?.scrollIntoView({ block: "center" });
-
-        return;
-      }
 
       if (submissionValidation.status === "error") {
         setIsValidationDialogOpen(true);
@@ -225,9 +216,32 @@ export function ExpenseEditor({
   const photos = useStore(form.store, (state) => state.values.photos);
   const isDirty = useStore(form.store, (state) => state.isDirty);
 
+  const titleError = useStore(form.store, ({ fieldMeta }) =>
+    fieldMeta.name?.isTouched ? fieldMeta.name.errors.join(", ") : undefined,
+  );
+
+  const amountError = useStore(form.store, ({ fieldMeta }) =>
+    fieldMeta.amount?.isTouched ? fieldMeta.amount.errors.join(", ") : undefined,
+  );
+
   const validation = getExpenseEditorValidationResult(
     { amount: participantAmount, name, paidBy, shares, originalAmount, exchangeRate },
-    { isDirty, isPrefilled, mode },
+    {
+      isDirty,
+      isPrefilled,
+      mode,
+      fieldErrors: [
+        titleError,
+        !originalAmount && invalidCalculatorId !== "amount" ? amountError : undefined,
+        originalAmount &&
+        exchangeRate != null &&
+        exchangeRate <= 0 &&
+        invalidCalculatorId !== "exchangeRate"
+          ? t`Exchange rate must be greater than 0`
+          : undefined,
+        invalidCalculatorId ? t`Invalid calculation` : undefined,
+      ],
+    },
   );
 
   const isReceivingUpdatesRef = useRef(false);
@@ -337,11 +351,7 @@ export function ExpenseEditor({
         <ExpenseEditorValidationStatus
           isOpen={isValidationDialogOpen}
           onOpenChange={setIsValidationDialogOpen}
-          validation={
-            invalidCalculatorId && validation.status === "valid"
-              ? { ...validation, status: "incomplete" }
-              : validation
-          }
+          validation={validation}
         />
       </CurrencyContext>
 
@@ -374,19 +384,6 @@ export function ExpenseEditor({
             />
           </CurrencyContext>
           <CurrencyContext value={currency}>
-            {validation.missingField === "shares" && (
-              <Alert
-                ref={participantPromptRef}
-                tabIndex={-1}
-                variant="destructive"
-                className="mt-4"
-              >
-                <Icon icon="lucide.circle-alert" />
-                <AlertTitle>
-                  <Trans>Include at least one person</Trans>
-                </AlertTitle>
-              </Alert>
-            )}
             <ExpenseParticipantsSection
               activeCalculatorId={activeCalculatorId}
               amount={participantAmount}
@@ -570,18 +567,15 @@ export function ExpenseParticipantsSection({
   const currency = use(CurrencyContext);
   const invalidCalculatorId = use(CalculatorValidationContext)?.invalidCalculatorId;
   const [query, setQuery] = useState("");
-  const [selectedOnly, setSelectedOnly] = useState(false);
   const { contains } = useFilter({ sensitivity: "base" });
   const participantCount = participants.length;
   const shareCount = participants.filter(({ id }) => shares[id]).length;
-  const showFilters = participantCount > 6;
+  const showSearch = participantCount > 6;
   const search = query.trim();
 
-  const visibleParticipants = showFilters
+  const visibleParticipants = showSearch
     ? participants.filter(
-        ({ id, name }) =>
-          activeCalculatorId === `share-${id}` ||
-          ((!selectedOnly || shares[id]) && contains(name, search)),
+        ({ id, name }) => activeCalculatorId === `share-${id}` || contains(name, search),
       )
     : participants;
 
@@ -597,7 +591,7 @@ export function ExpenseParticipantsSection({
             }
             onChange={onIncludeAllChange}
           >
-            {showFilters ? t`Include all (${participantCount})` : t`Include all`}
+            {showSearch ? t`Include all (${participantCount})` : t`Include all`}
           </Checkbox>
           <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
             {currency}
@@ -605,44 +599,27 @@ export function ExpenseParticipantsSection({
         </div>
       ) : null}
 
-      {showFilters ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <AppTextField
-            type="search"
-            aria-label={t`Search participants`}
-            placeholder={t`Search participants`}
-            className="min-w-40 flex-1 [&_input]:text-base"
-            value={query}
-            onChange={setQuery}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
-            }}
-          />
-          <Checkbox
-            className="min-h-10 px-2"
-            isSelected={selectedOnly}
-            onChange={setSelectedOnly}
-            isDisabled={!selectedOnly && shareCount === 0}
-          >
-            <Trans>Selected only ({shareCount})</Trans>
-          </Checkbox>
-        </div>
+      {showSearch ? (
+        <AppTextField
+          type="search"
+          aria-label={t`Search participants`}
+          placeholder={t`Search participants`}
+          className="min-w-0 [&_input]:text-base"
+          value={query}
+          onChange={setQuery}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+          }}
+        />
       ) : null}
 
-      {showFilters && visibleParticipants.length === 0 ? (
+      {showSearch && visibleParticipants.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-4">
           <output className="text-sm text-neutral-600 dark:text-neutral-400">
             <Trans>No matching participants</Trans>
           </output>
-          <Button
-            color="neutral"
-            className="w-auto px-4 text-sm"
-            onPress={() => {
-              setQuery("");
-              setSelectedOnly(false);
-            }}
-          >
-            <Trans>Clear filters</Trans>
+          <Button color="neutral" className="w-auto px-4 text-sm" onPress={() => setQuery("")}>
+            <Trans>Clear search</Trans>
           </Button>
         </div>
       ) : null}

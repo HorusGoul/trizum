@@ -1,8 +1,12 @@
-import { convertExpenseAmount, type ExpenseConversionValues } from "./currencyConversion";
+import {
+  convertExpenseAmount,
+  getExpenseConversionFields,
+  type ExpenseConversionValues,
+} from "./currencyConversion";
 import type { ExpenseUser } from "#src/lib/expenses.ts";
-import { convertToUnits } from "#src/lib/expenses.ts";
+import { convertFromUnits, convertToUnits } from "#src/lib/expenses.ts";
 import { createMoney, getMoneyAmount } from "#src/lib/money.ts";
-import { getExpenseUnitShares, type Expense } from "#src/models/expense.ts";
+import { getExpenseTotalAmount, getExpenseUnitShares, type Expense } from "#src/models/expense.ts";
 import { add, equal } from "dinero.js";
 
 export type ExpenseEditorShares = Expense["shares"];
@@ -16,6 +20,35 @@ export interface ExpenseEditorFormValues extends ExpenseConversionValues {
   photos: Expense["photos"];
 }
 
+// Saving assigns the full amount to the editor's one payer.
+export function canEditExpense(expense: Expense) {
+  return Object.keys(expense.paidBy).length === 1;
+}
+
+export function getExpenseEditorValues(expense: Expense) {
+  return {
+    name: expense.name,
+    amount: convertFromUnits(getExpenseTotalAmount(expense)),
+    paidAt: expense.paidAt,
+    paidBy: Object.keys(expense.paidBy)[0],
+    shares: expense.shares,
+    photos: expense.photos,
+    originalAmount: expense.originalAmount ?? null,
+    exchangeRate: expense.exchangeRate ?? null,
+  };
+}
+
+export function createExpenseFromEditorValues(values: ExpenseEditorFormValues) {
+  return {
+    name: values.name,
+    paidAt: values.paidAt,
+    paidBy: { [values.paidBy]: convertToUnits(values.amount) },
+    ...getExpenseConversionFields(values),
+    shares: { ...values.shares },
+    photos: values.photos,
+  };
+}
+
 export interface ExpenseEditorValidationValues extends ExpenseConversionValues {
   amount: number;
   name: string;
@@ -23,12 +56,15 @@ export interface ExpenseEditorValidationValues extends ExpenseConversionValues {
   shares: ExpenseEditorShares;
 }
 
-export interface ExpenseEditorValidationIssue {
-  code: "shares-total-mismatch";
-  severity: "error" | "warning";
-  expenseAmount: number;
-  sharesTotal: number;
-}
+export type ExpenseEditorValidationIssue =
+  | { code: "missing-participants"; severity: "error" }
+  | { code: "field-error"; severity: "error"; message: string }
+  | {
+      code: "shares-total-mismatch";
+      severity: "error" | "warning";
+      expenseAmount: number;
+      sharesTotal: number;
+    };
 
 export type ExpenseEditorValidationStatus =
   | "pristine"
@@ -39,7 +75,6 @@ export type ExpenseEditorValidationStatus =
 
 export interface ExpenseEditorValidationResult {
   issues: ExpenseEditorValidationIssue[];
-  missingField?: "shares";
   status: ExpenseEditorValidationStatus;
 }
 
@@ -48,6 +83,7 @@ export type ExpenseEditorMode = "create" | "edit";
 export interface ExpenseEditorValidationOptions {
   isDirty: boolean;
   isPrefilled?: boolean;
+  fieldErrors?: (string | undefined)[];
   mode: ExpenseEditorMode;
 }
 
@@ -86,9 +122,14 @@ export function getExpenseEditorValidationIssues(values: ExpenseEditorValidation
 
 export function getExpenseEditorValidationResult(
   values: ExpenseEditorValidationValues,
-  { isDirty, isPrefilled = false, mode }: ExpenseEditorValidationOptions,
+  { isDirty, isPrefilled = false, mode, fieldErrors = [] }: ExpenseEditorValidationOptions,
 ): ExpenseEditorValidationResult {
   const issues = getExpenseEditorValidationIssues(values);
+
+  for (const message of fieldErrors) {
+    if (message) issues.push({ code: "field-error", severity: "error", message });
+  }
+
   const hasErrors = issues.some((issue) => issue.severity === "error");
   const hasWarnings = issues.some((issue) => issue.severity === "warning");
 
@@ -109,7 +150,7 @@ export function getExpenseEditorValidationResult(
   }
 
   if (Object.keys(values.shares).length === 0) {
-    return { issues, status: "incomplete", missingField: "shares" };
+    return { issues: [{ code: "missing-participants", severity: "error" }], status: "error" };
   }
 
   return { issues, status: "valid" };

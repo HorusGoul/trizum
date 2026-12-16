@@ -154,7 +154,10 @@ describe("expense editor validation status", () => {
           },
           { isDirty: true, mode },
         ),
-      ).toStrictEqual({ issues: [], status: "incomplete", missingField: "shares" });
+      ).toStrictEqual({
+        issues: [{ code: "missing-participants", severity: "error" }],
+        status: "error",
+      });
     },
   );
 

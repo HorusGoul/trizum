@@ -1,6 +1,6 @@
 import type { AutomergeDocuments } from "./automergeDocuments";
 import type { ReceiptImages } from "./premium/receiptImage";
-import type { ReceiptAI } from "./premium/receiptExtraction";
+import type { ReceiptAnalysisAI } from "./premium/receiptSuggestions";
 import type { I18n } from "@lingui/core";
 import type { SupportedLocale } from "../src/lib/locales.js";
 
@@ -16,7 +16,7 @@ export interface ApiEnv {
   SPYCAT?: Pick<Fetcher, "fetch">;
   MCP_ANALYTICS_ENABLED?: string;
   MCP_WRITE_LIMITER?: RateLimit;
-  AI?: ReceiptAI;
+  AI?: ReceiptAnalysisAI;
   IMAGES?: ReceiptImages;
   RECEIPT_RATE_LIMITER?: RateLimit;
   APPLE_APP_BUNDLE_IDENTIFIER?: string;

@@ -1,0 +1,29 @@
+{
+  "name": "@trizum/receipt-benchmark",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline and live receipt pipeline evaluation",
+  "keywords": [],
+  "license": "MIT",
+  "author": "Horus Lugo <hola@horus.dev> (https://horus.dev)",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "benchmark": "vp run build && node dist/cli.js",
+    "benchmark:import": "vp run build && node dist/cli.js --import all",
+    "benchmark:report": "vp run build && node dist/cli.js --report"
+  },
+  "dependencies": {
+    "fflate": "catalog:",
+    "hyparquet": "catalog:",
+    "sharp": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@trizum/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

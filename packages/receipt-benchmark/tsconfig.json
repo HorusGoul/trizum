@@ -1,0 +1,10 @@
+{
+  "extends": "@trizum/tsconfig/vite.json",
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/**/*.test.ts"],
+  "compilerOptions": {
+    "types": ["node"],
+    "target": "ES2024",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  }
+}

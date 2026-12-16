@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { enterCalculatorValue } from "./harness/calculator";
+import { visibleSheetBounds } from "./harness/sheet-surface";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 
 async function createExpenseTemplate(
@@ -314,9 +315,9 @@ test.describe("Expense templates", () => {
         .toBeLessThan(824);
       await expect
         .poll(async () => {
-          const box = await surface.boundingBox();
+          const box = await visibleSheetBounds(surface);
 
-          return box ? Math.abs(box.y + box.height - 844) : Infinity;
+          return Math.abs(box.bottom - 844);
         })
         .toBeLessThan(1);
       await page.screenshot({ path: test.info().outputPath("sheet-overdrag.png") });
@@ -799,3 +800,53 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
     ).toBeVisible();
   });
 }
+
+test("tabbing between template shares keeps invalid calculations open until corrected", async ({
+  harness,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+  await page.getByRole("link", { name: "Add", exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Lunch");
+  await enterCalculatorValue(page.getByLabel("Amount", { exact: true }), "30");
+  await page.getByText("Always include everyone", { exact: true }).click();
+  const alex = page.getByLabel("Amount for Alex", { exact: true });
+  const blair = page.getByLabel("Amount for Blair", { exact: true });
+  const calculator = page.getByRole("application", { name: "Calculator" });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+
+  await alex.click();
+  await expect(calculator).toBeVisible();
+  await page.keyboard.type("25+");
+  await page.keyboard.press("Enter");
+  await expect(calculator.getByRole("alert")).toHaveText("Invalid calculation");
+  await alex.focus();
+
+  for (
+    let step = 0;
+    step < 6 && !(await blair.evaluate((el) => el === document.activeElement));
+    step++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+
+  await expect(blair).toBeFocused();
+  await page.keyboard.press("Enter");
+  await save.press("Enter");
+  await expect(page).toHaveURL(/calculator=share-participant-alex/);
+  await expect(calculator.getByLabel("Calculator expression")).toHaveText("25+|");
+  await alex.focus();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Enter");
+  await expect(alex).toHaveValue("25");
+  await expect(calculator).toBeHidden();
+  await save.click();
+  await expect(page.getByText("Expense template created").last()).toBeVisible();
+});

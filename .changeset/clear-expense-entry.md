@@ -2,4 +2,4 @@
 "@trizum/pwa": minor
 ---
 
-Search people and review the selected names in larger splits. Save now shows where to include a person in an empty split, and incomplete or invalid calculations stay open for correction.
+Search by name in larger splits. Expense checks now explain missing participants and field errors. Amount and currency stay aligned, and invalid calculations stay open for correction in expenses and templates.

@@ -9,7 +9,7 @@ interface BalanceRepository {
   find<Document>(
     id: DocumentId,
     options?: Parameters<Repo["find"]>[1],
-  ): Promise<Pick<DocHandle<Document>, "doc" | "change">>;
+  ): Promise<Pick<DocHandle<Document>, "doc" | "change" | "isUnavailable">>;
   flush: Repo["flush"];
 }
 
@@ -18,23 +18,23 @@ export async function recalculatePartyBalances(
   partyId: Party["id"],
   signal?: AbortSignal,
 ) {
-  function find<T>(id: DocumentId) {
-    return signal ? repo.find<T>(id, { signal }) : repo.find<T>(id);
-  }
-
-  const partyHandle = await find<Party>(partyId);
+  const partyHandle = await repo.find<Party>(partyId, { signal });
   const party = partyHandle.doc();
 
   if (!party) {
     throw new Error("Party not found, this should not happen");
   }
 
+  const options = { signal, allowableStates: ["ready", "unavailable"] };
+
   const chunkEntries = await Promise.all(
     party.chunkRefs.map(async (chunkRef) => {
       const [chunkHandle, chunkBalancesHandle] = await Promise.all([
-        find<PartyExpenseChunk>(chunkRef.chunkId),
-        find<PartyExpenseChunkBalances>(chunkRef.balancesId),
+        repo.find<PartyExpenseChunk>(chunkRef.chunkId, options),
+        repo.find<PartyExpenseChunkBalances>(chunkRef.balancesId, options),
       ]);
+
+      if (chunkHandle.isUnavailable() || chunkBalancesHandle.isUnavailable()) return null;
 
       const chunk = chunkHandle.doc();
 
@@ -62,6 +62,9 @@ export async function recalculatePartyBalances(
       };
     }),
   );
+
+  // Keep the last complete balances if any input is unavailable offline.
+  if (!chunkEntries.every((entry) => entry !== null)) return false;
 
   const changedBalancesIds: PartyExpenseChunkBalances["id"][] = [];
 

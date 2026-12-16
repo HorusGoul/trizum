@@ -106,7 +106,7 @@ test("search preserves hidden shares and the global include-all scope", async ()
   expect(enter.defaultPrevented).toBe(true);
   expect(container.textContent).not.toContain("Ana");
   expect(checkbox("Include all (7)").indeterminate).toBe(true);
-  expect(checkbox("Selected only (2)").checked).toBe(false);
+  expect(container.textContent).not.toContain("Selected only");
   expect(onSharesChange).not.toHaveBeenCalled();
   await act(async () => checkbox("José").click());
   expect(onSharesChange).toHaveBeenCalledExactlyOnceWith({
@@ -117,26 +117,20 @@ test("search preserves hidden shares and the global include-all scope", async ()
   expect(onIncludeAllChange).toHaveBeenCalledExactlyOnceWith(true);
 });
 
-test("selected only combines with search and can be cleared after removing the last match", async () => {
+test("clearing an empty search restores the list and keeps selections", async () => {
   await render({ Ana: { type: "divide", value: 1 } });
-  await act(async () => checkbox("Selected only (1)").click());
-  expect(container.textContent).not.toContain("Ben");
-  await search("a");
-  expect(container.textContent).not.toContain("Cara");
-  await act(async () => checkbox("Ana").click());
-  expect(onSharesChange).toHaveBeenCalledExactlyOnceWith({});
-  await render({});
+  await search("zzz");
   expect(container.textContent).toContain("No matching participants");
-  expect(checkbox("Selected only (0)").disabled).toBe(false);
 
   const clear = [...container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Clear filters",
+    (button) => button.textContent === "Clear search",
   );
 
-  if (!clear) throw new Error("Missing clear filters action");
+  if (!clear) throw new Error("Missing clear search action");
   await act(async () => clear.click());
   expect(checkbox("Ben").checked).toBe(false);
-  expect(checkbox("Selected only (0)").checked).toBe(false);
+  expect(checkbox("Ana").checked).toBe(true);
+  expect(onSharesChange).not.toHaveBeenCalled();
 });
 
 test("a shrinking group never leaves a hidden search filtering a small list", async () => {
