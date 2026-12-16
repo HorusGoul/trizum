@@ -32,13 +32,8 @@ function localServer(url?: URL) {
     return url;
 }
 
-export function getAllowedHosts(env: AuthOriginEnv, requestUrl?: URL) {
-  const hosts = [...DEFAULT_ALLOWED_HOSTS, ...splitList(env.BETTER_AUTH_ALLOWED_HOSTS)];
-  const local = localServer(requestUrl);
-
-  if (local && !hosts.includes(local.host)) hosts.push(local.host);
-
-  return hosts;
+export function getAllowedHosts(env: AuthOriginEnv) {
+  return [...DEFAULT_ALLOWED_HOSTS, ...splitList(env.BETTER_AUTH_ALLOWED_HOSTS)];
 }
 
 export function getTrustedOrigins(env: AuthOriginEnv, requestUrl?: URL) {
