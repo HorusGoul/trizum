@@ -51,8 +51,6 @@ body,
 }
 
 #root {
-  /* Editor headers keep their total height so a connection change cannot
-     move the active input underneath an open calculator. */
   --device-inset-top: var(--safe-area-inset-top);
   --offline-indicator-height: 1.25rem;
 }
