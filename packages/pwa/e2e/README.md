@@ -261,9 +261,16 @@ styles. It is a review aid, not a test: nothing compares the screenshots.
 - `vp run --filter @trizum/pwa review:capture` runs the capture suite alone. Pass
   `--grep <screen id>` to limit it, or `--grep light` for one mode.
 
-Screenshots land in `packages/pwa/visual-review/`, which is not committed. The
-capture suite builds and previews the app like `test:e2e`, with remote
-Cloudflare bindings disabled by default so no Cloudflare credentials are needed.
+Screenshots land in `packages/pwa/visual-review/`, which is not committed.
+Captures wait for fonts and two identical frames. Each PNG has a `.png.json`
+file with layout measurements. The visual comparison report also shows
+these measurements. Gallery findings are advisory. The focused
+[layout tests](./visual-qa-guardrails.spec.ts) enforce overflow and clipping
+checks at 360 and 390 CSS pixels. Focus ring checks apply to the currently
+focused control. Review appearance and motion separately.
+
+The capture suite builds and previews the app like `test:e2e`. Remote
+Cloudflare bindings are disabled by default so no credentials are needed.
 
 [`review/screens.ts`](./review/screens.ts) lists the screens and their order, and
 [`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach

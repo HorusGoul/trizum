@@ -3,6 +3,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { activeDialog, activeScreen } from "../harness/activeScreen";
 import { stableScreenshot } from "../harness/stableScreenshot";
+import { attachVisualQaEvidence, inspectActiveScreenQa } from "./qaGuardrails";
 import path from "node:path";
 import { expect, type Page, type Route } from "@playwright/test";
 import { createBrowserHarness, test, type BrowserHarness } from "../harness/trizum.fixture";
@@ -283,6 +284,7 @@ for (const locale of ["en", "es"] as const) {
           await prepare(page, createBrowserHarness(page), screen, locale);
 
           const candidateImage = await stableScreenshot(page);
+          await attachVisualQaEvidence(testInfo, await inspectActiveScreenQa(page, screen));
           await writeFile(testInfo.outputPath("branch.png"), candidateImage);
           await testInfo.attach("design-system-branch", {
             path: testInfo.outputPath("branch.png"),

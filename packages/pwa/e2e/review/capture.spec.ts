@@ -15,6 +15,7 @@ import { expect, type Page } from "@playwright/test";
 import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
 import { ExpenseDetailPage } from "../pages/expense-detail.page";
+import { inspectActiveScreenQa } from "../visual/qaGuardrails";
 import {
   maxScrollShots,
   reviewModes,
@@ -268,6 +269,8 @@ for (const mode of reviewModes) {
           const image = await stableScreenshot(page, "viewport");
           await mkdir(path.join(outputDir, mode), { recursive: true });
           const output = path.join(outputDir, mode, reviewShotFileName(screen.id, shot));
+          const report = await inspectActiveScreenQa(page, screen.id);
+          await writeFile(output + ".json", JSON.stringify(report, null, 2) + "\n");
           await writeFile(output, image);
           captured = shot;
         }
@@ -276,6 +279,7 @@ for (const mode of reviewModes) {
         for (let shot = captured + 1; shot <= maxScrollShots; shot++) {
           const output = path.join(outputDir, mode, reviewShotFileName(screen.id, shot));
           await rm(output, { force: true });
+          await rm(output + ".json", { force: true });
         }
       });
     }
