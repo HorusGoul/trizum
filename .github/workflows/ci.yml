@@ -238,7 +238,7 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1
         with:
           node-version-file: ".node-version"
-          cache: true
+          run-install: false
 
       - name: Download Playwright Blob Reports
         uses: actions/download-artifact@v8
@@ -249,7 +249,11 @@ jobs:
 
       - name: Merge Playwright Reports
         working-directory: packages/pwa
-        run: vp exec playwright merge-reports --reporter=html ./all-blob-reports
+        # Keep the checkout for source snippets. Only the CLI is needed to
+        # merge blobs, using the same catalog pin validated by playwright-image.
+        run: |
+          version=$(yq '.catalog["@playwright/test"]' ../../pnpm-workspace.yaml)
+          vp dlx "playwright@$version" merge-reports --reporter=html ./all-blob-reports
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v7
@@ -258,6 +262,17 @@ jobs:
           path: packages/pwa/playwright-report
           retention-days: 7
           if-no-files-found: error
+
+      # Publish partial diagnostics before failing on a missing shard report.
+      - name: Require all four Playwright blob reports
+        working-directory: packages/pwa/all-blob-reports
+        run: |
+          for shard in 1 2 3 4; do
+            if [[ ! -s "report-$shard.zip" ]]; then
+              echo "::error::Missing Playwright blob report for shard $shard"
+              exit 1
+            fi
+          done
 
       - name: Require all E2E shards to pass
         if: ${{ always() && needs.e2e.result != 'success' }}
