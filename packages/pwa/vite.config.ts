@@ -131,7 +131,7 @@ export default defineConfig(({ mode }) => {
     run: {
       tasks: {
         build: {
-          command: "node ../validation-coordinator/src/cli.ts build vp run build:inner",
+          command: "trizum-validate build vp run build:inner",
           cache: false,
         },
         "build:inner": {
@@ -164,7 +164,7 @@ export default defineConfig(({ mode }) => {
           },
         },
         check: {
-          command: "node ../validation-coordinator/src/cli.ts check vp run check:inner",
+          command: "trizum-validate check vp run check:inner",
           cache: false,
         },
         "check:inner": {
@@ -242,7 +242,7 @@ export default defineConfig(({ mode }) => {
           cache: false,
         },
         test: {
-          command: "node ../validation-coordinator/src/cli.ts test vp run test:inner",
+          command: "trizum-validate test vp run test:inner",
           cache: false,
         },
         "test:inner": {
@@ -261,7 +261,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "test:e2e": {
-          command: "node ../validation-coordinator/src/cli.ts e2e vp run test:e2e:inner",
+          command: "trizum-validate e2e vp run test:e2e:inner",
           cache: false,
         },
         "test:e2e:inner": {
@@ -280,7 +280,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "test:visual": {
-          command: "node ../validation-coordinator/src/cli.ts visual vp run test:visual:inner",
+          command: "trizum-validate visual vp run test:visual:inner",
           cache: false,
         },
         "test:visual:inner": {
@@ -299,7 +299,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         "review:capture": {
-          command: "node ../validation-coordinator/src/cli.ts visual vp run review:capture:inner",
+          command: "trizum-validate visual vp run review:capture:inner",
           cache: false,
         },
         "review:capture:inner": {
@@ -322,7 +322,7 @@ export default defineConfig(({ mode }) => {
           cache: false,
         },
         "test:e2e:prebuilt": {
-          command: "node ../validation-coordinator/src/cli.ts e2e vp run test:e2e:prebuilt:inner",
+          command: "trizum-validate e2e vp run test:e2e:prebuilt:inner",
           cache: false,
         },
         "test:e2e:prebuilt:inner": {
@@ -330,7 +330,7 @@ export default defineConfig(({ mode }) => {
           cache: false,
         },
         "test:e2e:headed": {
-          command: "node ../validation-coordinator/src/cli.ts e2e vp run test:e2e:headed:inner",
+          command: "trizum-validate e2e vp run test:e2e:headed:inner",
           cache: false,
         },
         "test:e2e:headed:inner": {
