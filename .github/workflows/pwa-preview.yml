@@ -45,7 +45,47 @@ jobs:
           node-version-file: ".node-version"
       - name: Detect affected apps
         id: detect
-        run: node tools/ci/app-selection.mts
+        shell: bash
+        run: |
+          if [ -f tools/ci/app-selection.mts ]; then
+            node tools/ci/app-selection.mts
+          else
+            # The merge ref can have this workflow before the PR head has the selector.
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  outdated-preview:
+    name: Retire stale preview link
+    needs: [app-selection]
+    if: >-
+      github.event.action != 'opened' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.head_ref, 'mergify/merge-queue/') &&
+      needs.app-selection.outputs.preview == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Mark an existing preview outdated
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          comment_id="$(
+            gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --paginate |
+              jq -r '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- trizum-pwa-preview -->"))) | .id' |
+              tail -n 1
+          )"
+
+          if [ -n "$comment_id" ]; then
+            body=$'<!-- trizum-pwa-preview -->\nThe previous PWA preview is outdated. The current changes do not need a preview.'
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment_id" -f body="$body" >/dev/null
+          fi
 
   export-flags:
     name: Export the PR's Flagship flags
@@ -184,7 +224,7 @@ jobs:
 
           comment_id="$(
             gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --paginate |
-              jq -r '.[] | select(.user.type == "Bot" and (.body | contains("<!-- trizum-pwa-preview -->"))) | .id' |
+              jq -r '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- trizum-pwa-preview -->"))) | .id' |
               tail -n 1
           )"
 
