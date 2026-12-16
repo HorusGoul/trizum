@@ -225,6 +225,10 @@ const toolingConfig = {
         },
       },
       {
+        files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts", "packages/screenshots/src/**/*.ts"],
+        rules: { "trizum-e2e/screen-readiness": "error" },
+      },
+      {
         files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts"],
         rules: {
           // Browser tests must survive a restyle: no styling-class selectors, no decorative CSS assertions.

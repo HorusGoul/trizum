@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 
 export class PayPage {
   readonly page: Page;
@@ -6,12 +7,13 @@ export class PayPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.markAsPaidButton = page.getByRole("button", { name: "Mark as paid" });
+    this.markAsPaidButton = activeScreen(page).getByRole("button", { name: "Mark as paid" });
   }
 
   async expectLoaded(title: "Pay" | "Mark as paid") {
-    await expect(this.page).toHaveURL(/\/party\/[^/]+\/pay\?.+/);
-    await expect(this.page.getByRole("heading", { exact: true, name: title })).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/party\/[^/]+\/pay\?.+/, {
+      ready: activeScreen(this.page).getByRole("heading", { exact: true, name: title }),
+    });
     await expect(this.markAsPaidButton).toBeVisible();
   }
 

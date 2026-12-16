@@ -10,6 +10,12 @@ import type {
   InternalPartyListSeed,
   InternalPartyListSnapshot,
 } from "../../src/lib/testing/browserHarness.ts";
+import {
+  activeScreen,
+  waitForAppWorkerReady,
+  waitForNavigationComplete,
+  waitForStackSettled,
+} from "./activeScreen.ts";
 
 type PartyListSeed = InternalPartyListSeed;
 
@@ -83,7 +89,10 @@ function isSentryUrl(url: URL) {
   return url.hostname === "sentry.io" || url.hostname.endsWith(".sentry.io");
 }
 
-export function createBrowserHarness(page: Page): BrowserHarness {
+export function createBrowserHarness(
+  page: Page,
+  target: "candidate" | "reference" = "candidate",
+): BrowserHarness {
   async function hasInternalHooks() {
     return page
       .evaluate(() => {
@@ -96,7 +105,8 @@ export function createBrowserHarness(page: Page): BrowserHarness {
           internalWindow.__internal_releaseDeferredPartyListState instanceof Function &&
           internalWindow.__internal_seedPartyListState instanceof Function &&
           internalWindow.__internal_readPartyListState instanceof Function &&
-          internalWindow.__internal_recalculatePartyBalances instanceof Function
+          internalWindow.__internal_recalculatePartyBalances instanceof Function &&
+          internalWindow.__internal_getBalanceDocumentStates instanceof Function
         );
       })
       .catch(() => false);
@@ -104,6 +114,19 @@ export function createBrowserHarness(page: Page): BrowserHarness {
 
   async function goto(path = "/") {
     await page.goto(createOfflinePath(path));
+
+    // Older comparison builds predate the router snapshot hook. The visual
+    // suite also checks the destination heading or menu on both builds.
+    if (
+      target === "reference" &&
+      !(await page.evaluate(() => window.__internal_getStackState instanceof Function))
+    ) {
+      await expect(activeScreen(page)).toBeVisible();
+
+      return;
+    }
+
+    await waitForStackSettled(page);
   }
 
   async function navigate(path: string) {
@@ -117,17 +140,7 @@ export function createBrowserHarness(page: Page): BrowserHarness {
       window.dispatchEvent(new PopStateEvent("popstate"));
     }, nextPath);
 
-    await expect
-      .poll(async () => page.evaluate(() => window.location.pathname))
-      .toBe(nextUrl.pathname);
-
-    if (nextUrl.search) {
-      await expect
-        .poll(async () => page.evaluate(() => window.location.search))
-        .toBe(nextUrl.search);
-    }
-
-    await expect.poll(async () => page.evaluate(() => window.location.hash)).toBe(nextUrl.hash);
+    await waitForNavigationComplete(page, nextPath);
   }
 
   async function waitForInternalHooks() {
@@ -220,18 +233,16 @@ export function createBrowserHarness(page: Page): BrowserHarness {
 
   async function joinSeededParty({ fixture, participantName }: JoinedPartyThroughUiSeed) {
     const seededParty = await seedJoinableParty(fixture);
+    const screen = activeScreen(page);
 
     await navigate("/join");
-    await page.getByLabel("Link or code").fill(seededParty.joinCode);
-    await page.getByRole("button", { name: "Join" }).click();
-    await expect(page.getByRole("heading", { name: "Who are you?" })).toBeVisible();
+    await screen.getByLabel("Link or code").fill(seededParty.joinCode);
+    await screen.getByRole("button", { name: "Join" }).click();
+    await waitForNavigationComplete(page, `/party/${seededParty.partyId}/who`, {
+      heading: "Who are you?",
+    });
     await selectParticipantIdentity(participantName);
-    await expect
-      .poll(async () => page.evaluate(() => window.location.pathname))
-      .toBe(`/party/${seededParty.partyId}`);
-    await expect
-      .poll(async () => page.evaluate(() => new URLSearchParams(window.location.search).get("tab")))
-      .toBe("expenses");
+    await waitForNavigationComplete(page, `/party/${seededParty.partyId}?tab=expenses`);
     await expect
       .poll(async () => {
         const partyList = await readPartyList();
@@ -284,10 +295,12 @@ export function createBrowserHarness(page: Page): BrowserHarness {
   }
 
   async function selectParticipantIdentity(participantName: string) {
-    await page.getByRole("radio", { name: participantName }).click({
+    const screen = activeScreen(page);
+
+    await screen.getByRole("radio", { name: participantName }).click({
       force: true,
     });
-    await page.getByRole("button", { name: /save|guardar/i }).click();
+    await screen.getByRole("button", { name: /save|guardar/i }).click();
   }
 
   async function setPartyBoost(partyId: DocumentId, boost: Party["boost"]) {
@@ -322,7 +335,10 @@ export function createBrowserHarness(page: Page): BrowserHarness {
   }
 
   async function recalculatePartyBalances(partyId: DocumentId) {
-    await test.step("Wait for balance hooks", waitForInternalHooks);
+    await test.step("Wait for app worker readiness", async () => {
+      await waitForInternalHooks();
+      await waitForAppWorkerReady(page);
+    });
 
     await test.step("Recalculate party balances", async () => {
       // Capture readiness while the page is still available, before Playwright tears it down.
@@ -345,7 +361,12 @@ export function createBrowserHarness(page: Page): BrowserHarness {
       }, 5_000);
 
       try {
-        await page.evaluate((id) => window.__internal_recalculatePartyBalances(id), partyId);
+        const calculated = await page.evaluate(
+          (id) => window.__internal_recalculatePartyBalances(id),
+          partyId,
+        );
+
+        expect(calculated, "Expected party balances to be recalculated").toBe(true);
       } finally {
         clearTimeout(diagnostic);
       }

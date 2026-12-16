@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 import { enterCalculatorValue } from "../harness/calculator";
 
 export class ExpenseEditorPage {
@@ -11,27 +12,30 @@ export class ExpenseEditorPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.addHeading = page.getByRole("heading", { name: "New expense" });
-    this.titleField = page.getByLabel("Title");
-    this.amountField = page.getByLabel("Amount");
-    this.saveButton = page.getByRole("button", { name: "Save" });
-    this.backButton = page.getByRole("button", { name: "Go Back" });
+    const screen = activeScreen(page);
+    this.addHeading = screen.getByRole("heading", { name: "New expense" });
+    this.titleField = screen.getByLabel("Title");
+    this.amountField = screen.getByLabel("Amount");
+    this.saveButton = screen.getByRole("button", { name: "Save" });
+    this.backButton = screen.getByRole("button", { name: "Go Back" });
   }
 
   participantCheckbox(name: string) {
-    return this.page.getByRole("checkbox", { name });
+    return activeScreen(this.page).getByRole("checkbox", { name });
   }
 
   async expectLoaded() {
-    await expect(this.page).toHaveURL(/\/party\/.+\/add(?:\?.*)?$/);
-    await expect(this.addHeading).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/party\/.+\/add(?:\?.*)?$/, {
+      ready: this.addHeading,
+    });
   }
 
   async expectEditLoaded(partyId: string, expenseTitle: string) {
-    await expect(this.page).toHaveURL(
+    await waitForNavigationComplete(
+      this.page,
       new RegExp(`/party/${partyId}/expense/[^/?#]+/edit(?:\\?.*)?$`),
+      { heading: `Editing ${expenseTitle}` },
     );
-    await expect(this.page.getByRole("heading", { name: `Editing ${expenseTitle}` })).toBeVisible();
   }
 
   async fillTitle(title: string) {
