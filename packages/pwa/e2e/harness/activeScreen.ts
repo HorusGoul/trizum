@@ -72,6 +72,9 @@ export async function waitForStackSettled(
 
           if (!stack) return { error: "Missing VITE_E2E_HARNESS stack hook" };
 
+          // A route loader can still redirect after the stack animation ends.
+          if (stack.isLoading) return { error: "Top route is still loading" };
+
           const screens = document.querySelectorAll(
             '[data-stack-screen]:not([inert], [data-stack-screen$=":parked"])',
           );
