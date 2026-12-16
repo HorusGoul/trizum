@@ -10,8 +10,9 @@ The coordinator runs TypeScript directly with the workspace Node runtime.
 Each local Git clone has one SQLite queue in its common Git directory.
 Linked worktrees share two running slots and one browser slot. One worktree
 can run one top-level request at a time because code generation, Wrangler
-state and build outputs share paths. Requests for the same worktree or browser
-run in arrival order. Nested tasks reuse a running request for that worktree.
+state and build outputs share paths. The oldest runnable requests get the
+available slots. A request blocked on a worktree or browser leaves capacity
+for unrelated work. Nested tasks reuse a running request for that worktree.
 The queue stores operation names and process metadata and omits command arguments.
 If a coordinator dies, its direct child retains the slot until it exits.
 A surviving descendant of a terminated child is outside this check.

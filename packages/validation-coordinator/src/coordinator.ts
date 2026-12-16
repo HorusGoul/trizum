@@ -26,17 +26,22 @@ function isBrowser(operation: string) {
   return operation === "e2e" || operation === "visual";
 }
 
-/** Never overtake an earlier request for this tree or for the only browser slot. */
+/** Reserve capacity for earlier runnable requests even if a newer process wakes first. */
 export function canStart(jobs: Job[], next: Job, capacity: number) {
-  const running = jobs.filter((job) => job.child !== null);
+  function runnable(candidate: Job) {
+    return !jobs.some(
+      (job) =>
+        (job.child !== null || job.id < candidate.id) &&
+        (job.tree === candidate.tree ||
+          (isBrowser(job.operation) && isBrowser(candidate.operation))),
+    );
+  }
 
-  if (running.length >= capacity) return false;
+  if (!runnable(next)) return false;
 
-  return !jobs.some(
-    (job) =>
-      (job.child !== null || job.id < next.id) &&
-      (job.tree === next.tree || (isBrowser(job.operation) && isBrowser(next.operation))),
-  );
+  const reserved = jobs.filter((job) => job.child !== null || (job.id < next.id && runnable(job)));
+
+  return reserved.length < capacity;
 }
 
 function gitPath(arg: string) {
