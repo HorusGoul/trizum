@@ -187,7 +187,7 @@ msgstr "{name} joined the party"
 msgid "{name} owes money to people"
 msgstr "{name} owes money to people"
 
-#: src/routes/party_.$partyId.who.tsx:1010
+#: src/routes/party_.$partyId.who.tsx:1037
 msgid "{name} will be the default payer for new expenses."
 msgstr "{name} will be the default payer for new expenses."
 
@@ -788,7 +788,7 @@ msgstr "Back to {myName}"
 msgid "Back to home"
 msgstr "Back to home"
 
-#: src/routes/party_.$partyId.who.tsx:960
+#: src/routes/party_.$partyId.who.tsx:987
 msgid "Back to my view ({myName})"
 msgstr "Back to my view ({myName})"
 
@@ -986,8 +986,8 @@ msgstr "Canadian Dollar"
 #: src/routes/party_.$partyId.settings/-components/DeleteExpenseTemplateSheet.tsx:41
 #: src/routes/party_.$partyId.settings/-components/OnlyUseCustomTemplatesSheet.tsx:44
 #: src/routes/party_.$partyId.settings/-components/PartyBoostCard.tsx:167
-#: src/routes/party_.$partyId.who.tsx:623
-#: src/routes/party_.$partyId.who.tsx:1044
+#: src/routes/party_.$partyId.who.tsx:650
+#: src/routes/party_.$partyId.who.tsx:1071
 #: src/routes/party.$partyId/-components/LeavePartyDialog.tsx:84
 msgid "Cancel"
 msgstr "Cancel"
@@ -1399,7 +1399,7 @@ msgstr "Could not delete account"
 msgid "Could not import attachment (HTTP {status})"
 msgstr "Could not import attachment (HTTP {status})"
 
-#: src/routes/party_.$partyId.who.tsx:289
+#: src/routes/party_.$partyId.who.tsx:291
 msgid "Could not join the party"
 msgstr "Could not join the party"
 
@@ -1423,7 +1423,7 @@ msgid "Could not open Premium. Please try again."
 msgstr "Could not open Premium. Please try again."
 
 #: src/components/PartyCreationComposer.tsx:413
-#: src/routes/party_.$partyId.who.tsx:287
+#: src/routes/party_.$partyId.who.tsx:289
 msgid "Could not open the party"
 msgstr "Could not open the party"
 
@@ -1451,7 +1451,7 @@ msgstr "Could not save cloud settings"
 msgid "Could not save party details. Please try again."
 msgstr "Could not save party details. Please try again."
 
-#: src/routes/party_.$partyId.who.tsx:294
+#: src/routes/party_.$partyId.who.tsx:296
 msgid "Could not save your identity change"
 msgstr "Could not save your identity change"
 
@@ -1971,7 +1971,7 @@ msgstr "European Unit of Account 9"
 msgid "Event"
 msgstr "Event"
 
-#: src/routes/party_.$partyId.who.tsx:643
+#: src/routes/party_.$partyId.who.tsx:670
 msgid "Everyone in {partyName} will see this name."
 msgstr "Everyone in {partyName} will see this name."
 
@@ -2214,7 +2214,7 @@ msgstr "Frequently Asked Questions"
 msgid "Friend name"
 msgstr "Friend name"
 
-#: src/routes/party_.$partyId.who.tsx:999
+#: src/routes/party_.$partyId.who.tsx:1026
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Future changes to your payment details and avatar will sync to {name}."
 
@@ -2546,7 +2546,7 @@ msgstr "Iraqi Dinar"
 msgid "Is my data secure?"
 msgstr "Is my data secure?"
 
-#: src/routes/party_.$partyId.who.tsx:743
+#: src/routes/party_.$partyId.who.tsx:770
 msgid "Is owed {amount}"
 msgstr "Is owed {amount}"
 
@@ -2592,17 +2592,17 @@ msgstr "Join a Party"
 msgid "Join a trizum"
 msgstr "Join a trizum"
 
-#: src/routes/party_.$partyId.who.tsx:595
+#: src/routes/party_.$partyId.who.tsx:622
 msgid "Join as {name}?"
 msgstr "Join as {name}?"
 
-#: src/routes/party_.$partyId.who.tsx:575
-#: src/routes/party_.$partyId.who.tsx:640
+#: src/routes/party_.$partyId.who.tsx:602
+#: src/routes/party_.$partyId.who.tsx:667
 msgid "Join as someone new"
 msgstr "Join as someone new"
 
 #: src/lib/partySharePreviewMessages.ts:6
-#: src/routes/party_.$partyId.who.tsx:686
+#: src/routes/party_.$partyId.who.tsx:713
 msgid "Join party"
 msgstr "Join party"
 
@@ -2906,7 +2906,7 @@ msgstr "Monthly and annual subscriptions automatically renew for another billing
 msgid "More {methodName} actions"
 msgstr "More {methodName} actions"
 
-#: src/routes/party_.$partyId.who.tsx:603
+#: src/routes/party_.$partyId.who.tsx:630
 msgid "More than one person has this name. Joining adds your profile and payment details to this entry. If you're unsure, check with the person who invited you."
 msgstr "More than one person has this name. Joining adds your profile and payment details to this entry. If you're unsure, check with the person who invited you."
 
@@ -3094,8 +3094,8 @@ msgstr "No matches in the events loaded so far"
 msgid "No matching events"
 msgstr "No matching events"
 
-#: src/routes/party_.$partyId.who.tsx:551
-#: src/routes/party_.$partyId.who.tsx:890
+#: src/routes/party_.$partyId.who.tsx:575
+#: src/routes/party_.$partyId.who.tsx:917
 msgid "No matching participants"
 msgstr "No matching participants"
 
@@ -3172,7 +3172,7 @@ msgstr "Not a valid trizum party code"
 msgid "Not connected"
 msgstr "Not connected"
 
-#: src/routes/party_.$partyId.who.tsx:560
+#: src/routes/party_.$partyId.who.tsx:587
 msgid "Not on the list?"
 msgstr "Not on the list?"
 
@@ -3311,7 +3311,7 @@ msgstr "Open last party on launch"
 msgid "Open parenthesis"
 msgstr "Open parenthesis"
 
-#: src/routes/party_.$partyId.who.tsx:902
+#: src/routes/party_.$partyId.who.tsx:929
 msgid "Open party"
 msgstr "Open party"
 
@@ -3359,7 +3359,7 @@ msgstr "Open your group's menu, choose Share party, and send the link or show th
 msgid "Open your groups on another device"
 msgstr "Open your groups on another device"
 
-#: src/routes/party_.$partyId.who.tsx:709
+#: src/routes/party_.$partyId.who.tsx:736
 msgid "Option {option}"
 msgstr "Option {option}"
 
@@ -3400,7 +3400,7 @@ msgstr "Other"
 msgid "Other operations"
 msgstr "Other operations"
 
-#: src/routes/party_.$partyId.who.tsx:1019
+#: src/routes/party_.$partyId.who.tsx:1046
 msgid "Others will see you as {name} when you edit an expense."
 msgstr "Others will see you as {name} when you edit an expense."
 
@@ -3417,7 +3417,7 @@ msgstr "Our infrastructure, sign-in, purchase, monitoring, and advertising provi
 msgid "owes"
 msgstr "owes"
 
-#: src/routes/party_.$partyId.who.tsx:741
+#: src/routes/party_.$partyId.who.tsx:768
 msgid "Owes {amount}"
 msgstr "Owes {amount}"
 
@@ -3759,7 +3759,7 @@ msgstr "Photos added"
 msgid "Photos removed"
 msgstr "Photos removed"
 
-#: src/routes/party_.$partyId.who.tsx:500
+#: src/routes/party_.$partyId.who.tsx:503
 msgid "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
 msgstr "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
 
@@ -4092,7 +4092,7 @@ msgid "Restoring only adds this party’s side of the transfer."
 msgstr "Restoring only adds this party’s side of the transfer."
 
 #: src/components/PartyPendingComponent.tsx:139
-#: src/routes/party_.$partyId.who.tsx:946
+#: src/routes/party_.$partyId.who.tsx:973
 msgid "Retry"
 msgstr "Retry"
 
@@ -4179,7 +4179,7 @@ msgstr "Saudi Riyal"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:112
-#: src/routes/party_.$partyId.who.tsx:479
+#: src/routes/party_.$partyId.who.tsx:482
 #: src/routes/reset-password.tsx:91
 #: src/routes/settings.tsx:114
 msgid "Save"
@@ -4316,7 +4316,7 @@ msgstr "Settings that only affect you"
 msgid "Settled in"
 msgstr "Settled in"
 
-#: src/routes/party_.$partyId.who.tsx:745
+#: src/routes/party_.$partyId.who.tsx:772
 msgid "Settled up"
 msgstr "Settled up"
 
@@ -4645,7 +4645,7 @@ msgstr "Submit a Request"
 #: src/routes/party_.$partyId.settings/-components/ExpenseTemplateEditorHeader.tsx:30
 #: src/routes/party_.$partyId.settings/details.tsx:92
 #: src/routes/party_.$partyId.settings/participants.tsx:112
-#: src/routes/party_.$partyId.who.tsx:479
+#: src/routes/party_.$partyId.who.tsx:482
 #: src/routes/reset-password.tsx:91
 #: src/routes/reset-password.tsx:200
 #: src/routes/settings.tsx:114
@@ -4701,20 +4701,20 @@ msgstr "Swipe between expenses and balances tabs."
 msgid "Swiss Franc"
 msgstr "Swiss Franc"
 
-#: src/routes/party_.$partyId.who.tsx:1034
+#: src/routes/party_.$partyId.who.tsx:1061
 msgid "Switch identity to {name}"
 msgstr "Switch identity to {name}"
 
-#: src/routes/party_.$partyId.who.tsx:970
-#: src/routes/party_.$partyId.who.tsx:978
+#: src/routes/party_.$partyId.who.tsx:997
+#: src/routes/party_.$partyId.who.tsx:1005
 msgid "Switch identity to {name}?"
 msgstr "Switch identity to {name}?"
 
-#: src/routes/party_.$partyId.who.tsx:929
+#: src/routes/party_.$partyId.who.tsx:956
 msgid "Switch my identity to {name}"
 msgstr "Switch my identity to {name}"
 
-#: src/routes/party_.$partyId.who.tsx:855
+#: src/routes/party_.$partyId.who.tsx:882
 msgid "Switch perspective"
 msgstr "Switch perspective"
 
@@ -4727,7 +4727,7 @@ msgstr "Switch to a set amount"
 msgid "Switch to fractional split"
 msgstr "Switch to fractional split"
 
-#: src/routes/party_.$partyId.who.tsx:933
+#: src/routes/party_.$partyId.who.tsx:960
 msgid "Switching identity changes the default payer and who receives your payment details."
 msgstr "Switching identity changes the default payer and who receives your payment details."
 
@@ -4953,7 +4953,7 @@ msgstr "Third-Party Licenses"
 msgid "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 msgstr "This application uses the following open source libraries and tools. Below are their licenses and attributions."
 
-#: src/routes/party_.$partyId.who.tsx:986
+#: src/routes/party_.$partyId.who.tsx:1013
 msgid "This changes who you are in this party across your devices."
 msgstr "This changes who you are in this party across your devices."
 
@@ -4991,7 +4991,7 @@ msgstr "This expense will be permanently deleted. This action cannot be undone."
 msgid "This HEIC or HEIF image could not be processed. Try another photo or export it as JPEG or PNG."
 msgstr "This HEIC or HEIF image could not be processed. Try another photo or export it as JPEG or PNG."
 
-#: src/routes/party_.$partyId.who.tsx:620
+#: src/routes/party_.$partyId.who.tsx:647
 msgid "This is me"
 msgstr "This is me"
 
@@ -5477,7 +5477,7 @@ msgstr "via"
 msgid "Vietnamese Dong"
 msgstr "Vietnamese Dong"
 
-#: src/routes/party_.$partyId.who.tsx:915
+#: src/routes/party_.$partyId.who.tsx:942
 msgid "View as <0>{name}</0> (read-only)"
 msgstr "View as <0>{name}</0> (read-only)"
 
@@ -5519,7 +5519,7 @@ msgstr "Viewing"
 msgid "Viewing as {0}"
 msgstr "Viewing as {0}"
 
-#: src/routes/party_.$partyId.who.tsx:843
+#: src/routes/party_.$partyId.who.tsx:870
 msgid "Viewing as {name}"
 msgstr "Viewing as {name}"
 
@@ -5531,7 +5531,7 @@ msgstr "Viewing as {participantName}"
 msgid "Viewing as <0>{participantName}</0>"
 msgstr "Viewing as <0>{participantName}</0>"
 
-#: src/routes/party_.$partyId.who.tsx:965
+#: src/routes/party_.$partyId.who.tsx:992
 msgid "Viewing as yourself ({myName})"
 msgstr "Viewing as yourself ({myName})"
 
@@ -5587,8 +5587,8 @@ msgstr "We will email a password setup link to {email}. Password sign-in starts 
 msgid "Welcome to the party, {0}!"
 msgstr "Welcome to the party, {0}!"
 
-#: src/routes/party_.$partyId.who.tsx:350
-#: src/routes/party_.$partyId.who.tsx:395
+#: src/routes/party_.$partyId.who.tsx:352
+#: src/routes/party_.$partyId.who.tsx:397
 msgid "Welcome to the party, {participantName}!"
 msgstr "Welcome to the party, {participantName}!"
 
@@ -5632,7 +5632,7 @@ msgstr "When you use Premium in the installed Android or iOS app, we provide Rev
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 
-#: src/routes/party_.$partyId.who.tsx:497
+#: src/routes/party_.$partyId.who.tsx:500
 msgid "Who are you?"
 msgstr "Who are you?"
 
@@ -5768,12 +5768,12 @@ msgstr "You seem to be offline."
 msgid "You still owe {amount}."
 msgstr "You still owe {amount}."
 
-#: src/routes/party_.$partyId.who.tsx:858
+#: src/routes/party_.$partyId.who.tsx:885
 msgid "You're {myName} in {partyName}. Pick someone to view their balances and expenses."
 msgstr "You're {myName} in {partyName}. Pick someone to view their balances and expenses."
 
-#: src/routes/party_.$partyId.who.tsx:352
-#: src/routes/party_.$partyId.who.tsx:397
+#: src/routes/party_.$partyId.who.tsx:354
+#: src/routes/party_.$partyId.who.tsx:399
 msgid "You're already in this party as {participantName}"
 msgstr "You're already in this party as {participantName}"
 
@@ -5781,7 +5781,7 @@ msgstr "You're already in this party as {participantName}"
 msgid "You're debt free!"
 msgstr "You're debt free!"
 
-#: src/routes/party_.$partyId.who.tsx:399
+#: src/routes/party_.$partyId.who.tsx:401
 msgid "You're now {participantName} in this party"
 msgstr "You're now {participantName} in this party"
 
@@ -5836,7 +5836,7 @@ msgstr "Your link and import options are kept so you can try again."
 
 #: src/components/PartyCreationComposer.tsx:549
 #: src/components/PartyCreationComposer.tsx:565
-#: src/routes/party_.$partyId.who.tsx:659
+#: src/routes/party_.$partyId.who.tsx:686
 msgid "Your name"
 msgstr "Your name"
 

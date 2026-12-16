@@ -168,3 +168,85 @@ test("numbered namesakes stay readable and require confirmation on a narrow scre
     await expect(dialog).toBeHidden();
   }
 });
+
+for (const [width, height, count] of [
+  [320, 568, 6],
+  [1280, 720, 10],
+] as const) {
+  test(`keyboard selection keeps the whole participant above the join action at ${width}px`, async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const fixture = createPartyFixture();
+
+    const participants = Object.fromEntries(
+      Array.from({ length: count - 2 }, (_, index) => {
+        const id = `person-${index}`;
+
+        return [id, { id, name: index === 1 ? "Long".repeat(12) : `Person ${index}` }];
+      }),
+    );
+
+    const { joinCode } = await harness.seedJoinableParty({
+      ...fixture,
+      party: {
+        ...fixture.party,
+        participants: {
+          ...participants,
+          first: { id: "first", name: "Alex" },
+          second: { id: "second", name: "Alex (2)", importedAlias: "Alex" },
+        },
+      },
+    });
+
+    await harness.navigate("/join");
+    await page.getByLabel("Link or code").fill(joinCode);
+    await page.getByRole("button", { name: "Join" }).click();
+
+    const radios = page.getByRole("radio");
+    const addSelf = page.getByRole("button", { name: "Join as someone new" });
+    await expect(radios).toHaveCount(count);
+    await radios.first().focus();
+
+    for (let index = 1; index < count; index++) {
+      await page.keyboard.press("ArrowDown");
+      const radio = radios.nth(index);
+      await expect(radio).toBeFocused();
+      await expect(radio).toBeChecked();
+      await expect(addSelf).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(async () => {
+          const bottom = await radio.evaluate(
+            (el) => el.closest("label")!.getBoundingClientRect().bottom,
+          );
+
+          const top = await addSelf.evaluate((el) => el.parentElement!.getBoundingClientRect().top);
+
+          return bottom - top;
+        })
+        .toBeLessThanOrEqual(1);
+    }
+
+    const back = page.getByRole("button", { name: "Go Back" });
+
+    for (let index = count - 2; index >= 0; index--) {
+      await page.keyboard.press("ArrowUp");
+      const radio = radios.nth(index);
+      await expect(radio).toBeFocused();
+      await expect
+        .poll(async () => {
+          const top = await radio.evaluate(
+            (el) => el.closest("label")!.getBoundingClientRect().top,
+          );
+
+          const bottom = await back.evaluate(
+            (el) => el.parentElement!.getBoundingClientRect().bottom,
+          );
+
+          return top - Math.max(0, bottom);
+        })
+        .toBeGreaterThanOrEqual(-1);
+    }
+  });
+}

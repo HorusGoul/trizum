@@ -139,6 +139,8 @@ function Who() {
   const partyName = party.name;
   const headingId = useId();
   const newNameInputId = useId();
+  const joinHeader = useRef<HTMLDivElement>(null);
+  const joinFooter = useRef<HTMLDivElement>(null);
   const [isAddSelfOpen, setIsAddSelfOpen] = useState(false);
   const [newName, setNewName] = useState(() => getSuggestedName(partyList.username));
   // Once the user edits the name, reopening the sheet keeps their text, such as after a
@@ -451,6 +453,7 @@ function Who() {
   return (
     <div className="flex min-h-full flex-col">
       <div
+        ref={joinHeader}
         className={cn(
           "container flex items-center justify-between gap-3 px-2",
           showSearch
@@ -511,6 +514,27 @@ function Who() {
 
         <form
           id={formId}
+          onFocusCapture={({ target }) => {
+            const row = target.closest("label");
+
+            if (!row) return;
+
+            // Native focus scrolling sees only the hidden radio, not its label or sticky bars.
+            requestAnimationFrame(() => {
+              if (document.activeElement !== target || !joinFooter.current) return;
+
+              const { top, bottom } = row.getBoundingClientRect();
+              const lowerEdge = joinFooter.current.getBoundingClientRect().top;
+
+              const upperEdge = Math.max(
+                0,
+                joinHeader.current?.getBoundingClientRect().bottom ?? 0,
+              );
+
+              if (bottom > lowerEdge) window.scrollBy(0, bottom - lowerEdge);
+              else if (top < upperEdge) window.scrollBy(0, top - upperEdge);
+            });
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
@@ -553,7 +577,10 @@ function Who() {
           ) : null}
         </form>
 
-        <div className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black">
+        <div
+          ref={joinFooter}
+          className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black"
+        >
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
             <span className="text-sm text-neutral-500 dark:text-neutral-400">
