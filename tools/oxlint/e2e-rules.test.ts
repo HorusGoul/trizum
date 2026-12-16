@@ -2,6 +2,7 @@
 
 import { describe, it } from "node:test";
 import { RuleTester } from "vite-plus/lint/plugins-dev";
+import { screenReadinessRule } from "./e2e/rules/screen-readiness.ts";
 import { noClassSelectorsRule } from "./e2e/rules/no-class-selectors.ts";
 import { noDecorativeCssAssertionsRule } from "./e2e/rules/no-decorative-css-assertions.ts";
 
@@ -72,6 +73,36 @@ tester.run("no-decorative-css-assertions", noDecorativeCssAssertionsRule, {
     ].map((property) => ({
       code: `expect(card).toHaveCSS("${property}", value);`,
       errors: [{ messageId: "decorativeCss" }],
+    })),
+  ],
+});
+
+tester.run("screen-readiness", screenReadinessRule, {
+  valid: [
+    'page.getByRole("heading", { name: "Expenses" });',
+    'activeScreen(page).locator("h1");',
+    'activeScreen(page).getByRole("heading");',
+    'page.getByRole("heading", options);',
+    'page.getByRole("heading", { ...options, level: 2 });',
+    'frame.locator("main");',
+    'page.locator("[data-stack-screen]:not([inert])");',
+    "page.waitForURL(/settings/);",
+    'await expect(page.getByRole("dialog")).toBeVisible();',
+  ],
+  invalid: [
+    ...[
+      'page.locator("h1")',
+      'page.getByRole("heading")',
+      'this.page.getByRole("heading", { level: 1 }).first()',
+      "ctx.page.locator(`main`)",
+      'this.page.locator("css=input:visible").first()',
+    ].map((code) => ({
+      code,
+      errors: [{ messageId: "ambiguous" }],
+    })),
+    ...["page.waitForTimeout(500)", "target.page().waitForTimeout(duration)"].map((code) => ({
+      code,
+      errors: [{ messageId: "delay" }],
     })),
   ],
 });

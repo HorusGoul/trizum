@@ -1,4 +1,10 @@
 import type { Page } from "@playwright/test";
+import {
+  activeScreen,
+  activeToast,
+  expectSaveAndNavigationComplete,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -90,15 +96,24 @@ test("a confirmed details save survives an immediate document reload", async ({
     memberParticipantId: defaultParticipants.blair.id,
   });
 
-  await harness.goto(`/party/${partyId}/settings`);
-  await page.locator(`a[href="/party/${partyId}/settings/details"]`).click();
-  await page.getByLabel("Name", { exact: true }).fill("After save");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/party/${partyId}/settings(?:[?].*)?$`));
-  await expect(page.getByRole("link", { name: /After save/ })).toBeVisible();
-  await harness.goto(`/party/${partyId}/settings/details`);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("After save");
-  await expect(page.getByRole("button", { name: "Symbol", exact: true })).toHaveText("🏕️");
+  const screen = activeScreen(page);
+  const settings = `/party/${partyId}/settings`;
+  const details = `${settings}/details`;
+
+  await harness.goto(settings);
+  await screen.locator(`a[href="${details}"]`).click();
+  await waitForNavigationComplete(page, details, { heading: "Party details" });
+  await screen.getByLabel("Name", { exact: true }).fill("After save");
+  await screen.getByRole("button", { name: "Save", exact: true }).click();
+  await expectSaveAndNavigationComplete(page, {
+    expectedPath: settings,
+    toastText: "Party details saved!",
+    heading: "Party Settings",
+  });
+  await expect(screen.getByRole("link", { name: /After save/ })).toBeVisible();
+  await harness.goto(details);
+  await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("After save");
+  await expect(screen.getByRole("button", { name: "Symbol", exact: true })).toHaveText("🏕️");
 });
 
 test("a failed details save keeps the draft available for retry", async ({
@@ -112,10 +127,13 @@ test("a failed details save keeps the draft available for retry", async ({
     memberParticipantId: defaultParticipants.blair.id,
   });
 
-  const details = `/party/${partyId}/settings/details`;
-  await harness.goto(`/party/${partyId}/settings`);
-  await page.locator(`a[href="${details}"]`).click();
-  await page.getByLabel("Name", { exact: true }).fill("Retry this save");
+  const screen = activeScreen(page);
+  const settings = `/party/${partyId}/settings`;
+  const details = `${settings}/details`;
+  await harness.goto(settings);
+  await screen.locator(`a[href="${details}"]`).click();
+  await waitForNavigationComplete(page, details, { heading: "Party details" });
+  await screen.getByLabel("Name", { exact: true }).fill("Retry this save");
   await page.evaluate(() => {
     // oxlint-disable-next-line typescript/unbound-method -- Preserve the method for restoration; calls below use apply(this, args).
     const original = IDBDatabase.prototype.transaction;
@@ -137,19 +155,19 @@ test("a failed details save keeps the draft available for retry", async ({
   });
 
   try {
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(
-      page.getByText("Could not save party details. Please try again.", { exact: true }),
-    ).toBeVisible();
+    const errorToast = activeToast(page, "Could not save party details. Please try again.", {
+      exact: true,
+    });
+
+    await screen.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(errorToast).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${details}(?:[?].*)?$`));
-    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Retry this save");
-    await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
-    await expect(page.getByText("Party details saved!", { exact: true })).toBeHidden();
+    await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Retry this save");
+    await expect(screen.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+    await expect(activeToast(page, "Party details saved!", { exact: true })).toBeHidden();
     await expect
       .poll(async () => {
-        const bounds = await page
-          .getByText("Could not save party details. Please try again.", { exact: true })
-          .boundingBox();
+        const bounds = await errorToast.boundingBox();
 
         return Boolean(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 812);
       })
@@ -162,11 +180,15 @@ test("a failed details save keeps the draft available for retry", async ({
     });
   }
 
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/party/${partyId}/settings(?:[?].*)?$`));
-  await expect(page.getByRole("link", { name: /Retry this save/ })).toBeVisible();
+  await screen.getByRole("button", { name: "Save", exact: true }).click();
+  await expectSaveAndNavigationComplete(page, {
+    expectedPath: settings,
+    toastText: "Party details saved!",
+    heading: "Party Settings",
+  });
+  await expect(screen.getByRole("link", { name: /Retry this save/ })).toBeVisible();
   await harness.goto(details);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Retry this save");
+  await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Retry this save");
 });
 
 test("details cannot change while their save acknowledgment is pending", async ({
@@ -180,17 +202,21 @@ test("details cannot change while their save acknowledgment is pending", async (
     memberParticipantId: defaultParticipants.blair.id,
   });
 
-  await harness.goto(`/party/${partyId}/settings`);
-  await page.locator(`a[href="/party/${partyId}/settings/details"]`).click();
-  await page.getByLabel("Name", { exact: true }).fill("Pending save");
+  const screen = activeScreen(page);
+  const settings = `/party/${partyId}/settings`;
+  const details = `${settings}/details`;
+  await harness.goto(settings);
+  await screen.locator(`a[href="${details}"]`).click();
+  await waitForNavigationComplete(page, details, { heading: "Party details" });
+  await screen.getByLabel("Name", { exact: true }).fill("Pending save");
   await holdNextSaveAcknowledgment(page);
 
   try {
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Submitting...", exact: true })).toBeVisible();
-    await expect(page.getByLabel("Name", { exact: true })).toBeDisabled();
-    await expect(page.getByLabel("Description", { exact: true })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Symbol", exact: true })).toBeDisabled();
+    await screen.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(screen.getByRole("button", { name: "Submitting...", exact: true })).toBeVisible();
+    await expect(screen.getByLabel("Name", { exact: true })).toBeDisabled();
+    await expect(screen.getByLabel("Description", { exact: true })).toBeDisabled();
+    await expect(screen.getByRole("button", { name: "Symbol", exact: true })).toBeDisabled();
     await page.screenshot({ path: testInfo.outputPath("save-pending-protected-fields.png") });
     // SAFETY: The persistence test installs these optional release/restore hooks on window and removes them during cleanup.
     await expect
@@ -206,7 +232,7 @@ test("details cannot change while their save acknowledgment is pending", async (
       // SAFETY: The persistence test installs these optional release/restore hooks on window and removes them during cleanup.
       (window as Window & { releasePersistenceTest?: () => void }).releasePersistenceTest?.();
     });
-    await expect(page).toHaveURL(new RegExp(`/party/${partyId}/settings(?:[?].*)?$`));
+    await waitForNavigationComplete(page, settings, { heading: "Party Settings" });
   } finally {
     await page.evaluate(() => {
       // SAFETY: The persistence test installs these optional release/restore hooks on window and removes them during cleanup.
@@ -214,8 +240,8 @@ test("details cannot change while their save acknowledgment is pending", async (
     });
   }
 
-  await harness.goto(`/party/${partyId}/settings/details`);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Pending save");
+  await harness.goto(details);
+  await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Pending save");
 });
 
 for (const back of ["header", "browser", "native-style"] as const) {
@@ -225,41 +251,43 @@ for (const back of ["header", "browser", "native-style"] as const) {
       memberParticipantId: defaultParticipants.blair.id,
     });
 
+    const screen = activeScreen(page);
     const settings = `/party/${partyId}/settings`;
     const details = `${settings}/details`;
     await harness.goto(settings);
-    await page.locator(`a[href="${details}"]`).click();
-    await page.getByLabel("Name", { exact: true }).fill("Saved after leaving");
+    await screen.locator(`a[href="${details}"]`).click();
+    await waitForNavigationComplete(page, details, { heading: "Party details" });
+    await screen.getByLabel("Name", { exact: true }).fill("Saved after leaving");
     await holdNextSaveAcknowledgment(page);
 
     try {
-      await page.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(page.getByRole("button", { name: "Submitting...", exact: true })).toBeVisible();
+      await screen.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(
+        screen.getByRole("button", { name: "Submitting...", exact: true }),
+      ).toBeVisible();
 
       if (back === "header") {
-        await page.getByRole("button", { name: "Go Back", exact: true }).click();
+        await screen.getByRole("button", { name: "Go Back", exact: true }).click();
       } else if (back === "browser") {
         await page.goBack();
       } else {
         await page.evaluate(() => window.history.go(-1));
       }
 
-      await expect(page).toHaveURL(new RegExp(`${settings}(?:[?].*)?$`));
-      await expect(
-        page.getByRole("heading", { name: "Party Settings", exact: true }),
-      ).toBeVisible();
+      await waitForNavigationComplete(page, settings, {
+        ready: screen.getByRole("heading", { name: "Party Settings", exact: true }),
+      });
       const departedEntry = await page.evaluate(() => window.history.state.__TSR_key);
       await releaseSaveAcknowledgment(page);
-      await expect(page).toHaveURL(new RegExp(`${settings}(?:[?].*)?$`));
-      await expect(
-        page.getByRole("heading", { name: "Party Settings", exact: true }),
-      ).toBeVisible();
+      await waitForNavigationComplete(page, settings, {
+        ready: screen.getByRole("heading", { name: "Party Settings", exact: true }),
+      });
       expect(await page.evaluate(() => window.history.state.__TSR_key)).toBe(departedEntry);
     } finally {
       await restoreSaveAcknowledgment(page);
     }
 
     await harness.goto(details);
-    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Saved after leaving");
+    await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Saved after leaving");
   });
 }

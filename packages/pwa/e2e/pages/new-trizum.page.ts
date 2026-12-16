@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeDialog, activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 
 interface NewPartyDetails {
   name: string;
@@ -25,22 +26,22 @@ export class NewTrizumPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.heading = page.getByRole("heading", { name: "New trizum" });
-    this.nameField = page.getByRole("textbox", { name: /^Party name$/ });
-    this.addDescriptionButton = page.getByRole("button", { name: /^Description/ });
-    this.currencyButton = page.getByRole("button", { name: /^Currency/ });
-    this.descriptionField = page.getByRole("textbox", { name: /^Description$/ });
-    this.creatorNameField = page.getByRole("textbox", { name: /^Your name$/ });
-    this.addFriendField = page.getByRole("textbox", { name: /^Add a friend$/ });
-    this.friendNameFields = page.getByRole("textbox", { name: /^Friend name$/ });
-    this.nextButton = page.getByRole("button", { name: "Next", exact: true });
-    this.confirmSheet = page.getByRole("dialog", { name: "Review party" });
+    const screen = activeScreen(page);
+    this.heading = screen.getByRole("heading", { name: "New trizum" });
+    this.nameField = screen.getByRole("textbox", { name: /^Party name$/ });
+    this.addDescriptionButton = screen.getByRole("button", { name: /^Description/ });
+    this.currencyButton = screen.getByRole("button", { name: /^Currency/ });
+    this.descriptionField = screen.getByRole("textbox", { name: /^Description$/ });
+    this.creatorNameField = screen.getByRole("textbox", { name: /^Your name$/ });
+    this.addFriendField = screen.getByRole("textbox", { name: /^Add a friend$/ });
+    this.friendNameFields = screen.getByRole("textbox", { name: /^Friend name$/ });
+    this.nextButton = screen.getByRole("button", { name: "Next", exact: true });
+    this.confirmSheet = activeDialog(page, "Review party");
     this.confirmCreateButton = this.confirmSheet.getByRole("button", { name: "Create party" });
   }
 
   async expectLoaded() {
-    await expect(this.page).toHaveURL(/\/new(?:\?.*)?$/);
-    await expect(this.heading).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/new(?:\?.*)?$/, { ready: this.heading });
   }
 
   async fillDescription(description: string) {
@@ -52,7 +53,7 @@ export class NewTrizumPage {
   async selectCurrency(code: string) {
     await this.currencyButton.click();
 
-    const sheet = this.page.getByRole("dialog", { name: "Currency" });
+    const sheet = activeDialog(this.page, "Currency");
 
     await expect(sheet).toBeVisible();
     await sheet.getByRole("searchbox", { name: "Search currencies" }).fill(code);

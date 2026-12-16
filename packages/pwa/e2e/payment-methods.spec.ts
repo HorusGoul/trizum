@@ -1,3 +1,4 @@
+import { activeScreen } from "./harness/activeScreen";
 import { createPaymentPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -176,6 +177,9 @@ test("copies a selected account number through native browser copying", async ({
   harness,
   browserName,
 }) => {
+  // Press feedback scales the row after mouse-down, moving the native text range.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
   const seeded = await harness.seedJoinedParty({
     fixture: createPaymentPartyFixture(),
     memberParticipantId: defaultParticipants.blair.id,
@@ -195,9 +199,19 @@ test("copies a selected account number through native browser copying", async ({
       );
     });
   });
-  const button = page.getByRole("button", { name: "Copy Bank transfer details", exact: true });
+
+  const button = activeScreen(page).getByRole("button", {
+    name: "Copy Bank transfer details",
+    exact: true,
+  });
+
   await button.focus();
-  const text = page.getByText("Alex\nIBAN: ES00 1234", { exact: true });
+  const text = button.getByText("Alex\nIBAN: ES00 1234", { exact: true });
+
+  // The range uses viewport coordinates. Wait for the text metrics and the
+  // focused row's scroll position to settle before starting the drag.
+  await text.evaluate(() => document.fonts.ready);
+  await text.hover({ trial: true });
 
   const bounds = await text.evaluate((element, setSelection) => {
     const node = element.firstChild;
