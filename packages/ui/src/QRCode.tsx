@@ -54,9 +54,16 @@ interface QRCodeProps {
    * The class name to apply to the QR code.
    */
   className?: string;
+  showFrame?: boolean;
 }
 
-export const QRCode = ({ size = "md", value, options, className }: QRCodeProps) => {
+export const QRCode = ({
+  size = "md",
+  value,
+  options,
+  className,
+  showFrame = true,
+}: QRCodeProps) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const qrCodeRef = useRef<QRCodeStyling | null>(null);
 
@@ -90,10 +97,14 @@ export const QRCode = ({ size = "md", value, options, className }: QRCodeProps) 
     <div className={cn("relative flex items-center justify-center", styles[size].root, className)}>
       <div ref={ref} />
 
-      <QRCodeFrameHandle className="absolute top-0 left-0" />
-      <QRCodeFrameHandle className="absolute top-0 right-0 rotate-90" />
-      <QRCodeFrameHandle className="absolute right-0 bottom-0 rotate-180" />
-      <QRCodeFrameHandle className="absolute bottom-0 left-0 -rotate-90" />
+      {showFrame && (
+        <>
+          <QRCodeFrameHandle className="absolute top-0 left-0" />
+          <QRCodeFrameHandle className="absolute top-0 right-0 rotate-90" />
+          <QRCodeFrameHandle className="absolute right-0 bottom-0 rotate-180" />
+          <QRCodeFrameHandle className="absolute bottom-0 left-0 -rotate-90" />
+        </>
+      )}
     </div>
   );
 };
