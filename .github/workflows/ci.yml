@@ -212,6 +212,10 @@ jobs:
             vp run --filter @trizum/pwa build
 
       - name: Run Playwright E2E
+        # Shards 1 and 3 include the slow expense journeys. Recheck the
+        # distribution with --list and merged report timings on Playwright upgrades.
+        env:
+          PWTEST_SHARD_WEIGHTS: "3:6:2:5"
         run: vp run --filter @trizum/pwa test:e2e:prebuilt --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright Blob Report
@@ -348,7 +352,8 @@ jobs:
   check-android:
     name: Check Android
     runs-on: ubuntu-latest
-    needs: [check, mobile-changes]
+    # check:android builds its own PWA. The check matrix gates merging independently.
+    needs: [mobile-changes]
     if: needs.mobile-changes.outputs.android == 'true'
     timeout-minutes: 25
     steps:
@@ -366,11 +371,51 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
+      # Only reuse downloaded modules and resolution metadata. Keep wrapper
+      # distributions, build outputs, init scripts and Gradle locks out of the cache.
+      - name: Restore Gradle dependencies
+        id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: &gradle-dependencies |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-*
+            ~/.gradle/caches/modules-2/checksums.sha256
+          key: android-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/mobile/android/**/*.gradle*', 'packages/mobile/android/**/gradle*.properties', 'pnpm-lock.yaml') }}
+
+      - name: Verify restored Gradle dependencies
+        shell: bash
+        run: |
+          cache="$HOME/.gradle/caches/modules-2"
+          if [[ -d "$cache" ]]; then
+            cd "$cache"
+            if ! find files-2.1 metadata-* -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | cmp - checksums.sha256; then
+              echo "::warning::Discarding incomplete or corrupt Gradle dependency cache"
+              rm -rf files-2.1 metadata-* checksums.sha256
+            fi
+          fi
+
       - name: Check Android
         timeout-minutes: 20
         run: vp run --filter @trizum/mobile check:android
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+      - name: Record Gradle dependency checksums
+        if: &seed-gradle-cache >-
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          steps.gradle-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd "$HOME/.gradle/caches/modules-2"
+          find files-2.1 metadata-* -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > checksums.sha256
+
+      - name: Save Gradle dependencies
+        if: *seed-gradle-cache
+        uses: actions/cache/save@v6
+        with:
+          path: *gradle-dependencies
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   mobile-sync-android:
     name: Mobile Sync (android)
