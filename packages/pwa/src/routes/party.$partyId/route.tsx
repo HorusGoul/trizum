@@ -28,7 +28,7 @@ import { Switch } from "@trizum/ui/Switch";
 import { useBalancesSortedBy } from "#src/hooks/useBalancesSortBy.ts";
 import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { loadVisiblePartyExpenseChunks } from "#src/lib/partyPaginatedExpenses.ts";
-import { PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
+import { LATEST_WRAPPED_EDITION, LATEST_WRAPPED_YEAR } from "#src/components/wrapped/editions.ts";
 import { Balances } from "./-components/Balances.js";
 import { SharePartySheet } from "./-components/SharePartySheet.tsx";
 import { LeavePartyDialog } from "./-components/LeavePartyDialog.tsx";
@@ -92,7 +92,8 @@ function PartyById() {
 
   const balancesTabPanelRef = useRef<HTMLDivElement>(null);
   const [balancesSortedBy, setBalancesSortedBy] = useBalancesSortedBy();
-  const wrappedEnabled = useFeatureFlag("wrapped2026");
+  const wrappedEnabled = useFeatureFlag(LATEST_WRAPPED_EDITION.flag);
+  const year = LATEST_WRAPPED_YEAR;
 
   function changeBalancesSort(value: typeof balancesSortedBy) {
     if (value === balancesSortedBy) return;
@@ -292,15 +293,15 @@ function PartyById() {
               {wrappedEnabled ? (
                 <MenuItem
                   href={{
-                    to: "/party/$partyId/wrapped",
-                    params: { partyId },
+                    to: "/party/$partyId/wrapped/$year",
+                    params: { partyId, year: String(year) },
                   }}
                 >
                   <Icon icon="lucide.sparkles" width={20} height={20} className="mr-3 self-start" />
                   <div className="flex flex-col">
                     <span className="leading-none">
                       <Trans comment="Party menu item opening the year-in-review story">
-                        {PARTY_WRAPPED_YEAR} Wrapped
+                        {year} Wrapped
                       </Trans>
                     </span>
 

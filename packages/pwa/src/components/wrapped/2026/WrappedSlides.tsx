@@ -12,7 +12,7 @@ import {
   type WrappedShareCard,
   type WrappedShareSide,
   type WrappedShareVisual,
-} from "#src/lib/wrappedShare.ts";
+} from "./wrappedTheme.ts";
 import type { WrappedFormatters } from "./wrappedContent.ts";
 import {
   Barcode,

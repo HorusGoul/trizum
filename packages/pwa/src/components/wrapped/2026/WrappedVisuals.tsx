@@ -25,7 +25,7 @@ import {
   withAlpha,
   type WrappedPalette,
   type WrappedTickerBand,
-} from "#src/lib/wrappedShare.ts";
+} from "./wrappedTheme.ts";
 import { FitText, ReceiptRows } from "./FitText.tsx";
 import { useFitText } from "./useFitText.ts";
 import { INK_OUTLINE, INK_SHADOW_SM, posterTextStyle } from "./wrappedInk.ts";

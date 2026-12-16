@@ -32,22 +32,22 @@ import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { useMultipleSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
-import { calculatePartyWrapped, PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
-import {
-  WRAPPED_INK,
-  WRAPPED_PALETTES,
-  getWrappedChromeInk,
-  getWrappedShareFileName,
-  warmWrappedShareFonts,
-  type WrappedPalette,
-  type WrappedShareCard,
-  type WrappedSlideId,
-} from "#src/lib/wrappedShare.ts";
+import { calculatePartyWrapped } from "#src/lib/partyWrapped.ts";
+import { getWrappedShareFileName, warmWrappedShareFonts } from "#src/lib/wrappedShare.ts";
 import { DEFAULT_PARTY_SYMBOL, type PartyExpenseChunk } from "#src/models/party.ts";
+import type { WrappedEditionProps } from "../editions.ts";
 import { buildWrappedShareCards, createWrappedFormatters } from "./wrappedContent.ts";
 import { WrappedShareSheet, type WrappedCachedShareImage } from "./WrappedShareSheet.tsx";
 import { WRAPPED_SLIDE_COMPONENTS } from "./wrappedSlideRegistry.ts";
 import { WRAPPED_EASE_OUT } from "./wrappedMotion.ts";
+import {
+  WRAPPED_INK,
+  WRAPPED_PALETTES,
+  getWrappedChromeInk,
+  type WrappedPalette,
+  type WrappedShareCard,
+  type WrappedSlideId,
+} from "./wrappedTheme.ts";
 import {
   Eyebrow,
   Halftone,
@@ -75,12 +75,10 @@ const HOLD_THRESHOLD_MS = 280;
 const SWIPE_COMMIT_RATIO = 0.22;
 const SWIPE_COMMIT_VELOCITY = 420;
 
-interface PartyWrappedViewProps {
-  initialSlide: number;
-  startPaused: boolean;
-}
+/** This edition is permanently pinned to 2026 so archived links always replay 2026. */
+const WRAPPED_2026_YEAR = 2026;
 
-export function PartyWrappedView(props: PartyWrappedViewProps) {
+export function PartyWrappedView(props: WrappedEditionProps) {
   return (
     <Suspense fallback={<div className="h-[100dvh]" style={{ backgroundColor: ink }} />}>
       <LazyMotion features={domMax}>
@@ -100,7 +98,7 @@ function clampSlide(index: number, lastSlide: number) {
   return Math.min(Math.max(index, 0), lastSlide);
 }
 
-function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProps) {
+function PartyWrappedContent({ initialSlide, startPaused }: WrappedEditionProps) {
   const { party } = useCurrentParty();
   const participant = useCurrentParticipant();
   const { i18n } = useLingui();
@@ -119,7 +117,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: PartyWrappedViewProp
     expenses: chunkDocuments.flatMap(({ doc }) => doc.expenses),
     participants: party.participants,
     currentParticipantId: participant.id,
-    year: PARTY_WRAPPED_YEAR,
+    year: WRAPPED_2026_YEAR,
     now,
   });
 

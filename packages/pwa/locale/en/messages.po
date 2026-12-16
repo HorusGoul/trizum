@@ -339,6 +339,7 @@ msgid "{year} settled ✓"
 msgstr "{year} settled ✓"
 
 #. Banner on the stats screen opening the year-in-review story
+#. Party menu item opening the year-in-review story
 #. Wrapped cover eyebrow
 msgid "{year} Wrapped"
 msgstr "{year} Wrapped"

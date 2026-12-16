@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { WrappedSlideId } from "#src/lib/wrappedShare.ts";
+import type { WrappedSlideId } from "./wrappedTheme.ts";
 import {
   AmountsSlide,
   BalancesSlide,

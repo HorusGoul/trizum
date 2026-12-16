@@ -22,7 +22,7 @@ import {
   type PartyExpenseChunk,
   type PartyParticipant,
 } from "#src/models/party.js";
-import { PARTY_WRAPPED_YEAR } from "#src/lib/partyWrapped.ts";
+import { LATEST_WRAPPED_EDITION, LATEST_WRAPPED_YEAR } from "#src/components/wrapped/editions.ts";
 import { CardLink } from "@trizum/ui/CardLink";
 import { Avatar } from "@trizum/ui/Avatar";
 import { Button } from "@trizum/ui/Button";
@@ -257,7 +257,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
       }
     : undefined;
 
-  const wrappedEnabled = useFeatureFlag("wrapped2026");
+  const wrappedEnabled = useFeatureFlag(LATEST_WRAPPED_EDITION.flag);
 
   useScrollRestoration({
     cacheKey: `party-${party.id}-stats`,
@@ -405,13 +405,13 @@ function SparkleGlyph() {
 }
 
 function WrappedBanner({ partyId, symbol }: { partyId: string; symbol?: string }) {
-  const year = PARTY_WRAPPED_YEAR;
+  const year = LATEST_WRAPPED_YEAR;
   const reduceMotion = useReducedMotion();
 
   return (
     <LazyMotion features={domAnimation}>
       <CardLink
-        href={{ to: "/party/$partyId/wrapped", params: { partyId } }}
+        href={{ to: "/party/$partyId/wrapped/$year", params: { partyId, year: String(year) } }}
         className="items-center gap-4 p-3 pr-4"
       >
         <span

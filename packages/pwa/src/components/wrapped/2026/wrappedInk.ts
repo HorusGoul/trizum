@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { WRAPPED_INK } from "#src/lib/wrappedShare.ts";
+import { WRAPPED_INK } from "./wrappedTheme.ts";
 
 const { ink } = WRAPPED_INK;
 

@@ -1,22 +1,21 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import { PartyWrappedView } from "#src/components/wrapped/PartyWrappedView.tsx";
+import { LATEST_WRAPPED_EDITION, getWrappedEdition } from "#src/components/wrapped/editions.ts";
 import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { partyParent } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
-import { WRAPPED_SLIDE_COUNT } from "#src/lib/wrappedShare.ts";
 
 interface PartyWrappedSearchParams {
-  /** Opens the story on this slide, 0 through `WRAPPED_SLIDE_COUNT - 1`. */
+  /** Opens the story on this 0-based slide index; clamped by the target edition. */
   slide?: number;
   /** Starts paused, for reviewing or capturing a single slide. */
   paused?: boolean;
 }
 
-export const Route = createFileRoute("/party_/$partyId/wrapped")({
+export const Route = createFileRoute("/party_/$partyId/wrapped/$year")({
   parent: partyParent,
   component: PartyWrappedRoute,
   pendingComponent: PartyPendingComponent,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/party_/$partyId/wrapped")({
     const slide = Number(search.slide);
 
     if (search.slide !== undefined && search.slide !== null && Number.isFinite(slide)) {
-      params.slide = Math.min(Math.max(Math.trunc(slide), 0), WRAPPED_SLIDE_COUNT - 1);
+      params.slide = Math.max(Math.trunc(slide), 0);
     }
 
     if (search.paused === true || search.paused === "true" || search.paused === 1) {
@@ -34,8 +33,10 @@ export const Route = createFileRoute("/party_/$partyId/wrapped")({
 
     return params;
   },
-  loader: async ({ context, params: { partyId }, location }) => {
+  loader: async ({ context, params: { partyId, year }, location }) => {
     const { party } = await guardParticipatingInParty(partyId, context, location);
+
+    if (!getWrappedEdition(year)) return;
 
     await Promise.all(
       party.chunkRefs.map((chunkRef) => documentCache.readAsync(context.repo, chunkRef.chunkId)),
@@ -46,13 +47,15 @@ export const Route = createFileRoute("/party_/$partyId/wrapped")({
 });
 
 function PartyWrappedRoute() {
-  const { partyId } = Route.useParams();
+  const { partyId, year } = Route.useParams();
   const { slide, paused } = Route.useSearch();
   const navigate = useNavigate();
-  const wrappedEnabled = useFeatureFlag("wrapped2026");
+  const edition = getWrappedEdition(year);
+  const flagEnabled = useFeatureFlag(edition ? edition.flag : LATEST_WRAPPED_EDITION.flag);
+  const enabled = Boolean(edition && flagEnabled);
 
   useEffect(() => {
-    if (wrappedEnabled) return;
+    if (enabled) return;
 
     void navigate({
       to: "/party/$partyId",
@@ -60,16 +63,20 @@ function PartyWrappedRoute() {
       search: { tab: "expenses" },
       replace: true,
     });
-  }, [navigate, partyId, wrappedEnabled]);
+  }, [enabled, navigate, partyId]);
 
-  if (!wrappedEnabled) return null;
+  if (!edition || !flagEnabled) return null;
 
-  // A new deep link on the open screen restarts the story where it points.
+  const EditionView = edition.Component;
+
+  // A new edition or deep link on the open screen restarts the story where it points.
   return (
-    <PartyWrappedView
-      key={`${slide ?? 0}:${paused ?? false}`}
-      initialSlide={slide ?? 0}
-      startPaused={paused ?? false}
-    />
+    <Suspense fallback={<PartyPendingComponent />}>
+      <EditionView
+        key={`${edition.year}:${slide ?? 0}:${paused ?? false}`}
+        initialSlide={slide ?? 0}
+        startPaused={paused ?? false}
+      />
+    </Suspense>
   );
 }

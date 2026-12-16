@@ -29,11 +29,11 @@ import {
   saveWrappedImage,
   shareWrappedImage,
   type WrappedSaveOutcome,
-  type WrappedShareCard,
 } from "#src/lib/wrappedShare.ts";
 import type { Party } from "#src/models/party.ts";
 import type { WrappedFormatters } from "./wrappedContent.ts";
 import { WrappedShareStage } from "./WrappedShareStage.tsx";
+import type { WrappedShareCard } from "./wrappedTheme.ts";
 
 const logger = getLogger("ui", "wrappedShare");
 

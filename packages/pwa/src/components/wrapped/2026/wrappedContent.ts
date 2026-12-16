@@ -11,7 +11,7 @@ import {
   type WrappedShareRankRow,
   type WrappedShareVisual,
   type WrappedSlideId,
-} from "#src/lib/wrappedShare.ts";
+} from "./wrappedTheme.ts";
 
 export interface WrappedFormatters {
   money: (amount: number) => string;

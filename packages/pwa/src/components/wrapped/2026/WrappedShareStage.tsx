@@ -4,16 +4,15 @@ import { cn } from "@trizum/ui/utils";
 import type { PartyWrappedResult } from "#src/lib/partyWrapped.ts";
 import {
   TRIZUM_MARK_PATH,
-  WRAPPED_INK,
   WRAPPED_STAGE_HEIGHT,
   WRAPPED_STAGE_WIDTH,
-  type WrappedShareCard,
 } from "#src/lib/wrappedShare.ts";
 import { DEFAULT_PARTY_SYMBOL, type Party } from "#src/models/party.ts";
 import type { WrappedFormatters } from "./wrappedContent.ts";
 import { WRAPPED_SLIDE_COMPONENTS } from "./wrappedSlideRegistry.ts";
 import { PaperGrain } from "./WrappedVisuals.tsx";
 import { WrappedStaticContext } from "./wrappedStaticContext.ts";
+import { WRAPPED_INK, type WrappedShareCard } from "./wrappedTheme.ts";
 
 const { paper, ink, lime, vermilion } = WRAPPED_INK;
 
