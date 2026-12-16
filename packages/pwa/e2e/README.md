@@ -75,9 +75,9 @@ CI=true PWTEST_SHARD_WEIGHTS=3:6:2:5 vp run --filter @trizum/pwa test:e2e --shar
 ```
 
 Each CI shard uploads a blob report, including retry traces and failure
-screenshots. The `E2E` job merges these into the `playwright-report` artifact
-on successful and failed runs and requires every shard to pass. Reports are
-retained for seven days.
+screenshots. CI merges them into the `playwright-report` artifact on successful
+and failed runs. Reports are retained for seven days. The required `E2E` check
+verifies that every selected shard passed and all four reports are present.
 
 The GitHub Actions summary shows Playwright wall time per shard (excluding
 installation and build), the spread between shards, and retries. The ten

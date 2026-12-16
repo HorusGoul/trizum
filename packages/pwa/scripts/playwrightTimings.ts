@@ -48,7 +48,8 @@ export default class PlaywrightTimings implements Reporter {
   async onExit() {
     // The blob reporter recreates its output directory during onEnd.
     if (this.timing) {
-      await writeFile(`blob-report/timings-${this.timing.shard}.json`, JSON.stringify(this.timing));
+      const file = new URL(`../blob-report/timings-${this.timing.shard}.json`, import.meta.url);
+      await writeFile(file, JSON.stringify(this.timing));
     }
   }
 }
