@@ -314,6 +314,7 @@ if (import.meta.env.VITE_E2E_HARNESS === "true") {
     return {
       topId: top.id,
       topPathname: top.location.pathname,
+      isLoading: top.router.state.isLoading,
       isTransitioning: transition !== undefined || leaving !== undefined,
     };
   };

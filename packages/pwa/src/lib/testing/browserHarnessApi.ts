@@ -26,6 +26,7 @@ export interface BrowserHarnessApi {
   __internal_getStackState?: () => {
     topId: number;
     topPathname: string;
+    isLoading: boolean;
     isTransitioning: boolean;
   };
   __internal_setPartyBoost?: (partyId: Party["id"], boost: Party["boost"]) => Promise<void>;
