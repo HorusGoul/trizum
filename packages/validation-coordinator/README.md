@@ -6,7 +6,8 @@ their prerequisites run. Start them as usual. Inspect waiting and running jobs
 with `vp run validation:status`. A null child PID means the request is waiting.
 Use Ctrl-C in the requesting terminal to cancel it.
 
-The coordinator runs TypeScript directly with the workspace Node runtime.
+The root links `trizum-validate` to the TypeScript entry point so it works
+immediately after `vp install`, before any package builds.
 Each local Git clone has one SQLite queue in its common Git directory.
 Linked worktrees share two running slots and one browser slot. One worktree
 can run one top-level request at a time because code generation, Wrangler
@@ -18,7 +19,7 @@ If a coordinator dies, its direct child retains the slot until it exits.
 A surviving descendant of a terminated child is outside this check.
 
 To schedule an additional command from the root, run
-`node packages/validation-coordinator/src/cli.ts test <command> [args...]`.
+`vp exec trizum-validate test <command> [args...]`.
 Use `e2e` or `visual` for a browser request. Set
 `TRIZUM_VALIDATION_MAX_CONCURRENCY=1` consistently across shells on a smaller
 machine. CI skips scheduling. Set `TRIZUM_VALIDATION_COORDINATOR_DISABLE=1`

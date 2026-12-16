@@ -490,6 +490,9 @@ importers:
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.89.0
+      '@trizum/validation-coordinator':
+        specifier: link:packages/validation-coordinator
+        version: link:packages/validation-coordinator
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.5
