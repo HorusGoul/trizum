@@ -322,7 +322,9 @@ jobs:
 
             # Retry only rejected runner credentials for the two public Docker Hub images.
             local token='https://auth\.docker\.io/token\?scope=repository%3A(docker%2Fdockerfile|library%2Fnode)%3Apull&service=registry\.docker\.io'
-            grep -Eq "failed to fetch oauth token: unexpected status from GET request to $token: 401 Unauthorized: incorrect username or password" \
+            grep -Eq \
+              -e "failed to fetch oauth token: unexpected status from GET request to $token: 401 Unauthorized: incorrect username or password" \
+              -e 'failed to fetch oauth token: unexpected status from POST request to https://auth\.docker\.io/token: 429 Too Many Requests: too many failed login attempts for username or IP address$' \
               "$work/build.log" || return "$status"
             echo "::warning::Docker Hub rejected runner credentials. Retrying public pulls anonymously."
             mkdir "$work/anonymous"
