@@ -5,13 +5,8 @@ import type { Party, PartyExpenseChunk } from "#src/models/party.ts";
 import { resolveExpenseChunkId } from "./expenseChunk.ts";
 import { canEditExpense, getExpenseEditorValues } from "./expenseEditor.ts";
 
-// The new expense form records a single payer and cannot recreate a debt transfer.
-function canDuplicateExpense(expense: Expense) {
-  return !expense.isTransfer && canEditExpense(expense);
-}
-
 export function getDuplicateExpenseLink(partyId: string, expense: Expense) {
-  if (!canDuplicateExpense(expense)) return;
+  if (!canEditExpense(expense)) return;
 
   return {
     to: "/party/$partyId/add",
@@ -27,7 +22,7 @@ export async function loadDuplicateExpense(repo: Repo, party: Party, expenseId: 
   const chunk = await repo.find<PartyExpenseChunk>(chunkId);
   const [expense] = findExpenseById(chunk.doc().expenses, expenseId);
 
-  if (!expense || !canDuplicateExpense(expense)) return;
+  if (!expense || !canEditExpense(expense)) return;
 
   // Detach the saved fields from Automerge, ignoring any in-progress collaborative edit.
   return { ...clone(getExpenseEditorValues(expense)), paidAt: new Date() };

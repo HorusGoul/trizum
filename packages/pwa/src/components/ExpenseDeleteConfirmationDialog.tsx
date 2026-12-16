@@ -4,6 +4,7 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { useActionProp } from "@trizum/ui/useActionProp";
 import { cn } from "@trizum/ui/utils";
+import { useId } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { toast } from "sonner";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
@@ -13,16 +14,28 @@ import type { Expense } from "#src/models/expense.ts";
 
 const logger = getLogger("components", "ExpenseDeleteConfirmationDialog");
 
-export function ExpenseDeleteConfirmationDialog({
+interface DeleteDialogProps {
+  expense: Pick<Expense, "id" | "name" | "transferKind"> | undefined;
+  onClose: () => void;
+  onDeleted?: () => void;
+}
+
+export function ExpenseDeleteConfirmationDialog(props: DeleteDialogProps) {
+  const { removeExpense } = useCurrentParty();
+
+  return <ExpenseDeleteDialog {...props} removeExpense={removeExpense} />;
+}
+
+export function ExpenseDeleteDialog({
   expense,
   onClose,
   onDeleted = onClose,
-}: {
-  expense: Expense | undefined;
-  onClose: () => void;
-  onDeleted?: () => void;
-}) {
-  const { removeExpense } = useCurrentParty();
+  removeExpense,
+}: DeleteDialogProps & { removeExpense: (id: Expense["id"]) => Promise<boolean> }) {
+  const descriptionId = useId();
+  const transferKind = expense?.transferKind;
+  const isDebtTransfer = transferKind === "cross-group-in" || transferKind === "cross-group-out";
+  const deleteLabel = isDebtTransfer ? t`Delete from this party` : t`Delete expense`;
 
   const [isPending, confirmDelete] = useActionProp({
     async action() {
@@ -63,15 +76,16 @@ export function ExpenseDeleteConfirmationDialog({
       <Modal
         className={({ isEntering, isExiting }) =>
           cn(
-            "w-full max-w-[420px] outline-hidden",
+            "shadow-overlay max-h-full w-full max-w-[420px] overflow-y-auto rounded-3xl outline-hidden",
             isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
             isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
           )
         }
       >
         <Dialog
-          aria-label={t`Delete expense`}
-          className="surface-overlay shadow-overlay rounded-3xl outline-hidden"
+          aria-label={deleteLabel}
+          aria-describedby={descriptionId}
+          className="surface-overlay rounded-3xl outline-hidden"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-3">
@@ -80,12 +94,44 @@ export function ExpenseDeleteConfirmationDialog({
               </span>
               <div className="flex flex-col gap-2">
                 <h2 className="text-lg font-medium">
-                  <Trans>Delete expense?</Trans>
+                  {isDebtTransfer ? (
+                    <Trans>Delete this side of the transfer?</Trans>
+                  ) : (
+                    <Trans>Delete expense?</Trans>
+                  )}
                 </h2>
                 <p className="line-clamp-2 wrap-anywhere">{expense?.name}</p>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                  <Trans>You can restore this expense from Timeline.</Trans>
-                </p>
+                <div
+                  id={descriptionId}
+                  className="flex flex-col gap-2 text-sm text-neutral-600 dark:text-neutral-400"
+                >
+                  {isDebtTransfer && (
+                    <>
+                      <p>
+                        {transferKind === "cross-group-out" ? (
+                          <Trans>
+                            This removes only this party’s entry. The debt will count toward
+                            balances here again.
+                          </Trans>
+                        ) : (
+                          <Trans>
+                            This removes only this party’s entry. The debt will no longer count
+                            toward balances here.
+                          </Trans>
+                        )}
+                      </p>
+                      <p>
+                        <Trans>
+                          The other party won’t change. To undo the transfer, open that party, check
+                          the amount and date, and delete the matching entry.
+                        </Trans>
+                      </p>
+                    </>
+                  )}
+                  <p>
+                    <Trans>You can restore this expense from Timeline.</Trans>
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -99,7 +145,7 @@ export function ExpenseDeleteConfirmationDialog({
               >
                 <span className="flex items-center gap-2">
                   <Icon icon="lucide.trash-2" width={18} height={18} />
-                  <Trans>Delete expense</Trans>
+                  {deleteLabel}
                 </span>
               </Button>
               <Button

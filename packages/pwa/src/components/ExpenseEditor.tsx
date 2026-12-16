@@ -604,7 +604,7 @@ export function ExpenseParticipantsSection({
           type="search"
           aria-label={t`Search participants`}
           placeholder={t`Search participants`}
-          className="min-w-0 [&_input]:text-base"
+          className="min-w-0 [&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
           value={query}
           onChange={setQuery}
           onKeyDown={(event) => {

@@ -1,3 +1,4 @@
+import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { useState } from "react";
 import { CalculatorField } from "#src/components/CurrencyField.tsx";
 import { useRouteCalculator } from "#src/components/useRouteCalculator.ts";
@@ -34,7 +35,10 @@ interface PaySearchParams {
 
 export const Route = createFileRoute("/party_/$partyId/pay")({
   parent: partyBalancesParent,
-  component: RouteComponent,
+  component: SettlementGuard,
+  async loader({ context, params, location }) {
+    await guardParticipatingInParty(params.partyId, context, location);
+  },
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): PaySearchParams => {
     const result = z
@@ -51,6 +55,42 @@ export const Route = createFileRoute("/party_/$partyId/pay")({
     return result.data;
   },
 });
+
+function SettlementGuard() {
+  const { fromId, toId } = Route.useSearch();
+  const { party } = useCurrentParty();
+  const me = useCurrentParticipant();
+
+  const validPair =
+    fromId !== toId &&
+    party.participants[fromId]?.id === fromId &&
+    party.participants[toId]?.id === toId;
+
+  if (validPair && (me.id === fromId || me.id === toId)) return <RouteComponent />;
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="mt-safe container flex h-16 items-center px-2">
+        <BackButton />
+        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
+          <Trans>Pay</Trans>
+        </h1>
+      </div>
+      <div className="container px-4 pt-4">
+        <Alert variant="default">
+          <Icon icon="lucide.badge-info" />
+          <AlertDescription>
+            {validPair ? (
+              <Trans>Only the payer or recipient can mark this debt as paid.</Trans>
+            ) : (
+              <Trans>This debt is no longer available</Trans>
+            )}
+          </AlertDescription>
+        </Alert>
+      </div>
+    </div>
+  );
+}
 
 function RouteComponent() {
   const search = Route.useSearch();
