@@ -1,7 +1,10 @@
-import type { Chunk, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
+import { createDeferred } from "./createDeferred.ts";
+import type { Chunk, DocumentId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 
 export type MemoryStorage = StorageAdapterInterface & {
   savedDocumentIds: string[];
+  /** Pause a document's writes before they reach storage, including overlapping automatic saves. */
+  holdWrites: (id: DocumentId) => { started: Promise<void>; release: () => void };
   /** Returns a frozen copy of what is stored right now, unaffected by a later `repo.shutdown()`. */
   snapshot: () => MemoryStorage;
 };
@@ -22,6 +25,7 @@ export function createMemoryStorage(initialChunks?: Map<string, Chunk>): MemoryS
   );
 
   const savedDocumentIds: string[] = [];
+  const heldWrites = new Map<string, () => Promise<void>>();
 
   function matches(key: string[], prefix: string[]) {
     return prefix.every((segment, index) => key[index] === segment);
@@ -29,6 +33,28 @@ export function createMemoryStorage(initialChunks?: Map<string, Chunk>): MemoryS
 
   return {
     savedDocumentIds,
+    holdWrites(id) {
+      if (heldWrites.has(id)) throw new Error(`Writes already paused for ${id}`);
+
+      const started = createDeferred<void>();
+      const released = createDeferred<void>();
+
+      function wait() {
+        started.resolve();
+
+        return released.promise;
+      }
+
+      heldWrites.set(id, wait);
+
+      return {
+        started: started.promise,
+        release() {
+          if (heldWrites.get(id) === wait) heldWrites.delete(id);
+          released.resolve();
+        },
+      };
+    },
     snapshot() {
       return createMemoryStorage(chunks);
     },
@@ -36,6 +62,9 @@ export function createMemoryStorage(initialChunks?: Map<string, Chunk>): MemoryS
       return chunks.get(JSON.stringify(key))?.data;
     },
     async save(key, data) {
+      const wait = heldWrites.get(key[0]!);
+
+      if (wait) await wait();
       savedDocumentIds.push(key[0]!);
       chunks.set(JSON.stringify(key), { key, data });
     },
