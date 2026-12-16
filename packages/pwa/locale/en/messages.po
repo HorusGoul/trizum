@@ -1819,8 +1819,8 @@ msgstr "Egyptian Pound"
 
 #: src/components/CloudSyncAccountSettings.tsx:68
 #: src/components/CloudSyncSignInForm.tsx:90
-#: src/components/CloudSyncSignInForm.tsx:235
-#: src/components/CloudSyncSignInForm.tsx:308
+#: src/components/CloudSyncSignInForm.tsx:239
+#: src/components/CloudSyncSignInForm.tsx:314
 #: src/routes/reset-password.tsx:179
 msgid "Email"
 msgstr "Email"
@@ -1841,7 +1841,7 @@ msgstr "Email addresses don't match"
 msgid "Email link"
 msgstr "Email link"
 
-#: src/components/CloudSyncSignInForm.tsx:316
+#: src/components/CloudSyncSignInForm.tsx:322
 msgid "Email me a sign-in link"
 msgstr "Email me a sign-in link"
 
@@ -2198,7 +2198,7 @@ msgstr "For a custom subscription code, choose a plan and continue to Google Pla
 msgid "For payments through Bizum or similar services"
 msgstr "For payments through Bizum or similar services"
 
-#: src/components/CloudSyncSignInForm.tsx:275
+#: src/components/CloudSyncSignInForm.tsx:281
 msgid "Forgot password?"
 msgstr "Forgot password?"
 
@@ -3618,7 +3618,7 @@ msgid "Party unpinned"
 msgstr "Party unpinned"
 
 #: src/components/CloudSyncAccountSettings.tsx:75
-#: src/components/CloudSyncSignInForm.tsx:245
+#: src/components/CloudSyncSignInForm.tsx:251
 msgid "Password"
 msgstr "Password"
 
@@ -4421,12 +4421,12 @@ msgstr "Sign in to trizum to link your redeemed offer to your account."
 msgid "Sign in to your trizum account before redeeming."
 msgstr "Sign in to your trizum account before redeeming."
 
-#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:271
 msgid "Sign in with magic link"
 msgstr "Sign in with magic link"
 
-#: src/components/CloudSyncSignInForm.tsx:259
-#: src/components/CloudSyncSignInForm.tsx:322
+#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:328
 msgid "Sign in with password"
 msgstr "Sign in with password"
 

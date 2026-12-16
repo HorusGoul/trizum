@@ -1791,8 +1791,8 @@ msgstr "Libra Egipcia"
 
 #: src/components/CloudSyncAccountSettings.tsx:68
 #: src/components/CloudSyncSignInForm.tsx:90
-#: src/components/CloudSyncSignInForm.tsx:235
-#: src/components/CloudSyncSignInForm.tsx:308
+#: src/components/CloudSyncSignInForm.tsx:239
+#: src/components/CloudSyncSignInForm.tsx:314
 #: src/routes/reset-password.tsx:179
 msgid "Email"
 msgstr "Correo electrónico"
@@ -1813,7 +1813,7 @@ msgstr "Los correos no coinciden"
 msgid "Email link"
 msgstr "Enviar enlace"
 
-#: src/components/CloudSyncSignInForm.tsx:316
+#: src/components/CloudSyncSignInForm.tsx:322
 msgid "Email me a sign-in link"
 msgstr "Enviarme un enlace de inicio de sesión"
 
@@ -2154,7 +2154,7 @@ msgstr "Para un código de suscripción personalizado, elige un plan y continúa
 msgid "For payments through Bizum or similar services"
 msgstr "Para pagos mediante Bizum o servicios similares"
 
-#: src/components/CloudSyncSignInForm.tsx:275
+#: src/components/CloudSyncSignInForm.tsx:281
 msgid "Forgot password?"
 msgstr "¿Olvidaste tu contraseña?"
 
@@ -3550,7 +3550,7 @@ msgid "Party unpinned"
 msgstr "Grupo desfijado"
 
 #: src/components/CloudSyncAccountSettings.tsx:75
-#: src/components/CloudSyncSignInForm.tsx:245
+#: src/components/CloudSyncSignInForm.tsx:251
 msgid "Password"
 msgstr "Contraseña"
 
@@ -4349,12 +4349,12 @@ msgstr "Inicia sesión en trizum para vincular la oferta que has canjeado a tu c
 msgid "Sign in to your trizum account before redeeming."
 msgstr "Inicia sesión en tu cuenta de trizum antes de canjear el código."
 
-#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:271
 msgid "Sign in with magic link"
 msgstr "Iniciar sesión con enlace mágico"
 
-#: src/components/CloudSyncSignInForm.tsx:259
-#: src/components/CloudSyncSignInForm.tsx:322
+#: src/components/CloudSyncSignInForm.tsx:265
+#: src/components/CloudSyncSignInForm.tsx:328
 msgid "Sign in with password"
 msgstr "Iniciar sesión con contraseña"
 
