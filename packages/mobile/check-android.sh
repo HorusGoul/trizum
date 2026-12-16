@@ -11,7 +11,8 @@ vp run assets:check
 
 cd "$SCRIPT_DIR/android"
 
-./gradlew \
+exec node ../src/run-android-gradle.ts \
+  --console=plain \
   --no-daemon \
   --stacktrace \
   :app:lintDebug \
