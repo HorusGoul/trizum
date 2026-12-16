@@ -265,19 +265,26 @@ const toolingConfig = {
         command: "vp run @trizum/pwa#dev",
         cache: false,
       },
+      "merge-preflight": {
+        command: "node tools/merge-preflight.mts",
+        cache: false,
+      },
       preview: {
         command: "vp run @trizum/pwa#preview",
         cache: false,
       },
       test: {
         command: "vp run --filter './packages/*' test",
-        dependsOn: ["test:lint-plugins", "test:land"],
+        dependsOn: ["test:lint-plugins", "test:merge-preflight", "test:land"],
       },
       "test:land": {
         command: "node --test tools/land/*.test.mts",
       },
       "test:lint-plugins": {
         command: "node --test tools/oxlint/*.test.ts",
+      },
+      "test:merge-preflight": {
+        command: "node --test tools/merge-preflight.test.mts",
       },
       "test:coverage": {
         command: "vp run --filter './packages/*' test --coverage",

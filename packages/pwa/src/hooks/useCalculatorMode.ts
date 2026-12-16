@@ -6,6 +6,7 @@ const currencyDecimalsCache = new Map<string, number | null>();
 interface UseCalculatorModeOptions {
   value: number;
   onChange: (value: number) => void;
+  onRevert?: () => void;
   currency?: string;
 }
 
@@ -64,6 +65,8 @@ export function getChangedCalculatorValue({
 
 export interface CalculatorState {
   isActive: boolean;
+  isInvalid: boolean;
+  showError: boolean;
   expression: string;
   cursorPosition: number;
   selectionRange: CalculatorSelectionRange | null;
@@ -82,7 +85,8 @@ export interface CalculatorActions {
   backspace: () => void;
   moveCursor: (direction: "left" | "right") => void;
   setCursorPosition: (position: number) => void;
-  commit: () => void;
+  commit: () => boolean;
+  cancel: () => void;
   clear: () => void;
 }
 
@@ -177,9 +181,11 @@ export function deleteCalculatorText({
 export function useCalculatorMode({
   value,
   onChange,
+  onRevert,
   currency,
 }: UseCalculatorModeOptions): [CalculatorState, CalculatorActions] {
-  const [isActive, setIsActive] = useState(false);
+  const [initial, setInitial] = useState<{ value: number; onRevert?: () => void } | null>(null);
+  const [attemptedCommit, setAttemptedCommit] = useState(false);
   const [expression, setExpressionRaw] = useState("");
   const [cursorPosition, setCursorPositionRaw] = useState(0);
   const [selectionRange, setSelectionRangeRaw] = useState<CalculatorSelectionRange | null>(null);
@@ -187,6 +193,10 @@ export function useCalculatorMode({
   const decimals = getCurrencyDecimals(currency);
   const rawPreviewValue = evaluateExpression(expression);
   const previewValue = rawPreviewValue !== null ? roundToDecimals(rawPreviewValue, decimals) : null;
+  const isActive = initial !== null;
+  const isInvalid = expression !== "" && previewValue === null;
+  // Wait for a commit attempt before announcing ordinary in-progress input like "12+".
+  const showError = isInvalid && (attemptedCommit || !/[+\-*/.(]$/.test(expression));
 
   function applyValue(val: number) {
     const nextValue = getChangedCalculatorValue({
@@ -207,62 +217,58 @@ export function useCalculatorMode({
     setSelectionRangeRaw(
       selectAll && initialExpr.length > 0 ? { start: 0, end: initialExpr.length } : null,
     );
-    setIsActive(true);
+    setInitial({ value, onRevert });
   }
 
   function deactivate() {
-    const result = evaluateExpression(expression);
-
-    if (result !== null) {
-      applyValue(result);
-    }
-
-    setIsActive(false);
+    setInitial(null);
+    setAttemptedCommit(false);
     setExpressionRaw("");
     setCursorPositionRaw(0);
     setSelectionRangeRaw(null);
   }
 
-  function insertAtCursor(text: string) {
-    const edit = insertCalculatorText({
-      expression,
-      cursorPosition,
-      selectionRange,
-      text,
-    });
+  function revert() {
+    if (!initial) return;
 
+    if (initial.onRevert) {
+      initial.onRevert();
+    } else {
+      applyValue(initial.value);
+    }
+  }
+
+  function cancel() {
+    revert();
+
+    deactivate();
+  }
+
+  function applyEdit(edit: CalculatorTextEditResult) {
     setExpressionRaw(edit.expression);
     setCursorPositionRaw(edit.cursorPosition);
     setSelectionRangeRaw(null);
+    setAttemptedCommit(false);
 
-    const result = evaluateExpression(edit.expression);
+    // Keep live conversions and splits, but never leave a valid prefix in the draft.
+    const result = edit.expression === "" ? 0 : evaluateExpression(edit.expression);
 
-    if (result !== null) {
+    if (result === null) {
+      revert();
+    } else {
       applyValue(result);
     }
   }
 
+  function insertAtCursor(text: string) {
+    applyEdit(insertCalculatorText({ expression, cursorPosition, selectionRange, text }));
+  }
+
   function backspace() {
-    const edit = deleteCalculatorText({
-      expression,
-      cursorPosition,
-      selectionRange,
-    });
+    const edit = deleteCalculatorText({ expression, cursorPosition, selectionRange });
 
-    if (!edit) {
-      return;
-    }
-
-    setExpressionRaw(edit.expression);
-    setCursorPositionRaw(edit.cursorPosition);
-    setSelectionRangeRaw(null);
-
-    const result = evaluateExpression(edit.expression);
-
-    if (result !== null) {
-      applyValue(result);
-    } else if (edit.expression === "") {
-      applyValue(0);
+    if (edit) {
+      applyEdit(edit);
     }
   }
 
@@ -279,27 +285,27 @@ export function useCalculatorMode({
   }
 
   function commit() {
-    const result = evaluateExpression(expression);
+    if (isInvalid) {
+      setAttemptedCommit(true);
 
-    if (result !== null) {
-      applyValue(result);
+      return false;
     }
 
-    setIsActive(false);
-    setExpressionRaw("");
-    setCursorPositionRaw(0);
-    setSelectionRangeRaw(null);
+    if (previewValue !== null) {
+      applyValue(previewValue);
+    }
+
+    deactivate();
+
+    return true;
   }
 
   function clear() {
-    setExpressionRaw("");
-    setCursorPositionRaw(0);
-    setSelectionRangeRaw(null);
-    applyValue(0);
+    applyEdit({ expression: "", cursorPosition: 0 });
   }
 
   return [
-    { isActive, expression, cursorPosition, selectionRange, previewValue },
+    { isActive, isInvalid, showError, expression, cursorPosition, selectionRange, previewValue },
     {
       activate,
       deactivate,
@@ -308,6 +314,7 @@ export function useCalculatorMode({
       moveCursor,
       setCursorPosition,
       commit,
+      cancel,
       clear,
     },
   ];

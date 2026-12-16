@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import type {} from "../../src/lib/testing/browserHarnessApi.ts";
 import type { MigrationData } from "../../src/models/migrationData.ts";
 import type { Party } from "../../src/models/party";
@@ -246,22 +248,23 @@ export function createBrowserHarness(page: Page): BrowserHarness {
     memberParticipantId,
     openLastPartyOnLaunch = false,
   }: JoinedPartySeed) {
-    await bootstrapForSeeding();
+    await test.step("Initialize offline party fixture", bootstrapForSeeding);
 
     const partyId = await createPartyWithRecalculatedBalances(fixture);
 
-    await writePartyList({
-      username: "Harness User",
-      phone: "",
-      openLastPartyOnLaunch,
-      lastOpenedPartyId: openLastPartyOnLaunch ? partyId : null,
-      parties: {
-        [partyId]: true,
-      },
-      participantInParties: {
-        [partyId]: memberParticipantId,
-      },
-    });
+    await test.step("Save joined party list", () =>
+      writePartyList({
+        username: "Harness User",
+        phone: "",
+        openLastPartyOnLaunch,
+        lastOpenedPartyId: openLastPartyOnLaunch ? partyId : null,
+        parties: {
+          [partyId]: true,
+        },
+        participantInParties: {
+          [partyId]: memberParticipantId,
+        },
+      }));
 
     return buildPartySeedResult(partyId);
   }
@@ -310,19 +313,43 @@ export function createBrowserHarness(page: Page): BrowserHarness {
   }
 
   async function createPartyWithRecalculatedBalances(fixture: MigrationData) {
-    const partyId = await createParty(fixture);
+    const partyId = await test.step(`Create party with ${fixture.expenses.length} expenses`, () =>
+      createParty(fixture));
+
     await recalculatePartyBalances(partyId);
 
     return partyId;
   }
 
   async function recalculatePartyBalances(partyId: DocumentId) {
-    await waitForInternalHooks();
+    await test.step("Wait for balance hooks", waitForInternalHooks);
 
-    await page.evaluate(async (nextPartyId) => {
-      const internalWindow = window;
-      await internalWindow.__internal_recalculatePartyBalances(nextPartyId);
-    }, partyId);
+    await test.step("Recalculate party balances", async () => {
+      // Capture readiness while the page is still available, before Playwright tears it down.
+      const diagnostic = setTimeout(() => {
+        process.stderr.write(
+          "Balance recalculation still pending after 5s. Reading local document states.\n",
+        );
+        void page
+          .evaluate(
+            (id) =>
+              window.__internal_getBalanceDocumentStates?.(id) ?? {
+                party: window.__internal_getDocumentState(id) ?? "missing",
+              },
+            partyId,
+          )
+          .then(
+            (states) => process.stderr.write(`Balance document states ${JSON.stringify(states)}\n`),
+            (error) => process.stderr.write(`Could not read balance document states ${error}\n`),
+          );
+      }, 5_000);
+
+      try {
+        await page.evaluate((id) => window.__internal_recalculatePartyBalances(id), partyId);
+      } finally {
+        clearTimeout(diagnostic);
+      }
+    });
   }
 
   async function writePartyList(seed: PartyListSeed) {

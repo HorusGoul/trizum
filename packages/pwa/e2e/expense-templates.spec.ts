@@ -799,3 +799,53 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
     ).toBeVisible();
   });
 }
+
+test("tabbing between template shares keeps invalid calculations open until corrected", async ({
+  harness,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+  await page.getByRole("link", { name: "Add", exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Lunch");
+  await enterCalculatorValue(page.getByLabel("Amount", { exact: true }), "30");
+  await page.getByText("Always include everyone", { exact: true }).click();
+  const alex = page.getByLabel("Amount for Alex", { exact: true });
+  const blair = page.getByLabel("Amount for Blair", { exact: true });
+  const calculator = page.getByRole("application", { name: "Calculator" });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+
+  await alex.click();
+  await expect(calculator).toBeVisible();
+  await page.keyboard.type("25+");
+  await page.keyboard.press("Enter");
+  await expect(calculator.getByRole("alert")).toHaveText("Invalid calculation");
+  await alex.focus();
+
+  for (
+    let step = 0;
+    step < 6 && !(await blair.evaluate((el) => el === document.activeElement));
+    step++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+
+  await expect(blair).toBeFocused();
+  await page.keyboard.press("Enter");
+  await save.press("Enter");
+  await expect(page).toHaveURL(/calculator=share-participant-alex/);
+  await expect(calculator.getByLabel("Calculator expression")).toHaveText("25+|");
+  await alex.focus();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Enter");
+  await expect(alex).toHaveValue("25");
+  await expect(calculator).toBeHidden();
+  await save.click();
+  await expect(page.getByText("Expense template created").last()).toBeVisible();
+});
