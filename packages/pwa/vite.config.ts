@@ -124,6 +124,10 @@ export default defineConfig(({ mode }) => {
   // SAFETY: These plugins implement the Vite hooks accepted by Vite+; their published types refer to a separate Vite package version.
   // SAFETY: The WASM plugin implements Vite hooks accepted by Vite+; its published types refer to a separate Vite package version.
   return {
+    // Portless injects flags for vp dev and supplies PORT for vp preview.
+    preview: process.env.PORTLESS_URL
+      ? { host: "127.0.0.1", port: Number(process.env.PORT), strictPort: true }
+      : undefined,
     run: {
       tasks: {
         build: {
@@ -194,7 +198,7 @@ export default defineConfig(({ mode }) => {
           dependsOn: ["build"],
         },
         dev: {
-          command: "node scripts/runIsolatedServer.ts dev",
+          command: "portless run --name trizum vp dev",
           cache: false,
           dependsOn: [
             "@trizum/mcp#build",
@@ -234,7 +238,7 @@ export default defineConfig(({ mode }) => {
           cache: false,
         },
         preview: {
-          command: "node scripts/runIsolatedServer.ts preview",
+          command: "portless run --name trizum-preview vp preview",
           cache: false,
         },
         test: {
@@ -314,7 +318,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         review: {
-          command: "node e2e/review/server.ts",
+          command: "portless run --name trizum-review node e2e/review/server.ts",
           cache: false,
         },
         "test:e2e:prebuilt": {

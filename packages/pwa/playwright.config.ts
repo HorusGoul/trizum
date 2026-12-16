@@ -1,21 +1,15 @@
 /// <reference types="node" />
 
 import { defineConfig, devices } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { externalURL, previewServer } from "./scripts/localServer.ts";
 
-import { host, serverURL } from "./scripts/localServer.ts";
+const baseURL = externalURL(process.env.PLAYWRIGHT_BASE_URL);
+const preview = previewServer("candidate");
+const prebuilt = process.env.PLAYWRIGHT_SKIP_BUILD === "true";
 
-const baseURL = serverURL("playwright");
-const port = new URL(baseURL).port || "80";
-const cwd = path.dirname(fileURLToPath(import.meta.url));
-
-const webServerCommand = [
-  ...(process.env.PLAYWRIGHT_SKIP_BUILD === "true"
-    ? []
-    : ["VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run build"]),
-  `vp run preview --host ${host} --port ${port} --strictPort --outDir dist/client`,
-].join(" && ");
+// Playwright request fixtures run in Node workers outside the Portless child.
+// Let them use the same locally trusted CA as the browsers.
+if (!baseURL) process.env.NODE_USE_SYSTEM_CA ??= "1";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,15 +24,14 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: baseURL
     ? undefined
     : {
-        command: webServerCommand,
-        // A cold harness build can outlast the preview's startup budget on shared hosts.
-        timeout: process.env.PLAYWRIGHT_SKIP_BUILD === "true" ? 60_000 : 240_000,
-        url: baseURL,
-        reuseExistingServer: false,
-        cwd,
+        ...preview,
+        command: prebuilt
+          ? preview.command
+          : `VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run build && ${preview.command}`,
+        timeout: prebuilt ? 60_000 : 240_000,
       },
   projects: [
     {

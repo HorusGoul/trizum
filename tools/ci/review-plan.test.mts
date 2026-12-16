@@ -27,7 +27,8 @@ void test("map counterpart and failure paths without treating untrusted filename
     ["packages/pwa/src/lib/appWorker/proxy.ts", "src/lib/appWorker/client.test.ts"],
     ["packages/ui/src/Menu.tsx", "e2e/sheet-navigation.spec.ts"],
     ["packages/pwa/e2e/pages/home.page.ts", "e2e/active-screen.spec.ts"],
-    ["packages/pwa/scripts/runIsolatedServer.ts", "scripts/localServer.test.ts"],
+    ["packages/pwa/scripts/localServer.ts", "scripts/localServer.test.ts"],
+    ["packages/pwa/package.json", "e2e/smoke.spec.ts"],
     ["packages/pwa/e2e/review/capture.spec.ts", "e2e/visual-qa-guardrails.spec.ts"],
   ]) {
     const { unit, browser } = reviewPlan([file]);

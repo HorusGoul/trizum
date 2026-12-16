@@ -32,12 +32,12 @@ beforeEach(() => {
   );
 });
 
-it("shares the preview origin with auth and rejects unrelated loopback ports", async () => {
-  const local = "http://127.0.0.1:39101";
+it("shares the preview origin with auth and rejects unrelated worktrees", async () => {
+  const local = "https://first.trizum.localhost";
 
   for (const [origin, status] of [
     [local, 204],
-    ["http://127.0.0.1:39102", 403],
+    ["https://second.trizum.localhost", 403],
   ] as const) {
     const response = await app.request(
       local + "/api/spycat/collect",

@@ -111,30 +111,41 @@ describe("session renewal", () => {
 });
 
 describe("worktree server origins", () => {
-  it.each(["127.0.0.1:39101", "localhost:39102"])(
-    "trusts exactly the current loopback port on %s",
-    (host) => {
-      const { options } = createTestAuth(new Request(`http://${host}/api/auth/get-session`));
+  it.each([
+    "http://127.0.0.1:39101",
+    "http://localhost:39102",
+    "http://one.trizum.localhost:1355",
+    "https://one.trizum.localhost",
+  ])("serves the current local origin without a deployment secret on %s", (origin) => {
+    // SAFETY: An empty local environment exercises the development secret.
+    const { options } = createAuth(
+      {} as ApiEnv,
+      { waitUntil: () => {} },
+      new Request(origin + "/api/auth/get-session"),
+      { database },
+    );
 
-      expect(options.baseURL).toMatchObject({ allowedHosts: expect.arrayContaining([host]) });
-      expect(options.trustedOrigins).toContain(`http://${host}`);
-      expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39103");
-      expect(options.trustedOrigins).not.toContain("http://untrusted.localhost:39101");
-    },
-  );
+    expect(options.baseURL).toMatchObject({
+      allowedHosts: expect.arrayContaining([new URL(origin).host]),
+    });
+    expect(options.trustedOrigins).toContain(origin);
+    expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39103");
+    expect(options.trustedOrigins).not.toContain("https://other.trizum.localhost");
+  });
 
-  it.each(["https://trizum.app", "https://untrusted.example", "http://other.localhost:39101"])(
-    "keeps origin defaults on %s",
-    (base) => {
-      const { options } = createTestAuth(
-        new Request(base + "/api/auth/get-session", {
-          headers: { Origin: "http://127.0.0.1:39101", "X-Forwarded-Host": "127.0.0.1:39101" },
-        }),
-      );
+  it.each([
+    "https://trizum.app",
+    "https://untrusted.example",
+    "http://other.localhost.example:39101",
+  ])("keeps origin defaults on %s", (base) => {
+    const { options } = createTestAuth(
+      new Request(base + "/api/auth/get-session", {
+        headers: { Origin: "http://127.0.0.1:39101", "X-Forwarded-Host": "127.0.0.1:39101" },
+      }),
+    );
 
-      expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39101");
-      expect(options.trustedOrigins).not.toContain("http://other.localhost:39101");
-      expect(options.trustedOrigins).not.toContain("https://untrusted.example");
-    },
-  );
+    expect(options.trustedOrigins).not.toContain("http://127.0.0.1:39101");
+    expect(options.trustedOrigins).not.toContain("http://other.localhost:39101");
+    expect(options.trustedOrigins).not.toContain("https://untrusted.example");
+  });
 });

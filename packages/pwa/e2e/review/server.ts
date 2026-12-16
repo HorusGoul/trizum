@@ -11,7 +11,6 @@ import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { host, serverArgs } from "../../scripts/localServer.ts";
 import {
   maxScrollShots,
   reviewGroups,
@@ -23,7 +22,8 @@ import {
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const outputDir = path.resolve(packageDir, process.env.VISUAL_REVIEW_DIR ?? "visual-review");
-const { port } = serverArgs("review", process.argv.slice(2));
+const host = "127.0.0.1";
+const port = Number(process.env.PORT);
 
 interface CaptureStatus {
   state: "idle" | "running" | "passed" | "failed";
@@ -352,7 +352,8 @@ for (const mode of reviewModes) {
 }
 
 server.listen(port, host, () => {
-  process.stdout.write(`Visual review gallery: http://${host}:${port}\n`);
+  const url = process.env.PORTLESS_URL ?? `http://${host}:${port}`;
+  process.stdout.write(`Visual review gallery: ${url}\n`);
 
   if (process.argv.includes("--capture")) startCapture(reviewScreens.map((screen) => screen.id));
 });

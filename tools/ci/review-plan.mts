@@ -99,9 +99,9 @@ const risks: Risk[] = [
   {
     area: "Local preview and browser startup",
     matches:
-      /^packages\/pwa\/(vite\.config|wrangler\.|playwright\.|api\/(auth|cors|routes\/spycat)|scripts\/(localServer|runIsolatedServer))/,
+      /^packages\/pwa\/(package\.json$|vite\.config|wrangler\.|playwright\.|api\/(auth|cors|routes\/spycat)|scripts\/localServer)/,
     compare:
-      "Start a clean preview without Cloudflare credentials. Check a second checkout and an occupied port. Confirm an explicit remote target is honored.",
+      "Start a clean preview without Cloudflare credentials. Check a second checkout and an occupied Portless route. Confirm an explicit remote target is honored.",
     suites: [
       "e2e/smoke.spec.ts",
       "scripts/playwrightTimings.test.ts",
