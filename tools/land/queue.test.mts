@@ -68,6 +68,14 @@ void test("#724 keeps the original request when the second command was ignored",
   assert.deepEqual(wake.receipt, active.receipt);
   assert.equal(wake.changed, false);
   assert.equal(wake.next, undefined);
+  const beforeReply = inspectQueue(snapshot(724, "21cabff", first, report, duplicate));
+
+  const afterReply = inspectQueue(
+    snapshot(724, "21cabff", first, report, duplicate, ignored),
+    beforeReply.receipt,
+  );
+
+  assert.deepEqual(afterReply.receipt, active.receipt);
 });
 
 void test("#724 surfaces the failed batch once, then tracks a distinct replacement", () => {
@@ -89,6 +97,23 @@ void test("#724 surfaces the failed batch once, then tracks a distinct replaceme
   assert.equal(replacement.receipt.evidence, undefined);
 });
 
+void test("#724 a missing retry cannot revive a previous failure", () => {
+  const pr = snapshot(724, "21cabff", first, failed, duplicate, ignored);
+  const retry = comment("7714829270", "2026-12-14T21:41:46Z", command, "operator");
+  const pending = inspectQueue(snapshot(724, "21cabff", ...pr.conversation.comments, retry));
+  const missing = inspectQueue(pr, pending.receipt);
+  assert.equal(missing.receipt.state, "unknown");
+  assert.equal(missing.receipt.request, retry.id);
+  assert.equal(missing.receipt.evidence, undefined);
+  assert.match(missing.next ?? "", /Reconcile/);
+  assert.equal(inspectQueue(pr, missing.receipt).changed, false);
+
+  pr.conversation.comments.push(comment("later", "2026-12-14T21:45:00Z", command, "operator"));
+  const newer = inspectQueue(pr, missing.receipt);
+  assert.equal(newer.receipt.state, "pending");
+  assert.equal(newer.receipt.request, "later");
+});
+
 void test("#724 a push revalidates the head without repeating an unchanged failure", () => {
   const failure = inspectQueue(snapshot(724, "21cabff", first, failed));
   const pr = snapshot(724, "dd39aad7", first, failed);
@@ -105,7 +130,14 @@ void test("#724 a push revalidates the head without repeating an unchanged failu
     inspectQueue(snapshot(724, "dd39aad7", first, updated), failure.receipt).next ?? "",
     /Investigate/,
   );
-  const retry = snapshot(724, "dd39aad7", { ...first, id: "replacement" }, failed);
+
+  const retry = snapshot(
+    724,
+    "dd39aad7",
+    { ...first, id: "replacement", createdAt: "2026-12-14T21:08:59Z" },
+    failed,
+  );
+
   assert.match(inspectQueue(retry, failure.receipt).next ?? "", /Investigate/);
 });
 

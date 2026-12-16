@@ -29,6 +29,7 @@ type Receipt = {
   url: string;
   headSha: string | null;
   request: string | null;
+  requestCreatedAt?: string;
   state: "unknown" | "none" | "pending" | "queued" | "failed" | "cancelled" | "merged" | "closed";
   revalidationRequested?: boolean;
   evidence?: string;
@@ -101,7 +102,7 @@ function failureEvidence(pr: Snapshot, body: string, reason: Payload["dequeue_re
     .join(" · ");
 }
 
-function queueState(pr: Snapshot): Receipt {
+function queueState(pr: Snapshot, previous?: Receipt): Receipt {
   const base = { url: pr.url, headSha: pr.headSha, request: null };
 
   if (pr.state === "merged" || pr.state === "closed") return { ...base, state: pr.state };
@@ -124,6 +125,7 @@ function queueState(pr: Snapshot): Receipt {
   // original order and pair an ignored command with its immediate bot reply.
   const events: Comment[] = [];
   let hasInvitation = false;
+  let previousIgnored = false;
 
   for (const comment of conversation.comments.toSorted(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
@@ -140,7 +142,9 @@ function queueState(pr: Snapshot): Receipt {
           return { ...base, state: "unknown" };
         }
 
-        events.pop();
+        const duplicate = events.pop();
+
+        if (duplicate && duplicate.id === previous?.request) previousIgnored = true;
       } else if (/mergify payload|queue/i.test(comment.body)) {
         events.push(comment);
       }
@@ -157,8 +161,16 @@ function queueState(pr: Snapshot): Receipt {
     return { ...base, state: idle ? "none" : "unknown" };
   }
 
-  const request = events.findLast((event) => event.body.trim() === command)?.id ?? last.id;
-  const current = { ...base, request };
+  const request = events.findLast((event) => event.body.trim() === command) ?? last;
+
+  // Only an explicit ignored reply can send us back to an older attempt.
+  if (previous?.request && previous.request !== request.id && !previousIgnored) {
+    const newer = Date.parse(request.createdAt) > Date.parse(previous.requestCreatedAt ?? "");
+
+    if (!newer) return { ...base, state: "unknown" };
+  }
+
+  const current = { ...base, request: request.id, requestCreatedAt: request.createdAt };
 
   if (last.body.trim() === command) return { ...current, state: "pending" };
 
@@ -191,12 +203,13 @@ function queueState(pr: Snapshot): Receipt {
 }
 
 export function inspectQueue(pr: Snapshot, previous?: Receipt) {
-  const receipt = queueState(pr);
   const samePR = previous?.url === pr.url;
+  const receipt = queueState(pr, samePR ? previous : undefined);
 
   // A deleted comment or incomplete read cannot establish that a request ended.
   if (samePR && previous.request && pr.state === "open" && !receipt.request) {
     receipt.request = previous.request;
+    receipt.requestCreatedAt = previous.requestCreatedAt;
     receipt.state = "unknown";
   }
 
