@@ -32,7 +32,7 @@ export interface PresenterState {
 }
 
 interface Frame {
-  moving: { transform: string; opacity: string; transformOrigin: string };
+  moving: { transform: string; opacity?: string };
   under: { transform: string };
   dim: { opacity: string };
 }
@@ -54,9 +54,6 @@ interface Spring {
   /** Seconds until it has visibly come to rest. */
   duration: number;
 }
-
-/** Marks a frame that scales around the middle of the viewport; resolved per element. */
-const VIEWPORT_CENTRE = "viewport-centre";
 
 /** Corner radius of a screen the Android back gesture has grabbed, in px. */
 const GRABBED_RADIUS = 28;
@@ -157,6 +154,9 @@ export function createStackPresenter<Router extends AnyRouter>(
   const styledParts = new Set<HTMLElement>();
   let dim: HTMLElement | null = null;
   let stallProbe = 0;
+  let gestureFrame: number | undefined;
+  let scrollOffset = 0;
+  let cornerRadius = 0;
   let beganAt = 0;
   let committed = false;
   /** The stack's count of history events when the gesture committed. */
@@ -239,7 +239,6 @@ export function createStackPresenter<Router extends AnyRouter>(
         moving: {
           transform: `scale(${1 - revealed * 0.06})`,
           opacity: String(1 - revealed),
-          transformOrigin: "50% 50%",
         },
         under: { transform: "none" },
         dim: { opacity: "0" },
@@ -257,7 +256,6 @@ export function createStackPresenter<Router extends AnyRouter>(
         moving: {
           transform: `translate3d(${lean * (grabbed * 4 + exit * 6)}%,0,0) scale(${(1 - grabbed * 0.1 - exit * 0.05) * (1 - fading * 0.06)})`,
           opacity: String((1 - exit) * (1 - fading)),
-          transformOrigin: VIEWPORT_CENTRE,
         },
         under: { transform: "translate3d(0,0,0)" },
         dim: { opacity: String((1 - grabbed) * 0.3) },
@@ -269,7 +267,6 @@ export function createStackPresenter<Router extends AnyRouter>(
         moving: {
           transform: `scale(${1 - revealed * 0.06})`,
           opacity: String(1 - revealed),
-          transformOrigin: VIEWPORT_CENTRE,
         },
         under: { transform: "translate3d(0,0,0)" },
         dim: { opacity: String((1 - revealed) * 0.3) },
@@ -279,42 +276,30 @@ export function createStackPresenter<Router extends AnyRouter>(
     return {
       moving: {
         transform: `translate3d(${progress * 100}%,0,0)`,
-        opacity: "1",
-        transformOrigin: "50% 50%",
       },
       under: { transform: `translate3d(${(1 - revealed) * -28}%,0,0)` },
       dim: { opacity: String((1 - revealed) * 0.3) },
     };
   }
 
-  /** Re-applies the gesture's frame until the caught screen has finished appearing. */
-  function finishAppearing() {
-    requestAnimationFrame(() => {
-      if (state.phase !== "gesture" || unshown === 0) return;
+  // Pointer events and predictive back can deliver several positions before the
+  // next paint. The caught Android fade shares the same draw, even at rest.
+  function scheduleGestureFrame() {
+    if (gestureFrame !== undefined) return;
+
+    gestureFrame = requestAnimationFrame(() => {
+      gestureFrame = undefined;
 
       if (stillUnshown() === 0) unshown = 0;
+      apply(state.progress, "track");
 
-      apply(state.progress);
-
-      if (unshown !== 0) finishAppearing();
+      if (unshown !== 0) scheduleGestureFrame();
     });
   }
 
-  /** The screen in document flow is as tall as its content, so its centre is not the viewport's. */
+  /** The in-flow screen scrolls with the window. Its overlay layer stays fixed. */
   function isInFlow(element: HTMLElement) {
     return element.dataset.stackScreen?.endsWith(":flow") === true;
-  }
-
-  /** Scales happen around the middle of what is on screen, wherever the element's own box is. */
-  function forElement(element: HTMLElement, frame: Frame["moving"]) {
-    if (frame.transformOrigin !== VIEWPORT_CENTRE) return frame;
-
-    return {
-      ...frame,
-      transformOrigin: isInFlow(element)
-        ? `50% ${window.scrollY + window.innerHeight / 2}px`
-        : "50% 50%",
-    };
   }
 
   /**
@@ -322,13 +307,20 @@ export function createStackPresenter<Router extends AnyRouter>(
    * and not a border radius: the in-flow screen cannot clip its overflow without
    * breaking window scrolling, so the clip is cut to the visible viewport.
    */
-  function roundCorners(element: HTMLElement, progress: number) {
+  function roundCorners(moving: HTMLElement[], progress: number, prepare: boolean) {
     const grabbed = 1 - (1 - Math.min(progress, 1)) ** GRAB_EAGERNESS;
     const radius = Math.round(Math.min(grabbed * 3, 1) * GRABBED_RADIUS);
-    const offset = isInFlow(element) ? window.scrollY : 0;
 
-    element.style.clipPath =
-      radius === 0 ? "" : `inset(${offset}px 0 ${-offset}px 0 round ${radius}px)`;
+    // The radius reaches its maximum early in the swipe.
+    if (!prepare && radius === cornerRadius) return;
+
+    cornerRadius = radius;
+
+    for (const element of moving) {
+      const offset = isInFlow(element) ? scrollOffset : 0;
+      element.style.clipPath =
+        radius === 0 ? "" : `inset(${offset}px 0 ${-offset}px 0 round ${radius}px)`;
+    }
   }
 
   /**
@@ -358,6 +350,12 @@ export function createStackPresenter<Router extends AnyRouter>(
 
   function stopAnimations() {
     generation++;
+
+    if (gestureFrame !== undefined) {
+      cancelAnimationFrame(gestureFrame);
+      gestureFrame = undefined;
+    }
+
     cancelAnimationFrame(stallProbe);
     running.forEach((animation) => animation.cancel());
     running = [];
@@ -376,7 +374,8 @@ export function createStackPresenter<Router extends AnyRouter>(
     return springAt(playing, Math.min(time / 1000, playing.duration));
   }
 
-  function apply(progress: number) {
+  function apply(progress: number, phase: "prepare" | "track" = "prepare") {
+    const prepare = phase === "prepare";
     const { moving, under, modal } = pair();
     const frame = frameAt(progress, modal);
 
@@ -397,20 +396,32 @@ export function createStackPresenter<Router extends AnyRouter>(
 
       [...parts.backdrops, ...parts.panels].forEach((element) => styledParts.add(element));
     } else {
-      // Also the state a modal is held in before its dialog has mounted: invisible.
-      for (const element of moving) {
-        Object.assign(element.style, forElement(element, frame.moving));
+      // The in-flow screen scales around the visible viewport. Read geometry
+      // before writing styles and keep the origin fixed for the whole motion.
+      if (prepare && !modal) {
+        const scales = mode !== "slide";
+        scrollOffset = scales ? window.scrollY : 0;
+        const centre = scales ? scrollOffset + window.innerHeight / 2 : 0;
 
-        if (!modal) element.style.boxShadow = "0 0 32px rgb(0 0 0 / 0.35)";
-
-        // Set while tracking and left alone during the release, so the spring stays composited.
-        if (!modal && mode === "shrink") roundCorners(element, progress);
+        for (const element of moving) {
+          if (scales && isInFlow(element)) element.style.transformOrigin = `50% ${centre}px`;
+          element.style.boxShadow = "0 0 32px rgb(0 0 0 / 0.35)";
+        }
       }
+
+      for (const element of moving) Object.assign(element.style, frame.moving);
+
+      // Leave the clip fixed during release so the spring stays composited.
+      if (!modal && mode === "shrink") roundCorners(moving, progress, prepare);
     }
 
-    for (const element of under) Object.assign(element.style, frame.under);
+    if (prepare || (mode === "slide" && !modal)) {
+      for (const element of under) Object.assign(element.style, frame.under);
+    }
 
     if (dim) Object.assign(dim.style, frame.dim);
+
+    return { moving, under, modal, parts };
   }
 
   function clear() {
@@ -443,10 +454,10 @@ export function createStackPresenter<Router extends AnyRouter>(
     stopAnimations();
 
     const current = generation;
-    const { moving, under, modal } = pair();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Reduced motion keeps the outcome and drops the fling: a short, even settle.
+    // These are interpolation points. The browser presents the motion at its own cadence.
     const samples = hurried || reducedMotion ? 1 : Math.max(2, Math.ceil(spring.duration * 60));
 
     const positions = Array.from({ length: samples + 1 }, (_, index) =>
@@ -462,49 +473,36 @@ export function createStackPresenter<Router extends AnyRouter>(
       fill: "forwards",
     };
 
-    apply(spring.from);
+    const { moving, under, modal, parts } = apply(spring.from);
 
-    const parts = modal ? modalParts(moving) : undefined;
-    const frames = positions.map((position) => frameAt(position, modal));
-    const partFrames = positions.map((position) => modalPartFrames(position));
+    // Only animate properties that change. In particular, keep the viewport
+    // origin out of the keyframes and leave Android's stationary screen alone.
+    if (parts && parts.backdrops.length > 0) {
+      const frames = positions.map(modalPartFrames);
+      const backdrop = frames.map((frame) => frame.backdrop);
+      const panel = frames.map((frame) => frame.panel);
 
-    running = [
-      ...(parts && parts.backdrops.length > 0
-        ? [
-            ...parts.backdrops.map((element) =>
-              element.animate(
-                partFrames.map((frame) => frame.backdrop),
-                options,
-              ),
-            ),
-            ...parts.panels.map((element) =>
-              element.animate(
-                partFrames.map((frame) => frame.panel),
-                options,
-              ),
-            ),
-          ]
-        : moving.map((element) =>
-            element.animate(
-              frames.map((frame) => forElement(element, frame.moving)),
-              options,
-            ),
-          )),
-      ...under.map((element) =>
-        element.animate(
-          frames.map((frame) => frame.under),
-          options,
-        ),
-      ),
-      ...(dim
-        ? [
-            dim.animate(
-              frames.map((frame) => frame.dim),
-              options,
-            ),
-          ]
-        : []),
-    ];
+      for (const element of parts.backdrops) running.push(element.animate(backdrop, options));
+
+      for (const element of parts.panels) running.push(element.animate(panel, options));
+    } else {
+      const frames = positions.map((position) => frameAt(position, modal));
+      const foreground = frames.map((frame) => frame.moving);
+
+      for (const element of moving) running.push(element.animate(foreground, options));
+
+      if (!modal && mode === "slide") {
+        const background = frames.map((frame) => frame.under);
+
+        for (const element of under) running.push(element.animate(background, options));
+      }
+
+      if (!modal && dim) {
+        const dimming = frames.map((frame) => frame.dim);
+        running.push(dim.animate(dimming, options));
+      }
+    }
+
     playing = hurried || reducedMotion ? undefined : spring;
 
     const to = spring.to;
@@ -518,14 +516,18 @@ export function createStackPresenter<Router extends AnyRouter>(
       stallProbe = requestAnimationFrame(probe);
     };
 
-    stallProbe = requestAnimationFrame(probe);
+    if (debug) stallProbe = requestAnimationFrame(probe);
 
     void Promise.all(running.map((animation) => animation.finished)).then(
       () => {
         if (current !== generation) return;
 
         cancelAnimationFrame(stallProbe);
-        state = { ...state, progress: to, mainThreadStallMs: Math.round(stall) };
+        state = {
+          ...state,
+          progress: to,
+          mainThreadStallMs: debug ? Math.round(stall) : undefined,
+        };
         done();
       },
       () => {
@@ -637,7 +639,7 @@ export function createStackPresenter<Router extends AnyRouter>(
         gestureTopId = top.id;
         set({ phase: "gesture", progress: 0, revealMs: undefined });
         apply(0);
-        finishAppearing();
+        scheduleGestureFrame();
 
         return true;
       }
@@ -653,7 +655,10 @@ export function createStackPresenter<Router extends AnyRouter>(
       if (state.phase !== "gesture") return;
 
       const clamped = Math.min(Math.max(caughtAt + progress, 0), 1);
-      apply(clamped);
+
+      if (clamped === state.progress) return;
+
+      scheduleGestureFrame();
       set({ progress: clamped });
     },
     /** `velocity` is the gesture's speed at release, in progress per second. */
@@ -716,7 +721,7 @@ export function createStackPresenter<Router extends AnyRouter>(
       // is after the first gesture frames were applied.
       apply(state.progress);
 
-      if (state.revealMs !== undefined) return;
+      if (!debug || state.revealMs !== undefined) return;
 
       requestAnimationFrame(() => set({ revealMs: Math.round(performance.now() - beganAt) }));
     },
