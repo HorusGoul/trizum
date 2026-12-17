@@ -6,7 +6,7 @@
 
 The server uses Node.js 26 in development, CI, and both Docker build and
 runtime stages. The root `.node-version` and `engines.node` declare workspace
-support; keep the Docker image tag and Node type catalog aligned with them.
+support. See [toolchain setup](../../../docs/agents/toolchain.md) for checksum updates.
 The container health assertions and native profiler check execute inside the
 image so they exercise the deployed runtime.
 

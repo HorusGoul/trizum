@@ -11,9 +11,11 @@ runtime and package-manager problems.
 - [`vite.config.ts`](../../vite.config.ts): Vite+ configuration and workspace tasks.
 - Each package's `package.json` and `vite.config.ts`: package commands.
 
-The workspace supports Node.js 26. Development and CI use `.node-version`;
-both server Docker stages use the matching Node 26 image tag. Keep the root
-`engines.node`, Node type catalog, runtime pin, and Docker tag coordinated.
+Development and CI use the Node.js 26 release in `.node-version`. The server
+Docker build verifies the official Node binaries for that pin and
+copies the same executable into production. Update both architecture checksums
+in `packages/server/Dockerfile` from the release’s `SHASUMS256.txt` when changing
+the pin. Keep the root `engines.node` and Node type catalog aligned.
 Native TypeScript scripts use Node's type stripping and must use erasable
 syntax. Node 26 removed `--experimental-transform-types`.
 

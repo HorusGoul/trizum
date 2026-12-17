@@ -34,7 +34,7 @@ jobs:
           sparse-checkout: packages/pwa/e2e/visual
       - uses: actions/setup-node@v6
         with:
-          node-version: "26"
+          node-version-file: .node-version
       - name: Download data-only visual report
         uses: actions/download-artifact@v8
         continue-on-error: true

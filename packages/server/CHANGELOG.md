@@ -1,5 +1,11 @@
 # @trizum/server
 
+## 2.0.5
+
+### Patch Changes
+
+- Upgrade the sync server to Node.js 26.15.1 to fix critical memory corruption in `JSON.parse()` (CVE-2026-143945).
+
 ## 2.0.4
 
 ### Patch Changes
