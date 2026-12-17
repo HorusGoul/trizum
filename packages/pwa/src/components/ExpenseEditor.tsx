@@ -88,7 +88,6 @@ interface ExpenseEditorProps {
   ) => void;
   defaultValues: ExpenseEditorFormValues;
   ref?: React.RefObject<ExpenseEditorRef | null>;
-  autoFocus?: boolean;
   /** Optional callback to view a photo at a given index (for route-based gallery) */
   onViewPhoto?: (index: number) => void;
   activeCalculatorId?: string;
@@ -111,7 +110,6 @@ export function ExpenseEditor({
   defaultValues,
   onChange,
   ref,
-  autoFocus = true,
   onViewPhoto,
   activeCalculatorId,
   onOpenCalculator,
@@ -380,7 +378,6 @@ export function ExpenseEditor({
               onViewPhoto={onViewPhoto}
               participants={participants}
               photos={photos}
-              shouldAutoFocus={autoFocus}
             />
           </CurrencyContext>
           <CurrencyContext value={currency}>
@@ -431,7 +428,6 @@ function ExpenseDetailsFields({
   onViewPhoto,
   participants,
   photos,
-  shouldAutoFocus,
 }: {
   activeCalculatorId?: string;
   createFieldFocusHandlers: FieldFocusHandlersFactory;
@@ -441,7 +437,6 @@ function ExpenseDetailsFields({
   onViewPhoto?: (index: number) => void;
   participants: PartyParticipant[];
   photos: MediaFile["id"][];
-  shouldAutoFocus: boolean;
 }) {
   return (
     <div className="grid grid-cols-2 items-end gap-x-2 gap-y-4">
@@ -474,8 +469,6 @@ function ExpenseDetailsFields({
             onChange={field.handleChange}
             errorMessage={field.state.meta.errors?.join(", ")}
             isInvalid={field.state.meta.isTouched && field.state.meta.errors?.length > 0}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- We want to auto focus the title field when creating a new expense
-            autoFocus={shouldAutoFocus}
             className="col-span-2"
             data-presence-element-id="title"
             data-presence-offset-top={6}

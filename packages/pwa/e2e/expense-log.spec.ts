@@ -244,6 +244,7 @@ test.describe("Expense log", () => {
       await partyPage.openAddExpense();
 
       await expenseEditorPage.expectLoaded();
+      await expect(expenseEditorPage.titleField).not.toBeFocused();
       await expenseEditorPage.fillTitle(expenseLogJourney.newExpenseTitle);
       await expenseEditorPage.fillAmount(expenseEntryJourney.amount);
 

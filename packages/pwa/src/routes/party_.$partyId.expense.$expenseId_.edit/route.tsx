@@ -215,8 +215,6 @@ function EditExpense() {
         defaultValues={formValues}
         onChange={onChange}
         ref={editorRef}
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- We don't want to auto focus the edit form
-        autoFocus={false}
         activeCalculatorId={activeCalculatorId}
         onCloseCalculator={closeCalculator}
         onOpenCalculator={openCalculator}
