@@ -1,8 +1,91 @@
 # Landing helpers
 
-Run from the repository root. The queue and effort commands process local JSON
-on stdin. Only the fallback watcher reads GitHub. None of these commands posts
+Run from the repository root. The status, queue and effort commands process local
+JSON on stdin. Only the fallback watcher reads GitHub. None of these commands posts
 comments or modifies a PR. Run the offline fixtures with `vp run test:land`.
+
+## Check what remains before handoff
+
+Use `vp run land:status < snapshot.json` on each fresh T3 read. Supply
+one JSON object with the following fields. This includes the queue inspection,
+so a second call to `queue.mts` is unnecessary.
+
+- `pr` is the structured result of `pull_request_read` with `include` set to
+  `["checks", "comments", "threads"]` and `includeResolved: true`. Reconcile
+  missing pages and incomplete inline replies before proceeding.
+- `requested` records the authorized PR `url`, verified `headSha` and requested
+  `goal` of `queue`, `merge` or `release`. Keep this target across reads. Never
+  infer authorization from a wake or automatically advance the pinned head.
+- The command remembers the last queue receipt and acknowledged feedback key
+  per PR in `trizum-land.sqlite` under the common Git directory. Linked worktrees
+  share these decisions. It does not store raw reviews, logs or authorization.
+  For stateless replay, use `node tools/land/status.mts` and supply the last
+  `queue.receipt` as `previous`.
+- Omit `reviewed` initially. At `inspect-feedback`, check summaries, discussion
+  and inline comments under the [review process](../../CONTRIBUTING.md#review-process).
+  After addressing all obligations, pass the matching `reviewKey` as `reviewed`
+  once. A mismatched key cannot acknowledge new feedback. Never copy it automatically.
+
+Act on the top-level `next` even if `queue.changed` is false. An unchanged
+advisory survives reruns and parent merges. Revalidate each new head separately.
+A retarget, changed feedback or new reply requires fresh inspection. The helper
+counts distinct reviewed commits across the PR. After two rounds it lists
+later explicit optional Pullfrog summaries in `pullfrog.deferred`. Blocking,
+human, edited and ambiguous feedback remains visible. If a review lacks
+a commit identifier, supply verified SHAs by review ID in `reviewCommits`.
+Check `blockers` for failures,
+changes requested and unresolved threads, including outdated lines. Reconcile
+any ambiguous queue state or incomplete read. A failed or cancelled request
+requires investigation and explicit authorization for a retry.
+
+On an upper stack branch, a neutral Mergify check can appear without an
+invitation or queue comment. Treat that snapshot as unknown. Compare the
+current Mergify queue with the full discussion on the top PR and its parents,
+including inherited requests. Do not retry while the evidence is ambiguous.
+Keep the last receipt through incomplete reads so a push invalidates an old
+request even if its report appears again. The receipt keeps visible command
+and report IDs even when checks are missing. Each report retains its known
+command time so deleting the command cannot make an earlier queue entry
+valid. If Mergify ignores a retry after a push, the earlier report still
+needs reconciliation.
+
+At `verify-queue-gates`, independently verify current authorization, required
+checks and their sources, approvals, head and stack coverage under the
+[land skill](../../.agents/skills/land/SKILL.md). The helper cannot establish
+these from a snapshot. Never post or retry based on its output alone.
+
+Keep the host watch during `await-checks`, `await-queue-confirmation` and
+`await-merge`. A confirmed `queued` handoff completes a queue-only request.
+For a merge request wait for GitHub's `merged` state. For a release request,
+`verify-release` means a merge was confirmed and the requested publication
+still needs independent evidence. A closed, unmerged PR completes none of
+these goals.
+
+## Recover failed checks and queue attempts
+
+Include the current `ci_logs` checks array as `logs` to identify a Docker
+login throttle, Maven Central throttle or dependency download timeout.
+The helper matches the job URL and rejects truncated evidence and unrelated
+failures. A `retry` suggestion leaves the failure blocking. Before an authorized
+rerun, supply its exact job URL as `claimRerun` with the fresh snapshot and logs.
+Only the caller that gets `claimed: true` should invoke the host rerun tool.
+This spends the single retry for that check on that head, even if the host
+response is ambiguous. Investigate any further failure.
+
+After a failed or cancelled queue attempt, verify the cause is resolved and
+retry authorization covers the PR. Supply that attempt's `queue.receipt.report`
+as `resolvedRequest`. A different report remains blocking. This acknowledgment
+does not persist, clear other failures, post a command or establish permission.
+
+## Recover a stack after a squash
+
+Fetch origin, check out the clean upper branch and run
+`vp run land:sync --parent <old-parent-sha> --squash <merged-sha>`. Use the
+original parent tip and its squash commit on main. The preview verifies the
+parent tree against the squash and compares a replay of the upper layer with
+a Git merge of the latest fetched main. It stops on disagreement or a real
+conflict. Add `--apply` to stage a matching merge. Inspect the result, commit
+it, validate and push normally. The command never commits or pushes.
 
 ## Watch without a host watcher
 

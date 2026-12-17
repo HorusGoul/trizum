@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { activeDialog, activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
 
 export class WhoAreYouPage {
   readonly page: Page;
@@ -11,21 +12,23 @@ export class WhoAreYouPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.heading = page.getByRole("heading", { name: "Who are you?" });
-    this.saveButton = page.getByRole("button", { name: /save|guardar/i });
-    this.joinAsSomeoneNewButton = page.getByRole("button", { name: "Join as someone new" });
-    this.joinSheet = page.getByRole("dialog", { name: "Join as someone new" });
+    const screen = activeScreen(page);
+    this.heading = screen.getByRole("heading", { name: "Who are you?" });
+    this.saveButton = screen.getByRole("button", { name: /save|guardar/i });
+    this.joinAsSomeoneNewButton = screen.getByRole("button", { name: "Join as someone new" });
+    this.joinSheet = activeDialog(page, "Join as someone new");
     this.newParticipantNameField = this.joinSheet.getByRole("textbox", { name: /^Your name/ });
     this.joinPartyButton = this.joinSheet.getByRole("button", { name: "Join party" });
   }
 
   async expectLoaded() {
-    await expect(this.page).toHaveURL(/\/party\/[^/]+\/who(?:\?.*)?$/);
-    await expect(this.heading).toBeVisible();
+    await waitForNavigationComplete(this.page, /\/party\/[^/]+\/who(?:\?.*)?$/, {
+      ready: this.heading,
+    });
   }
 
   participantOption(name: string) {
-    return this.page.getByRole("radio", { name });
+    return activeScreen(this.page).getByRole("radio", { name });
   }
 
   async selectParticipant(name: string) {

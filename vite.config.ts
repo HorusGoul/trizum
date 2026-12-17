@@ -225,6 +225,10 @@ const toolingConfig = {
         },
       },
       {
+        files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts", "packages/screenshots/src/**/*.ts"],
+        rules: { "trizum-e2e/screen-readiness": "error" },
+      },
+      {
         files: ["packages/pwa/e2e/**/*.ts", "e2e/**/*.ts"],
         rules: {
           // Browser tests must survive a restyle: no styling-class selectors, no decorative CSS assertions.
@@ -252,7 +256,15 @@ const toolingConfig = {
       tasks: true,
     },
     tasks: {
+      "validation:status": {
+        command: "trizum-validate status",
+        cache: false,
+      },
       check: {
+        command: "trizum-validate check vp run check:workspace",
+        cache: false,
+      },
+      "check:workspace": {
         command: "vp run --filter @trizum/pwa check && vp check",
         dependsOn: [
           "@trizum/logging#build",
@@ -269,11 +281,31 @@ const toolingConfig = {
         command: "node tools/merge-preflight.mts",
         cache: false,
       },
+      "land:status": {
+        command: "node tools/land/session.mts",
+        cache: false,
+      },
+      "land:sync": {
+        command: "node tools/land/sync.mts",
+        cache: false,
+      },
+      "review:plan": {
+        command: "node tools/ci/review-plan.mts",
+        cache: false,
+      },
       preview: {
         command: "vp run @trizum/pwa#preview",
         cache: false,
       },
       test: {
+        command: "vp run test:unit && node tools/ci/review-plan.mts --after-workspace",
+        cache: false,
+      },
+      "test:unit": {
+        command: "trizum-validate test vp run test:workspace",
+        cache: false,
+      },
+      "test:workspace": {
         command: "vp run --filter './packages/*' test",
         dependsOn: ["test:ci", "test:lint-plugins", "test:merge-preflight", "test:land"],
       },
@@ -290,7 +322,8 @@ const toolingConfig = {
         command: "node --test tools/merge-preflight.test.mts",
       },
       "test:coverage": {
-        command: "vp run --filter './packages/*' test --coverage",
+        command: "trizum-validate test vp run --filter './packages/*' test --coverage",
+        cache: false,
       },
     },
   },

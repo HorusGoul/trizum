@@ -115,6 +115,7 @@
     "browserslist-to-esbuild": "catalog:",
     "jsdom": "catalog:",
     "jsonc-parser": "catalog:",
+    "portless": "0.19.0",
     "rollup": "catalog:",
     "rollup-plugin-license": "catalog:",
     "tailwindcss": "catalog:",
@@ -133,5 +134,10 @@
     "safari >= 16.4",
     "ios_saf >= 16.4",
     "android >= 111"
-  ]
+  ],
+  "portless": {
+    "worktree": {
+      "prefix": "branch"
+    }
+  }
 }

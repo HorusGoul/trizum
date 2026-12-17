@@ -64,6 +64,35 @@ these fixture-based tests. Importing an expense file does not copy boosts.
 - When a journey only needs "an already joined party", prefer
   `harness.joinSeededParty(...)` over recreating the join flow in every test.
 
+## Active screens and navigation
+
+Use [the active screen helpers](./harness/activeScreen.ts) in page objects and
+journeys. A retained route can have the same title or controls as the top route.
+`activeScreen(page)` follows the current route and excludes parked and inert
+screens. A modal may leave no interactive screen. Use `activeDialog(page, name)`,
+`activeMenu(page)` or `activeOverlay(page, role, name)` for a sheet, popover or
+calculator. They find sibling portal layers and body portals. Use `activeToast`
+for notifications in the app shell.
+
+For controls with a known destination, use `clickAndWaitForNavigation(control,
+expectedPath, options)` in the page object. It clicks the locator and waits for
+the URL, router snapshot and rendered layer to agree. Supply a destination
+heading or ready locator for data loaded after navigation. For Back or a gesture,
+use `waitForNavigationComplete` with the destination expected by the journey.
+`expectSaveAndNavigationComplete` can observe a toast
+before waiting for the destination. Check persistence by reopening the document
+without forcing storage to flush. See [the regression journeys](./active-screen.spec.ts).
+Use `waitForAppWorkerReady` before balance calculations. The E2E build exposes
+the stack and worker diagnostics. The reference side of visual comparisons also
+accepts older builds with only worker diagnostics.
+
+The `trizum-e2e/screen-readiness` rule rejects direct selector actions like
+`page.click(selector)`, generic page selectors, unnamed page headings and
+fixed waits. Shared page objects and harness helpers must also scope
+`getBy…` and `locator` calls through the active-screen helpers. Keep any
+exception local with a reason, such as a Playwright `has` filter evaluated
+relative to an already scoped card.
+
 ## Validation
 
 CI runs the full Chromium and WebKit suite across four weighted shards, with
@@ -127,11 +156,16 @@ The usual `test:e2e` command builds automatically; to reuse a harness build:
 
 ```sh
 VITE_E2E_HARNESS=true VITE_APP_DISABLE_SENTRY=true vp run --filter @trizum/pwa build
-PLAYWRIGHT_PORT=4188 vp run --filter @trizum/pwa test:e2e:prebuilt e2e/smoke.spec.ts --workers=1
+vp run --filter @trizum/pwa test:e2e:prebuilt e2e/smoke.spec.ts --workers=1
 ```
 
-`PLAYWRIGHT_PORT` overrides the preview port (default 4173). Pass Playwright
-flags directly, without a literal `--` separator. See the
+Portless starts a fresh `trizum-test` route for each run. A linked worktree
+adds its branch prefix. Playwright waits for its own preview to start before
+using the URL. If the route is busy, stop the owner or choose a separate
+`PORTLESS_PREFIX`. CI uses the same flow over HTTP inside its isolated
+Playwright container. Only `PLAYWRIGHT_BASE_URL` selects an existing server.
+For local HTTPS, [set up Portless trust](../../../docs/agents/toolchain.md)
+before running the suite. Pass Playwright flags directly, without a literal `--` separator. See the
 [CI workflow](../../../.github/workflows/ci.yml) and
 [Playwright config](../playwright.config.ts) for implementation details.
 
@@ -154,12 +188,13 @@ Build an isolated checkout of the desired `origin/main` SHA with
 
 ```sh
 PLAYWRIGHT_REFERENCE_DIR=/absolute/path/to/reference-checkout \
-PLAYWRIGHT_REFERENCE_URL=http://127.0.0.1:4174 \
 VISUAL_REFERENCE_SHA=<reference-sha> VISUAL_CANDIDATE_SHA=<candidate-sha> \
 vp run --filter @trizum/pwa test:visual
 ```
 
-The command starts previews for both builds; it builds the candidate automatically.
+The command starts separate previews and builds the candidate automatically.
+Portless runs the reference under `trizum-reference` using the candidate’s
+Portless installation so older reference checkouts also work.
 `PLAYWRIGHT_SKIP_BUILD=true` reuses an existing candidate E2E build. An already
 running reference deployment can be supplied with `PLAYWRIGHT_REFERENCE_URL` alone,
 provided it exposes the E2E harness. Both URLs must use different origins so their
@@ -227,16 +262,22 @@ a PR's untrusted workflow code.
 Use the gallery to look at every screen in dark and light mode while changing
 styles. It is a review aid, not a test: nothing compares the screenshots.
 
-- `vp run --filter @trizum/pwa review` serves the gallery on
-  `http://127.0.0.1:4310` (override with `VISUAL_REVIEW_PORT`). The page updates
-  on its own whenever a screenshot changes. Its Recapture button runs the capture
+- `vp run --filter @trizum/pwa review` prints the checkout-specific gallery URL.
+  The page updates whenever a screenshot changes. Its Recapture button runs the capture
   suite; with text in the filter box it recaptures only the matching screens.
 - `vp run --filter @trizum/pwa review:capture` runs the capture suite alone. Pass
   `--grep <screen id>` to limit it, or `--grep light` for one mode.
 
-Screenshots land in `packages/pwa/visual-review/`, which is not committed. The
-capture suite builds and previews the app like `test:e2e`, with remote
-Cloudflare bindings disabled by default so no Cloudflare credentials are needed.
+Screenshots land in `packages/pwa/visual-review/`, which is not committed.
+Captures wait for fonts and two identical frames. Each PNG has a `.png.json`
+file with layout measurements. The visual comparison report also shows
+these measurements. Gallery findings are advisory. The focused
+[layout tests](./visual-qa-guardrails.spec.ts) enforce overflow and clipping
+checks at 360 and 390 CSS pixels. Focus ring checks apply to the currently
+focused control. Review appearance and motion separately.
+
+The capture suite builds and previews the app like `test:e2e`. Remote
+Cloudflare bindings are disabled by default so no credentials are needed.
 
 [`review/screens.ts`](./review/screens.ts) lists the screens and their order, and
 [`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach

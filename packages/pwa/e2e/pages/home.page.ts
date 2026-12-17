@@ -1,4 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import {
+  activeMenu,
+  activeScreen,
+  clickAndWaitForNavigation,
+  waitForStackSettled,
+} from "../harness/activeScreen";
 
 export class HomePage {
   readonly page: Page;
@@ -12,32 +18,35 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.welcomeHeading = page.getByRole("heading", {
+    const screen = activeScreen(page);
+    const menu = activeMenu(page);
+    this.welcomeHeading = screen.getByRole("heading", {
       name: "Split expenses, stay even.",
     });
-    this.createPartyLink = page.getByRole("link", {
+    this.createPartyLink = screen.getByRole("link", {
       name: "Create a Party",
     });
-    this.cloudSyncLink = page.getByRole("link", {
+    this.cloudSyncLink = screen.getByRole("link", {
       name: /Open your groups on another device/,
     });
-    this.joinPartyLink = page.getByRole("link", {
+    this.joinPartyLink = screen.getByRole("link", {
       name: "Join a party",
       exact: true,
     });
-    this.migrateFromTricountLink = page.getByRole("link", {
+    this.migrateFromTricountLink = screen.getByRole("link", {
       name: "Import from Tricount",
     });
-    this.menuButton = page.getByRole("button", {
+    this.menuButton = screen.getByRole("button", {
       name: "Profile and app menu",
     });
-    this.archivedPartiesMenuItem = page.getByRole("menuitem", {
+    this.archivedPartiesMenuItem = menu.getByRole("menuitem", {
       name: "Archived parties",
     });
   }
 
   async goto() {
     await this.page.goto("/");
+    await waitForStackSettled(this.page);
   }
 
   async expectLoaded() {
@@ -46,35 +55,35 @@ export class HomePage {
     await expect(this.cloudSyncLink).toBeVisible();
     await expect(this.joinPartyLink).toBeVisible();
     const joinHint = "Use an invite link, QR code, or party code.";
-    await expect(this.page.getByText(joinHint)).toBeVisible();
+    await expect(activeScreen(this.page).getByText(joinHint)).toBeVisible();
     await expect(this.joinPartyLink).toHaveAccessibleDescription(joinHint);
     await expect(this.migrateFromTricountLink).toBeVisible();
   }
 
   async openCreateParty() {
-    await this.createPartyLink.click();
+    await clickAndWaitForNavigation(this.createPartyLink, "/new");
   }
 
   async openJoinParty() {
-    await this.joinPartyLink.click();
+    await clickAndWaitForNavigation(this.joinPartyLink, "/join");
   }
 
   async openCloudSync() {
-    await this.cloudSyncLink.click();
+    await clickAndWaitForNavigation(this.cloudSyncLink, "/settings/cloud-sync");
   }
 
   async openArchivedParties() {
     await this.menuButton.click();
-    await this.archivedPartiesMenuItem.click();
+    await clickAndWaitForNavigation(this.archivedPartiesMenuItem, "/archived");
   }
 
   partyLink(name: string | RegExp) {
-    return this.page.getByRole("link", { name });
+    return activeScreen(this.page).getByRole("link", { name });
   }
 
-  /** The cards on screen. Another screen kept alive under this one has its own, hidden. */
+  /** The cards on the active screen, excluding any retained inert screens underneath. */
   get partyCards() {
-    return this.page.locator('[data-testid="party-list-card"]').filter({ visible: true });
+    return activeScreen(this.page).locator('[data-testid="party-list-card"]');
   }
 
   partyCard(name: string | RegExp) {

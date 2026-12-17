@@ -245,6 +245,23 @@ Name tests or manual checks, their results and any gaps. One sentence is enough
 for a small change.
 
 Start with the main path, then vary the input, caller or order of operations.
+Run `vp run review:plan` at the root to match the branch and local edits to
+regression cases. Use `--base <ref>` for a stack parent instead of
+`origin/main`. Add `--run` to execute the mapped suites in sequence.
+With no match, the focused runner stops and leaves test selection to you.
+
+Locally, `vp run test` runs all workspace unit and tooling suites, then runs
+the mapped Playwright suites once through the browser queue. Install the
+[browsers](./packages/pwa/e2e/README.md) before the first run. Use
+`TRIZUM_REVIEW_BASE=<parent>` for stacked work. An unavailable diff selects
+all mapped browser suites. Use `vp run test:unit` for a faster iteration.
+CI includes mapped browser coverage in its existing E2E shards.
+
+Use the [persistence helpers](./packages/pwa/src/lib/testing/persistence.ts)
+to interrupt a real storage write, reopen a snapshot before shutdown and
+exercise retries with a peer edit delivered in both orders. Assert the
+domain fields that must survive alongside the shared convergence checks.
+
 These examples show how to pick cases for the same behavior across paths.
 
 | Behavior at risk | Cases to compare                                                                                                           | What to verify                                                                                                                                                                                                                         |
@@ -271,13 +288,24 @@ each affected thread. Explain deferrals and what would reopen them. Escalate
 unresolved correctness concerns to a maintainer in any round, even when
 Pullfrog labels them advisory.
 
+**Limit Pullfrog advisory review to two rounds per PR.** Count each distinct
+commit Pullfrog reviews once. Allow an initial pass and one follow-up on the
+latest revision. Fix pushes and parent syncs never reset the count. After two
+rounds, defer further non-blocking Pullfrog feedback. Skip extra pushes for
+those advisories and proceed without waiting for optional reviews.
+
+Use [`vp run land:status`](./tools/land/README.md) to carry forward review
+decisions and check which Pullfrog summaries qualify for deferral. It keeps
+unknown feedback visible. Required checks and human feedback always apply.
+
 **On each new head**, summarize what changed and which cases passed or remain
 open. Reviewers should verify the fixes against the original examples, then
 check the changed paths and their callers for new regressions. Expand the
 review if assumptions changed. Report newly discovered defects even outside
 the original findings. Keep prior decisions unless new evidence changes them.
-Every new head needs fresh checks and review. Before merging, obtain all
-required reviews and resolve every thread after addressing its feedback.
+Before merging, address all blocking findings and human feedback, resolve every
+review thread and verify that the final head passes required CI and has all
+required reviews and approvals.
 
 ## Questions?
 

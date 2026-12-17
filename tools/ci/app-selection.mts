@@ -1,7 +1,8 @@
 /// <reference types="node" />
 
 import { appendFile } from "node:fs/promises";
-import { changedFiles } from "./changed-files.mts";
+import { eventDiff } from "./changed-files.mts";
+import { packageDocumentation, reviewPlan, reviewSummary } from "./review-plan.mts";
 
 const all = ["e2e", "server", "storybook", "preview"] as const;
 
@@ -15,7 +16,7 @@ function checksFor(path: string): readonly Check[] {
     /^(\.changeset\/|\.github\/)?[^/]*\.md$/.test(path) ||
     /^packages\/pwa\/(e2e\/README|locale\/(AGENTS|docs\/.+))\.md$/.test(path) ||
     /^tools\/merge-preflight(\.test)?\.mts$/.test(path) ||
-    /^packages\/[^/]+\/((README|CHANGELOG|AGENTS)\.md|docs\/.*\.md)$/.test(path)
+    packageDocumentation.test(path)
   ) {
     return [];
   }
@@ -70,6 +71,8 @@ function checksFor(path: string): readonly Check[] {
 export function appSelection(files: string[] | null) {
   const checks = new Set(files === null ? all : files.flatMap(checksFor));
 
+  if (reviewPlan(files).browser.length) checks.add("e2e");
+
   return Object.fromEntries(all.map((name) => [name, checks.has(name)]));
 }
 
@@ -78,7 +81,13 @@ if (import.meta.main) {
 
   if (!output) throw new Error("Missing GITHUB_OUTPUT");
 
-  for (const [name, selected] of Object.entries(appSelection(await changedFiles()))) {
+  const diff = await eventDiff();
+  const files = diff?.files ?? null;
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+
+  if (summary) await appendFile(summary, reviewSummary(files, diff?.base));
+
+  for (const [name, selected] of Object.entries(appSelection(files))) {
     const line = `${name}=${selected}\n`;
     process.stdout.write(line);
     await appendFile(output, line);

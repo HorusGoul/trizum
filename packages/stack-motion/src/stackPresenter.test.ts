@@ -11,11 +11,16 @@ import {
   type RouterHistory,
 } from "@trizum/router";
 import { createStack } from "@trizum/router/stack";
-import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { createStackPresenter, type TransitionStyle } from "./stackPresenter.js";
 
 /** The Web Animations the presenter started, finished by the test when it chooses. */
-let animations: { finish: () => void; cancel: () => void }[] = [];
+let animations: {
+  finish: () => void;
+  cancel: () => void;
+  frames: Keyframe[];
+  currentTime: number;
+}[] = [];
 
 function finishAnimations() {
   const started = animations;
@@ -33,7 +38,7 @@ beforeEach(() => {
   // jsdom has neither Web Animations nor media queries.
   Object.defineProperty(HTMLElement.prototype, "animate", {
     configurable: true,
-    value: () => {
+    value: (frames: Keyframe[]) => {
       let settle: { finish: () => void; cancel: () => void } | undefined;
 
       const finished = new Promise<void>((resolve, reject) => {
@@ -43,6 +48,7 @@ beforeEach(() => {
       finished.catch(() => {});
 
       const animation = {
+        frames,
         finished,
         currentTime: 0,
         finish: () => settle?.finish(),
@@ -63,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   animations.forEach((animation) => animation.cancel());
+  vi.restoreAllMocks();
 });
 
 const rootRoute = createRootRoute();
@@ -154,6 +161,86 @@ function setUp(style: TransitionStyle) {
     },
   };
 }
+
+describe("gesture frames", () => {
+  test("draws the latest iOS position once and releases from a move before the next paint", async () => {
+    const app = setUp("ios");
+    await app.openParty();
+    const screen = app.screenOf(app.stack.getSnapshot().top.id)!;
+    const request = vi.spyOn(window, "requestAnimationFrame");
+
+    app.presenter.begin();
+    app.presenter.update(0.1);
+    app.presenter.update(0.5);
+    app.presenter.update(0.25);
+
+    expect(request).toHaveBeenCalledTimes(1);
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transform).toContain("25%");
+
+    app.presenter.update(0.4);
+    app.presenter.end(false);
+    expect(animations[0]?.frames[0]).toEqual({ transform: "translate3d(40%,0,0)" });
+
+    // A re-grab takes the spring's position. No queued drag can write over it.
+    animations[0]!.currentTime = 80;
+    expect(app.presenter.begin()).toBe(true);
+    const caught = screen.style.transform;
+    expect(app.presenter.getState().progress).toBeLessThan(0.4);
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transform).toBe(caught);
+    app.presenter.end(false);
+    await finishAnimations();
+  });
+
+  test("refreshes the Android origin and clip together when the viewport moves", async () => {
+    const app = setUp("android");
+    await app.openParty();
+    const screen = app.screenOf(app.stack.getSnapshot().top.id)!;
+    screen.dataset.stackScreen = "2:flow";
+    const scroll = vi.spyOn(window, "scrollY", "get").mockReturnValue(320);
+    const request = vi.spyOn(window, "requestAnimationFrame");
+
+    app.presenter.begin("right");
+    expect(screen.style.transformOrigin).toBe(`50% ${320 + window.innerHeight / 2}px`);
+    scroll.mockClear();
+    app.presenter.update(0.1);
+    app.presenter.update(0.5);
+    expect(request).toHaveBeenCalledTimes(1);
+    await new Promise(requestAnimationFrame);
+    expect(scroll).not.toHaveBeenCalled();
+    expect(screen.style.transform).toContain("translate3d(-3.75%");
+    expect(screen.style.clipPath).toContain("inset(320px");
+
+    scroll.mockReturnValue(480);
+    window.dispatchEvent(new Event("scroll"));
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transformOrigin).toBe(`50% ${480 + window.innerHeight / 2}px`);
+    expect(screen.style.clipPath).toContain("inset(480px 0 -480px");
+
+    scroll.mockClear();
+    app.presenter.update(0.6);
+    await new Promise(requestAnimationFrame);
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(600);
+    request.mockClear();
+    window.dispatchEvent(new Event("resize"));
+    app.presenter.update(0.7);
+    expect(request).toHaveBeenCalledTimes(1);
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transformOrigin).toBe("50% 780px");
+
+    request.mockClear();
+    app.presenter.end(false);
+    window.dispatchEvent(new Event("scroll"));
+    expect(request).not.toHaveBeenCalled();
+    expect(animations).toHaveLength(1);
+    expect(animations[0]?.frames[0]).not.toHaveProperty("transformOrigin");
+    await finishAnimations();
+    expect(screen.style.clipPath).toBe("");
+  });
+});
 
 describe("a back gesture on an idle stack", () => {
   test("commits by asking the stack for one pop, and hands over when it lands", async () => {

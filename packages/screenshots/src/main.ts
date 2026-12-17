@@ -3,7 +3,7 @@ import { chromium, devices } from "playwright";
 import { createScreenshotContext } from "./screenshotContext.ts";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { seedScreenshotParty } from "./seedParty.ts";
+import { activeScreen, seedScreenshotParty, waitForStackSettled } from "./seedParty.ts";
 import { generateFeatureGraphics } from "./feature-graphic.ts";
 import { configureScreenshotsLogging, getLogger } from "./log.ts";
 import {
@@ -262,14 +262,20 @@ async function main() {
                 async function setupParty() {
                   try {
                     await page.goto(APP_ENTRY_PATH);
+                    await waitForStackSettled(page);
                     const partyId = await seedScreenshotParty(page, language);
 
                     await page.goto(`/party/${partyId}/who`);
-                    await page.getByRole("radio", { name: "Modest" }).click({ force: true });
-                    await page.getByRole("button", { name: /save|guardar/i }).click();
+                    await waitForStackSettled(page);
+                    const screen = activeScreen(page);
+                    await screen.getByRole("radio", { name: "Modest" }).click({ force: true });
+                    await screen.getByRole("button", { name: /save|guardar/i }).click();
 
-                    // Wait for Balances text to show up
-                    await page
+                    await page.waitForURL(new RegExp(`/party/${partyId}(?:[?#]|$)`));
+                    await waitForStackSettled(page);
+
+                    // Wait for Balances text to show up inside the active party screen
+                    await screen
                       .getByRole("tab", {
                         name: /balances|balance/i,
                       })

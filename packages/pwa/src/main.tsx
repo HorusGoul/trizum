@@ -226,7 +226,7 @@ if (import.meta.env.VITE_E2E_HARNESS === "true") {
 
   // Inspect existing handles only. Opening missing documents could change the sync under test.
   window.__internal_getBalanceDocumentStates = (partyId) => {
-    const handle = repo.handles[partyId];
+    const handle = partyId ? repo.handles[partyId] : undefined;
     // SAFETY: The fixture passes the party ID returned by createPartyFromMigrationData.
     const party = handle?.isReady() ? (handle.doc() as Party) : undefined;
 
@@ -306,6 +306,19 @@ function createAppRouter(history: RouterHistory) {
 // of the same screen (calculator, gallery, scanner) pushes a history entry without leaving
 // the screen: the stack's default, which compares pathnames.
 const stack = createStack({ history, createRouter: createAppRouter });
+
+if (import.meta.env.VITE_E2E_HARNESS === "true") {
+  window.__internal_getStackState = () => {
+    const { top, transition, leaving } = stack.getSnapshot();
+
+    return {
+      topId: top.id,
+      topPathname: top.location.pathname,
+      isLoading: top.router.state.isLoading,
+      isTransitioning: transition !== undefined || leaving !== undefined,
+    };
+  };
+}
 
 /** The router of the screen the user is looking at. */
 function getActiveRouter() {
