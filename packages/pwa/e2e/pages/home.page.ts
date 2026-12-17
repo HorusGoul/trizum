@@ -1,5 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { activeMenu, activeScreen, waitForStackSettled } from "../harness/activeScreen";
+import {
+  activeMenu,
+  activeScreen,
+  clickAndWaitForNavigation,
+  waitForStackSettled,
+} from "../harness/activeScreen";
 
 export class HomePage {
   readonly page: Page;
@@ -56,20 +61,20 @@ export class HomePage {
   }
 
   async openCreateParty() {
-    await this.createPartyLink.click();
+    await clickAndWaitForNavigation(this.createPartyLink, "/new");
   }
 
   async openJoinParty() {
-    await this.joinPartyLink.click();
+    await clickAndWaitForNavigation(this.joinPartyLink, "/join");
   }
 
   async openCloudSync() {
-    await this.cloudSyncLink.click();
+    await clickAndWaitForNavigation(this.cloudSyncLink, "/settings/cloud-sync");
   }
 
   async openArchivedParties() {
     await this.menuButton.click();
-    await this.archivedPartiesMenuItem.click();
+    await clickAndWaitForNavigation(this.archivedPartiesMenuItem, "/archived");
   }
 
   partyLink(name: string | RegExp) {

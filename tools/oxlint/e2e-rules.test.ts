@@ -79,6 +79,18 @@ tester.run("no-decorative-css-assertions", noDecorativeCssAssertionsRule, {
 
 tester.run("screen-readiness", screenReadinessRule, {
   valid: [
+    ...[
+      'activeScreen(page).getByRole("button", { name: "Save" }).click();',
+      'activeDialog(this.page, "Review").getByText("Delete");',
+      'activeMenu(ctx.page).getByRole("menuitem");',
+      'activeOverlay(field.page(), "application", "Calculator");',
+      'activeToast(page, "Saved");',
+      'page.keyboard.press("Escape");',
+    ].map((code) => ({ code, filename: "packages/pwa/e2e/pages/party.page.ts" })),
+    {
+      code: 'page.getByRole("menu", { name: "Review" });',
+      filename: "e2e/harness/activeScreen.ts",
+    },
     'page.getByRole("heading", { name: "Expenses" });',
     'activeScreen(page).locator("h1");',
     'activeScreen(page).getByRole("heading");',
@@ -90,6 +102,30 @@ tester.run("screen-readiness", screenReadinessRule, {
     'await expect(page.getByRole("dialog")).toBeVisible();',
   ],
   invalid: [
+    ...[
+      'page.getByRole("button", { name: "Save" }).click()',
+      'this.page.getByTestId("party")',
+      'ctx.page.getByText("Saved")',
+      'field.page().getByLabel("Amount")',
+      'page["locator"]("[data-id]")',
+      'this["page"].getByPlaceholder("Name")',
+    ].map((code) => ({
+      code,
+      filename: "packages/pwa/e2e/pages/party.page.ts",
+      errors: [{ messageId: "unscoped" }],
+    })),
+    {
+      code: 'page.getByText("Saved")',
+      filename: "e2e/harness/trizum.fixture.ts",
+      errors: [{ messageId: "unscoped" }],
+    },
+    ...['page.click("button")', 'this.page.fill("input", "Amount")', 'page.$("main")'].map(
+      (code) => ({
+        code,
+        filename: "e2e/expense.spec.ts",
+        errors: [{ messageId: "unscoped" }],
+      }),
+    ),
     ...[
       'page.locator("h1")',
       'page.getByRole("heading")',

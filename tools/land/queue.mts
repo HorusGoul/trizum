@@ -20,7 +20,13 @@ export type Snapshot = {
   headSha: string | null;
   checks: { incomplete?: boolean | null };
   checkRuns?:
-    | { name: string; status: string; placeholder?: boolean | null; required?: boolean | null }[]
+    | {
+        name: string;
+        status: string;
+        url?: string | null;
+        placeholder?: boolean | null;
+        required?: boolean | null;
+      }[]
     | null;
   conversation?: {
     comments?: Comment[] | null;

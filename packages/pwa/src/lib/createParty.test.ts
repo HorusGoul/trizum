@@ -6,9 +6,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import * as analytics from "#src/lib/analytics.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { createMemoryStorage } from "#src/lib/testing/memoryStorage.ts";
+import { peerDeliveryOrders, retryWithPeerEdit } from "#src/lib/testing/persistence.ts";
 import type { Party } from "#src/models/party.ts";
 import type { PartyList } from "#src/models/partyList.ts";
 import { getPaymentMethods } from "#src/lib/paymentMethods.ts";
+import { joinPartyAsNewParticipant } from "./joinParty.ts";
 import {
   createPartyAndJoin,
   CreatePartyValidationError,
@@ -31,9 +33,12 @@ afterEach(async () => {
   await repo.shutdown();
 });
 
-function createPartyList(overrides: Partial<PartyList> = {}): DocHandle<PartyList> {
+function createPartyList(
+  overrides: Partial<PartyList> = {},
+  targetRepo = repo,
+): DocHandle<PartyList> {
   // SAFETY: Repo.create allocates the document ID; the first change replaces this placeholder.
-  const handle = repo.create<PartyList>({
+  const handle = targetRepo.create<PartyList>({
     id: "" as DocumentId,
     type: "partyList",
     username: "",
@@ -610,62 +615,74 @@ describe("createPartyAndJoin", () => {
       });
     }
 
-    test("keeps an invitee who joined between a failed profile flush and the retry", async () => {
-      const partyListHandle = createPartyList();
-      const pendingCreationRef: PendingPartyCreationRef = { current: null };
-      const flushSpy = failFirstProfileFlush(partyListHandle);
+    test.for(peerDeliveryOrders)(
+      "keeps an invitee who syncs %s the creation retry",
+      async (delivery, { onTestFinished }) => {
+        const partyListHandle = createPartyList();
+        const pendingCreationRef: PendingPartyCreationRef = { current: null };
+        const flushSpy = failFirstProfileFlush(partyListHandle);
 
-      await expect(
-        createPartyAndJoin({
-          repo,
-          partyListHandle,
-          pendingCreationRef,
-          values: {
-            name: "Trip",
-            currency: "EUR",
-            creatorName: "Ana",
-            otherParticipants: [
-              { id: "ben-id", name: "Ben" },
-              { id: "cleo-id", name: "Cleo" },
-            ],
-          },
-        }),
-      ).rejects.toThrow("Simulated profile flush error");
+        await expect(
+          createPartyAndJoin({
+            repo,
+            partyListHandle,
+            pendingCreationRef,
+            values: {
+              name: "Trip",
+              currency: "EUR",
+              creatorName: "Ana",
+              otherParticipants: [
+                { id: "ben-id", name: "Ben" },
+                { id: "cleo-id", name: "Cleo" },
+              ],
+            },
+          }),
+        ).rejects.toThrow("Simulated profile flush error");
 
-      // The party was stored, so an invite link already works: someone joins through it.
-      pendingCreationRef.current!.handle.change((doc) => {
-        doc.participants["invitee-id"] = { id: "invitee-id", name: "Iris" };
-      });
+        flushSpy.mockRestore();
 
-      const result = await createPartyAndJoin({
-        repo,
-        partyListHandle,
-        pendingCreationRef,
-        values: {
-          name: "Trip",
-          currency: "EUR",
-          creatorName: "Ana",
-          // Cleo was removed from the form before retrying.
-          otherParticipants: [{ id: "ben-id", name: "Ben" }],
-        },
-      });
+        const {
+          result,
+          peerResult: { participantId: inviteeId },
+          merged: party,
+          reopened,
+        } = await retryWithPeerEdit({
+          storage,
+          onTestFinished,
+          party: pendingCreationRef.current!.handle,
+          delivery,
+          edit: (peer, peerParty) =>
+            joinPartyAsNewParticipant({
+              repo: peer,
+              partyHandle: peerParty,
+              partyListHandle: createPartyList({}, peer),
+              name: "Iris",
+            }),
+          retry: () =>
+            createPartyAndJoin({
+              repo,
+              partyListHandle,
+              pendingCreationRef,
+              values: {
+                name: "Trip",
+                currency: "EUR",
+                creatorName: "Ana",
+                // Cleo was removed from the form before retrying.
+                otherParticipants: [{ id: "ben-id", name: "Ben" }],
+              },
+            }),
+        });
 
-      flushSpy.mockRestore();
-
-      const persisted = storage.snapshot();
-
-      await repo.shutdown();
-      repo = new Repo({ storage: persisted, network: [] });
-
-      const party = (await repo.find<Party>(result.partyId)).doc();
-
-      expect(party.participants["invitee-id"]).toEqual({ id: "invitee-id", name: "Iris" });
-      expect(party.participants["ben-id"]).toEqual({ id: "ben-id", name: "Ben" });
-      expect(party.participants["cleo-id"]).toBeUndefined();
-      expect(Object.keys(party.participants).sort()).toEqual(
-        [result.creatorParticipantId, "ben-id", "invitee-id"].sort(),
-      );
-    });
+        const profile = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
+        expect(profile.participantInParties[result.partyId]).toBe(result.creatorParticipantId);
+        expect(party.participants[inviteeId]).toEqual({ id: inviteeId, name: "Iris" });
+        expect(party.participants["ben-id"]).toEqual({ id: "ben-id", name: "Ben" });
+        expect(party.participants["cleo-id"]).toBeUndefined();
+        expect(Object.keys(party.participants).sort()).toEqual(
+          [result.creatorParticipantId, "ben-id", inviteeId].sort(),
+        );
+      },
+    );
 
     test("keeps the IDs of people added without one when retrying", async () => {
       const partyListHandle = createPartyList();

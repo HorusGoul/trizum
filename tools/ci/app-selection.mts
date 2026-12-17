@@ -2,7 +2,7 @@
 
 import { appendFile } from "node:fs/promises";
 import { eventDiff } from "./changed-files.mts";
-import { reviewSummary } from "./review-plan.mts";
+import { reviewPlan, reviewSummary } from "./review-plan.mts";
 
 const all = ["e2e", "server", "storybook", "preview"] as const;
 
@@ -70,6 +70,8 @@ function checksFor(path: string): readonly Check[] {
 
 export function appSelection(files: string[] | null) {
   const checks = new Set(files === null ? all : files.flatMap(checksFor));
+
+  if (reviewPlan(files).browser.length) checks.add("e2e");
 
   return Object.fromEntries(all.map((name) => [name, checks.has(name)]));
 }

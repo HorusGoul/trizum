@@ -43,47 +43,58 @@ test.describe("Active-screen test framework", () => {
     await expect(activeOverlay(page, "application", "Calculator")).toHaveText("Desktop");
   });
 
-  test("scopes duplicate controls to the active non-inert screen across stacked routes", async ({
-    harness,
-    page,
-  }) => {
-    const { partyId } = await harness.seedJoinedParty({
-      fixture: createSettlementPartyFixture(),
-      memberParticipantId: defaultParticipants.blair.id,
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`limits duplicate controls to the active screen at ${viewport.width}px`, async ({
+      harness,
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+
+      const { partyId } = await harness.seedJoinedParty({
+        fixture: createSettlementPartyFixture(),
+        memberParticipantId: defaultParticipants.blair.id,
+      });
+
+      const screen = activeScreen(page);
+      const party = new PartyPage(page);
+      const detail = new ExpenseDetailPage(page);
+      const editor = new ExpenseEditorPage(page);
+      const title = "Cabin groceries";
+
+      await harness.navigate(`/party/${partyId}?tab=expenses`);
+      await party.expectLoaded(partyId, "Weekend trip");
+      await party.openExpenseInLog(title);
+
+      // The detail and retained expense log both render the title.
+      const parked = page.locator('[data-stack-screen$=":parked"]');
+      await expect(parked.getByText(title, { exact: true }).first()).toBeAttached();
+      await expect(screen).toHaveCount(1);
+      await expect(screen.getByText(title, { exact: true })).toHaveCount(1);
+      await expect(detail.backButton).toHaveCount(1);
+      await expect(detail.menuButton).toHaveCount(1);
+      const detailPath = new URL(page.url()).pathname;
+
+      await detail.openEdit();
+      // Only the covered detail still has this heading. Neither the expense log
+      // nor the retiring screen can satisfy a check on the active editor.
+      await expect(parked.locator("h1").filter({ hasText: title })).toHaveCount(1);
+      await expect(screen).toHaveCount(1);
+      await expect(screen.getByText(title, { exact: true })).toHaveCount(0);
+      await expect(editor.titleField).toHaveValue(title);
+      await expect(editor.backButton).toHaveCount(1);
+
+      await editor.goBack();
+      await waitForNavigationComplete(page, detailPath, { heading: title });
+      await detail.openDeleteConfirmation();
+      await detail.cancelDelete();
+      await detail.goBack();
+      await waitForNavigationComplete(page, `/party/${partyId}`, { heading: "Weekend trip" });
+      await expect(party.expenseRow(title)).toBeVisible();
     });
-
-    const screen = activeScreen(page);
-    const party = new PartyPage(page);
-    const detail = new ExpenseDetailPage(page);
-    const editor = new ExpenseEditorPage(page);
-
-    await harness.navigate(`/party/${partyId}?tab=expenses`);
-    await party.expectLoaded(partyId, "Weekend trip");
-    await party.openExpenseInLog("Cabin groceries");
-    await detail.expectLoaded(partyId, "Cabin groceries", "60");
-
-    // The party screen stays mounted and parked beneath the expense detail screen.
-    await expect(page.locator('[data-stack-screen$=":parked"]').first()).toBeAttached();
-    await expect(screen).toHaveCount(1);
-    await expect(screen.getByRole("button", { name: "Go Back" })).toHaveCount(1);
-    await expect(screen.getByRole("button", { name: "Menu" })).toHaveCount(1);
-
-    const detailPath = new URL(page.url()).pathname;
-
-    await detail.openEdit();
-    await editor.expectEditLoaded(partyId, "Cabin groceries");
-
-    // Expense Detail is now retained underneath Expense Editor; both render a Go Back button.
-    await expect(page.locator('[data-stack-screen$=":parked"]').first()).toBeAttached();
-    await expect(screen).toHaveCount(1);
-    await expect(screen.getByRole("button", { name: "Go Back" })).toHaveCount(1);
-
-    await editor.goBack();
-    await waitForNavigationComplete(page, detailPath, { heading: "Cabin groceries" });
-
-    await detail.goBack();
-    await waitForNavigationComplete(page, `/party/${partyId}`, { heading: "Weekend trip" });
-  });
+  }
 
   test("scopes menus and dialogs to the active overlay layer", async ({ harness, page }) => {
     const { partyId } = await harness.seedJoinedParty({

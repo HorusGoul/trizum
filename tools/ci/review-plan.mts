@@ -36,10 +36,12 @@ const risks: Risk[] = [
   {
     area: "Membership and persistence",
     matches:
-      /^packages\/pwa\/src\/(models\/party|hooks\/useParty|lib\/(createParty|joinParty|automerge)|routes\/(new\/|join\.|party.*\.(who|settings)))/,
+      /^packages\/pwa\/src\/(models\/party|hooks\/useParty|lib\/(createParty|joinParty|automerge|testing\/(persistence|memoryStorage|createDeferred))|routes\/(new\/|join\.|party.*\.(who|settings)))/,
     compare:
       "Retry a failed join while another participant edits. Reopen offline and check membership, identity and legacy fields.",
     suites: [
+      "src/lib/testing/persistence.test.ts",
+      "src/hooks/useParty.test.ts",
       "src/lib/createParty.test.ts",
       "src/lib/joinParty.test.ts",
       "src/hooks/usePartyList.test.tsx",
@@ -85,7 +87,7 @@ const risks: Risk[] = [
   {
     area: "Navigation and interaction",
     matches:
-      /^packages\/(router[^/]*\/|stack-motion\/|ui\/src\/|screenshots\/src\/|pwa\/(src\/(components\/|routes\/|.*\.(tsx|css)$)|e2e\/.*\.ts$))/,
+      /^packages\/(router[^/]*\/|stack-motion\/|ui\/src\/|screenshots\/src\/(main\.|screenshots\/|seedParty\.|data\/)|pwa\/(src\/(components\/|routes\/|.*\.(tsx|css)$)|e2e\/.*\.ts$))/,
     compare:
       "Check narrow and desktop layouts. Use keyboard, tap, hold then tap, interrupt navigation and reopen after Back. Inspect focus, clipping and motion on the active screen.",
     suites: [
@@ -234,13 +236,48 @@ function run(...args: string[]) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+// Full workspace validation already ran unit and tooling suites. Release its
+// coordinator slot before test:e2e acquires the shared browser slot.
+export function afterWorkspace(files: string[] | null) {
+  const { browser } = reviewPlan(files);
+
+  return browser.length ? ["--filter", "@trizum/pwa", "test:e2e", ...browser] : [];
+}
+
 if (import.meta.main) {
   const { values } = parseArgs({
     options: {
       base: { type: "string", default: "origin/main" },
       run: { type: "boolean" },
+      "after-workspace": { type: "boolean" },
     },
   });
+
+  if (values["after-workspace"]) {
+    const ci = process.env.CI;
+
+    if (ci && ci !== "0" && ci !== "false") process.exit(0);
+
+    let files: string[] | null = null;
+
+    try {
+      files = localDiff(process.env.TRIZUM_REVIEW_BASE ?? values.base, process.cwd()).files;
+    } catch {
+      process.stderr.write("Diff unavailable. Running all mapped browser suites.\n");
+    }
+
+    const args = afterWorkspace(files);
+
+    if (args.length) {
+      // A stale prebuilt bundle or an external server cannot validate local edits.
+      delete process.env.PLAYWRIGHT_BASE_URL;
+      delete process.env.PLAYWRIGHT_SKIP_BUILD;
+      process.env.PORTLESS_UNPRIVILEGED ??= "1";
+      run(...args);
+    }
+
+    process.exit(0);
+  }
 
   const { files, base } = localDiff(values.base, process.cwd());
 

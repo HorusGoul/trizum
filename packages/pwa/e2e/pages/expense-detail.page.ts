@@ -3,6 +3,7 @@ import {
   activeDialog,
   activeMenu,
   activeScreen,
+  clickAndWaitForNavigation,
   waitForNavigationComplete,
 } from "../harness/activeScreen";
 
@@ -44,7 +45,13 @@ export class ExpenseDetailPage {
 
   async openEdit() {
     await this.menuButton.click();
-    await this.editMenuItem.click();
+    await clickAndWaitForNavigation(
+      this.editMenuItem,
+      `${new URL(this.page.url()).pathname}/edit`,
+      {
+        ready: activeScreen(this.page).getByLabel("Title"),
+      },
+    );
   }
 
   async openDeleteConfirmation() {

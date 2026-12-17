@@ -11,6 +11,7 @@ import { getPaymentMethods } from "#src/lib/paymentMethods.ts";
 import { createPartyHelperFactory } from "#src/hooks/useParty.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { createMemoryStorage } from "#src/lib/testing/memoryStorage.ts";
+import { peerDeliveryOrders, retryWithPeerEdit } from "#src/lib/testing/persistence.ts";
 import type { Party } from "#src/models/party.ts";
 import type { PartyList } from "#src/models/partyList.ts";
 import {
@@ -189,67 +190,79 @@ describe("joinPartyAsNewParticipant", () => {
     expect(reloadedList.username).toBe("Dani");
   });
 
-  test("reuses the flushed participant and keeps peer edits when retrying a failed profile flush", async ({
-    onTestFinished,
-  }) => {
-    const party = await createCreatorOnlyParty();
-    const partyHandle: DocHandle<Party> = await repo.find<Party>(party.partyId);
-    const partyListHandle = createPartyList(repo);
-    const pendingJoinRef: PendingPartyJoinRef = { current: null };
-    const flushSpy = failFlushOnce(partyListHandle.documentId);
+  test.for(peerDeliveryOrders)(
+    "reuses a failed join when payment details arrive %s the retry",
+    async (delivery, { onTestFinished }) => {
+      const party = await createCreatorOnlyParty();
+      const partyHandle: DocHandle<Party> = await repo.find<Party>(party.partyId);
+      const partyListHandle = createPartyList(repo);
+      const pendingJoinRef: PendingPartyJoinRef = { current: null };
+      const flushSpy = failFlushOnce(partyListHandle.documentId);
 
-    await expect(
-      joinPartyAsNewParticipant({
-        repo,
-        partyHandle,
-        partyListHandle,
-        name: "Dani",
-        pendingJoinRef,
-      }),
-    ).rejects.toThrow("Simulated storage error");
+      await expect(
+        joinPartyAsNewParticipant({
+          repo,
+          partyHandle,
+          partyListHandle,
+          name: "Dani",
+          pendingJoinRef,
+        }),
+      ).rejects.toThrow("Simulated storage error");
 
-    const firstParticipantId = pendingJoinRef.current!.participantId;
+      const firstParticipantId = pendingJoinRef.current!.participantId;
 
-    expect(firstParticipantId).toBeTruthy();
-    expect(analytics.trackEvent).not.toHaveBeenCalled();
+      expect(firstParticipantId).toBeTruthy();
+      expect(analytics.trackEvent).not.toHaveBeenCalled();
 
-    const peer = new Repo({ storage: storage.snapshot(), network: [] });
-    onTestFinished(() => peer.shutdown());
-    const peerParty = await peer.find<Party>(party.partyId);
+      flushSpy.mockRestore();
 
-    const helpers = createPartyHelperFactory({ recalculateBalances: async () => true })(
-      peer,
-      peerParty,
-    );
+      const {
+        result: joined,
+        merged,
+        reopened,
+      } = await retryWithPeerEdit({
+        storage,
+        onTestFinished,
+        party: partyHandle,
+        delivery,
+        edit(peer, peerParty) {
+          const helpers = createPartyHelperFactory({ recalculateBalances: async () => true })(
+            peer,
+            peerParty,
+          );
 
-    helpers.setParticipantDetails(firstParticipantId, { paymentMethods: { venmo: "dani" } });
-    partyHandle.merge(peerParty);
+          helpers.setParticipantDetails(firstParticipantId, { paymentMethods: { venmo: "dani" } });
+        },
+        retry: () =>
+          joinPartyAsNewParticipant({
+            repo,
+            partyHandle,
+            partyListHandle,
+            name: "Daniela",
+            pendingJoinRef,
+          }),
+      });
 
-    const joined = await joinPartyAsNewParticipant({
-      repo,
-      partyHandle,
-      partyListHandle,
-      name: "Daniela",
-      pendingJoinRef,
-    });
+      expect(joined.participantId).toBe(firstParticipantId);
+      expect(pendingJoinRef.current).toBeNull();
+      expect(Object.keys(merged.participants)).toHaveLength(2);
+      expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_joined");
+      const reloadedList = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
+      expect(reloadedList.participantInParties[party.partyId]).toBe(firstParticipantId);
+      expect(merged.participants[firstParticipantId]).toMatchObject({
+        name: "Daniela",
+        paymentMethods: { venmo: "dani" },
+      });
 
-    flushSpy.mockRestore();
+      const history = await repo.find<PartyTimelineChunk>(
+        partyHandle.doc().timelineChunkRefs![0].chunkId,
+      );
 
-    expect(joined.participantId).toBe(firstParticipantId);
-    expect(pendingJoinRef.current).toBeNull();
-    expect(Object.keys(partyHandle.doc().participants)).toHaveLength(2);
-    expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_joined");
-
-    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
-    onTestFinished(() => reopened.shutdown());
-    const reloadedParty = (await reopened.find<Party>(party.partyId)).doc();
-    const reloadedList = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
-    expect(reloadedList.participantInParties[party.partyId]).toBe(firstParticipantId);
-    expect(reloadedParty.participants[firstParticipantId]).toMatchObject({
-      name: "Daniela",
-      paymentMethods: { venmo: "dani" },
-    });
-  });
+      expect(history.doc().entries).toMatchObject([
+        { type: "participant.joined", actorId: firstParticipantId, name: "Daniela" },
+      ]);
+    },
+  );
 
   test("keeps an existing profile name and copies payment methods detached", async () => {
     const party = await createCreatorOnlyParty();

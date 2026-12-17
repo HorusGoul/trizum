@@ -41,6 +41,7 @@ void test("use the full suite for E2E changes, including screenshot seed inputs"
     "packages/pwa/e2e/harness/trizum.fixture.ts",
     "packages/pwa/playwright.config.ts",
     "packages/screenshots/src/seedParty.ts",
+    "packages/screenshots/src/screenshots/all-screenshots.ts",
     "packages/screenshots/src/data/migration-data.ts",
   ]) {
     assert.deepEqual(appSelection([path]), { ...none, e2e: true }, path);
