@@ -2,6 +2,7 @@ import { Suspense, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { LATEST_WRAPPED_EDITION, getWrappedEdition } from "#src/components/wrapped/editions.ts";
+import { useAppSession } from "#src/lib/auth-client.ts";
 import { useFeatureFlag, useIsFeatureFlagsPending } from "#src/hooks/useFeatureFlag.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
@@ -52,8 +53,9 @@ function PartyWrappedRoute() {
   const navigate = useNavigate();
   const edition = getWrappedEdition(year);
   const flagEnabled = useFeatureFlag(edition ? edition.flag : LATEST_WRAPPED_EDITION.flag);
+  const { isPending: sessionLoading } = useAppSession();
   const flagsPending = useIsFeatureFlagsPending();
-  const shouldWaitForFlags = Boolean(edition && !flagEnabled && flagsPending);
+  const shouldWaitForFlags = Boolean(edition && !flagEnabled && (sessionLoading || flagsPending));
   const enabled = Boolean(edition && flagEnabled);
 
   useEffect(() => {

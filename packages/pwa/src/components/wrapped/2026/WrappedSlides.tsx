@@ -2564,7 +2564,7 @@ export function CountdownSlide({
             maxLines={2}
             className="max-w-[96%] text-center"
           >
-            {card.headline}
+            {parts.isComplete ? visual.completeTitle : card.headline}
           </PosterHeadline>
         </div>
 

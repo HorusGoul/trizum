@@ -139,5 +139,6 @@ describe("CountdownSlide live wall-clock tracking", () => {
 
     expect(container?.textContent).toContain("Happy 2027!");
     expect(container?.textContent).toContain("2026 is officially in the books");
+    expect(container?.textContent).not.toContain("2026 isn't over yet");
   });
 });

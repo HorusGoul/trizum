@@ -232,16 +232,13 @@ export class TrizumFeatureFlagsProvider implements Provider {
   }
 
   /**
-   * True while no snapshot has been evaluated for `rawContext` yet and either the auth session
-   * or the first Worker evaluation request is still in flight.
+   * True while no snapshot has been evaluated for `rawContext` yet and a Worker flag
+   * evaluation request is actively in flight.
    */
   isEvaluationPending(rawContext: EvaluationContext): boolean {
     if (Object.keys(this.#registry).length === 0) return false;
 
     const context = featureFlagsAppContextSchema.parse(rawContext);
-
-    if (context.sessionPending && context.userId === undefined) return true;
-
     const target = this.#getTarget(context);
 
     if (!target) return false;

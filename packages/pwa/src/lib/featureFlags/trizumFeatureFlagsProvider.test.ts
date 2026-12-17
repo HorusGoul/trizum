@@ -1309,7 +1309,8 @@ describe("TrizumFeatureFlagsProvider", () => {
     const pendingChanges = vi.fn<() => void>();
     const unsubscribe = provider.subscribePendingChange(pendingChanges);
 
-    expect(provider.isEvaluationPending({ sessionPending: true })).toBe(true);
+    // An unavailable/unknown session without an active flag request must not block forever.
+    expect(provider.isEvaluationPending({ sessionPending: true })).toBe(false);
     expect(provider.isEvaluationPending(alice)).toBe(false);
 
     await register(provider, alice);

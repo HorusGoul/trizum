@@ -192,7 +192,9 @@ describe("buildWrappedShareCards conditional countdown slide", () => {
     const midnightMs = new Date(2027, 0, 1, 0, 0, 0).getTime();
     const completed = refreshWrappedCountdownCard(countdown!, format, midnightMs);
 
+    expect(completed.headline).toBe("Happy 2027!");
     expect(completed.shareText).toContain("Happy 2027!");
+    expect(completed.shareText).not.toContain("isn't over yet");
   });
 });
 

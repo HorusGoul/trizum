@@ -44,8 +44,20 @@ const logger = getLogger("ui", "wrappedShare");
 const SHEET_SETTLE_FALLBACK_MS = 600;
 
 export interface WrappedCachedShareImage {
+  fingerprint: string;
   blob: Blob;
   url: string;
+}
+
+function getShareCardFingerprint(card: WrappedShareCard, fileName: string) {
+  return JSON.stringify({
+    slideId: card.slideId,
+    fileName,
+    eyebrow: card.eyebrow,
+    headline: card.headline,
+    visual: card.visual,
+    shareText: card.shareText,
+  });
 }
 
 interface WrappedShareSheetProps {
@@ -111,7 +123,7 @@ export function WrappedShareSheet({
       <ModalSheetContent>
         {card ? (
           <WrappedSharePreview
-            key={`${card.slideId}:${fileName}`}
+            key={`${card.slideId}:${getShareCardFingerprint(card, fileName)}`}
             wrapped={wrapped}
             card={card}
             format={format}
@@ -146,23 +158,22 @@ function WrappedSharePreview({
   shareCache?: Map<string, WrappedCachedShareImage>;
   onShared: () => void;
 }) {
-  const cacheKey = JSON.stringify({
-    slideId: card.slideId,
-    fileName,
-    eyebrow: card.eyebrow,
-    headline: card.headline,
-    visual: card.visual,
-    shareText: card.shareText,
-  });
+  const fingerprint = getShareCardFingerprint(card, fileName);
+  const slotKey = card.slideId;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const savedResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [rendered, setRendered] = useState<WrappedCachedShareImage | null>(
-    () => shareCache?.get(cacheKey) ?? null,
+  const [rendered, setRendered] = useState<WrappedCachedShareImage | null>(() => {
+    const cached = shareCache?.get(slotKey);
+
+    return cached?.fingerprint === fingerprint ? cached : null;
+  });
+
+  const [isImageLoaded, setIsImageLoaded] = useState(
+    () => shareCache?.get(slotKey)?.fingerprint === fingerprint,
   );
 
-  const [isImageLoaded, setIsImageLoaded] = useState(() => Boolean(shareCache?.has(cacheKey)));
   const [hasFailed, setHasFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
@@ -185,13 +196,13 @@ function WrappedSharePreview({
         if (!isCurrent) return;
 
         const url = URL.createObjectURL(blob);
-        const next = { blob, url };
+        const next: WrappedCachedShareImage = { fingerprint, blob, url };
 
         if (shareCache) {
-          const previous = shareCache.get(cacheKey);
+          const previous = shareCache.get(slotKey);
 
           if (previous) URL.revokeObjectURL(previous.url);
-          shareCache.set(cacheKey, next);
+          shareCache.set(slotKey, next);
         } else {
           localUrl = url;
         }
@@ -213,7 +224,7 @@ function WrappedSharePreview({
 
       if (localUrl) URL.revokeObjectURL(localUrl);
     };
-  }, [attempt, cacheKey, card, shareCache, shouldMountStage]);
+  }, [attempt, card, fingerprint, shareCache, shouldMountStage, slotKey]);
 
   useEffect(
     () => () => {

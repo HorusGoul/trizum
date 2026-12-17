@@ -1605,8 +1605,10 @@ export function refreshWrappedCountdownCard(
   const countdownDays = format.number(parts.days);
   const countdownHours = format.number(parts.hours);
 
+  const headline = parts.isComplete ? card.visual.completeTitle : card.headline;
+
   const lines = parts.isComplete
-    ? [card.visual.completeTitle, card.visual.completeSubtitle]
+    ? [card.visual.completeSubtitle]
     : [
         t({
           comment: "Plain-text share line for the Wrapped countdown slide",
@@ -1620,6 +1622,7 @@ export function refreshWrappedCountdownCard(
 
   return {
     ...card,
+    headline,
     visual: {
       ...card.visual,
       capturedAtMs: nowMs,
@@ -1631,7 +1634,7 @@ export function refreshWrappedCountdownCard(
       elapsedPercent,
       elapsedPercentLabel: format.percent(elapsedPercent),
     },
-    shareText: [card.headline, ...lines, `${card.partyLabel} · ${card.brand}`]
+    shareText: [headline, ...lines, `${card.partyLabel} · ${card.brand}`]
       .filter(Boolean)
       .join("\n"),
   };
