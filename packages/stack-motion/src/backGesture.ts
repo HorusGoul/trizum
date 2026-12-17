@@ -11,8 +11,12 @@ interface GestureTarget {
   end: (commit: boolean, velocity: number) => void;
 }
 
-/** Release velocity is measured over the last stretch of the gesture, not its whole length. */
-const VELOCITY_WINDOW_MS = 100;
+/** Use the same stretch of motion at any input rate, including batched native events. */
+const VELOCITY_WINDOW_MS = 64;
+
+/** A few pixels of lift jitter or a batch of nearly simultaneous events can mimic a turn. */
+const MIN_TURN_PROGRESS = 0.015;
+const MIN_VELOCITY_MS = 4;
 
 export type SwipeEdge = "left" | "right";
 
@@ -47,12 +51,16 @@ export function createBackGesture({
 }) {
   const listeners = new Set<() => void>();
   let active: GestureTarget | undefined;
+
   /**
    * A gesture that arrived while a transition or the previous gesture was
    * still settling. It is never dropped: the stack is hurried to its end state
    * and the gesture starts from there, replaying whatever happened meanwhile.
    */
-  let pending: { progress: number; ended: boolean | undefined; edge: SwipeEdge } | undefined;
+  let pending:
+    | { progress: number; releaseVelocity: number | undefined; edge: SwipeEdge }
+    | undefined;
+
   const samples: { progress: number; at: number }[] = [];
   let state: BackGestureState = { target: undefined, progress: 0 };
 
@@ -100,7 +108,7 @@ export function createBackGesture({
     // The stack is busy with something that cannot be caught (a pop, or a commit
     // waiting for its history entry). Hurry it along and start once it is idle.
     if (presenter.getState().phase !== "idle") {
-      pending = { progress: 0, ended: undefined, edge };
+      pending = { progress: 0, releaseVelocity: undefined, edge };
       set({ target: "pending", progress: 0 });
       presenter.finishNow();
 
@@ -116,25 +124,61 @@ export function createBackGesture({
     set({ target: "none", progress: 0 });
   }
 
-  function update(progress: number) {
+  function update(progress: number, at = performance.now()) {
+    if (!active && !pending) return;
+
     const clamped = Math.min(Math.max(progress, 0), 1);
 
+    // Keep input timestamps even when several samples land in the same display frame.
+    samples.push({ progress: clamped, at });
+
+    while (at - samples[0]!.at > VELOCITY_WINDOW_MS) samples.shift();
+
+    if (clamped === state.progress) return;
+
     if (pending) pending.progress = clamped;
-    else if (active) active.update(clamped);
-    else return;
-
-    const now = performance.now();
-    samples.push({ progress: clamped, at: now });
-
-    while (samples.length > 2 && now - samples[0]!.at > VELOCITY_WINDOW_MS) samples.shift();
+    else active?.update(clamped);
 
     set({ ...state, progress: clamped });
   }
 
-  function end(commit: boolean) {
+  /** Progress per second. A pause before lifting cancels a previous flick. */
+  function releaseVelocity(at: number) {
+    const last = samples.at(-1);
+
+    if (!last || at - last.at > VELOCITY_WINDOW_MS) return 0;
+
+    // A reversal can fit entirely inside the window. Measure from the turn
+    // so the forward part of the swipe cannot launch the screen backwards.
+    let first = last;
+
+    for (let index = samples.length - 2; index >= 0; index--) {
+      const earlier = samples[index]!;
+
+      const travel = last.progress - first.progress;
+
+      if (
+        Math.abs(travel) >= MIN_TURN_PROGRESS &&
+        travel * (first.progress - earlier.progress) < 0
+      ) {
+        break;
+      }
+
+      first = earlier;
+    }
+
+    // A real turn can be too short to time. Never borrow speed from before it.
+    if (last.at - first.at < MIN_VELOCITY_MS) return 0;
+
+    return ((last.progress - first.progress) / (last.at - first.at)) * 1000;
+  }
+
+  function end(commit: boolean, velocity = releaseVelocity(performance.now())) {
+    samples.length = 0;
+
     if (pending) {
       // Still waiting for the stack: remember the outcome and replay it once it is idle.
-      if (commit) pending.ended = true;
+      if (commit) pending.releaseVelocity = velocity;
       else {
         pending = undefined;
         set({ target: undefined, progress: 0 });
@@ -144,17 +188,7 @@ export function createBackGesture({
     }
 
     const ending = active;
-    const first = samples[0];
-    const last = samples.at(-1);
-
-    // The screen leaves the finger at the speed the finger was moving.
-    const velocity =
-      first && last && last.at > first.at
-        ? ((last.progress - first.progress) / (last.at - first.at)) * 1000
-        : 0;
-
     active = undefined;
-    samples.length = 0;
     set({ target: undefined, progress: 0 });
     ending?.end(commit, velocity);
   }
@@ -171,8 +205,10 @@ export function createBackGesture({
       pending = undefined;
       start(waited.edge);
 
-      if (waited.ended) end(true);
-      else update(waited.progress);
+      active?.update(waited.progress);
+      set({ ...state, progress: waited.progress });
+
+      if (waited.releaseVelocity !== undefined) end(true, waited.releaseVelocity);
     });
   });
 
@@ -184,10 +220,14 @@ export function createBackGesture({
     },
     getState: () => state,
     /** `edge` is the screen edge the swipe started from; Android offers both. */
-    begin: (edge: SwipeEdge = "left") => {
-      if (!active && !pending) start(edge);
+    begin: (edge: SwipeEdge = "left", at?: number) => {
+      if (active || pending) return;
+
+      if (at !== undefined) samples.push({ progress: 0, at });
+      start(edge);
     },
     update,
+    releaseVelocity,
     end,
   };
 }

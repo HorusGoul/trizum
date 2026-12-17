@@ -31,6 +31,7 @@
   "devDependencies": {
     "@trizum/tsconfig": "workspace:*",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@typescript/native": "catalog:",
     "everystate": "0.4.6",
     "jsdom": "catalog:",
