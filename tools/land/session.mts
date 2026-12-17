@@ -37,13 +37,24 @@ function infrastructure({ name, log, truncated }: Log) {
   )
     return "Docker Hub login throttling";
 
-  if (
-    name === "Check Android" &&
-    /Could not GET 'https:\/\/repo\.maven\.apache\.org\/maven2\/[^'\n]+'\.\s*> Received status code 429 from server: Too Many Requests/.test(
-      log,
+  if (name === "Check Android") {
+    // The Android wrapper can recover from a 429 before a real lint failure.
+    const last = log.split(/Retrying Gradle once in \d+s\./).at(-1) ?? "";
+
+    if (
+      /Execution failed for task|> Task |BUILD SUCCESSFUL|Android Gradle retry exited with code 0|lint found \d+ errors?/i.test(
+        last,
+      )
     )
-  )
-    return "Maven Central throttling";
+      return;
+
+    if (
+      /Could not GET 'https:\/\/repo\.maven\.apache\.org\/maven2\/[^'\n]+'\.\s*> Received status code 429 from server: Too Many Requests/.test(
+        last,
+      )
+    )
+      return "Maven Central throttling";
+  }
 
   if (
     /^Check \((?:test|check|build)\)$/.test(name) &&

@@ -160,3 +160,19 @@ void test("the automatic runner skips CI, ignores foreign previews and propagate
   assert.equal(local.status, 7);
   assert.equal(local.stdout.trim(), ["run", ...afterWorkspace(null)].join(" "));
 });
+
+void test("package documentation does not add local suites to a mixed change", () => {
+  const docs = [
+    "packages/router/README.md",
+    "packages/mcp/CHANGELOG.md",
+    "packages/router-core/docs/intro.md",
+  ];
+
+  assert.deepEqual(afterWorkspace(docs), []);
+  assert.deepEqual(afterWorkspace([...docs, "packages/mcp/src/index.ts"]), [
+    "--filter",
+    "@trizum/pwa",
+    "test:e2e",
+    "e2e/expense-timeline.spec.ts",
+  ]);
+});

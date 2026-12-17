@@ -132,3 +132,29 @@ void test("only fail-fast cancellations from the same check matrix can accompany
   sibling.url = run.replace("/100/", "/200/") + "3";
   assert.equal(session(input, db).retry, undefined);
 });
+
+void test("the Gradle retry must itself fail only on Maven throttling", (t) => {
+  const db = database(t);
+
+  const retry =
+    maven + "\nMaven Central HTTP 429 resolving Android classpath. Retrying Gradle once in 30s.\n";
+
+  const lint = "Execution failed for task ':app:lintDebug'.";
+
+  for (const log of [
+    maven + "\n" + lint,
+    retry + lint,
+    retry + maven + "\n" + lint,
+    retry + "Android Gradle retry exited with code 0",
+  ]) {
+    assert.equal(session(failure("Check Android", log), db).retry, undefined);
+  }
+
+  assert.equal(
+    session(
+      failure("Check Android", retry + maven + "\nAndroid Gradle retry exited with code 1"),
+      db,
+    ).retry?.url,
+    run + "2",
+  );
+});

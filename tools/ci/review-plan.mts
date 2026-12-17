@@ -173,9 +173,14 @@ const risks: Risk[] = [
   },
 ];
 
+export const packageDocumentation =
+  /^packages\/[^/]+\/((README|CHANGELOG|AGENTS)\.md|docs\/.*\.md)$/;
+
 export function reviewPlan(files: string[] | null) {
+  const inputs = files?.filter((path) => !packageDocumentation.test(path));
+
   const selected = risks.filter(
-    (risk) => files === null || files.some((path) => risk.matches.test(path)),
+    (risk) => !inputs || inputs.some((path) => risk.matches.test(path)),
   );
 
   const suites = [...new Set(selected.flatMap((risk) => risk.suites))];

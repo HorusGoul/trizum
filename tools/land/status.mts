@@ -42,6 +42,55 @@ export type Input = {
   resolvedRequest?: string;
 };
 
+// Keep outcomes and unexpected text in the key. Only volatile fields from
+// recognized service notices may change without another feedback decision.
+function noticeKey(item: Comment, url: string) {
+  if (item.kind !== "issue-comment") return;
+
+  const author = item.author?.replace(/\[bot\]$/, "");
+  const body = item.body.trim();
+
+  if (
+    author === "changeset-bot" &&
+    /^### ⚠️ No Changeset found\n\nLatest commit: [a-f0-9]{40}\n\nMerging this PR will not cause a version bump for any packages\./.test(
+      body,
+    )
+  ) {
+    return body
+      .replace(/Latest commit: [a-f0-9]{40}/, "Latest commit")
+      .replace(/\?filename=\.changeset\/[a-z-]+\.md&value=/, "?value=");
+  }
+
+  if (author !== "github-actions") return;
+
+  const id = url.match(/\/pull\/(\d+)$/)?.[1];
+
+  if (
+    id &&
+    body ===
+      `<!-- trizum-pwa-preview -->\nPWA preview (pr-${id}): https://pr-${id}-trizum.horusdev.workers.dev`
+  )
+    return null;
+
+  const [title, run, outcome, ...extra] = body.split("\n\n");
+
+  if (
+    title !== "<!-- trizum-visual-regression -->\n### Visual regression report" ||
+    extra.length ||
+    !/^\*\*All [1-9]\d* visual comparisons passed\.\*\* Previous failure images have been cleared\.$/.test(
+      outcome ?? "",
+    )
+  )
+    return;
+
+  if (
+    /^Commit: `[a-f0-9]{40}` · \[Run \(attempt \d+\)\]\(https:\/\/github\.com\/HorusGoul\/trizum\/actions\/runs\/\d+\/attempts\/\d+\)(?: · \[Full report \(download\)\]\(https:\/\/github\.com\/HorusGoul\/trizum\/actions\/runs\/\d+\/artifacts\/\d+\))?$/.test(
+      run,
+    )
+  )
+    return outcome;
+}
+
 // Head validation is separate. A revalidated push with the same feedback
 // needs no new triage. Retargeting, edits and inline replies still do.
 function reviewKey(
@@ -52,6 +101,12 @@ function reviewKey(
 ) {
   const discussion = comments.flatMap((item) => {
     if (isQueueActivity(item)) return [];
+
+    const notice = noticeKey(item, pr.url);
+
+    if (notice === null) return [];
+
+    if (notice) return [JSON.stringify(["notice", item.author, notice])];
 
     const summary = pullfrog.fingerprints.get(item);
 

@@ -109,3 +109,14 @@ void test("run everything for uncertain diffs, infrastructure, manifests and unk
     assert.deepEqual(appSelection(["README.md", path]), all, path);
   }
 });
+
+void test("mapped package documentation alone never enables browser shards", () => {
+  const docs = [
+    "packages/router/README.md",
+    "packages/mcp/CHANGELOG.md",
+    "packages/router-core/docs/intro.md",
+  ];
+
+  assert.deepEqual(appSelection(docs), none);
+  assert.deepEqual(appSelection([...docs, "packages/mcp/src/index.ts"]), pwa);
+});

@@ -662,3 +662,80 @@ void test("only the previous Mergify failure with verified provenance can be ret
     "reconcile-snapshot",
   );
 });
+
+void test("routine bot refreshes preserve triage only after validating the new head", () => {
+  const sha = "a".repeat(40);
+  const nextSha = "b".repeat(40);
+  const notice = { ...summary, id: "notice", kind: "issue-comment", reviewState: null };
+
+  const changes = {
+    ...notice,
+    author: "changeset-bot",
+    body:
+      "### ⚠️ No Changeset found\n\nLatest commit: " +
+      sha +
+      "\n\nMerging this PR will not cause a version bump for any packages.\n\n[Add](https://github.com/HorusGoul/trizum/new/feature?filename=.changeset/red-cat.md&value=patch)",
+  };
+
+  const pass = {
+    ...notice,
+    author: "github-actions[bot]",
+    id: "visual",
+    body:
+      "<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: `" +
+      sha +
+      "` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/50/attempts/1) · [Full report (download)](https://github.com/HorusGoul/trizum/actions/runs/50/artifacts/80)\n\n**All 80 visual comparisons passed.** Previous failure images have been cleared.",
+  };
+
+  const preview = {
+    ...notice,
+    author: "github-actions",
+    id: "preview",
+    body: "<!-- trizum-pwa-preview -->\nPWA preview (pr-42): https://pr-42-trizum.horusdev.workers.dev",
+  };
+
+  const snapshot = (headSha: string, comments: Review[]) => ({
+    ...pr,
+    headSha,
+    conversation: { ...pr.conversation, comments: [summary, ...comments] },
+  });
+
+  const old = { ...requested, headSha: sha };
+  const first = inspectLanding({ requested: old, pr: snapshot(sha, [changes, pass]) });
+
+  const refreshed = [changes, pass, preview].map((item) => ({
+    ...item,
+    editedAt: "2026-12-11T00:00:00Z",
+    body: item.body
+      .replace(sha, nextSha)
+      .replaceAll("/50/", "/51/")
+      .replace("red-cat", "new-key")
+      .replace("attempt 1", "attempt 2")
+      .replace("attempts/1", "attempts/2"),
+  }));
+
+  const inspect = (comments: Review[], target = { ...requested, headSha: nextSha }) =>
+    inspectLanding({
+      requested: target,
+      pr: snapshot(nextSha, comments),
+      reviewed: first.reviewKey,
+    }).next;
+
+  assert.equal(inspect(refreshed, old), "revalidate-head");
+  assert.equal(inspect(refreshed), "verify-queue-gates");
+
+  for (const [index, body] of [
+    [0, changes.body.replace("No Changeset found", "Changeset found")],
+    [1, pass.body.replace("80 visual comparisons passed", "1 comparison failed")],
+    [1, pass.body.replace("80 visual comparisons passed", "70 visual comparisons passed")],
+    [1, pass.body + "\nUnexpected finding"],
+    [2, preview.body + "\n## Codex Review — blocking"],
+  ] as const) {
+    assert.equal(inspect(refreshed.with(index, { ...refreshed[index], body })), "inspect-feedback");
+  }
+
+  assert.equal(
+    inspect(refreshed.with(0, { ...refreshed[0], author: "human" })),
+    "inspect-feedback",
+  );
+});
