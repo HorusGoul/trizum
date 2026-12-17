@@ -106,4 +106,24 @@ test.describe("New trizum form", () => {
     await expect(newTrizumPage.confirmSheet).toBeHidden();
     await expect(page).toHaveURL(/\/new(?:\?.*)?$/);
   });
+
+  test("keeps the emoji category highlighted across the gap above its heading", async ({
+    harness,
+    page,
+  }) => {
+    await harness.goto("/new");
+    await new NewTrizumPage(page).expectLoaded();
+    await page.getByRole("button", { name: "Symbol", exact: true }).click();
+
+    const activities = page.getByRole("button", { name: "activities", exact: true });
+    const travel = page.getByRole("button", { name: "travel & places" });
+    const list = page.getByRole("list", { name: "Emoji list" });
+    await activities.click();
+    await expect(activities).toHaveAttribute("aria-current", "true");
+
+    await list.evaluate((element) => element.scrollBy(0, -8));
+    await expect(travel).toHaveAttribute("aria-current", "true");
+    await list.evaluate((element) => element.scrollBy(0, 6));
+    await expect(activities).toHaveAttribute("aria-current", "true");
+  });
 });
