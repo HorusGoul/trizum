@@ -1,4 +1,6 @@
 import {
+  OpenFeature,
+  ProviderEvents,
   useFlag,
   useOpenFeatureClient,
   type Client,
@@ -6,7 +8,7 @@ import {
   type FlagValue,
   type JsonValue,
 } from "@openfeature/react-sdk";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { clientFeatureFlags } from "#src/lib/featureFlags/clientFlags.ts";
 import { toRegistryFeatureFlagDetails } from "#src/lib/featureFlags/featureFlagsState.ts";
 import type {
@@ -15,6 +17,7 @@ import type {
   FeatureFlagRegistry,
   FeatureFlagValue,
 } from "#src/lib/featureFlags/registry.ts";
+import { TrizumFeatureFlagsProvider } from "#src/lib/featureFlags/trizumFeatureFlagsProvider.ts";
 
 /**
  * Typed hooks for one registry, read through the OpenFeature client of the
@@ -77,3 +80,49 @@ function evaluate(
 }
 
 export const { useFeatureFlag, useFeatureFlagDetails } = createFeatureFlagHooks(clientFeatureFlags);
+
+const PENDING_UPDATE_EVENTS = [
+  ProviderEvents.Ready,
+  ProviderEvents.ContextChanged,
+  ProviderEvents.ConfigurationChanged,
+];
+
+/**
+ * True while the nearest `FeatureFlagsProvider` has no evaluated snapshot yet and is still
+ * waiting on the session or the first `/api/flags` response. Use this to avoid prematurely
+ * redirecting deep links before the initial flag evaluation settles.
+ */
+export function useIsFeatureFlagsPending(): boolean {
+  const client = useOpenFeatureClient();
+  const domain = client.metadata.domain;
+
+  return useSyncExternalStore(
+    (onChange) => {
+      const controller = new AbortController();
+
+      for (const event of PENDING_UPDATE_EVENTS) {
+        client.addHandler(event, onChange, { signal: controller.signal });
+      }
+
+      const provider = OpenFeature.getProvider(domain);
+
+      const unsubscribeProvider =
+        provider instanceof TrizumFeatureFlagsProvider
+          ? provider.subscribePendingChange(onChange)
+          : undefined;
+
+      return () => {
+        controller.abort();
+        unsubscribeProvider?.();
+      };
+    },
+    () => {
+      const provider = OpenFeature.getProvider(domain);
+
+      if (!(provider instanceof TrizumFeatureFlagsProvider)) return false;
+
+      return provider.isEvaluationPending(OpenFeature.getContext(domain));
+    },
+    () => false,
+  );
+}

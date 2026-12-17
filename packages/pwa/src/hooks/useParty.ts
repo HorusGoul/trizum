@@ -49,6 +49,11 @@ import {
 
 const logger = getLogger("hooks", "useParty");
 
+export interface AddExpenseToPartyOptions {
+  /** Milliseconds since the epoch to encode in the expense ULID. Defaults to now. */
+  idTimestamp?: number;
+}
+
 export function useParty(partyId: string) {
   if (!isValidDocumentId(partyId)) throw new Error("Malformed Party ID");
 
@@ -487,10 +492,16 @@ export function createPartyHelperFactory(
       return [chunkRef, chunkHandle] as const;
     }
 
-    async function addExpenseToParty(expense: Omit<Expense, "id" | "__hash">): Promise<Expense> {
+    /**
+     * @param options.idTimestamp When the expense was logged, for its ULID. Leave it out to use
+     * the current time; imports pass the original date so the ID keeps a realistic logging time.
+     */
+    async function addExpenseToParty(
+      expense: Omit<Expense, "id" | "__hash">,
+      options: AddExpenseToPartyOptions = {},
+    ): Promise<Expense> {
       const normalizedExpense = omitUndefinedTransferFields(expense);
       assertValidExpenseTransferFields(normalizedExpense);
-
       const party = handle.doc();
 
       if (!party) {
@@ -527,7 +538,7 @@ export function createPartyHelperFactory(
 
       const expenseWithId = {
         ...normalizedExpense,
-        id: createExpenseId(lastChunkRef.chunkId),
+        id: createExpenseId(lastChunkRef.chunkId, options.idTimestamp),
       };
 
       const expenseWithHash = {

@@ -126,11 +126,13 @@ export async function createPartyFromMigrationData({
       setTimeout(resolve, 0);
     });
 
+    const paidAt = new Date(expense.paidAt);
+
     const expenseToAdd: Parameters<typeof helpers.addExpenseToParty>[0] = {
       name: expense.name,
       isTransfer: expense.isTransfer ?? false,
       ...getExpenseConversionFields(expense),
-      paidAt: new Date(expense.paidAt),
+      paidAt,
       shares: expense.shares,
       paidBy: expense.paidBy,
       photos: expense.photos
@@ -142,15 +144,21 @@ export async function createPartyFromMigrationData({
       expenseToAdd.transferKind = expense.transferKind;
     }
 
-    await helpers.addExpenseToParty(expenseToAdd).catch((error) => {
-      logger.error("Failed to import migrated expense", {
-        error,
-        expenseName: expense.name,
+    await helpers
+      .addExpenseToParty(
+        expenseToAdd,
+        // Keep the original date in the ULID so imported history reads as logged back then.
+        { idTimestamp: getImportedExpenseIdTimestamp(paidAt) },
+      )
+      .catch((error) => {
+        logger.error("Failed to import migrated expense", {
+          error,
+          expenseName: expense.name,
+        });
+        throw new Error(
+          `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
+        );
       });
-      throw new Error(
-        `Error importing expense ${expense.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
-      );
-    });
 
     onProgress?.({
       name: `Imported ${expense.name} (${index + 1} of ${data.expenses.length})`,
@@ -161,4 +169,11 @@ export async function createPartyFromMigrationData({
   }
 
   return partyId;
+}
+
+/** A ULID needs a non-negative time; invalid or pre-1970 dates fall back to now. */
+function getImportedExpenseIdTimestamp(paidAt: Date) {
+  const time = paidAt.getTime();
+
+  return Number.isFinite(time) && time >= 0 ? time : undefined;
 }

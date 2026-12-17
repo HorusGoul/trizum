@@ -39,6 +39,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>trizum uses the camera to capture receipt photos and scan QR codes to join parties</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>trizum saves Wrapped images to your photo library when you choose Save image</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>trizum uses your photo library to attach receipt and avatar images you choose</string>
 	<key>NSUserTrackingUsageDescription</key>

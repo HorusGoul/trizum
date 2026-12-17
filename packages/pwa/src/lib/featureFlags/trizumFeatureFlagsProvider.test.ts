@@ -1293,4 +1293,42 @@ describe("TrizumFeatureFlagsProvider", () => {
       expect(values.get(ALICE_CACHE_KEY)).toBe(cachedSnapshot({ newBalances: { value: true } }));
     },
   );
+
+  test("reports evaluation pending while the first Worker response for a cold context is in flight", async () => {
+    const { storage } = createStorage();
+    let resolveEvaluate: ((response: FeatureFlagsResponse) => void) | undefined;
+
+    const evaluate = vi.fn<EvaluateFeatureFlags>(
+      () =>
+        new Promise((resolve) => {
+          resolveEvaluate = resolve;
+        }),
+    );
+
+    const provider = createProvider({ evaluate, storage });
+    const pendingChanges = vi.fn<() => void>();
+    const unsubscribe = provider.subscribePendingChange(pendingChanges);
+
+    // An unavailable/unknown session without an active flag request must not block forever.
+    expect(provider.isEvaluationPending({ sessionPending: true })).toBe(false);
+    expect(provider.isEvaluationPending(alice)).toBe(false);
+
+    await register(provider, alice);
+
+    const refreshPromise = provider.refresh(alice);
+
+    expect(provider.isEvaluationPending(alice)).toBe(true);
+    expect(pendingChanges).toHaveBeenCalledTimes(1);
+
+    resolveEvaluate?.({
+      userId: "alice",
+      flags: { newBalances: { value: true } },
+    });
+
+    await refreshPromise;
+
+    expect(provider.isEvaluationPending(alice)).toBe(false);
+    expect(pendingChanges).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
 });

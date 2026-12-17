@@ -28,6 +28,8 @@ export const analyticsEvents = {
     "Participant additions, edits, removals or archives were saved as a batch.",
   party_participant_switched: "The user switched their participant in a group they already joined.",
   party_share_requested: "The user requested the system share flow; delivery is not confirmed.",
+  party_wrapped_share_requested:
+    "The user shared or saved a Wrapped slide image from its share sheet; delivery is not confirmed.",
   party_link_copied: "The group invite link was written to the clipboard.",
   party_expenses_selected: "The user switched to the expenses tab; direct visits are pageviews.",
   party_balances_selected: "The user switched to the balances tab; direct visits are pageviews.",

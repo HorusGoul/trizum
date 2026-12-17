@@ -7,6 +7,7 @@ import { getHeads } from "@automerge/automerge/slim";
 import { Activity, act, Suspense, useRef, useState, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
+import { OpenFeatureProvider } from "@openfeature/react-sdk";
 import { z } from "zod";
 import {
   createMemoryHistory,
@@ -170,17 +171,19 @@ async function setup(
   await router.load();
   await act(async () =>
     root.render(
-      <I18nProvider i18n={initializeI18n("en")}>
-        <PwaUIProvider>
-          <RepoContext value={repo}>
-            <Suspense fallback="Loading">
-              <ViewingAsProvider>
-                <RouterProvider router={router} />
-              </ViewingAsProvider>
-            </Suspense>
-          </RepoContext>
-        </PwaUIProvider>
-      </I18nProvider>,
+      <OpenFeatureProvider>
+        <I18nProvider i18n={initializeI18n("en")}>
+          <PwaUIProvider>
+            <RepoContext value={repo}>
+              <Suspense fallback="Loading">
+                <ViewingAsProvider>
+                  <RouterProvider router={router} />
+                </ViewingAsProvider>
+              </Suspense>
+            </RepoContext>
+          </PwaUIProvider>
+        </I18nProvider>
+      </OpenFeatureProvider>,
     ),
   );
 

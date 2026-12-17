@@ -22,6 +22,16 @@ msgstr "(yo)"
 msgid "[DEV] Create expenses"
 msgstr "[DEV] Crear gastos"
 
+#. placeholder {0}: calendar.activeDayCount
+msgid "{0, plural, one {# active day} other {# active days}}"
+msgstr "{0, plural, one {# día activo} other {# días activos}}"
+
+#. placeholder {0}: calendar.totalExpenseCount
+#. placeholder {0}: partner.sharedExpenseCount
+#. placeholder {0}: summary.expenseCount
+msgid "{0, plural, one {# bill} other {# bills}}"
+msgstr "{0, plural, one {# gasto} other {# gastos}}"
+
 #. placeholder {0}: trial.duration
 msgid "{0, plural, one {# day free} other {# days free}}"
 msgstr "{0, plural, one {# día gratis} other {# días gratis}}"
@@ -33,6 +43,14 @@ msgstr "{0, plural, one {Se debe resolver # problema antes de guardar.} other {S
 #. placeholder {0}: trial.duration
 msgid "{0, plural, one {# month free} other {# months free}}"
 msgstr "{0, plural, one {# mes gratis} other {# meses gratis}}"
+
+#. placeholder {0}: calendar.activeMonthCount
+msgid "{0, plural, one {# month} other {# months}}"
+msgstr "{0, plural, one {# mes} other {# meses}}"
+
+#. placeholder {0}: settlements.userSettledCount
+msgid "{0, plural, one {# was yours · {yourSettledMoney}} other {# were yours · {yourSettledMoney}}}"
+msgstr "{0, plural, one {# fue tuya · {yourSettledMoney}} other {# fueron tuyas · {yourSettledMoney}}}"
 
 #. placeholder {0}: trial.duration
 msgid "{0, plural, one {# week free} other {# weeks free}}"
@@ -50,9 +68,25 @@ msgstr "{0, plural, one {1 parte} other {# partes}}"
 msgid "{0, plural, one {and # other} other {and # others}}"
 msgstr "{0, plural, one {y # más} other {y # más}}"
 
+#. placeholder {0}: summary.expenseCount
+msgid "{0, plural, one {bill} other {bills}}"
+msgstr "{0, plural, one {gasto} other {gastos}}"
+
+#. placeholder {0}: yourPeakDay.count
+msgid "{0, plural, one {You were in 1 of them} other {You were in # of them}}"
+msgstr "{0, plural, one {Estuviste en 1 de ellos} other {Estuviste en # de ellos}}"
+
+#. placeholder {0}: yourPeakDay.count
+msgid "{0, plural, one {You were in that one too} other {You were in all #}}"
+msgstr "{0, plural, one {También estuviste en ese} other {Estuviste en los #}}"
+
 #. placeholder {0}: participant.name
 msgid "{0} (archived)"
 msgstr "{0} (archivado)"
+
+#. Wrapped ticket under the 12-month calendar showing distinct active days and active months
+msgid "{activeDayLabel} across {activeMonthLabel}"
+msgstr "{activeDayLabel} en {activeMonthLabel}"
 
 msgid "{activeParticipantCount, plural, one {# active} other {# active}}"
 msgstr "{activeParticipantCount, plural, one {# activo} other {# activos}}"
@@ -115,8 +149,32 @@ msgstr "{archivedParticipantCount, plural, one {# archivado} other {# archivados
 msgid "{archivedParticipantCount} archived"
 msgstr "{archivedParticipantCount} archivados"
 
+msgid "{balanceFlipCount, plural, one {# balance flip ↺} other {# balance flips ↺}}"
+msgstr "{balanceFlipCount, plural, one {# giro de balance ↺} other {# giros de balance ↺}}"
+
+msgid "{balanceFlipCount, plural, one {# balance flip} other {# balance flips}}"
+msgstr "{balanceFlipCount, plural, one {# giro de balance} other {# giros de balance}}"
+
+msgid "{count, plural, one {# day} other {# days}}"
+msgstr "{count, plural, one {# día} other {# días}}"
+
 msgid "{count, plural, one {# event} other {# events}}"
 msgstr "{count, plural, one {# evento} other {# eventos}}"
+
+#. Plain-text share line for the Wrapped countdown slide
+#. Plain-text share line for the Wrapped countdown slide
+msgid "{countdownDays}d {countdownHours}h left in {year}"
+msgstr "Quedan {countdownDays} d {countdownHours} h de {year}"
+
+msgid "{crossGroupCount, plural, one {# group transfer ⇄} other {# group transfers ⇄}}"
+msgstr "{crossGroupCount, plural, one {# traspaso entre grupos ⇄} other {# traspasos entre grupos ⇄}}"
+
+msgid "{crossGroupCount, plural, one {# group transfer} other {# group transfers}}"
+msgstr "{crossGroupCount, plural, one {# traspaso entre grupos} other {# traspasos entre grupos}}"
+
+#. Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers
+msgid "{inCountStr} brought in · {outCountStr} moved out"
+msgstr "{inCountStr} entrantes · {outCountStr} salientes"
 
 msgid "{issueCount, plural, one {# issue must be resolved} other {# issues must be resolved}}"
 msgstr "{issueCount, plural, one {Se debe resolver # problema} other {Se deben resolver # problemas}}"
@@ -157,14 +215,79 @@ msgstr "{name} aparecerá por defecto en «Pagado por» en los nuevos gastos."
 msgid "{name}'s balance:"
 msgstr "Balance de {name}:"
 
+msgid "{negativeDays} in the red"
+msgstr "{negativeDays} en números rojos"
+
+#. Wrapped caption under a progress bar. Keep it short
+msgid "{negativePercent} of the year owing"
+msgstr "{negativePercent} del año debiendo"
+
+#. Rubber stamp when some repayments happened but an open balance still remains
+msgid "{openTabTotal} still open"
+msgstr "{openTabTotal} pendiente"
+
+#. Party menu item opening the year-in-review story
+msgid "{PARTY_WRAPPED_YEAR} Wrapped"
+msgstr "Wrapped {PARTY_WRAPPED_YEAR}"
+
 msgid "{partyCurrency} per 1 {currency}"
 msgstr "{partyCurrency} por 1 {currency}"
+
+#. Title of a shared Wrapped image: party label and year
+msgid "{partyLabel} · {year} Wrapped"
+msgstr "{partyLabel} · Wrapped {year}"
 
 msgid "{payer} paid {amount} to {recipient}"
 msgstr "{payer} le pagó {amount} a {recipient}"
 
 msgid "{payer} settled {amount} with {recipient}"
 msgstr "{payer} saldó {amount} con {recipient}"
+
+#. Wrapped ticket: the busiest weekday and what was spent on it. Keep it short
+msgid "{peakDayName} · {peakDayAmount} spent"
+msgstr "{peakDayName} · {peakDayAmount} gastados"
+
+#. Wrapped poster headline naming the day of the week with most expenses
+msgid "{peakDayName} owned your wallet"
+msgstr "El {peakDayName} mandó en tu cartera"
+
+msgid "{peakGroupMonthCount, plural, one {# bill} other {# bills}}"
+msgstr "{peakGroupMonthCount, plural, one {# gasto} other {# gastos}}"
+
+#. Wrapped ticket under the user's monthly owed chart when all owed amounts were in one month
+msgid "{peakOwedAmount} owed by you"
+msgstr "{peakOwedAmount} debidos por ti"
+
+#. Wrapped ticket under the user's monthly owed chart: exact amount and percent of their yearly owed total
+msgid "{peakOwedAmount} owed by you · {peakOwedPercent} of your year"
+msgstr "{peakOwedAmount} debidos por ti · {peakOwedPercent} de tu año"
+
+#. Wrapped ticket under the user's monthly paid chart when all payments were in one month
+msgid "{peakPaidAmount} paid by you"
+msgstr "{peakPaidAmount} pagados por ti"
+
+#. Wrapped ticket under the user's monthly paid chart: exact amount and percent of their yearly paid total
+msgid "{peakPaidAmount} paid by you · {peakPaidPercent} of your year"
+msgstr "{peakPaidAmount} pagados por ti · {peakPaidPercent} de tu año"
+
+#. Wrapped sticker: share of expenses logged between 18:00 and 04:59. Keep it short
+msgid "{percent} after dark"
+msgstr "{percent} de noche"
+
+#. Wrapped sticker: share of expenses logged between 05:00 and 11:59. Keep it short
+msgid "{percent} before noon"
+msgstr "{percent} antes del mediodía"
+
+msgid "{positiveDays} in the green"
+msgstr "{positiveDays} en números verdes"
+
+#. Wrapped headline naming the participant who was owed money for longest
+msgid "{positiveName} was the group's bank"
+msgstr "{positiveName} fue el banco del Grupo"
+
+#. Wrapped caption under a progress bar. Keep it short
+msgid "{positivePercent} of the year in the green"
+msgstr "{positivePercent} del año en verde"
 
 msgid "{price} is charged automatically until canceled."
 msgstr "Se cobrarán {price} automáticamente hasta que canceles."
@@ -174,6 +297,15 @@ msgstr "{pricePerMonth} al mes"
 
 msgid "{remaining} remaining after this payment"
 msgstr "Tras este pago quedan {remaining} por pagar"
+
+msgid "{settledCount, plural, one {# debt settled ✓} other {# debts settled ✓}}"
+msgstr "{settledCount, plural, one {# deuda saldada ✓} other {# deudas saldadas ✓}}"
+
+msgid "{settledCount, plural, one {# debt settled} other {# debts settled}}"
+msgstr "{settledCount, plural, one {# deuda saldada} other {# deudas saldadas}}"
+
+msgid "{slotNumber} of {slideTotal}"
+msgstr "{slotNumber} de {slideTotal}"
 
 msgid "{templateCount} of {MAX_EXPENSE_TEMPLATES} custom templates"
 msgstr "{templateCount} de {MAX_EXPENSE_TEMPLATES} plantillas personalizadas"
@@ -186,6 +318,52 @@ msgstr "{templateName} se convertirá en la plantilla predeterminada. Los nuevos
 
 msgid "{title} preview"
 msgstr "Vista previa de {title}"
+
+msgid "{topPartnerCount, plural, one {# bill together} other {# bills together}}"
+msgstr "{topPartnerCount, plural, one {# gasto juntos} other {# gastos juntos}}"
+
+msgid "{topPartnerCount, plural, one {# bill} other {# bills}}"
+msgstr "{topPartnerCount, plural, one {# gasto} other {# gastos}}"
+
+msgid "{topPayerTimes, plural, one {{topPayerName} paid # time} other {{topPayerName} paid # times}}"
+msgstr "{topPayerTimes, plural, one {{topPayerName} pagó # vez} other {{topPayerName} pagó # veces}}"
+
+#. Wrapped: total the top payer paid for the group. Keep it short
+msgid "{topPayerTotal} fronted"
+msgstr "{topPayerTotal} adelantados"
+
+msgid "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
+msgstr "{totalCrew, plural, one {# persona en acción} other {# personas en acción}}"
+
+#. Header inside the 12-month calendar card showing the year
+msgid "{year} activity"
+msgstr "Actividad {year}"
+
+#. Rubber stamp on the Wrapped summary receipt when balances naturally ended at zero
+msgid "{year} even ✓"
+msgstr "{year} en paz ✓"
+
+#. Wrapped countdown ticket subline shown once the year closes at midnight
+msgid "{year} is officially in the books"
+msgstr "{year} ya es historia"
+
+#. Wrapped countdown headline shown before the year ends
+msgid "{year} isn't over yet"
+msgstr "{year} aún no ha terminado"
+
+#. Rubber stamp on the Wrapped summary receipt
+msgid "{year} settled ✓"
+msgstr "{year} saldado ✓"
+
+#. Banner on the stats screen opening the year-in-review story
+#. Party menu item opening the year-in-review story
+#. Wrapped cover eyebrow
+msgid "{year} Wrapped"
+msgstr "Wrapped {year}"
+
+#. Wrapped poster headline showing the total group bills logged across the year
+msgid "{yearBillsLabel} in {year}"
+msgstr "{yearBillsLabel} en {year}"
 
 msgid "@revtag or Revolut.me link"
 msgstr "@revtag o enlace de Revolut.me"
@@ -208,8 +386,16 @@ msgstr "<1>{destinationDebtorName}</1> debe dinero a <0>{destinationCreditorName
 msgid "<0>{fromName}</0> stops owing <1>{toName}</1>"
 msgstr "<0>{fromName}</0> deja de deber dinero a <1>{toName}</1>"
 
+#. Header of the Wrapped summary receipt; trizum is the app name
+msgid "★ trizum {year} Wrapped ★"
+msgstr "★ trizum Wrapped {year} ★"
+
 msgid "$Cashtag or Cash App link"
 msgstr "$Cashtag o enlace de Cash App"
+
+#. Rubber stamp when balances ended even with zero transfers
+msgid "0 transfers ✓"
+msgstr "0 transferencias ✓"
 
 msgid "1 {currency} = {rate} {partyCurrency}"
 msgstr "1 {currency} = {rate} {partyCurrency}"
@@ -293,6 +479,18 @@ msgstr "Se requiere un nombre para el participante"
 
 msgid "A Premium member is boosting this party."
 msgstr "Un miembro Premium está impulsando este grupo."
+
+msgid "A quiet calendar"
+msgstr "Un calendario tranquilo"
+
+msgid "A quiet year for the group"
+msgstr "Un año tranquilo para el Grupo"
+
+msgid "A solo mission this year"
+msgstr "Una misión en solitario este año"
+
+msgid "A story-sized image, ready for your group chat."
+msgstr "Una imagen en formato historia, lista para el chat del Grupo."
 
 msgid "A template with this name already exists"
 msgstr "Ya existe una plantilla con este nombre"
@@ -426,6 +624,10 @@ msgstr "Todas las monedas"
 msgid "All expense checks passed"
 msgstr "Todas las comprobaciones del gasto se han superado"
 
+#. Wrapped poster headline when debts were settled and no balance remains
+msgid "All squared up"
+msgstr "Todo saldado"
+
 msgid "All time"
 msgstr "Todo el tiempo"
 
@@ -434,6 +636,10 @@ msgstr "¿Ya tienes trizum? Abre tu Grupo"
 
 msgid "Already redeemed?"
 msgstr "¿Ya lo has canjeado?"
+
+#. Wrapped poster headline over the person who paid most often
+msgid "Always grabbing the check"
+msgstr "Siempre pagando la cuenta"
 
 msgid "Always include everyone"
 msgstr "Incluir siempre a todos"
@@ -473,6 +679,10 @@ msgstr "Kwanza Angoleño"
 
 msgid "Annual"
 msgstr "Anual"
+
+#. Wrapped transfer graphic label for another group a debt moved to or from
+msgid "Another group"
+msgstr "Otro grupo"
 
 msgid "Anyone with the QR code or link can view and edit this party. Share only with your group."
 msgstr "Cualquier persona con el código QR o el enlace puede ver y editar este Grupo. Compártelos solo con los miembros del Grupo."
@@ -591,6 +801,9 @@ msgstr "Volver a configuración"
 msgid "Back to sign in"
 msgstr "Volver a iniciar sesión"
 
+msgid "Back to the group"
+msgstr "Volver al Grupo"
+
 msgid "Backspace"
 msgstr "Retroceso"
 
@@ -600,11 +813,18 @@ msgstr "Dólar Bahameño"
 msgid "Bahraini Dinar"
 msgstr "Dinar Bareiní"
 
+#. Wrapped slide eyebrow for time spent owed or owing
+msgid "Balance check"
+msgstr "Revisión de balances"
+
 msgid "Balance, Highest First"
 msgstr "Balance, Mayor Primero"
 
 msgid "Balance, Lowest First"
 msgstr "Balance, Menor Primero"
+
+msgid "Balanced ⏱️"
+msgstr "Equilibrado ⏱️"
 
 msgid "Balances"
 msgstr "Balance"
@@ -632,6 +852,10 @@ msgstr "Mejor en grupo"
 
 msgid "Bhutanese Ngultrum"
 msgstr "Ngultrum Butanés"
+
+#. Wrapped transfer slip: the largest single settlement
+msgid "Biggest payback"
+msgstr "Mayor devolución"
 
 msgid "Biggest spenders"
 msgstr "Quiénes más han pagado"
@@ -669,6 +893,15 @@ msgstr "Infringir la ley o los derechos de otra persona"
 msgid "British Pound"
 msgstr "Libra Esterlina"
 
+#. Wrapped card header when debts were brought in from another group
+#. Wrapped row label for debts brought in from another group
+msgid "Brought in"
+msgstr "Entrantes"
+
+#. Wrapped subtitle when debts were only transferred in from another group
+msgid "Brought in from another group"
+msgstr "Traídas desde otro grupo"
+
 msgid "Brunei Dollar"
 msgstr "Dólar de Brunéi"
 
@@ -683,6 +916,13 @@ msgstr "Lev Búlgaro"
 
 msgid "Burundian Franc"
 msgstr "Franco Burundés"
+
+msgid "Busiest day"
+msgstr "Día con más actividad"
+
+#. Wrapped slide eyebrow for activity by day of the week
+msgid "Busiest day of the week"
+msgstr "El día con más movimiento"
 
 msgid "Business Data Responsibility information"
 msgstr "información sobre la responsabilidad de datos empresariales"
@@ -726,8 +966,19 @@ msgstr "La cancelación normalmente entra en vigor al final del periodo de factu
 msgid "Cape Verdean Escudo"
 msgstr "Escudo Caboverdiano"
 
+msgid "Caption copied"
+msgstr "Texto copiado"
+
 msgid "Caribbean Guilder"
 msgstr "Florín del Caribe"
+
+#. Wrapped card header when debts were carried over to another group
+msgid "Carried over"
+msgstr "Traspasadas"
+
+#. Wrapped subtitle when debts were only transferred out to another group
+msgid "Carried over to another group"
+msgstr "Llevadas a otro grupo"
 
 msgid "Cash App"
 msgstr "Cash App"
@@ -737,6 +988,10 @@ msgstr "Efectivo u otras formas"
 
 msgid "Cayman Islands Dollar"
 msgstr "Dólar de las Islas Caimán"
+
+#. Wrapped poster headline when the user mostly logs expenses late at night
+msgid "Certified night owl 🦉"
+msgstr "Noctámbulo certificado 🦉"
 
 msgid "CFA Franc BCEAO"
 msgstr "Franco CFA BCEAO"
@@ -954,6 +1209,9 @@ msgstr "Importe convertido ({partyCurrency})"
 msgid "Copy {methodName} details"
 msgstr "Copiar datos de {methodName}"
 
+msgid "Copy caption"
+msgstr "Copiar texto"
+
 msgid "Copy code"
 msgstr "Copiar código"
 
@@ -1010,6 +1268,9 @@ msgstr "No se pudo crear el Grupo"
 
 msgid "Could not delete account"
 msgstr "No se pudo eliminar la cuenta"
+
+msgid "Could not generate the preview image. You can retry or copy the caption."
+msgstr "No se pudo generar la vista previa. Puedes reintentar o copiar el texto."
 
 #. Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.
 msgid "Could not import attachment (HTTP {status})"
@@ -1146,6 +1407,15 @@ msgstr "Corona Danesa"
 msgid "Date"
 msgstr "Fecha"
 
+#. Wrapped countdown progress label showing current day out of total days in the year
+#. Wrapped countdown progress label showing current day out of total days in the year
+msgid "Day {dayOfYearCount} of {totalDaysCount}"
+msgstr "Día {dayOfYearCount} de {totalDaysCount}"
+
+#. Short uppercase countdown unit label for days
+msgid "Days"
+msgstr "Días"
+
 msgid "Debt being moved"
 msgstr "Deuda que se va a mover"
 
@@ -1163,6 +1433,14 @@ msgstr "Transferencia de deuda a otro grupo"
 
 msgid "Debt transferred"
 msgstr "Deuda transferida"
+
+#. Wrapped slide eyebrow when debts were moved between groups instead of settled
+msgid "Debts moved"
+msgstr "Deudas movidas"
+
+#. Wrapped slide eyebrow for transfers that settled debts
+msgid "Debts settled"
+msgstr "Deudas saldadas"
 
 msgid "Decimal point"
 msgstr "Punto decimal"
@@ -1280,6 +1558,17 @@ msgstr "p. ej. paypal.me/tunombre"
 
 msgid "e.g. Wise · your payment details"
 msgstr "p. ej. Wise · tus datos de pago"
+
+#. Wrapped ticket: the earliest time of day the user logged an expense
+msgid "Earliest log · {highlightTime}"
+msgstr "Primer registro · {highlightTime}"
+
+msgid "Early bird 🐦"
+msgstr "Madrugador 🐦"
+
+#. Wrapped poster headline when the user mostly logs expenses in the morning
+msgid "Early bird energy 🐦"
+msgstr "Energía madrugadora 🐦"
 
 msgid "East Caribbean Dollar"
 msgstr "Dólar del Caribe Oriental"
@@ -1420,8 +1709,26 @@ msgstr "Unidad de Cuenta Europea 9"
 msgid "Event"
 msgstr "Evento"
 
+msgid "Every bill balanced out on its own — not a single transfer needed."
+msgstr "Los gastos se equilibraron solos, sin una sola transferencia."
+
+#. Wrapped countdown ticket primary line explaining Wrapped stays live until Dec 31
+msgid "Every bill before Dec 31 still counts"
+msgstr "Cada gasto hasta el 31 dic cuenta"
+
+#. Plain-text share subline for the Wrapped countdown slide
+#. Plain-text share subline for the Wrapped countdown slide
+msgid "Every bill before Dec 31 still counts."
+msgstr "Cada gasto hasta el 31 dic cuenta."
+
+msgid "Every day was a quiet day"
+msgstr "Todos los días fueron tranquilos"
+
 msgid "Everyone in {partyName} will see this name."
 msgstr "Todos en {partyName} verán este nombre."
+
+msgid "Everyone stayed perfectly even"
+msgstr "Todos se mantuvieron perfectamente a la par"
 
 msgid "Everything is archived for now. You can reopen any party from the archived screen whenever you need it."
 msgstr "Por ahora todo está archivado. Puedes reabrir cualquier grupo desde la pantalla de archivados cuando lo necesites."
@@ -1654,6 +1961,17 @@ msgstr "Entendido"
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "El acceso a los grupos se comparte mediante enlaces. Cualquier persona que tenga un enlace válido de un grupo podría acceder a él y modificarlo, por lo que solo debes compartir enlaces con personas de confianza."
 
+msgid "Group banker"
+msgstr "Banquero del Grupo"
+
+#. Wrapped slide eyebrow for the group's busiest month overall
+msgid "Group peak month"
+msgstr "Mes pico del Grupo"
+
+#. Wrapped card header when debts moved both into and out of this group
+msgid "Group-to-group flow"
+msgstr "Flujo entre grupos"
+
 msgid "Guatemalan Quetzal"
 msgstr "Quetzal Guatemalteco"
 
@@ -1665,6 +1983,10 @@ msgstr "Dólar Guyanés"
 
 msgid "Haitian Gourde"
 msgstr "Gourde Haitiano"
+
+#. Wrapped countdown ticket headline shown if the clock hits midnight on New Year's Eve
+msgid "Happy {nextYear}!"
+msgstr "¡Feliz {nextYear}!"
 
 msgid "Harass, threaten, defraud, impersonate, or harm another person"
 msgstr "Acosar, amenazar, defraudar, suplantar o perjudicar a otra persona"
@@ -1689,6 +2011,10 @@ msgstr "Ocultar inicio de sesión con contraseña"
 
 msgid "Hide the blank option when adding an expense."
 msgstr "Oculta la opción en blanco al añadir un gasto."
+
+#. Wrapped poster headline for the biggest and smallest expenses
+msgid "Highest & lowest"
+msgstr "El más alto y el más bajo"
 
 msgid "Hold for payment method actions"
 msgstr "Mantén pulsado para ver las opciones del método de pago"
@@ -1729,6 +2055,10 @@ msgstr "¿Cómo debería equilibrar?"
 msgid "How to pay?"
 msgstr "¿Cómo pagar?"
 
+#. Short uppercase countdown unit label for hours
+msgid "Hrs"
+msgstr "Hrs"
+
 msgid "Hungarian Forint"
 msgstr "Forinto Húngaro"
 
@@ -1752,6 +2082,13 @@ msgstr "Si se ha eliminado el gasto, búscalo en la cronología para restaurarlo
 
 msgid "If you have questions about these Terms, please contact us:"
 msgstr "Si tienes preguntas sobre estos Términos, ponte en contacto con nosotros:"
+
+msgid "Image downloaded"
+msgstr "Imagen descargada"
+
+#. Toast after the Wrapped image downloaded and its caption was copied
+msgid "Image downloaded and caption copied"
+msgstr "Imagen descargada y texto copiado"
 
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
@@ -1915,6 +2252,14 @@ msgstr "Idioma"
 msgid "Laotian Kip"
 msgstr "Kip Laosiano"
 
+#. Wrapped slip header in running-tab mode: the largest open gap between debtor and creditor
+msgid "Largest open tab"
+msgstr "Mayor deuda abierta"
+
+#. Wrapped footer showing the largest single cross-group transfer amount
+msgid "Largest transfer · {biggestTransferMoney}"
+msgstr "Mayor traspaso · {biggestTransferMoney}"
+
 msgid "Last checked {checkedAt}"
 msgstr "Última comprobación: {checkedAt}"
 
@@ -1948,6 +2293,10 @@ msgstr "Último uso"
 msgid "Last year"
 msgstr "Año pasado"
 
+#. Wrapped ticket: the latest time of night the user logged an expense
+msgid "Latest log · {highlightTime}"
+msgstr "Último registro · {highlightTime}"
+
 msgid "Latest rate"
 msgstr "Último tipo de cambio"
 
@@ -1966,6 +2315,10 @@ msgstr "Libra Libanesa"
 msgid "Lesotho Loti"
 msgstr "Loti de Lesoto"
 
+#. Low end of the GitHub-style calendar heatmap legend
+msgid "Less"
+msgstr "Menos"
+
 msgid "Liberian Dollar"
 msgstr "Dólar Liberiano"
 
@@ -1983,6 +2336,10 @@ msgstr "Enlace o código"
 
 msgid "Links"
 msgstr "Enlaces"
+
+#. Wrapped poster label for the participant who owed money for longest
+msgid "Living on credit"
+msgstr "Viviendo a crédito"
 
 msgid "Load older events"
 msgstr "Ver eventos anteriores"
@@ -2056,6 +2413,14 @@ msgstr "Ouguiya Mauritano"
 msgid "Mauritian Rupee"
 msgstr "Rupia de Mauricio"
 
+#. Wrapped badge showing the largest single cross-group debt transfer
+msgid "Max {biggestTransferMoney}"
+msgstr "Máx. {biggestTransferMoney}"
+
+#. Compact label on the 12-month calendar showing the busiest single day's bill count
+msgid "Max {maxDayCountStr} / day"
+msgstr "Máx. {maxDayCountStr} / día"
+
 msgid "Me"
 msgstr "Yo"
 
@@ -2077,6 +2442,10 @@ msgstr "Migración en progreso"
 msgid "Migration successful"
 msgstr "Migración exitosa"
 
+#. Short uppercase countdown unit label for minutes
+msgid "Min"
+msgstr "Min"
+
 msgid "Missing search params"
 msgstr "Faltan parámetros de búsqueda"
 
@@ -2092,6 +2461,10 @@ msgstr "Mensual"
 msgid "Monthly and annual subscriptions automatically renew for another billing period unless canceled through the applicable store before renewal. Your store account is charged at confirmation and at each renewal using the price shown by the store, subject to any advance notice or consent the store or applicable law requires."
 msgstr "Las suscripciones mensuales y anuales se renuevan automáticamente por otro periodo de facturación salvo que las canceles a través de la tienda correspondiente antes de la renovación. El importe se carga en tu cuenta de la tienda al confirmar la compra y en cada renovación, según el precio mostrado por la tienda y sujeto a cualquier aviso previo o consentimiento que exijan la tienda o la legislación aplicable."
 
+#. High end of the GitHub-style calendar heatmap legend
+msgid "More"
+msgstr "Más"
+
 msgid "More {methodName} actions"
 msgstr "Más opciones de {methodName}"
 
@@ -2100,6 +2473,14 @@ msgstr "Hay varias personas con este nombre. Al unirte, tus datos de perfil y de
 
 msgid "Moroccan Dirham"
 msgstr "Dírham Marroquí"
+
+#. Header of the receipt listing who was most active during the group's busiest month
+msgid "Most active in {peakGroupMonthShort} · {peakGroupMonthTotal}"
+msgstr "Más activos en {peakGroupMonthShort} · {peakGroupMonthTotal}"
+
+#. Wrapped receipt header ranking who flipped across zero balance the most
+msgid "Most balance flips"
+msgstr "Más giros de balance"
 
 msgid "Move cursor left"
 msgstr "Mover cursor a la izquierda"
@@ -2116,8 +2497,20 @@ msgstr "Mover Party Boost aquí"
 msgid "Move Party Boost here?"
 msgstr "¿Mover Party Boost aquí?"
 
+#. Wrapped: label under the total amount moved via cross-group debt transfers
+msgid "moved between groups"
+msgstr "movidos entre grupos"
+
+#. Wrapped row label for debts moved out to another group
+msgid "Moved out"
+msgstr "Salientes"
+
 msgid "Moved to"
 msgstr "Movida a"
+
+#. Wrapped poster headline when debts were transferred between groups with no direct paybacks
+msgid "Moved to another tab"
+msgstr "Pasadas a otra cuenta"
 
 msgid "Mozambican Metical"
 msgstr "Metical Mozambiqueño"
@@ -2148,6 +2541,10 @@ msgstr "Nombres de los participantes de tus Grupos de gastos y, opcionalmente, d
 
 msgid "Namibian Dollar"
 msgstr "Dólar Namibio"
+
+#. Wrapped poster headline when balances ended at zero without any transfers
+msgid "Naturally even"
+msgstr "En paz sin saldar"
 
 msgid "Need help with trizum? We're here to assist you."
 msgstr "¿Necesitas ayuda con trizum? Estamos aquí para ayudarte."
@@ -2191,17 +2588,34 @@ msgstr "Dólar Neozelandés"
 msgid "Next"
 msgstr "Siguiente"
 
+#. Wrapped sticker naming who owes the most right now and should grab the next bill
+msgid "Next round: {nextPayerName}"
+msgstr "Próxima ronda: {nextPayerName}"
+
+msgid "Next slide"
+msgstr "Siguiente diapositiva"
+
 msgid "Nicaraguan Córdoba"
 msgstr "Córdoba Nicaragüense"
 
 msgid "Nigerian Naira"
 msgstr "Naira Nigeriano"
 
+msgid "Night owl 🦉"
+msgstr "Noctámbulo 🦉"
+
+#. Wrapped slide eyebrow for logging time of day
+msgid "Night owl or early bird?"
+msgstr "¿Noctámbulo o madrugador?"
+
 msgid "No active parties right now"
 msgstr "Ahora mismo no hay grupos activos"
 
 msgid "No archived parties"
 msgstr "No hay grupos archivados"
+
+msgid "No bills paid by you yet"
+msgstr "Aún no has pagado ningún gasto"
 
 msgid "No camera found on this device"
 msgstr "No se encontró cámara en este dispositivo"
@@ -2218,6 +2632,9 @@ msgstr "Sin moneda"
 msgid "No custom templates yet"
 msgstr "Todavía no hay plantillas personalizadas"
 
+msgid "No debts were moved between groups this year."
+msgstr "No se movió ninguna deuda entre grupos este año."
+
 msgid "No destination party available"
 msgstr "No hay ningún grupo de destino disponible"
 
@@ -2226,6 +2643,9 @@ msgstr "No se encontraron emojis"
 
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
+
+msgid "No logging times to read yet"
+msgstr "Todavía no hay horas de registro que analizar"
 
 msgid "No matches in the events loaded so far"
 msgstr "No hay coincidencias entre los eventos cargados hasta ahora"
@@ -2263,17 +2683,30 @@ msgstr "Aún no hay eventos en la cronología"
 msgid "Nobody else is available in this party"
 msgstr "No hay nadie más disponible en este grupo"
 
+msgid "Nobody has paid for anything yet"
+msgstr "Nadie ha pagado nada todavía"
+
+msgid "Nobody owed a thing"
+msgstr "Nadie debió nada"
+
 msgid "Nobody owes {name} money!"
 msgstr "¡Nadie le debe dinero a {name}!"
 
 msgid "Nobody owes you money!"
 msgstr "¡Nadie te debe dinero!"
 
+msgid "Nobody was owed money"
+msgstr "A nadie le debían dinero"
+
 msgid "Nobody yet"
 msgstr "Todavía nadie"
 
 msgid "Non-transfer expenses in this timeframe"
 msgstr "Gastos no asociados a transferencias en este período"
+
+#. Wrapped subtitle under total settled amount when none of the transfers involved the viewer
+msgid "None were yours"
+msgstr "Ninguna fue tuya"
 
 msgid "North Korean Won"
 msgstr "Won Norcoreano"
@@ -2295,6 +2728,12 @@ msgstr "No configurada"
 
 msgid "Not signed in"
 msgstr "No has iniciado sesión"
+
+msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
+msgstr "Todavía no se ha registrado nada en {partyName} este año. Añade gastos y vuelve para revivir lo más destacado."
+
+msgid "Nothing owed this year"
+msgstr "No debiste nada este año"
 
 msgid "of total spending"
 msgstr "del gasto total"
@@ -2320,8 +2759,20 @@ msgstr "Rial Omaní"
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "En un teclado, pulsa Ctrl+C o Comando+C para copiar."
 
+msgid "Once people split bills this year, everyone takes the stage here."
+msgstr "Cuando el Grupo divida gastos este año, todos saldrán al escenario aquí."
+
+msgid "Once the group adds bills this year, your busiest month shows up here."
+msgstr "Cuando el Grupo añada gastos este año, el mes más activo aparecerá aquí."
+
+msgid "Once the group logs bills this year, every active day lights up here."
+msgstr "Cuando el Grupo registre gastos este año, cada día activo se iluminará aquí."
+
 msgid "Once you have sent the money, mark this debt as paid."
 msgstr "Cuando hayas enviado el dinero, marca esta deuda como pagada."
+
+msgid "Once you pay for a bill this year, your monthly payments land here."
+msgstr "Cuando pagues un gasto este año, tus pagos mensuales aparecerán aquí."
 
 msgid "One Party Boost"
 msgstr "Un Party Boost"
@@ -2395,6 +2846,10 @@ msgstr "Abrir paréntesis"
 msgid "Open party"
 msgstr "Abrir Grupo"
 
+#. Wrapped receipt row when no debts were settled: total still riding on the open tab
+msgid "Open tab"
+msgstr "Cuenta abierta"
+
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Abre la app de trizum instalada e inicia sesión en la cuenta que quieras usar para Premium."
 
@@ -2452,6 +2907,10 @@ msgstr "Importe original ({currency})"
 msgid "Other"
 msgstr "Otro"
 
+#. Wrapped transfer graphic label for other groups debts moved to or from
+msgid "Other groups"
+msgstr "Otros grupos"
+
 msgid "Other operations"
 msgstr "Otras operaciones"
 
@@ -2463,6 +2922,14 @@ msgstr "Nuestros proveedores de infraestructura, inicio de sesión, monitorizaci
 
 msgid "Our infrastructure, sign-in, purchase, monitoring, and advertising providers may process data outside your country of residence. Where required, these transfers rely on applicable legal safeguards such as adequacy decisions, the EU-US and Swiss-US Data Privacy Frameworks and UK Extension, or Standard Contractual Clauses. Provider privacy notices describe their specific locations and safeguards. Contact us if you need more information about safeguards relevant to your data."
 msgstr "Nuestros proveedores de infraestructura, inicio de sesión, compras, supervisión y publicidad pueden tratar datos fuera de tu país de residencia. Cuando sea necesario, estas transferencias se basan en garantías legales aplicables, como decisiones de adecuación, los marcos de privacidad de datos UE-EE. UU. y Suiza-EE. UU. y su extensión al Reino Unido, o cláusulas contractuales tipo. Los avisos de privacidad de los proveedores describen sus ubicaciones y garantías específicas. Contacta con nosotros si necesitas más información sobre las garantías aplicables a tus datos."
+
+#. Wrapped: label under 0 when balances ended even without any settlement transfers
+msgid "owed at year's end"
+msgstr "pendientes al cierre"
+
+#. Wrapped share text: month and amount the user owed most. Keep it short
+msgid "Owed most: {peakOwedShort} · {peakOwedAmount}"
+msgstr "Más debido: {peakOwedShort} · {peakOwedAmount}"
 
 msgid "owes"
 msgstr "le debe"
@@ -2476,6 +2943,10 @@ msgstr "Pagado por {currentParticipantName}"
 msgid "Paid at"
 msgstr "Pagado el"
 
+#. Wrapped: label under the total amount settled
+msgid "paid back"
+msgstr "devueltos"
+
 msgid "Paid by"
 msgstr "Pagado por"
 
@@ -2484,6 +2955,14 @@ msgstr "Deuda pagada a {0}"
 
 msgid "Paid debt to {toName}"
 msgstr "Deuda pagada a {toName}"
+
+#. Footer line of the Wrapped summary receipt; trizum.app is the website
+msgid "Paid in good times · trizum.app"
+msgstr "Pagado en buena compañía · trizum.app"
+
+#. Wrapped share text: month and amount the user paid most. Keep it short
+msgid "Paid most: {peakPaidShort} · {peakPaidAmount}"
+msgstr "Más pagado: {peakPaidShort} · {peakPaidAmount}"
 
 msgid "Paid on"
 msgstr "Fecha de pago"
@@ -2523,6 +3002,10 @@ msgstr "Participantes"
 
 msgid "Participants saved!"
 msgstr "¡Participantes guardados!"
+
+#. Wrapped slide eyebrow for the people the user shared most expenses with
+msgid "Partners in crime"
+msgstr "Compañeros de fechorías"
 
 msgid "Party"
 msgstr "Grupo"
@@ -2632,6 +3115,9 @@ msgstr "Contraseña actualizada"
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Pega el mensaje de compartir de Tricount, la URL (p. ej., https://tricount.com/abc123), o la clave directa"
 
+msgid "Pause"
+msgstr "Pausar"
+
 msgid "Pay"
 msgstr "Pagar"
 
@@ -2653,6 +3139,10 @@ msgstr "PayPal"
 msgid "PayPal.Me username or link"
 msgstr "Usuario o enlace de PayPal.Me"
 
+#. Wrapped ticket: hour of day with most logged expenses. Keep it short
+msgid "Peak hour · {peakHour}"
+msgstr "Hora punta · {peakHour}"
+
 msgid "People"
 msgstr "Personas"
 
@@ -2670,6 +3160,10 @@ msgstr "al mes"
 
 msgid "per year"
 msgstr "al año"
+
+#. Wrapped sticker when morning and night logging are balanced. Keep it short
+msgid "Perfectly balanced"
+msgstr "Perfectamente equilibrado"
 
 msgid "Permanently delete your trizum cloud account"
 msgstr "Eliminar permanentemente tu cuenta de trizum cloud"
@@ -2721,6 +3215,9 @@ msgstr "Los grupos fijados se quedan arriba y el resto sigue tu actividad más r
 
 msgid "Platinum (troy ounce)"
 msgstr "Platino (onza troy)"
+
+msgid "Play"
+msgstr "Reproducir"
 
 msgid "Please allow camera access in your browser settings to scan QR codes."
 msgstr "Por favor, permite el acceso a la cámara en la configuración de tu navegador para escanear códigos QR."
@@ -2801,11 +3298,18 @@ msgstr "Sugerencias Premium"
 msgid "Premium, made for sharing."
 msgstr "Premium, pensado para compartir."
 
+#. Status label inside the Wrapped share preview skeleton while the PNG is being generated
+msgid "Preparing image…"
+msgstr "Preparando imagen…"
+
 msgid "Preview payment link"
 msgstr "Ver enlace de pago"
 
 msgid "Previous"
 msgstr "Anterior"
+
+msgid "Previous slide"
+msgstr "Diapositiva anterior"
 
 msgid "Privacy"
 msgstr "Privacidad"
@@ -2903,6 +3407,19 @@ msgstr "Eliminar método de pago"
 msgid "Remove photo"
 msgstr "Eliminar foto"
 
+msgid "Replay"
+msgstr "Volver a ver"
+
+#. Wrapped countdown ticket subline inviting users back after the year ends
+msgid "Replay in January for the final cut"
+msgstr "Vuelve en enero para el resultado final"
+
+msgid "Replay the group's year"
+msgstr "Revive el año del Grupo"
+
+msgid "Replay your year: biggest bills, partners in crime, and more"
+msgstr "Revive tu año: los gastos más grandes, tus compañeros de fechorías y más"
+
 msgid "Report an Issue"
 msgstr "Reportar un Problema"
 
@@ -2981,6 +3498,10 @@ msgstr "Viaje en coche"
 msgid "Romanian Leu"
 msgstr "Leu Rumano"
 
+#. Wrapped poster headline when expense logging is spread across the day
+msgid "Round-the-clock logger ⏱️"
+msgstr "Registrador a todas horas ⏱️"
+
 msgid "Russian Ruble"
 msgstr "Rublo Ruso"
 
@@ -3005,8 +3526,18 @@ msgstr "Riyal Saudí"
 msgid "Save"
 msgstr "Guardar"
 
+msgid "Save image"
+msgstr "Guardar imagen"
+
 msgid "Save to cloud"
 msgstr "Guardar en la nube"
+
+#. Toast after saving a Wrapped image into the phone's photo gallery
+msgid "Saved to Photos"
+msgstr "Guardada en Fotos"
+
+msgid "Saving…"
+msgstr "Guardando…"
 
 msgid "Scan QR code"
 msgstr "Escanear código QR"
@@ -3028,6 +3559,10 @@ msgstr "Buscar emoji..."
 
 msgid "Search participants"
 msgstr "Buscar participantes"
+
+#. Short uppercase countdown unit label for seconds
+msgid "Sec"
+msgstr "Seg"
 
 msgid "Securely access your data on all your devices."
 msgstr "Accede de forma segura a tus datos en todos tus dispositivos."
@@ -3107,14 +3642,30 @@ msgstr "Al día"
 msgid "Seychellois Rupee"
 msgstr "Rupia de Seychelles"
 
+msgid "Share"
+msgstr "Compartir"
+
+msgid "Share image"
+msgstr "Compartir imagen"
+
 msgid "Share party"
 msgstr "Compartir grupo"
+
+msgid "Share receipt"
+msgstr "Compartir ticket"
 
 msgid "Share the party link so others can join."
 msgstr "Comparte el enlace del grupo para que otros puedan unirse."
 
+msgid "Share this slide"
+msgstr "Compartir esta diapositiva"
+
 msgid "Share usage analytics"
 msgstr "Compartir estadísticas de uso"
+
+#. Wrapped: share of the user's bills they split with their top partner
+msgid "Shared {topPartnerPercent} of your bills"
+msgstr "En el {topPartnerPercent} de tus gastos"
 
 msgid "Shared expenses"
 msgstr "Gastos compartidos"
@@ -3239,6 +3790,10 @@ msgstr "Omite el selector de plantillas al añadir un gasto."
 msgid "Skip this picker next time"
 msgstr "Omitir este selector la próxima vez"
 
+#. Accessible role description for one Wrapped slide
+msgid "slide"
+msgstr "diapositiva"
+
 msgid "Solomon Islands Dollar"
 msgstr "Dólar de las Islas Salomón"
 
@@ -3256,6 +3811,9 @@ msgstr "Parte del código fuente de trizum y algunos componentes de terceros est
 
 msgid "Someone"
 msgstr "Alguien"
+
+msgid "Someone was living on credit"
+msgstr "Alguien vivía a crédito"
 
 msgid "Something is not working properly. Restart trizum to recover. If this keeps happening, check for updates or contact support."
 msgstr "Algo no está funcionando correctamente. Reinicia trizum para recuperarlo. Si sigue ocurriendo, comprueba si hay actualizaciones o contacta con soporte."
@@ -3280,6 +3838,9 @@ msgstr "Derechos Especiales de Giro"
 
 msgid "Split"
 msgstr "Reparto"
+
+msgid "Split an expense with someone and they'll show up here."
+msgstr "Divide un gasto con alguien y aparecerá aquí."
 
 msgid "Split bills with friends and family. Track expenses, calculate balances, and settle up together."
 msgstr "Divide facturas con amigos y familia. Registra, calcula y salda gastos juntos."
@@ -3327,8 +3888,20 @@ msgstr "Empezar con los valores del gasto vacíos"
 msgid "Stats"
 msgstr "Estadísticas"
 
+#. Wrapped: label under the total open tab when no debts were settled by transfer
+msgid "still on the tab"
+msgstr "aún en juego"
+
+#. Wrapped poster headline when some repayments were logged but a balance still remains
+msgid "Still settling up"
+msgstr "Ajustando cuentas"
+
 msgid "Stop trizum cloud on this device"
 msgstr "Detener trizum cloud en este dispositivo"
+
+#. Accessible role description for the Wrapped story
+msgid "story"
+msgstr "historia"
 
 msgid "Submit a Request"
 msgstr "Enviar sugerencia"
@@ -3414,6 +3987,14 @@ msgstr "Libra Siria"
 msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "Sistema (por defecto {DEFAULT_LOCALE})"
 
+#. Rubber stamp on the Wrapped summary receipt when an open balance still remains
+msgid "Tab open · {year}"
+msgstr "Cuenta abierta · {year}"
+
+#. Rubber stamp when no debts were settled and a tab is still open
+msgid "Tab still open"
+msgstr "Cuenta abierta"
+
 msgid "Tajikistani Somoni"
 msgstr "Somoni Tayiko"
 
@@ -3431,6 +4012,9 @@ msgstr "Toca para copiar el número de teléfono y pagar por Bizum desde la apli
 
 msgid "Tap to open {methodName} and pay."
 msgstr "Toca para abrir {methodName} y pagar."
+
+msgid "Tap to start"
+msgstr "Toca para empezar"
 
 msgid "Tap to view"
 msgstr "Toca para ver"
@@ -3473,14 +4057,58 @@ msgstr "Baht Tailandés"
 msgid "Thank you for using trizum. Your feedback helps us improve!"
 msgstr "Gracias por usar trizum. ¡Tus comentarios nos ayudan a mejorar!"
 
+#. Wrapped summary headline
+msgid "That's a wrap on {year}"
+msgstr "Y así fue tu {year}"
+
+#. Wrapped poster headline above the year-end spending podium
+msgid "The {year} podium"
+msgstr "El podio de {year}"
+
 msgid "The app works offline too!"
 msgstr "¡La app también funciona sin conexión!"
+
+#. Rubber stamp on the receipt of the user's biggest expense
+msgid "The big one"
+msgstr "El gordo"
+
+msgid "The big one: {highestName} · {highestAmount}"
+msgstr "El gordo: {highestName} · {highestAmount}"
 
 msgid "The Bizum phone number must be 20 characters or fewer."
 msgstr "El número de teléfono de Bizum debe tener 20 caracteres como máximo."
 
+msgid "The caption could not be copied"
+msgstr "No se ha podido copiar el texto"
+
+#. Wrapped slide eyebrow when a group plays the running-tab game without settling
+msgid "The debt game"
+msgstr "El juego de las deudas"
+
 msgid "The free installed Android and iOS apps may display advertising. Premium may remove advertising for the Premium owner as described on the purchase screen. Advertising and related privacy choices are explained in our Privacy Policy."
 msgstr "Las aplicaciones gratuitas instaladas en Android e iOS pueden mostrar publicidad. Premium puede eliminar la publicidad para su titular según se describe en la pantalla de compra. La publicidad y las opciones de privacidad relacionadas se explican en nuestra Política de privacidad."
+
+#. Wrapped slide eyebrow for the year-end spending podium
+msgid "The full crew"
+msgstr "Todo el equipo"
+
+#. Wrapped slide eyebrow for who paid the most times
+msgid "The group banker"
+msgstr "El banquero del Grupo"
+
+#. Wrapped poster headline naming the month the whole group was most active
+msgid "The group peaked in {peakGroupMonthName}"
+msgstr "El Grupo arrasó en {peakGroupMonthName}"
+
+#. Wrapped poster label for the participant owed money for longest
+msgid "The group's bank"
+msgstr "El banco del Grupo"
+
+msgid "The image could not be saved."
+msgstr "No se ha podido guardar la imagen."
+
+msgid "The image could not be shared. Try saving it instead."
+msgstr "No se ha podido compartir la imagen. Prueba a guardarla."
 
 msgid "The installed Android and iOS apps may display advertising supplied through Google AdMob. The browser app and installed Progressive Web App do not display ads. Subject to your consent choices and device settings, the Google Mobile Ads SDK may automatically process IP-address-derived approximate location, device and operating system information, app interactions, advertising interactions, diagnostics, performance data, and device or advertising identifiers. On iOS, the advertising identifier (IDFA) is available only if you grant Apple's tracking permission."
 msgstr "Las aplicaciones instaladas en Android y iOS pueden mostrar publicidad proporcionada mediante Google AdMob. La aplicación web en el navegador y la Aplicación Web Progresiva instalada no muestran anuncios. En función de tus opciones de consentimiento y de la configuración del dispositivo, el SDK de anuncios para móviles de Google puede tratar automáticamente la ubicación aproximada derivada de la dirección IP, información del dispositivo y del sistema operativo, interacciones con la aplicación y con la publicidad, datos de diagnóstico y rendimiento e identificadores del dispositivo o publicitarios. En iOS, el identificador publicitario (IDFA) solo está disponible si concedes el permiso de seguimiento de Apple."
@@ -3532,6 +4160,17 @@ msgstr "El Servicio depende de servicios de terceros o incluye enlaces a ellos, 
 
 msgid "The Service, its branding, and its original content are protected by intellectual property laws. Subject to these Terms, we grant you a limited, personal, non-exclusive, non-transferable right to use the Service."
 msgstr "El Servicio, su marca y su contenido original están protegidos por las leyes de propiedad intelectual. Con sujeción a estos Términos, te concedemos un derecho limitado, personal, no exclusivo e intransferible para utilizar el Servicio."
+
+#. Wrapped poster headline when no debts were settled and a running tab remains
+msgid "The tab stays open"
+msgstr "La cuenta sigue abierta"
+
+#. Sticker label for the user's smallest expense
+msgid "The tiny one"
+msgstr "El mini"
+
+msgid "The tiny one: {lowestName} · {lowestAmount}"
+msgstr "El mini: {lowestName} · {lowestAmount}"
 
 msgid "These payments settle {name}’s balance."
 msgstr "Con estos pagos se saldan las cuentas de {name}."
@@ -3669,6 +4308,16 @@ msgstr "Hoy"
 msgid "Tongan Paʻanga"
 msgstr "Paʻanga Tongano"
 
+msgid "Top partner"
+msgstr "Compañero principal"
+
+msgid "Top partner: {topPartnerName}"
+msgstr "Compañero principal: {topPartnerName}"
+
+#. Wrapped sticker naming who settled the most debts
+msgid "Top settler: {topSettlerName}"
+msgstr "Quien más saldó: {topSettlerName}"
+
 msgid "Top spender"
 msgstr "Quién más ha pagado"
 
@@ -3704,6 +4353,10 @@ msgstr "Dólar de Trinidad y Tobago"
 
 msgid "Trip"
 msgstr "Viaje"
+
+#. Branding on Wrapped share images; trizum is the app name
+msgid "trizum · {year} Wrapped"
+msgstr "trizum · Wrapped {year}"
 
 msgid "trizum balance for {partyName}"
 msgstr "Balance de trizum de {partyName}"
@@ -3779,6 +4432,10 @@ msgstr "Unidad Previsional"
 
 msgid "Unpin party"
 msgstr "Desfijar grupo"
+
+#. Wrapped countdown slide eyebrow pointing to the upcoming year
+msgid "Until {nextYear}"
+msgstr "Hasta {nextYear}"
 
 msgid "Update"
 msgstr "Actualizar"
@@ -3912,6 +4569,13 @@ msgstr "Versión"
 msgid "via"
 msgstr "vía"
 
+#. Wrapped receipt row: the user's chronotype
+msgid "Vibe"
+msgstr "Rollo"
+
+msgid "Vibe: {chronotypeLabel}"
+msgstr "Rollo: {chronotypeLabel}"
+
 msgid "Vietnamese Dong"
 msgstr "Dong Vietnamita"
 
@@ -3956,6 +4620,13 @@ msgstr "Viendo como <0>{participantName}</0>"
 
 msgid "Viewing as yourself ({myName})"
 msgstr "Estás en tu vista ({myName})"
+
+#. Rubber stamp on the voucher of the person who paid most often
+msgid "VIP payer"
+msgstr "Pagador VIP"
+
+msgid "Waiting on the first bill"
+msgstr "Esperando el primer gasto"
 
 msgid "We couldn’t check your account."
 msgstr "No pudimos comprobar tu cuenta."
@@ -4017,6 +4688,9 @@ msgstr "Cuando sea necesario, la aplicación móvil muestra Privacidad y configu
 msgid "When you attach a receipt while signed in to a Boosted party, we send the prepared image to Cloudflare Workers AI to extract the business name, total, currency, and item lines. Suggestions are returned to your editor and only update the expense when you accept and save them. This analysis runs separately from your attachment's normal storage and sync. We do not include receipt contents in analytics events or application logs."
 msgstr "Cuando adjuntas un recibo con la sesión iniciada en un Grupo con Boost, enviamos la imagen preparada a Cloudflare Workers AI para extraer el nombre del establecimiento, el importe total, la moneda y los artículos. Las sugerencias se muestran en el editor y solo actualizan el gasto cuando las aceptas y guardas. Este análisis es independiente del almacenamiento y la sincronización habituales del archivo adjunto. No incluimos el contenido de los recibos en los eventos de analítica ni en los registros de la aplicación."
 
+msgid "When you join an expense this year, your biggest and smallest bills land here."
+msgstr "Cuando participes en un gasto este año, aquí aparecerán tus gastos más grandes y más pequeños."
+
 msgid "When you sign in to the installed Android or iOS app, purchase, restore, or manage Premium, or use Party Boost, we provide RevenueCat with your trizum account ID and process purchase information such as the product, purchase and subscription status, trial and renewal status, expiration date, entitlement, store, platform, app and SDK versions, and limited SDK performance or error diagnostics. We do not send RevenueCat your party, participant, expense, receipt, or synced document contents."
 msgstr "Cuando inicias sesión en la aplicación instalada para Android o iOS, compras, restauras o gestionas Premium, o usas Party Boost, proporcionamos a RevenueCat el ID de tu cuenta de trizum y tratamos información de compra, como el producto, el estado de la compra y la suscripción, el estado de la prueba y la renovación, la fecha de vencimiento, el derecho de acceso, la tienda, la plataforma, las versiones de la aplicación y del SDK, y datos limitados de rendimiento o diagnóstico de errores del SDK. No enviamos a RevenueCat el contenido de tus grupos, participantes, gastos, recibos ni documentos sincronizados."
 
@@ -4031,6 +4705,10 @@ msgstr "¿Quién eres?"
 
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "¿Quién está invitado a este grupo? Puedes añadir más participantes más tarde."
+
+#. Subtitle under 'Your ride or die' clarifying it counts shared bills
+msgid "Who you split the most bills with"
+msgstr "Con quién dividiste más gastos"
 
 msgid "Who's in?"
 msgstr "¿Quién se apunta?"
@@ -4047,6 +4725,10 @@ msgstr "Franco WIR"
 msgid "Working offline. Your account will refresh when you reconnect."
 msgstr "Sin conexión. Tu cuenta se actualizará cuando vuelvas a conectarte."
 
+#. Display wordmark on the Wrapped cover sticker, after the year
+msgid "Wrapped"
+msgstr "Wrapped"
+
 msgid "Yemeni Rial"
 msgstr "Rial Yemení"
 
@@ -4056,6 +4738,7 @@ msgstr "¡Sí! Tus datos se almacenan localmente en tu dispositivo y solo se sin
 msgid "Yesterday"
 msgstr "Ayer"
 
+#. Short pill badge next to the viewer's own name in Wrapped rankings
 msgid "You"
 msgstr "Tú"
 
@@ -4089,8 +4772,19 @@ msgstr "Solo puedes transferir deudas de acciones en las que tú eres quien debe
 msgid "You can restore this expense from Timeline."
 msgstr "Puedes restaurar este gasto desde la cronología."
 
+msgid "You covered every bill you joined this year — nothing owed."
+msgstr "Cubriste todos los gastos en los que estuviste este año — no debiste nada."
+
+#. Wrapped podium ticket when the viewer finished outside the top 3 spenders
+msgid "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
+msgstr "Quedaste #{rankStr} de {totalStr} · {yourPaidAmount}"
+
 msgid "You left the party!"
 msgstr "¡Has dejado el grupo!"
+
+#. Wrapped podium ticket when the viewer finished in the top 3 spenders
+msgid "You made the podium · #{rankStr} of {totalStr}"
+msgstr "Subiste al podio · #{rankStr} de {totalStr}"
 
 msgid "You may not use the Service to:"
 msgstr "No puedes utilizar el Servicio para:"
@@ -4116,11 +4810,35 @@ msgstr "Necesitas otro grupo activo con la misma moneda para transferir esta deu
 msgid "You owe money to people"
 msgstr "Debes dinero a personas"
 
+#. Wrapped poster headline: the month the user owed the most
+msgid "You owed most in {peakOwedMonth}"
+msgstr "Debiste más en {peakOwedMonth}"
+
+#. Wrapped poster headline: the month the user paid the most
+msgid "You paid most in {peakPaidMonth}"
+msgstr "Pagaste más en {peakPaidMonth}"
+
 msgid "You retain ownership of information and files you add to the Service, including group details, participant information, expenses, descriptions, receipts, and images (\"User Content\"). You grant us a limited, worldwide, non-exclusive license to host, process, reproduce, and transmit User Content only as needed to operate, secure, support, and improve the Service."
 msgstr "Conservas la titularidad de la información y los archivos que añadas al Servicio, incluidos los datos de los grupos, la información de los participantes, los gastos, las descripciones, los recibos y las imágenes (el «Contenido de usuario»). Nos concedes una licencia limitada, mundial y no exclusiva para alojar, procesar, reproducir y transmitir el Contenido de usuario únicamente en la medida necesaria para operar, proteger, mantener y mejorar el Servicio."
 
+#. Wrapped podium ticket when the viewer joined zero bills during the year
+msgid "You sat this one out · {zeroAmount}"
+msgstr "Esta vez miraste desde la banda · {zeroAmount}"
+
 msgid "You seem to be offline."
 msgstr "Parece que no tienes conexión."
+
+#. Wrapped ticket on Balances slide: share of the year the viewer owed money
+msgid "You spent {negStr} of the year owing"
+msgstr "Pasaste el {negStr} del año debiendo"
+
+#. Wrapped ticket on Balances slide: share of the year the viewer was owed money (in the green)
+msgid "You spent {posStr} of the year in the green"
+msgstr "Pasaste el {posStr} del año en verde"
+
+#. Wrapped ticket on Balances slide when the viewer stayed at zero all year
+msgid "You stayed even all year"
+msgstr "Estuviste en paz todo el año"
 
 msgid "You still owe {amount}."
 msgstr "Aún debes {amount}."
@@ -4146,6 +4864,13 @@ msgstr "Ahora estás viendo el grupo como {participantName}"
 msgid "You’re still owed {amount}."
 msgstr "Aún te deben {amount}."
 
+msgid "Your {year} story starts with one expense"
+msgstr "Tu historia de {year} empieza con un gasto"
+
+#. Wrapped summary eyebrow
+msgid "Your {year} Wrapped"
+msgstr "Tu Wrapped {year}"
+
 msgid "Your $Cashtag or Cash App profile link."
 msgstr "Tu $Cashtag o enlace de perfil de Cash App."
 
@@ -4157,6 +4882,30 @@ msgstr "Tu balance"
 
 msgid "Your balance before deletion"
 msgstr "Tu balance antes de eliminar el gasto"
+
+#. Wrapped subtitle in running-tab mode when the viewer owes the group money
+msgid "Your balance: -{youOwe}"
+msgstr "Tu balance: -{youOwe}"
+
+#. Wrapped subtitle in running-tab mode when the group owes the viewer money
+msgid "Your balance: +{owedToYou}"
+msgstr "Tu balance: +{owedToYou}"
+
+#. Wrapped subtitle in running-tab mode when the viewer's balance is zero
+msgid "Your balance: even"
+msgstr "Tu balance: en paz"
+
+#. Wrapped slide eyebrow for the user's biggest and smallest bills
+msgid "Your biggest and smallest bills"
+msgstr "Tus gastos más grandes y más pequeños"
+
+#. Wrapped slide eyebrow for the month the user owed the most
+msgid "Your biggest owed month"
+msgstr "El mes en que más debiste"
+
+#. Wrapped slide eyebrow for the month the user paid the most
+msgid "Your biggest paid month"
+msgstr "El mes en que más pagaste"
 
 msgid "Your Bizum phone number, including the country code."
 msgstr "Tu número de teléfono de Bizum, incluido el prefijo internacional."
@@ -4203,11 +4952,35 @@ msgstr "Tu compra todavía se está sincronizando. Prueba a restaurarla dentro d
 msgid "Your Revtag or Revolut.me profile link. Enable Revtag discoverability in Revolut to receive payments."
 msgstr "Tu Revtag o enlace de perfil de Revolut.me. Activa la visibilidad de tu Revtag en Revolut para recibir pagos."
 
+#. Wrapped poster headline over the user's most frequent expense partner
+msgid "Your ride or die"
+msgstr "Tu inseparable"
+
+#. Wrapped summary receipt row: the viewer's total share across the year
+msgid "Your share"
+msgstr "Tu parte"
+
+#. Wrapped receipt line: the user's part of the split
+msgid "Your share {highestShare}"
+msgstr "Tu parte {highestShare}"
+
 msgid "Your total"
 msgstr "Tu total"
 
 msgid "Your Venmo username or profile link."
 msgstr "Tu nombre de usuario o enlace de perfil de Venmo."
+
+#. Wrapped cover headline with the party name
+msgid "Your year in {partyName}"
+msgstr "Tu año en {partyName}"
+
+#. Wrapped slide eyebrow for the 12-month group activity calendar
+msgid "Your year in days"
+msgstr "Tu año en días"
+
+#. Wrapped ticket line when the viewer's busiest weekday differs from the group's
+msgid "Yours was {yourPeakDayName} · {yourPeakDayCount}×"
+msgstr "El tuyo fue el {yourPeakDayName} · {yourPeakDayCount}×"
 
 msgid "Zambian Kwacha"
 msgstr "Kwacha Zambiano"

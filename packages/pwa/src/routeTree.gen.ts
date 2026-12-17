@@ -38,6 +38,7 @@ import { Route as PartyPartyIdSettingsIndexRouteImport } from './routes/party_.$
 import { Route as PartyPartyIdSettingsDetailsRouteImport } from './routes/party_.$partyId.settings/details'
 import { Route as PartyPartyIdSettingsExpenseTemplatesRouteImport } from './routes/party_.$partyId.settings/expense-templates'
 import { Route as PartyPartyIdSettingsParticipantsRouteImport } from './routes/party_.$partyId.settings/participants'
+import { Route as PartyPartyIdWrappedYearRouteImport } from './routes/party_.$partyId.wrapped.$year'
 import { Route as PartyPartyIdExpenseExpenseIdEditRouteRouteImport } from './routes/party_.$partyId.expense.$expenseId_.edit/route'
 import { Route as PartyPartyIdSettingsExpenseTemplatesTemplateIdRouteImport } from './routes/party_.$partyId.settings/expense-templates_.$templateId'
 
@@ -185,6 +186,11 @@ const PartyPartyIdSettingsParticipantsRoute = PartyPartyIdSettingsParticipantsRo
   path: '/participants',
   getParentRoute: () => PartyPartyIdSettingsRouteRoute
 } as any)
+const PartyPartyIdWrappedYearRoute = PartyPartyIdWrappedYearRouteImport.update({
+  id: '/party_/$partyId/wrapped/$year',
+  path: '/party/$partyId/wrapped/$year',
+  getParentRoute: () => rootRouteImport
+} as any)
 const PartyPartyIdExpenseExpenseIdEditRouteRoute = PartyPartyIdExpenseExpenseIdEditRouteRouteImport.update({
   id: '/party_/$partyId/expense/$expenseId_/edit',
   path: '/party/$partyId/expense/$expenseId/edit',
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
+  '/party/$partyId/wrapped/$year': typeof PartyPartyIdWrappedYearRoute
   '/party/$partyId/expense/$expenseId/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party/$partyId/settings/expense-templates/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/party/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
+  '/party/$partyId/wrapped/$year': typeof PartyPartyIdWrappedYearRoute
   '/party/$partyId/expense/$expenseId/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party/$partyId/settings/expense-templates/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/party_/$partyId/settings/details': typeof PartyPartyIdSettingsDetailsRoute
   '/party_/$partyId/settings/expense-templates': typeof PartyPartyIdSettingsExpenseTemplatesRoute
   '/party_/$partyId/settings/participants': typeof PartyPartyIdSettingsParticipantsRoute
+  '/party_/$partyId/wrapped/$year': typeof PartyPartyIdWrappedYearRoute
   '/party_/$partyId/expense/$expenseId_/edit': typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
   '/party_/$partyId/settings/expense-templates_/$templateId': typeof PartyPartyIdSettingsExpenseTemplatesTemplateIdRoute
 }
@@ -324,6 +333,7 @@ export interface FileRouteTypes {
     | '/party/$partyId/settings/details'
     | '/party/$partyId/settings/expense-templates'
     | '/party/$partyId/settings/participants'
+    | '/party/$partyId/wrapped/$year'
     | '/party/$partyId/expense/$expenseId/edit'
     | '/party/$partyId/settings/expense-templates/$templateId'
   fileRoutesByTo: FileRoutesByTo
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/party/$partyId/settings/details'
     | '/party/$partyId/settings/expense-templates'
     | '/party/$partyId/settings/participants'
+    | '/party/$partyId/wrapped/$year'
     | '/party/$partyId/expense/$expenseId/edit'
     | '/party/$partyId/settings/expense-templates/$templateId'
   id:
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/party_/$partyId/settings/details'
     | '/party_/$partyId/settings/expense-templates'
     | '/party_/$partyId/settings/participants'
+    | '/party_/$partyId/wrapped/$year'
     | '/party_/$partyId/expense/$expenseId_/edit'
     | '/party_/$partyId/settings/expense-templates_/$templateId'
   fileRoutesById: FileRoutesById
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   PartyPartyIdTransferDebtRouteRoute: typeof PartyPartyIdTransferDebtRouteRoute
   PartyPartyIdWhoRoute: typeof PartyPartyIdWhoRoute
   PartyPartyIdExpenseExpenseIdRouteRoute: typeof PartyPartyIdExpenseExpenseIdRouteRoute
+  PartyPartyIdWrappedYearRoute: typeof PartyPartyIdWrappedYearRoute
   PartyPartyIdExpenseExpenseIdEditRouteRoute: typeof PartyPartyIdExpenseExpenseIdEditRouteRoute
 }
 
@@ -473,6 +486,7 @@ const rootRouteChildren: RootRouteChildren = {
   PartyPartyIdTransferDebtRouteRoute: PartyPartyIdTransferDebtRouteRoute,
   PartyPartyIdWhoRoute: PartyPartyIdWhoRoute,
   PartyPartyIdExpenseExpenseIdRouteRoute: PartyPartyIdExpenseExpenseIdRouteRoute,
+  PartyPartyIdWrappedYearRoute: PartyPartyIdWrappedYearRoute,
   PartyPartyIdExpenseExpenseIdEditRouteRoute: PartyPartyIdExpenseExpenseIdEditRouteRoute,
 }
 export const routeTree = rootRouteImport
@@ -683,6 +697,13 @@ declare module '@trizum/router' {
           fullPath: '/party/$partyId/settings/participants'
           preLoaderRoute: typeof PartyPartyIdSettingsParticipantsRouteImport
           parentRoute: typeof PartyPartyIdSettingsRouteRoute
+        }
+    '/party_/$partyId/wrapped/$year': {
+          id: '/party_/$partyId/wrapped/$year'
+          path: '/party/$partyId/wrapped/$year'
+          fullPath: '/party/$partyId/wrapped/$year'
+          preLoaderRoute: typeof PartyPartyIdWrappedYearRouteImport
+          parentRoute: typeof rootRouteImport
         }
     '/party_/$partyId/expense/$expenseId_/edit': {
           id: '/party_/$partyId/expense/$expenseId_/edit'
