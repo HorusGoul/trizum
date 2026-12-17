@@ -162,6 +162,7 @@ msgid "{count, plural, one {# event} other {# events}}"
 msgstr "{count, plural, one {# evento} other {# eventos}}"
 
 #. Plain-text share line for the Wrapped countdown slide
+#. Plain-text share line for the Wrapped countdown slide
 msgid "{countdownDays}d {countdownHours}h left in {year}"
 msgstr "Quedan {countdownDays} d {countdownHours} h de {year}"
 
@@ -220,6 +221,10 @@ msgstr "{negativeDays} en números rojos"
 #. Wrapped caption under a progress bar. Keep it short
 msgid "{negativePercent} of the year owing"
 msgstr "{negativePercent} del año debiendo"
+
+#. Rubber stamp when some repayments happened but an open balance still remains
+msgid "{openTabTotal} still open"
+msgstr "{openTabTotal} pendiente"
 
 #. Party menu item opening the year-in-review story
 msgid "{PARTY_WRAPPED_YEAR} Wrapped"
@@ -619,7 +624,7 @@ msgstr "Todas las monedas"
 msgid "All expense checks passed"
 msgstr "Todas las comprobaciones del gasto se han superado"
 
-#. Wrapped poster headline when debts were settled
+#. Wrapped poster headline when debts were settled and no balance remains
 msgid "All squared up"
 msgstr "Todo saldado"
 
@@ -1403,6 +1408,7 @@ msgid "Date"
 msgstr "Fecha"
 
 #. Wrapped countdown progress label showing current day out of total days in the year
+#. Wrapped countdown progress label showing current day out of total days in the year
 msgid "Day {dayOfYearCount} of {totalDaysCount}"
 msgstr "Día {dayOfYearCount} de {totalDaysCount}"
 
@@ -1710,6 +1716,7 @@ msgstr "Los gastos se equilibraron solos, sin una sola transferencia."
 msgid "Every bill before Dec 31 still counts"
 msgstr "Cada gasto hasta el 31 dic cuenta"
 
+#. Plain-text share subline for the Wrapped countdown slide
 #. Plain-text share subline for the Wrapped countdown slide
 msgid "Every bill before Dec 31 still counts."
 msgstr "Cada gasto hasta el 31 dic cuenta."
@@ -3885,6 +3892,10 @@ msgstr "Estadísticas"
 msgid "still on the tab"
 msgstr "aún en juego"
 
+#. Wrapped poster headline when some repayments were logged but a balance still remains
+msgid "Still settling up"
+msgstr "Ajustando cuentas"
+
 msgid "Stop trizum cloud on this device"
 msgstr "Detener trizum cloud en este dispositivo"
 
@@ -3976,7 +3987,7 @@ msgstr "Libra Siria"
 msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "Sistema (por defecto {DEFAULT_LOCALE})"
 
-#. Rubber stamp on the Wrapped summary receipt when the group keeps a running tab without settling
+#. Rubber stamp on the Wrapped summary receipt when an open balance still remains
 msgid "Tab open · {year}"
 msgstr "Cuenta abierta · {year}"
 

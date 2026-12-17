@@ -1082,6 +1082,37 @@ describe("group monthly activity and podium", () => {
     expect(result.settlements.biggestCrossGroup?.toId).toBe("alice");
     expect(result.settlements.biggestCrossGroup?.amount).toBe(6000);
   });
+
+  test("classifies renamed debt transfers by explicit transferKind ahead of legacy names", () => {
+    const result = wrapped([
+      bill("Dinner", 10000, new Date(2026, 2, 1), "alice", split("alice", "bob")),
+      {
+        ...transfer("bob", "alice", 3000, new Date(2026, 3, 1)),
+        name: "Move to vacation",
+        transferKind: "cross-group-out",
+      },
+      {
+        ...transfer("alice", "carol", 4500, new Date(2026, 4, 1)),
+        name: "Brought from ski trip",
+        transferKind: "cross-group-in",
+      },
+      {
+        ...transfer("bob", "alice", 2000, new Date(2026, 5, 1)),
+        name: "Debt transfer to another party",
+        transferKind: "settlement",
+      },
+    ]);
+
+    expect(result.settlements.count).toBe(1);
+    expect(result.settlements.totalAmount).toBe(2000);
+    expect(result.settlements.crossGroupCount).toBe(2);
+    expect(result.settlements.crossGroupOutCount).toBe(1);
+    expect(result.settlements.crossGroupOutAmount).toBe(3000);
+    expect(result.settlements.crossGroupInCount).toBe(1);
+    expect(result.settlements.crossGroupInAmount).toBe(4500);
+    expect(result.settlements.biggestCrossGroup?.fromId).toBe("carol");
+    expect(result.settlements.biggestCrossGroup?.toId).toBe("alice");
+  });
 });
 
 describe("year-end countdown metadata", () => {

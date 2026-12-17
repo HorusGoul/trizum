@@ -36,7 +36,11 @@ import { calculatePartyWrapped } from "#src/lib/partyWrapped.ts";
 import { getWrappedShareFileName, warmWrappedShareFonts } from "#src/lib/wrappedShare.ts";
 import { DEFAULT_PARTY_SYMBOL, type PartyExpenseChunk } from "#src/models/party.ts";
 import type { WrappedEditionProps } from "../editions.ts";
-import { buildWrappedShareCards, createWrappedFormatters } from "./wrappedContent.ts";
+import {
+  buildWrappedShareCards,
+  createWrappedFormatters,
+  refreshWrappedCountdownCard,
+} from "./wrappedContent.ts";
 import { WrappedShareSheet, type WrappedCachedShareImage } from "./WrappedShareSheet.tsx";
 import { WRAPPED_SLIDE_COMPONENTS } from "./wrappedSlideRegistry.ts";
 import { WRAPPED_EASE_OUT } from "./wrappedMotion.ts";
@@ -248,6 +252,12 @@ function PartyWrappedContent({ initialSlide, startPaused }: WrappedEditionProps)
     const next = clampSlide(index, lastSlide);
     const width = getStageWidth();
 
+    // Pressing Back on the cover (or Forward on the last slide) when settled is a no-op
+    // and must not stop the active progress timer.
+    if (next === slide && !isDraggingRef.current && trackAnimRef.current === null) {
+      return;
+    }
+
     stopTrackAnimation();
     // `jump` also stops the running fill, so it cannot overwrite the reset.
     progress.jump(0);
@@ -258,7 +268,9 @@ function PartyWrappedContent({ initialSlide, startPaused }: WrappedEditionProps)
       return;
     }
 
-    if (reduceMotion) {
+    // Non-adjacent jumps (such as Replay from the summary receipt back to the cover) snap
+    // directly so the track never sweeps across unmounted intermediate slots.
+    if (reduceMotion || Math.abs(next - slide) > 1) {
       setSlide(next);
       settleAt(next);
 
@@ -281,7 +293,7 @@ function PartyWrappedContent({ initialSlide, startPaused }: WrappedEditionProps)
   }
 
   function openShare() {
-    setShareCard(card);
+    setShareCard(card.slideId === "countdown" ? refreshWrappedCountdownCard(card, format) : card);
     setIsShareOpen(true);
   }
 

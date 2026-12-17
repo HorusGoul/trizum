@@ -146,7 +146,15 @@ function WrappedSharePreview({
   shareCache?: Map<string, WrappedCachedShareImage>;
   onShared: () => void;
 }) {
-  const cacheKey = `${card.slideId}:${fileName}:${wrapped.summary.expenseCount}:${card.shareText}`;
+  const cacheKey = JSON.stringify({
+    slideId: card.slideId,
+    fileName,
+    eyebrow: card.eyebrow,
+    headline: card.headline,
+    visual: card.visual,
+    shareText: card.shareText,
+  });
+
   const stageRef = useRef<HTMLDivElement>(null);
   const savedResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

@@ -2,7 +2,7 @@ import { Suspense, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { LATEST_WRAPPED_EDITION, getWrappedEdition } from "#src/components/wrapped/editions.ts";
-import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
+import { useFeatureFlag, useIsFeatureFlagsPending } from "#src/hooks/useFeatureFlag.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { partyParent } from "#src/lib/routeParents.ts";
@@ -52,10 +52,12 @@ function PartyWrappedRoute() {
   const navigate = useNavigate();
   const edition = getWrappedEdition(year);
   const flagEnabled = useFeatureFlag(edition ? edition.flag : LATEST_WRAPPED_EDITION.flag);
+  const flagsPending = useIsFeatureFlagsPending();
+  const shouldWaitForFlags = Boolean(edition && !flagEnabled && flagsPending);
   const enabled = Boolean(edition && flagEnabled);
 
   useEffect(() => {
-    if (enabled) return;
+    if (enabled || shouldWaitForFlags) return;
 
     void navigate({
       to: "/party/$partyId",
@@ -63,7 +65,9 @@ function PartyWrappedRoute() {
       search: { tab: "expenses" },
       replace: true,
     });
-  }, [enabled, navigate, partyId]);
+  }, [enabled, navigate, partyId, shouldWaitForFlags]);
+
+  if (shouldWaitForFlags) return <PartyPendingComponent />;
 
   if (!edition || !flagEnabled) return null;
 

@@ -191,6 +191,7 @@ export class TrizumFeatureFlagsProvider implements Provider {
   #activeContext: FeatureFlagsAppContext | undefined;
   #inFlight: InFlightRequest | undefined;
   #sequence = 0;
+  readonly #pendingListeners = new Set<() => void>();
 
   constructor({
     evaluate,
@@ -216,8 +217,46 @@ export class TrizumFeatureFlagsProvider implements Provider {
     this.#sequence++;
     this.#inFlight?.controller.abort();
     this.#inFlight = undefined;
+    this.#notifyPendingChange();
 
     return Promise.resolve();
+  }
+
+  /** Subscribes to changes in whether the first flag evaluation for the active context is still pending. */
+  subscribePendingChange(listener: () => void): () => void {
+    this.#pendingListeners.add(listener);
+
+    return () => {
+      this.#pendingListeners.delete(listener);
+    };
+  }
+
+  /**
+   * True while no snapshot has been evaluated for `rawContext` yet and either the auth session
+   * or the first Worker evaluation request is still in flight.
+   */
+  isEvaluationPending(rawContext: EvaluationContext): boolean {
+    if (Object.keys(this.#registry).length === 0) return false;
+
+    const context = featureFlagsAppContextSchema.parse(rawContext);
+
+    if (context.sessionPending && context.userId === undefined) return true;
+
+    const target = this.#getTarget(context);
+
+    if (!target) return false;
+
+    const snapshot = this.#getSnapshot(target);
+
+    if (snapshot !== null) return false;
+
+    return this.#inFlight !== undefined;
+  }
+
+  #notifyPendingChange() {
+    for (const listener of this.#pendingListeners) {
+      listener();
+    }
   }
 
   /** Switches snapshots at once and refreshes in the background, so flags never wait on the network. */
@@ -371,10 +410,14 @@ export class TrizumFeatureFlagsProvider implements Provider {
         logger.debug("Feature flags are unavailable", { error });
       })
       .finally(() => {
-        if (this.#inFlight?.sequence === sequence) this.#inFlight = undefined;
+        if (this.#inFlight?.sequence === sequence) {
+          this.#inFlight = undefined;
+          this.#notifyPendingChange();
+        }
       });
 
     this.#inFlight = inFlight;
+    this.#notifyPendingChange();
 
     return inFlight.promise;
   }

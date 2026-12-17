@@ -1,5 +1,6 @@
 package app.trizum.capacitor;
 
+import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.media.MediaScannerConnection;
@@ -10,10 +11,13 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Logger;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -21,7 +25,12 @@ import java.io.OutputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@CapacitorPlugin(name = "NativeMediaShare")
+@CapacitorPlugin(
+    name = "NativeMediaShare",
+    permissions = {
+        @Permission(alias = "storage", strings = { Manifest.permission.WRITE_EXTERNAL_STORAGE }),
+    }
+)
 public class NativeMediaSharePlugin extends Plugin {
 
     private static final String TAG = "NativeMediaShare";
@@ -84,6 +93,32 @@ public class NativeMediaSharePlugin extends Plugin {
 
     @PluginMethod
     public void saveImageToGallery(PluginCall call) {
+        String base64 = call.getString("base64");
+
+        if (base64 == null || base64.isEmpty()) {
+            call.reject("base64 image data is required");
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && getPermissionState("storage") != PermissionState.GRANTED) {
+            requestPermissionForAlias("storage", call, "saveImagePermissionCallback");
+            return;
+        }
+
+        performSaveImageToGallery(call);
+    }
+
+    @PermissionCallback
+    private void saveImagePermissionCallback(PluginCall call) {
+        if (getPermissionState("storage") != PermissionState.GRANTED) {
+            call.reject("Storage permission is required to save images");
+            return;
+        }
+
+        performSaveImageToGallery(call);
+    }
+
+    private void performSaveImageToGallery(PluginCall call) {
         String base64 = call.getString("base64");
         String fileName = sanitizeFileName(call.getString("fileName"));
         String mimeType = call.getString("mimeType", "image/png");

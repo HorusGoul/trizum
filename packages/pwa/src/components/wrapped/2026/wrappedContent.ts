@@ -494,7 +494,7 @@ export function buildWrappedShareCards({
           })
         : "",
       topActive: peakMonthTopActive.map((person, index) => {
-        const amount = person.totalShare > 0 ? person.totalShare : person.totalPaid;
+        const amount = person.totalShare;
 
         return {
           rank: index + 1,
@@ -951,7 +951,10 @@ export function buildWrappedShareCards({
   const hasCrossGroupTransfers = crossGroupCount > 0;
   const crossGroupTotal = format.moneyRounded(settlements.crossGroupTotalAmount);
   const biggestCrossGroup = settlements.biggestCrossGroup;
-  const isOpenTab = !hasSettlements && openTabAmount > 0;
+  const hasOpenBalance = openTabAmount > 0;
+  const isFullySettled = hasSettlements && !hasOpenBalance;
+  const isPartiallySettled = hasSettlements && hasOpenBalance;
+  const isOpenTab = !hasSettlements && hasOpenBalance;
 
   const paidBack = t({
     comment: "Wrapped: label under the total amount settled",
@@ -1076,35 +1079,48 @@ export function buildWrappedShareCards({
           comment: "Wrapped slide eyebrow when a group plays the running-tab game without settling",
           message: "The debt game",
         }),
-    headline: hasSettlements
+    headline: isFullySettled
       ? t({
-          comment: "Wrapped poster headline when debts were settled",
+          comment: "Wrapped poster headline when debts were settled and no balance remains",
           message: "All squared up",
         })
-      : isOpenTab
+      : isPartiallySettled
         ? t({
-            comment: "Wrapped poster headline when no debts were settled and a running tab remains",
-            message: "The tab stays open",
+            comment:
+              "Wrapped poster headline when some repayments were logged but a balance still remains",
+            message: "Still settling up",
           })
-        : t({
-            comment: "Wrapped poster headline when balances ended at zero without any transfers",
-            message: "Naturally even",
-          }),
+        : isOpenTab
+          ? t({
+              comment:
+                "Wrapped poster headline when no debts were settled and a running tab remains",
+              message: "The tab stays open",
+            })
+          : t({
+              comment: "Wrapped poster headline when balances ended at zero without any transfers",
+              message: "Naturally even",
+            }),
     visual: {
       kind: "settled",
-      stamp: hasSettlements
+      stamp: isFullySettled
         ? plural(settledCount, { one: "# debt settled ✓", other: "# debts settled ✓" })
-        : balanceFlipCount > 0
-          ? balanceFlipsStamp
-          : isOpenTab
-            ? t({
-                comment: "Rubber stamp when no debts were settled and a tab is still open",
-                message: "Tab still open",
-              })
-            : t({
-                comment: "Rubber stamp when balances ended even with zero transfers",
-                message: "0 transfers ✓",
-              }),
+        : isPartiallySettled
+          ? t({
+              comment:
+                "Rubber stamp when some repayments happened but an open balance still remains",
+              message: `${openTabTotal} still open`,
+            })
+          : balanceFlipCount > 0
+            ? balanceFlipsStamp
+            : isOpenTab
+              ? t({
+                  comment: "Rubber stamp when no debts were settled and a tab is still open",
+                  message: "Tab still open",
+                })
+              : t({
+                  comment: "Rubber stamp when balances ended even with zero transfers",
+                  message: "0 transfers ✓",
+                }),
       amount: hasSettlements ? settledTotal : openTabTotal,
       amountLabel: hasSettlements ? paidBack : isOpenTab ? stillOnTab : owedAtEnd,
       yourSummary: yourSettledSummary,
@@ -1425,16 +1441,16 @@ export function buildWrappedShareCards({
         },
       ],
       total: { label: t`Total spent`, value: totalRounded },
-      stamp: hasSettlements
+      stamp: hasOpenBalance
         ? t({
-            comment: "Rubber stamp on the Wrapped summary receipt",
-            message: `${year} settled ✓`,
+            comment:
+              "Rubber stamp on the Wrapped summary receipt when an open balance still remains",
+            message: `Tab open · ${year}`,
           })
-        : isOpenTab
+        : hasSettlements
           ? t({
-              comment:
-                "Rubber stamp on the Wrapped summary receipt when the group keeps a running tab without settling",
-              message: `Tab open · ${year}`,
+              comment: "Rubber stamp on the Wrapped summary receipt",
+              message: `${year} settled ✓`,
             })
           : t({
               comment:
@@ -1551,4 +1567,72 @@ export function buildWrappedShareCards({
   ];
 
   return activeCards.map((item, slideIndex) => ({ ...item, slideIndex }));
+}
+
+/**
+ * Re-snapshots a Countdown share card at `nowMs` (typically when Share is pressed) so both the
+ * exported PNG tiles and the plain-text share caption match the live wall clock at export time.
+ */
+export function refreshWrappedCountdownCard(
+  card: WrappedShareCard,
+  format: WrappedFormatters,
+  nowMs: number = Date.now(),
+): WrappedShareCard {
+  if (card.visual.kind !== "countdown") return card;
+
+  const year = card.year;
+  const yearStartMs = new Date(year, 0, 1).getTime();
+  const yearEndsAtMs = card.visual.yearEndsAtMs;
+
+  const totalDaysInYear = Math.round(
+    (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / (24 * 60 * 60 * 1000),
+  );
+
+  const nowDate = new Date(nowMs);
+  const todayUtc = Date.UTC(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+  const rawDayOfYear = Math.floor((todayUtc - Date.UTC(year, 0, 1)) / (24 * 60 * 60 * 1000)) + 1;
+  const dayOfYear = Math.min(totalDaysInYear, Math.max(1, rawDayOfYear));
+
+  const elapsedRatio = Math.min(
+    1,
+    Math.max(0, (nowMs - yearStartMs) / Math.max(1, yearEndsAtMs - yearStartMs)),
+  );
+
+  const elapsedPercent = Math.round(elapsedRatio * 100);
+  const parts = getWrappedCountdownParts(yearEndsAtMs, nowMs);
+  const dayOfYearCount = format.number(dayOfYear);
+  const totalDaysCount = format.number(totalDaysInYear);
+  const countdownDays = format.number(parts.days);
+  const countdownHours = format.number(parts.hours);
+
+  const lines = parts.isComplete
+    ? [card.visual.completeTitle, card.visual.completeSubtitle]
+    : [
+        t({
+          comment: "Plain-text share line for the Wrapped countdown slide",
+          message: `${countdownDays}d ${countdownHours}h left in ${year}`,
+        }),
+        t({
+          comment: "Plain-text share subline for the Wrapped countdown slide",
+          message: "Every bill before Dec 31 still counts.",
+        }),
+      ];
+
+  return {
+    ...card,
+    visual: {
+      ...card.visual,
+      capturedAtMs: nowMs,
+      dayOfYearLabel: t({
+        comment:
+          "Wrapped countdown progress label showing current day out of total days in the year",
+        message: `Day ${dayOfYearCount} of ${totalDaysCount}`,
+      }),
+      elapsedPercent,
+      elapsedPercentLabel: format.percent(elapsedPercent),
+    },
+    shareText: [card.headline, ...lines, `${card.partyLabel} · ${card.brand}`]
+      .filter(Boolean)
+      .join("\n"),
+  };
 }

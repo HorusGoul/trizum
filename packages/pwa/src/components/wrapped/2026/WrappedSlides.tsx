@@ -68,6 +68,8 @@ export interface WrappedSlideProps {
   party: Pick<Party, "name" | "symbol" | "participants">;
   /** `"share"` hides interactive story controls so the exact same slide exports as a static card. */
   variant?: "live" | "share";
+  /** Optional clock override for live countdown previewing/testing; defaults to `Date.now`. */
+  getNowMs?: () => number;
   onReplay: () => void;
   onShare: () => void;
 }
@@ -2388,17 +2390,23 @@ function SplitFlapUnit({
   );
 }
 
-export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideProps) {
+export function CountdownSlide({
+  card,
+  format,
+  variant = "live",
+  getNowMs = Date.now,
+}: WrappedSlideProps) {
   const visual = visualOf(card, "countdown");
   const isStatic = useWrappedStatic();
   const reduceMotion = useReducedMotion() || isStatic;
   const shouldTick = variant === "live" && !isStatic;
   const yearEndsAtMs = visual?.yearEndsAtMs ?? 0;
   const capturedAtMs = visual?.capturedAtMs ?? 0;
-  const clockKey = `${yearEndsAtMs}:${capturedAtMs}`;
+  const clockKey = `${yearEndsAtMs}:${shouldTick ? "live" : capturedAtMs}`;
 
   const [tick, setTick] = useState(() => {
-    const initial = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
+    const initialNowMs = shouldTick ? getNowMs() : capturedAtMs;
+    const initial = getWrappedCountdownParts(yearEndsAtMs, initialNowMs);
 
     return {
       key: clockKey,
@@ -2411,55 +2419,62 @@ export function CountdownSlide({ card, format, variant = "live" }: WrappedSlideP
   useEffect(() => {
     if (!shouldTick) return;
 
-    const startedAtMs = Date.now();
-    const initial = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
-
-    const timer = window.setInterval(() => {
-      const next = getWrappedCountdownParts(
-        yearEndsAtMs,
-        capturedAtMs + (Date.now() - startedAtMs),
-      );
+    const syncClock = () => {
+      const next = getWrappedCountdownParts(yearEndsAtMs, getNowMs());
 
       setTick((state) => {
-        const base =
-          state.key === clockKey
-            ? state
-            : {
-                key: clockKey,
-                current: initial,
-                prev: initial,
-                flipIds: { days: 0, hours: 0, minutes: 0, seconds: 0 },
-              };
+        if (state.key !== clockKey) {
+          return {
+            key: clockKey,
+            current: next,
+            prev: next,
+            flipIds: { days: 0, hours: 0, minutes: 0, seconds: 0 },
+          };
+        }
 
-        const daysChanged = next.days !== base.current.days;
-        const hoursChanged = next.hours !== base.current.hours;
-        const minutesChanged = next.minutes !== base.current.minutes;
-        const secondsChanged = next.seconds !== base.current.seconds;
+        const daysChanged = next.days !== state.current.days;
+        const hoursChanged = next.hours !== state.current.hours;
+        const minutesChanged = next.minutes !== state.current.minutes;
+        const secondsChanged = next.seconds !== state.current.seconds;
+        const completeChanged = next.isComplete !== state.current.isComplete;
 
-        if (!daysChanged && !hoursChanged && !minutesChanged && !secondsChanged) {
-          return base;
+        if (
+          !daysChanged &&
+          !hoursChanged &&
+          !minutesChanged &&
+          !secondsChanged &&
+          !completeChanged
+        ) {
+          return state;
         }
 
         return {
           key: clockKey,
           current: next,
-          prev: base.current,
+          prev: state.current,
           flipIds: {
-            days: base.flipIds.days + (daysChanged ? 1 : 0),
-            hours: base.flipIds.hours + (hoursChanged ? 1 : 0),
-            minutes: base.flipIds.minutes + (minutesChanged ? 1 : 0),
-            seconds: base.flipIds.seconds + (secondsChanged ? 1 : 0),
+            days: state.flipIds.days + (daysChanged ? 1 : 0),
+            hours: state.flipIds.hours + (hoursChanged ? 1 : 0),
+            minutes: state.flipIds.minutes + (minutesChanged ? 1 : 0),
+            seconds: state.flipIds.seconds + (secondsChanged ? 1 : 0),
           },
         };
       });
-    }, 200);
+    };
+
+    syncClock();
+
+    const timer = window.setInterval(syncClock, 200);
 
     return () => window.clearInterval(timer);
-  }, [shouldTick, yearEndsAtMs, capturedAtMs, clockKey]);
+  }, [shouldTick, yearEndsAtMs, clockKey, getNowMs]);
 
   if (!visual) return null;
 
-  const fallbackParts = getWrappedCountdownParts(yearEndsAtMs, capturedAtMs);
+  const fallbackParts = getWrappedCountdownParts(
+    yearEndsAtMs,
+    shouldTick ? getNowMs() : capturedAtMs,
+  );
 
   const activeTick =
     shouldTick && tick.key === clockKey

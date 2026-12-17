@@ -1674,7 +1674,11 @@ const CROSS_GROUP_IN_NAMES = new Set([
 
 type TransferCategory = "settlement" | "cross-group-out" | "cross-group-in";
 
-function classifyTransferExpense(expense: Pick<Expense, "name">): TransferCategory {
+function classifyTransferExpense(
+  expense: Pick<Expense, "name" | "transferKind">,
+): TransferCategory {
+  if (expense.transferKind !== undefined) return expense.transferKind;
+
   const normalized = expense.name.trim().toLowerCase();
 
   if (CROSS_GROUP_OUT_NAMES.has(normalized)) return "cross-group-out";
