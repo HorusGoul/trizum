@@ -68,6 +68,48 @@ test("a pause or a quick reversal cancels an earlier flick", () => {
   unmount();
 });
 
+test.each([56, 65])("a one-pixel wobble at %i ms keeps the direction of the return swipe", (at) => {
+  const { pointer, end, unmount } = mountSwipe();
+  pointer("pointerdown", 2, 1);
+  pointer("pointermove", 100, 25);
+  pointer("pointermove", 75, 40);
+  pointer("pointermove", 50, 55);
+  pointer("pointerup", 51, at);
+
+  expect(end).toHaveBeenCalledWith(false, expect.closeTo(-49000 / ((at - 25) * window.innerWidth)));
+  unmount();
+});
+
+test("a fast return with coarsely timed events cannot reuse the outgoing flick", () => {
+  const { pointer, end, unmount } = mountSwipe();
+  pointer("pointerdown", 2, 1);
+  pointer("pointermove", 122, 10);
+  pointer("pointermove", 75, 11);
+  pointer("pointerup", 52, 12);
+
+  expect(end).toHaveBeenCalledWith(false, 0);
+  unmount();
+});
+
+test("a batched Android reversal cannot launch a cancelled spring forward", () => {
+  const { backGesture, end, unmount } = mountSwipe();
+  backGesture.begin("right");
+  backGesture.update(0.1, 10);
+  backGesture.update(0.3, 20);
+  backGesture.update(0.25, 30);
+  backGesture.update(0.26, 30.1);
+  backGesture.end(false, backGesture.releaseVelocity(30.1));
+
+  expect(end.mock.calls[0]![1]).toBeCloseTo((-0.04 * 1000) / 10.1);
+
+  backGesture.begin("left");
+  backGesture.update(0.1, 50);
+  backGesture.update(0.3, 50.1);
+  expect(backGesture.releaseVelocity(50.1)).toBe(0);
+  backGesture.end(false, 0);
+  unmount();
+});
+
 test.each(["lostpointercapture", "pointercancel"])("%s ends only the captured swipe", (type) => {
   const { pointer, end, unmount } = mountSwipe();
   pointer("pointerdown", 2, 1);

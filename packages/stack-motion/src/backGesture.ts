@@ -14,6 +14,10 @@ interface GestureTarget {
 /** Use the same stretch of motion at any input rate, including batched native events. */
 const VELOCITY_WINDOW_MS = 64;
 
+/** A few pixels of lift jitter or a batch of nearly simultaneous events can mimic a turn. */
+const MIN_TURN_PROGRESS = 0.015;
+const MIN_VELOCITY_MS = 4;
+
 export type SwipeEdge = "left" | "right";
 
 export interface BackGestureState {
@@ -151,12 +155,20 @@ export function createBackGesture({
     for (let index = samples.length - 2; index >= 0; index--) {
       const earlier = samples[index]!;
 
-      if ((last.progress - first.progress) * (first.progress - earlier.progress) < 0) break;
+      const travel = last.progress - first.progress;
+
+      if (
+        Math.abs(travel) >= MIN_TURN_PROGRESS &&
+        travel * (first.progress - earlier.progress) < 0
+      ) {
+        break;
+      }
 
       first = earlier;
     }
 
-    if (last.at <= first.at) return 0;
+    // A real turn can be too short to time. Never borrow speed from before it.
+    if (last.at - first.at < MIN_VELOCITY_MS) return 0;
 
     return ((last.progress - first.progress) / (last.at - first.at)) * 1000;
   }

@@ -156,6 +156,7 @@ export function createStackPresenter<Router extends AnyRouter>(
   let stallProbe = 0;
   let gestureFrame: number | undefined;
   let scrollOffset = 0;
+  let viewportChanged = false;
   let cornerRadius = 0;
   let beganAt = 0;
   let committed = false;
@@ -282,6 +283,11 @@ export function createStackPresenter<Router extends AnyRouter>(
     };
   }
 
+  function invalidateViewport() {
+    viewportChanged = true;
+    scheduleGestureFrame();
+  }
+
   // Pointer events and predictive back can deliver several positions before the
   // next paint. The caught Android fade shares the same draw, even at rest.
   function scheduleGestureFrame() {
@@ -291,7 +297,7 @@ export function createStackPresenter<Router extends AnyRouter>(
       gestureFrame = undefined;
 
       if (stillUnshown() === 0) unshown = 0;
-      apply(state.progress, "track");
+      apply(state.progress, viewportChanged ? "prepare" : "track");
 
       if (unshown !== 0) scheduleGestureFrame();
     });
@@ -350,6 +356,8 @@ export function createStackPresenter<Router extends AnyRouter>(
 
   function stopAnimations() {
     generation++;
+    window.removeEventListener("scroll", invalidateViewport);
+    window.removeEventListener("resize", invalidateViewport);
 
     if (gestureFrame !== undefined) {
       cancelAnimationFrame(gestureFrame);
@@ -396,9 +404,16 @@ export function createStackPresenter<Router extends AnyRouter>(
 
       [...parts.backdrops, ...parts.panels].forEach((element) => styledParts.add(element));
     } else {
-      // The in-flow screen scales around the visible viewport. Read geometry
-      // before writing styles and keep the origin fixed for the whole motion.
+      // Momentum scrolling can move the viewport under a stationary finger.
+      // Refresh the origin and clip together, before writing the new frame.
       if (prepare && !modal) {
+        viewportChanged = false;
+
+        if (mode === "shrink" && state.phase === "gesture") {
+          window.addEventListener("scroll", invalidateViewport);
+          window.addEventListener("resize", invalidateViewport);
+        }
+
         const scales = mode !== "slide";
         scrollOffset = scales ? window.scrollY : 0;
         const centre = scales ? scrollOffset + window.innerHeight / 2 : 0;

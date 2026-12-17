@@ -193,7 +193,7 @@ describe("gesture frames", () => {
     await finishAnimations();
   });
 
-  test("keeps the scrolled Android origin fixed and animates only the moving screen", async () => {
+  test("refreshes the Android origin and clip together when the viewport moves", async () => {
     const app = setUp("android");
     await app.openParty();
     const screen = app.screenOf(app.stack.getSnapshot().top.id)!;
@@ -212,8 +212,28 @@ describe("gesture frames", () => {
     expect(screen.style.transform).toContain("translate3d(-3.75%");
     expect(screen.style.clipPath).toContain("inset(320px");
 
+    scroll.mockReturnValue(480);
+    window.dispatchEvent(new Event("scroll"));
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transformOrigin).toBe(`50% ${480 + window.innerHeight / 2}px`);
+    expect(screen.style.clipPath).toContain("inset(480px 0 -480px");
+
+    scroll.mockClear();
+    app.presenter.update(0.6);
+    await new Promise(requestAnimationFrame);
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(600);
+    request.mockClear();
+    window.dispatchEvent(new Event("resize"));
+    app.presenter.update(0.7);
+    expect(request).toHaveBeenCalledTimes(1);
+    await new Promise(requestAnimationFrame);
+    expect(screen.style.transformOrigin).toBe("50% 780px");
+
     request.mockClear();
     app.presenter.end(false);
+    window.dispatchEvent(new Event("scroll"));
     expect(request).not.toHaveBeenCalled();
     expect(animations).toHaveLength(1);
     expect(animations[0]?.frames[0]).not.toHaveProperty("transformOrigin");
