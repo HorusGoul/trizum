@@ -224,6 +224,8 @@ If your change fixes a GitHub issue, include `Fixes #123` in the body of the
 changeset. The generated Version Packages PR carries that closing reference so
 the issue is closed when the release update is merged.
 
+Maintainers can [release selected packages](./docs/selective-releases.md) while unrelated changesets wait.
+
 ### PR Guidelines
 
 - **Title:** Use Conventional Commit format, for example `fix(pwa): prevent duplicate expense rows`

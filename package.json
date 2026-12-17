@@ -32,7 +32,13 @@
     "syncpack": "catalog:"
   },
   "devDependencies": {
+    "@changesets/apply-release-plan": "catalog:",
+    "@changesets/assemble-release-plan": "catalog:",
     "@changesets/changelog-github": "catalog:",
+    "@changesets/config": "catalog:",
+    "@changesets/read": "catalog:",
+    "@changesets/types": "catalog:",
+    "@manypkg/get-packages": "catalog:",
     "@oxlint/plugins": "catalog:",
     "@trizum/validation-coordinator": "link:packages/validation-coordinator",
     "@types/node": "catalog:",

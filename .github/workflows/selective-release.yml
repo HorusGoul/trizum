@@ -1,0 +1,109 @@
+name: Selective release
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated workspace names, e.g. @trizum/server, @trizum/mcp"
+        required: true
+        type: string
+      dry_run:
+        description: "Show the release plan without creating a PR"
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selective-release-${{ github.event.pull_request.number || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: ".node-version"
+          cache: true
+
+      - name: Preview selection
+        if: inputs.dry_run
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: node tools/ci/selective-release.mts plan "$PACKAGES"
+
+      - uses: actions/setup-java@v6
+        if: "!inputs.dry_run && contains(inputs.packages, '@trizum/mobile')"
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare version PR
+        if: "!inputs.dry_run"
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+          PR_BODY: ${{ runner.temp }}/release.md
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Set RELEASE_GITHUB_TOKEN to trigger CI and deployments}"
+          open=$(gh pr list --base main --state open --limit 1000 --json headRefName,url,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | select(.headRefName | startswith("selective-release/")) | .url')
+          if [[ -n "$open" ]]; then
+            echo "Resolve the existing selective release first: $open"
+            exit 1
+          fi
+
+          GITHUB_TOKEN="$GH_TOKEN" node tools/ci/selective-release.mts prepare "$PACKAGES"
+          git add -- .changeset ':(glob)packages/*/package.json' ':(glob)packages/*/CHANGELOG.md' \
+            packages/mobile/android/app/build.gradle packages/mobile/ios/App/App.xcodeproj/project.pbxproj
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "chore: version selected packages"
+          branch=$(node tools/ci/publish-selected.mts branch)
+          if [[ "$(gh api repos/{owner}/{repo}/commits/main --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during preparation. Run again from main."
+            exit 1
+          fi
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "chore: release $PACKAGES" --body-file "$PR_BODY"
+
+  publish:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'selective-release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: ".node-version"
+          cache: true
+
+      - name: Publish reviewed versions at the squash commit
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          GH_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: node tools/ci/publish-selected.mts publish
