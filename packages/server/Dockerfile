@@ -1,10 +1,9 @@
 # syntax = docker/dockerfile:1
 
-# Keep the variant suffix in this ARG so Renovate can update the shared image tag.
-ARG NODE_IMAGE_TAG=26.12.0-slim
+ARG BASE_IMAGE=debian:trixie-slim
 ARG LITESTREAM_VERSION=0.5.2
 ARG VITE_PLUS_VERSION=1.4.0
-FROM node:${NODE_IMAGE_TAG} AS build
+FROM ${BASE_IMAGE} AS build
 ARG TARGETARCH
 ARG VITE_PLUS_VERSION
 
@@ -13,10 +12,24 @@ LABEL fly_launch_runtime="Node.js"
 # Set production environment
 ENV NODE_ENV="production"
 
-# Install packages needed to build node modules
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential ca-certificates git pkg-config python-is-python3 && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives && \
+# Node 26.15.1 shipped before its Docker image. Verify the official binaries
+# against the release SHASUMS256.txt before running Node in either stage.
+COPY .node-version /tmp/.node-version
+RUN set -eu; \
+    apt-get update -qq; \
+    apt-get install --no-install-recommends -y build-essential ca-certificates curl git libatomic1 pkg-config python-is-python3; \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives; \
+    case "$TARGETARCH" in \
+      amd64) arch=x64; sha256=1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd ;; \
+      arm64) arch=arm64; sha256=445cbe20f8dd106dabd470c81bcb0f7758684dac81dc2b68dffcb8af6de927b5 ;; \
+      *) echo "Unsupported Node.js architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    version="$(cat /tmp/.node-version)"; \
+    curl -fsSL --retry 3 "https://nodejs.org/dist/v$version/node-v$version-linux-$arch.tar.gz" -o /tmp/node.tar.gz; \
+    echo "$sha256  /tmp/node.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 --no-same-owner; \
+    rm /tmp/node.tar.gz; \
+    test "$(node --version)" = "v$version"; \
     npm install -g vite-plus@${VITE_PLUS_VERSION}
 
 WORKDIR /app
@@ -59,7 +72,7 @@ RUN set -eux; \
     cp -a "$libsql_dir" "/app/runtime-node-modules/@libsql/linux-${libsql_arch}-gnu"
 
 # Runtime base - Node.js without pnpm or Vite+
-FROM node:${NODE_IMAGE_TAG} AS runtime-base
+FROM ${BASE_IMAGE} AS runtime-base
 
 ENV NODE_ENV="production"
 
@@ -69,6 +82,7 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y ca-certificates libatomic1 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
 COPY packages/server/entrypoint.sh ./entrypoint.sh
 COPY packages/server/drizzle ./drizzle
 COPY --from=build /app/packages/server/build/ ./build/
