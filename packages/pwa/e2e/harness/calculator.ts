@@ -1,4 +1,5 @@
 import { expect, type Locator } from "@playwright/test";
+import { activeOverlay } from "./activeScreen";
 
 /**
  * Replaces a calculator field's value the way a person does: open the calculator from the field,
@@ -7,7 +8,7 @@ import { expect, type Locator } from "@playwright/test";
  */
 export async function enterCalculatorValue(field: Locator, value: string) {
   const page = field.page();
-  const calculator = page.getByRole("application", { name: "Calculator" });
+  const calculator = activeOverlay(page, "application", "Calculator");
 
   await field.click();
   await expect(calculator).toBeVisible();

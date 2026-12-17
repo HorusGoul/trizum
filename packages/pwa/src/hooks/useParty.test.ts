@@ -46,6 +46,7 @@ import { getDuplicateExpenseLink, loadDuplicateExpense } from "#src/lib/duplicat
 import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
 import { createDeferred } from "#src/lib/testing/createDeferred.ts";
 import { createMemoryStorage } from "#src/lib/testing/memoryStorage.ts";
+import { openSnapshot, withHeldWrite } from "#src/lib/testing/persistence.ts";
 
 const appWorkerMock = vi.hoisted(() => ({
   recalculateBalances: vi.fn<(partyId: Party["id"]) => Promise<boolean>>(),
@@ -238,28 +239,22 @@ describe("getPartyHelpers", () => {
     onTestFinished(() => repo.shutdown());
     await repo.flush([partyHandle.documentId]);
     const original = partyHandle.doc();
-    const write = storage.holdWrites(partyHandle.documentId);
-    let acknowledged = false;
-
-    const save = Promise.resolve(
-      helpers.updateDetails({ name: "Durable party", symbol: "🏕️", description: "Saved details" }),
-    ).then(() => {
-      acknowledged = true;
+    await withHeldWrite({
+      storage,
+      documentId: partyHandle.documentId,
+      save: () =>
+        helpers.updateDetails({
+          name: "Durable party",
+          symbol: "🏕️",
+          description: "Saved details",
+        }),
+      async whileHeld() {
+        const during = openSnapshot(storage, onTestFinished);
+        expect((await during.find<Party>(partyHandle.documentId)).doc()).toEqual(original);
+      },
     });
 
-    try {
-      await write.started;
-      const during = new Repo({ storage: storage.snapshot(), network: [] });
-      onTestFinished(() => during.shutdown());
-      expect((await during.find<Party>(partyHandle.documentId)).doc()).toEqual(original);
-      expect(acknowledged).toBe(false);
-    } finally {
-      write.release();
-      await save;
-    }
-
-    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
-    onTestFinished(() => reopened.shutdown());
+    const reopened = openSnapshot(storage, onTestFinished);
     const persisted = await reopened.find<Party>(partyHandle.documentId);
     expect(persisted.doc()).toMatchObject({
       name: "Durable party",
@@ -1442,20 +1437,17 @@ describe("Timeline persistence", () => {
     const chunk = await repo.find<PartyExpenseChunk>(decodeExpenseId(expense.id).chunkId);
     const historyId = timelineRefs(partyHandle.doc())[0].chunkId;
     await repo.flush([historyId, partyHandle.documentId, chunk.documentId]);
-    const write = storage.holdWrites(historyId);
-    const removal = helpers.removeExpense(expense.id);
-
-    try {
-      await write.started;
-      expect(chunk.doc().expenses[0].id).toBe(expense.id);
-    } finally {
-      write.release();
-      await removal;
-    }
+    await withHeldWrite({
+      storage,
+      documentId: historyId,
+      save: () => helpers.removeExpense(expense.id),
+      whileHeld() {
+        expect(chunk.doc().expenses[0].id).toBe(expense.id);
+      },
+    });
 
     expect(chunk.doc().expenses).toEqual([]);
-    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
-    onTestFinished(() => reopened.shutdown());
+    const reopened = openSnapshot(storage, onTestFinished);
     const history = await reopened.find<PartyTimelineChunk>(historyId);
     expect(history.doc().entries[0]).toMatchObject({
       type: "expense.deleted",
@@ -1510,8 +1502,7 @@ describe("Timeline persistence", () => {
       const before = history.doc().entries;
       await repo.flush([historyId, partyHandle.documentId, chunk.documentId]);
 
-      const peer = new Repo({ storage: storage.snapshot(), network: [] });
-      onTestFinished(() => peer.shutdown());
+      const peer = openSnapshot(storage, onTestFinished);
       const peerParty = await peer.find<Party>(partyHandle.documentId);
       const peerChunk = await peer.find<PartyExpenseChunk>(chunk.documentId);
       const peerHistory = await peer.find<PartyTimelineChunk>(historyId);
@@ -1524,23 +1515,21 @@ describe("Timeline persistence", () => {
         "expense.created",
       ]);
 
-      const write = storage.holdWrites(historyId);
-      const removal = helpers.removeExpense(expense.id);
+      const removal = withHeldWrite({
+        storage,
+        documentId: historyId,
+        save: () => helpers.removeExpense(expense.id),
+        async whileHeld() {
+          chunk.merge(peerChunk);
+          await repo.flush([chunk.documentId]);
 
-      try {
-        await write.started;
-        chunk.merge(peerChunk);
-        await repo.flush([chunk.documentId]);
-
-        if (delivery === "expense and history") history.merge(peerHistory);
-      } finally {
-        write.release();
-      }
+          if (delivery === "expense and history") history.merge(peerHistory);
+        },
+      });
 
       await expect(removal).rejects.toThrow("Expense changed during deletion");
       expect(chunk.doc().expenses).toEqual(peerChunk.doc().expenses);
-      const reopened = new Repo({ storage: storage.snapshot(), network: [] });
-      onTestFinished(() => reopened.shutdown());
+      const reopened = openSnapshot(storage, onTestFinished);
       const persistedChunk = await reopened.find<PartyExpenseChunk>(chunk.documentId);
       expect(persistedChunk.doc().expenses).toEqual(peerChunk.doc().expenses);
       expect(persistedChunk.doc().expenses[0].name).toBe("Edited");

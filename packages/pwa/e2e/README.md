@@ -74,18 +74,24 @@ screens. A modal may leave no interactive screen. Use `activeDialog(page, name)`
 calculator. They find sibling portal layers and body portals. Use `activeToast`
 for notifications in the app shell.
 
-After an action, `waitForNavigationComplete` checks the URL, the router snapshot
-and the rendered layer. Supply a destination heading or ready locator for data
-loaded after navigation. `expectSaveAndNavigationComplete` can observe a toast
+For controls with a known destination, use `clickAndWaitForNavigation(control,
+expectedPath, options)` in the page object. It clicks the locator and waits for
+the URL, router snapshot and rendered layer to agree. Supply a destination
+heading or ready locator for data loaded after navigation. For Back or a gesture,
+use `waitForNavigationComplete` with the destination expected by the journey.
+`expectSaveAndNavigationComplete` can observe a toast
 before waiting for the destination. Check persistence by reopening the document
 without forcing storage to flush. See [the regression journeys](./active-screen.spec.ts).
 Use `waitForAppWorkerReady` before balance calculations. The E2E build exposes
 the stack and worker diagnostics. The reference side of visual comparisons also
 accepts older builds with only worker diagnostics.
 
-The `trizum-e2e/screen-readiness` rule flags unscoped generic page selectors,
-unnamed page headings and fixed waits. If elapsed time itself is under test,
-explain the exception beside the wait.
+The `trizum-e2e/screen-readiness` rule rejects direct selector actions like
+`page.click(selector)`, generic page selectors, unnamed page headings and
+fixed waits. Shared page objects and harness helpers must also scope
+`getBy…` and `locator` calls through the active-screen helpers. Keep any
+exception local with a reason, such as a Playwright `has` filter evaluated
+relative to an already scoped card.
 
 ## Validation
 

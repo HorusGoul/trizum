@@ -3,6 +3,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { inspectPullfrog, type Review } from "./pullfrog.mts";
 import { inspectQueue, isQueueActivity, type Comment, type Snapshot } from "./queue.mts";
 
 // Exact check-skipped exceptions in .mergify.yml. Gate and source verification
@@ -28,22 +29,90 @@ type PullRequest = Snapshot & {
   mergeability: string;
   unresolvedThreads: number;
   unresolvedThreadsTruncated?: boolean | null;
-  conversation?: { reviewThreads?: Thread[] | null } | null;
+  conversation?: { comments?: Review[] | null; reviewThreads?: Thread[] | null } | null;
   checks: { failed: string[]; pending: number };
 };
 
-type Input = {
+export type Input = {
   pr: PullRequest;
   previous?: Parameters<typeof inspectQueue>[1];
   requested?: { url: string; headSha: string; goal: "queue" | "merge" | "release" };
   reviewed?: string;
+  reviewCommits?: Record<string, string>;
+  resolvedRequest?: string;
 };
 
-// A triage decision survives check reruns. Changes to the target, summaries,
-// inline replies (even on outdated lines) or discussion invalidate it.
-function reviewKey(pr: PullRequest, comments: Comment[], threads: Thread[]) {
+// Keep outcomes and unexpected text in the key. Only volatile fields from
+// recognized service notices may change without another feedback decision.
+function noticeKey(item: Comment, url: string) {
+  if (item.kind !== "issue-comment") return;
+
+  const author = item.author?.replace(/\[bot\]$/, "");
+  const body = item.body.trim();
+
+  if (
+    author === "changeset-bot" &&
+    /^### ⚠️ No Changeset found\n\nLatest commit: [a-f0-9]{40}\n\nMerging this PR will not cause a version bump for any packages\./.test(
+      body,
+    )
+  ) {
+    return body
+      .replace(/Latest commit: [a-f0-9]{40}/, "Latest commit")
+      .replace(/\?filename=\.changeset\/[a-z-]+\.md&value=/, "?value=");
+  }
+
+  if (author !== "github-actions") return;
+
+  const id = url.match(/\/pull\/(\d+)$/)?.[1];
+
+  if (
+    id &&
+    body ===
+      `<!-- trizum-pwa-preview -->\nPWA preview (pr-${id}): https://pr-${id}-trizum.horusdev.workers.dev`
+  )
+    return null;
+
+  const [title, run, outcome, ...extra] = body.split("\n\n");
+
+  if (
+    title !== "<!-- trizum-visual-regression -->\n### Visual regression report" ||
+    extra.length ||
+    !/^\*\*All [1-9]\d* visual comparisons passed\.\*\* Previous failure images have been cleared\.$/.test(
+      outcome ?? "",
+    )
+  )
+    return;
+
+  if (
+    /^Commit: `[a-f0-9]{40}` · \[Run \(attempt \d+\)\]\(https:\/\/github\.com\/HorusGoul\/trizum\/actions\/runs\/\d+\/attempts\/\d+\)(?: · \[Full report \(download\)\]\(https:\/\/github\.com\/HorusGoul\/trizum\/actions\/runs\/\d+\/artifacts\/\d+\))?$/.test(
+      run,
+    )
+  )
+    return outcome;
+}
+
+// Head validation is separate. A revalidated push with the same feedback
+// needs no new triage. Retargeting, edits and inline replies still do.
+function reviewKey(
+  pr: PullRequest,
+  comments: Review[],
+  threads: Thread[],
+  pullfrog: ReturnType<typeof inspectPullfrog>,
+) {
   const discussion = comments.flatMap((item) => {
     if (isQueueActivity(item)) return [];
+
+    const notice = noticeKey(item, pr.url);
+
+    if (notice === null) return [];
+
+    if (notice) return [JSON.stringify(["notice", item.author, notice])];
+
+    const summary = pullfrog.fingerprints.get(item);
+
+    if (summary === null) return [];
+
+    if (summary) return [summary];
 
     return [
       JSON.stringify([
@@ -67,7 +136,9 @@ function reviewKey(pr: PullRequest, comments: Comment[], threads: Thread[]) {
   );
 
   return createHash("sha256")
-    .update(JSON.stringify([pr.url, pr.baseBranch, pr.headSha, discussion.sort(), replies.sort()]))
+    .update(
+      JSON.stringify([pr.url, pr.baseBranch, [...new Set(discussion)].sort(), replies.sort()]),
+    )
     .digest("hex");
 }
 
@@ -101,14 +172,22 @@ function changesRequested(comments: Comment[]) {
   return reviewers;
 }
 
-export function inspectLanding({ pr, previous, requested, reviewed }: Input) {
+export function inspectLanding({
+  pr,
+  previous,
+  requested,
+  reviewed,
+  reviewCommits,
+  resolvedRequest,
+}: Input) {
   const queue = inspectQueue(pr, previous);
   const state = queue.receipt.state;
   const blockers: string[] = [];
   let key: string | undefined;
+  let pullfrog: ReturnType<typeof inspectPullfrog>["summary"] | undefined;
 
   function result(next: string) {
-    return { queue, next, blockers, reviewKey: key };
+    return { queue, next, blockers, reviewKey: key, pullfrog };
   }
 
   if (
@@ -144,7 +223,12 @@ export function inspectLanding({ pr, previous, requested, reviewed }: Input) {
     return result("reconcile-snapshot");
   }
 
-  if (state === "failed" || state === "cancelled") {
+  const feedback = inspectPullfrog(comments, reviewCommits);
+  pullfrog = feedback.summary;
+  const previousFailure = state === "failed" || state === "cancelled";
+  const resolved = previousFailure && !!resolvedRequest && resolvedRequest === queue.receipt.report;
+
+  if (previousFailure && !resolved) {
     blockers.push("Inspect the previous request before any authorized retry.");
   }
 
@@ -161,7 +245,27 @@ export function inspectLanding({ pr, previous, requested, reviewed }: Input) {
   const checks = pr.checkRuns;
   const failed = new Set(pr.checks.failed);
 
+  // The next queue command resets Mergify's failed attempt. Neither the name
+  // alone nor an acknowledged report can excuse another app's failing check.
+  const queueChecks = checks.filter((check) => check.name === "Mergify Merge Queue");
+  const [queueCheck] = queueChecks;
+  const target = pr.url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)$/);
+
+  const staleQueueCheck =
+    resolved &&
+    queueChecks.length === 1 &&
+    queueCheck.required === false &&
+    (queueCheck.status === "failure" || queueCheck.status === "cancelled") &&
+    "url" in queueCheck &&
+    target &&
+    queueCheck.url ===
+      `https://dashboard.mergify.com/orgs/${target[1]}/repos/${target[2]}/activity-log?pull_request=${target[3]}`;
+
+  if (staleQueueCheck) failed.delete(queueCheck.name);
+
   for (const check of checks) {
+    if (staleQueueCheck && check === queueCheck) continue;
+
     if (check.status === "success" || check.status === "pending") continue;
 
     if (check.status === "skipped" && allowedSkips.has(check.name)) continue;
@@ -174,7 +278,7 @@ export function inspectLanding({ pr, previous, requested, reviewed }: Input) {
 
   if (blockers.length) return result("address-blockers");
 
-  key = reviewKey(pr, comments, reviewThreads);
+  key = reviewKey(pr, comments, reviewThreads, feedback);
 
   if (reviewed !== key) return result("inspect-feedback");
 

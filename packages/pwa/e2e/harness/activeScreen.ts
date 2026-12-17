@@ -176,6 +176,16 @@ export async function waitForNavigationComplete(
   }
 }
 
+/** For controls with a known destination, make the next interaction wait for that route. */
+export async function clickAndWaitForNavigation(
+  control: Locator,
+  expectedPath: ExpectedPath,
+  options?: NavigationCompleteOptions,
+) {
+  await control.click();
+  await waitForNavigationComplete(control.page(), expectedPath, options);
+}
+
 /**
  * Handle save flows that show a confirmation toast before finishing back-navigation:
  * verify the toast if requested, then wait for URL, stack settle, and active-screen readiness.

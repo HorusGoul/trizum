@@ -93,10 +93,7 @@ async function openPromoCode({ page, harness }: CaptureContext, code = "") {
 
 async function openExpenseDetail({ page, openParty }: CaptureContext) {
   await openParty();
-  await activeScreen(page).getByRole("link").filter({ hasText: "Cabin groceries" }).click();
-  await waitForNavigationComplete(page, /\/expense\/[^/?#]+(?:\?.*)?$/, {
-    heading: "Cabin groceries",
-  });
+  await new PartyPage(page).openExpenseInLog("Cabin groceries");
 }
 
 async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
@@ -232,9 +229,6 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   "expense-edit": async (context) => {
     await openExpenseDetail(context);
     await new ExpenseDetailPage(context.page).openEdit();
-    await waitForNavigationComplete(context.page, /\/edit(?:[?#]|$)/, {
-      ready: activeScreen(context.page).getByLabel("Title"),
-    });
   },
 };
 

@@ -1,5 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { activeMenu, activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
+import {
+  activeMenu,
+  activeScreen,
+  clickAndWaitForNavigation,
+  waitForNavigationComplete,
+} from "../harness/activeScreen";
 
 export const balanceCalculationTimeout = 15_000;
 
@@ -74,7 +79,11 @@ export class PartyPage {
   }
 
   async openExpenseInLog(title: string) {
-    await this.expenseRow(title).click();
+    await clickAndWaitForNavigation(
+      this.expenseRow(title),
+      (url) => /^\/party\/[^/]+\/expense\/[^/]+$/.test(url.pathname),
+      { heading: title },
+    );
   }
 
   async expectVisibleExpensesInOrder(titles: string[]) {
@@ -116,8 +125,7 @@ export class PartyPage {
   }
 
   async openBalances() {
-    await this.balancesTab.click();
-    await waitForNavigationComplete(this.page, /\/party\/[^?]+\?tab=balances(?:&.*)?$/);
+    await clickAndWaitForNavigation(this.balancesTab, /\/party\/[^?]+\?tab=balances(?:&.*)?$/);
   }
 
   async expectSettlementActionVisible(action: SettlementAction) {
@@ -197,6 +205,7 @@ export class PartyPage {
       .filter({ hasText: action.fromLabel })
       .filter({ hasText: action.toLabel })
       .filter({
+        // oxlint-disable-next-line trizum-e2e/screen-readiness -- Playwright evaluates has relative to each active card.
         has: this.page.getByRole("button", { name: action.actionLabel }),
       });
   }

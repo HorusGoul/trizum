@@ -1,12 +1,13 @@
 /// <reference types="node" />
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { localDiff, reviewPlan, reviewSummary } from "./review-plan.mts";
+import { afterWorkspace, localDiff, reviewPlan, reviewSummary } from "./review-plan.mts";
 
 void test("review shared writes across clients and include each affected suite once", () => {
   const files = ["packages/pwa/src/hooks/useParty.ts", "packages/pwa/api/mcp/expenseService.ts"];
@@ -108,4 +109,70 @@ void test("include existing recovery and conflict fixtures without running a liv
   assert.deepEqual(tasks, ["@trizum/mobile#test", "test:merge-preflight", "test:land", "test:ci"]);
   assert.ok(unit.includes("scripts/lingui.test.ts"));
   assert.deepEqual(browser, ["e2e/smoke.spec.ts"]);
+});
+
+void test("after the workspace tests only run uncovered browser suites, once and locally", () => {
+  const files = [
+    "packages/pwa/src/lib/testing/persistence.ts",
+    "packages/pwa/src/lib/joinParty.ts",
+  ];
+
+  const { unit, browser } = reviewPlan(files);
+  assert.ok(unit.includes("src/lib/joinParty.test.ts"));
+  assert.deepEqual(browser, ["e2e/settings.spec.ts"]);
+  assert.deepEqual(afterWorkspace(files), ["--filter", "@trizum/pwa", "test:e2e", ...browser]);
+  assert.deepEqual(afterWorkspace(["tools/land/status.mts"]), []);
+  assert.deepEqual(afterWorkspace(["README.md"]), []);
+  assert.deepEqual(afterWorkspace(null).slice(3), reviewPlan(null).browser);
+});
+
+void test("the automatic runner skips CI, ignores foreign previews and propagates browser failures", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "review-run-"));
+  t.after(() => rmSync(cwd, { force: true, recursive: true }));
+  const cli = fileURLToPath(new URL("./review-plan.mts", import.meta.url));
+  writeFileSync(
+    join(cwd, "vp"),
+    [
+      "#!/bin/sh",
+      'echo "$@"',
+      'test -z "$PLAYWRIGHT_BASE_URL$PLAYWRIGHT_SKIP_BUILD" || exit 3',
+      'test "$PORTLESS_UNPRIVILEGED" = 1 || exit 4',
+      "exit 7",
+    ].join("\n"),
+    { mode: 0o755 },
+  );
+
+  function run(ci: string) {
+    return spawnSync(process.execPath, [cli, "--after-workspace"], {
+      cwd,
+      env: {
+        CI: ci,
+        PATH: cwd,
+        PLAYWRIGHT_BASE_URL: "https://example.org",
+        PLAYWRIGHT_SKIP_BUILD: "true",
+      },
+      encoding: "utf8",
+    });
+  }
+
+  assert.equal(run("true").status, 0);
+  const local = run("false");
+  assert.equal(local.status, 7);
+  assert.equal(local.stdout.trim(), ["run", ...afterWorkspace(null)].join(" "));
+});
+
+void test("package documentation does not add local suites to a mixed change", () => {
+  const docs = [
+    "packages/router/README.md",
+    "packages/mcp/CHANGELOG.md",
+    "packages/router-core/docs/intro.md",
+  ];
+
+  assert.deepEqual(afterWorkspace(docs), []);
+  assert.deepEqual(afterWorkspace([...docs, "packages/mcp/src/index.ts"]), [
+    "--filter",
+    "@trizum/pwa",
+    "test:e2e",
+    "e2e/expense-timeline.spec.ts",
+  ]);
 });

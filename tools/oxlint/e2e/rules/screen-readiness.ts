@@ -1,16 +1,42 @@
 import { defineRule, type ESTree } from "vite-plus/lint/plugins";
 
+// These Playwright methods take a selector directly, bypassing locator scopes.
+const selectorActions = new Set([
+  "$",
+  "$$",
+  "$eval",
+  "$$eval",
+  "check",
+  "click",
+  "dblclick",
+  "dragAndDrop",
+  "fill",
+  "focus",
+  "hover",
+  "press",
+  "selectOption",
+  "setChecked",
+  "setInputFiles",
+  "tap",
+  "type",
+  "uncheck",
+  "waitForSelector",
+]);
+
+function propertyName(node: ESTree.MemberExpression) {
+  if (!node.computed && node.property.type === "Identifier") return node.property.name;
+
+  if (node.computed && node.property.type === "Literal") return String(node.property.value);
+
+  return undefined;
+}
+
 function isPage(node: ESTree.Node): boolean {
   if (node.type === "Identifier") return node.name === "page";
 
   if (node.type === "CallExpression") return isPage(node.callee);
 
-  return (
-    node.type === "MemberExpression" &&
-    !node.computed &&
-    node.property.type === "Identifier" &&
-    node.property.name === "page"
-  );
+  return node.type === "MemberExpression" && propertyName(node) === "page";
 }
 
 export const screenReadinessRule = defineRule({
@@ -18,33 +44,46 @@ export const screenReadinessRule = defineRule({
     type: "problem",
     docs: { description: "Avoid ambiguous retained screens and fixed delays for page readiness." },
     messages: {
+      unscoped:
+        "Use activeScreen, activeOverlay, activeDialog, activeMenu or activeToast to scope the locator. Document any necessary page-wide exception on this line.",
       ambiguous:
         "Covered stack screens can still match this selector. Use a named role or scope the locator to the active screen or dialog.",
       delay:
         "Wait for the destination or saved state. If elapsed time itself is under test, document the exception on this line.",
     },
   },
-  createOnce(context) {
+  create(context) {
+    const file = context.filename.replaceAll("\\", "/");
+
+    const shared =
+      /(?:^|\/)e2e\/(pages|harness)\//.test(file) && !file.endsWith("/harness/activeScreen.ts");
+
     return {
       CallExpression(node) {
         const { callee } = node;
 
-        if (
-          callee.type !== "MemberExpression" ||
-          callee.computed ||
-          callee.property.type !== "Identifier"
-        )
-          return;
+        if (callee.type !== "MemberExpression" || !isPage(callee.object)) return;
 
-        if (!isPage(callee.object)) return;
+        const method = propertyName(callee);
 
-        if (callee.property.name === "waitForTimeout") {
+        if (!method) return;
+
+        if (method === "waitForTimeout") {
           context.report({ node, messageId: "delay" });
 
           return;
         }
 
-        if (callee.property.name !== "locator" && callee.property.name !== "getByRole") return;
+        if (
+          selectorActions.has(method) ||
+          (shared && (method === "locator" || method.startsWith("getBy")))
+        ) {
+          context.report({ node, messageId: "unscoped" });
+
+          return;
+        }
+
+        if (method !== "locator" && method !== "getByRole") return;
 
         const selector = node.arguments[0];
 
@@ -55,7 +94,7 @@ export const screenReadinessRule = defineRule({
               ? selector.quasis[0]?.value.cooked
               : null;
 
-        if (callee.property.name === "getByRole") {
+        if (method === "getByRole") {
           if (text !== "heading") return;
 
           const options = node.arguments[1];

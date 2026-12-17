@@ -281,6 +281,14 @@ const toolingConfig = {
         command: "node tools/merge-preflight.mts",
         cache: false,
       },
+      "land:status": {
+        command: "node tools/land/session.mts",
+        cache: false,
+      },
+      "land:sync": {
+        command: "node tools/land/sync.mts",
+        cache: false,
+      },
       "review:plan": {
         command: "node tools/ci/review-plan.mts",
         cache: false,
@@ -290,6 +298,10 @@ const toolingConfig = {
         cache: false,
       },
       test: {
+        command: "vp run test:unit && node tools/ci/review-plan.mts --after-workspace",
+        cache: false,
+      },
+      "test:unit": {
         command: "trizum-validate test vp run test:workspace",
         cache: false,
       },

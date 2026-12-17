@@ -41,6 +41,7 @@ void test("use the full suite for E2E changes, including screenshot seed inputs"
     "packages/pwa/e2e/harness/trizum.fixture.ts",
     "packages/pwa/playwright.config.ts",
     "packages/screenshots/src/seedParty.ts",
+    "packages/screenshots/src/screenshots/all-screenshots.ts",
     "packages/screenshots/src/data/migration-data.ts",
   ]) {
     assert.deepEqual(appSelection([path]), { ...none, e2e: true }, path);
@@ -107,4 +108,15 @@ void test("run everything for uncertain diffs, infrastructure, manifests and unk
   ]) {
     assert.deepEqual(appSelection(["README.md", path]), all, path);
   }
+});
+
+void test("mapped package documentation alone never enables browser shards", () => {
+  const docs = [
+    "packages/router/README.md",
+    "packages/mcp/CHANGELOG.md",
+    "packages/router-core/docs/intro.md",
+  ];
+
+  assert.deepEqual(appSelection(docs), none);
+  assert.deepEqual(appSelection([...docs, "packages/mcp/src/index.ts"]), pwa);
 });

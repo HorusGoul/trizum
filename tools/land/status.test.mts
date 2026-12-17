@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Review } from "./pullfrog.mts";
 import { inspectLanding } from "./status.mts";
 
 type Input = Parameters<typeof inspectLanding>[0];
@@ -60,7 +61,7 @@ void test("a reviewed advisory stays settled across CI wakes, but never authoriz
   assert.equal(
     inspectLanding({ ...input, pr: pushed, requested: { ...requested, headSha: pushed.headSha } })
       .next,
-    "inspect-feedback",
+    "verify-queue-gates",
   );
 
   for (const waiting of [
@@ -460,5 +461,281 @@ void test("a pending request, queue handoff, GitHub merge and requested release 
   assert.equal(
     inspectLanding({ ...input, pr: merged, requested: { ...requested, goal: "release" } }).next,
     "verify-release",
+  );
+});
+
+// Pullfrog includes previous and current commits. T3 strips the structured
+// commit on some hosts, but preserves this metadata in submitted reviews.
+function advisory(id: string, head: string) {
+  return {
+    ...summary,
+    id,
+    author: "pullfrog",
+    createdAt: `2026-12-10T00:00:0${id}Z`,
+    body: `> ℹ️ No blocking issues — one ordering remains.
+
+**Reviewed changes** since 1234567.
+
+<!--
+Pullfrog review metadata. These findings were written against ${head};
+- Head: feature/example (${head})
+-->
+
+### Non-blocking
+
+- Consider reporting the current queue position.
+<!-- PULLFROG_DIVIDER_DO_NOT_REMOVE_PLZ -->
+[View workflow run](https://example.test/${id})`,
+  };
+}
+
+const first = advisory("1", "1111111");
+const second = advisory("2", "2222222");
+const third = advisory("3", "3333333");
+
+function withReviews(...comments: Review[]) {
+  return { ...pr, conversation: { ...pr.conversation, comments } };
+}
+
+void test("two distinct Pullfrog heads get a pass each, even with repeated runs or reversed pages", () => {
+  const review = inspectLanding({ requested, pr: withReviews(first) });
+  const rerun = { ...advisory("4", "1111111"), author: "pullfrog[bot]", commitSha: "1".repeat(40) };
+
+  const again = inspectLanding({
+    requested,
+    reviewed: review.reviewKey,
+    pr: withReviews(rerun, first),
+  });
+
+  assert.equal(again.next, "verify-queue-gates");
+  assert.equal(again.pullfrog?.rounds, 1);
+
+  const followup = inspectLanding({
+    requested,
+    reviewed: review.reviewKey,
+    pr: withReviews(second, first),
+  });
+
+  assert.equal(followup.next, "inspect-feedback");
+  assert.equal(followup.pullfrog?.rounds, 2);
+
+  const next = { ...withReviews(third, rerun, second, first), headSha: "3333333" };
+  const acknowledged = { ...input, reviewed: followup.reviewKey, pr: next };
+  assert.equal(inspectLanding(acknowledged).next, "revalidate-head");
+
+  const synced = inspectLanding({
+    ...acknowledged,
+    requested: { ...requested, headSha: next.headSha },
+  });
+
+  assert.equal(synced.next, "verify-queue-gates");
+  assert.deepEqual(synced.pullfrog, { rounds: 3, deferred: ["3"], unverified: [] });
+});
+
+void test("only explicit nonblocking Pullfrog summaries qualify for deferral", () => {
+  const reviewed = inspectLanding({ requested, pr: withReviews(first, second) }).reviewKey;
+
+  for (const other of [
+    { ...third, author: "maintainer" },
+    { ...third, kind: "issue-comment" },
+    { ...third, kind: "review-comment" },
+    { ...third, reviewState: null },
+    { ...third, body: third.body.replace("ℹ️ No blocking issues", "[!IMPORTANT]") },
+    { ...third, body: third.body + "\n### Blocking\nA regression" },
+    { ...third, body: third.body + "\n[!WARNING]" },
+    { ...third, body: third.body + "\nP1 data loss" },
+    { ...third, body: third.body + "\n**Blocking:** lost edits under load" },
+    { ...third, body: third.body + "\nDo not merge this yet" },
+    { ...third, editedAt: "2026-12-10T00:01:00Z", body: third.body + "\nNew finding" },
+    { ...third, body: "Unknown review format" },
+    { ...third, createdAt: second.createdAt },
+  ]) {
+    const update = inspectLanding({ requested, reviewed, pr: withReviews(first, second, other) });
+    assert.equal(update.next, "inspect-feedback");
+    assert.deepEqual(update.pullfrog?.deferred, []);
+  }
+
+  const request = { ...third, reviewState: "CHANGES_REQUESTED" };
+  const blocked = inspectLanding({ requested, reviewed, pr: withReviews(first, second, request) });
+  assert.equal(blocked.next, "address-blockers");
+  assert.deepEqual(blocked.pullfrog?.deferred, []);
+
+  const complete = withReviews(first, second, third);
+  const inline = { ...thread, comments: [summary, third] };
+  const conversation = { ...complete.conversation, reviewThreads: [inline] };
+  assert.equal(
+    inspectLanding({ requested, reviewed, pr: { ...complete, conversation } }).next,
+    "inspect-feedback",
+  );
+});
+
+void test("missing and contradictory commit identities stay actionable without inflating the limit", () => {
+  const missing = { ...third, body: "> ℹ️ No blocking issues\n\n### Non-blocking\n- Advisory" };
+  const reviewed = inspectLanding({ requested, pr: withReviews(first, second) }).reviewKey;
+
+  for (const review of [
+    missing,
+    { ...third, commitSha: "4".repeat(40) },
+    { ...third, body: third.body.replace("(3333333)", "(4444444)") },
+    { ...third, createdAt: "invalid" },
+  ]) {
+    const wake = inspectLanding({ requested, reviewed, pr: withReviews(first, second, review) });
+    assert.equal(wake.next, "inspect-feedback");
+    assert.deepEqual(wake.pullfrog, { rounds: 2, deferred: [], unverified: ["3"] });
+  }
+
+  const supplied = inspectLanding({
+    requested,
+    reviewed,
+    pr: withReviews(first, second, missing),
+    reviewCommits: { "3": "3".repeat(40) },
+  });
+
+  assert.equal(supplied.next, "verify-queue-gates");
+  assert.deepEqual(supplied.pullfrog?.deferred, ["3"]);
+});
+
+void test("resolving a failed queue report only unblocks the specified attempt", () => {
+  const { command, report } = queueExamples();
+
+  for (const body of [report.body.replace('"queued"', '"dequeued"'), "Queue command cancelled"]) {
+    const failed = withReviews(summary, command, { ...report, body });
+
+    for (const resolvedRequest of [undefined, "", command.id, "different"]) {
+      assert.equal(
+        inspectLanding({ ...input, pr: failed, resolvedRequest }).next,
+        "address-blockers",
+      );
+    }
+
+    const resolved = { ...input, pr: failed, resolvedRequest: report.id };
+    assert.equal(inspectLanding(resolved).next, "verify-queue-gates");
+    assert.equal(
+      inspectLanding({ ...resolved, pr: { ...failed, isDraft: true } }).next,
+      "address-blockers",
+    );
+  }
+});
+
+void test("only the previous Mergify failure with verified provenance can be retried", () => {
+  const { command, report, queued } = queueExamples();
+  const body = report.body.replace('"queued"', '"dequeued"');
+  const failed = withReviews(summary, command, { ...report, body });
+
+  const merge = {
+    name: "Mergify Merge Queue",
+    status: "failure",
+    required: false,
+    url: "https://dashboard.mergify.com/orgs/HorusGoul/repos/trizum/activity-log?pull_request=42",
+  };
+
+  const retry = {
+    ...input,
+    resolvedRequest: report.id,
+    pr: { ...failed, checks: { failed: [merge.name], pending: 0 }, checkRuns: [check, merge] },
+  };
+
+  assert.equal(inspectLanding(retry).next, "verify-queue-gates");
+  assert.equal(inspectLanding({ ...retry, resolvedRequest: "other" }).next, "address-blockers");
+
+  for (const checkRuns of [
+    [merge, merge],
+    [{ ...merge, required: true }],
+    [{ ...merge, required: undefined }],
+    [{ ...merge, url: merge.url.replace("42", "43") }],
+    [{ ...merge, url: undefined }],
+    [{ ...merge, url: merge.url.replace("dashboard.mergify.com", "example.com") }],
+    [{ ...merge, status: "action-required" }],
+    [merge, { ...check, status: "failure" }],
+  ]) {
+    const update = inspectLanding({ ...retry, pr: { ...retry.pr, checkRuns } });
+    assert.equal(update.next, "address-blockers");
+  }
+
+  const otherFailures = { failed: [merge.name, "E2E"], pending: 0 };
+  assert.equal(
+    inspectLanding({ ...retry, pr: { ...retry.pr, checks: otherFailures } }).next,
+    "address-blockers",
+  );
+  assert.equal(
+    inspectLanding({ ...retry, pr: { ...queued, checkRuns: [merge] } }).next,
+    "reconcile-snapshot",
+  );
+});
+
+void test("routine bot refreshes preserve triage only after validating the new head", () => {
+  const sha = "a".repeat(40);
+  const nextSha = "b".repeat(40);
+  const notice = { ...summary, id: "notice", kind: "issue-comment", reviewState: null };
+
+  const changes = {
+    ...notice,
+    author: "changeset-bot",
+    body:
+      "### ⚠️ No Changeset found\n\nLatest commit: " +
+      sha +
+      "\n\nMerging this PR will not cause a version bump for any packages.\n\n[Add](https://github.com/HorusGoul/trizum/new/feature?filename=.changeset/red-cat.md&value=patch)",
+  };
+
+  const pass = {
+    ...notice,
+    author: "github-actions[bot]",
+    id: "visual",
+    body:
+      "<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: `" +
+      sha +
+      "` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/50/attempts/1) · [Full report (download)](https://github.com/HorusGoul/trizum/actions/runs/50/artifacts/80)\n\n**All 80 visual comparisons passed.** Previous failure images have been cleared.",
+  };
+
+  const preview = {
+    ...notice,
+    author: "github-actions",
+    id: "preview",
+    body: "<!-- trizum-pwa-preview -->\nPWA preview (pr-42): https://pr-42-trizum.horusdev.workers.dev",
+  };
+
+  const snapshot = (headSha: string, comments: Review[]) => ({
+    ...pr,
+    headSha,
+    conversation: { ...pr.conversation, comments: [summary, ...comments] },
+  });
+
+  const old = { ...requested, headSha: sha };
+  const first = inspectLanding({ requested: old, pr: snapshot(sha, [changes, pass]) });
+
+  const refreshed = [changes, pass, preview].map((item) => ({
+    ...item,
+    editedAt: "2026-12-11T00:00:00Z",
+    body: item.body
+      .replace(sha, nextSha)
+      .replaceAll("/50/", "/51/")
+      .replace("red-cat", "new-key")
+      .replace("attempt 1", "attempt 2")
+      .replace("attempts/1", "attempts/2"),
+  }));
+
+  const inspect = (comments: Review[], target = { ...requested, headSha: nextSha }) =>
+    inspectLanding({
+      requested: target,
+      pr: snapshot(nextSha, comments),
+      reviewed: first.reviewKey,
+    }).next;
+
+  assert.equal(inspect(refreshed, old), "revalidate-head");
+  assert.equal(inspect(refreshed), "verify-queue-gates");
+
+  for (const [index, body] of [
+    [0, changes.body.replace("No Changeset found", "Changeset found")],
+    [1, pass.body.replace("80 visual comparisons passed", "1 comparison failed")],
+    [1, pass.body.replace("80 visual comparisons passed", "70 visual comparisons passed")],
+    [1, pass.body + "\nUnexpected finding"],
+    [2, preview.body + "\n## Codex Review — blocking"],
+  ] as const) {
+    assert.equal(inspect(refreshed.with(index, { ...refreshed[index], body })), "inspect-feedback");
+  }
+
+  assert.equal(
+    inspect(refreshed.with(0, { ...refreshed[0], author: "human" })),
+    "inspect-feedback",
   );
 });
