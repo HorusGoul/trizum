@@ -388,7 +388,7 @@ type VirtualRow = { type: "header"; group: number } | { type: "emojis"; emojis: 
 
 interface VirtualRowsResult {
   rows: VirtualRow[];
-  groupStartIndices: Map<number, number>;
+  headers: { group: number; top: number }[];
 }
 
 function buildVirtualRows(
@@ -396,15 +396,18 @@ function buildVirtualRows(
   groupedEmojis: Record<number, Emoji[]>,
 ): VirtualRowsResult {
   const rows: VirtualRow[] = [];
-  const groupStartIndices = new Map<number, number>();
+  const headers: VirtualRowsResult["headers"] = [];
+  let top = 0;
 
   for (const group of orderedGroups) {
-    groupStartIndices.set(group, rows.length);
+    headers.push({ group, top });
+    top += HEADER_HEIGHT;
     rows.push({ type: "header", group });
 
     const categoryEmojis = groupedEmojis[group] || [];
 
     for (let i = 0; i < categoryEmojis.length; i += GRID_COLUMNS) {
+      top += CELL_SIZE + GAP;
       rows.push({
         type: "emojis",
         emojis: categoryEmojis.slice(i, i + GRID_COLUMNS),
@@ -412,22 +415,7 @@ function buildVirtualRows(
     }
   }
 
-  return { rows, groupStartIndices };
-}
-
-function getGroupForRowIndex(rows: VirtualRow[], orderedGroups: number[], rowIndex: number) {
-  const fallbackGroup = orderedGroups[0] ?? 0;
-  const boundedIndex = Math.min(rowIndex, rows.length - 1);
-
-  for (let index = boundedIndex; index >= 0; index -= 1) {
-    const row = rows[index];
-
-    if (row.type === "header") {
-      return row.group;
-    }
-  }
-
-  return fallbackGroup;
+  return { rows, headers };
 }
 
 interface CategorizedEmojiRowProps {
@@ -502,26 +490,19 @@ function CategorizedEmojiGrid({
 }: CategorizedEmojiGridProps) {
   const firstGroup = orderedGroups[0] ?? 0;
   const [activeGroup, setActiveGroup] = useState(firstGroup);
-  const { rows: virtualRows, groupStartIndices } = buildVirtualRows(orderedGroups, groupedEmojis);
+  const { rows: virtualRows, headers } = buildVirtualRows(orderedGroups, groupedEmojis);
   const listRef = useListRef(null);
-
-  function scrollToGroup(group: number) {
-    const rowIndex = groupStartIndices.get(group);
-
-    if (rowIndex !== undefined) {
-      listRef.current?.scrollToRow({ align: "start", index: rowIndex });
-    }
-  }
 
   return (
     <div className="flex flex-col">
       {/* Category tabs */}
       <div className="flex justify-between gap-0.5 px-2" style={{ height: CATEGORY_TAB_HEIGHT }}>
-        {orderedGroups.map((group) => (
+        {headers.map(({ group, top }) => (
           <TooltipTrigger key={group}>
             <RowButton
-              onPress={() => scrollToGroup(group)}
+              onPress={() => listRef.current?.element?.scrollTo({ top })}
               aria-label={groupLabels[group]}
+              aria-current={activeGroup === group}
               className={cn(
                 "flex w-auto flex-1 items-center justify-center rounded-xl text-lg",
                 activeGroup === group && "bg-neutral-950/10 dark:bg-white/15",
@@ -538,16 +519,17 @@ function CategorizedEmojiGrid({
         aria-label={t`Emoji list`}
         className="h-[244px] [scrollbar-width:none] overflow-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         listRef={listRef}
-        onRowsRendered={(visibleRows) => {
-          const currentGroup = getGroupForRowIndex(
-            virtualRows,
-            orderedGroups,
-            visibleRows.startIndex,
-          );
+        onScroll={(event) => {
+          // A rounded scroll position can leave just the previous row's gap above the heading.
+          const top = event.currentTarget.scrollTop + GAP;
+          let group = firstGroup;
 
-          setActiveGroup((previousGroup) =>
-            previousGroup === currentGroup ? previousGroup : currentGroup,
-          );
+          for (const header of headers) {
+            if (header.top > top) break;
+            group = header.group;
+          }
+
+          setActiveGroup(group);
         }}
         overscanCount={5}
         rowComponent={CategorizedEmojiRow}
