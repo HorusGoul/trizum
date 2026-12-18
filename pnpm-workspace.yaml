@@ -32,6 +32,7 @@ peerDependencyRules:
     vite: "*"
     vitest: "*"
 catalog:
+  "@manypkg/get-packages": 3.1.0
   "@modelcontextprotocol/ext-apps": 2.0.4
   "@modelcontextprotocol/sdk": 1.32.2
   oxc-transform-react: 0.152.0
@@ -60,8 +61,13 @@ catalog:
   "@capawesome/capacitor-apple-sign-in": 0.1.4
   "@capawesome/capacitor-google-sign-in": 0.1.4
   "@capawesome/capver": 0.1.5
+  "@changesets/apply-release-plan": 8.1.1
+  "@changesets/assemble-release-plan": 7.0.0
   "@changesets/changelog-github": 1.0.1
   "@changesets/cli": 3.0.3
+  "@changesets/config": 4.0.1
+  "@changesets/read": 1.0.1
+  "@changesets/types": 7.0.0
   "@cloudflare/flagship": 0.7.0
   "@cloudflare/vite-plugin": 1.70.1
   "@fontsource-variable/fira-code": 5.3.0

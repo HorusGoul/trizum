@@ -67,12 +67,27 @@ catalogs:
     '@capawesome/capver':
       specifier: 0.1.5
       version: 0.1.5
+    '@changesets/apply-release-plan':
+      specifier: 8.1.1
+      version: 8.1.1
+    '@changesets/assemble-release-plan':
+      specifier: 7.0.0
+      version: 7.0.0
     '@changesets/changelog-github':
       specifier: 1.0.1
       version: 1.0.1
     '@changesets/cli':
       specifier: 3.0.3
       version: 3.0.3
+    '@changesets/config':
+      specifier: 4.0.1
+      version: 4.0.1
+    '@changesets/read':
+      specifier: 1.0.1
+      version: 1.0.1
+    '@changesets/types':
+      specifier: 7.0.0
+      version: 7.0.0
     '@cloudflare/flagship':
       specifier: 0.7.0
       version: 0.7.0
@@ -130,6 +145,9 @@ catalogs:
     '@logtape/sentry':
       specifier: 2.4.2
       version: 2.4.2
+    '@manypkg/get-packages':
+      specifier: 3.1.0
+      version: 3.1.0
     '@modelcontextprotocol/ext-apps':
       specifier: 2.0.4
       version: 2.0.4
@@ -487,9 +505,27 @@ importers:
         specifier: 'catalog:'
         version: 15.3.3
     devDependencies:
+      '@changesets/apply-release-plan':
+        specifier: 'catalog:'
+        version: 8.1.1
+      '@changesets/assemble-release-plan':
+        specifier: 'catalog:'
+        version: 7.0.0
       '@changesets/changelog-github':
         specifier: 'catalog:'
         version: 1.0.1
+      '@changesets/config':
+        specifier: 'catalog:'
+        version: 4.0.1
+      '@changesets/read':
+        specifier: 'catalog:'
+        version: 1.0.1
+      '@changesets/types':
+        specifier: 'catalog:'
+        version: 7.0.0
+      '@manypkg/get-packages':
+        specifier: 'catalog:'
+        version: 3.1.0
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.89.0

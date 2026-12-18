@@ -55,6 +55,11 @@ Play Store production track with `release_status` `completed`, submit iOS to
 App Store review and release automatically after approval, and
 attach the signed Android APK and AAB to the GitHub release.
 
+For a [selective release](../../../docs/selective-releases.md), the PWA and
+mobile versions move together. Store uploads from a release tag verify the
+mobile manifest and reject pending changesets that would bump mobile. Manual
+store uploads still require an empty changeset queue.
+
 The iOS release workflow uses `submit_for_review: true` and
 `automatic_release: true`. Repository metadata, including release and review
 notes, overwrites the corresponding App Store Connect fields.

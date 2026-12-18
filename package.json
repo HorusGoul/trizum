@@ -12,7 +12,7 @@
     "lingui:extract": "vp run --filter @trizum/pwa --filter @trizum/ui lingui:extract",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
-    "publish-packages": "vp exec changeset publish",
+    "publish-packages": "node tools/ci/release-git.mts check-tags && vp exec changeset publish",
     "test:e2e": "vp run --filter @trizum/pwa test:e2e",
     "update-version": "vp exec changeset version && cd packages/mobile && vp run version:update",
     "syncpack:fix": "vp exec syncpack fix && vp exec syncpack format",
@@ -32,7 +32,13 @@
     "syncpack": "catalog:"
   },
   "devDependencies": {
+    "@changesets/apply-release-plan": "catalog:",
+    "@changesets/assemble-release-plan": "catalog:",
     "@changesets/changelog-github": "catalog:",
+    "@changesets/config": "catalog:",
+    "@changesets/read": "catalog:",
+    "@changesets/types": "catalog:",
+    "@manypkg/get-packages": "catalog:",
     "@oxlint/plugins": "catalog:",
     "@trizum/validation-coordinator": "link:packages/validation-coordinator",
     "@types/node": "catalog:",

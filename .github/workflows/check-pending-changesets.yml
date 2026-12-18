@@ -7,30 +7,32 @@ jobs:
   check:
     name: Check Pending Changesets
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Ensure no pending changesets remain before release
-        shell: bash
+      - name: Require an empty queue for manual store uploads
+        if: github.event_name != 'release'
         run: |
-          CHANGESET_DIRECTORY=".changeset"
-
-          if [ ! -d "$CHANGESET_DIRECTORY" ]; then
-            echo "Changeset directory $CHANGESET_DIRECTORY was not found; continuing."
-            exit 0
-          fi
-
-          pending_changesets="$(
-            find "$CHANGESET_DIRECTORY" -maxdepth 1 -type f -name '*.md' ! -name 'README.md' | sort
-          )"
-
-          if [ -n "$pending_changesets" ]; then
-            echo "::error::Pending changesets were found in $CHANGESET_DIRECTORY. Merge the release PR before running this deploy workflow."
-            printf '%s\n' "$pending_changesets"
+          pending=$(find .changeset -maxdepth 1 -type f -name '*.md' ! -name README.md)
+          if [[ -n "$pending" ]]; then
+            echo "::error::Merge the release PR before running this deploy workflow."
+            printf '%s\n' "$pending"
             exit 1
           fi
 
-          echo "No pending changesets were found in $CHANGESET_DIRECTORY."
+      - uses: voidzero-dev/setup-vp@v1
+        if: github.event_name == 'release'
+        with:
+          node-version-file: ".node-version"
+          cache: true
+
+      - name: Verify the mobile tag and reject outstanding mobile bumps
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node tools/ci/selective-release.mts check-mobile "$RELEASE_TAG"
