@@ -40,9 +40,14 @@ Both PWA and MCP tags trigger PWA deployment if selected together.
    root after `vp install`, run `node tools/ci/selective-release.mts plan @trizum/server`.
 3. If every listed package is ready, run again with the **full selection** and
    the preview option unchecked. Additional packages always require explicit
-   selection. Only one selective PR may be open at a time.
+   selection. Only one selective PR may be open at a time. If the branch
+   push succeeds but PR creation fails, rerun from the same base. The workflow
+   reuses the branch only when its parent and generated tree match. If they
+   differ, inspect the branch and remove it only after confirming it is unused.
 4. Review the versions, release notes, removed changesets and any Android and
-   iOS version edits. Keep the combined PR out of the queue until it refreshes.
+   iOS version edits. Check that `.changeset/last-selective-release.txt` lists
+   exactly the proposed tags. Keep the combined PR out of the queue until it
+   refreshes and the selective release succeeds.
    If the generated diff needs edits or another affected changeset lands,
    close the selective PR, delete its branch and regenerate it from `main`.
    Use the usual CI, review and Mergify squash queue when ready.
@@ -58,7 +63,19 @@ combined PR for the remaining changesets.
 
 If publication fails partway through, rerun the failed **publish** job. It
 skips releases already published at that commit and can finish a tag created
-there. A conflicting tag, changed diff, newer version or pending bump for the
-same package stops publication. Investigate before retrying and never move a
-published tag. If deployment alone fails, rerun the failed job in **Release**
-for that tag.
+there. A newer deployment version on `main` blocks a missing release, including
+either PWA or MCP for web deployments. A completed web release does not block
+an unrelated server retry. A conflicting tag, changed diff or pending bump for
+the same package in the squash stops publication.
+
+Changesets would tag any untagged private version when the combined queue
+empties. Before combined publication or the next selective version PR, the
+workflow verifies that every tag in `.changeset/last-selective-release.txt`
+points at the commit that last changed that file. If this check fails, recover
+the selective release first, then rerun the blocked job. If a newer version
+makes deployment unsafe, inspect the original squash and deployment history
+before restoring any missing Git tag at that squash. Creating a tag alone
+does not publish a GitHub release. Never move a published tag or edit the list
+to bypass the check.
+
+If deployment alone fails, rerun the failed job in **Release** for that tag.

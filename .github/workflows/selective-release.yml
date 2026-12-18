@@ -73,13 +73,12 @@ jobs:
             packages/mobile/android/app/build.gradle packages/mobile/ios/App/App.xcodeproj/project.pbxproj
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "chore: version selected packages"
-          branch=$(node tools/ci/publish-selected.mts branch)
           if [[ "$(gh api repos/{owner}/{repo}/commits/main --jq .sha)" != "$GITHUB_SHA" ]]; then
             echo "main advanced during preparation. Run again from main."
             exit 1
           fi
           gh auth setup-git
-          git push origin "HEAD:refs/heads/$branch"
+          branch=$(node tools/ci/release-git.mts push)
           gh pr create --base main --head "$branch" --title "chore: release $PACKAGES" --body-file "$PR_BODY"
 
   publish:
@@ -106,4 +105,4 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
           GH_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: node tools/ci/publish-selected.mts publish
+        run: node tools/ci/publish-selected.mts

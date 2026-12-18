@@ -14,7 +14,13 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
-import { publications, publish, releaseBranch } from "./publish-selected.mts";
+import { publications, publish } from "./publish-selected.mts";
+import {
+  checkSelectiveTags,
+  pushSource,
+  recordSelectiveTags,
+  releaseBranch,
+} from "./release-git.mts";
 import { bumps, checkMobile, prepare, select, workspace } from "./selective-release.mts";
 
 function fixture(t: TestContext) {
@@ -101,6 +107,7 @@ void test("server-only patch preserves the client queue and publishes only the r
   assert.deepEqual(selection.extra, []);
   await prepare(repo, selection);
   assert.equal(JSON.parse(read("packages/server/package.json")).version, "2.0.5");
+  assert.equal(read(".changeset/last-selective-release.txt"), "@trizum/server@2.0.5\n");
   assert.deepEqual(git("diff", "--name-only").split("\n"), [
     ".changeset/server.md",
     "packages/server/CHANGELOG.md",
@@ -122,7 +129,11 @@ void test("server-only patch preserves the client queue and publishes only the r
   );
   commit();
   git("checkout", "-q", "--detach", sha);
-  await assert.rejects(publications(root, branch, sha), /stale/);
+  const stale = await publications(root, branch, sha);
+  await assert.rejects(
+    publish(stale, sha, new Map(), async () => null),
+    /stale/,
+  );
 });
 
 void test("one or more exact pending names only, leaving the final batch to the normal publisher", async (t) => {
@@ -158,19 +169,38 @@ void test("one or more exact pending names only, leaving the final batch to the 
   ]);
 });
 
-void test("an old MCP run cannot roll back a later PWA deployment", async (t) => {
+void test("only missing web releases can roll back a later PWA deployment", async (t) => {
   const { root, change, read, write, git, commit } = fixture(t);
   change("mcp", "mcp");
+  change("server", "server");
   commit();
   const repo = await workspace(root);
-  await prepare(repo, select("@trizum/mcp", repo));
+  await prepare(repo, select("@trizum/mcp,@trizum/server", repo));
   const sha = commit();
   const branch = releaseBranch(root);
   const pwa = "packages/pwa/package.json";
   write(pwa, read(pwa).replace("2.0.4", "2.0.5"));
   commit();
   git("checkout", "-q", "--detach", sha);
-  await assert.rejects(publications(root, branch, sha), /newer PWA or MCP/);
+  const batch = await publications(root, branch, sha);
+  const posts: Record<string, string | boolean>[] = [];
+  const tags = new Map<string, string>();
+  const mcp = "@trizum/mcp@2.0.5";
+
+  const api = async (path: string, data?: Record<string, string | boolean>) => {
+    if (data) posts.push(data);
+
+    return tags.has(mcp) && path.includes("mcp") ? { draft: false, prerelease: false } : null;
+  };
+
+  await assert.rejects(publish(batch, sha, tags, api), /stale deployment for @trizum\/mcp/);
+  assert.equal(posts.length, 0);
+  tags.set(mcp, sha);
+  await publish(batch, sha, tags, api);
+  assert.deepEqual(
+    posts.map((post) => post.ref ?? post.tag_name),
+    ["refs/tags/@trizum/server@2.0.5", "@trizum/server@2.0.5"],
+  );
 });
 
 void test("an implicit bump pulls in the triggering dependency and all its changesets", async (t) => {
@@ -253,7 +283,7 @@ void test("publication preflights every tag, skips published versions and resume
     publish(releases, sha, tags, async () => ({ draft: true, prerelease: false })),
     /Conflicting/,
   );
-  assert.deepEqual(posts, []);
+  assert.equal(posts.length, 0);
   tags.delete(releases[1].tag);
   await publish(releases, sha, tags, api);
   assert.deepEqual(posts, [
@@ -272,4 +302,75 @@ void test("publication preflights every tag, skips published versions and resume
   posts.length = 0;
   await publish(releases, sha, tags, api);
   assert.equal(posts.length, 1);
+});
+
+void test("the combined publisher cannot claim a missing selective tag at a later commit", async (t) => {
+  const { root, change, git, commit } = fixture(t);
+  change("server", "server");
+  commit();
+  checkSelectiveTags(root);
+  const repo = await workspace(root);
+  await prepare(repo, select("@trizum/server", repo));
+  const squash = commit();
+  const tag = "@trizum/server@2.0.5";
+
+  // Finish all remaining changesets with the actual combined version command.
+  execFileSync("vp", ["exec", "changeset", "version"], { cwd: root });
+  const combined = commit();
+  assert.equal((await workspace(root)).changesets.length, 0);
+  assert.throws(() => checkSelectiveTags(root), /server@2.0.5/);
+  assert.throws(() => recordSelectiveTags(root, ["@trizum/mcp@2.0.5"]), /server@2.0.5/);
+  git("tag", tag, combined);
+  assert.throws(() => checkSelectiveTags(root), /server@2.0.5/);
+  git("tag", "-d", tag);
+  git("tag", tag, squash);
+  checkSelectiveTags(root);
+  recordSelectiveTags(root, ["@trizum/mcp@2.0.5"]);
+});
+
+void test("retry PR creation only with the same generated tree and parent", (t) => {
+  const { root, git, commit, write } = fixture(t);
+  const base = commit();
+  write("version", "1.0.1");
+  const original = commit();
+  const branch = releaseBranch(root);
+  const remote = `refs/remotes/origin/${branch}`;
+  assert.equal(pushSource(root, branch), "HEAD");
+  git("update-ref", remote, original);
+
+  // Recreate the commit with different metadata, as on a new runner.
+  const retry = git(
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.com",
+    "commit-tree",
+    "HEAD^{tree}",
+    "-p",
+    base,
+    "-m",
+    "retry",
+  );
+
+  git("checkout", "-q", "--detach", retry);
+  assert.equal(releaseBranch(root), branch);
+  assert.equal(pushSource(root, branch), remote);
+  git("update-ref", remote, base);
+  assert.throws(() => pushSource(root, branch), /different base or tree/);
+
+  const wrongParent = git(
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.com",
+    "commit-tree",
+    "HEAD^{tree}",
+    "-p",
+    original,
+    "-m",
+    "changed base",
+  );
+
+  git("update-ref", remote, wrongParent);
+  assert.throws(() => pushSource(root, branch), /different base or tree/);
 });

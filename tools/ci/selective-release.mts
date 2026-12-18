@@ -9,6 +9,7 @@ import { readConfig } from "@changesets/config";
 import { readChangesets } from "@changesets/read";
 import type { ReleasePlan } from "@changesets/types";
 import { getPackages } from "@manypkg/get-packages";
+import { recordSelectiveTags } from "./release-git.mts";
 
 export async function workspace(root = process.cwd()) {
   if (existsSync(join(root, ".changeset/pre.json")))
@@ -120,6 +121,10 @@ export async function prepare(repo: Workspace, selection: ReturnType<typeof sele
 
   if (combined) throw new Error("Use the combined Version Packages PR.");
 
+  recordSelectiveTags(
+    repo.packages.rootDir,
+    bumps(plan).map(({ name, newVersion }) => `${name}@${newVersion}`),
+  );
   const touched = await applyReleasePlan(plan, repo.packages, repo.config);
 
   // CI autofixes would change the reviewed diff after we fingerprint it.
