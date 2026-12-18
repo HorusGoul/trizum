@@ -1,5 +1,20 @@
 # @trizum/mcp
 
+## 0.4.0
+
+### Minor Changes
+
+- [#712](https://github.com/HorusGoul/trizum/pull/712) [`a2bfe27`](https://github.com/HorusGoul/trizum/commit/a2bfe27d8d20770b2f100bda1f806493c39215e9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Distinguish debt settlements from cross-group debt transfers with `transferKind`
+
+  - Persists an optional `transferKind` discriminator (`"settlement"`, `"cross-group-out"`, or `"cross-group-in"`) on new transfer expenses across direct settlements, cross-group debt transfers, and Tricount `BALANCE` imports while keeping `isTransfer: true` intact.
+  - Preserves `isTransfer` and `transferKind` when editing transfer expenses so edited transfers stay excluded from party spending statistics.
+  - Exposes optional `transferKind` on the MCP `get_expense` response when recorded on an expense.
+
+### Patch Changes
+
+- Updated dependencies [[`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d), [`a6f2806`](https://github.com/HorusGoul/trizum/commit/a6f280644fb783f92c58b571414be6bce89c894d), [`891338f`](https://github.com/HorusGoul/trizum/commit/891338f9b3b4d3ba76bd9388aaf497a6458e8f61), [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b), [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981), [`cc77b39`](https://github.com/HorusGoul/trizum/commit/cc77b39b4c62a0ac274c92d6911ac9f09a821fe0), [`6722a9d`](https://github.com/HorusGoul/trizum/commit/6722a9ddbddd17ac09aee35c75a8fad94fb22b0d), [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2)]:
+  - @trizum/ui@0.5.0
+
 ## 0.3.2
 
 ### Patch Changes

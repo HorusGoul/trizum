@@ -1,5 +1,41 @@
 # @trizum/mobile
 
+## 1.18.0
+
+### Minor Changes
+
+- [#705](https://github.com/HorusGoul/trizum/pull/705) [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Edit every amount with the calculator
+
+  - Tapping or focusing an amount field always opens the calculator. The native keyboard and text selection no longer appear, and the calculator button inside each field is gone.
+  - The calculator now also edits the exchange rate, keeping every decimal, and the amounts on the expense template screen.
+  - The "Auto-open calculator" setting is removed from Settings and from the expense editor menu. Analytics drops `calculator_auto_open_enabled` and `calculator_auto_open_disabled`.
+  - The calculator sheet can be dragged while its amount field has focus.
+  - While its calculator is open, an amount keeps what you are entering when another device edits the same expense.
+
+- [#702](https://github.com/HorusGoul/trizum/pull/702) [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add a version-based forced update
+
+  - The app reads the `forceUpdateUpToVersion` cutoff and the Worker build version from `POST /api/flags`. Clients at or below that version must update when a newer version is available to them. An empty value turns forced updates off.
+  - Only the launch check can show the screen, so it never interrupts a form in progress. Later checks can only clear it.
+  - Android installs from outside Google Play are asked to download the newest version from wherever they got the app, with a link to GitHub. This applies only once that release has an APK attached. Play installs that cannot run the in-app flow, or have no Play services, open the Play listing. These updates also appear in the existing "Update available" button.
+  - iPhones whose iOS is too old for the newest version are asked to update iOS first, and are no longer offered an App Store update they can't install.
+  - Analytics adds `forced_update_shown` and `forced_update_requested`, which send only the app version and platform.
+
+- [#710](https://github.com/HorusGoul/trizum/pull/710) [`a823aa3`](https://github.com/HorusGoul/trizum/commit/a823aa3a96af1d3e07d5f2d22862f7abea2f5908) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add per-group 2026 Wrapped year-in-review story behind the `wrapped2026` feature flag
+
+  - Adds a year-isolated `/party/$partyId/wrapped/$year` story experience with a lazy-loaded 2026 risograph edition, live year-end split-flap countdown before January 1, and interactive 1080×1920 story card sharing.
+  - Adds native Android and iOS share/save-to-photos bridge plugins (`NativeMediaSharePlugin`) for exporting Wrapped story cards directly to the device gallery or share sheet.
+  - Adds privacy-safe analytics events for Wrapped card sharing and saving.
+
+### Patch Changes
+
+- [#706](https://github.com/HorusGoul/trizum/pull/706) [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Shift product copy, store listings, and app screens toward collaborative expense management
+
+  - Rewrote iOS App Store and Google Play listings (English and Spanish) and store screenshot copy to focus on trips, groups, couples, practical expense tools, and settling up instead of offline-first and real-time technical framing.
+  - Updated the About screen, Support FAQ, home cloud card, loading screen, AI invite handoff screen, PWA manifest description, and Spanish translations to match the customer-focused messaging.
+
+- Updated dependencies [[`0369266`](https://github.com/HorusGoul/trizum/commit/03692660d38ea3b21136261f4a562e3e84a3402d), [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d), [`410b65a`](https://github.com/HorusGoul/trizum/commit/410b65a2e784f4e0cbda017b397dd8418c4beb4a), [`6503960`](https://github.com/HorusGoul/trizum/commit/65039605ddc35da04e50acb62945987d7d080b10), [`05c8ecf`](https://github.com/HorusGoul/trizum/commit/05c8ecf8f3dc01d0fa6199aeb166ed29921b4d02), [`3a0a890`](https://github.com/HorusGoul/trizum/commit/3a0a8905b3fad46c30fdacbba2f051737ea4c849), [`f9e6ca2`](https://github.com/HorusGoul/trizum/commit/f9e6ca2600185a2ad2f3f9e65c94fc2d043eeabc), [`d811ed7`](https://github.com/HorusGoul/trizum/commit/d811ed798ed949bf1a50a2eddf144fa84a4d71d3), [`a6f2806`](https://github.com/HorusGoul/trizum/commit/a6f280644fb783f92c58b571414be6bce89c894d), [`a2bfe27`](https://github.com/HorusGoul/trizum/commit/a2bfe27d8d20770b2f100bda1f806493c39215e9), [`3219b6b`](https://github.com/HorusGoul/trizum/commit/3219b6bb120173f6226fab750544dbc88aaeed44), [`8fa2950`](https://github.com/HorusGoul/trizum/commit/8fa295054f6844034c36dd3572740bd8c1e66f84), [`a823aa3`](https://github.com/HorusGoul/trizum/commit/a823aa3a96af1d3e07d5f2d22862f7abea2f5908), [`891338f`](https://github.com/HorusGoul/trizum/commit/891338f9b3b4d3ba76bd9388aaf497a6458e8f61), [`b437116`](https://github.com/HorusGoul/trizum/commit/b4371166a526f7466601bd6b2ae9c70e5d4fed4a), [`1c231ef`](https://github.com/HorusGoul/trizum/commit/1c231efebed36bf43fedbb47f95502a45e3ff3b3), [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b), [`66b1f11`](https://github.com/HorusGoul/trizum/commit/66b1f118dd35a0102cf89be48aff16eb65bfe8c9), [`d36c22d`](https://github.com/HorusGoul/trizum/commit/d36c22dcb7e6d2be6687b1c98c23f8e3eaf881e4), [`753b4ce`](https://github.com/HorusGoul/trizum/commit/753b4cef9acca5e9935dbb82f9f3541f22cf54e1), [`7d149eb`](https://github.com/HorusGoul/trizum/commit/7d149eb2eb3ed304fbb2287a1e77d0c52d68e6cc), [`b0e9658`](https://github.com/HorusGoul/trizum/commit/b0e96589256d4d71b2d9ca5d3ea68ae22a503244), [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981), [`cc77b39`](https://github.com/HorusGoul/trizum/commit/cc77b39b4c62a0ac274c92d6911ac9f09a821fe0), [`6722a9d`](https://github.com/HorusGoul/trizum/commit/6722a9ddbddd17ac09aee35c75a8fad94fb22b0d), [`2dcce0c`](https://github.com/HorusGoul/trizum/commit/2dcce0cdae06218887b7f28548f4a7bb2565b522), [`81fca40`](https://github.com/HorusGoul/trizum/commit/81fca4012bd2a21e9a01195f498939a77d3f5d26), [`0be740c`](https://github.com/HorusGoul/trizum/commit/0be740cae179ce4f912437f66a31c91908c3e939), [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2), [`8d69976`](https://github.com/HorusGoul/trizum/commit/8d69976d23e3a124ee1ac2ca264203ead7bd5cb6)]:
+  - @trizum/pwa@1.18.0
+
 ## 1.17.1
 
 ### Patch Changes

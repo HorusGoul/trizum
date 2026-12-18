@@ -1,5 +1,45 @@
 # @trizum/ui
 
+## 0.5.0
+
+### Minor Changes
+
+- [#739](https://github.com/HorusGoul/trizum/pull/739) [`a6f2806`](https://github.com/HorusGoul/trizum/commit/a6f280644fb783f92c58b571414be6bce89c894d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Long-press an expense to edit, duplicate, or delete it. Deleting asks for confirmation. You can also duplicate a single-payer expense from its detail menu and review the copy with today's date before saving. Keyboard focus now stays visible around each expense in the list.
+
+  Expenses with multiple payers keep their original contributions because the list and details menus hide Edit and Duplicate for them.
+
+  On desktop, the expense menu button floats over the card on hover. The new `overlay` option for `ItemActions` keeps the full card width available for content.
+
+- [#717](https://github.com/HorusGoul/trizum/pull/717) [`09adc52`](https://github.com/HorusGoul/trizum/commit/09adc528e7ec6a07b420e55799dadf1040ebc51b) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Bottom sheets now resize smoothly as details appear and scroll when content overflows. Long expense timelines grow as you scroll, up to full height. Scroll back to the start to return to the compact view.
+
+- [#707](https://github.com/HorusGoul/trizum/pull/707) [`39515d1`](https://github.com/HorusGoul/trizum/commit/39515d1e81e78bfcaaf071450c0bbfed7db01981) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Create a party in one step and let invitees add themselves
+
+  - Redesigns `/new` into a single-step form. A large emoji tile and a big, frameless party name lead the screen, with one-tap starters (Trip, Dinner, Flatmates, Road trip, Event) below. A grouped card holds the currency, which opens a sheet with popular currencies and a searchable list of all of them, and an optional description that expands in place. A "Who's in?" card lists you, with your name and a "You" badge, and anyone you add now; you can also invite people later. Pressing Enter in your name moves on to the friends. Typing in the "Add friend" row adds that friend and opens a new row below, every friend's name stays editable, and pasting "Ana, Ben" adds one row per name. The field being edited scrolls clear of the "Next" button pinned at the bottom.
+  - Adds a review step: "Next" checks the form and opens a "Review party" sheet summarizing the emoji, name, description, currency, and everyone in the party, noting that the currency cannot be changed after creation while everything else can be updated later in party settings. "Create party" in the sheet creates it; closing the sheet goes back to editing.
+  - Requires your name when creating a party, because everyone in it sees that name on expenses and balances. It is filled in from your profile, and a blank profile name is saved from it for next time.
+  - Joins the creator to the new party automatically and opens it straight away, so creators no longer pass through "Who are you?".
+  - Redesigns `/party/$partyId/who`: pick your name from the participant list, or, under "Not on the list?", choose "Join as someone new" to enter your name in a sheet and join as a new participant without changing existing members.
+  - Lets a `ListBox` caller's `className` override its default styles, adds `disableScroll` on `ModalSheetContent` for self-scrolling lists, and makes the currency list scroll to the sheet's bottom edge with the safe-area padding inside the scroll area.
+  - Adds an optional `placeholder` prop to `AppTextField` and updates the `party_created` and `party_joined` analytics descriptions.
+
+- [#718](https://github.com/HorusGoul/trizum/pull/718) [`fb68de4`](https://github.com/HorusGoul/trizum/commit/fb68de4bb456e05dddede46d869c0c7c0214b3c2) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Add an `xs` pill button size to `@trizum/ui`, polish the "Viewing as" banner, participant badges, active-perspective balance row highlight, and identity-switch confirmation sheet, and ensure viewing-state updates propagate across kept-alive party screens.
+
+### Patch Changes
+
+- [#705](https://github.com/HorusGoul/trizum/pull/705) [`f43bcab`](https://github.com/HorusGoul/trizum/commit/f43bcab2cae4ba18802de539f6409c40436e8f6d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Edit every amount with the calculator
+
+  - Tapping or focusing an amount field always opens the calculator. The native keyboard and text selection no longer appear, and the calculator button inside each field is gone.
+  - The calculator now also edits the exchange rate, keeping every decimal, and the amounts on the expense template screen.
+  - The "Auto-open calculator" setting is removed from Settings and from the expense editor menu. Analytics drops `calculator_auto_open_enabled` and `calculator_auto_open_disabled`.
+  - The calculator sheet can be dragged while its amount field has focus.
+  - While its calculator is open, an amount keeps what you are entering when another device edits the same expense.
+
+- [#722](https://github.com/HorusGoul/trizum/pull/722) [`891338f`](https://github.com/HorusGoul/trizum/commit/891338f9b3b4d3ba76bd9388aaf497a6458e8f61) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep the balances list moving smoothly during pull-to-refresh and return it without waiting for the browser to become idle.
+
+- [#742](https://github.com/HorusGoul/trizum/pull/742) [`cc77b39`](https://github.com/HorusGoul/trizum/commit/cc77b39b4c62a0ac274c92d6911ac9f09a821fe0) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Expense and settings cards now return to full size when you go back after a quick click.
+
+- [#721](https://github.com/HorusGoul/trizum/pull/721) [`6722a9d`](https://github.com/HorusGoul/trizum/commit/6722a9ddbddd17ac09aee35c75a8fad94fb22b0d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Reduce layout work while resizing bottom sheets or dragging them past the screen edge.
+
 ## 0.4.0
 
 ### Minor Changes
