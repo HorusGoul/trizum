@@ -104,6 +104,24 @@ import spriteHref from "./generated/iconSprite.svg?url";
 required for components that render icons; it also sets React Aria's locale.
 Storybook uses the same generator and provider, independently of the PWA.
 
+### Sound effects
+
+Call `configureSounds({ volume: 30, muted: false })` from `@trizum/ui/sounds`
+to enable [Ruido](https://ruido.ana.sh/) for the page. The shared controls
+start silent until configured. Switches and checkboxes play a toggle cue,
+and `AnimatedTabs` plays a selection cue. Call `playSound("success")` from
+a user action after the operation succeeds. Keep the visual confirmation
+available when audio is muted or unsupported.
+
+`SoundEffectsControl` accepts a `value` and an `onChange` callback. It commits
+the change when the user finishes adjusting the slider or presses the speaker.
+The app applies and persists the new preferences. A muted value keeps the
+last audible volume (1–100) for the next unmute.
+
+| Audible                                         | Muted                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Sound effects at 30%](docs/sound-effects.png) | ![Sound effects at 0% with a crossed-out speaker](docs/sound-effects-muted.png) |
+
 ### Sheets and navigation
 
 `ModalSheet` registers open sheets through the optional

@@ -1,3 +1,4 @@
+import { SoundEffectsSetting } from "#src/components/SoundEffects.tsx";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { PaymentMethodsEditor } from "#src/components/PaymentMethodsEditor.tsx";
 import {
@@ -273,6 +274,8 @@ function SettingsFormFields({
           </div>
         )}
       </form.Field>
+
+      <SoundEffectsSetting />
 
       <PremiumSection />
 

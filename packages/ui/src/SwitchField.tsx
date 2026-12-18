@@ -1,3 +1,4 @@
+import { playSound } from "./sounds.js";
 import type { ReactNode } from "react";
 import {
   Switch as AriaSwitch,
@@ -11,7 +12,13 @@ interface SwitchFieldProps extends Omit<AriaSwitchProps, "children"> {
   description?: ReactNode;
 }
 
-export function SwitchField({ label, description, className, ...props }: SwitchFieldProps) {
+export function SwitchField({
+  label,
+  description,
+  className,
+  onChange,
+  ...props
+}: SwitchFieldProps) {
   return (
     <AriaSwitch
       className={composeRenderProps(className, (className) =>
@@ -21,6 +28,10 @@ export function SwitchField({ label, description, className, ...props }: SwitchF
           className,
         ),
       )}
+      onChange={(selected) => {
+        playSound("toggle");
+        onChange?.(selected);
+      }}
       {...props}
     >
       <div className="flex flex-col">

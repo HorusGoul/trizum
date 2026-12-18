@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { useState } from "react";
 import { CalculatorField } from "#src/components/CurrencyField.tsx";
@@ -166,6 +167,7 @@ function RouteComponent() {
     void expensePromise.then(
       (expense) => {
         trackEvent("settlement_recorded");
+        playSound("success");
 
         return navigate({
           to: "/party/$partyId/expense/$expenseId",

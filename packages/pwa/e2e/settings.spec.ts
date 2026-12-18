@@ -237,6 +237,34 @@ test.describe("Settings forms", () => {
     await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
+  test("sound effects remember mute and the last audible level without saving the form", async ({
+    harness,
+    page,
+  }) => {
+    await harness.goto("/settings");
+
+    const screen = activeScreen(page);
+    const volume = screen.getByRole("slider", { name: "Sound effects" });
+    const unmute = screen.getByRole("button", { name: "Unmute sound effects" });
+
+    await expect(volume).toHaveAttribute("aria-valuetext", "30%");
+    await volume.press("ArrowRight");
+    await expect(volume).toHaveAttribute("aria-valuetext", "31%");
+    await screen.getByRole("button", { name: "Mute sound effects", exact: true }).click();
+    await expect(volume).toHaveAttribute("aria-valuetext", "0%");
+    await expect(screen.getByRole("button", { name: "Save" })).toBeHidden();
+
+    await harness.goto("/settings");
+    await unmute.click();
+    await expect(volume).toHaveAttribute("aria-valuetext", "31%");
+
+    await volume.press("Home");
+    await expect(unmute).toBeVisible();
+    await volume.press("End");
+    await expect(volume).toHaveAttribute("aria-valuetext", "100%");
+    await expect(unmute).toBeHidden();
+  });
+
   test("returns from user settings after saving", async ({ harness, page }) => {
     const screen = activeScreen(page);
     const updatedUsername = "Saved Harness User";

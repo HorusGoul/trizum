@@ -1,3 +1,4 @@
+import { playSound } from "./sounds.js";
 import { Collection, Tab, TabList, TabPanel, Tabs, type Key } from "react-aria-components";
 import {
   LazyMotion,
@@ -132,6 +133,7 @@ export function AnimatedTabs({
       return;
     }
 
+    playSound("select");
     runSelectionChangeAction?.(tab);
   }
 

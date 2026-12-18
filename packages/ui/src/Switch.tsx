@@ -1,3 +1,4 @@
+import { playSound } from "./sounds.js";
 import {
   Switch as AriaSwitch,
   type SwitchProps as AriaSwitchProps,
@@ -29,7 +30,10 @@ const Switch = ({
           return changeAction(nextSelected);
         }
       : undefined,
-    onAction: onChange,
+    onAction: (selected) => {
+      playSound("toggle");
+      onChange?.(selected);
+    },
   });
 
   return (
