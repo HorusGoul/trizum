@@ -31,7 +31,11 @@ export function UpdateController({
   const didCheckForUpdateRef = useRef(false);
   const policyRequestRef = useRef(0);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [policy, setUpdatePolicy] = useState<UpdatePolicy | null>(null);
+
+  const [snapshot, setSnapshot] = useState<{
+    refreshFlags: typeof refreshFlags;
+    policy: UpdatePolicy | null;
+  }>({ refreshFlags, policy: null });
 
   // Without service workers there is nothing to wait for at launch.
   const [isLaunchWorkerSettled, setIsLaunchWorkerSettled] = useState(
@@ -84,10 +88,10 @@ export function UpdateController({
   // The latest request wins, so a slow launch response can't undo a newer verdict.
   const refreshUpdatePolicy = useEffectEvent(async () => {
     const request = ++policyRequestRef.current;
-    const nextPolicy = await loadUpdatePolicy(refreshFlags);
+    const policy = await loadUpdatePolicy(refreshFlags);
 
     if (request === policyRequestRef.current) {
-      setUpdatePolicy(nextPolicy);
+      setSnapshot({ refreshFlags, policy });
     }
   });
 
@@ -121,6 +125,7 @@ export function UpdateController({
   }
 
   const isUpdateAvailable = needRefresh || hasLaunchWaitingWorker;
+  const { policy } = snapshot;
 
   const isBlocked = useForcedUpdateSession({
     isUpdateRequiredNow: isUpdateRequired({
@@ -129,7 +134,9 @@ export function UpdateController({
       // A waiting worker from a rollback or a same-version redeploy is not a newer version.
       hasUpdate: isUpdateAvailable && isOlderAppVersion(appVersion, policy?.latestVersion ?? null),
     }),
-    isLaunchCheckSettled: policy !== null && isLaunchWorkerSettled,
+    // The worker can finish after an account switch but before the new flags arrive.
+    isLaunchCheckSettled:
+      isLaunchWorkerSettled && policy !== null && snapshot.refreshFlags === refreshFlags,
   });
 
   return (

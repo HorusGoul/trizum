@@ -6,6 +6,7 @@ import { I18nProvider } from "@lingui/react";
 import { StrictMode, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import * as pwa from "virtual:pwa-register/react";
 import { FeatureFlagsBoundary } from "./FeatureFlagsProvider.tsx";
 import {
   TrizumFeatureFlagsProvider,
@@ -21,6 +22,7 @@ import type {
 import { ForcedUpdateGate } from "./ForcedUpdateGate.tsx";
 import { PwaUIProvider } from "./PwaUIProvider.tsx";
 import type { UpdateAction } from "./UpdateContext.tsx";
+import { UpdateController } from "./UpdateController.tsx";
 import { UpdateControllerNative } from "./UpdateControllerNative.tsx";
 
 function flagResponse(cutoff: string): FeatureFlagsResponse {
@@ -38,9 +40,15 @@ let container: HTMLDivElement;
 let appStateListener: ((state: AppState) => void) | undefined;
 
 function createHarness({
+  platform = "android",
   flags = blockedFlags,
   updateAction = "install",
-}: { flags?: FeatureFlagsResponse | null; updateAction?: UpdateAction | null } = {}) {
+}: {
+  platform?: "web" | "android";
+  flags?: FeatureFlagsResponse | null;
+  updateAction?: UpdateAction | null;
+} = {}) {
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue(platform);
   const evaluate = vi.fn<EvaluateFeatureFlags>();
 
   if (flags) evaluate.mockResolvedValue(flags);
@@ -76,33 +84,41 @@ function createHarness({
     sessionPending?: boolean;
     userId?: string;
   } = {}) {
+    const gate = (
+      <ForcedUpdateGate track={track} appVersion={appVersion}>
+        <p>App content</p>
+      </ForcedUpdateGate>
+    );
+
     const tree = (
       <I18nProvider i18n={i18n}>
         <PwaUIProvider>
           <FeatureFlagsBoundary
             provider={provider}
-            platform="android"
+            platform={platform}
             appVersion={appVersion}
             sessionPending={sessionPending}
             userId={userId}
             listenForForeground={() => () => {}}
           >
-            <UpdateControllerNative
-              updates={updates}
-              appVersion={appVersion}
-              launchCheckWindowMs={launchCheckWindowMs}
-              subscribeToAppState={(listener) => {
-                appStateListener = listener;
+            {platform === "web" ? (
+              <UpdateController appVersion={appVersion}>{gate}</UpdateController>
+            ) : (
+              <UpdateControllerNative
+                updates={updates}
+                appVersion={appVersion}
+                launchCheckWindowMs={launchCheckWindowMs}
+                subscribeToAppState={(listener) => {
+                  appStateListener = listener;
 
-                const handle: PluginListenerHandle = { remove: () => Promise.resolve() };
+                  const handle: PluginListenerHandle = { remove: () => Promise.resolve() };
 
-                return Promise.resolve(handle);
-              }}
-            >
-              <ForcedUpdateGate track={track} appVersion={appVersion}>
-                <p>App content</p>
-              </ForcedUpdateGate>
-            </UpdateControllerNative>
+                  return Promise.resolve(handle);
+                }}
+              >
+                {gate}
+              </UpdateControllerNative>
+            )}
           </FeatureFlagsBoundary>
         </PwaUIProvider>
       </I18nProvider>
@@ -134,7 +150,6 @@ function updateButton() {
 }
 
 beforeEach(() => {
-  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("android");
   // SAFETY: React reads this optional test-only flag from the global object; production globals do not declare it.
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div");
@@ -146,10 +161,53 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe("forced update", () => {
+  it.each([
+    { alice: "1.15.0", bob: "", expected: "App content" },
+    { alice: "", bob: "1.15.0", expected: "Update required" },
+  ])(
+    "waits for Bob's cutoff ($bob) when a web update arrives after switching accounts",
+    async ({ alice, bob, expected }) => {
+      vi.stubGlobal("navigator", { serviceWorker: {} });
+
+      const register = vi.spyOn(pwa, "useRegisterSW").mockReturnValue({
+        needRefresh: [false, () => {}],
+        offlineReady: [false, () => {}],
+        updateServiceWorker: async () => {},
+      });
+
+      const pending = deferred<FeatureFlagsResponse>();
+      const { render, evaluate } = createHarness({ platform: "web" });
+
+      evaluate
+        .mockResolvedValueOnce({ ...flagResponse(alice), userId: "alice" })
+        .mockReturnValue(pending.promise);
+
+      await render({ userId: "alice" });
+      await render({ userId: "bob" });
+
+      // SAFETY: The launch check only reads these worker states and calls update().
+      const registration = {
+        active: {},
+        waiting: {},
+        installing: null,
+        async update() {
+          return this;
+        },
+      } as ServiceWorkerRegistration;
+
+      await act(async () => register.mock.calls[0]?.[0]?.onRegisteredSW?.("/sw.js", registration));
+      expect(container.textContent).toContain("App content");
+
+      await act(async () => pending.resolve({ ...flagResponse(bob), userId: "bob" }));
+      expect(container.textContent).toContain(expected);
+    },
+  );
+
   it("waits for the session and shares one launch request with the flags provider", async () => {
     const { render, evaluate } = createHarness();
     await render({ sessionPending: true });
