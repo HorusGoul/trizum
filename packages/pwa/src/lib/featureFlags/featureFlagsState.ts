@@ -4,11 +4,18 @@ import {
   type EvaluationDetails,
   type FlagValue,
 } from "@openfeature/web-sdk";
+import { createContext } from "react";
+import type { FeatureFlagsResponse } from "../api/featureFlagsContract.ts";
 import {
   parseFeatureFlagValue,
   type FeatureFlagDefinition,
   type FeatureFlagWireValue,
 } from "./registry.ts";
+
+export type RefreshFeatureFlags = () => Promise<FeatureFlagsResponse | void>;
+
+/** Joins the provider's live request. Null until the session is known. */
+export const RefreshFeatureFlagsContext = createContext<RefreshFeatureFlags | null>(null);
 
 /**
  * Checks what the OpenFeature client returned for a registry flag. Any provider

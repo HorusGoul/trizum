@@ -117,7 +117,11 @@ describe("TrizumApiClient", () => {
       expect(request.url).toBe("https://trizum.app/api/flags");
       expect(await request.json()).toEqual({ context: { platform: "ios", locale: "es" } });
 
-      return Response.json({ userId: "user-alice", flags: { newBalances: { value: true } } });
+      return Response.json({
+        userId: "user-alice",
+        latestVersion: "1.18.0",
+        flags: { newBalances: { value: true } },
+      });
     });
 
     const publicFetch = vi.fn<typeof globalThis.fetch>(async () =>
@@ -135,7 +139,11 @@ describe("TrizumApiClient", () => {
         { context: { platform: "ios", locale: "es" } },
         controller.signal,
       ),
-    ).resolves.toEqual({ userId: "user-alice", flags: { newBalances: { value: true } } });
+    ).resolves.toEqual({
+      userId: "user-alice",
+      latestVersion: "1.18.0",
+      flags: { newBalances: { value: true } },
+    });
     expect(fetch.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
 
     fetch.mockResolvedValueOnce(Response.json({ flags: {} }));
@@ -152,6 +160,7 @@ describe("TrizumApiClient", () => {
     fetch.mockResolvedValueOnce(
       Response.json({
         userId: null,
+        latestVersion: "soon",
         flags: {
           newBalances: { value: true, reason: "SPLIT" },
           checkoutCopy: { value: ["not", "a", "flag", "value"] },

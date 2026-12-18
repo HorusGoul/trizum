@@ -63,7 +63,7 @@ interface NativeAppUpdateOptions {
   nativeUpdateEnvironment?: NativeUpdateEnvironmentPlugin;
   /** The running app's version. */
   appVersion?: string;
-  /** The newest released version, from the app config endpoint, when known. */
+  /** The newest released version, from the flags response, when known. */
   latestVersion?: string | null;
   /** Read for the iOS version; see `isBelowMinimumIosVersion`. */
   userAgent?: string;

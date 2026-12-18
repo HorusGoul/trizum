@@ -2,7 +2,8 @@ import { HTTPException } from "hono/http-exception";
 import { describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 import { featureFlagsResponseSchema } from "../../src/lib/api/featureFlagsContract";
-import { defineFeatureFlags } from "../../src/lib/featureFlags/registry";
+import { clientFeatureFlags } from "../../src/lib/featureFlags/clientFlags";
+import { defineFeatureFlags, type FeatureFlagRegistry } from "../../src/lib/featureFlags/registry";
 import type { ApiEnv } from "../env";
 import { createFeatureFlagEvaluator } from "../featureFlags";
 import { buildFeatureFlagEvaluationContext, createFeatureFlagsRoute } from "./feature-flags";
@@ -105,6 +106,7 @@ function postFlags({
   body = { context: { platform: "web" } },
   rawBody = JSON.stringify(body),
   country,
+  registry = testFlags,
   env = {},
   headers = {},
   userId = null,
@@ -113,6 +115,7 @@ function postFlags({
   body?: unknown;
   rawBody?: string;
   country?: string;
+  registry?: FeatureFlagRegistry;
   env?: Partial<ApiEnv>;
   headers?: Record<string, string>;
   userId?: string | null;
@@ -130,15 +133,11 @@ function postFlags({
   }
 
   // SAFETY: The route reads only FLAGS from the environment; authentication is injected.
-  return createFeatureFlagsRoute({ authenticate, registry: testFlags }).fetch(
-    request,
-    env as ApiEnv,
-    {
-      waitUntil: vi.fn<ExecutionContext["waitUntil"]>(),
-      passThroughOnException: vi.fn<ExecutionContext["passThroughOnException"]>(),
-      props: {},
-    },
-  );
+  return createFeatureFlagsRoute({ authenticate, registry }).fetch(request, env as ApiEnv, {
+    waitUntil: vi.fn<ExecutionContext["waitUntil"]>(),
+    passThroughOnException: vi.fn<ExecutionContext["passThroughOnException"]>(),
+    props: {},
+  });
 }
 
 async function readFlags(response: Response) {
@@ -146,6 +145,25 @@ async function readFlags(response: Response) {
 }
 
 describe("feature flags Worker route", () => {
+  test("serves the update cutoff and Worker build version together", async () => {
+    const { binding, calls } = createFakeFlagship({ forceUpdateUpToVersion: { value: "1.15.0" } });
+
+    const response = await postFlags({
+      body: { context: { platform: "android", appVersion: "1.14.0" } },
+      env: { FLAGS: binding },
+      registry: clientFeatureFlags,
+    });
+
+    expect(await readFlags(response)).toMatchObject({
+      latestVersion: import.meta.env.VITE_APP_VERSION,
+      flags: { forceUpdateUpToVersion: { value: "1.15.0" } },
+    });
+    expect(calls).toContainEqual({
+      flagKey: "forceUpdateUpToVersion",
+      context: { authenticated: false, platform: "android", appVersion: "1.14.0" },
+    });
+  });
+
   test("evaluates every value type through OpenFeature and Flagship", async () => {
     const { binding } = createFakeFlagship(allFlagsOn);
     const response = await postFlags({ env: { FLAGS: binding } });
@@ -154,6 +172,7 @@ describe("feature flags Worker route", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await readFlags(response)).toEqual({
       userId: null,
+      latestVersion: import.meta.env.VITE_APP_VERSION,
       flags: {
         newBalances: { value: true, variant: "on", reason: "TARGETING_MATCH" },
         checkoutCopy: { value: "treatment", variant: "b", reason: "SPLIT" },
@@ -394,6 +413,7 @@ describe("feature flags Worker route", () => {
     expect(response.status).toBe(200);
     expect(await readFlags(response)).toEqual({
       userId: null,
+      latestVersion: import.meta.env.VITE_APP_VERSION,
       flags: {
         newBalances: { value: false, reason: "DEFAULT" },
         checkoutCopy: { value: "control", reason: "DEFAULT" },

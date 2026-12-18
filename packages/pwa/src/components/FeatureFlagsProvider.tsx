@@ -22,7 +22,11 @@ import {
 } from "react";
 import type { FeatureFlagPlatform } from "#src/lib/api/featureFlagsContract.ts";
 import { useAppSession } from "#src/lib/auth-client.ts";
-import { getFeatureFlagsSession } from "#src/lib/featureFlags/featureFlagsState.ts";
+import {
+  getFeatureFlagsSession,
+  RefreshFeatureFlagsContext,
+  type RefreshFeatureFlags,
+} from "#src/lib/featureFlags/featureFlagsState.ts";
 import {
   FEATURE_FLAGS_DOMAIN,
   featureFlagsAppContextSchema,
@@ -33,7 +37,7 @@ import { listenForAppState } from "#src/lib/nativeAppLifecycle.ts";
 import { trizumApiClient } from "#src/lib/trizumApiClient.ts";
 import { listenForWebForeground, type ListenForWebForeground } from "#src/lib/webForeground.ts";
 
-/** Returning to the app refreshes flags at most this often. */
+/** The provider can reuse recent flags. The update check always requests fresh ones. */
 const FOREGROUND_REFRESH_INTERVAL_MS = 5 * 60_000;
 
 let defaultProvider: TrizumFeatureFlagsProvider | undefined;
@@ -153,6 +157,7 @@ export function FeatureFlagsBoundary({
     context: FeatureFlagsAppContext;
     /** The client hooks read the domain through. */
     client: Client;
+    refresh: RefreshFeatureFlags | null;
   } | null>(null);
 
   const isApplied =
@@ -240,6 +245,10 @@ export function FeatureFlagsBoundary({
             domain,
             provider,
             context,
+            refresh:
+              provider instanceof TrizumFeatureFlagsProvider && !context.sessionPending
+                ? () => provider.refresh(OpenFeature.getContext(domain))
+                : null,
             client:
               current?.domain === domain
                 ? current.client
@@ -288,7 +297,9 @@ export function FeatureFlagsBoundary({
 
   return (
     <OpenFeatureProvider client={applied.client}>
-      {isApplied ? children : appliedChildren}
+      <RefreshFeatureFlagsContext value={applied.refresh}>
+        {isApplied ? children : appliedChildren}
+      </RefreshFeatureFlagsContext>
     </OpenFeatureProvider>
   );
 }

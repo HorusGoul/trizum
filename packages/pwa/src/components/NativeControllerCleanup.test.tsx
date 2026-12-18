@@ -14,7 +14,6 @@ import type {
   resumeNativeAppUpdate,
   performNativeAppUpdate,
 } from "#src/lib/nativeAppUpdate.ts";
-import type { LoadAppConfig } from "#src/lib/appConfig.ts";
 
 const addListener = vi.hoisted(() => vi.fn<() => Promise<PluginListenerHandle>>());
 
@@ -37,8 +36,6 @@ const updates = {
     .fn<typeof performNativeAppUpdate>()
     .mockResolvedValue({ status: "unavailable" }),
 };
-
-const loadConfig = vi.fn<LoadAppConfig>().mockResolvedValue(null);
 
 const createCoordinator = () => {
   const coordinator = {
@@ -77,11 +74,7 @@ function deferred<T>() {
 async function render(kind: "updates" | "advertising", strict = false) {
   const controller =
     kind === "updates" ? (
-      <UpdateControllerNative
-        updates={updates}
-        subscribeToAppState={subscribeToAppState}
-        loadConfig={loadConfig}
-      >
+      <UpdateControllerNative updates={updates} subscribeToAppState={subscribeToAppState}>
         {null}
       </UpdateControllerNative>
     ) : (

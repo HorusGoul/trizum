@@ -21,7 +21,8 @@
   raw requests to Worker routes.
 
 The first-party contract covers Party Boost, receipt extraction, Cloud Sync settings, Tricount
-imports, [feature flags](#feature-flags), and the public app config used for [forced updates](./cloudflare.md#forced-updates). Shared runtime schemas live in `src/lib/api`; route definitions live in
+imports, and [feature flags](#feature-flags). Shared runtime schemas live in
+`src/lib/api`. Route definitions live in
 `api/contracts`. Cloud Sync's cache helpers retain the v1 local storage format
 and signed-out read behavior while delegating HTTP to the client. Tricount keeps
 its existing preview/production host selection and plain-text missing-key error.
@@ -171,16 +172,18 @@ an output that isn't JSON, or that changes when parsed again (such as
 these rules throws when the registry is defined. Convert units where a value is
 read. The app validates each value it receives once. Object defaults and evaluated object
 values are deeply frozen, so copy one before changing it.
-`clientFeatureFlags` is the allowlist the app may read; flags only Worker code
-reads go in `serverFeatureFlags` in [`src/lib/featureFlags/serverFlags.ts`](../src/lib/featureFlags/serverFlags.ts)
-and never reach a client. Read a client flag with `useFeatureFlag(key)` or
+`POST /api/flags` returns only flags in `clientFeatureFlags`. Flags evaluated
+only by Worker routes belong in [`serverFeatureFlags`](../src/lib/featureFlags/serverFlags.ts).
+Read a client flag with `useFeatureFlag(key)` or
 `useFeatureFlagDetails(key)` from [`src/hooks/useFeatureFlag.ts`](../src/hooks/useFeatureFlag.ts);
 both are typed by the registry. Worker routes evaluate server flags with
 `createFeatureFlagEvaluator(env.FLAGS).evaluate(key, definition, context)`.
 Cloudflare setup is in [Feature flags (Flagship)](./cloudflare.md#feature-flags-flagship).
 
 `POST /api/flags` takes `{ context: { platform, appVersion?, locale?, targetingKey? } }`
-and returns `{ userId, flags }`. `userId` is the account the Worker verified from
+and returns `{ userId, latestVersion, flags }`. The [update check](./cloudflare.md#forced-updates)
+uses the Worker's build version in `latestVersion`. If it is missing or invalid,
+the other flags still apply. `userId` is the account the Worker verified from
 the session, or `null` when signed out. Every client flag has a `value` and an
 optional `variant` and `reason`; a failed evaluation returns the registry default
 with `reason: "ERROR"` and an OpenFeature `errorCode` (such as `FLAG_NOT_FOUND`,
@@ -241,8 +244,9 @@ but never stored. A response is applied only if its `userId`
 is exactly the account the app asked for (`null` when signed out), so an expired
 cookie or another tab's sign-in never writes into this account's snapshot.
 Refreshes run in the background with a ten-second timeout on launch, on session,
-language, or version changes, and on returning to the foreground at most every
-five minutes. A newer refresh cancels an older one, and `ConfigurationChanged` is
+language, or version changes, and on returning to the foreground. The update
+check requests fresh flags on every foreground and joins any matching request
+already in flight. A newer refresh cancels an older one, and `ConfigurationChanged` is
 emitted for each flag whose effective value (compared structurally), variant,
 reason, or error code changed. Until the session check has finished and found nobody signed in (while it is
 loading, failed, or skipped because the device is offline), with no remembered

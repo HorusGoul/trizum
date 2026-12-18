@@ -6,33 +6,36 @@ import {
 import { t } from "@lingui/core/macro";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { showUpdateResultFeedback } from "#src/lib/updateResultFeedback.ts";
-import { loadAppConfig, type AppConfig, type LoadAppConfig } from "#src/lib/appConfig.ts";
+import { RefreshFeatureFlagsContext } from "#src/lib/featureFlags/featureFlagsState.ts";
+import { loadUpdatePolicy, type UpdatePolicy } from "#src/lib/updatePolicy.ts";
 import { isOlderAppVersion, isUpdateRequired } from "#src/lib/appVersion.ts";
 import { useForcedUpdateSession } from "#src/lib/forcedUpdateSession.ts";
 import { listenForWebForeground, type ListenForWebForeground } from "#src/lib/webForeground.ts";
 import { type UpdateResult, UpdateContext } from "./UpdateContext";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
 const UPDATE_TOAST_ID = "update-toast";
 
 export function UpdateController({
   children,
-  loadConfig = loadAppConfig,
   subscribeToForeground = listenForWebForeground,
   appVersion = import.meta.env.VITE_APP_VERSION,
 }: {
   children: React.ReactNode;
-  loadConfig?: LoadAppConfig;
   subscribeToForeground?: ListenForWebForeground;
   appVersion?: string;
 }) {
+  const refreshFlags = use(RefreshFeatureFlagsContext);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const didCheckForUpdateRef = useRef(false);
-  const configRequestRef = useRef(0);
+  const policyRequestRef = useRef(0);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
-  const [isLaunchConfigSettled, setIsLaunchConfigSettled] = useState(false);
+
+  const [snapshot, setSnapshot] = useState<{
+    refreshFlags: typeof refreshFlags;
+    policy: UpdatePolicy | null;
+  }>({ refreshFlags, policy: null });
 
   // Without service workers there is nothing to wait for at launch.
   const [isLaunchWorkerSettled, setIsLaunchWorkerSettled] = useState(
@@ -83,24 +86,23 @@ export function UpdateController({
   });
 
   // The latest request wins, so a slow launch response can't undo a newer verdict.
-  const refreshAppConfig = useEffectEvent(async () => {
-    const request = ++configRequestRef.current;
-    const config = await loadConfig();
+  const refreshUpdatePolicy = useEffectEvent(async () => {
+    const request = ++policyRequestRef.current;
+    const policy = await loadUpdatePolicy(refreshFlags);
 
-    if (request === configRequestRef.current) {
-      setAppConfig(config);
-      setIsLaunchConfigSettled(true);
+    if (request === policyRequestRef.current) {
+      setSnapshot({ refreshFlags, policy });
     }
   });
 
   useEffect(() => {
-    void refreshAppConfig();
+    void refreshUpdatePolicy();
 
     return subscribeToForeground(() => {
       void checkServiceWorkerUpdate(registrationRef.current);
-      void refreshAppConfig();
+      void refreshUpdatePolicy();
     });
-  }, [subscribeToForeground]);
+  }, [subscribeToForeground, refreshFlags]);
 
   async function update(): Promise<UpdateResult> {
     setIsUpdating(true);
@@ -123,16 +125,18 @@ export function UpdateController({
   }
 
   const isUpdateAvailable = needRefresh || hasLaunchWaitingWorker;
+  const { policy } = snapshot;
 
   const isBlocked = useForcedUpdateSession({
     isUpdateRequiredNow: isUpdateRequired({
       appVersion,
-      forceUpdateUpToVersion: appConfig?.forceUpdateUpToVersion ?? null,
+      forceUpdateUpToVersion: policy?.forceUpdateUpToVersion ?? null,
       // A waiting worker from a rollback or a same-version redeploy is not a newer version.
-      hasUpdate:
-        isUpdateAvailable && isOlderAppVersion(appVersion, appConfig?.latestVersion ?? null),
+      hasUpdate: isUpdateAvailable && isOlderAppVersion(appVersion, policy?.latestVersion ?? null),
     }),
-    isLaunchCheckSettled: isLaunchConfigSettled && isLaunchWorkerSettled,
+    // The worker can finish after an account switch but before the new flags arrive.
+    isLaunchCheckSettled:
+      isLaunchWorkerSettled && policy !== null && snapshot.refreshFlags === refreshFlags,
   });
 
   return (

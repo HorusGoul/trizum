@@ -132,7 +132,7 @@ interface InFlightRequest {
   key: string;
   sequence: number;
   controller: AbortController;
-  promise: Promise<void>;
+  promise: Promise<FeatureFlagsResponse | void>;
   /** The request failed, so its snapshot is still the one from before it. */
   failed: boolean;
 }
@@ -303,13 +303,15 @@ export class TrizumFeatureFlagsProvider implements Provider {
    * Asks the Worker for the flags of `context`. A newer refresh cancels an older
    * one and an identical one joins it. With `maxAgeMs`, a snapshot fetched for
    * the same context that recently is kept. Failures keep the current snapshot.
+   * Only a fresh, accepted response is returned. Callers that need live values
+   * (such as the update check) must never act on an offline snapshot.
    * With `retryOnInFlightFailure`, an identical refresh that is still out and
    * then fails is retried once.
    */
   refresh(
     rawContext: EvaluationContext,
     { maxAgeMs = 0, retryOnInFlightFailure = false }: FeatureFlagsRefreshOptions = {},
-  ): Promise<void> {
+  ): Promise<FeatureFlagsResponse | void> {
     const context = featureFlagsAppContextSchema.parse(rawContext);
 
     this.#activeContext = context;
@@ -340,9 +342,9 @@ export class TrizumFeatureFlagsProvider implements Provider {
     if (pending?.key === key) {
       if (!retryOnInFlightFailure) return pending.promise;
 
-      return pending.promise.then(() => {
+      return pending.promise.then((response) => {
         // Only one retry: the first waiter's refresh bumps the sequence, so later ones skip.
-        if (!pending.failed || this.#sequence !== pending.sequence) return;
+        if (!pending.failed || this.#sequence !== pending.sequence) return response;
 
         return this.refresh(this.#activeContext ?? rawContext, { maxAgeMs });
       });
@@ -395,7 +397,8 @@ export class TrizumFeatureFlagsProvider implements Provider {
           at: this.#now(),
           anonymous: target.targeting.mode === "anonymous",
         });
-        this.#apply(target, response);
+
+        return this.#apply(target, response);
       })
       .catch((error) => {
         inFlight.failed = true;
@@ -516,6 +519,8 @@ export class TrizumFeatureFlagsProvider implements Provider {
       .map(([key]) => key);
 
     if (flagsChanged.length > 0) this.#emitChange(flagsChanged);
+
+    return { ...response, flags };
   }
 
   /**

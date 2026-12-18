@@ -22,6 +22,11 @@ import { defineFeatureFlags } from "./registry.ts";
  * ```
  */
 export const clientFeatureFlags = defineFeatureFlags({
+  forceUpdateUpToVersion: {
+    type: "string",
+    defaultValue: "",
+    description: "Require updates through this x.y.z version. Empty turns it off.",
+  },
   wrapped2026: {
     type: "boolean",
     defaultValue: false,
