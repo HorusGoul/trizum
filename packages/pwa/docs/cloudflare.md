@@ -24,20 +24,26 @@ Configure the [GitHub Actions secrets](#github-actions-secrets) before deploying
 
 ## Forced updates
 
-`FORCE_UPDATE_UP_TO_VERSION` in `wrangler.jsonc` `vars` keeps users close to
-the latest release. Set it to an `x.y.z` version and every web, iOS, and Android
-client at that version or older gets a full-screen screen it can't dismiss, but
-only when a newer version actually reaches that client. An empty or malformed
-value turns it off. The limit covers all platforms; PWA and mobile versions move
-together.
+Set `forceUpdateUpToVersion.variations.default` in
+[`flagshipStates.ts`](../src/lib/featureFlags/flagshipStates.ts) to an `x.y.z`
+version to require updates for web, iOS, and Android clients at that version or
+older. Set it back to `""` to turn forced updates off. Disabling the flag
+still serves its default variation. [Flag sync](#flag-state-from-code)
+applies changes on merge to `main` without a Worker deploy. Keep the registry
+fallback empty so a missing flag or a Flagship failure leaves the app usable.
+Malformed versions also turn forced updates off.
 
-`GET /api/app-config` returns the limit and `latestVersion`, the version the
-Worker was built from. The server never rejects old clients.
+The update check shares the app's `POST /api/flags` request. The Worker
+evaluates the cutoff with the same targeting attributes as other client
+flags and includes its own build version as `latestVersion` in the response.
+Only a fresh response for the current session can block the app. A cached
+cutoff never does. Clients show the screen only when a newer version actually
+reaches them. The server never rejects old clients.
 
 Only the launch check can raise the screen, so it doesn't interrupt a session
 that is under way. Anything typed in the few seconds before the launch check
-finishes is lost when the screen comes up. The launch check is the first config fetch plus the first
-store check (native), or the first config fetch plus the first service worker
+finishes is lost when the screen comes up. The launch check waits for the
+session and first flag refresh plus the first store check (native) or service worker
 update check, including a new worker that is still installing (web). If it
 hasn't finished within eight seconds, the app stays usable for the rest of that
 session, whatever was known by then. On the web the screen also needs
@@ -56,10 +62,9 @@ The screen depends on how the client updates:
   update iOS first. The device version comes from the WebView user agent; if
   it can't be read, they get the normal Update screen.
 
-To change the limit, edit the value and deploy the Worker. Only raise it to a
-version already live in the stores, with its APK attached to the GitHub
-release, or affected users have nothing to install. Set it back to `""` to turn
-it off. A dashboard edit of the variable is overwritten by the next deploy.
+Before raising the limit, make sure a newer release is live in the stores
+and its APK is attached to the GitHub release. The next flag sync overwrites
+manual changes in the Flagship dashboard.
 
 ## AI invite browser fallback
 

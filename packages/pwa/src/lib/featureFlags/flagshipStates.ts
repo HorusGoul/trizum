@@ -57,6 +57,7 @@ export const featureFlagRegistries = {
  * ```
  */
 export const flagshipFlagStates = defineFlagshipFlagStates(featureFlagRegistries, {
+  forceUpdateUpToVersion: { variations: { default: "" } },
   wrapped2026: {
     default_variation: "off",
     rules: [

@@ -1,6 +1,5 @@
 import type { CurrencyCode } from "./money";
 import type { ExchangeRatesRoute } from "../../api/routes/exchange-rates";
-import type { AppConfigRoute } from "../../api/routes/app-config";
 import type { FeatureFlagsRoute } from "../../api/routes/feature-flags";
 import {
   featureFlagsRequestSchema,
@@ -8,7 +7,6 @@ import {
   type FeatureFlagsRequest,
   type FeatureFlagsResponse,
 } from "./api/featureFlagsContract";
-import { appConfigSchema, type AppConfig } from "./api/appConfigContract";
 import {
   exchangeRatesSchema,
   exchangeRatesQuerySchema,
@@ -61,7 +59,6 @@ interface TrizumApiClientOptions {
 }
 
 export interface TrizumApiClient {
-  appConfig: { get: () => Promise<AppConfig> };
   exchangeRates: { get: (base: CurrencyCode) => Promise<ExchangeRates> };
   featureFlags: {
     evaluate: (request: FeatureFlagsRequest, signal?: AbortSignal) => Promise<FeatureFlagsResponse>;
@@ -146,20 +143,6 @@ export function createTrizumApiClient(options: TrizumApiClientOptions): TrizumAp
   }
 
   return {
-    appConfig: {
-      async get() {
-        const transport = hc<AppConfigRoute>(
-          new URL("/api/app-config/", options.baseUrl()).toString(),
-          { fetch: options.publicFetch ?? options.fetch },
-        );
-
-        const response = await transport.index.$get();
-
-        if (!response.ok) throw new Error("App config is unavailable");
-
-        return appConfigSchema.parse(await response.json());
-      },
-    },
     exchangeRates: {
       async get(base) {
         const query = exchangeRatesQuerySchema.parse({ base });

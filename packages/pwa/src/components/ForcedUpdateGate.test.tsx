@@ -6,7 +6,12 @@ import { I18nProvider } from "@lingui/react";
 import { StrictMode, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import type { AppConfig, LoadAppConfig } from "#src/lib/appConfig.ts";
+import { FeatureFlagsBoundary } from "./FeatureFlagsProvider.tsx";
+import {
+  TrizumFeatureFlagsProvider,
+  type EvaluateFeatureFlags,
+} from "#src/lib/featureFlags/trizumFeatureFlagsProvider.ts";
+import type { FeatureFlagsResponse } from "#src/lib/api/featureFlagsContract.ts";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import type {
   getNativeAppUpdateState,
@@ -18,17 +23,31 @@ import { PwaUIProvider } from "./PwaUIProvider.tsx";
 import type { UpdateAction } from "./UpdateContext.tsx";
 import { UpdateControllerNative } from "./UpdateControllerNative.tsx";
 
-const blockedConfig: AppConfig = { forceUpdateUpToVersion: "1.15.0", latestVersion: "1.18.0" };
+function flagResponse(cutoff: string): FeatureFlagsResponse {
+  return {
+    userId: null,
+    flags: { forceUpdateUpToVersion: { value: cutoff } },
+    latestVersion: "1.18.0",
+  };
+}
+
+const blockedFlags = flagResponse("1.15.0");
 
 let root: Root;
 let container: HTMLDivElement;
 let appStateListener: ((state: AppState) => void) | undefined;
 
 function createHarness({
-  config = blockedConfig,
+  flags = blockedFlags,
   updateAction = "install",
-}: { config?: AppConfig | null; updateAction?: UpdateAction | null } = {}) {
-  const loadConfig = vi.fn<LoadAppConfig>().mockResolvedValue(config);
+}: { flags?: FeatureFlagsResponse | null; updateAction?: UpdateAction | null } = {}) {
+  const evaluate = vi.fn<EvaluateFeatureFlags>();
+
+  if (flags) evaluate.mockResolvedValue(flags);
+  else evaluate.mockRejectedValue(new Error("offline"));
+
+  const provider = new TrizumFeatureFlagsProvider({ evaluate, storage: null });
+  const i18n = initializeI18n("en");
 
   const updates = {
     getNativeAppUpdateState: vi
@@ -48,27 +67,43 @@ function createHarness({
     appVersion = "1.15.0",
     strict = false,
     launchCheckWindowMs,
-  }: { appVersion?: string; strict?: boolean; launchCheckWindowMs?: number } = {}) {
+    sessionPending = false,
+    userId,
+  }: {
+    appVersion?: string;
+    strict?: boolean;
+    launchCheckWindowMs?: number;
+    sessionPending?: boolean;
+    userId?: string;
+  } = {}) {
     const tree = (
-      <I18nProvider i18n={initializeI18n("en")}>
+      <I18nProvider i18n={i18n}>
         <PwaUIProvider>
-          <UpdateControllerNative
-            updates={updates}
-            loadConfig={loadConfig}
+          <FeatureFlagsBoundary
+            provider={provider}
+            platform="android"
             appVersion={appVersion}
-            launchCheckWindowMs={launchCheckWindowMs}
-            subscribeToAppState={(listener) => {
-              appStateListener = listener;
-
-              const handle: PluginListenerHandle = { remove: () => Promise.resolve() };
-
-              return Promise.resolve(handle);
-            }}
+            sessionPending={sessionPending}
+            userId={userId}
+            listenForForeground={() => () => {}}
           >
-            <ForcedUpdateGate track={track} appVersion={appVersion}>
-              <p>App content</p>
-            </ForcedUpdateGate>
-          </UpdateControllerNative>
+            <UpdateControllerNative
+              updates={updates}
+              appVersion={appVersion}
+              launchCheckWindowMs={launchCheckWindowMs}
+              subscribeToAppState={(listener) => {
+                appStateListener = listener;
+
+                const handle: PluginListenerHandle = { remove: () => Promise.resolve() };
+
+                return Promise.resolve(handle);
+              }}
+            >
+              <ForcedUpdateGate track={track} appVersion={appVersion}>
+                <p>App content</p>
+              </ForcedUpdateGate>
+            </UpdateControllerNative>
+          </FeatureFlagsBoundary>
         </PwaUIProvider>
       </I18nProvider>
     );
@@ -76,7 +111,7 @@ function createHarness({
     await act(async () => root.render(strict ? <StrictMode>{tree}</StrictMode> : tree));
   }
 
-  return { loadConfig, updates, track, render };
+  return { evaluate, updates, track, render };
 }
 
 async function foreground() {
@@ -115,6 +150,36 @@ afterEach(async () => {
 });
 
 describe("forced update", () => {
+  it("waits for the session and shares one launch request with the flags provider", async () => {
+    const { render, evaluate } = createHarness();
+    await render({ sessionPending: true });
+    expect(evaluate).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("App content");
+
+    await render();
+    expect(evaluate).toHaveBeenCalledOnce();
+    expect(evaluate.mock.calls[0]?.[0].context).toMatchObject({
+      appVersion: "1.15.0",
+      platform: "android",
+    });
+    expect(container.textContent).toContain("Update required");
+  });
+
+  it("ignores an earlier account's cutoff when the session switches mid-launch", async () => {
+    const { render, evaluate } = createHarness();
+    const first = deferred<FeatureFlagsResponse>();
+    evaluate.mockReturnValueOnce(first.promise);
+    await render({ userId: "alice" });
+
+    evaluate.mockResolvedValue({ ...blockedFlags, userId: "bob" });
+    await render({ userId: "bob" });
+    expect(container.textContent).toContain("Update required");
+    await act(async () => first.resolve({ ...flagResponse(""), userId: "alice" }));
+
+    expect(evaluate).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain("Update required");
+  });
+
   it("takes over the app when the version is at the limit and an update is available", async () => {
     const { render, track, updates } = createHarness();
     await render({ strict: true });
@@ -138,35 +203,53 @@ describe("forced update", () => {
   it.each<{
     name: string;
     appVersion: string;
-    config: AppConfig | null;
+    flags: FeatureFlagsResponse | null;
     updateAction: UpdateAction | null;
   }>([
     {
       name: "newer than the limit",
       appVersion: "1.15.1",
-      config: blockedConfig,
+      flags: blockedFlags,
       updateAction: "install",
     },
     {
       name: "without a newer version",
       appVersion: "1.0.0",
-      config: blockedConfig,
+      flags: blockedFlags,
       updateAction: null,
     },
     {
-      name: "when the config can't be loaded",
+      name: "when flags cannot be loaded",
       appVersion: "1.0.0",
-      config: null,
+      flags: null,
+      updateAction: "install",
+    },
+    {
+      name: "when flags belong to a different account",
+      appVersion: "1.0.0",
+      flags: { ...blockedFlags, userId: "another-user" },
+      updateAction: "install",
+    },
+    {
+      name: "when the Worker has no cutoff flag",
+      appVersion: "1.0.0",
+      flags: { userId: null, flags: {} },
+      updateAction: "install",
+    },
+    {
+      name: "with a malformed cutoff",
+      appVersion: "1.0.0",
+      flags: flagResponse("1.15.0-beta.1"),
       updateAction: "install",
     },
     {
       name: "when the limit is off",
       appVersion: "1.0.0",
-      config: { forceUpdateUpToVersion: null, latestVersion: "1.18.0" },
+      flags: flagResponse(""),
       updateAction: "install",
     },
-  ])("leaves the app usable $name", async ({ appVersion, config, updateAction }) => {
-    const { render, track } = createHarness({ config, updateAction });
+  ])("leaves the app usable $name", async ({ appVersion, flags, updateAction }) => {
+    const { render, track } = createHarness({ flags, updateAction });
     await render({ appVersion });
 
     expect(container.textContent).toContain("App content");
@@ -175,29 +258,29 @@ describe("forced update", () => {
   });
 
   it("lets a foreground check clear the screen, which then stays cleared", async () => {
-    const { render, loadConfig } = createHarness();
+    const { render, evaluate } = createHarness();
     await render();
     expect(container.textContent).toContain("Update required");
 
-    loadConfig.mockResolvedValue({ forceUpdateUpToVersion: "1.14.0", latestVersion: "1.18.0" });
+    evaluate.mockResolvedValue(flagResponse("1.14.0"));
     await foreground();
     expect(container.textContent).toContain("App content");
 
-    loadConfig.mockResolvedValue(blockedConfig);
+    evaluate.mockResolvedValue(blockedFlags);
     await foreground();
     expect(container.textContent).toContain("App content");
     expect(container.querySelector("h1")).toBeNull();
   });
 
   it("never raises the screen after launch", async () => {
-    const { render, loadConfig, updates, track } = createHarness({
-      config: { forceUpdateUpToVersion: null, latestVersion: "1.18.0" },
+    const { render, evaluate, updates, track } = createHarness({
+      flags: flagResponse(""),
     });
 
     await render();
     expect(container.textContent).toContain("App content");
 
-    loadConfig.mockResolvedValue(blockedConfig);
+    evaluate.mockResolvedValue(blockedFlags);
     await foreground();
 
     // The foreground check still refreshes the ordinary update state.
@@ -206,14 +289,14 @@ describe("forced update", () => {
     expect(track).not.toHaveBeenCalled();
   });
 
-  it("releases the screen as soon as a cleared policy loads, before the store answers", async () => {
-    const { render, loadConfig, updates } = createHarness();
+  it("ignores the last good cutoff when refresh fails, even before the store answers", async () => {
+    const { render, evaluate, updates } = createHarness();
     await render();
     expect(container.textContent).toContain("Update required");
 
     const storeCheck = deferred<{ updateAction: UpdateAction | null }>();
     updates.getNativeAppUpdateState.mockReturnValue(storeCheck.promise);
-    loadConfig.mockResolvedValue(null);
+    evaluate.mockRejectedValue(new Error("offline"));
     await foreground();
 
     expect(container.textContent).toContain("App content");

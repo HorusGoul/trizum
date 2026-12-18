@@ -5,65 +5,67 @@ import {
   resumeNativeAppUpdate,
 } from "#src/lib/nativeAppUpdate.ts";
 import { listenForAppState, type ListenForAppState } from "#src/lib/nativeAppLifecycle.ts";
-import { loadAppConfig, type AppConfig, type LoadAppConfig } from "#src/lib/appConfig.ts";
+import { RefreshFeatureFlagsContext } from "#src/lib/featureFlags/featureFlagsState.ts";
+import { loadUpdatePolicy, type UpdatePolicy } from "#src/lib/updatePolicy.ts";
 import { isUpdateRequired } from "#src/lib/appVersion.ts";
 import { useForcedUpdateSession } from "#src/lib/forcedUpdateSession.ts";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 const nativeUpdates = { getNativeAppUpdateState, performNativeAppUpdate, resumeNativeAppUpdate };
 
 type NativeUpdates = typeof nativeUpdates;
 
 interface NativeUpdateSnapshot {
-  appConfig: AppConfig | null;
+  policy: UpdatePolicy | null;
   updateAction: UpdateAction | null;
+  /** A fresh flag check and the store check that follows it have both settled. */
+  isLaunchCheckSettled: boolean;
 }
 
 export function UpdateControllerNative({
   children,
   updates = nativeUpdates,
   subscribeToAppState = listenForAppState,
-  loadConfig = loadAppConfig,
   appVersion = import.meta.env.VITE_APP_VERSION,
   launchCheckWindowMs,
 }: {
   children: React.ReactNode;
   updates?: NativeUpdates;
   subscribeToAppState?: ListenForAppState;
-  loadConfig?: LoadAppConfig;
   appVersion?: string;
   launchCheckWindowMs?: number;
 }) {
+  const refreshFlags = use(RefreshFeatureFlagsContext);
+
   const [snapshot, setSnapshot] = useState<NativeUpdateSnapshot>({
-    appConfig: null,
+    policy: null,
     updateAction: null,
+    isLaunchCheckSettled: false,
   });
 
-  // The launch check ends when one config fetch and the store check after it
-  // have both settled.
-  const [isLaunchCheckSettled, setIsLaunchCheckSettled] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
-  const refreshRequestRef = useRef(0);
+  const refreshRequestRef = useRef<Promise<UpdatePolicy | null> | null>(null);
 
   // The latest request wins, so a slow launch check can't undo a newer verdict.
   async function refresh() {
-    const request = ++refreshRequestRef.current;
-    const appConfig = await loadConfig();
+    const request = loadUpdatePolicy(refreshFlags);
+    refreshRequestRef.current = request;
+
+    const policy = await request;
 
     if (request !== refreshRequestRef.current) return;
 
     // Apply the policy before the store answers: a cleared or unreachable
     // limit releases the screen even if the store check is slow or hangs.
-    setSnapshot((current) => ({ ...current, appConfig }));
+    setSnapshot((current) => ({ ...current, policy }));
 
     const { updateAction } = await updates.getNativeAppUpdateState({
       appVersion,
-      latestVersion: appConfig?.latestVersion ?? null,
+      latestVersion: policy?.latestVersion ?? null,
     });
 
     if (request === refreshRequestRef.current) {
-      setSnapshot({ appConfig, updateAction });
-      setIsLaunchCheckSettled(true);
+      setSnapshot({ policy, updateAction, isLaunchCheckSettled: policy !== null });
     }
   }
 
@@ -75,10 +77,16 @@ export function UpdateControllerNative({
     }
   }
 
-  const onLaunchOrForeground = useEffectEvent(() => {
-    void refresh();
-    void resume();
-  });
+  const refreshUpdates = useEffectEvent(refresh);
+  const resumeUpdate = useEffectEvent(resume);
+
+  useEffect(() => {
+    void refreshUpdates();
+
+    return () => {
+      refreshRequestRef.current = null;
+    };
+  }, [refreshFlags]);
 
   function update() {
     setIsUpdating(true);
@@ -86,7 +94,7 @@ export function UpdateControllerNative({
     return updates
       .performNativeAppUpdate({
         appVersion,
-        latestVersion: snapshot.appConfig?.latestVersion ?? null,
+        latestVersion: snapshot.policy?.latestVersion ?? null,
       })
       .then((result) => {
         // Not awaited: a store check that hangs must not keep the button busy.
@@ -101,11 +109,12 @@ export function UpdateControllerNative({
 
   // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup awaits and removes the promised Capacitor listener; follow-up: https://github.com/HorusGoul/trizum/issues/508
   useEffect(() => {
-    onLaunchOrForeground();
+    void resumeUpdate();
 
     const listener = subscribeToAppState(({ isActive }) => {
       if (isActive) {
-        onLaunchOrForeground();
+        void refreshUpdates();
+        void resumeUpdate();
       }
     });
 
@@ -117,10 +126,10 @@ export function UpdateControllerNative({
   const isBlocked = useForcedUpdateSession({
     isUpdateRequiredNow: isUpdateRequired({
       appVersion,
-      forceUpdateUpToVersion: snapshot.appConfig?.forceUpdateUpToVersion ?? null,
+      forceUpdateUpToVersion: snapshot.policy?.forceUpdateUpToVersion ?? null,
       hasUpdate: snapshot.updateAction !== null,
     }),
-    isLaunchCheckSettled,
+    isLaunchCheckSettled: snapshot.isLaunchCheckSettled,
     windowMs: launchCheckWindowMs,
   });
 

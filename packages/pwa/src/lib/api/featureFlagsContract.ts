@@ -61,6 +61,8 @@ export const featureFlagsResponseSchema = z.object({
    * asked for, such as after an expired cookie or a switch in another tab.
    */
   userId: z.string().min(1).nullable(),
+  /** The serving Worker's build version. Older Workers may omit it. */
+  latestVersion: z.string().refine(isAppVersion).optional(),
   /** One entry per client flag; the Worker never includes keys outside the client allowlist. */
   flags: z.record(z.string(), featureFlagEvaluationSchema),
 });
@@ -71,8 +73,11 @@ export const featureFlagsResponseSchema = z.object({
  * siblings still apply.
  */
 export const lenientFeatureFlagsResponseSchema = featureFlagsResponseSchema
-  .extend({ flags: z.record(z.string(), z.unknown()) })
-  .transform(({ userId, flags }): FeatureFlagsResponse => {
+  .extend({
+    latestVersion: featureFlagsResponseSchema.shape.latestVersion.catch(undefined),
+    flags: z.record(z.string(), z.unknown()),
+  })
+  .transform(({ flags, ...metadata }): FeatureFlagsResponse => {
     const evaluations: FeatureFlagsResponse["flags"] = {};
 
     for (const [key, entry] of Object.entries(flags)) {
@@ -81,7 +86,7 @@ export const lenientFeatureFlagsResponseSchema = featureFlagsResponseSchema
       if (parsed.success) evaluations[key] = parsed.data;
     }
 
-    return { userId, flags: evaluations };
+    return { ...metadata, flags: evaluations };
   });
 
 export const featureFlagsErrorResponseSchema = z.object({ error: z.string() });

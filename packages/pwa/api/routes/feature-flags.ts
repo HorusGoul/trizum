@@ -208,7 +208,11 @@ export function createFeatureFlagsRoute({
       };
     }
 
-    const response: FeatureFlagsResponse = { userId, flags };
+    const response: FeatureFlagsResponse = {
+      userId,
+      latestVersion: import.meta.env.VITE_APP_VERSION,
+      flags,
+    };
 
     return c.json(response, 200);
   });

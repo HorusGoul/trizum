@@ -18,7 +18,7 @@ export const evaluateFeatureFlagsRoute = createRoute({
   responses: {
     200: {
       description:
-        "Every client feature flag evaluated for the signed-in account, or for the anonymous device when signed out. Each flag falls back to its default, with an OpenFeature error code, when its evaluation fails.",
+        "The Worker build version and every client feature flag evaluated for the signed-in account, or for the anonymous device when signed out. Each flag falls back to its default, with an OpenFeature error code, when its evaluation fails.",
       content: { "application/json": { schema: featureFlagsResponseSchema } },
     },
     400: {

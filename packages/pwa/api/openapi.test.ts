@@ -60,10 +60,6 @@ describe("trizum OpenAPI contract", () => {
 
     expect(document.paths?.["/api/exchange-rates"]?.get?.operationId).toBe("getExchangeRates");
 
-    const appConfig = document.paths?.["/api/app-config"];
-    expect(appConfig?.get?.operationId).toBe("getAppConfig");
-    expect(Object.keys(appConfig?.get?.responses ?? {})).toEqual(["200"]);
-
     const featureFlags = document.paths?.["/api/flags"];
     expect(featureFlags?.post?.operationId).toBe("evaluateFeatureFlags");
     expect(featureFlags?.post?.requestBody?.required).toBe(true);

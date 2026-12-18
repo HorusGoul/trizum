@@ -425,11 +425,11 @@ if (!rootElement.innerHTML) {
   root.render(
     <I18nProvider i18n={i18n}>
       <PwaUIProvider modalSheetNavigation={sheetNavigation}>
-        <UpdateControllerComponent>
-          <RepoContext value={repo}>
-            <MediaGalleryController>
-              <PremiumProvider>
-                <FeatureFlagsProvider>
+        <FeatureFlagsProvider>
+          <UpdateControllerComponent>
+            <RepoContext value={repo}>
+              <MediaGalleryController>
+                <PremiumProvider>
                   <InnerWrap>
                     {/* Inside InnerWrap so analytics stays bound while the app is replaced. */}
                     <ForcedUpdateGate>
@@ -442,12 +442,12 @@ if (!rootElement.innerHTML) {
                       </StackAppShell>
                     </ForcedUpdateGate>
                   </InnerWrap>
-                </FeatureFlagsProvider>
-              </PremiumProvider>
-              <Toaster />
-            </MediaGalleryController>
-          </RepoContext>
-        </UpdateControllerComponent>
+                </PremiumProvider>
+                <Toaster />
+              </MediaGalleryController>
+            </RepoContext>
+          </UpdateControllerComponent>
+        </FeatureFlagsProvider>
       </PwaUIProvider>
     </I18nProvider>,
   );
