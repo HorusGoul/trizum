@@ -1,6 +1,6 @@
 {
   "name": "@trizum/stack-motion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Animates a @trizum/router stack: push and pop transitions, the back gesture, and the edge swipe that starts it.",
   "keywords": [],
