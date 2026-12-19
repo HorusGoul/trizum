@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
@@ -76,6 +77,7 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
     try {
       await navigator.clipboard.writeText(shareUrl);
       trackEvent("party_link_copied");
+      playSound("tap");
       setConfirmation("copy");
     } catch {
       prompt(t`Failed to copy party link to clipboard, please copy it manually`, shareUrl);

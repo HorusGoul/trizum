@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { SoundEffectsSetting } from "#src/components/SoundEffects.tsx";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { PaymentMethodsEditor } from "#src/components/PaymentMethodsEditor.tsx";
@@ -80,6 +81,7 @@ export function Settings() {
     });
     trackEvent("settings_saved");
     form.reset(values);
+    playSound("success");
     toast.success(t`Settings saved`);
     void navigate({ to: "..", replace: true });
   }

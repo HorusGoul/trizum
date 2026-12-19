@@ -1583,6 +1583,7 @@ function CalculatorKeypad({
   return (
     <div className="grid grid-cols-4 gap-1.5">
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label={t`Clear all`}
@@ -1592,6 +1593,7 @@ function CalculatorKeypad({
         AC
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label={t`Open parenthesis`}
@@ -1601,6 +1603,7 @@ function CalculatorKeypad({
         (
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label={t`Close parenthesis`}
@@ -1610,6 +1613,7 @@ function CalculatorKeypad({
         )
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="neutral-strong"
         aria-label={t`Divide`}
@@ -1621,6 +1625,7 @@ function CalculatorKeypad({
 
       {["7", "8", "9"].map((digit) => (
         <TileButton
+          sound="type"
           size="lg"
           key={digit}
           color="neutral"
@@ -1632,6 +1637,7 @@ function CalculatorKeypad({
         </TileButton>
       ))}
       <TileButton
+        sound="type"
         size="lg"
         color="neutral-strong"
         aria-label={t`Multiply`}
@@ -1643,6 +1649,7 @@ function CalculatorKeypad({
 
       {["4", "5", "6"].map((digit) => (
         <TileButton
+          sound="type"
           size="lg"
           key={digit}
           color="neutral"
@@ -1654,6 +1661,7 @@ function CalculatorKeypad({
         </TileButton>
       ))}
       <TileButton
+        sound="type"
         size="lg"
         color="neutral-strong"
         aria-label={t`Subtract`}
@@ -1665,6 +1673,7 @@ function CalculatorKeypad({
 
       {["1", "2", "3"].map((digit) => (
         <TileButton
+          sound="type"
           size="lg"
           key={digit}
           color="neutral"
@@ -1676,6 +1685,7 @@ function CalculatorKeypad({
         </TileButton>
       ))}
       <TileButton
+        sound="type"
         size="lg"
         color="neutral-strong"
         aria-label={t`Add`}
@@ -1686,6 +1696,7 @@ function CalculatorKeypad({
       </TileButton>
 
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label="0"
@@ -1695,6 +1706,7 @@ function CalculatorKeypad({
         0
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label={t`Decimal point`}
@@ -1704,6 +1716,7 @@ function CalculatorKeypad({
         .
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="neutral"
         aria-label={t`Backspace`}
@@ -1713,6 +1726,7 @@ function CalculatorKeypad({
         <Icon icon="lucide.delete" className="size-5" />
       </TileButton>
       <TileButton
+        sound="type"
         size="lg"
         color="accent"
         aria-label={t`Calculate result`}

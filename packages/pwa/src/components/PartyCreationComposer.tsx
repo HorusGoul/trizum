@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@trizum/ui/Button";
 import {
@@ -173,7 +174,7 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
     // Once the party is stored, the sheet only retries opening it.
     if (submission.completed) {
-      setReviewOpen(true);
+      openReview();
 
       return;
     }
@@ -207,6 +208,11 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
     if (focusInvalidFriend(rows)) return;
 
+    openReview();
+  }
+
+  function openReview() {
+    playSound("open");
     setReviewOpen(true);
   }
 
@@ -234,8 +240,8 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
     try {
       await submitThenNavigate(submission, {
-        submit: () =>
-          createPartyAndJoin({
+        submit: async () => {
+          const result = await createPartyAndJoin({
             repo,
             partyListHandle,
             pendingCreationRef,
@@ -247,7 +253,12 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
               creatorName,
               otherParticipants: submittedFriends,
             },
-          }),
+          });
+
+          playSound("success");
+
+          return result;
+        },
         navigate: onCreated,
       });
       // The form stays pending while the app moves into the new party.

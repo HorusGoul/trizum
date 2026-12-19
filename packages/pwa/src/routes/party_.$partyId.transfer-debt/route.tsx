@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -391,6 +392,7 @@ function useTransferDebtRouteView() {
       });
 
       trackEvent("debt_transferred");
+      playSound("success");
       dispatch({ type: "submitSucceeded" });
       scheduleSuccessRedirect(originExpense.id);
     } catch {
@@ -506,6 +508,7 @@ function useTransferDebtRouteView() {
                         isRecommended={priorityDestinationParticipantIds.has(participant.id)}
                         participant={participant}
                         onPress={() => {
+                          playSound("select");
                           dispatch({
                             type: "destinationParticipantSelected",
                             participantId: participant.id,
@@ -548,6 +551,7 @@ function useTransferDebtRouteView() {
                           key={option.id}
                           option={option}
                           onPress={() => {
+                            playSound("select");
                             dispatch({
                               type: "destinationPartySelected",
                               partyId: option.id,

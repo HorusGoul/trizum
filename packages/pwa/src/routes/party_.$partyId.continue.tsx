@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { createFileRoute, redirect, useNavigate } from "@trizum/router";
@@ -165,6 +166,7 @@ function AiInvite() {
             try {
               await navigator.clipboard.writeText(inviteUrl);
               trackEvent("party_link_copied");
+              playSound("tap");
               toast.success(t`Party link copied to clipboard!`);
             } catch {
               setCopyFailed(true);

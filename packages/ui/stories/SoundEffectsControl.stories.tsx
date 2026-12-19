@@ -30,6 +30,12 @@ function SoundEffectsExample() {
     <div className="flex flex-col gap-6">
       <SoundEffectsControl value={value} onChange={onChange} />
       <SwitchField label="Toggle example" />
+      <Button color="neutral" sound="tap">
+        Preview tap
+      </Button>
+      <Button color="neutral" sound="type">
+        Preview calculator key
+      </Button>
       <Button color="neutral" onPress={() => playSound("success")}>
         Preview success
       </Button>

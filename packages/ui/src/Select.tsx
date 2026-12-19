@@ -13,6 +13,7 @@ import {
   Text,
 } from "react-aria-components";
 
+import { playSound } from "./sounds.js";
 import { cn } from "./utils.js";
 import { fieldSurface } from "./fields/Field.styles.js";
 
@@ -115,10 +116,15 @@ function AppSelect<T extends object>({
   children,
   className,
   items,
+  onSelectionChange,
   ...props
 }: AppSelectProps<T>) {
   return (
     <Select
+      onSelectionChange={(key) => {
+        if (key !== null) playSound("select");
+        onSelectionChange?.(key);
+      }}
       className={composeRenderProps(className, (className) =>
         cn("group flex flex-col gap-2", className),
       )}

@@ -15,11 +15,13 @@ export function configureSounds({ volume, muted }: SoundPreferences) {
   setVolume(enabled ? volume / 100 : 0);
 }
 
-export function playSound(cue: "toggle" | "select" | "success") {
+export type PressSound = "tap" | "select" | "open" | "type";
+
+export function playSound(cue: PressSound | "toggle" | "success") {
   if (!enabled) return;
 
   try {
-    play(cue, { emphasis: "subtle" });
+    play(cue, { emphasis: "subtle", volume: cue === "type" ? 0.25 : 1 });
   } catch {
     // An unavailable audio device must never interrupt the action it confirms.
   }

@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { Button } from "@trizum/ui/Button";
 import { RowLink } from "@trizum/ui/RowLink";
@@ -99,6 +100,7 @@ function PartyById() {
     if (value === balancesSortedBy) return;
     setBalancesSortedBy(value);
     trackEvent("balances_sort_changed");
+    playSound("select");
   }
 
   async function refreshBalances() {
@@ -350,6 +352,7 @@ function PartyById() {
               <MenuItem
                 onAction={() => {
                   dismissPartyEntryToast();
+                  playSound("open");
                   setIsShareSheetOpen(true);
                 }}
               >

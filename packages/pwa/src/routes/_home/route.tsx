@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -280,6 +281,7 @@ function togglePartyPinned(
   const currentlyPinned = isPartyPinned(partyList, partyId);
   setPartyPinned(partyId, !currentlyPinned);
   trackEvent(currentlyPinned ? "party_unpinned" : "party_pinned");
+  playSound("toggle");
   toast.success(currentlyPinned ? t`Party unpinned` : t`Party pinned`);
 }
 
@@ -289,5 +291,6 @@ function archiveParty(
 ) {
   setPartyArchived(partyId, true);
   trackEvent("party_archived");
+  playSound("toggle");
   toast.success(t`Party archived`);
 }

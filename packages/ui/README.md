@@ -108,9 +108,15 @@ Storybook uses the same generator and provider, independently of the PWA.
 
 Call `configureSounds({ volume: 30, muted: false })` from `@trizum/ui/sounds`
 to enable [Ruido](https://ruido.ana.sh/) for the page. The shared controls
-start silent until configured. Switches and checkboxes play a toggle cue,
-and `AnimatedTabs` plays a selection cue. Call `playSound("success")` from
-a user action after the operation succeeds. Keep the visual confirmation
+start silent until configured. Switches and checkboxes play a toggle cue.
+`AppSelect` plays a selection cue when the choice changes. Tab navigation,
+Back, and ordinary buttons stay quiet.
+
+Use `sound="tap"` on a `Button`, `IconButton` or `TileButton` for immediate
+feedback on a deliberate press. Use `select` for choices, `open` for a sheet,
+and `type` for quieter keypad presses. Give each action one cue. For saves
+and copies, leave the button silent and call `playSound("success")` or
+`playSound("tap")` only after the operation succeeds. Keep visual feedback
 available when audio is muted or unsupported.
 
 `SoundEffectsControl` accepts a `value` and an `onChange` callback. It commits

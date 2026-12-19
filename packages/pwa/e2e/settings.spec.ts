@@ -237,6 +237,60 @@ test.describe("Settings forms", () => {
     await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
+  test("party tabs stay silent and a successful save plays one cue", async ({ harness, page }) => {
+    // Count attempts even on browsers with no audio output device. A failed
+    // constructor keeps the next cue observable instead of reusing a context.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "AudioContext", {
+        value: class {
+          constructor() {
+            performance.mark("sound-attempt");
+            throw new Error("Audio unavailable");
+          }
+        },
+      });
+    });
+
+    const attempts = () =>
+      page.evaluate(() => performance.getEntriesByName("sound-attempt").length);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}`);
+    const screen = activeScreen(page);
+
+    for (const name of ["Balances", "Expenses"]) {
+      const tab = screen.getByRole("tab", { name });
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+    }
+
+    expect(await attempts()).toBe(0);
+
+    await screen.getByRole("button", { name: "Menu" }).click();
+    await activeMenu(page).getByRole("menuitem", { name: "Settings" }).click();
+    await screen
+      .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
+      .click();
+    const name = screen.getByLabel("Name", { exact: true });
+    await name.fill("");
+    await name.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
+    await expect(screen.getByText("Title is required")).toBeVisible();
+    expect(await attempts()).toBe(0);
+
+    await name.fill("Long weekend");
+    await screen.getByRole("button", { name: "Save" }).click();
+    await expectSaveAndNavigationComplete(page, {
+      expectedPath: `/party/${partyId}/settings`,
+      toastText: "Party details saved!",
+      heading: "Party Settings",
+    });
+    expect(await attempts()).toBe(1);
+  });
+
   test("sound effects remember mute and the last audible level without saving the form", async ({
     harness,
     page,
