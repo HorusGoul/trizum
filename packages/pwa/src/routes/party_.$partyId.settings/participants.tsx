@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -87,6 +88,7 @@ function PartyParticipantSettings() {
 
       baselineRef.current = Object.values(participants);
       form.reset({ participants: baselineRef.current, friends: [createEmptyFriendRow()] });
+      playSound("success");
       toast.success(t`Participants saved!`);
       returnToSettings();
     },

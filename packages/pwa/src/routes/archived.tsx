@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -45,6 +46,7 @@ function ArchivedParties() {
                 onAction: () => {
                   setPartyArchived(partyId, false);
                   trackEvent("party_restored");
+                  playSound("toggle");
                   toast.success(t`Party restored to home`);
                 },
               },

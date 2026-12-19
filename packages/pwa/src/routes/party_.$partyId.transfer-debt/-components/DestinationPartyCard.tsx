@@ -19,7 +19,7 @@ export function DestinationPartyCard({
   const hasSupportingCopy = hasDescription || participantPreview !== null;
 
   return (
-    <CardButton className="block p-5" onPress={onPress}>
+    <CardButton sound="select" className="block p-5" onPress={onPress}>
       <div className={cn("flex gap-4", hasSupportingCopy ? "items-start" : "items-center")}>
         <PartySymbolBadge party={option.entry.party} className="mt-1 h-12 w-12 text-xl" />
 

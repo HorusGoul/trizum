@@ -784,6 +784,7 @@ function ParticipantItem({
                   aria-label={t({ message: `Decrease shares for ${participantName}` })}
                   className="h-7 w-7"
                   iconClassName="size-3.5"
+                  sound={participantShare.value > 0 ? "tap" : false}
                   onPress={onDecrementSharesPress}
                   color="neutral"
                 />
@@ -820,6 +821,7 @@ function ParticipantItem({
                   aria-label={t({ message: `Increase shares for ${participantName}` })}
                   className="h-7 w-7"
                   iconClassName="size-3.5"
+                  sound={participantShare.value < 99 ? "tap" : false}
                   onPress={onIncrementSharesPress}
                   color="neutral"
                 />
@@ -829,6 +831,7 @@ function ParticipantItem({
                 <IconButton
                   color="neutral"
                   icon="lucide.split"
+                  sound="select"
                   aria-label={t`Switch to fractional split`}
                   onPress={() => {
                     onShareTypeChange("divide");

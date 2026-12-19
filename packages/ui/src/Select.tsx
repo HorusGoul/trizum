@@ -13,6 +13,7 @@ import {
   Text,
 } from "react-aria-components";
 
+import { playSound } from "./sounds.js";
 import { cn } from "./utils.js";
 import { fieldSurface } from "./fields/Field.styles.js";
 
@@ -21,7 +22,25 @@ import { ListBoxCollection, ListBoxHeader, ListBoxItem, ListBoxSection } from ".
 import { Popover } from "./Popover.js";
 import { Icon } from "./Icon.js";
 
-const Select = AriaSelect;
+function Select<T, M extends "single" | "multiple" = "single">({
+  onOpenChange,
+  onChange,
+  ...props
+}: React.ComponentProps<typeof AriaSelect<T, M>>) {
+  return (
+    <AriaSelect<T, M>
+      {...props}
+      onOpenChange={(open) => {
+        if (open) playSound("press");
+        onOpenChange?.(open);
+      }}
+      onChange={(value) => {
+        if (value !== null) playSound("select");
+        onChange?.(value);
+      }}
+    />
+  );
+}
 
 const SelectItem = ListBoxItem;
 

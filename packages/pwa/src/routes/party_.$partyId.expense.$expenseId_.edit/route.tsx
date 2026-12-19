@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { canEditExpense } from "#src/lib/expenseEditor.ts";
 import { resolveExpenseChunkId } from "#src/lib/expenseChunk.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
@@ -245,6 +246,7 @@ function useExpense() {
   async function onUpdateExpense(expense: Expense, draftContributorIds: string[]) {
     const result = await updateExpense(expense, draftContributorIds);
     trackEvent("expense_updated");
+    playSound("success");
 
     return result;
   }

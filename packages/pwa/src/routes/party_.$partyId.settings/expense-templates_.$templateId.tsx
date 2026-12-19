@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { CalculatorValidationContext } from "#src/components/CalculatorValidationContext.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -217,6 +218,7 @@ function ExpenseTemplateEditor() {
 
       trackEvent(isNew ? "expense_template_created" : "expense_template_updated");
       form.reset(value);
+      playSound("success");
       toast.success(isNew ? t`Expense template created` : t`Expense template saved`);
       returnToTemplates();
     },

@@ -4,9 +4,7 @@ import { pillClassName, type ButtonColorScheme } from "./Button.styles.js";
 import { cn, type ClassName } from "./utils.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { usePressed } from "./usePressed.js";
-import { useActionProp, type AsyncAction } from "./useActionProp.js";
-
-type IconButtonPressArgs = Parameters<NonNullable<ButtonProps["onPress"]>>;
+import { useButtonPress, type ButtonPressProps } from "./useButtonPress.js";
 
 export function IconButton({
   className,
@@ -16,17 +14,20 @@ export function IconButton({
   isPending,
   onPress,
   pressAction,
+  sound,
   ...props
-}: Omit<ButtonProps, "children"> & {
-  ref?: Ref<HTMLButtonElement>;
-  icon: IconProps["icon"];
-  iconClassName?: ClassName;
-  color?: ButtonColorScheme;
-  pressAction?: AsyncAction<IconButtonPressArgs>;
-}) {
-  const [isActionPending, onPressWithAction] = useActionProp<IconButtonPressArgs>({
-    action: pressAction,
-    onAction: onPress,
+}: Omit<ButtonProps, "children"> &
+  ButtonPressProps & {
+    ref?: Ref<HTMLButtonElement>;
+    icon: IconProps["icon"];
+    iconClassName?: ClassName;
+    color?: ButtonColorScheme;
+  }) {
+  const [isActionPending, onPressWithAction] = useButtonPress({
+    onPress,
+    pressAction,
+    sound,
+    type: props.type,
   });
 
   const isButtonPending = isPending || isActionPending;

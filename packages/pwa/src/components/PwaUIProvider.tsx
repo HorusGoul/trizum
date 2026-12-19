@@ -1,3 +1,4 @@
+import { SoundEffectsProvider } from "./SoundEffects.tsx";
 import { useLingui } from "@lingui/react";
 import type { ReactNode } from "react";
 import { UIProvider } from "@trizum/ui/UIProvider";
@@ -20,7 +21,7 @@ export function PwaUIProvider({
       spriteHref={spriteHref}
       modalSheetNavigation={modalSheetNavigation}
     >
-      {children}
+      <SoundEffectsProvider>{children}</SoundEffectsProvider>
     </UIProvider>
   );
 }

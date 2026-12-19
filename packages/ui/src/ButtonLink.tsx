@@ -5,6 +5,7 @@ import {
   type ButtonColorScheme,
   type ButtonSize,
 } from "./Button.styles.js";
+import { withPressSound } from "./useButtonPress.js";
 import { usePressed } from "./usePressed.js";
 import { cn } from "./utils.js";
 
@@ -13,11 +14,13 @@ export function ButtonLink({
   className,
   color = "transparent",
   size = "md",
+  onPress,
   ...props
 }: LinkProps & {
   color?: ButtonColorScheme;
   size?: ButtonSize;
 }) {
+  const handlePress = withPressSound(onPress, "navigate");
   const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   return (
@@ -32,6 +35,7 @@ export function ButtonLink({
         ),
       )}
       {...props}
+      onPress={handlePress}
       onPressChange={onPressChange}
     />
   );

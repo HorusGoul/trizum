@@ -7,6 +7,9 @@ settings:
 
 catalogs:
   default:
+    '@anaarsonist/ruido':
+      specifier: 0.1.0
+      version: 0.1.0
     '@automerge/automerge':
       specifier: 3.5.0
       version: 3.5.0
@@ -1535,6 +1538,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@anaarsonist/ruido':
+        specifier: 'catalog:'
+        version: 0.1.0(react@19.3.1)
       '@fontsource-variable/fira-code':
         specifier: 'catalog:'
         version: 5.3.0
@@ -1688,6 +1694,17 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@anaarsonist/ruido@0.1.0':
+    resolution: {integrity: sha512-9b3N2JksSKnSdfgqp7lT1OaDrxqXy6OKUMHD7mdnegLF+6mitNWP2G3E/lCCd4ZZDL9D09/bA2XFhtcj20nSCg==}
+    peerDependencies:
+      react: '>=18'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
 
   '@apideck/better-ajv-errors@0.3.6':
     resolution: {integrity: sha512-P+ZygBLZtkp0qqOAJJVX4oX/sFo5JR3eBWwwuqHHhK0GIgQOKWrAfiAaWX0aArHkRWHMuggFEgAZNxVPwPZYaA==}
@@ -11430,6 +11447,10 @@ snapshots:
 
   '@adobe/css-tools@4.5.0': {}
 
+  '@anaarsonist/ruido@0.1.0(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+
   '@apideck/better-ajv-errors@0.3.6(ajv@8.17.1)':
     dependencies:
       ajv: 8.17.1
@@ -15375,6 +15396,7 @@ snapshots:
       - babel-plugin-macros
       - supports-color
       - tailwindcss
+      - vue
 
   '@trizum/pwa@file:packages/pwa(2561e71e0098af4d26a18475ceb9ed9f)':
     dependencies:
@@ -15553,6 +15575,7 @@ snapshots:
 
   '@trizum/ui@file:packages/ui(@lingui/core@6.10.1(@babel/core@8.0.9)(babel-plugin-macros@3.1.0))(@lingui/react@6.10.1(@babel/core@8.0.9)(babel-plugin-macros@3.1.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)':
     dependencies:
+      '@anaarsonist/ruido': 0.1.0(react@19.3.1)
       '@fontsource-variable/fira-code': 5.3.0
       '@fontsource-variable/inter': 5.3.0
       '@internationalized/date': 3.12.4
@@ -15578,6 +15601,7 @@ snapshots:
       tailwindcss-react-aria-components: 2.2.0(tailwindcss@4.3.3)
     transitivePeerDependencies:
       - '@types/react'
+      - vue
 
   '@tsconfig/node10@1.0.11': {}
 

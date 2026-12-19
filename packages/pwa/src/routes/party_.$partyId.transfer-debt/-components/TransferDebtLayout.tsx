@@ -20,6 +20,7 @@ export function TransferDebtLayout({
           onBackPress ? (
             <IconButton
               icon="lucide.arrow-left"
+              sound="back"
               aria-label={t`Go Back`}
               className="shrink-0"
               onPress={onBackPress}

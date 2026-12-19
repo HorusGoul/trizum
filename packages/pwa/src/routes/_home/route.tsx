@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -9,9 +10,8 @@ import { PartyListCard, type PartyListCardAction } from "#src/components/PartyLi
 import { getOrderedPartySections, isPartyPinned } from "#src/lib/partyListOrdering.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuTrigger } from "@trizum/ui/Menu";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
@@ -280,6 +280,7 @@ function togglePartyPinned(
   const currentlyPinned = isPartyPinned(partyList, partyId);
   setPartyPinned(partyId, !currentlyPinned);
   trackEvent(currentlyPinned ? "party_unpinned" : "party_pinned");
+  playSound("toggle");
   toast.success(currentlyPinned ? t`Party unpinned` : t`Party pinned`);
 }
 
@@ -289,5 +290,6 @@ function archiveParty(
 ) {
   setPartyArchived(partyId, true);
   trackEvent("party_archived");
+  playSound("toggle");
   toast.success(t`Party archived`);
 }

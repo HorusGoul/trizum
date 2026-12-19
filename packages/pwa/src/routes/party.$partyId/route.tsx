@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { Button } from "@trizum/ui/Button";
 import { RowLink } from "@trizum/ui/RowLink";
@@ -10,10 +11,9 @@ import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { parseAiInviteSearch, type AiInviteSearch } from "#src/lib/aiInvite.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuTrigger } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { BackButton } from "#src/components/BackButton.js";
@@ -99,6 +99,7 @@ function PartyById() {
     if (value === balancesSortedBy) return;
     setBalancesSortedBy(value);
     trackEvent("balances_sort_changed");
+    playSound("select");
   }
 
   async function refreshBalances() {
@@ -350,6 +351,7 @@ function PartyById() {
               <MenuItem
                 onAction={() => {
                   dismissPartyEntryToast();
+                  playSound("open");
                   setIsShareSheetOpen(true);
                 }}
               >

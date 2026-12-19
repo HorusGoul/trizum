@@ -141,6 +141,7 @@ export function PaymentMethodItem({
           </RowLink>
         ) : (
           <RowButton
+            sound={false}
             onPress={(event) => {
               if (
                 type === "bizum" ||

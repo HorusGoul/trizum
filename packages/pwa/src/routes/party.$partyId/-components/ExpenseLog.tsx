@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
-import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { RowButton } from "@trizum/ui/RowButton";
 import { useState } from "react";
@@ -14,7 +13,7 @@ import {
 } from "#src/models/expenseTemplate.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuTrigger } from "@trizum/ui/Menu";
 import {
   ModalSheet,
   ModalSheetActions,

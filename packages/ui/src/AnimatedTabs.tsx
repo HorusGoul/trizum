@@ -10,6 +10,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { useLayoutEffect, useOptimistic, useRef } from "react";
+import { playSound } from "./sounds.js";
 import { cn } from "./utils.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
@@ -178,6 +179,7 @@ export function AnimatedTabs({
   // When the user clicks on a tab perform an animation of
   // the scroll position to the newly selected tab panel.
   const onSelectionChange = (selectedKey: Key) => {
+    if (selectedKey !== optimisticSelectedTab) playSound("navigate");
     runSelectionChange(selectedKey);
     const tabPanel = tabPanelsRef.current;
     const existingAnimation = tabPanel ? activeTabPanelAnimations.get(tabPanel) : null;

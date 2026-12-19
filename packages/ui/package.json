@@ -33,6 +33,7 @@
     "storybook": "vp run storybook:dev"
   },
   "dependencies": {
+    "@anaarsonist/ruido": "catalog:",
     "@fontsource-variable/fira-code": "catalog:",
     "@fontsource-variable/inter": "catalog:",
     "@internationalized/date": "catalog:",

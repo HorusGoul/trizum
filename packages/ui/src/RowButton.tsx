@@ -3,6 +3,7 @@ import { Button, composeRenderProps, type ButtonProps } from "react-aria-compone
 import { ItemActionsContext, resolveLongPress } from "./itemActionsContext.js";
 import { LongPressButton } from "./LongPressable.js";
 import { rowClassName, type RowTone } from "./Row.styles.js";
+import { withButtonSound, type PressProps } from "./useButtonPress.js";
 import { usePressed } from "./usePressed.js";
 import type { LongPressProps } from "./useLongPressProps.js";
 import { cn } from "./utils.js";
@@ -23,9 +24,12 @@ export function RowButton({
   onLongPressRelease,
   longPressDescription,
   longPressPointerType,
+  onPress,
+  sound,
   ...props
-}: ButtonProps & { tone?: RowTone } & LongPressProps) {
+}: ButtonProps & PressProps & { tone?: RowTone } & LongPressProps) {
   const itemActions = use(ItemActionsContext);
+  const handlePress = withButtonSound({ onPress, sound, type: props.type });
   const [isPressing, onPressChange] = usePressed(props.onPressChange);
 
   const longPress = resolveLongPress(
@@ -42,6 +46,7 @@ export function RowButton({
         className={className}
         {...longPress}
         {...props}
+        onPress={handlePress}
       />
     );
   }
@@ -52,6 +57,7 @@ export function RowButton({
         cn(state.defaultClassName, rowClassName({ ...state, isPressing }, tone), className),
       )}
       {...props}
+      onPress={handlePress}
       onPressChange={onPressChange}
     />
   );

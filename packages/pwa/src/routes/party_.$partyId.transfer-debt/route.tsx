@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { partyBalancesParent } from "#src/lib/routeParents.ts";
 import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -391,6 +392,7 @@ function useTransferDebtRouteView() {
       });
 
       trackEvent("debt_transferred");
+      playSound("success");
       dispatch({ type: "submitSucceeded" });
       scheduleSuccessRedirect(originExpense.id);
     } catch {
@@ -447,6 +449,7 @@ function useTransferDebtRouteView() {
                 <Button
                   color="accent"
                   className="mt-2 font-semibold"
+                  sound={false}
                   isDisabled={!canTransfer || state.isSubmitting}
                   onPress={() => {
                     void onConfirmTransfer();

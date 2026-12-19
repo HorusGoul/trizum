@@ -10,11 +10,9 @@ import {
   type ButtonSize,
 } from "./Button.styles.js";
 import { Icon } from "./Icon.js";
-import { useActionProp, type AsyncAction } from "./useActionProp.js";
+import { useButtonPress, type ButtonPressProps } from "./useButtonPress.js";
 import { usePressed } from "./usePressed.js";
 import { cn } from "./utils.js";
-
-type ButtonPressArgs = Parameters<NonNullable<AriaButtonProps["onPress"]>>;
 
 export function Button({
   className,
@@ -24,15 +22,18 @@ export function Button({
   isPending,
   onPress,
   pressAction,
+  sound,
   ...props
-}: AriaButtonProps & {
-  color?: ButtonColorScheme;
-  size?: ButtonSize;
-  pressAction?: AsyncAction<ButtonPressArgs>;
-}) {
-  const [isActionPending, onPressWithAction] = useActionProp<ButtonPressArgs>({
-    action: pressAction,
-    onAction: onPress,
+}: AriaButtonProps &
+  ButtonPressProps & {
+    color?: ButtonColorScheme;
+    size?: ButtonSize;
+  }) {
+  const [isActionPending, onPressWithAction] = useButtonPress({
+    onPress,
+    pressAction,
+    sound,
+    type: props.type,
   });
 
   const isButtonPending = isPending || isActionPending;

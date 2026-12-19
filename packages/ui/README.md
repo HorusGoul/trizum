@@ -104,6 +104,37 @@ import spriteHref from "./generated/iconSprite.svg?url";
 required for components that render icons; it also sets React Aria's locale.
 Storybook uses the same generator and provider, independently of the PWA.
 
+### Sound effects
+
+Call `configureSounds(defaultSoundPreferences)` from `@trizum/ui/sounds`
+to enable [Ruido](https://ruido.ana.sh/) at 30% volume. Shared controls
+start silent until configured.
+
+- **Subtle** is the default. Switches, checkboxes and selections play cues
+  when their values change. Buttons, links and tabs stay quiet by default.
+- **Expressive** adds quieter cues for button presses, cards, links, tab
+  changes, opening a select and Back. Use `sound="back"` on a Back button. Programmatic
+  navigation stays quiet.
+
+`Select` and `AppSelect` confirm a changed choice in either profile. Closing
+the list or choosing the current option again adds no confirmation.
+
+Use `sound="tap"` for immediate feedback in both profiles, `select` for
+choices, `open` for a sheet and `type` for quieter keypad presses. An explicit
+cue replaces the default press sound. Submit buttons stay quiet by default.
+For other buttons that confirm an operation, set `sound={false}` and call
+`playSound("success")` or `playSound("tap")` only after it succeeds.
+Keep visual feedback available when audio is muted or unsupported.
+
+`SoundEffectsControl` accepts a `value` and an `onChange` callback. It commits
+the change when the user selects a profile, finishes adjusting the slider or
+presses the speaker. The app persists the preferences on this device. Muting
+keeps the selected profile and last audible volume (1–100).
+
+| Subtle                                   | Expressive, muted                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| ![Subtle at 30%](docs/sound-effects.png) | ![Expressive at 0% with a crossed-out speaker](docs/sound-effects-muted.png) |
+
 ### Sheets and navigation
 
 `ModalSheet` registers open sheets through the optional

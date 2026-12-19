@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { partyParent } from "#src/lib/routeParents.ts";
 import { loadDuplicateExpense } from "#src/lib/duplicateExpense.ts";
 import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
@@ -146,6 +147,7 @@ function AddExpense() {
       const expense = await addExpenseToParty(createExpenseFromEditorValues(values));
 
       trackEvent("expense_created");
+      playSound("success");
 
       if (initialExpense.source === "template") trackEvent("expense_template_used");
       await navigate({

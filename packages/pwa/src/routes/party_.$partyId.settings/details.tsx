@@ -1,3 +1,4 @@
+import { playSound } from "@trizum/ui/sounds";
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -71,6 +72,7 @@ function PartyDetailsSettings() {
 
       if (!shouldCompleteHere) return;
       form.reset(value);
+      playSound("success");
       toast.success(t`Party details saved!`);
       returnToSettings();
     },

@@ -1,3 +1,4 @@
+import { playSound } from "./sounds.js";
 import {
   Checkbox as AriaCheckbox,
   CheckboxGroup as AriaCheckboxGroup,
@@ -39,7 +40,10 @@ const Checkbox = ({
           return changeAction(nextSelected);
         }
       : undefined,
-    onAction: onChange,
+    onAction: (selected) => {
+      playSound("toggle");
+      onChange?.(selected);
+    },
   });
 
   return (

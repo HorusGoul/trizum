@@ -8,6 +8,7 @@ export function BackButton() {
   return (
     <IconButton
       icon="lucide.arrow-left"
+      sound="back"
       aria-label={t`Go Back`}
       className="shrink-0"
       onPress={goBack}
