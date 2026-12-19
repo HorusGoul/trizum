@@ -29,7 +29,12 @@ export function Button({
     color?: ButtonColorScheme;
     size?: ButtonSize;
   }) {
-  const [isActionPending, onPressWithAction] = useButtonPress({ onPress, pressAction, sound });
+  const [isActionPending, onPressWithAction] = useButtonPress({
+    onPress,
+    pressAction,
+    sound,
+    type: props.type,
+  });
 
   const isButtonPending = isPending || isActionPending;
   const [isPressing, onPressChange] = usePressed(props.onPressChange);

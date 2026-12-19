@@ -10,11 +10,10 @@ import {
   ModalSheetSection,
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuTrigger } from "@trizum/ui/Menu";
 import { Popover } from "@trizum/ui/Popover";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import { useRef, useState } from "react";
-import { MenuTrigger } from "react-aria-components";
 import { paymentMethodLabels } from "#src/lib/paymentMethods.ts";
 import {
   paymentMethodTypes,

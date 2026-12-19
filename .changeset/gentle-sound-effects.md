@@ -3,4 +3,4 @@
 "@trizum/ui": minor
 ---
 
-Hear subtle feedback when saving changes, adjusting a split, or copying payment details. Everyday navigation stays quiet. Adjust the volume or mute sound effects on each device in Settings.
+Choose how trizum sounds in Settings. Subtle gives feedback for changes and confirmations. Expressive also adds quiet sounds to buttons and navigation. Adjust the volume or mute either profile on each device.

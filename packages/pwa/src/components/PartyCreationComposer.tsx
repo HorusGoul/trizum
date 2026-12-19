@@ -669,6 +669,7 @@ function PartyReviewSheet({
             className="font-semibold"
             isDisabled={!isOpen}
             isPending={isCreating}
+            sound={false}
             onPress={onCreate}
           >
             <Trans>Create party</Trans>

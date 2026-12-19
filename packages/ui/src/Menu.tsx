@@ -1,7 +1,25 @@
-import type { MenuProps, MenuItemProps } from "react-aria-components";
-import { Menu as AriaMenu, MenuItem as AriaMenuItem } from "react-aria-components";
+import type { MenuProps, MenuItemProps, MenuTriggerProps } from "react-aria-components";
+import {
+  Menu as AriaMenu,
+  MenuItem as AriaMenuItem,
+  MenuTrigger as AriaMenuTrigger,
+} from "react-aria-components";
+import { playSound } from "./sounds.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
 import { cn } from "./utils.js";
+
+// A mouse opens a menu on press start, before a button press can complete.
+export function MenuTrigger({ onOpenChange, ...props }: MenuTriggerProps) {
+  return (
+    <AriaMenuTrigger
+      {...props}
+      onOpenChange={(open) => {
+        if (open) playSound("press");
+        onOpenChange?.(open);
+      }}
+    />
+  );
+}
 
 /**
  * The list of actions inside a `Popover`. The popover owns the surface, the
@@ -28,7 +46,12 @@ export function MenuItem<T extends object>({
 }: MenuItemProps<T> & { menuAction?: AsyncAction }) {
   const [isPending, runAction] = useActionProp({
     action: menuAction,
-    onAction,
+    onAction: props.href
+      ? () => {
+          playSound("navigate");
+          onAction?.();
+        }
+      : onAction,
   });
 
   return (

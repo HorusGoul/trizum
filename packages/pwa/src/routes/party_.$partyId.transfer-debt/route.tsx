@@ -449,6 +449,7 @@ function useTransferDebtRouteView() {
                 <Button
                   color="accent"
                   className="mt-2 font-semibold"
+                  sound={false}
                   isDisabled={!canTransfer || state.isSubmitting}
                   onPress={() => {
                     void onConfirmTransfer();
@@ -508,7 +509,6 @@ function useTransferDebtRouteView() {
                         isRecommended={priorityDestinationParticipantIds.has(participant.id)}
                         participant={participant}
                         onPress={() => {
-                          playSound("select");
                           dispatch({
                             type: "destinationParticipantSelected",
                             participantId: participant.id,
@@ -551,7 +551,6 @@ function useTransferDebtRouteView() {
                           key={option.id}
                           option={option}
                           onPress={() => {
-                            playSound("select");
                             dispatch({
                               type: "destinationPartySelected",
                               partyId: option.id,

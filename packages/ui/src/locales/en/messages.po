@@ -13,6 +13,11 @@ msgid "ui.avatar.named"
 msgstr "{name}'s avatar"
 
 #. js-lingui-explicit-id
+#: src/SoundEffectsControl.tsx:104
+msgid "ui.sounds.expressiveDescription"
+msgstr "Also plays sounds for buttons and navigation."
+
+#. js-lingui-explicit-id
 #: src/Avatar.tsx:52
 msgid "ui.avatar.default"
 msgstr "Avatar"
@@ -23,7 +28,12 @@ msgid "ui.mediaGallery.close"
 msgstr "Close"
 
 #. js-lingui-explicit-id
-#: src/SoundEffectsControl.tsx:47
+#: src/SoundEffectsControl.tsx:95
+msgid "ui.sounds.expressive"
+msgstr "Expressive"
+
+#. js-lingui-explicit-id
+#: src/SoundEffectsControl.tsx:64
 msgid "ui.sounds.mute"
 msgstr "Mute sound effects"
 
@@ -38,11 +48,26 @@ msgid "ui.mediaGallery.previous"
 msgstr "Previous"
 
 #. js-lingui-explicit-id
-#: src/SoundEffectsControl.tsx:34
+#: src/SoundEffectsControl.tsx:50
 msgid "ui.sounds.label"
 msgstr "Sound effects"
 
 #. js-lingui-explicit-id
-#: src/SoundEffectsControl.tsx:46
+#: src/SoundEffectsControl.tsx:82
+msgid "ui.sounds.profile"
+msgstr "Sound profile"
+
+#. js-lingui-explicit-id
+#: src/SoundEffectsControl.tsx:100
+msgid "ui.sounds.subtleDescription"
+msgstr "Sounds for changes and confirmations."
+
+#. js-lingui-explicit-id
+#: src/SoundEffectsControl.tsx:92
+msgid "ui.sounds.subtle"
+msgstr "Subtle"
+
+#. js-lingui-explicit-id
+#: src/SoundEffectsControl.tsx:63
 msgid "ui.sounds.unmute"
 msgstr "Unmute sound effects"

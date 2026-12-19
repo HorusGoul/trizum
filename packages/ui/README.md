@@ -106,27 +106,31 @@ Storybook uses the same generator and provider, independently of the PWA.
 
 ### Sound effects
 
-Call `configureSounds({ volume: 30, muted: false })` from `@trizum/ui/sounds`
-to enable [Ruido](https://ruido.ana.sh/) for the page. The shared controls
-start silent until configured. Switches and checkboxes play a toggle cue.
-`AppSelect` plays a selection cue when the choice changes. Tab navigation,
-Back, and ordinary buttons stay quiet.
+Call `configureSounds(defaultSoundPreferences)` from `@trizum/ui/sounds`
+to enable [Ruido](https://ruido.ana.sh/) at 30% volume. Shared controls
+start silent until configured.
 
-Use `sound="tap"` on a `Button`, `IconButton` or `TileButton` for immediate
-feedback on a deliberate press. Use `select` for choices, `open` for a sheet,
-and `type` for quieter keypad presses. Give each action one cue. For saves
-and copies, leave the button silent and call `playSound("success")` or
-`playSound("tap")` only after the operation succeeds. Keep visual feedback
-available when audio is muted or unsupported.
+- **Subtle** is the default. Switches, checkboxes and selections play cues
+  when their values change. Buttons, links and tabs stay quiet by default.
+- **Expressive** adds quieter cues for button presses, cards, links, tab
+  changes and Back. Use `sound="back"` on a Back button. Programmatic
+  navigation stays quiet.
+
+Use `sound="tap"` for immediate feedback in both profiles, `select` for
+choices, `open` for a sheet and `type` for quieter keypad presses. An explicit
+cue replaces the default press sound. Submit buttons stay quiet by default.
+For other buttons that confirm an operation, set `sound={false}` and call
+`playSound("success")` or `playSound("tap")` only after it succeeds.
+Keep visual feedback available when audio is muted or unsupported.
 
 `SoundEffectsControl` accepts a `value` and an `onChange` callback. It commits
-the change when the user finishes adjusting the slider or presses the speaker.
-The app applies and persists the new preferences. A muted value keeps the
-last audible volume (1–100) for the next unmute.
+the change when the user selects a profile, finishes adjusting the slider or
+presses the speaker. The app persists the preferences on this device. Muting
+keeps the selected profile and last audible volume (1–100).
 
-| Audible                                         | Muted                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| ![Sound effects at 30%](docs/sound-effects.png) | ![Sound effects at 0% with a crossed-out speaker](docs/sound-effects-muted.png) |
+| Subtle                                   | Expressive, muted                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| ![Subtle at 30%](docs/sound-effects.png) | ![Expressive at 0% with a crossed-out speaker](docs/sound-effects-muted.png) |
 
 ### Sheets and navigation
 

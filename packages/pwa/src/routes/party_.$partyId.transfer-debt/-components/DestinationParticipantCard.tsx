@@ -14,7 +14,7 @@ export function DestinationParticipantCard({
   onPress: () => void;
 }) {
   return (
-    <RowButton className="flex items-center gap-3 px-4 py-3" onPress={onPress}>
+    <RowButton sound="select" className="flex items-center gap-3 px-4 py-3" onPress={onPress}>
       <div className="relative shrink-0">
         <TransferParticipantAvatar participant={participant} className="h-9 w-9 text-xs" />
         {isRecommended ? (

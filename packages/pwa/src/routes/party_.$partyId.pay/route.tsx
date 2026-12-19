@@ -231,6 +231,7 @@ function RouteComponent() {
           className="font-semibold"
           isDisabled={!amountReady}
           isPending={isPending}
+          sound={false}
           onPress={() => onRecordPayment(new Date())}
         >
           <Icon icon="lucide.circle-check" width={20} height={20} className="mr-2" />

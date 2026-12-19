@@ -160,6 +160,7 @@ function AiInvite() {
           <Trans>Continue on the web</Trans>
         </Button>
         <Button
+          sound={false}
           pressAction={async () => {
             setCopyFailed(false);
 

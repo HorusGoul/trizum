@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { Button } from "@trizum/ui/Button";
 import { SoundEffectsControl } from "@trizum/ui/SoundEffectsControl";
-import { configureSounds, playSound, type SoundPreferences } from "@trizum/ui/sounds";
+import {
+  configureSounds,
+  defaultSoundPreferences,
+  playSound,
+  type SoundPreferences,
+} from "@trizum/ui/sounds";
 import { SwitchField } from "@trizum/ui/SwitchField";
 
 const meta = {
@@ -13,11 +18,11 @@ const meta = {
 export default meta;
 
 function SoundEffectsExample() {
-  const [value, setValue] = useState({ volume: 30, muted: false });
+  const [value, setValue] = useState(defaultSoundPreferences);
   useEffect(() => {
-    configureSounds({ volume: 30, muted: false });
+    configureSounds(defaultSoundPreferences);
 
-    return () => configureSounds({ volume: 30, muted: true });
+    return () => configureSounds({ ...defaultSoundPreferences, muted: true });
   }, []);
 
   function onChange(next: SoundPreferences) {
@@ -36,7 +41,10 @@ function SoundEffectsExample() {
       <Button color="neutral" sound="type">
         Preview calculator key
       </Button>
-      <Button color="neutral" onPress={() => playSound("success")}>
+      <Button color="neutral" sound="navigate">
+        Preview navigation (Expressive)
+      </Button>
+      <Button color="neutral" sound={false} onPress={() => playSound("success")}>
         Preview success
       </Button>
     </div>

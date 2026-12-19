@@ -143,6 +143,7 @@ function SharePartyContent({ partyId, partyName, partyTitle }: SharePartyProps) 
           color={canShare ? "neutral" : "accent"}
           size="lg"
           className="font-medium"
+          sound={false}
           onPress={() => void onCopyLink()}
         >
           <Icon

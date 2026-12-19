@@ -10,9 +10,8 @@ import { PartyListCard, type PartyListCardAction } from "#src/components/PartyLi
 import { getOrderedPartySections, isPartyPinned } from "#src/lib/partyListOrdering.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuTrigger } from "@trizum/ui/Menu";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";

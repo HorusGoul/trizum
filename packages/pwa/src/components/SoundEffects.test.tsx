@@ -65,3 +65,32 @@ test("muting suppresses controls and confirmations even without writable storage
   expect(onChange).toHaveBeenLastCalledWith(false);
   await act(async () => root.unmount());
 });
+
+test("upgrading to sound profiles preserves mute and the last audible level", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  localStorage.setItem("trizumSoundEffects:v1", JSON.stringify({ volume: 67, muted: true }));
+  const container = document.createElement("div");
+  const root = createRoot(container);
+
+  await act(async () =>
+    root.render(
+      <I18nProvider i18n={setupI18n({ locale: "en", messages: { en } })}>
+        <PwaUIProvider>
+          <SoundEffectsSetting />
+        </PwaUIProvider>
+      </I18nProvider>,
+    ),
+  );
+
+  expect(container.querySelector<HTMLInputElement>('input[value="subtle"]')?.checked).toBe(true);
+
+  const unmute = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Unmute sound effects"]',
+  )!;
+
+  await act(async () => unmute.click());
+  expect(container.querySelector('input[type="range"]')?.getAttribute("aria-valuetext")).toBe(
+    "67%",
+  );
+  await act(async () => root.unmount());
+});

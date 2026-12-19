@@ -23,7 +23,12 @@ export function IconButton({
     iconClassName?: ClassName;
     color?: ButtonColorScheme;
   }) {
-  const [isActionPending, onPressWithAction] = useButtonPress({ onPress, pressAction, sound });
+  const [isActionPending, onPressWithAction] = useButtonPress({
+    onPress,
+    pressAction,
+    sound,
+    type: props.type,
+  });
 
   const isButtonPending = isPending || isActionPending;
   const [isPressing, onPressChange] = usePressed(props.onPressChange);

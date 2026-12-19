@@ -237,59 +237,87 @@ test.describe("Settings forms", () => {
     await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
-  test("party tabs stay silent and a successful save plays one cue", async ({ harness, page }) => {
-    // Count attempts even on browsers with no audio output device. A failed
-    // constructor keeps the next cue observable instead of reusing a context.
-    await page.addInitScript(() => {
-      Object.defineProperty(window, "AudioContext", {
-        value: class {
-          constructor() {
-            performance.mark("sound-attempt");
-            throw new Error("Audio unavailable");
-          }
-        },
+  for (const profile of ["Subtle", "Expressive"]) {
+    test(`${profile} controls navigation feedback and a successful save plays one cue`, async ({
+      harness,
+      page,
+    }) => {
+      // Count attempts even on browsers with no audio output device. A failed
+      // constructor keeps the next cue observable instead of reusing a context.
+      await page.addInitScript(() => {
+        Object.defineProperty(window, "AudioContext", {
+          value: class {
+            constructor() {
+              performance.mark("sound-attempt");
+              throw new Error("Audio unavailable");
+            }
+          },
+        });
       });
+
+      async function takeSoundCount() {
+        return page.evaluate(() => {
+          const count = performance.getEntriesByName("sound-attempt").length;
+          performance.clearMarks("sound-attempt");
+
+          return count;
+        });
+      }
+
+      const { partyId } = await harness.seedJoinedParty({
+        fixture: createPartyFixture(),
+        memberParticipantId: defaultParticipants.blair.id,
+      });
+
+      const screen = activeScreen(page);
+      const navigationSounds = profile === "Expressive" ? 1 : 0;
+
+      if (profile === "Expressive") {
+        await harness.navigate("/settings");
+        await screen.getByText("Expressive", { exact: true }).click();
+        await expect(screen.getByRole("radio", { name: profile })).toBeChecked();
+      }
+
+      await harness.goto("/");
+      await screen.getByRole("link", { name: "Weekend trip" }).click();
+      await waitForNavigationComplete(page, `/party/${partyId}`);
+      expect(await takeSoundCount()).toBe(navigationSounds);
+
+      for (const name of ["Balances", "Expenses"]) {
+        const tab = screen.getByRole("tab", { name });
+        await tab.click();
+        await expect(tab).toHaveAttribute("aria-selected", "true");
+        expect(await takeSoundCount()).toBe(navigationSounds);
+      }
+
+      await screen.getByRole("button", { name: "Menu" }).click();
+      expect(await takeSoundCount()).toBe(navigationSounds);
+      await activeMenu(page).getByRole("menuitem", { name: "Settings" }).click();
+      expect(await takeSoundCount()).toBe(navigationSounds);
+      await screen
+        .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
+        .click();
+      expect(await takeSoundCount()).toBe(navigationSounds);
+      const name = screen.getByLabel("Name", { exact: true });
+      await name.fill("");
+      await name.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
+      await expect(screen.getByText("Title is required")).toBeVisible();
+      expect(await takeSoundCount()).toBe(0);
+
+      await name.fill("Long weekend");
+      await screen.getByRole("button", { name: "Save" }).click();
+      await expectSaveAndNavigationComplete(page, {
+        expectedPath: `/party/${partyId}/settings`,
+        toastText: "Party details saved!",
+        heading: "Party Settings",
+      });
+      expect(await takeSoundCount()).toBe(1);
+
+      await screen.getByRole("button", { name: "Go Back" }).click();
+      await waitForNavigationComplete(page, `/party/${partyId}`);
+      expect(await takeSoundCount()).toBe(navigationSounds);
     });
-
-    const attempts = () =>
-      page.evaluate(() => performance.getEntriesByName("sound-attempt").length);
-
-    const { partyId } = await harness.seedJoinedParty({
-      fixture: createPartyFixture(),
-      memberParticipantId: defaultParticipants.blair.id,
-    });
-
-    await harness.navigate(`/party/${partyId}`);
-    const screen = activeScreen(page);
-
-    for (const name of ["Balances", "Expenses"]) {
-      const tab = screen.getByRole("tab", { name });
-      await tab.click();
-      await expect(tab).toHaveAttribute("aria-selected", "true");
-    }
-
-    expect(await attempts()).toBe(0);
-
-    await screen.getByRole("button", { name: "Menu" }).click();
-    await activeMenu(page).getByRole("menuitem", { name: "Settings" }).click();
-    await screen
-      .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
-      .click();
-    const name = screen.getByLabel("Name", { exact: true });
-    await name.fill("");
-    await name.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
-    await expect(screen.getByText("Title is required")).toBeVisible();
-    expect(await attempts()).toBe(0);
-
-    await name.fill("Long weekend");
-    await screen.getByRole("button", { name: "Save" }).click();
-    await expectSaveAndNavigationComplete(page, {
-      expectedPath: `/party/${partyId}/settings`,
-      toastText: "Party details saved!",
-      heading: "Party Settings",
-    });
-    expect(await attempts()).toBe(1);
-  });
+  }
 
   test("sound effects remember mute and the last audible level without saving the form", async ({
     harness,
@@ -302,6 +330,11 @@ test.describe("Settings forms", () => {
     const unmute = screen.getByRole("button", { name: "Unmute sound effects" });
 
     await expect(volume).toHaveAttribute("aria-valuetext", "30%");
+    const subtle = screen.getByRole("radio", { name: "Subtle" });
+    const expressive = screen.getByRole("radio", { name: "Expressive" });
+    await expect(subtle).toBeChecked();
+    await subtle.press("ArrowRight");
+    await expect(expressive).toBeChecked();
     await volume.press("ArrowRight");
     await expect(volume).toHaveAttribute("aria-valuetext", "31%");
     await screen.getByRole("button", { name: "Mute sound effects", exact: true }).click();
@@ -309,6 +342,11 @@ test.describe("Settings forms", () => {
     await expect(screen.getByRole("button", { name: "Save" })).toBeHidden();
 
     await harness.goto("/settings");
+    await expect(expressive).toBeChecked();
+    await expect(unmute).toBeVisible();
+    await expressive.press("ArrowLeft");
+    await expect(subtle).toBeChecked();
+    await expect(volume).toHaveAttribute("aria-valuetext", "0%");
     await unmute.click();
     await expect(volume).toHaveAttribute("aria-valuetext", "31%");
 
