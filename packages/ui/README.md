@@ -113,8 +113,11 @@ start silent until configured.
 - **Subtle** is the default. Switches, checkboxes and selections play cues
   when their values change. Buttons, links and tabs stay quiet by default.
 - **Expressive** adds quieter cues for button presses, cards, links, tab
-  changes and Back. Use `sound="back"` on a Back button. Programmatic
+  changes, opening a select and Back. Use `sound="back"` on a Back button. Programmatic
   navigation stays quiet.
+
+`Select` and `AppSelect` confirm a changed choice in either profile. Closing
+the list or choosing the current option again adds no confirmation.
 
 Use `sound="tap"` for immediate feedback in both profiles, `select` for
 choices, `open` for a sheet and `type` for quieter keypad presses. An explicit

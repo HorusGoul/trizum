@@ -38,7 +38,11 @@ export function playSound(cue: PressSound | "toggle" | "success") {
       return;
     }
 
-    play(cue, { emphasis: "subtle", volume: cue === "type" ? 0.25 : 1 });
+    // Ruido's subtle select is a single 21ms tone, easily missed on phone speakers.
+    play(cue, {
+      emphasis: cue === "select" ? "normal" : "subtle",
+      volume: cue === "type" ? 0.25 : 1,
+    });
   } catch {
     // An unavailable audio device must never interrupt the action it confirms.
   }

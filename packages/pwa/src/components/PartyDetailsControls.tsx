@@ -10,6 +10,7 @@ import {
   ModalSheetSection,
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
+import { playSound } from "@trizum/ui/sounds";
 import { RowButton } from "@trizum/ui/RowButton";
 import { Input } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
@@ -93,6 +94,7 @@ export function CurrencyPickerRow({
   }
 
   function select(currency: CurrencyCode) {
+    if (currency !== value) playSound("select");
     onChange(currency);
     close();
   }
@@ -137,6 +139,7 @@ export function CurrencyPickerRow({
                   color={code === value ? "accent" : "neutral"}
                   size="md"
                   className="w-auto px-4 text-sm font-semibold"
+                  sound={false}
                   aria-pressed={code === value}
                   onPress={() => select(code)}
                 >

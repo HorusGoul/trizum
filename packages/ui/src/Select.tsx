@@ -22,7 +22,25 @@ import { ListBoxCollection, ListBoxHeader, ListBoxItem, ListBoxSection } from ".
 import { Popover } from "./Popover.js";
 import { Icon } from "./Icon.js";
 
-const Select = AriaSelect;
+function Select<T, M extends "single" | "multiple" = "single">({
+  onOpenChange,
+  onChange,
+  ...props
+}: React.ComponentProps<typeof AriaSelect<T, M>>) {
+  return (
+    <AriaSelect<T, M>
+      {...props}
+      onOpenChange={(open) => {
+        if (open) playSound("press");
+        onOpenChange?.(open);
+      }}
+      onChange={(value) => {
+        if (value !== null) playSound("select");
+        onChange?.(value);
+      }}
+    />
+  );
+}
 
 const SelectItem = ListBoxItem;
 
@@ -116,15 +134,10 @@ function AppSelect<T extends object>({
   children,
   className,
   items,
-  onSelectionChange,
   ...props
 }: AppSelectProps<T>) {
   return (
     <Select
-      onSelectionChange={(key) => {
-        if (key !== null) playSound("select");
-        onSelectionChange?.(key);
-      }}
       className={composeRenderProps(className, (className) =>
         cn("group flex flex-col gap-2", className),
       )}
