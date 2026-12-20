@@ -44,6 +44,7 @@ it.each([
   const started = `Preview: ${url}\n`;
 
   expect(command).toContain("portless run --name");
+  expect(command).toContain("exec ./node_modules/.bin/vp preview");
   expect(command).toContain('--port "$PORT" --strictPort');
   expect(command).not.toContain("--force");
   expect(wait.stdout.test(started)).toBe(false);

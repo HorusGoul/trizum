@@ -2,7 +2,7 @@
 
 ARG BASE_IMAGE=debian:trixie-slim
 ARG LITESTREAM_VERSION=0.5.2
-ARG VITE_PLUS_VERSION=1.4.0
+ARG VITE_PLUS_VERSION=1.11.1
 FROM ${BASE_IMAGE} AS build
 ARG TARGETARCH
 ARG VITE_PLUS_VERSION
@@ -43,7 +43,8 @@ COPY patches ./patches
 COPY --parents packages/*/package.json ./
 
 # CI mode allows prepare hooks to skip local agent setup in the image.
-RUN CI=true vp install --frozen-lockfile
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && \
+    CI=true vp install --frozen-lockfile
 
 # Copy all package sources after dependencies are installed.
 COPY packages ./packages

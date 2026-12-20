@@ -31,7 +31,7 @@ export function previewServer(target: "candidate" | "reference") {
   const reference = target === "reference";
   const name = reference ? "trizum-reference" : "trizum-test";
   const directory = reference ? 'cd "$PLAYWRIGHT_REFERENCE_DIR/packages/pwa" && ' : "";
-  const command = `portless run --name ${name} sh -c '${directory}echo "Preview: $PORTLESS_URL" && exec vp preview --host 127.0.0.1 --port "$PORT" --strictPort --outDir dist/client'`;
+  const command = `portless run --name ${name} sh -c '${directory}echo "Preview: $PORTLESS_URL" && exec ./node_modules/.bin/vp preview --host 127.0.0.1 --port "$PORT" --strictPort --outDir dist/client'`;
 
   return {
     command,
