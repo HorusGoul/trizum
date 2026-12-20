@@ -60,7 +60,6 @@ class TricountAPIClient {
   private base_url = "https://api.tricount.bunq.com";
   private app_installation_id: string;
   private public_key: string;
-  private private_key: string;
   private headers: Record<string, string>;
   private auth_token?: string;
   private user_id?: string;
@@ -68,7 +67,6 @@ class TricountAPIClient {
   constructor() {
     this.app_installation_id = crypto.randomUUID();
     this.public_key = "";
-    this.private_key = "";
     this.headers = {
       "User-Agent": "com.bunq.tricount.android:RELEASE:14.8.2:500004156:ANDROID:13:C",
       "app-id": this.app_installation_id,
@@ -99,17 +97,6 @@ class TricountAPIClient {
     const publicKeyArray = new Uint8Array(publicKeyBuffer);
     const publicKeyBase64 = btoa(String.fromCharCode(...publicKeyArray));
     this.public_key = `-----BEGIN PUBLIC KEY-----\n${publicKeyBase64}\n-----END PUBLIC KEY-----`;
-
-    // Export private key in PEM format
-    // SAFETY: The pkcs8 format exports binary DER; the worker declaration also includes the JWK overload.
-    const privateKeyBuffer = (await crypto.subtle.exportKey(
-      "pkcs8",
-      keyPair.privateKey,
-    )) as ArrayBuffer;
-
-    const privateKeyArray = new Uint8Array(privateKeyBuffer);
-    const privateKeyBase64 = btoa(String.fromCharCode(...privateKeyArray));
-    this.private_key = `-----BEGIN PRIVATE KEY-----\n${privateKeyBase64}\n-----END PRIVATE KEY-----`;
   }
 
   async authenticate(): Promise<void> {

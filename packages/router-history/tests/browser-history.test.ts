@@ -200,16 +200,17 @@ describe('createBrowserHistory popstate blocker rollback', () => {
     location.pathname = '/first'
     await listeners.popstate?.()
     go.mockClear()
+    const failure = new Error('blocker failed')
     history.block({
       blockerFn: async () => {
-        throw new Error('blocker failed')
+        throw failure
       },
     })
 
     nativeHistory.state = { __TSR_index: 2, __TSR_key: '2' }
     location.pathname = '/second'
 
-    await expect(listeners.popstate?.()).rejects.toThrow('blocker failed')
+    await expect(listeners.popstate?.()).rejects.toBe(failure)
     expect(go).toHaveBeenCalledWith(-1)
     expect(history.location.pathname).toBe('/first')
     history.destroy()

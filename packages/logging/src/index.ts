@@ -106,4 +106,4 @@ export function configureTrizumLogging<TSinkId extends string = never>({
   });
 }
 
-export type { LogRecord } from "@logtape/logtape";
+export type { Logger, LogRecord } from "@logtape/logtape";
