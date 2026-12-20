@@ -43,7 +43,8 @@ COPY patches ./patches
 COPY --parents packages/*/package.json ./
 
 # CI mode allows prepare hooks to skip local agent setup in the image.
-RUN CI=true vp install --frozen-lockfile
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')" && \
+    CI=true vp install --frozen-lockfile
 
 # Copy all package sources after dependencies are installed.
 COPY packages ./packages
