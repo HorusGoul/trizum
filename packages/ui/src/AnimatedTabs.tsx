@@ -272,14 +272,17 @@ export function AnimatedTabs({
           <div
             className={
               floating
-                ? "navigation-glass pointer-events-auto relative isolate h-16 p-1"
+                ? "navigation-glass pointer-events-auto relative isolate mx-auto h-16 w-fit max-w-full p-1"
                 : undefined
             }
           >
             <TabList
               aria-label={label}
               ref={tabListRef}
-              className={cn("flex w-full", floating ? "h-full" : "gap-2", tabListClassName)}
+              className={cn(
+                floating ? "grid h-full auto-cols-fr grid-flow-col" : "flex w-full gap-2",
+                tabListClassName,
+              )}
               items={tabs}
             >
               {(tab) => <TabButton tab={tab} floating={floating} />}
@@ -341,7 +344,7 @@ function TabButton({
       className={cn(
         "flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded-full outline-hidden select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid",
         floating
-          ? "px-1 text-xs font-semibold data-[selected]:text-accent-700 dark:data-[selected]:text-accent-300"
+          ? "px-6 text-xs font-semibold data-[selected]:text-accent-700 dark:data-[selected]:text-accent-300"
           : "px-4 py-2.5 text-lg leading-none text-neutral-600 data-[selected]:text-neutral-950 dark:text-neutral-400 dark:data-[selected]:text-neutral-50",
       )}
     >

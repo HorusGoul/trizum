@@ -146,8 +146,19 @@ test("keeps the tabs in reach and reveals the last expense above the add action"
   await expect(list.getByText("Paid by Alex").first()).toBeVisible();
   const bar = await tabs.boundingBox();
   const action = await add.boundingBox();
+  // The tabs hug their labels, while the add action keeps its own edge inset.
+  expect(bar!.width).toBeLessThan(240);
+  expect(bar!.x + bar!.width / 2).toBeCloseTo(160, 0);
+  expect(action!.x + action!.width).toBeCloseTo(320 - 16, 0);
   expect(bar!.y).toBeGreaterThan(500);
-  expect(action!.y + action!.height).toBeLessThan(bar!.y);
+  expect(bar!.y - (action!.y + action!.height)).toBeCloseTo(18, 0);
+
+  const targets = await tabs
+    .getByRole("tab")
+    .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
+
+  expect(targets[0]).toBeGreaterThanOrEqual(48);
+  expect(targets[1]).toBeCloseTo(targets[0]!, 0);
 
   // Sample an uninterrupted scroll, including a reversal halfway through.
   const sampleHeights = (positions: number[]) =>
