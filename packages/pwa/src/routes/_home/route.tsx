@@ -15,7 +15,8 @@ import { MenuTrigger, type Key } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
-import { use, useEffect, useRef, useState, type RefObject } from "react";
+import { m, useScroll, useTransform } from "motion/react";
+import { use, useRef, useState, type RefObject } from "react";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { CardLink } from "@trizum/ui/CardLink";
@@ -57,8 +58,9 @@ function Home() {
     <>
       {(!hasCloudSyncChild || getAuthSessionStatus(session) === "signed-out") && (
         <div
+          // Clip the pager like the party screen to keep Android's viewport scrollbar hidden.
           // WebKit can keep the parked screen's inherited visibility after Back.
-          className="floating-navigation h-full [[data-stack-screen$=':flow']_&]:visible"
+          className="floating-navigation h-full overflow-hidden [[data-stack-screen$=':flow']_&]:visible"
           inert={hasCloudSyncChild}
           aria-hidden={hasCloudSyncChild || undefined}
         >
@@ -192,26 +194,15 @@ function PartiesHeader({
   const { t } = useLingui();
   const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
 
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const panel = panelRef.current;
-
-    if (!panel) return;
-
-    const updateGlass = () => setScrolled(panel.scrollTop > 0);
-    updateGlass();
-    panel.addEventListener("scroll", updateGlass);
-
-    return () => panel.removeEventListener("scroll", updateGlass);
-  }, [panelRef]);
+  const { scrollY } = useScroll({ container: panelRef });
+  const opacity = useTransform(scrollY, [0, 48], [0, 1]);
 
   return (
     <header className="pt-safe sticky top-0 z-10 mb-4 shrink-0">
-      <div
+      <m.div
         aria-hidden="true"
-        className="navigation-glass pointer-events-none absolute inset-0 -z-10 rounded-none shadow-none motion-safe:transition-opacity motion-safe:duration-150"
-        style={{ opacity: scrolled ? 1 : 0 }}
+        className="navigation-glass pointer-events-none absolute inset-0 -z-10 rounded-none shadow-none"
+        style={{ opacity }}
       />
       <div className="px-safe-or-3.5 container flex h-16 items-center">
         <h1 className="pl-1 text-2xl font-bold tracking-tight">trizum</h1>

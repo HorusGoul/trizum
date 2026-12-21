@@ -406,15 +406,20 @@ test.describe("Home navigation", () => {
     await expect(screen.getByRole("heading", { name: "Pinned" })).toBeVisible();
     await expect(screen.getByRole("heading", { name: "Recent parties" })).toBeVisible();
     const glass = panel.locator("header > [aria-hidden=true]");
+
+    const expectGlassAt = async (scrollTop: number, opacity: string) => {
+      await panel.evaluate((node, y) => {
+        node.scrollTop = y;
+      }, scrollTop);
+      await expect(glass).toHaveCSS("opacity", opacity);
+    };
+
+    await expect(glass).toHaveCSS("transition-duration", "0s");
     await expect(glass).toHaveCSS("opacity", "0");
-    await panel.evaluate((node) => {
-      node.scrollTop = 24;
-    });
-    await expect(glass).toHaveCSS("opacity", "1");
-    await panel.evaluate((node) => {
-      node.scrollTop = 0;
-    });
-    await expect(glass).toHaveCSS("opacity", "0");
+    await expectGlassAt(24, "0.5");
+    await expectGlassAt(48, "1");
+    await expectGlassAt(12, "0.25");
+    await expectGlassAt(0, "0");
 
     const left = (await home.partiesTab.boundingBox())!;
     const right = (await home.profileTab.boundingBox())!;
@@ -450,6 +455,7 @@ test.describe("Home navigation", () => {
     });
     await home.partiesTab.tap();
     await expect.poll(scrollPosition).toBe(listTop);
+    await expect(glass).toHaveCSS("opacity", "1");
     await home.partiesTab.press("ArrowRight");
     await expect(home.profileTab).toBeFocused();
     await expect.poll(scrollPosition).toBe(90);
