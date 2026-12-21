@@ -2,14 +2,14 @@ import { t } from "@lingui/core/macro";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
 import { IconButton } from "@trizum/ui/IconButton";
 
-export function BackButton() {
+export function BackButton({ floating = false }: { floating?: boolean }) {
   const goBack = useBackNavigation();
 
   return (
     <IconButton
-      icon="lucide.arrow-left"
+      icon={floating ? "lucide.chevron-left" : "lucide.arrow-left"}
       aria-label={t`Go Back`}
-      className="shrink-0"
+      className={floating ? "size-12 shrink-0" : "shrink-0"}
       onPress={goBack}
     />
   );

@@ -4,7 +4,7 @@ import { useNavigate } from "@trizum/router";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { RowButton } from "@trizum/ui/RowButton";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
 import { useCurrentParty } from "#src/hooks/useParty.js";
@@ -35,6 +35,32 @@ export function ExpenseLog() {
     viewingParticipant,
     personalMode,
   } = useViewingParticipant();
+
+  const action = useRef<HTMLDivElement>(null);
+  const reversal = useRef(0);
+
+  // Measure from the last change of direction. Ignore rubber-banding and
+  // small reversals so the button doesn't flicker as a fling settles.
+  function onListScroll(list: HTMLDivElement) {
+    const button = action.current;
+
+    if (!button) return;
+    const end = Math.max(0, list.scrollHeight - list.clientHeight);
+    const top = Math.max(0, Math.min(list.scrollTop, end));
+    const hidden = button.hasAttribute("data-collapsed");
+    // Measuring virtual rows can move the end up without a user scrolling back.
+    reversal.current = hidden
+      ? Math.min(end, Math.max(top, reversal.current))
+      : Math.min(top, reversal.current);
+
+    const collapse =
+      top > 3 && (hidden ? reversal.current - top < 12 : top - reversal.current >= 18);
+
+    if (collapse !== hidden) {
+      reversal.current = top;
+      button.toggleAttribute("data-collapsed", collapse);
+    }
+  }
 
   const navigate = useNavigate();
   const [isAddExpenseSheetOpen, setIsAddExpenseSheetOpen] = useState(false);
@@ -111,26 +137,28 @@ export function ExpenseLog() {
 
   return (
     <>
-      <div className="h-2 shrink-0" />
-
-      <div className="relative container flex min-h-0 flex-1 flex-col px-2">
+      <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
+        <div
+          ref={action}
+          className="expense-add-action right-safe-or-4 ease-out-strong absolute bottom-[calc(var(--navigation-bottom)+0.875rem)] z-10 origin-[50%_125%] transition-[transform,opacity] duration-200 focus-within:pointer-events-auto! focus-within:transform-none! focus-within:opacity-100! data-[collapsed]:pointer-events-none data-[collapsed]:opacity-0 motion-safe:data-[collapsed]:transform-[scale(0.18)]"
+        >
+          <IconButton
+            aria-label={t`Add an expense`}
+            icon="lucide.plus"
+            color="accent"
+            className="shadow-raised size-14"
+            iconClassName="size-7"
+            onPress={onAddExpensePress}
+          />
+        </div>
         <VirtualizedExpenseList
           expenses={filteredExpenses}
           partyId={party.id}
           hasNext={hasNext}
           isLoadingNext={isLoadingNext}
           loadNext={loadNext}
+          onScroll={onListScroll}
         />
-
-        <div className="bottom-safe-offset-6 pointer-events-none absolute inset-x-2 flex justify-end">
-          <IconButton
-            aria-label={t`Add an expense`}
-            icon="lucide.plus"
-            color="accent"
-            className="shadow-raised pointer-events-auto h-14 w-14"
-            onPress={onAddExpensePress}
-          />
-        </div>
       </div>
 
       <ModalSheet isOpen={isAddExpenseSheetOpen} onOpenChange={setIsAddExpenseSheetOpen}>

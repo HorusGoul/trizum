@@ -2950,6 +2950,12 @@ msgstr "devueltos"
 msgid "Paid by"
 msgstr "Pagado por"
 
+msgid "Paid by {payerNames}"
+msgstr "Pagado por {payerNames}"
+
+msgid "Paid by you"
+msgstr "Pagado por ti"
+
 msgid "Paid debt to {0}"
 msgstr "Deuda pagada a {0}"
 
@@ -4323,6 +4329,12 @@ msgstr "Quién más ha pagado"
 
 msgid "Total"
 msgstr "Total"
+
+msgid "Total / {name}’s impact"
+msgstr "Total / Impacto en {name}"
+
+msgid "Total / My impact"
+msgstr "Total / Mi impacto"
 
 msgid "Total paid by each participant in the selected timeframe."
 msgstr "Total pagado por cada participante en el período seleccionado."

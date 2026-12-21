@@ -230,3 +230,42 @@ a {
     transform: scale(1);
   }
 }
+
+/* Insets shared by floating controls and the scroll areas beneath them. */
+@utility floating-navigation {
+  position: relative;
+  --navigation-top: calc(var(--safe-area-inset-top) + 3.75rem + var(--navigation-extra, 0px));
+  --navigation-bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4rem);
+}
+
+@utility navigation-glass {
+  border-radius: 9999px;
+  background-color: var(--surface-overlay-fill);
+  background-image: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.1),
+    transparent 60%,
+    rgb(255 255 255 / 0.05)
+  );
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    var(--elevation-raised);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(in srgb, var(--surface-overlay-fill) 82%, transparent);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+    backdrop-filter: saturate(150%) blur(18px);
+  }
+}
+
+/* Ease content out at the edges without blurring the spaces between controls. */
+@utility navigation-scroll {
+  scroll-padding-top: var(--navigation-top);
+  scroll-padding-bottom: var(--navigation-bottom);
+  mask-image: linear-gradient(
+    transparent,
+    black var(--navigation-top),
+    black calc(100% - var(--navigation-bottom)),
+    transparent calc(100% - var(--navigation-bottom) + 4rem)
+  );
+}

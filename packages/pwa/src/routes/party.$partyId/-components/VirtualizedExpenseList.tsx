@@ -6,15 +6,12 @@ import { Skeleton } from "@trizum/ui/Skeleton";
 import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { ExpenseItem } from "./ExpenseItem.js";
 
-const EXPENSE_ROW_GAP = 16;
-const EXPENSE_LIST_BOTTOM_SPACER_HEIGHT = 120;
-const EXPENSE_LIST_DEFAULT_ROW_HEIGHT = 96 + EXPENSE_ROW_GAP;
+const EXPENSE_LIST_DEFAULT_ROW_HEIGHT = 66;
 
 interface ExpenseListRowProps {
   expenses: Expense[];
   partyId: string;
   loaderIndex: number;
-  spacerIndex: number;
   onDelete: (expenseId: string) => void;
 }
 
@@ -24,30 +21,22 @@ function ExpenseListRow({
   index,
   loaderIndex,
   partyId,
-  spacerIndex,
   onDelete,
   style,
 }: RowComponentProps<ExpenseListRowProps>) {
-  if (index === spacerIndex) {
-    return (
-      <div aria-hidden="true" style={{ ...style, height: EXPENSE_LIST_BOTTOM_SPACER_HEIGHT }} />
-    );
-  }
+  const day = expenses[index]?.paidAt.toDateString();
 
   return (
-    <div
-      {...ariaAttributes}
-      style={{
-        ...style,
-        boxSizing: "border-box",
-        paddingBottom: EXPENSE_ROW_GAP,
-      }}
-    >
+    <div {...ariaAttributes} style={style}>
+      {/* Keep the inset in the content box observed by react-window when the banner or safe area changes. */}
+      {index === 0 && <div aria-hidden="true" className="h-(--navigation-top)" />}
       {index === loaderIndex ? (
         <Skeleton className="h-24 w-full rounded-3xl" />
       ) : (
         <ExpenseItem
           key={expenses[index].id}
+          first={day !== expenses[index - 1]?.paidAt.toDateString()}
+          last={day !== expenses[index + 1]?.paidAt.toDateString()}
           partyId={partyId}
           expense={expenses[index]}
           onDelete={onDelete}
@@ -63,12 +52,14 @@ export function VirtualizedExpenseList({
   hasNext,
   isLoadingNext,
   loadNext,
+  onScroll,
 }: {
   expenses: Expense[];
   partyId: string;
   hasNext: boolean;
   isLoadingNext: boolean;
   loadNext: () => void;
+  onScroll: (list: HTMLDivElement) => void;
 }) {
   const listRef = useListRef(null);
   const [deleteId, setDeleteId] = useState<string>();
@@ -84,8 +75,7 @@ export function VirtualizedExpenseList({
   });
 
   const loaderIndex = hasNext ? expenses.length : -1;
-  const spacerIndex = expenses.length + (hasNext ? 1 : 0);
-  const rowCount = spacerIndex + 1;
+  const rowCount = expenses.length + (hasNext ? 1 : 0);
   const requestedNextPageRef = useRef(false);
 
   // Restore pixels against the same measured layout, keyed by expense rather than row index.
@@ -103,7 +93,7 @@ export function VirtualizedExpenseList({
   return (
     <div className="min-h-0 flex-1">
       <List
-        className="no-scrollbar h-full overflow-y-auto"
+        className="navigation-scroll no-scrollbar h-full scroll-pb-[calc(var(--navigation-bottom)+5rem)] overflow-y-auto overscroll-y-contain pb-[calc(var(--navigation-bottom)+5.5rem)]"
         data-testid="expense-log-list"
         defaultScrollOffset={scrollRestorationCache.initialScrollTop}
         listRef={listRef}
@@ -124,13 +114,14 @@ export function VirtualizedExpenseList({
           }
         }}
         onScroll={(event) => {
+          onScroll(event.currentTarget);
           scrollRestorationCache.setScrollTop(event.currentTarget.scrollTop);
         }}
         overscanCount={10}
         rowComponent={ExpenseListRow}
         rowCount={rowCount}
         rowHeight={rowHeight}
-        rowProps={{ expenses, partyId, loaderIndex, spacerIndex, onDelete: setDeleteId }}
+        rowProps={{ expenses, partyId, loaderIndex, onDelete: setDeleteId }}
         style={{ height: "100%", width: "100%" }}
       />
       <ExpenseDeleteConfirmationDialog

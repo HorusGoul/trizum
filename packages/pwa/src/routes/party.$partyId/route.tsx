@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
+import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { Suspense, useEffect, useRef, useState, type Key } from "react";
 import { Switch } from "@trizum/ui/Switch";
@@ -168,17 +169,23 @@ function PartyById() {
   }
 
   return (
-    <div className="flex h-full max-h-full flex-col">
-      <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton />
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">{partyTitle}</h1>
-        <div className="flex-1" />
+    <div
+      className={cn(
+        "floating-navigation h-full",
+        isViewingAsOther && "[--navigation-extra:3.5rem]",
+      )}
+    >
+      <FloatingHeader
+        leading={<BackButton floating />}
+        title={partyTitle}
+        banner={isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
+      >
         {selectedTab === "balances" ? (
           <MenuTrigger>
             <IconButton
               icon="lucide.arrow-up-down"
               aria-label={t`Sort balances`}
-              className="shrink-0"
+              className="size-12 shrink-0"
             />
             <Popover placement="bottom end" offset={8}>
               <Menu className="min-w-60">
@@ -229,7 +236,7 @@ function PartyById() {
           </MenuTrigger>
         ) : null}
         <MenuTrigger>
-          <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
+          <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
           <Popover placement="bottom end" offset={8}>
             <Menu className="min-w-60">
               <MenuItem
@@ -380,7 +387,7 @@ function PartyById() {
             </Menu>
           </Popover>
         </MenuTrigger>
-      </div>
+      </FloatingHeader>
 
       <SharePartySheet
         partyId={partyId}
@@ -397,10 +404,10 @@ function PartyById() {
         onConfirmAction={onLeaveParty}
       />
 
-      {isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
-      <div className="flex-1 overflow-y-hidden">
+      <div className="h-full overflow-hidden">
         <AnimatedTabs
-          tabListClassName="px-4 container"
+          variant="floating"
+          label={partyTitle}
           selectedTab={selectedTab}
           selectionChangeAction={selectedTabChangeAction}
           tabs={[
@@ -423,6 +430,8 @@ function PartyById() {
                 </Suspense>
               ),
               panelRef: balancesTabPanelRef,
+              panelClassName:
+                "navigation-scroll px-safe pt-(--navigation-top) pb-(--navigation-bottom)",
               icon: "lucide.scale",
             },
           ]}
@@ -440,8 +449,8 @@ function ViewingAsBanner({ partyId }: { partyId: string }) {
   const myName = currentParticipant.name;
 
   return (
-    <div className="container mb-2.5 shrink-0 px-4">
-      <div className="surface flex items-center gap-2 rounded-full p-1.5">
+    <div className="pointer-events-auto mt-2">
+      <div className="navigation-glass flex h-12 items-center gap-2 p-1.5">
         <RowLink
           href={{ to: "/party/$partyId/who", params: { partyId } }}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 pr-2 pl-2.5"
