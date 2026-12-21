@@ -66,15 +66,14 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   const sort = screen.getByRole("button", { name: "Sort balances" });
   await expect(title).toBeVisible();
 
-  const labelCenter = () =>
-    title.evaluate((heading) => {
-      const label = heading.querySelector("span")!.getBoundingClientRect();
+  const link = title.getByRole("link");
 
-      return label.x + label.width / 2;
-    });
+  const labelLeft = () =>
+    link.evaluate((element) => element.firstElementChild!.getBoundingClientRect().left);
 
-  const start = await labelCenter();
   const fullTitle = (await title.boundingBox())!;
+  const start = await labelLeft();
+  expect(start).toBeCloseTo(fullTitle.x + 16, 0);
   const anchor = (await menu.boundingBox())!;
 
   for (const fraction of [0.4, 0.2, 0]) {
@@ -82,8 +81,7 @@ test("resizes the header with a partial swipe and reverses before a tab change",
       element.style.scrollSnapType = "none";
       element.scrollLeft = element.clientWidth * progress;
     }, fraction);
-    // The title stays centered in the visible pane while the glass is clipped.
-    await expect.poll(labelCenter).toBeCloseTo(start - (anchor.width * fraction) / 2, 0);
+    // The link follows the glass edge while the text stays anchored on the left.
     const rightEdge = fullTitle.x + fullTitle.width - anchor.width * fraction;
 
     const edge = () =>
@@ -95,6 +93,10 @@ test("resizes the header with a partial swipe and reverses before a tab change",
       }, rightEdge);
 
     await expect.poll(edge).toEqual([true, false]);
+    await expect
+      .poll(async () => (await link.boundingBox())!.width)
+      .toBeCloseTo(rightEdge - fullTitle.x, 0);
+    expect(await labelLeft()).toBeCloseTo(start, 0);
     expect(await menu.boundingBox()).toEqual(anchor);
     await expect(sort).toHaveCount(0);
   }
@@ -113,7 +115,10 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   await page.mouse.up();
   await expect.poll(async () => (await label.boundingBox())!.width).toBe(labelWidth);
   await expect(sort).toBeVisible();
-  await expect.poll(labelCenter).toBeCloseTo(start - anchor.width / 2, 0);
+  await expect
+    .poll(async () => (await link.boundingBox())!.width)
+    .toBeCloseTo(fullTitle.width - anchor.width, 0);
+  expect(await labelLeft()).toBeCloseTo(start, 0);
   expect(await menu.boundingBox()).toEqual(anchor);
   // The selected tab still responds to a press without changing selection.
   await page.mouse.down();
@@ -123,6 +128,42 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   await page.mouse.up();
   await sort.tap();
   await expect(page.getByRole("menuitem", { name: /Highest First/ })).toBeVisible();
+});
+
+test("a truncated party title opens settings and Back restores the selected tab", async ({
+  harness,
+  page,
+}) => {
+  const fixture = createImbalancedPartyFixture();
+  fixture.party.name = "Weekend trip to the lake with friends and family";
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture,
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await harness.navigate(`/party/${partyId}?tab=expenses`);
+  const screen = activeScreen(page);
+  const name = `${fixture.party.symbol} ${fixture.party.name}`;
+  const link = screen.getByRole("heading", { name }).getByRole("link", { name, exact: true });
+
+  for (const tab of ["Expenses", "Balances"]) {
+    const target = screen.getByRole("tab", { name: tab });
+
+    if (tab === "Balances") await target.tap();
+    await expect(link).toHaveAccessibleDescription("Party Settings");
+    const label = link.getByText(name, { exact: true });
+    await expect(label).toHaveCSS("text-overflow", "ellipsis");
+    await expect(label).toHaveCSS("white-space", "nowrap");
+    expect(await label.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+
+    if (tab === "Expenses") await link.tap();
+    else await link.press("Enter");
+    await expect(screen.getByRole("heading", { name: "Party Settings" })).toBeVisible();
+    await screen.getByRole("button", { name: "Go Back" }).tap();
+    await expect(target).toHaveAttribute("aria-selected", "true");
+  }
 });
 
 test("keeps the tabs in reach and reveals the last expense above the add action", async ({

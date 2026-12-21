@@ -190,6 +190,10 @@ function PartyById() {
         progress={tabProgress}
         leading={<BackButton floating />}
         title={partyTitle}
+        titleLink={{
+          href: { to: "/party/$partyId/settings", params: { partyId } },
+          description: t`Party Settings`,
+        }}
         banner={
           <LazyMotion features={domAnimation}>
             <AnimatePresence initial={false}>
