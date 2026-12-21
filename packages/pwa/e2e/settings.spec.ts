@@ -326,16 +326,20 @@ test.describe("Settings forms", () => {
     await expect(activeDialog(page)).toBeHidden();
     await screen.getByRole("button", { name: "Accent color" }).click();
     await expect(slider).toHaveValue("250");
-    await slider.press("Escape");
+    const save = activeDialog(page).getByRole("button", { name: "Save" });
+    await expect(save).toBeEnabled();
+    await save.click();
     await expect(activeDialog(page)).toBeHidden();
     await screen.getByRole("button", { name: /Language/ }).click();
-    await activeDialog(page).getByRole("button", { name: "Español" }).click();
-    await expect(screen.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
-    await activeDialog(page).getByRole("button", { name: "Save" }).click();
-    await expect(activeDialog(page)).toBeHidden();
+    const options = page.getByRole("listbox");
+    await expect(options.getByRole("option")).toHaveText(["System", "English", "Español"]);
+    await options.getByRole("option", { name: "Español" }).click();
+    await expect(options).toBeHidden();
     await expect(screen.getByRole("heading", { name: "Perfil", exact: true })).toBeVisible();
-    await expect(screen.getByRole("button", { name: /Abrir el último Grupo/ })).toBeVisible();
-    await expect(screen.getByRole("button", { name: /Idioma Español/ })).toBeVisible();
+    await expect(screen.getByRole("switch", { name: "Abrir el último Grupo" })).not.toBeChecked();
+    await expect(screen.getByRole("button", { name: /Idioma/ })).toContainText("Español");
+    await screen.getByRole("link", { name: /Recibir pagos/ }).click();
+    await expect(screen.getByRole("heading")).toHaveText(["Recibir pagos"]);
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   });
 });
@@ -346,6 +350,66 @@ test.describe("Profile on a small phone", () => {
     isMobile: true,
     colorScheme: "light",
     viewport: { width: 320, height: 640 },
+  });
+
+  test("keeps the accent sheet still throughout a diagonal touch drag", async ({
+    page,
+    harness,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Continuous touch input uses the Chrome DevTools Protocol.",
+    );
+    await harness.seedPartyList({ hue: 180 });
+    await harness.goto("/settings");
+    await activeScreen(page).getByRole("button", { name: "Accent color" }).tap();
+    const dialog = activeDialog(page);
+    const slider = dialog.getByRole("slider");
+    const save = dialog.getByRole("button", { name: "Save" });
+    const cancel = dialog.getByRole("button", { name: "Cancel" });
+    await cancel.tap({ trial: true });
+    await expect(cancel).toBeInViewport({ ratio: 1 });
+    await expect(save).toBeEnabled();
+    await expect(slider).toHaveValue("180");
+    const saveBox = await save.boundingBox();
+    const cancelBox = await cancel.boundingBox();
+    const thumb = await slider.boundingBox();
+
+    if (!saveBox || !cancelBox || !thumb) throw new Error("Missing accent controls");
+    expect(saveBox.width).toBeGreaterThan(260);
+    expect(cancelBox.width).toEqual(saveBox.width);
+    expect(cancelBox.y).toBeGreaterThanOrEqual(saveBox.y + saveBox.height);
+    const session = await page.context().newCDPSession(page);
+    const x = thumb.x + thumb.width / 2;
+    const y = thumb.y + thumb.height / 2;
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+
+    for (const delta of [15, 30, 45, 60, 75]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + delta, y: y + delta }],
+      });
+    }
+
+    await expect(slider).not.toHaveValue("180");
+    expect((await save.boundingBox())?.y).toBeCloseTo(saveBox.y, 0);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const hue = await slider.inputValue();
+    await save.tap();
+    await expect(dialog).toBeHidden();
+    await activeScreen(page).getByRole("button", { name: "Accent color" }).tap();
+    await expect(slider).toHaveValue(hue);
+  });
+
+  test("reports an offline update check and lets the user retry", async ({ harness, page }) => {
+    await harness.goto("/settings");
+    const check = activeScreen(page).getByRole("button", { name: "Check for updates" });
+    await expect(check).toBeVisible();
+    await page.context().setOffline(true);
+    await check.tap();
+    await expect(activeToast(page, "Failed to check for updates")).toBeVisible();
+    await expect(check).toBeEnabled();
   });
 
   test("opens Account in Spanish and returns to a separate local identity", async ({
@@ -415,12 +479,16 @@ test.describe("Profile on a small phone", () => {
     await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
     await harness.goto("/settings");
     const screen = activeScreen(page);
-    await screen.getByRole("button", { name: "Open last party Off" }).tap();
-    const dialog = activeDialog(page);
-    await dialog.getByText("Open last party on launch").tap();
-    await dialog.getByRole("button", { name: "Save" }).tap();
+    const startup = screen.getByRole("switch", { name: "Open last party" });
+    await expect(startup).not.toBeChecked();
+    await screen.getByText("Open last party", { exact: true }).tap();
+    await expect(startup).toBeChecked();
     await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
-    await expect(screen.getByRole("button", { name: "Open last party On" })).toBeVisible();
+    await page.reload();
+    await expect(startup).toBeChecked();
+    await startup.press("Space");
+    await expect(startup).not.toBeChecked();
+    const dialog = activeDialog(page);
     await screen.getByRole("button", { name: "Privacy" }).tap();
     await expect(dialog.getByText("Share usage analytics")).toBeVisible();
     await dialog.getByRole("button", { name: "Done" }).tap();

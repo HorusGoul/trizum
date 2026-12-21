@@ -57,7 +57,8 @@ function Home() {
     <>
       {(!hasCloudSyncChild || getAuthSessionStatus(session) === "signed-out") && (
         <div
-          className="floating-navigation h-full"
+          // WebKit can keep the parked screen's inherited visibility after Back.
+          className="floating-navigation h-full [[data-stack-screen$=':flow']_&]:visible"
           inert={hasCloudSyncChild}
           aria-hidden={hasCloudSyncChild || undefined}
         >

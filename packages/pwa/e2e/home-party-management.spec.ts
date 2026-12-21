@@ -456,12 +456,12 @@ test.describe("Home navigation", () => {
     await clickAndWaitForNavigation(
       screen.getByRole("link", { name: /Get paid/ }),
       "/settings/payment-methods",
-      { heading: "Payment methods" },
+      { heading: "Get paid" },
     );
     await expect(bar).toHaveCount(0);
-    await expect(
-      screen.getByRole("heading", { name: "Payment methods" }).getByRole("link"),
-    ).toHaveCount(0);
+    await expect(screen.getByRole("heading", { name: "Get paid" }).getByRole("link")).toHaveCount(
+      0,
+    );
     await screen.getByRole("button", { name: "Go Back" }).tap();
     await waitForNavigationComplete(page, "/", { heading: "Profile" });
     await expect(home.profileTab).toHaveAttribute("aria-selected", "true");

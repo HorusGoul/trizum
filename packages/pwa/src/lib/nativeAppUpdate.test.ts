@@ -29,13 +29,13 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ updateAction: null });
+    ).resolves.toStrictEqual({ updateAction: null, checkFailed: true });
 
     expect(getAppUpdateInfo).not.toHaveBeenCalled();
     expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
   });
 
-  test("treats native update check failures as unavailable updates", async () => {
+  test("reports failed store checks without offering an update", async () => {
     const nativeUpdateEnvironment = createNativeUpdateEnvironment({
       getAndroidAppUpdateInfo: vi.fn<() => Promise<AppUpdateInfo>>(() =>
         Promise.reject(new Error("Google Play unavailable")),
@@ -48,7 +48,7 @@ describe("native app updates", () => {
         nativeUpdateEnvironment,
         platform: "android",
       }),
-    ).resolves.toStrictEqual({ updateAction: null });
+    ).resolves.toStrictEqual({ updateAction: null, checkFailed: true });
   });
 
   test("detects available native updates when Play update APIs succeed", async () => {
@@ -139,7 +139,9 @@ describe("native app updates", () => {
           appVersion,
           latestVersion,
         }),
-      ).resolves.toStrictEqual({ updateAction });
+      ).resolves.toStrictEqual(
+        latestVersion === null ? { updateAction, checkFailed: true } : { updateAction },
+      );
       expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
     },
   );
@@ -169,7 +171,9 @@ describe("native app updates", () => {
           latestVersion,
           hasReleaseApk,
         }),
-      ).resolves.toStrictEqual({ updateAction });
+      ).resolves.toStrictEqual(
+        latestVersion === null ? { updateAction, checkFailed: true } : { updateAction },
+      );
       expect(getAndroidAppUpdateInfo).not.toHaveBeenCalled();
       // The GitHub API is only asked when a newer version exists.
       expect(hasReleaseApk.mock.calls).toEqual(
@@ -194,7 +198,7 @@ describe("native app updates", () => {
         appVersion: "1.15.0",
         latestVersion: "1.18.0",
       }),
-    ).resolves.toStrictEqual({ updateAction: null });
+    ).resolves.toStrictEqual({ updateAction: null, checkFailed: true });
   });
 
   test("does not start Android updates when Google Play support is missing", async () => {

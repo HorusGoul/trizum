@@ -1,15 +1,22 @@
+import type { UpdateCheckResult } from "#src/components/UpdateContext.tsx";
 import { getLogger } from "./log.ts";
 
 const logger = getLogger("lib", "serviceWorkerUpdate");
 
 export async function checkServiceWorkerUpdate(
   registration: Pick<ServiceWorkerRegistration, "update"> | null | undefined,
-): Promise<void> {
+): Promise<boolean> {
+  if (!registration) return false;
+
   try {
-    await registration?.update();
+    await registration.update();
+
+    return true;
   } catch (error) {
     // A failed check leaves the active worker usable. A later check can retry.
     logger.warning("Service worker update check failed", { error });
+
+    return false;
   }
 }
 
@@ -17,7 +24,7 @@ interface InstallingWorker extends EventTarget {
   readonly state: ServiceWorkerState;
 }
 
-/** The parts of a `ServiceWorkerRegistration` the launch check reads. */
+/** The worker states needed by launch and manual checks. */
 interface UpdatableRegistration extends Pick<ServiceWorkerRegistration, "update"> {
   readonly active: object | null;
   readonly installing: InstallingWorker | null;
@@ -26,13 +33,13 @@ interface UpdatableRegistration extends Pick<ServiceWorkerRegistration, "update"
 
 /**
  * Checks for a new worker and, if one is still installing, waits until it is
- * installed or fails. Resolves whether a new worker is waiting to replace the
- * active one: a first install (no active worker) is not an update.
+ * installed or fails. Only offer a waiting worker when it can replace an
+ * active worker. This excludes the first install.
  */
 export async function settleServiceWorkerUpdate(
   registration: UpdatableRegistration,
-): Promise<boolean> {
-  await checkServiceWorkerUpdate(registration);
+): Promise<UpdateCheckResult> {
+  const checked = await checkServiceWorkerUpdate(registration);
 
   const installing = registration.installing;
 
@@ -50,7 +57,11 @@ export async function settleServiceWorkerUpdate(
     });
   }
 
-  return registration.active !== null && registration.waiting !== null;
+  if (registration.active && registration.waiting) return "available";
+
+  if (!checked || installing?.state === "redundant") return "failed";
+
+  return "current";
 }
 
 /** How long a worker told to take over may take before the page reloads anyway. */

@@ -240,6 +240,12 @@ export function usePartyList() {
     }
   }
 
+  // Inline preferences have no Save step or navigation delay before the app can close.
+  async function savePreference(values: Pick<PartyList, "locale" | "openLastPartyOnLaunch">) {
+    updateSettings(values);
+    await repo.flush([partyListHandle.documentId]);
+  }
+
   function dismissPremiumBanner() {
     partyListHandle.change((list) => {
       list.premiumBannerDismissed = true;
@@ -258,6 +264,7 @@ export function usePartyList() {
     addPartyToList,
     removeParty,
     updateSettings,
+    savePreference,
     setLastOpenedPartyId,
     setPartyPinned,
     setPartyArchived,

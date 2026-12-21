@@ -5,7 +5,6 @@ import {
 } from "#src/lib/checkServiceWorkerUpdate.ts";
 import { t } from "@lingui/core/macro";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { showUpdateResultFeedback } from "#src/lib/updateResultFeedback.ts";
 import { RefreshFeatureFlagsContext } from "#src/lib/featureFlags/featureFlagsState.ts";
 import { loadUpdatePolicy, type UpdatePolicy } from "#src/lib/updatePolicy.ts";
 import { isOlderAppVersion, isUpdateRequired } from "#src/lib/appVersion.ts";
@@ -28,7 +27,6 @@ export function UpdateController({
 }) {
   const refreshFlags = use(RefreshFeatureFlagsContext);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
-  const didCheckForUpdateRef = useRef(false);
   const policyRequestRef = useRef(0);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -44,7 +42,7 @@ export function UpdateController({
 
   // Read straight from the registration at launch: the plugin reports a
   // waiting worker a moment later than the worker reaches that state.
-  const [hasLaunchWaitingWorker, setHasLaunchWaitingWorker] = useState(false);
+  const [hasWaitingWorker, setHasWaitingWorker] = useState(false);
 
   const {
     needRefresh: [needRefresh],
@@ -60,28 +58,13 @@ export function UpdateController({
         return;
       }
 
-      void settleServiceWorkerUpdate(registration).then((hasWaitingWorker) => {
-        setHasLaunchWaitingWorker(hasWaitingWorker);
+      void settleServiceWorkerUpdate(registration).then((result) => {
+        setHasWaitingWorker(result === "available");
         setIsLaunchWorkerSettled(true);
       });
     },
     onRegisterError() {
       setIsLaunchWorkerSettled(true);
-    },
-    onNeedRefresh() {
-      // A waiting worker is always available to the forced-update screen; the
-      // toast only answers a user-initiated check.
-      if (!didCheckForUpdateRef.current) {
-        return;
-      }
-
-      toast(t`Update available`, {
-        action: {
-          label: t`Reload`,
-          onClick: () => void update().then(showUpdateResultFeedback),
-        },
-        id: UPDATE_TOAST_ID,
-      });
     },
   });
 
@@ -124,7 +107,7 @@ export function UpdateController({
     }
   }
 
-  const isUpdateAvailable = needRefresh || hasLaunchWaitingWorker;
+  const isUpdateAvailable = needRefresh || hasWaitingWorker;
   const { policy } = snapshot;
 
   const isBlocked = useForcedUpdateSession({
@@ -147,9 +130,17 @@ export function UpdateController({
         isUpdateRequired: isBlocked,
         isUpdating,
         update,
-        checkForUpdate: () => {
-          didCheckForUpdateRef.current = true;
-          void checkServiceWorkerUpdate(registrationRef.current);
+        checkForUpdate: async () => {
+          if (isUpdateAvailable) return "available";
+          const registration = registrationRef.current;
+
+          if (!registration) return "failed";
+
+          const result = await settleServiceWorkerUpdate(registration);
+
+          if (result === "available") setHasWaitingWorker(true);
+
+          return result;
         },
       }}
     >

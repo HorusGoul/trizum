@@ -16,14 +16,14 @@ test.each([
   // SAFETY: The check ignores the resolved registration; only promise settlement is exercised.
   update.mockResolvedValueOnce({} as ServiceWorkerRegistration);
 
-  await expect(checkServiceWorkerUpdate(registration)).resolves.toBeUndefined();
-  await expect(checkServiceWorkerUpdate(registration)).resolves.toBeUndefined();
+  await expect(checkServiceWorkerUpdate(registration)).resolves.toBe(false);
+  await expect(checkServiceWorkerUpdate(registration)).resolves.toBe(true);
   expect(update).toHaveBeenCalledTimes(2);
 });
 
 test("accepts an unavailable registration", async () => {
-  await expect(checkServiceWorkerUpdate(undefined)).resolves.toBeUndefined();
-  await expect(checkServiceWorkerUpdate(null)).resolves.toBeUndefined();
+  await expect(checkServiceWorkerUpdate(undefined)).resolves.toBe(false);
+  await expect(checkServiceWorkerUpdate(null)).resolves.toBe(false);
 });
 
 class FakeWorker extends EventTarget {
@@ -60,42 +60,56 @@ function createRegistration({
 test("finds a worker that is already waiting at launch", async () => {
   const registration = createRegistration({ waiting: new FakeWorker("installed") });
 
-  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe(true);
+  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe("available");
   expect(registration.update).toHaveBeenCalledOnce();
+});
+
+test("distinguishes a failed check from a successful retry", async () => {
+  const registration = createRegistration();
+  registration.update.mockRejectedValueOnce(new Error("offline"));
+  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe("failed");
+  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe("current");
 });
 
 test("waits for an installing worker to reach waiting", async () => {
   const installing = new FakeWorker("installing");
   const registration = createRegistration({ installing });
-  let settled: boolean | undefined;
-  const result = settleServiceWorkerUpdate(registration).then((value) => (settled = value));
+  let settled = false;
+
+  const result = settleServiceWorkerUpdate(registration).then((value) => {
+    settled = true;
+
+    return value;
+  });
 
   await Promise.resolve();
   await Promise.resolve();
-  expect(settled).toBeUndefined();
+  expect(settled).toBe(false);
 
   registration.installing = null;
   registration.waiting = installing;
   installing.moveTo("installed");
 
-  await expect(result).resolves.toBe(true);
+  await expect(result).resolves.toBe("available");
 });
 
-test("settles without an update when the installing worker fails", async () => {
+test("reports an installation failure", async () => {
   const installing = new FakeWorker("installing");
   const registration = createRegistration({ installing });
   const result = settleServiceWorkerUpdate(registration);
+  await Promise.resolve();
+  await Promise.resolve();
 
   registration.installing = null;
   installing.moveTo("redundant");
 
-  await expect(result).resolves.toBe(false);
+  await expect(result).resolves.toBe("failed");
 });
 
 test("does not treat a first install as an update", async () => {
   const registration = createRegistration({ active: null, waiting: new FakeWorker("installed") });
 
-  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe(false);
+  await expect(settleServiceWorkerUpdate(registration)).resolves.toBe("current");
 });
 
 test("asks a waiting worker to take over and reloads once it has activated", async () => {

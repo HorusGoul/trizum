@@ -1345,6 +1345,9 @@ msgstr "Could not save party details. Please try again."
 msgid "Could not save your identity change"
 msgstr "Could not save your identity change"
 
+msgid "Could not save your preference. Please try again."
+msgstr "Could not save your preference. Please try again."
+
 msgid "Could not send password email"
 msgstr "Could not send password email"
 

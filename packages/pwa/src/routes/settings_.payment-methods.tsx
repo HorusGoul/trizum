@@ -32,7 +32,7 @@ function PaymentSettings() {
 
   return (
     <ProfileScreen
-      title={t`Payment methods`}
+      title={t`Get paid`}
       action={
         canSave ? (
           <IconButton

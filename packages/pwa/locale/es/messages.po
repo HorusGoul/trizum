@@ -1041,6 +1041,9 @@ msgstr "Revisa tu correo para encontrar el enlace de inicio de sesión"
 msgid "Checking account…"
 msgstr "Comprobando la cuenta…"
 
+msgid "Checking for updates..."
+msgstr "Comprobando actualizaciones…"
+
 msgid "Checking Party Boost…"
 msgstr "Comprobando Party Boost…"
 
@@ -1326,6 +1329,9 @@ msgstr "No se han podido guardar los detalles del Grupo. Inténtalo de nuevo."
 
 msgid "Could not save your identity change"
 msgstr "No se ha podido guardar el cambio de identidad"
+
+msgid "Could not save your preference. Please try again."
+msgstr "No se ha podido guardar tu preferencia. Vuelve a intentarlo."
 
 msgid "Could not send password email"
 msgstr "No se pudo enviar el correo de contraseña"
@@ -1825,6 +1831,9 @@ msgstr "Error al acceder a la cámara"
 
 msgid "Failed to add expense"
 msgstr "Error al añadir el gasto"
+
+msgid "Failed to check for updates"
+msgstr "No se han podido comprobar las actualizaciones"
 
 msgid "Failed to copy party link to clipboard, please copy it manually"
 msgstr "Error al copiar el enlace del grupo al portapapeles, por favor cópialo manualmente"
@@ -2700,6 +2709,9 @@ msgstr "Aún no hay estadísticas de gastos"
 
 msgid "No timeline events yet"
 msgstr "Aún no hay eventos en la cronología"
+
+msgid "No updates available"
+msgstr "No hay actualizaciones disponibles"
 
 msgid "Nobody else is available in this party"
 msgstr "No hay nadie más disponible en este grupo"

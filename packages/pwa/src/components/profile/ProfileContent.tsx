@@ -2,14 +2,18 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar } from "@trizum/ui/Avatar";
 import { Icon } from "@trizum/ui/Icon";
 import { RowButton } from "@trizum/ui/RowButton";
-import { Suspense, use, useState } from "react";
+import { Select, SelectItem, SelectListBox, SelectPopover, SelectValue } from "@trizum/ui/Select";
+import { SwitchField } from "@trizum/ui/SwitchField";
+import { Suspense, useState } from "react";
+import { toast } from "sonner";
+import { SUPPORTED_LOCALES } from "#src/lib/locales.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
 import { dismissSettingsFeedback } from "#src/lib/settingsFeedback.ts";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { getAuthSessionStatus } from "#src/lib/authSessionStatus.ts";
 import { OfflineAccountNotice } from "../OfflineAccountNotice.tsx";
-import { UpdateContext } from "../UpdateContext.tsx";
+import { UpdateRow } from "./UpdateRow.tsx";
 import { Chevron, ProfileGroup, ProfileRow } from "./ProfileLayout.tsx";
 import { PremiumRow } from "./PremiumRow.tsx";
 import { languageNames } from "./languageNames.ts";
@@ -17,10 +21,16 @@ import { ProfileSheet, type Editor } from "./ProfileSheet.tsx";
 
 export function ProfileContent() {
   const { t } = useLingui();
-  const { partyList } = usePartyList();
-  const { checkForUpdate } = use(UpdateContext);
+  const { partyList, savePreference } = usePartyList();
   const [editor, setEditor] = useState<Editor | null>(null);
   const name = partyList.username?.trim();
+
+  function changePreference(values: Parameters<typeof savePreference>[0]) {
+    dismissSettingsFeedback();
+    void savePreference(values).catch(() => {
+      toast.error(t`Could not save your preference. Please try again.`);
+    });
+  }
 
   function openEditor(next: Editor) {
     dismissSettingsFeedback();
@@ -73,34 +83,59 @@ export function ProfileContent() {
         />
       </ProfileGroup>
       <ProfileGroup title={t`Preferences`}>
-        <ProfileRow
-          icon="lucide.globe"
-          title={t`Language`}
-          value={languageNames()[partyList.locale ?? "system"]}
-          onPress={() => openEditor("language")}
-        />
+        <Select
+          aria-label={t`Language`}
+          value={partyList.locale ?? "system"}
+          onChange={(key) =>
+            changePreference({ locale: SUPPORTED_LOCALES.find((locale) => locale === key) })
+          }
+        >
+          <RowButton className="flex min-h-14 items-center gap-3 px-4 py-3 select-none">
+            <Icon icon="lucide.globe" width={20} height={20} />
+            <span className="flex-1 font-medium">
+              <Trans>Language</Trans>
+            </span>
+            <SelectValue className="flex-none text-sm text-neutral-600 dark:text-neutral-400" />
+            <Icon
+              icon="lucide.chevron-down"
+              width={18}
+              height={18}
+              className="text-neutral-400 dark:text-neutral-500"
+            />
+          </RowButton>
+          <SelectPopover placement="bottom end" className="w-48">
+            <SelectListBox>
+              {(["system", ...SUPPORTED_LOCALES] as const).map((locale) => (
+                <SelectItem key={locale} id={locale}>
+                  {languageNames()[locale]}
+                </SelectItem>
+              ))}
+            </SelectListBox>
+          </SelectPopover>
+        </Select>
         <ProfileRow
           icon="lucide.palette"
           title={t`Accent color`}
           value={<span className="bg-accent-500 block size-5 rounded-full" />}
           onPress={() => openEditor("accent")}
         />
-        <ProfileRow
-          icon="lucide.smartphone"
-          title={t`Open last party`}
-          value={partyList.openLastPartyOnLaunch ? t`On` : t`Off`}
-          onPress={() => openEditor("startup")}
+        <SwitchField
+          className="relative min-h-14 px-4 py-3"
+          label={
+            <span className="flex items-center gap-3 text-base leading-tight">
+              <Icon icon="lucide.smartphone" width={20} height={20} className="shrink-0" />
+              <Trans>Open last party</Trans>
+            </span>
+          }
+          isSelected={partyList.openLastPartyOnLaunch ?? false}
+          onChange={(openLastPartyOnLaunch) => changePreference({ openLastPartyOnLaunch })}
         />
         <PremiumRow onBrowserHelp={() => openEditor("premium")} />
         <ProfileRow icon="lucide.shield" title={t`Privacy`} onPress={() => openEditor("privacy")} />
       </ProfileGroup>
       <ProfileGroup title={t`Support`}>
         <ProfileRow icon="lucide.info" title={t`About trizum`} href={{ to: "/about" }} />
-        <ProfileRow
-          icon="lucide.refresh-cw"
-          title={t`Check for updates`}
-          onPress={checkForUpdate}
-        />
+        <UpdateRow />
       </ProfileGroup>
       {editor && (
         <ProfileSheet
