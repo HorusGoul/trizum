@@ -187,6 +187,7 @@ function PartyById() {
       )}
     >
       <FloatingHeader
+        progress={tabProgress}
         leading={<BackButton floating />}
         title={partyTitle}
         banner={
@@ -205,7 +206,7 @@ function PartyById() {
           </LazyMotion>
         }
       >
-        <FloatingHeaderAction progress={tabProgress} active={selectedTab === "balances"}>
+        <FloatingHeaderAction active={selectedTab === "balances"}>
           <MenuTrigger>
             <IconButton
               icon="lucide.arrow-up-down"

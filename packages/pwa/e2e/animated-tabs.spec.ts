@@ -65,7 +65,16 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   const menu = screen.getByRole("button", { name: "Menu", exact: true });
   const sort = screen.getByRole("button", { name: "Sort balances" });
   await expect(title).toBeVisible();
-  const start = (await title.boundingBox())!;
+
+  const labelCenter = () =>
+    title.evaluate((heading) => {
+      const label = heading.querySelector("span")!.getBoundingClientRect();
+
+      return label.x + label.width / 2;
+    });
+
+  const start = await labelCenter();
+  const fullTitle = (await title.boundingBox())!;
   const anchor = (await menu.boundingBox())!;
 
   for (const fraction of [0.4, 0.2, 0]) {
@@ -73,9 +82,19 @@ test("resizes the header with a partial swipe and reverses before a tab change",
       element.style.scrollSnapType = "none";
       element.scrollLeft = element.clientWidth * progress;
     }, fraction);
-    await expect
-      .poll(async () => Math.round((await title.boundingBox())!.width))
-      .toBe(Math.round(start.width - anchor.width * fraction));
+    // The title stays centered in the visible pane while the glass is clipped.
+    await expect.poll(labelCenter).toBeCloseTo(start - (anchor.width * fraction) / 2, 0);
+    const rightEdge = fullTitle.x + fullTitle.width - anchor.width * fraction;
+
+    const edge = () =>
+      title.evaluate((heading, x) => {
+        const box = heading.getBoundingClientRect();
+        const y = box.top + box.height / 2;
+
+        return [x - 2, x + 2].map((point) => heading.contains(document.elementFromPoint(point, y)));
+      }, rightEdge);
+
+    await expect.poll(edge).toEqual([true, false]);
     expect(await menu.boundingBox()).toEqual(anchor);
     await expect(sort).toHaveCount(0);
   }
@@ -94,9 +113,8 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   await page.mouse.up();
   await expect.poll(async () => (await label.boundingBox())!.width).toBe(labelWidth);
   await expect(sort).toBeVisible();
-  await expect
-    .poll(async () => (await title.boundingBox())!.width)
-    .toBe(start.width - anchor.width);
+  await expect.poll(labelCenter).toBeCloseTo(start - anchor.width / 2, 0);
+  expect(await menu.boundingBox()).toEqual(anchor);
   // The selected tab still responds to a press without changing selection.
   await page.mouse.down();
   await expect.poll(async () => (await label.boundingBox())!.width).toBeLessThan(labelWidth);
@@ -208,6 +226,7 @@ test("supports keyboard selection and retains each tab's scroll position with re
   const balances = screen.getByRole("tabpanel", { name: "Balances" });
   const sort = screen.getByRole("button", { name: "Sort balances" });
   await expect(sort).toBeVisible();
+  await sort.tap({ trial: true });
   await expect(party.addExpenseFab).not.toBeInViewport();
   await expect(party.balanceGuidanceHeading).toBeVisible();
   await balances.evaluate((element) => {

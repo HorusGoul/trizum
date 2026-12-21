@@ -21,6 +21,8 @@ const activeTabPanelAnimations = new WeakMap<HTMLDivElement, AnimationPlaybackCo
 
 type IndicatorProperty = "offsetLeft" | "offsetWidth";
 
+type TabBounds = Pick<HTMLElement, IndicatorProperty>;
+
 interface AnimatedTabsProps {
   tabs: {
     id: Key;
@@ -51,7 +53,7 @@ function getNearestIndex(tabCount: number, scrollProgress: number) {
 }
 
 function getIndicatorValue(
-  tabElements: HTMLElement[],
+  tabElements: TabBounds[],
   scrollProgress: number,
   property: IndicatorProperty,
 ) {
@@ -109,7 +111,7 @@ export function AnimatedTabs({
   });
 
   // Find all the tab elements so we can use their dimensions.
-  const tabElementsRef = useRef<HTMLElement[]>([]);
+  const tabElementsRef = useRef<TabBounds[]>([]);
   const x = useMotionValue(0.1);
   const width = useMotionValue(0);
 
@@ -121,7 +123,11 @@ export function AnimatedTabs({
     }
 
     function measure(tabList: HTMLDivElement) {
-      const tabElements = Array.from(tabList.querySelectorAll<HTMLElement>("[role=tab]"));
+      const tabElements = Array.from(
+        tabList.querySelectorAll<HTMLElement>("[role=tab]"),
+        ({ offsetLeft, offsetWidth }) => ({ offsetLeft, offsetWidth }),
+      );
+
       const pager = tabPanelsRef.current;
 
       const selectedProgress =
@@ -178,7 +184,6 @@ export function AnimatedTabs({
   // When the user scrolls, update the selected key
   // so that the correct tab panel becomes interactive.
   useMotionValueEvent(scrollXProgress, "change", (scrollProgress) => {
-    progress?.set(scrollProgress);
     const tabElements = tabElementsRef.current;
 
     x.set(getIndicatorValue(tabElements, scrollProgress, "offsetLeft"));
@@ -190,6 +195,7 @@ export function AnimatedTabs({
       return;
     }
 
+    progress?.set(scrollProgress);
     const nextTab = tabs[getNearestIndex(tabElements.length, scrollProgress)];
 
     if (nextTab) {
@@ -213,34 +219,37 @@ export function AnimatedTabs({
       return;
     }
 
+    const destination = tabPanel.scrollWidth * (index / tabs.length);
+    const range = tabPanel.scrollWidth - tabPanel.clientWidth;
+
     if (reducedMotion || tabListRef.current?.querySelector("[data-focus-visible]")) {
-      tabPanel.scrollLeft = tabPanel.scrollWidth * (index / tabs.length);
+      tabPanel.scrollLeft = destination;
+      progress?.set(getSelectedProgress(tabs, selectedKey));
       tabPanel.style.scrollSnapType = "";
       activeTabPanelAnimations.delete(tabPanel);
 
       return;
     }
 
-    const nextAnimation = animate(
-      tabPanel.scrollLeft,
-      tabPanel.scrollWidth * (index / tabs.length),
-      {
-        type: "spring",
-        bounce: floating ? 0 : 0.2,
-        duration: floating ? 0.28 : 0.6,
-        onUpdate: (v) => {
-          tabPanel.scrollLeft = v;
-        },
-        onPlay: () => {
-          // Disable scroll snap while the animation is going or weird things happen.
-          tabPanel.style.scrollSnapType = "none";
-        },
-        onComplete: () => {
-          tabPanel.style.scrollSnapType = "";
-          activeTabPanelAnimations.delete(tabPanel);
-        },
+    const nextAnimation = animate(tabPanel.scrollLeft, destination, {
+      type: "spring",
+      bounce: floating ? 0 : 0.2,
+      duration: floating ? 0.22 : 0.6,
+      onUpdate: (v) => {
+        tabPanel.scrollLeft = v;
+
+        // Keep the fallback on the same tick as a tap-driven scroll.
+        if (range > 0) progress?.set(v / range);
       },
-    );
+      onPlay: () => {
+        // Disable scroll snap while the animation is going or weird things happen.
+        tabPanel.style.scrollSnapType = "none";
+      },
+      onComplete: () => {
+        tabPanel.style.scrollSnapType = "";
+        activeTabPanelAnimations.delete(tabPanel);
+      },
+    });
 
     activeTabPanelAnimations.set(tabPanel, nextAnimation);
   };
@@ -292,6 +301,7 @@ export function AnimatedTabs({
           ref={tabPanelsRef}
           className={cn(
             "no-scrollbar flex h-full flex-1 snap-x snap-mandatory overflow-x-auto",
+            floating && "[scroll-timeline:--navigation-tabs_inline]",
             !floating && "mt-2.5",
           )}
         >

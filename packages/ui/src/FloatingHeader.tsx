@@ -1,21 +1,54 @@
-import { LazyMotion, domAnimation, m, useTransform, type MotionValue } from "motion/react";
-import type { ReactNode } from "react";
+import type { MotionValue } from "motion/react";
+import { useMediaQuery } from "./useMediaQuery.js";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 /** Place inside a floating-navigation container, above the scrolling content. */
 export function FloatingHeader({
+  progress,
   leading,
   title,
   banner,
   children,
 }: {
+  progress?: MotionValue<number>;
   leading?: ReactNode;
   title: string;
   banner?: ReactNode;
   children?: ReactNode;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+
+  useLayoutEffect(() => {
+    if (!progress || reducedMotion || !row.current?.getAnimations) return;
+
+    if (
+      CSS.supports("timeline-scope: --navigation-tabs") &&
+      CSS.supports("animation-timeline: --navigation-tabs")
+    )
+      return;
+
+    // Only the fallback subscribes. Seek the same paused keyframes directly
+    // so a scroll sample never invalidates styles across the header subtree.
+    const animations = row.current
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation instanceof CSSAnimation && animation.animationName.startsWith("navigation-"),
+      );
+
+    function update(value: number) {
+      for (const animation of animations) animation.currentTime = value * 1000;
+    }
+
+    update(progress.get());
+
+    return progress.on("change", update);
+  }, [progress, reducedMotion]);
+
   return (
     <header className="top-safe-offset-3 px-safe-or-3.5 pointer-events-none absolute inset-x-0 z-10 container">
-      <div className="flex items-center gap-2 [contain:layout]">
+      <div ref={row} className="navigation-row flex items-center gap-2 [contain:layout]">
         {leading && (
           <div className="navigation-glass pointer-events-auto flex h-12 shrink-0 items-center">
             {leading}
@@ -35,32 +68,16 @@ export function FloatingHeader({
   );
 }
 
-/** Reserve exactly the space surrendered by the title, even mid-swipe. */
 export function FloatingHeaderAction({
   active,
-  progress,
   children,
 }: {
   active: boolean;
-  progress: MotionValue<number>;
   children: ReactNode;
 }) {
-  // Resize only this slot so both glass surfaces retain round ends, the
-  // title can wrap and the trailing button stays fixed at the outside edge.
-  const width = useTransform(progress, [0, 1], ["0rem", "3rem"]);
-  const opacity = useTransform(progress, [0.2, 0.9], [0, 1]);
-  const scale = useTransform(progress, [0, 0.8], [0.2, 1]);
-
   return (
-    <LazyMotion features={domAnimation}>
-      <m.div
-        inert={!active}
-        aria-hidden={!active}
-        className="flex shrink-0 justify-center overflow-clip"
-        style={{ width, opacity, scale }}
-      >
-        {children}
-      </m.div>
-    </LazyMotion>
+    <div inert={!active} aria-hidden={!active} className="navigation-action flex size-12 shrink-0">
+      {children}
+    </div>
   );
 }

@@ -233,6 +233,7 @@ a {
 
 /* Insets shared by floating controls and the scroll areas beneath them. */
 @utility floating-navigation {
+  timeline-scope: --navigation-tabs;
   position: relative;
   --navigation-top: calc(var(--safe-area-inset-top) + 3.75rem + var(--navigation-extra, 0px));
   --navigation-bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4rem);
@@ -255,6 +256,90 @@ a {
     background-color: color-mix(in srgb, var(--surface-overlay-fill) 82%, transparent);
     -webkit-backdrop-filter: saturate(150%) blur(18px);
     backdrop-filter: saturate(150%) blur(18px);
+  }
+}
+
+/* Each glass surface keeps its largest bounds. Reveal one button's worth
+   of space between them without laying out either the text or the menu. */
+@media (prefers-reduced-motion: reduce) {
+  .navigation-action[inert] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-row:has(.navigation-action) {
+    > h1 {
+      margin-right: -3rem;
+      --header-motion: navigation-title;
+    }
+
+    > h1 > span {
+      max-width: calc(100% - 3rem);
+      --header-motion: navigation-label;
+    }
+
+    > :has(> .navigation-action) {
+      --header-motion: navigation-controls;
+    }
+
+    .navigation-action {
+      --header-motion: navigation-action-reveal;
+    }
+
+    > h1,
+    > h1 > span,
+    > :has(> .navigation-action),
+    .navigation-action {
+      /* The fallback seeks these paused keyframes in milliseconds. */
+      animation: var(--header-motion) 1s linear both paused;
+
+      @supports (timeline-scope: --navigation-tabs) and (animation-timeline: --navigation-tabs) {
+        animation: var(--header-motion) auto linear both;
+        animation-timeline: --navigation-tabs;
+      }
+    }
+  }
+}
+
+@keyframes navigation-title {
+  from {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 3rem 0 0 round 1.5rem);
+  }
+}
+
+@keyframes navigation-label {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes navigation-controls {
+  from {
+    clip-path: inset(0 0 0 3rem round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+}
+
+@keyframes navigation-action-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem) scale(0.35);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
