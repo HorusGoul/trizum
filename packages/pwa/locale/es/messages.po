@@ -3039,6 +3039,9 @@ msgstr "Participantes"
 msgid "Participants saved!"
 msgstr "¡Participantes guardados!"
 
+msgid "Parties"
+msgstr "Grupos"
+
 #. Wrapped slide eyebrow for the people the user shared most expenses with
 msgid "Partners in crime"
 msgstr "Compañeros de fechorías"
@@ -3243,6 +3246,10 @@ msgstr "Fijar grupo"
 msgid "Pinned"
 msgstr "Fijado"
 
+msgctxt "Party list section"
+msgid "Pinned"
+msgstr "Fijados"
+
 msgid "Pinned parties stay close. Recent activity keeps the rest in order."
 msgstr "Los grupos fijados se mantienen a mano. La actividad reciente mantiene el resto en orden."
 
@@ -3400,6 +3407,9 @@ msgstr "El recibo muestra {evidence}. Moneda del Grupo: {partyCurrency}. Cambia 
 
 msgid "Recent expenses"
 msgstr "Gastos recientes"
+
+msgid "Recent parties"
+msgstr "Grupos recientes"
 
 msgid "Recommended match"
 msgstr "Coincidencia recomendada"

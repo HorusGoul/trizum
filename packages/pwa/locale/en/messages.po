@@ -3084,6 +3084,9 @@ msgstr "Participants"
 msgid "Participants saved!"
 msgstr "Participants saved!"
 
+msgid "Parties"
+msgstr "Parties"
+
 #. Wrapped slide eyebrow for the people the user shared most expenses with
 msgid "Partners in crime"
 msgstr "Partners in crime"
@@ -3294,6 +3297,10 @@ msgstr "Pin party"
 msgid "Pinned"
 msgstr "Pinned"
 
+msgctxt "Party list section"
+msgid "Pinned"
+msgstr "Pinned"
+
 msgid "Pinned parties stay close. Recent activity keeps the rest in order."
 msgstr "Pinned parties stay close. Recent activity keeps the rest in order."
 
@@ -3454,6 +3461,9 @@ msgstr "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this e
 
 msgid "Recent expenses"
 msgstr "Recent expenses"
+
+msgid "Recent parties"
+msgstr "Recent parties"
 
 msgid "Recommended match"
 msgstr "Recommended match"

@@ -1,3 +1,9 @@
+import {
+  activeMenu,
+  activeScreen,
+  clickAndWaitForNavigation,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
@@ -337,4 +343,174 @@ test("Premium returns take priority over opening the last party on launch", asyn
   await expect(page).toHaveURL((url) => url.pathname === "/" && !url.searchParams.has("premium"));
   await harness.goto("/");
   await expect(page).toHaveURL((url) => url.pathname === `/party/${partyId}`);
+});
+
+test.describe("Home navigation", () => {
+  test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
+  test("keeps first-visit actions above the bar in Spanish and respects reduced motion", async ({
+    harness,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+    await harness.seedPartyList({ username: "", locale: "es" });
+    const screen = activeScreen(page);
+    const parties = screen.getByRole("tabpanel", { name: "Grupos" });
+    const profile = screen.getByRole("tab", { name: "Perfil" });
+    const actions = parties.getByRole("link");
+    await expect(actions).toHaveText([
+      "Crear un Grupo",
+      "Unirse a un Grupo",
+      "Importar desde Tricount",
+      "Iniciar sesión",
+    ]);
+    await page.evaluate(() => document.fonts.ready);
+    const last = (await actions.last().boundingBox())!;
+    const bar = (await profile.boundingBox())!;
+    expect(last.y + last.height).toBeLessThan(bar.y);
+
+    await profile.tap();
+    const panel = screen.getByRole("tabpanel", { name: "Perfil" });
+    expect(await panel.evaluate((node) => node.getBoundingClientRect().left)).toBe(0);
+  });
+
+  test("keeps both scroll positions and shows only the current screen's navigation", async ({
+    harness,
+    page,
+  }) => {
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+
+    const parties = await harness.seedParties(
+      Array.from({ length: 8 }, (_, i) => createNamedPartyFixture(`Trip ${i + 1}`, "")),
+    );
+
+    await harness.seedPartyList({
+      username: "Maya",
+      parties: Object.fromEntries(parties.map(({ partyId }) => [partyId, true])),
+      participantInParties: Object.fromEntries(
+        parties.map(({ partyId }) => [partyId, defaultParticipants.blair.id]),
+      ),
+      archivedParties: { [parties[7].partyId]: true },
+      pinnedParties: { [parties[0].partyId]: true },
+      lastUsedAt: Object.fromEntries(parties.map(({ partyId }, i) => [partyId, 10 - i])),
+    });
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    const home = new HomePage(page);
+    const screen = activeScreen(page);
+    const bar = screen.getByRole("tablist");
+    const panel = screen.getByRole("tabpanel");
+    const scrollPosition = () => panel.evaluate((node) => node.scrollTop);
+    await expect(screen.getByRole("heading", { name: "Pinned" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Recent parties" })).toBeVisible();
+    const glass = panel.locator("header > [aria-hidden=true]");
+    await expect(glass).toHaveCSS("opacity", "0");
+    await panel.evaluate((node) => {
+      node.scrollTop = 24;
+    });
+    await expect(glass).toHaveCSS("opacity", "1");
+    await panel.evaluate((node) => {
+      node.scrollTop = 0;
+    });
+    await expect(glass).toHaveCSS("opacity", "0");
+
+    const left = (await home.partiesTab.boundingBox())!;
+    const right = (await home.profileTab.boundingBox())!;
+    expect(left.width).toEqual(right.width);
+    expect(left.height).toBeGreaterThanOrEqual(44);
+    expect(left.x).toBeGreaterThan(30);
+    expect(left.y + left.height).toBeLessThanOrEqual(568 - 34);
+
+    await panel.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    await expect(glass).toHaveCSS("opacity", "1");
+    const listTop = await scrollPosition();
+    expect(listTop).toBeGreaterThan(0);
+    const archive = (await home.archivedPartiesLink.boundingBox())!;
+    expect(archive.y + archive.height).toBeLessThan(left.y);
+    // Locator.tap scrolls the sticky header's original position into view.
+    // Tap its current hit target to verify it stays usable at the end of the list.
+    const add = (await screen.getByRole("button", { name: "Add or create" }).boundingBox())!;
+    await page.touchscreen.tap(add.x + add.width / 2, add.y + add.height / 2);
+    const items = activeMenu(page).getByRole("menuitem");
+    await expect(items).toHaveText(["Create a new Party", "Join a party", "Import from Tricount"]);
+    await page.keyboard.press("Escape");
+    await expect(activeMenu(page)).toBeHidden();
+    expect(await scrollPosition()).toBe(listTop);
+
+    await home.profileTab.tap();
+    const profileTitle = screen.getByRole("heading", { name: "Profile" });
+    await expect(profileTitle).toBeInViewport({ ratio: 1 });
+    await expect(profileTitle.getByRole("link")).toHaveCount(0);
+    await panel.evaluate((node) => {
+      node.scrollTop = 90;
+    });
+    await home.partiesTab.tap();
+    await expect.poll(scrollPosition).toBe(listTop);
+    await home.partiesTab.press("ArrowRight");
+    await expect(home.profileTab).toBeFocused();
+    await expect.poll(scrollPosition).toBe(90);
+    await clickAndWaitForNavigation(
+      screen.getByRole("link", { name: /Get paid/ }),
+      "/settings/payment-methods",
+      { heading: "Payment methods" },
+    );
+    await expect(bar).toHaveCount(0);
+    await expect(
+      screen.getByRole("heading", { name: "Payment methods" }).getByRole("link"),
+    ).toHaveCount(0);
+    await screen.getByRole("button", { name: "Go Back" }).tap();
+    await waitForNavigationComplete(page, "/", { heading: "Profile" });
+    await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(90);
+    await home.partiesTab.tap();
+    await expect.poll(scrollPosition).toBe(listTop);
+    await clickAndWaitForNavigation(home.partyLink("Trip 7"), `/party/${parties[6].partyId}`);
+    await expect(bar).toHaveCount(1);
+    await expect(bar.getByRole("tab")).toHaveText(["Expenses", "Balances"]);
+    await expect(
+      screen.getByRole("heading", { name: /Trip 7/ }).getByRole("link"),
+    ).toHaveAccessibleDescription("Party Settings");
+    await page.goBack();
+    await waitForNavigationComplete(page, "/", { ready: home.partiesTab });
+    await expect(bar.getByRole("tab")).toHaveText(["Parties", "Profile"]);
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("reverses a touch swipe across the midpoint without opening a party", async ({
+    harness,
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Continuous touch input uses the Chrome DevTools Protocol.",
+    );
+    await seedCampingWeekend({ harness, page });
+    const home = new HomePage(page);
+    await expect(home.partyLink("Camping weekend")).toBeVisible();
+    const session = await page.context().newCDPSession(page);
+
+    const move = (x: number) =>
+      session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: 145 }],
+      });
+
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 290, y: 145 }],
+    });
+
+    for (const x of [240, 190, 130, 75]) await move(x);
+    await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
+
+    for (const x of [130, 200, 260, 290]) await move(x);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect(home.partyLink("Camping weekend")).toBeInViewport({ ratio: 1 });
+  });
 });

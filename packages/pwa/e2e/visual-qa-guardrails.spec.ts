@@ -39,7 +39,9 @@ for (const viewport of [
 
     await harness.gotoHome();
     await expect(screen.getByText("Weekend trip")).toBeVisible();
-    await check("home", screen.getByRole("button", { name: "Profile and app menu" }));
+    await page.keyboard.press("Tab");
+    await expect(screen.getByRole("tab", { name: "Parties" })).toBeFocused();
+    await check("home", screen.getByRole("button", { name: "Add or create" }));
 
     await harness.goto("/settings");
     await expect(screen.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();

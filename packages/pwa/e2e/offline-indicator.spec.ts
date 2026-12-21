@@ -84,7 +84,10 @@ test("shows the Spanish status above account controls with a native top inset", 
   await page.evaluate(() =>
     document.documentElement.style.setProperty("--safe-area-inset-top", "44px"),
   );
-  await page.getByRole("link", { name: /Abre tus Grupos en otro dispositivo/ }).click();
+  await page
+    .getByRole("tabpanel", { name: "Grupos" })
+    .getByRole("link", { name: "Iniciar sesión", exact: true })
+    .click();
   await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
   const close = page.getByRole("button", { name: "Cerrar inicio de sesión" });
   await close.click({ trial: true });

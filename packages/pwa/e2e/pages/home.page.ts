@@ -1,6 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
-  activeMenu,
   activeScreen,
   clickAndWaitForNavigation,
   waitForStackSettled,
@@ -13,22 +12,22 @@ export class HomePage {
   readonly cloudSyncLink: Locator;
   readonly joinPartyLink: Locator;
   readonly migrateFromTricountLink: Locator;
-  readonly menuButton: Locator;
-  readonly archivedPartiesMenuItem: Locator;
+  readonly profileTab: Locator;
+  readonly partiesTab: Locator;
+  readonly archivedPartiesLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
     const screen = activeScreen(page);
-    const menu = activeMenu(page);
     this.welcomeHeading = screen.getByRole("heading", {
       name: "Split expenses, stay even.",
     });
     this.createPartyLink = screen.getByRole("link", {
       name: "Create a Party",
     });
-    this.cloudSyncLink = screen.getByRole("link", {
-      name: /Open your groups on another device/,
-    });
+    this.cloudSyncLink = screen
+      .getByRole("tabpanel", { name: "Parties" })
+      .getByRole("link", { name: /^(Sign in|Account)$/ });
     this.joinPartyLink = screen.getByRole("link", {
       name: "Join a party",
       exact: true,
@@ -36,11 +35,10 @@ export class HomePage {
     this.migrateFromTricountLink = screen.getByRole("link", {
       name: "Import from Tricount",
     });
-    this.menuButton = screen.getByRole("button", {
-      name: "Profile and app menu",
-    });
-    this.archivedPartiesMenuItem = menu.getByRole("menuitem", {
-      name: "Archived parties",
+    this.partiesTab = screen.getByRole("tab", { name: "Parties" });
+    this.profileTab = screen.getByRole("tab", { name: "Profile" });
+    this.archivedPartiesLink = screen.getByRole("link", {
+      name: /Archived parties/i,
     });
   }
 
@@ -73,8 +71,7 @@ export class HomePage {
   }
 
   async openArchivedParties() {
-    await this.menuButton.click();
-    await clickAndWaitForNavigation(this.archivedPartiesMenuItem, "/archived");
+    await clickAndWaitForNavigation(this.archivedPartiesLink, "/archived");
   }
 
   partyLink(name: string | RegExp) {

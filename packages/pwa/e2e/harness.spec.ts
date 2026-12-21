@@ -33,9 +33,7 @@ test.describe("Browser harness", () => {
     await expect(page).toHaveURL(/\/\?__internal_offline_only=true$/);
     await expect(page.getByRole("heading", { name: "Split expenses, stay even." })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a Party" })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Open your groups on another device/ }),
-    ).toBeVisible();
+    await expect(new HomePage(page).cloudSyncLink).toBeVisible();
   });
 
   test("opens cloud sign-in from the home screen", async ({ harness, page }) => {
@@ -69,7 +67,7 @@ test.describe("Browser harness", () => {
     await expect(page).toHaveURL(/\/settings\/cloud-sync$/);
     await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-    await expect(page.locator('button[aria-label="Profile and app menu"]')).toHaveCount(1);
+    await expect(page.locator('[role="tablist"]')).toHaveCount(1);
     await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollYBeforeSignIn);
 
@@ -160,9 +158,11 @@ test.describe("Browser harness", () => {
       })
     ).partyListId;
     expect(cloudPartyListId).not.toBe(localPartyListId);
-    await homePage.menuButton.click();
-    await expect(page.getByRole("menuitem", { name: "Sign in" })).toBeVisible();
-    await page.keyboard.press("Escape");
+    await homePage.profileTab.click();
+    await expect(
+      page.getByRole("tabpanel", { name: "Profile" }).getByRole("link", { name: /^Sign in/ }),
+    ).toBeVisible();
+    await homePage.partiesTab.click();
     await homePage.openCloudSync();
     await page.getByLabel("Email").fill(user.email);
     await page.getByRole("button", { name: "Sign in with password" }).click();
@@ -202,8 +202,8 @@ test.describe("Browser harness", () => {
     await expect
       .poll(async () => (await harness.readPartyList()).pinnedParties[cloudParty.partyId])
       .toBe(true);
-    await homePage.menuButton.click();
-    await expect(page.getByRole("menuitem", { name: "Account" })).toBeVisible();
+    await homePage.profileTab.click();
+    await expect(page.getByRole("link", { name: /^Account/ })).toBeVisible();
     // SAFETY: This test installs and reads only its own optional window probe fields; they are not application APIs.
     await expect
       .poll(() =>

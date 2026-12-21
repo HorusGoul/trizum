@@ -16,12 +16,12 @@ export function ProfileScreen({
   children: ReactNode;
 }) {
   return (
-    <div className="floating-navigation h-full">
+    <div className="flex h-full flex-col">
       <FloatingHeader title={title} leading={<BackButton floating />}>
         {action}
       </FloatingHeader>
-      <div className="no-scrollbar h-full scroll-pt-[calc(var(--navigation-top)+1rem)] overflow-y-auto">
-        <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-[calc(var(--navigation-top)+1rem)]">
+      <div className="no-scrollbar flex-1 overflow-y-auto">
+        <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
           {children}
         </div>
       </div>

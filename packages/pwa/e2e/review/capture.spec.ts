@@ -112,7 +112,7 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   },
   "home-menu": async ({ page, harness }) => {
     await harness.gotoHome();
-    await activeScreen(page).getByRole("button", { name: "Profile and app menu" }).click();
+    await activeScreen(page).getByRole("button", { name: "Add or create" }).click();
     await expect(activeMenu(page)).toBeVisible();
   },
   "new-party": (context) => openRoute(context, "/new", "New trizum"),

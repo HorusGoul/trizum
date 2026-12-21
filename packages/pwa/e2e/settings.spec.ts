@@ -245,10 +245,14 @@ test.describe("Settings forms", () => {
     await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
     await harness.seedPartyList({ username: "Maya" });
     const screen = activeScreen(page);
-    await screen.getByRole("button", { name: "Profile and app menu" }).click();
-    await activeMenu(page).getByRole("menuitem", { name: "Profile", exact: true }).click();
-    await waitForNavigationComplete(page, "/settings", { heading: "Profile" });
-    await expect(screen.getByRole("link", { name: /Sign in/ })).toBeVisible();
+    await screen.getByRole("tab", { name: "Profile" }).click();
+    await expect(screen.getByRole("button", { name: "Go Back" })).toHaveCount(0);
+
+    const signIn = screen
+      .getByRole("tabpanel", { name: "Profile" })
+      .getByRole("link", { name: /^Sign in/ });
+
+    await expect(signIn).toBeVisible();
 
     const edit = screen.getByRole("button", { name: /Edit profile/ });
     await edit.press("Enter");
@@ -269,12 +273,11 @@ test.describe("Settings forms", () => {
     await page.goBack();
     await expect(dialog).toBeHidden();
     await expect(edit).toContainText("Maya Torres");
-    await screen.getByRole("link", { name: /Sign in/ }).click();
+    await signIn.click();
     await expect(activeDialog(page, "Sign in")).toBeVisible();
     await page.getByRole("button", { name: "Close sign-in" }).click();
-    await waitForNavigationComplete(page, "/settings", { heading: "Profile" });
-    await screen.getByRole("button", { name: "Go Back" }).click();
-    await expect(screen.getByRole("button", { name: "Profile and app menu" })).toBeVisible();
+    await waitForNavigationComplete(page, "/", { heading: "Profile" });
+    await expect(screen.getByRole("tab", { name: "Profile", selected: true })).toBeVisible();
     expect((await harness.readPartyList()).username).toBe("Maya Torres");
   });
 
@@ -372,16 +375,24 @@ test.describe("Profile on a small phone", () => {
         json: { settings: { partyListDocumentId: partyListId, updatedAt: Date.now() } },
       }),
     );
-    await harness.goto("/settings");
+    await harness.gotoHome();
     await page.evaluate(() => {
       document.documentElement.classList.remove("dark");
       document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
       document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
     });
     const screen = activeScreen(page);
+    await expect(screen.getByRole("tab", { name: "Grupos", selected: true })).toBeVisible();
+    const profileTab = screen.getByRole("tab", { name: "Perfil" });
+    await profileTab.tap();
     const profile = screen.getByRole("button", { name: /Maya Editar perfil/ });
     await expect(profile).toBeVisible();
-    await screen.getByRole("link", { name: /Cuenta/ }).tap();
+
+    const account = screen
+      .getByRole("tabpanel", { name: "Perfil" })
+      .getByRole("link", { name: /Cuenta/ });
+
+    await account.tap();
     const title = screen.getByRole("heading", { name: "Cuenta", level: 1 });
     await expect(title).toBeVisible();
     await expect(screen.getByText(user.email)).toBeVisible();
@@ -393,7 +404,8 @@ test.describe("Profile on a small phone", () => {
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await screen.getByRole("button", { name: "Volver" }).tap();
     await expect(profile).toBeVisible();
-    await expect(screen.getByRole("link", { name: /Cuenta/ })).toContainText(user.email);
+    await expect(profileTab).toHaveAttribute("aria-selected", "true");
+    await expect(account).toContainText(user.email);
   });
 
   test("saves launch behavior and keeps privacy and Premium accessible while signed out", async ({
