@@ -42,8 +42,8 @@ function renderPrivacyPolicyContent() {
             <Trans>
               We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to
               understand page visits and feature usage. We exclude names, amounts, expense details,
-              and sharing identifiers. Analytics can be disabled in Settings, and we respect browser
-              privacy signals.
+              and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we
+              respect browser privacy signals.
             </Trans>
           </p>
           <p className="text-neutral-600 dark:text-neutral-400">
@@ -106,7 +106,7 @@ function renderPrivacyPolicyContent() {
                 <Trans>
                   Names of participants in your expense groups, and optionally payment receiving
                   details (such as phone numbers, bank account details, and payment service
-                  usernames or links) if you choose to share them in your settings, and profile
+                  usernames or links) if you choose to share them in your profile, and profile
                   pictures
                 </Trans>
               </li>
@@ -127,17 +127,16 @@ function renderPrivacyPolicyContent() {
                 <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
                   Account and Sign-In Information:
                 </strong>{" "}
-                If you use trizum cloud, we collect information needed to create and manage your
-                account, such as your email address, password authentication data, linked Google or
-                Apple sign-in methods, email verification status, and password or sign-in link
-                requests
+                If you sign in, we collect information needed to create and manage your account,
+                such as your email address, password authentication data, linked Google or Apple
+                sign-in methods, email verification status, and password or sign-in link requests
               </li>
               <li>
                 <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
-                  Cloud Account Settings:
+                  Sync Settings:
                 </strong>{" "}
-                If you use trizum cloud, we store the document pointer that connects your account to
-                your cloud party list so your devices can load the same data
+                If you sign in, we store the document pointer that connects your account to your
+                synced party list so your devices can load the same data
               </li>
             </ul>
           </div>
@@ -172,7 +171,7 @@ function renderPrivacyPolicyContent() {
                 </strong>{" "}
                 Session identifiers, cookies or native app bearer tokens, IP address, user agent,
                 provider identifiers, and OAuth token metadata used to keep you signed in and secure
-                your trizum cloud account
+                your trizum account
               </li>
             </ul>
           </div>
@@ -258,7 +257,7 @@ function renderPrivacyPolicyContent() {
           </p>
           <ul className="ml-6 list-disc space-y-2 text-neutral-600 dark:text-neutral-400">
             <li>Provide and maintain the Service</li>
-            <li>Create, authenticate, secure, and manage trizum cloud accounts</li>
+            <li>Create, authenticate, secure, and manage trizum accounts</li>
             <li>Send sign-in links, email verification links, and password reset emails</li>
             <li>Link Google, Apple, and password sign-in methods to the same trizum account</li>
             <li>Enable real-time synchronization of your expense data across your devices</li>
@@ -313,13 +312,13 @@ function renderPrivacyPolicyContent() {
               trizum uses an offline-first architecture. Your data is primarily stored locally on
               your device using IndexedDB. This means your expense data is available even when
               you&apos;re offline. trizum may also use browser storage, cookies, or native app
-              storage for settings, cloud account state, and sign-in tokens.
+              storage for settings, account status, and sign-in tokens.
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
             <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-              3.2 trizum cloud
+              3.2 Account sync
             </h3>
             <p className="text-neutral-600 dark:text-neutral-400">
               To enable synchronization across your devices and collaboration with others, your data
@@ -331,10 +330,9 @@ function renderPrivacyPolicyContent() {
               <li>Automatic conflict resolution when changes occur simultaneously</li>
             </ul>
             <p className="text-neutral-600 dark:text-neutral-400">
-              If you sign in to trizum cloud, your account data and cloud account settings are
-              stored in Cloudflare D1. Cloud account settings include the party list document
-              pointer associated with your account. This lets your signed-in devices find the same
-              cloud party list.
+              If you sign in, your account data and sync settings are stored in Cloudflare D1. Sync
+              settings include the party list document pointer associated with your account. This
+              lets your signed-in devices find the same synced party list.
             </p>
           </div>
 
@@ -359,7 +357,7 @@ function renderPrivacyPolicyContent() {
             <p className="text-neutral-600 dark:text-neutral-400">
               trizum uses a link-based access model for expense groups (parties). Anyone who has
               access to a party link can view and modify the expense group associated with that
-              link. A trizum cloud account lets you sign in and load your cloud party list across
+              link. A trizum account lets you sign in and load your synced party list across
               devices, but it does not make party links private or revoke access from people who
               already have a party link. Please keep your expense group links secure and only share
               them with trusted individuals.
@@ -390,10 +388,10 @@ function renderPrivacyPolicyContent() {
               <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
                 Important:
               </strong>{" "}
-              You can use trizum without creating an account. Accounts are used for trizum cloud
-              sign-in, linked sign-in methods, and loading your cloud party list on multiple
-              devices. Access to individual expense groups is still controlled by link sharing. If
-              someone gains access to a link, they can access the associated expense group.
+              You can use trizum without creating an account. Accounts are used for sign-in, linked
+              sign-in methods, and loading your synced party list on multiple devices. Access to
+              individual expense groups is still controlled by link sharing. If someone gains access
+              to a link, they can access the associated expense group.
             </p>
           </div>
 
@@ -410,8 +408,8 @@ function renderPrivacyPolicyContent() {
                   Cloudflare:
                 </strong>{" "}
                 We use Cloudflare Workers, D1, Send Email, logs, and related infrastructure to host
-                the Service, store account and cloud account settings, send authentication emails,
-                and operate trizum cloud.
+                the Service, store account and sync settings, send authentication emails, and
+                provide account sync.
               </li>
               <li>
                 <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
@@ -535,14 +533,14 @@ function renderPrivacyPolicyContent() {
               <li>Delete individual expenses or participants within the app</li>
               <li>Delete entire expense groups</li>
               <li>Clear your local data by clearing your browser&apos;s IndexedDB storage</li>
-              <li>Sign out of trizum cloud on a device from cloud settings</li>
-              <li>Delete your trizum cloud account from cloud settings</li>
+              <li>Sign out on a device from Profile → Account</li>
+              <li>Delete your account from Profile → Account</li>
             </ul>
             <p className="text-neutral-600 dark:text-neutral-400">
-              Deleting your trizum cloud account deletes your account profile, sessions, linked
-              sign-in methods, and cloud account settings. It does not automatically delete expense
-              group data that is still available through shared links or synchronized with other
-              participants. To remove expense group data, delete it inside the Service.
+              Deleting your trizum account deletes your account profile, sessions, linked sign-in
+              methods, and sync settings. It does not automatically delete expense group data that
+              is still available through shared links or synchronized with other participants. To
+              remove expense group data, delete it inside the Service.
             </p>
           </div>
 
@@ -561,11 +559,10 @@ function renderPrivacyPolicyContent() {
               5.3 Error Reporting and Operational Logs
             </h3>
             <p className="text-neutral-600 dark:text-neutral-400">
-              Error reporting through Sentry is only active in production builds. trizum cloud also
-              uses operational logs and traces to run authentication, cloud settings, and sync
-              services. These logs are intended for security, abuse prevention, debugging, and
-              reliability. Contact us if you have questions about error reporting or operational
-              logging.
+              Error reporting through Sentry is only active in production builds. trizum also uses
+              operational logs and traces to run authentication, sync settings, and sync services.
+              These logs are intended for security, abuse prevention, debugging, and reliability.
+              Contact us if you have questions about error reporting or operational logging.
             </p>
           </div>
 
@@ -598,10 +595,9 @@ function renderPrivacyPolicyContent() {
             collaboration between users.
           </p>
           <p className="text-neutral-600 dark:text-neutral-400">
-            trizum cloud account data is retained while your account remains active. Authentication
-            sessions and verification or reset records expire according to the authentication
-            system&apos;s security rules. Cloud account settings are deleted when you delete your
-            trizum cloud account.
+            Account data is retained while your account remains active. Authentication sessions and
+            verification or reset records expire according to the authentication system&apos;s
+            security rules. Sync settings are deleted when you delete your trizum account.
           </p>
           <p className="text-neutral-600 dark:text-neutral-400">
             Expense group and sync data that has not been accessed for 12 months may be

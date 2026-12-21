@@ -156,7 +156,7 @@ it("waits for the cloud-profile choice before resuming Premium", async () => {
   expect(presentPaywall).not.toHaveBeenCalled();
 
   const chooseCloud = [...document.querySelectorAll("button")].find(
-    (button) => button.textContent?.trim() === "Use cloud data",
+    (button) => button.textContent?.trim() === "Use account data",
   );
 
   expect(chooseCloud).toBeDefined();

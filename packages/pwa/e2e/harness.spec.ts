@@ -68,7 +68,7 @@ test.describe("Browser harness", () => {
 
     await expect(page).toHaveURL(/\/settings\/cloud-sync$/);
     await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Sign in to trizum cloud" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     await expect(page.locator('button[aria-label="Profile and app menu"]')).toHaveCount(1);
     await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollYBeforeSignIn);
@@ -161,7 +161,7 @@ test.describe("Browser harness", () => {
     ).partyListId;
     expect(cloudPartyListId).not.toBe(localPartyListId);
     await homePage.menuButton.click();
-    await expect(page.getByRole("menuitem", { name: "Sign in to trizum cloud" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Sign in" })).toBeVisible();
     await page.keyboard.press("Escape");
     await homePage.openCloudSync();
     await page.getByLabel("Email").fill(user.email);
@@ -174,7 +174,7 @@ test.describe("Browser harness", () => {
       testWindow.__cloudSettingsRendered = false;
       new MutationObserver(() => {
         const cloudSettingsHeading = [...document.querySelectorAll("h1")].some(
-          (heading) => heading.textContent?.trim() === "trizum cloud",
+          (heading) => heading.textContent?.trim() === "Account",
         );
 
         testWindow.__cloudSettingsRendered ||= cloudSettingsHeading;
@@ -203,7 +203,7 @@ test.describe("Browser harness", () => {
       .poll(async () => (await harness.readPartyList()).pinnedParties[cloudParty.partyId])
       .toBe(true);
     await homePage.menuButton.click();
-    await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Account" })).toBeVisible();
     // SAFETY: This test installs and reads only its own optional window probe fields; they are not application APIs.
     await expect
       .poll(() =>

@@ -1,7 +1,7 @@
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { createFileRoute, Outlet, useLocation } from "@trizum/router";
 import type { Party } from "#src/models/party.js";
 import type { PartyList } from "#src/models/partyList.js";
@@ -38,11 +38,11 @@ export const Route = createFileRoute("/_home")({
 });
 
 function Home() {
+  const { t } = useLingui();
   const { partyList, setPartyArchived, setPartyPinned } = usePartyList();
   const { activePartyIds, activeCount, archivedCount } = usePartySections(partyList);
 
-  const { update, isUpdateAvailable, updateAction, isUpdating, checkForUpdate } =
-    use(UpdateContext);
+  const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
 
   const session = useAppSession();
   const location = useLocation();
@@ -61,7 +61,11 @@ function Home() {
       <div
         aria-hidden={hasCloudSyncChild || undefined}
         inert={hasCloudSyncChild || undefined}
-        className="flex min-h-full flex-col"
+        className={
+          hasCloudSyncChild && sessionStatus !== "signed-out"
+            ? "hidden"
+            : "flex min-h-full flex-col"
+        }
       >
         <div className="mt-safe container flex h-16 items-center pr-2">
           <h1 className="pl-4 text-2xl font-bold">trizum</h1>
@@ -99,9 +103,9 @@ function Home() {
             <Popover placement="bottom end" offset={8}>
               <Menu>
                 <MenuItem href={{ to: "/settings" }}>
-                  <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />
+                  <Icon icon="lucide.user-round" width={20} height={20} className="mr-3" />
                   <span className="h-3.5 leading-none">
-                    <Trans>Settings</Trans>
+                    <Trans>Profile</Trans>
                   </span>
                 </MenuItem>
 
@@ -110,18 +114,16 @@ function Home() {
                   routerOptions={{ resetScroll: false }}
                 >
                   <Icon
-                    icon={sessionStatus === "signed-out" ? "lucide.log-in" : "lucide.cloud-cog"}
+                    icon={sessionStatus === "signed-out" ? "lucide.log-in" : "lucide.shield-check"}
                     width={20}
                     height={20}
                     className="mr-3"
                   />
                   <span className="h-3.5 leading-none">
-                    {sessionStatus === "signed-in" ? (
-                      <Trans>Manage trizum cloud</Trans>
-                    ) : sessionStatus === "signed-out" ? (
-                      <Trans>Sign in to trizum cloud</Trans>
+                    {sessionStatus === "signed-out" ? (
+                      <Trans>Sign in</Trans>
                     ) : (
-                      <Trans>trizum cloud</Trans>
+                      <Trans>Account</Trans>
                     )}
                   </span>
                 </MenuItem>
@@ -130,24 +132,6 @@ function Home() {
                   <Icon icon="lucide.folder-archive" width={20} height={20} className="mr-3" />
                   <span className="h-3.5 leading-none">
                     <Trans>Archived parties</Trans>
-                  </span>
-                </MenuItem>
-
-                <MenuItem
-                  onAction={() => {
-                    checkForUpdate();
-                  }}
-                >
-                  <Icon icon="lucide.refresh-cw" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Check for updates</Trans>
-                  </span>
-                </MenuItem>
-
-                <MenuItem href={{ to: "/about" }}>
-                  <Icon icon="lucide.info" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>About</Trans>
                   </span>
                 </MenuItem>
               </Menu>

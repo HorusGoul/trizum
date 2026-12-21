@@ -70,7 +70,7 @@ export function PaymentMethodsEditor({
   });
 
   return (
-    <section className="flex flex-col gap-3 py-6">
+    <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">
           <Trans>Get paid</Trans>

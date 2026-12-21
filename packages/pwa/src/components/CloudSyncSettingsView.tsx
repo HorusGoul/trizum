@@ -7,7 +7,7 @@ import { use, useEffect, useEffectEvent, useReducer, useRef, type FormEvent } fr
 import { useStackIsAnimated, useStackPresentation } from "@trizum/router/stack";
 import { AnimatePresence } from "motion/react";
 import { toast } from "sonner";
-import { BackButton } from "#src/components/BackButton.js";
+import { ProfileScreen } from "./profile/ProfileLayout.tsx";
 import { CloudSyncAccountSettings } from "#src/components/CloudSyncAccountSettings.tsx";
 import {
   CloudSyncSignInForm,
@@ -816,17 +816,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
       );
     }
 
-    return (
-      <div className="fixed inset-0 z-40 flex min-h-full flex-col overflow-y-auto bg-neutral-100 dark:bg-black">
-        <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton />
-          <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-            <Trans>trizum cloud</Trans>
-          </h1>
-        </div>
-        {accountStatus}
-      </div>
-    );
+    return <ProfileScreen title={t`Account`}>{accountStatus}</ProfileScreen>;
   }
 
   if (!user) {
@@ -957,19 +947,8 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex min-h-full flex-col overflow-y-auto bg-neutral-100 dark:bg-black">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>trizum cloud</Trans>
-        </h1>
-      </div>
-
-      <div className="container px-4">
-        <OfflineAccountNotice />
-      </div>
-
+    <ProfileScreen title={t`Account`}>
+      <OfflineAccountNotice />
       <CloudSyncAccountSettings
         email={user.email}
         hasPasswordAccount={hasPasswordAccount}
@@ -1085,7 +1064,7 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
           void activateCloudSyncOnDevice();
         }}
       />
-    </div>
+    </ProfileScreen>
   );
 }
 

@@ -32,4 +32,4 @@ trizum makes shared expenses easy, whether you're on a trip with friends, sharin
 
 • Coming from Tricount? Import your existing groups.
 
-trizum is free to use. Create and share a group without an account. Sign in to trizum cloud only when you want your groups across devices, Premium, or Party Boost.
+trizum is free to use. Create and share a group without an account. Sign in only when you want your groups across devices, Premium, or Party Boost.

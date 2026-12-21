@@ -1,4 +1,5 @@
 import {
+  activeDialog,
   activeMenu,
   activeScreen,
   activeToast,
@@ -237,56 +238,185 @@ test.describe("Settings forms", () => {
     await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
-  test("returns from user settings after saving", async ({ harness, page }) => {
+  test("edits a local profile from Home, validates drafts and cancels with Back", async ({
+    harness,
+    page,
+  }) => {
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+    await harness.seedPartyList({ username: "Maya" });
     const screen = activeScreen(page);
-    const updatedUsername = "Saved Harness User";
+    await screen.getByRole("button", { name: "Profile and app menu" }).click();
+    await activeMenu(page).getByRole("menuitem", { name: "Profile", exact: true }).click();
+    await waitForNavigationComplete(page, "/settings", { heading: "Profile" });
+    await expect(screen.getByRole("link", { name: /Sign in/ })).toBeVisible();
 
-    await harness.seedPartyList({
-      username: "Harness User",
-      phone: "",
-    });
-    await harness.navigate("/settings");
-    await expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
-
-    const usernameField = screen.getByLabel("Username");
-
-    await usernameField.fill(updatedUsername);
-    await screen.getByRole("button", { name: "Save" }).click();
-
-    await expectSaveAndNavigationComplete(page, {
-      expectedPath: "/",
-      toastText: "Settings saved",
-    });
-
-    await harness.navigate("/settings");
-    await expect(screen.getByLabel("Username")).toHaveValue(updatedUsername);
+    const edit = screen.getByRole("button", { name: /Edit profile/ });
+    await edit.press("Enter");
+    const dialog = activeDialog(page, "Edit profile");
+    const username = dialog.getByLabel("Username");
+    const save = dialog.getByRole("button", { name: "Save" });
+    await username.fill("  ");
+    await expect(save).toBeDisabled();
+    await expect(dialog.getByText("Name is required")).toBeVisible();
+    await username.fill("Maya Torres");
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(edit).toContainText("Maya Torres");
+    await expect(activeToast(page, "Settings saved")).toBeVisible();
+    await edit.click();
+    await expect(activeToast(page, "Settings saved")).toBeHidden({ timeout: 1500 });
+    await username.fill("Discard this");
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+    await expect(edit).toContainText("Maya Torres");
+    await screen.getByRole("link", { name: /Sign in/ }).click();
+    await expect(activeDialog(page, "Sign in")).toBeVisible();
+    await page.getByRole("button", { name: "Close sign-in" }).click();
+    await waitForNavigationComplete(page, "/settings", { heading: "Profile" });
+    await screen.getByRole("button", { name: "Go Back" }).click();
+    await expect(screen.getByRole("button", { name: "Profile and app menu" })).toBeVisible();
+    expect((await harness.readPartyList()).username).toBe("Maya Torres");
   });
 
-  test("keeps user settings draft values when validation fails", async ({ harness, page }) => {
+  test("previews a photo, discards it on Cancel and keeps it after saving", async ({
+    harness,
+    page,
+  }) => {
+    await harness.seedPartyList({ username: "Maya" });
+    await harness.goto("/settings");
+    const edit = activeScreen(page).getByRole("button", { name: /Edit profile/ });
+    const editor = activeDialog(page, "Edit profile");
+    const upload = editor.locator('input[aria-label="Upload photo"]');
+    const remove = editor.getByRole("button", { name: "Remove avatar" });
+    const save = editor.getByRole("button", { name: "Save" });
+    await edit.click();
+    await upload.setInputFiles("public/pwa-192x192.png");
+    await expect(remove).toBeVisible();
+    await editor.getByRole("button", { name: "Cancel" }).click();
+    await expect(editor).toBeHidden();
+    await edit.click();
+    await expect(remove).toHaveCount(0);
+    await upload.setInputFiles("public/pwa-192x192.png");
+    await save.click();
+    await expect(editor).toBeHidden();
+    await edit.click();
+    await expect(remove).toBeVisible();
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+    await expect(save).toBeEnabled();
+  });
+
+  test("changes language at phone width and restores a cancelled accent", async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+    await harness.seedPartyList({ username: "Maya".repeat(12), hue: 250 });
+    await harness.goto("/settings");
     const screen = activeScreen(page);
-    const menu = activeMenu(page);
-    const draftPhoneNumber = "+34612345678";
+    await screen.getByRole("button", { name: "Accent color" }).click();
+    const slider = activeDialog(page).getByRole("slider");
+    await slider.press("ArrowRight");
+    await expect(slider).toHaveValue("251");
+    await activeDialog(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(activeDialog(page)).toBeHidden();
+    await screen.getByRole("button", { name: "Accent color" }).click();
+    await expect(slider).toHaveValue("250");
+    await slider.press("Escape");
+    await expect(activeDialog(page)).toBeHidden();
+    await screen.getByRole("button", { name: /Language/ }).click();
+    await activeDialog(page).getByRole("button", { name: "Español" }).click();
+    await expect(screen.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+    await activeDialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(activeDialog(page)).toBeHidden();
+    await expect(screen.getByRole("heading", { name: "Perfil", exact: true })).toBeVisible();
+    await expect(screen.getByRole("button", { name: /Abrir el último Grupo/ })).toBeVisible();
+    await expect(screen.getByRole("button", { name: /Idioma Español/ })).toBeVisible();
+    expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  });
+});
 
-    await harness.seedPartyList({
-      username: "Harness User",
-      phone: "",
-    });
-    await harness.navigate("/settings");
-    await expect(screen.getByRole("heading", { name: "Settings" })).toBeVisible();
+test.describe("Profile on a small phone", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    colorScheme: "light",
+    viewport: { width: 320, height: 640 },
+  });
 
-    const usernameField = screen.getByLabel("Username");
-    await screen.getByRole("button", { name: /Add payment method/ }).click();
-    await menu.getByRole("menuitem", { name: "Bizum", exact: true }).click();
-    const phoneField = screen.getByRole("textbox", { name: "Bizum", exact: true });
+  test("opens Account in Spanish and returns to a separate local identity", async ({
+    harness,
+    page,
+  }) => {
+    const user = {
+      id: "profile-test",
+      name: "Account name",
+      email: "maya.with.a.long.email.address@example.com",
+      emailVerified: true,
+      image: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
 
-    await phoneField.fill(draftPhoneNumber);
-    await usernameField.fill("");
-    await usernameField.evaluate((input: HTMLInputElement) => input.form?.requestSubmit());
-
-    await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
-    await expect(screen.getByRole("button", { name: "Bizum actions", exact: true })).toContainText(
-      draftPhoneNumber,
+    await page.route("**/api/auth/get-session**", (route) =>
+      route.fulfill({ json: { user, session: { userId: user.id } } }),
     );
-    await expect(screen.getByText("A name for the participant is required")).toBeVisible();
+    await page.route("**/api/auth/list-accounts", (route) =>
+      route.fulfill({ json: [{ providerId: "apple" }, { providerId: "credential" }] }),
+    );
+    await harness.seedPartyList({ username: "Maya", locale: "es" });
+    const { partyListId } = await harness.readPartyList();
+    await page.route("**/api/cloud-sync/settings", (route) =>
+      route.fulfill({
+        json: { settings: { partyListDocumentId: partyListId, updatedAt: Date.now() } },
+      }),
+    );
+    await harness.goto("/settings");
+    await page.evaluate(() => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    const screen = activeScreen(page);
+    const profile = screen.getByRole("button", { name: /Maya Editar perfil/ });
+    await expect(profile).toBeVisible();
+    await screen.getByRole("link", { name: /Cuenta/ }).tap();
+    const title = screen.getByRole("heading", { name: "Cuenta", level: 1 });
+    await expect(title).toBeVisible();
+    await expect(screen.getByText(user.email)).toBeVisible();
+    await expect(screen.getByText("Conectado", { exact: true })).toBeVisible();
+    await expect(screen.getByText("Enviar un enlace para restablecer la contraseña")).toBeVisible();
+    expect(await title.evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
+      44,
+    );
+    expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await screen.getByRole("button", { name: "Volver" }).tap();
+    await expect(profile).toBeVisible();
+    await expect(screen.getByRole("link", { name: /Cuenta/ })).toContainText(user.email);
+  });
+
+  test("saves launch behavior and keeps privacy and Premium accessible while signed out", async ({
+    harness,
+    page,
+  }) => {
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+    await harness.goto("/settings");
+    const screen = activeScreen(page);
+    await screen.getByRole("button", { name: "Open last party Off" }).tap();
+    const dialog = activeDialog(page);
+    await dialog.getByText("Open last party on launch").tap();
+    await dialog.getByRole("button", { name: "Save" }).tap();
+    await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
+    await expect(screen.getByRole("button", { name: "Open last party On" })).toBeVisible();
+    await screen.getByRole("button", { name: "Privacy" }).tap();
+    await expect(dialog.getByText("Share usage analytics")).toBeVisible();
+    await dialog.getByRole("button", { name: "Done" }).tap();
+    await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
+    await screen.getByRole("button", { name: "Premium" }).tap();
+    await expect(dialog.getByText("Premium in the mobile app")).toBeVisible();
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+    await expect(screen.getByRole("link", { name: /Sign in/ })).toBeVisible();
   });
 });

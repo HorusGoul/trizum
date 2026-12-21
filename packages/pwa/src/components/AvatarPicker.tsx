@@ -2,7 +2,6 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { Avatar } from "@trizum/ui/Avatar";
-import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { TileButton } from "@trizum/ui/TileButton";
@@ -22,7 +21,7 @@ import {
   shouldUseNativeCameraCapture,
 } from "#src/lib/nativeCamera.ts";
 import { getLogger } from "#src/lib/log.ts";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useRef } from "react";
 import { toast } from "sonner";
 import type { MediaFile } from "#src/models/media.ts";
 import { TrizumSpinner } from "@trizum/ui/TrizumSpinner";
@@ -34,13 +33,21 @@ interface AvatarPickerProps {
   name?: string;
   onChange: (avatarId: MediaFile["id"] | null) => void;
   className?: string;
+  isUploading: boolean;
+  onUploadingChange: (uploading: boolean) => void;
 }
 
-export function AvatarPicker({ value, name, onChange, className }: AvatarPickerProps) {
+export function AvatarPicker({
+  value,
+  name,
+  onChange,
+  className,
+  isUploading,
+  onUploadingChange,
+}: AvatarPickerProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const { createMediaFile } = useMediaFileActions();
-  const [isUploading, setIsUploading] = useState(false);
 
   async function updateAvatarFromFile(file: File) {
     if (!file) return;
@@ -61,8 +68,7 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
       return;
     }
 
-    setIsUploading(true);
-    const toastId = toast.loading(t`Uploading avatar...`);
+    onUploadingChange(true);
 
     try {
       const [mediaFileId] = await createMediaFile(
@@ -71,24 +77,19 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
         compressionPresets.maximum,
       );
 
-      // Pass the media file ID directly
       onChange(mediaFileId);
       trackEvent("avatar_selected");
-
-      toast.dismiss(toastId);
-      toast.success(t`Avatar updated successfully`);
     } catch (error) {
       logger.error("Failed to upload avatar", {
         error,
         ...(error instanceof ImageProcessingError ? error.diagnostics : undefined),
       });
-      toast.dismiss(toastId);
       toast.error(
         getImageUploadErrorMessage(error) ?? t`Failed to upload avatar. Please try again.`,
       );
     }
 
-    setIsUploading(false);
+    onUploadingChange(false);
   }
 
   async function onFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -105,7 +106,6 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
   function handleRemoveAvatar() {
     onChange(null);
     trackEvent("avatar_removed");
-    toast.success(t`Avatar removed`);
   }
 
   async function openCamera() {
@@ -146,15 +146,18 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
           <Avatar url={undefined} name={name} className="h-32 w-32 text-lg" />
         )}
         {isUploading && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50">
+          <output
+            aria-label={t`Uploading avatar...`}
+            className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50"
+          >
             <TrizumSpinner size={24} className="text-white" />
-          </div>
+          </output>
         )}
         {value && (
           <IconButton
             icon="lucide.x"
             color="raised"
-            className="absolute top-1 right-1 size-6"
+            className="absolute -top-1 -right-1 size-10"
             iconClassName="size-4"
             onPress={handleRemoveAvatar}
             isDisabled={isUploading}
@@ -165,6 +168,7 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
 
       <div className="flex h-32 w-max shrink-0 flex-col gap-2">
         <TileButton
+          isDisabled={isUploading}
           onPress={() => void openCamera()}
           className="flex-1 flex-col gap-1.5 px-3 text-xs"
         >
@@ -172,7 +176,11 @@ export function AvatarPicker({ value, name, onChange, className }: AvatarPickerP
           <Trans>Take photo</Trans>
         </TileButton>
 
-        <TileButton onPress={openGallery} className="flex-1 flex-col gap-1.5 px-3 text-xs">
+        <TileButton
+          isDisabled={isUploading}
+          onPress={openGallery}
+          className="flex-1 flex-col gap-1.5 px-3 text-xs"
+        >
           <Icon icon="lucide.image-up" className="h-5 w-5" />
           <Trans>Upload photo</Trans>
         </TileButton>

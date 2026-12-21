@@ -152,35 +152,46 @@ export function usePartyList() {
   }
 
   function updateSettings(
-    values: Pick<
-      PartyList,
-      | "username"
-      | "phone"
-      | "paymentMethods"
-      | "avatarId"
-      | "locale"
-      | "openLastPartyOnLaunch"
-      | "hue"
+    values: Partial<
+      Pick<
+        PartyList,
+        | "username"
+        | "phone"
+        | "paymentMethods"
+        | "avatarId"
+        | "locale"
+        | "openLastPartyOnLaunch"
+        | "hue"
+      >
     >,
   ) {
     partyListHandle.change((list) => {
-      list.username = values.username;
-      list.phone = values.phone;
+      if (values.username !== undefined) list.username = values.username;
+
+      if (values.phone !== undefined) list.phone = values.phone;
 
       if (values.paymentMethods !== undefined) list.paymentMethods = values.paymentMethods;
-      list.avatarId = values.avatarId;
 
-      if (values.locale) {
-        list.locale = values.locale;
-      } else {
-        delete list["locale"];
+      if (values.avatarId !== undefined) list.avatarId = values.avatarId;
+
+      if ("locale" in values) {
+        if (values.locale) list.locale = values.locale;
+        else delete list["locale"];
       }
 
-      list.openLastPartyOnLaunch = values.openLastPartyOnLaunch;
-      list.hue = values.hue;
+      if (values.openLastPartyOnLaunch !== undefined)
+        list.openLastPartyOnLaunch = values.openLastPartyOnLaunch;
+
+      if (values.hue !== undefined) list.hue = values.hue;
     });
 
-    void updateAllParties();
+    if (
+      values.phone !== undefined ||
+      values.paymentMethods !== undefined ||
+      values.avatarId !== undefined
+    ) {
+      void updateAllParties();
+    }
 
     async function updateAllParties() {
       // Update all participants in all parties
@@ -217,20 +228,12 @@ export function usePartyList() {
               return;
             }
 
-            // Only update participant-relevant fields, not user-local settings
-            const participantFields = ["phone", "paymentMethods", "avatarId"] as const;
+            if (values.phone !== undefined) participant.phone = values.phone;
 
-            for (const key of participantFields) {
-              const value = values[key];
+            if (values.paymentMethods !== undefined)
+              participant.paymentMethods = values.paymentMethods;
 
-              if (value === undefined) {
-                // SAFETY: Only optional participant detail fields from the typed values update are deleted.
-                delete participant[key as keyof typeof participant];
-              } else {
-                // @ts-expect-error -- idk tbh
-                participant[key] = value;
-              }
-            }
+            if (values.avatarId !== undefined) participant.avatarId = values.avatarId;
           });
         }),
       );

@@ -85,7 +85,7 @@ test("shows the Spanish status above account controls with a native top inset", 
     document.documentElement.style.setProperty("--safe-area-inset-top", "44px"),
   );
   await page.getByRole("link", { name: /Abre tus Grupos en otro dispositivo/ }).click();
-  await expect(page.getByRole("heading", { name: "Iniciar sesión en trizum cloud" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
   const close = page.getByRole("button", { name: "Cerrar inicio de sesión" });
   await close.click({ trial: true });
   const closeTop = () => close.evaluate((element) => element.getBoundingClientRect().top);

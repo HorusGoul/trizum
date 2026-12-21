@@ -233,7 +233,7 @@ export function createUseCloudSyncAccountState(
             activeSettings = savedSettings;
 
             if (showStartToast) {
-              toast.success(t`trizum cloud started`);
+              toast.success(t`Sync started`);
             }
           }
 
@@ -244,7 +244,7 @@ export function createUseCloudSyncAccountState(
             isValidDocumentId(activeSettings.partyListDocumentId) &&
             activeSettings.partyListDocumentId !== currentPartyList.id
           ) {
-            // SAFETY: The ID belongs to the cloud settings party-list field and passed document-ID validation; the cache erases document types.
+            // SAFETY: The ID belongs to the sync settings party-list field and passed document-ID validation; the cache erases document types.
             const cloudPartyList = await readPartyList(repo, activeSettings.partyListDocumentId);
 
             if (isCancelled) {
@@ -271,7 +271,7 @@ export function createUseCloudSyncAccountState(
           }
 
           if (!isValidDocumentId(activeSettings.partyListDocumentId)) {
-            toast.error(t`trizum cloud data is invalid`);
+            toast.error(t`Invalid sync data`);
 
             return;
           }
@@ -294,14 +294,14 @@ export function createUseCloudSyncAccountState(
             cloudSettings: activeSettings,
             linkedAccounts: accounts,
           });
-          toast.success(t`trizum cloud enabled on this device`);
+          toast.success(t`Sync enabled on this device`);
           onCloudDataActivatedRef.current(isSignInSuccessVisibleRef.current);
         } catch {
           if (!isCancelled) {
             dispatch({ type: "accountDataResolved" });
 
             if (showErrorToast) {
-              toast.error(t`Could not load trizum cloud state`);
+              toast.error(t`Could not check sync status`);
             }
           }
         }
@@ -351,28 +351,28 @@ export function createUseCloudSyncAccountState(
 
     async function activateCloudSyncOnDevice(settings: CloudUserSettings | null = cloudSettings) {
       if (!settings) {
-        toast.message(t`trizum cloud is not set up yet`);
+        toast.message(t`Sync is not set up yet`);
 
         return;
       }
 
       if (!isValidDocumentId(settings.partyListDocumentId)) {
-        toast.error(t`trizum cloud data is invalid`);
+        toast.error(t`Invalid sync data`);
 
         return;
       }
 
       if (settings.partyListDocumentId === partyList.id) {
-        toast.message(t`This device is already using trizum cloud`);
+        toast.message(t`Sync is already enabled on this device`);
 
         return;
       }
 
-      // SAFETY: The ID belongs to the cloud settings party-list field and passed document-ID validation; the cache erases document types.
+      // SAFETY: The ID belongs to the sync settings party-list field and passed document-ID validation; the cache erases document types.
       const cloudPartyList = await readPartyList(repo, settings.partyListDocumentId);
 
       if (!cloudPartyList) {
-        toast.error(t`Could not load trizum cloud state`);
+        toast.error(t`Could not check sync status`);
 
         return;
       }
@@ -399,7 +399,7 @@ export function createUseCloudSyncAccountState(
         dispatch({ type: "cloudSettingsActivated", cloudSettings: settings });
       }
 
-      toast.success(t`trizum cloud enabled on this device`);
+      toast.success(t`Sync enabled on this device`);
       onCloudDataActivatedRef.current(isSignInSuccessVisibleRef.current);
     }
 

@@ -42,11 +42,13 @@ for (const viewport of [
     await check("home", screen.getByRole("button", { name: "Profile and app menu" }));
 
     await harness.goto("/settings");
-    await expect(screen.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
     const back = screen.getByRole("button", { name: "Go Back" });
     await check("settings", back);
 
     await back.evaluate((button) => {
+      // The glass header contains fixed descendants. Displace the probe relative to the viewport.
+      button.closest("[data-stack-screen]")!.append(button);
       Object.assign(button.style, { position: "fixed", bottom: "-14px" });
     });
     const displaced = await inspectActiveScreenQa(page, "fixed-back");

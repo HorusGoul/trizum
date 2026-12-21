@@ -95,7 +95,29 @@ it("syncs saved methods and removals to existing groups without changing other p
     await vi.waitFor(() => expect(party.doc().participants.alice?.paymentMethods).toEqual(methods));
     expect(party.doc().participants.bob?.paymentMethods).toEqual({ venmo: "bob" });
 
-    await act(async () => settings.updateSettings({ ...values, phone: "", paymentMethods: {} }));
+    party.change((doc) => {
+      doc.participants.alice!.paymentMethods = { venmo: "trip" };
+    });
+    await act(async () =>
+      settings.updateSettings({ username: "Alicia", avatarId: party.documentId }),
+    );
+    await vi.waitFor(() => expect(party.doc().participants.alice?.avatarId).toBe(party.documentId));
+    await act(async () =>
+      settings.updateSettings({ locale: undefined, hue: 180, openLastPartyOnLaunch: true }),
+    );
+    expect(profile.doc()).toMatchObject({
+      username: "Alicia",
+      hue: 180,
+      openLastPartyOnLaunch: true,
+      paymentMethods: methods,
+    });
+    expect(profile.doc().locale).toBeUndefined();
+    expect(party.doc().participants.alice).toMatchObject({
+      name: "Alice",
+      paymentMethods: { venmo: "trip" },
+    });
+
+    await act(async () => settings.updateSettings({ phone: "", paymentMethods: {} }));
     await vi.waitFor(() => expect(party.doc().participants.alice?.paymentMethods).toEqual({}));
     expect(party.doc().participants.alice?.phone).toBe("");
     expect(profile.doc().paymentMethods).toEqual({});

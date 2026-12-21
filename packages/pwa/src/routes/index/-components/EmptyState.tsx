@@ -66,7 +66,7 @@ export function EmptyState() {
             </span>
             <span className="text-sm leading-snug text-neutral-600 dark:text-neutral-400 [@media(max-height:600px)]:hidden">
               {isSignedIn ? (
-                <Trans>Manage your cloud account and synced data.</Trans>
+                <Trans>Manage your account and sign-in methods.</Trans>
               ) : (
                 <Trans>Securely access your data on all your devices.</Trans>
               )}

@@ -258,6 +258,9 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
 }) => {
   await harness.seedPartyList({ username: "Alex", phone: "+34612345678" });
   await harness.navigate("/settings");
+  await activeScreen(page)
+    .getByRole("link", { name: /Get paid/ })
+    .click();
   const addMethod = page.getByRole("button", { name: /Add payment method/ });
   await addMethod.click();
   // While its menu is open the trigger stays marked as active but springs back to full size.
@@ -291,7 +294,9 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
   await expect(page.getByRole("button", { name: "Bizum actions", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
-  await harness.navigate("/settings");
+  await activeScreen(page)
+    .getByRole("link", { name: /Get paid/ })
+    .click();
   await expect(row).toContainText("https://venmo.com/u/alex");
   await row.press("Enter");
   await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
@@ -299,8 +304,10 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
   await expect(page.getByRole("button", { name: "Bizum actions", exact: true })).toHaveCount(0);
   await field.fill("@alex2");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL(/\/(?:\?.*)?$/);
-  await harness.navigate("/settings");
+  await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
+  await activeScreen(page)
+    .getByRole("link", { name: /Get paid/ })
+    .click();
   await expect(row).toContainText("https://venmo.com/u/alex2");
   await expect(field).toHaveCount(0);
 });
@@ -311,6 +318,9 @@ test("blank payment methods are removed on save without restoring legacy Bizum",
 }) => {
   await harness.seedPartyList({ username: "Alex", phone: "+34612345678" });
   await harness.navigate("/settings");
+  await activeScreen(page)
+    .getByRole("link", { name: /Get paid/ })
+    .click();
   await page.getByRole("button", { name: "Add payment method", exact: true }).click();
   await page.getByRole("menuitem", { name: "Venmo", exact: true }).click();
   await page.getByRole("textbox", { name: "Venmo", exact: true }).fill("@alex");
@@ -334,12 +344,12 @@ test("blank payment methods are removed on save without restoring legacy Bizum",
   await expect(phone).toBeFocused();
   await expect(phoneError).toHaveCount(0);
   await phone.fill("");
-  await page.getByRole("textbox", { name: "Username", exact: true }).click();
+  await page.getByRole("heading", { name: "Get paid", exact: true }).click();
   await page.getByRole("button", { name: "Edit Bizum", exact: true }).click();
   await expect(phone).toBeFocused();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page).toHaveURL(/\/(?:\?.*)?$/);
-  await harness.goto("/settings");
+  await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
+  await harness.goto("/settings/payment-methods");
   await expect(page.getByRole("button", { name: "Venmo actions", exact: true })).toContainText(
     "https://venmo.com/u/alex",
   );
@@ -415,6 +425,9 @@ test.describe("mobile payment settings", () => {
   test("adds, edits, and opens actions from the full mobile row", async ({ page, harness }) => {
     await harness.seedPartyList({ username: "Alex", phone: "" });
     await harness.navigate("/settings");
+    await activeScreen(page)
+      .getByRole("link", { name: /Get paid/ })
+      .click();
     await page.getByRole("button", { name: "Add payment method", exact: true }).tap();
     const picker = page.getByRole("dialog", { name: "Add payment method", exact: true });
     await expect(picker).toBeVisible();
@@ -423,7 +436,7 @@ test.describe("mobile payment settings", () => {
     const field = page.getByRole("textbox", { name: "Venmo", exact: true });
     await expect(field).toBeFocused();
     await field.fill(" ");
-    await page.getByRole("textbox", { name: "Username", exact: true }).tap();
+    await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await page.getByRole("button", { name: "Edit Venmo", exact: true }).tap();
     await expect(field).toBeFocused();
 
@@ -433,7 +446,7 @@ test.describe("mobile payment settings", () => {
 
     await field.fill("not a handle");
     await expect(invalidHandle).toHaveCount(0);
-    await page.getByRole("textbox", { name: "Username", exact: true }).tap();
+    await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await expect(invalidHandle).toBeVisible();
     await page.getByRole("button", { name: "Venmo actions", exact: true }).tap();
     await page
@@ -444,7 +457,7 @@ test.describe("mobile payment settings", () => {
     await expect(invalidHandle).toHaveCount(0);
     await field.fill("@alex");
     await expect(field).toHaveAccessibleDescription("Your Venmo username or profile link.");
-    await page.getByRole("textbox", { name: "Username", exact: true }).tap();
+    await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await expect(field).toHaveCount(0);
     const actions = page.getByRole("button", { name: "Venmo actions", exact: true });
     const rowContents = actions.getByText("@alex", { exact: true });
@@ -481,7 +494,7 @@ test.describe("mobile payment settings", () => {
     await sheet.getByRole("button", { name: "Edit", exact: true }).tap();
     await expect(field).toBeFocused();
     await field.fill("@alex-edited");
-    await page.getByRole("textbox", { name: "Username", exact: true }).tap();
+    await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await expect(field).toHaveCount(0);
     await actions.getByText("@alex-edited", { exact: true }).tap();
     await sheet.getByRole("button", { name: "Remove payment method" }).tap();
@@ -494,11 +507,13 @@ test.describe("mobile payment settings", () => {
     const otherField = page.getByRole("textbox", { name: "Other", exact: true });
     await expect(otherField).toBeFocused();
     await otherField.fill(instructions);
-    await page.getByRole("textbox", { name: "Username", exact: true }).tap();
+    await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await expect(otherField).toHaveCount(0);
     await page.getByRole("button", { name: "Save", exact: true }).tap();
-    await expect(page).toHaveURL(/\/(?:\?.*)?$/);
-    await harness.navigate("/settings");
+    await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
+    await activeScreen(page)
+      .getByRole("link", { name: /Get paid/ })
+      .click();
     await page.getByRole("button", { name: "Other actions", exact: true }).tap();
     await page
       .getByRole("dialog", { name: "Other", exact: true })

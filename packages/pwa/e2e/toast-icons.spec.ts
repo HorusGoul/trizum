@@ -12,6 +12,7 @@ async function expectToastIconVisible(toast: Locator) {
 test.describe("Toast icons", () => {
   test("show on plain success toasts", async ({ page }) => {
     await page.goto("/settings");
+    await page.getByRole("button", { name: /Edit profile/ }).click();
     await page.getByLabel("Username", { exact: true }).fill("Toast tester");
     await page.getByRole("button", { name: "Save" }).click();
 

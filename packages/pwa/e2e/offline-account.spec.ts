@@ -34,13 +34,13 @@ test("keeps a remembered account after an offline reload and clears a revoked se
   await harness.gotoHome();
   const home = new HomePage(page);
   await home.menuButton.click();
-  await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Account" })).toBeVisible();
 
   sessionState = "offline";
   await page.reload();
   await home.menuButton.click();
-  await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
-  await page.getByRole("menuitem", { name: "Manage trizum cloud" }).click();
+  await expect(page.getByRole("menuitem", { name: "Account" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Account" }).click();
   await expect(page.getByText(user.email, { exact: true })).toBeVisible();
   const accountNotice = page.getByRole("status").filter({ hasText: "Working offline" });
   await expect(accountNotice).toHaveText(

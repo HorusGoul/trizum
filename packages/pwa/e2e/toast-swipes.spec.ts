@@ -17,6 +17,7 @@ for (const direction of ["left", "right", "bottom"] as const) {
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/settings");
+      await page.getByRole("button", { name: /Edit profile/ }).click();
       await page.getByLabel("Username", { exact: true }).fill("Toast tester");
       await page.getByRole("button", { name: "Save", exact: true }).click();
       const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Settings saved" });
