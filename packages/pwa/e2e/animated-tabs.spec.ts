@@ -49,6 +49,64 @@ test("activates a tab panel when scrolling settles just before its snap point", 
   await expect(balancesPanel).not.toHaveAttribute("inert", "");
 });
 
+test("resizes the header with a partial swipe and reverses before a tab change", async ({
+  harness,
+  page,
+}) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createImbalancedPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}?tab=expenses`);
+  const screen = activeScreen(page);
+  const pager = screen.getByRole("tabpanel", { name: "Expenses" }).locator("..");
+  const title = screen.getByRole("heading", { level: 1 });
+  const menu = screen.getByRole("button", { name: "Menu", exact: true });
+  const sort = screen.getByRole("button", { name: "Sort balances" });
+  await expect(title).toBeVisible();
+  const start = (await title.boundingBox())!;
+  const anchor = (await menu.boundingBox())!;
+
+  for (const fraction of [0.4, 0.2, 0]) {
+    await pager.evaluate((element, progress) => {
+      element.style.scrollSnapType = "none";
+      element.scrollLeft = element.clientWidth * progress;
+    }, fraction);
+    await expect
+      .poll(async () => Math.round((await title.boundingBox())!.width))
+      .toBe(Math.round(start.width - anchor.width * fraction));
+    expect(await menu.boundingBox()).toEqual(anchor);
+    await expect(sort).toHaveCount(0);
+  }
+
+  await pager.evaluate((element) => {
+    element.style.scrollSnapType = "";
+  });
+  const tab = screen.getByRole("tab", { name: "Balances" });
+  const target = (await tab.boundingBox())!;
+  const label = tab.getByText("Balances");
+  const labelWidth = (await label.boundingBox())!.width;
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+  await page.mouse.down();
+  await expect.poll(async () => (await label.boundingBox())!.width).toBeLessThan(labelWidth);
+  expect(await tab.boundingBox()).toEqual(target);
+  await page.mouse.up();
+  await expect.poll(async () => (await label.boundingBox())!.width).toBe(labelWidth);
+  await expect(sort).toBeVisible();
+  await expect
+    .poll(async () => (await title.boundingBox())!.width)
+    .toBe(start.width - anchor.width);
+  // The selected tab still responds to a press without changing selection.
+  await page.mouse.down();
+  await expect.poll(async () => (await label.boundingBox())!.width).toBeLessThan(labelWidth);
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  expect(await tab.boundingBox()).toEqual(target);
+  await page.mouse.up();
+  await sort.tap();
+  await expect(page.getByRole("menuitem", { name: /Highest First/ })).toBeVisible();
+});
+
 test("keeps the tabs in reach and reveals the last expense above the add action", async ({
   harness,
   page,
@@ -72,6 +130,39 @@ test("keeps the tabs in reach and reveals the last expense above the add action"
   const action = await add.boundingBox();
   expect(bar!.y).toBeGreaterThan(500);
   expect(action!.y + action!.height).toBeLessThan(bar!.y);
+
+  // Sample an uninterrupted scroll, including a reversal halfway through.
+  const sampleHeights = (positions: number[]) =>
+    add.evaluate(async (button, positions) => {
+      const list = document.querySelector('[data-testid="expense-log-list"]')!;
+      const samples = [];
+
+      for (const top of positions) {
+        list.scrollTop = top;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        samples.push(button.getBoundingClientRect().height);
+      }
+
+      return samples;
+    }, positions);
+
+  const heights = await sampleHeights([12, 28, 12, 0]);
+
+  expect(heights[0]).toBeLessThan(action!.height);
+  expect(heights[1]).toBeLessThan(heights[0]!);
+  expect(heights[1]).toBeGreaterThan(action!.height / 2);
+  expect(heights[2]).toBeCloseTo(heights[0]!, 1);
+  expect(heights[3]).toBeCloseTo(action!.height, 1);
+
+  // Settle hidden close to the top, then reveal over the short distance left.
+  await list.evaluate((element) => {
+    element.scrollTop = 24;
+  });
+  await expect.poll(async () => (await add.boundingBox())!.height).toBeLessThan(12);
+  const [halfway] = await sampleHeights([12]);
+  expect(halfway).toBeGreaterThan(action!.height / 2);
+  expect(halfway).toBeLessThan(action!.height);
 
   const canPressAdd = () =>
     add.evaluate((button) => {
@@ -135,4 +226,53 @@ test("supports keyboard selection and retains each tab's scroll position with re
   await party.balancesTab.press("ArrowLeft");
   await expect(page).toHaveURL(/tab=expenses/);
   await expect.poll(() => party.expenseLogList.evaluate((element) => element.scrollTop)).toBe(320);
+});
+
+test("returning to my view retires the banner and reclaims its space", async ({
+  harness,
+  page,
+}) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createExpenseLogFixture(12),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}?tab=expenses`);
+  const first = new PartyPage(page).expenseLogList.getByRole("link").first();
+  await expect(first).toBeVisible();
+  const originalTop = (await first.boundingBox())!.y;
+  const header = activeScreen(page).getByRole("banner");
+  const originalHeight = (await header.boundingBox())!.height;
+  await activeScreen(page).getByRole("button", { name: "Menu", exact: true }).tap();
+  await page.getByRole("menuitem", { name: /Viewing as Blair/ }).tap();
+  await activeScreen(page).getByText("Alex", { exact: true }).tap();
+  await activeScreen(page)
+    .getByRole("button", { name: /View as Alex/ })
+    .tap();
+
+  const screen = activeScreen(page);
+  const back = screen.getByRole("button", { name: "Back to Blair" });
+  await expect(back).toBeVisible();
+  await expect(first).toBeVisible();
+  const extraHeight = (await header.boundingBox())!.height - originalHeight;
+  expect(extraHeight).toBeGreaterThan(0);
+  await expect.poll(async () => (await first.boundingBox())!.y).toBe(originalTop + extraHeight);
+
+  // Sample during the exit, before waiting for Playwright's next action.
+  const exit = await back.evaluate(async (button) => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error("Missing return button");
+    button.click();
+    await new Promise(requestAnimationFrame);
+
+    return {
+      retiring: button.closest("[inert]") !== null,
+      perspective: button.closest("header")?.textContent,
+    };
+  });
+
+  expect(exit.retiring).toBe(true);
+  expect(exit.perspective).toContain("Viewing as Alex");
+  await expect(screen.getByText("Back to Blair")).toHaveCount(0);
+  await expect.poll(async () => (await first.boundingBox())!.y).toBe(originalTop);
+  await expect(screen.getByText("Total / My impact").first()).toBeVisible();
 });

@@ -27,9 +27,19 @@ function ExpenseListRow({
   const day = expenses[index]?.paidAt.toDateString();
 
   return (
-    <div {...ariaAttributes} style={style}>
-      {/* Keep the inset in the content box observed by react-window when the banner or safe area changes. */}
-      {index === 0 && <div aria-hidden="true" className="h-(--navigation-top)" />}
+    <div
+      {...ariaAttributes}
+      style={style}
+      className="motion-safe:ease-out-strong translate-y-[var(--navigation-extra,0px)] motion-safe:transition-[translate] motion-safe:duration-250"
+    >
+      {/* Keep the measured inset stable. The list reserves banner space in its
+          padding and all mounted rows move together, without remeasuring row 0. */}
+      {index === 0 && (
+        <div
+          aria-hidden="true"
+          className="h-[calc(var(--navigation-top)-var(--navigation-extra,0px))]"
+        />
+      )}
       {index === loaderIndex ? (
         <Skeleton className="h-24 w-full rounded-3xl" />
       ) : (
@@ -53,6 +63,7 @@ export function VirtualizedExpenseList({
   isLoadingNext,
   loadNext,
   onScroll,
+  onScrollEnd,
 }: {
   expenses: Expense[];
   partyId: string;
@@ -60,6 +71,7 @@ export function VirtualizedExpenseList({
   isLoadingNext: boolean;
   loadNext: () => void;
   onScroll: (list: HTMLDivElement) => void;
+  onScrollEnd: () => void;
 }) {
   const listRef = useListRef(null);
   const [deleteId, setDeleteId] = useState<string>();
@@ -93,7 +105,7 @@ export function VirtualizedExpenseList({
   return (
     <div className="min-h-0 flex-1">
       <List
-        className="navigation-scroll no-scrollbar h-full scroll-pb-[calc(var(--navigation-bottom)+5rem)] overflow-y-auto overscroll-y-contain pb-[calc(var(--navigation-bottom)+5.5rem)]"
+        className="navigation-scroll no-scrollbar h-full scroll-pb-[calc(var(--navigation-bottom)+5rem)] overflow-y-auto overscroll-y-contain pb-[calc(var(--navigation-bottom)+5.5rem+var(--navigation-extra,0px))]"
         data-testid="expense-log-list"
         defaultScrollOffset={scrollRestorationCache.initialScrollTop}
         listRef={listRef}
@@ -117,6 +129,7 @@ export function VirtualizedExpenseList({
           onScroll(event.currentTarget);
           scrollRestorationCache.setScrollTop(event.currentTarget.scrollTop);
         }}
+        onScrollEnd={onScrollEnd}
         overscanCount={10}
         rowComponent={ExpenseListRow}
         rowCount={rowCount}

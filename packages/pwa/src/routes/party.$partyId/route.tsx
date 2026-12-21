@@ -10,6 +10,15 @@ import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { parseAiInviteSearch, type AiInviteSearch } from "#src/lib/aiInvite.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useIsPresent,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
@@ -22,7 +31,7 @@ import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
-import { FloatingHeader } from "@trizum/ui/FloatingHeader";
+import { FloatingHeader, FloatingHeaderAction } from "@trizum/ui/FloatingHeader";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { Suspense, useEffect, useRef, useState, type Key } from "react";
 import { Switch } from "@trizum/ui/Switch";
@@ -73,6 +82,7 @@ export const Route = createFileRoute("/party/$partyId")({
 function PartyById() {
   const params = Route.useParams();
   const { tab: selectedTab } = Route.useSearch();
+  const tabProgress = useMotionValue(selectedTab === "balances" ? 1 : 0);
 
   const { party, partyId, isLoading, setParticipantDetails, recalculateBalances } = useParty(
     params.partyId,
@@ -87,6 +97,7 @@ function PartyById() {
     currentParticipant: participant,
     viewingParticipant,
     isViewingAsOther,
+    clearViewingParticipant,
     personalMode,
     setViewingPersonalMode,
   } = useViewingParticipant();
@@ -178,14 +189,28 @@ function PartyById() {
       <FloatingHeader
         leading={<BackButton floating />}
         title={partyTitle}
-        banner={isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
+        banner={
+          <LazyMotion features={domAnimation}>
+            <AnimatePresence initial={false}>
+              {isViewingAsOther && (
+                <ViewingAsBanner
+                  key={partyId}
+                  partyId={partyId}
+                  participantName={participantName}
+                  myName={myName}
+                  onReturn={clearViewingParticipant}
+                />
+              )}
+            </AnimatePresence>
+          </LazyMotion>
+        }
       >
-        {selectedTab === "balances" ? (
+        <FloatingHeaderAction progress={tabProgress} active={selectedTab === "balances"}>
           <MenuTrigger>
             <IconButton
               icon="lucide.arrow-up-down"
               aria-label={t`Sort balances`}
-              className="size-12 shrink-0"
+              className="size-12 shrink-0 data-[focus-visible]:-outline-offset-2"
             />
             <Popover placement="bottom end" offset={8}>
               <Menu className="min-w-60">
@@ -234,7 +259,7 @@ function PartyById() {
               </Menu>
             </Popover>
           </MenuTrigger>
-        ) : null}
+        </FloatingHeaderAction>
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
           <Popover placement="bottom end" offset={8}>
@@ -407,6 +432,7 @@ function PartyById() {
       <div className="h-full overflow-hidden">
         <AnimatedTabs
           variant="floating"
+          progress={tabProgress}
           label={partyTitle}
           selectedTab={selectedTab}
           selectionChangeAction={selectedTabChangeAction}
@@ -431,7 +457,7 @@ function PartyById() {
               ),
               panelRef: balancesTabPanelRef,
               panelClassName:
-                "navigation-scroll px-safe pt-(--navigation-top) pb-(--navigation-bottom)",
+                "navigation-scroll px-safe pt-(--navigation-top) pb-(--navigation-bottom) motion-safe:transition-[padding-top] motion-safe:duration-250 motion-safe:ease-out-strong",
               icon: "lucide.scale",
             },
           ]}
@@ -441,15 +467,29 @@ function PartyById() {
   );
 }
 
-function ViewingAsBanner({ partyId }: { partyId: string }) {
-  const { currentParticipant, viewingParticipant, clearViewingParticipant } =
-    useViewingParticipant();
-
-  const participantName = viewingParticipant.name;
-  const myName = currentParticipant.name;
+// Keep the outgoing names stable while the live perspective changes underneath.
+function ViewingAsBanner({
+  partyId,
+  participantName,
+  myName,
+  onReturn,
+}: {
+  partyId: string;
+  participantName: string;
+  myName: string;
+  onReturn: () => void;
+}) {
+  const present = useIsPresent();
+  const reducedMotion = useReducedMotion();
 
   return (
-    <div className="pointer-events-auto mt-2">
+    <m.div
+      className="pointer-events-auto mt-2"
+      inert={!present}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
+      transition={{ duration: reducedMotion ? 0.1 : 0.2, ease: [0.23, 1, 0.32, 1] }}
+    >
       <div className="navigation-glass flex h-12 items-center gap-2 p-1.5">
         <RowLink
           href={{ to: "/party/$partyId/who", params: { partyId } }}
@@ -473,13 +513,13 @@ function ViewingAsBanner({ partyId }: { partyId: string }) {
           color="neutral"
           size="xs"
           className="w-auto max-w-[46%] shrink-0 font-semibold"
-          onPress={clearViewingParticipant}
+          onPress={onReturn}
         >
           <span className="truncate">
             <Trans>Back to {myName}</Trans>
           </span>
         </Button>
       </div>
-    </div>
+    </m.div>
   );
 }
