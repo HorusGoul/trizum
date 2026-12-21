@@ -8,15 +8,20 @@ import {
   useMotionValueEvent,
   useScroll,
   type AnimationPlaybackControls,
+  type MotionValue,
 } from "motion/react";
 import { useLayoutEffect, useOptimistic, useRef } from "react";
-import { cn } from "./utils.js";
+import { useMediaQuery } from "./useMediaQuery.js";
+import { usePressed } from "./usePressed.js";
+import { cn, pressMotion } from "./utils.js";
 import { Icon, type IconProps } from "./Icon.js";
 import { useActionProp, type AsyncAction } from "./useActionProp.js";
 
 const activeTabPanelAnimations = new WeakMap<HTMLDivElement, AnimationPlaybackControls>();
 
 type IndicatorProperty = "offsetLeft" | "offsetWidth";
+
+type TabBounds = Pick<HTMLElement, IndicatorProperty>;
 
 interface AnimatedTabsProps {
   tabs: {
@@ -25,9 +30,14 @@ interface AnimatedTabsProps {
     node: React.ReactNode;
     icon: IconProps["icon"];
     panelRef?: React.RefObject<HTMLDivElement | null>;
+    panelClassName?: string;
   }[];
   tabListClassName?: string;
+  variant?: "underline" | "floating";
+  label?: string;
   selectedTab: Key;
+  /** Optional normalized pager position for controls outside the tabs. */
+  progress?: MotionValue<number>;
   onSelectedTabChange?: (tab: Key) => void;
   selectionChangeAction?: AsyncAction<[Key]>;
 }
@@ -43,7 +53,7 @@ function getNearestIndex(tabCount: number, scrollProgress: number) {
 }
 
 function getIndicatorValue(
-  tabElements: HTMLElement[],
+  tabElements: TabBounds[],
   scrollProgress: number,
   property: IndicatorProperty,
 ) {
@@ -71,10 +81,15 @@ function getSelectedProgress(tabs: AnimatedTabsProps["tabs"], selectedTab: Key) 
 export function AnimatedTabs({
   tabs,
   tabListClassName,
+  variant = "underline",
+  label,
   selectedTab,
+  progress,
   onSelectedTabChange,
   selectionChangeAction,
 }: AnimatedTabsProps) {
+  const floating = variant === "floating";
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const tabListRef = useRef<HTMLDivElement>(null);
   const tabPanelsRef = useRef<HTMLDivElement>(null);
   const [optimisticSelectedTab, setOptimisticSelectedTab] = useOptimistic(selectedTab);
@@ -96,7 +111,7 @@ export function AnimatedTabs({
   });
 
   // Find all the tab elements so we can use their dimensions.
-  const tabElementsRef = useRef<HTMLElement[]>([]);
+  const tabElementsRef = useRef<TabBounds[]>([]);
   const x = useMotionValue(0.1);
   const width = useMotionValue(0);
 
@@ -107,18 +122,29 @@ export function AnimatedTabs({
       return;
     }
 
-    const frame = requestAnimationFrame(() => {
-      const tabElements = Array.from(tabList.querySelectorAll<HTMLElement>("[role=tab]"));
-      const selectedProgress = getSelectedProgress(tabs, optimisticSelectedTab);
+    function measure(tabList: HTMLDivElement) {
+      const tabElements = Array.from(
+        tabList.querySelectorAll<HTMLElement>("[role=tab]"),
+        ({ offsetLeft, offsetWidth }) => ({ offsetLeft, offsetWidth }),
+      );
+
+      const pager = tabPanelsRef.current;
+
+      const selectedProgress =
+        pager && pager.scrollWidth > pager.clientWidth
+          ? pager.scrollLeft / (pager.scrollWidth - pager.clientWidth)
+          : getSelectedProgress(tabs, optimisticSelectedTab);
 
       tabElementsRef.current = tabElements;
       x.set(getIndicatorValue(tabElements, selectedProgress, "offsetLeft"));
       width.set(getIndicatorValue(tabElements, selectedProgress, "offsetWidth"));
-    });
+    }
 
-    return () => {
-      cancelAnimationFrame(frame);
-    };
+    measure(tabList);
+    const observer = new ResizeObserver(() => measure(tabList));
+    observer.observe(tabList);
+
+    return () => observer.disconnect();
   }, [optimisticSelectedTab, tabs, x, width]);
 
   const latest = useRef({ selectedTab: optimisticSelectedTab, tabs });
@@ -151,8 +177,9 @@ export function AnimatedTabs({
 
     if (index >= 0) {
       tabPanel.scrollLeft = tabPanel.scrollWidth * (index / currentTabs.length);
+      progress?.set(getSelectedProgress(currentTabs, currentTab));
     }
-  }, []);
+  }, [progress]);
 
   // When the user scrolls, update the selected key
   // so that the correct tab panel becomes interactive.
@@ -168,6 +195,7 @@ export function AnimatedTabs({
       return;
     }
 
+    progress?.set(scrollProgress);
     const nextTab = tabs[getNearestIndex(tabElements.length, scrollProgress)];
 
     if (nextTab) {
@@ -182,12 +210,8 @@ export function AnimatedTabs({
     const tabPanel = tabPanelsRef.current;
     const existingAnimation = tabPanel ? activeTabPanelAnimations.get(tabPanel) : null;
 
-    // If the scroll position is already moving but we aren't animating
-    // then the key changed as a result of a user scrolling. Ignore.
-    if (scrollXProgress.getVelocity() && !existingAnimation) {
-      return;
-    }
-
+    // Swipes update the selection directly in the scroll listener. Always honor
+    // an explicit press, even if the previous scroll still reports velocity.
     const index = tabs.findIndex((tab) => tab.id === selectedKey);
     existingAnimation?.stop();
 
@@ -195,26 +219,37 @@ export function AnimatedTabs({
       return;
     }
 
-    const nextAnimation = animate(
-      tabPanel.scrollLeft,
-      tabPanel.scrollWidth * (index / tabs.length),
-      {
-        type: "spring",
-        bounce: 0.2,
-        duration: 0.6,
-        onUpdate: (v) => {
-          tabPanel.scrollLeft = v;
-        },
-        onPlay: () => {
-          // Disable scroll snap while the animation is going or weird things happen.
-          tabPanel.style.scrollSnapType = "none";
-        },
-        onComplete: () => {
-          tabPanel.style.scrollSnapType = "";
-          activeTabPanelAnimations.delete(tabPanel);
-        },
+    const destination = tabPanel.scrollWidth * (index / tabs.length);
+    const range = tabPanel.scrollWidth - tabPanel.clientWidth;
+
+    if (reducedMotion || tabListRef.current?.querySelector("[data-focus-visible]")) {
+      tabPanel.scrollLeft = destination;
+      progress?.set(getSelectedProgress(tabs, selectedKey));
+      tabPanel.style.scrollSnapType = "";
+      activeTabPanelAnimations.delete(tabPanel);
+
+      return;
+    }
+
+    const nextAnimation = animate(tabPanel.scrollLeft, destination, {
+      type: "spring",
+      bounce: floating ? 0 : 0.2,
+      duration: floating ? 0.22 : 0.6,
+      onUpdate: (v) => {
+        tabPanel.scrollLeft = v;
+
+        // Keep the fallback on the same tick as a tap-driven scroll.
+        if (range > 0) progress?.set(v / range);
       },
-    );
+      onPlay: () => {
+        // Disable scroll snap while the animation is going or weird things happen.
+        tabPanel.style.scrollSnapType = "none";
+      },
+      onComplete: () => {
+        tabPanel.style.scrollSnapType = "";
+        activeTabPanelAnimations.delete(tabPanel);
+      },
+    });
 
     activeTabPanelAnimations.set(tabPanel, nextAnimation);
   };
@@ -222,62 +257,65 @@ export function AnimatedTabs({
   return (
     <LazyMotion features={domAnimation}>
       <Tabs
-        className="flex h-full flex-1 flex-col"
+        className="relative flex h-full flex-1 flex-col"
         data-pending={isSelectionPending || undefined}
         selectedKey={optimisticSelectedTab}
         onSelectionChange={onSelectionChange}
       >
-        <div className="relative">
-          <TabList
-            ref={tabListRef}
-            className={cn("flex w-full gap-2", tabListClassName)}
-            items={tabs}
+        <div
+          className={
+            floating
+              ? "bottom-safe-or-3 px-safe-or-3.5 pointer-events-none absolute inset-x-0 z-10 container"
+              : "relative"
+          }
+        >
+          <div
+            className={
+              floating
+                ? "navigation-glass pointer-events-auto relative isolate mx-auto h-16 w-fit max-w-full p-1"
+                : undefined
+            }
           >
-            {(tab) => (
-              <Tab
-                className={({ isSelected }) =>
-                  cn(
-                    "flex flex-1 cursor-pointer touch-none items-center justify-center rounded-full px-4 py-2.5 outline-hidden transition select-none",
-                    isSelected
-                      ? "text-neutral-950 dark:text-neutral-50"
-                      : "text-neutral-600 dark:text-neutral-400",
-                  )
-                }
-              >
-                {({ isSelected, isFocusVisible }) => (
-                  <>
-                    <Icon icon={tab.icon} width={20} height={20} className="mr-3" />
-                    <span className="h-4.5 text-lg leading-none">{tab.label}</span>
-                    {isFocusVisible && isSelected && (
-                      // Focus ring.
-                      <motion.span
-                        className="ring-accent-500 dark:ring-accent-400 absolute inset-0 z-10 rounded-full ring-2"
-                        style={{ x, width }}
-                      />
-                    )}
-                  </>
-                )}
-              </Tab>
-            )}
-          </TabList>
-          {/* Selection indicator. */}
-          <motion.span
-            className={cn(
-              "absolute -bottom-2 z-10 h-0.5 rounded-full bg-accent-500 dark:bg-accent-400",
-              isSelectionPending && "animate-pulse",
-            )}
-            style={{ x, width }}
-          />
+            <TabList
+              aria-label={label}
+              ref={tabListRef}
+              className={cn(
+                floating ? "grid h-full auto-cols-fr grid-flow-col" : "flex w-full gap-2",
+                tabListClassName,
+              )}
+              items={tabs}
+            >
+              {(tab) => <TabButton tab={tab} floating={floating} />}
+            </TabList>
+            {/* Selection indicator. */}
+            <motion.span
+              className={cn(
+                "pointer-events-none absolute left-0 rounded-full",
+                floating
+                  ? "inset-y-1 -z-10 bg-neutral-950/10 dark:bg-white/15"
+                  : "-bottom-2 z-10 h-0.5 bg-accent-500 dark:bg-accent-400",
+                isSelectionPending && "animate-pulse",
+              )}
+              style={{ x, width }}
+            />
+          </div>
         </div>
         <div
           ref={tabPanelsRef}
-          className="no-scrollbar mt-2.5 flex h-full flex-1 snap-x snap-mandatory overflow-x-auto"
+          className={cn(
+            "no-scrollbar flex h-full flex-1 snap-x snap-mandatory overflow-x-auto",
+            floating && "[scroll-timeline:--navigation-tabs_inline]",
+            !floating && "mt-2.5",
+          )}
         >
           <Collection items={tabs}>
             {(tab) => (
               <TabPanel
                 shouldForceMount
-                className="no-scrollbar focus-visible:outline-accent-500 dark:focus-visible:outline-accent-400 box-border flex w-full shrink-0 snap-start flex-col overflow-y-auto overscroll-y-contain rounded-lg outline-hidden -outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid"
+                className={cn(
+                  "no-scrollbar focus-visible:outline-accent-500 dark:focus-visible:outline-accent-400 box-border flex w-full shrink-0 snap-start flex-col overflow-y-auto overscroll-y-contain rounded-lg outline-hidden -outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid",
+                  tab.panelClassName,
+                )}
                 ref={tab.panelRef}
               >
                 {tab.node}
@@ -287,5 +325,43 @@ export function AnimatedTabs({
         </div>
       </Tabs>
     </LazyMotion>
+  );
+}
+
+function TabButton({
+  tab,
+  floating,
+}: {
+  tab: AnimatedTabsProps["tabs"][number];
+  floating: boolean;
+}) {
+  const [pressing, onPressChange] = usePressed();
+
+  return (
+    <Tab
+      id={tab.id}
+      onPressChange={floating ? onPressChange : undefined}
+      className={cn(
+        "flex min-w-0 flex-1 cursor-pointer touch-none items-center justify-center rounded-full outline-hidden select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid",
+        floating
+          ? "px-6 text-xs font-semibold data-[selected]:text-accent-700 dark:data-[selected]:text-accent-300"
+          : "px-4 py-2.5 text-lg leading-none text-neutral-600 data-[selected]:text-neutral-950 dark:text-neutral-400 dark:data-[selected]:text-neutral-50",
+      )}
+    >
+      <span
+        className={cn(
+          "flex min-w-0 items-center justify-center",
+          floating && ["flex-col gap-1", pressMotion],
+          pressing && "motion-safe:scale-90 motion-reduce:opacity-70",
+        )}
+      >
+        <Icon
+          icon={tab.icon}
+          aria-hidden="true"
+          className={floating ? "size-[1.375rem]" : "mr-3 size-5"}
+        />
+        <span className="max-w-full truncate">{tab.label}</span>
+      </span>
+    </Tab>
   );
 }

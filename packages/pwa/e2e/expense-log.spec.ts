@@ -43,7 +43,7 @@ function formatAmountText(amount: number) {
 }
 
 test.describe("Expense log", () => {
-  test("keeps virtualized cards evenly spaced as content and viewport sizes change", async ({
+  test("keeps same-day virtualized rows contiguous as content and viewport sizes change", async ({
     harness,
     page,
   }) => {
@@ -73,6 +73,13 @@ test.describe("Expense log", () => {
     await expect(list.getByRole("link").first()).toBeVisible();
 
     for (const width of [375, 1280]) {
+      // A changing inset must move the following rows along with the first.
+      await page.evaluate(
+        (inset) => {
+          document.documentElement.style.setProperty("--safe-area-inset-top", inset);
+        },
+        width === 375 ? "36px" : "0px",
+      );
       await page.setViewportSize({ width, height: 844 });
       await expect
         .poll(() =>
@@ -83,9 +90,7 @@ test.describe("Expense log", () => {
 
             return (
               boxes.length > 1 &&
-              boxes
-                .slice(1)
-                .every((box, index) => Math.abs(box.top - boxes[index].bottom - 16) <= 1)
+              boxes.slice(1).every((box, index) => Math.abs(box.top - boxes[index].bottom) <= 1)
             );
           }),
         )
@@ -321,6 +326,9 @@ test.describe("Expense log", () => {
       participantName: defaultParticipants.blair.name,
     });
 
+    const row = party.expenseRow(expense.name);
+    await expect(row).toContainText(/Paid by (Alex, Blair|Blair, Alex)/);
+    await expect(row).toHaveAccessibleName(/Impact on my balance/);
     const sheet = await holdExpense(party, expense.name);
     await expect(sheet.getByRole("button", { name: "Delete" })).toBeVisible();
     await expect(sheet.getByRole("button", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);

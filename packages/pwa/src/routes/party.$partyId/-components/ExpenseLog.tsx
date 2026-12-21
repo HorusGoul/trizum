@@ -4,7 +4,9 @@ import { useNavigate } from "@trizum/router";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { RowButton } from "@trizum/ui/RowButton";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { animate, m, useMotionValue, useTransform } from "motion/react";
+import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
 import { useCurrentParty } from "#src/hooks/useParty.js";
@@ -26,6 +28,77 @@ import {
 import { cn } from "@trizum/ui/utils";
 import { VirtualizedExpenseList } from "./VirtualizedExpenseList.js";
 
+// One button height of native scrolling takes the action into the bar.
+const buttonTravel = 56;
+
+function useAddButtonMotion() {
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const distance = useMotionValue(0);
+  const previousTop = useRef(0);
+  const hidden = useRef(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scale = useTransform(distance, [0, buttonTravel], [1, 0.18]);
+  const opacity = useTransform(distance, [0, 14, buttonTravel], [1, 1, 0]);
+  const pointerEvents = useTransform(distance, (value) => (value > 14 ? "none" : "auto"));
+
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+
+  function settle() {
+    const current = distance.get();
+    // Require a little more travel to hide than to bring the action back.
+    hidden.current = hidden.current ? current > buttonTravel - 12 : current >= 18;
+    const target = hidden.current ? buttonTravel : 0;
+
+    if (current === target) return;
+
+    if (reducedMotion) distance.jump(target);
+    else animate(distance, target, { type: "spring", stiffness: 440, damping: 42 });
+  }
+
+  function onScrollEnd() {
+    // A wheel or trackpad can send a separate scrollend for every delta.
+    // Wait for a gap so a burst never fights the release spring.
+    clearTimeout(settleTimer.current);
+    const current = distance.get();
+
+    if (current > 0 && current < buttonTravel) {
+      settleTimer.current = setTimeout(settle, 80);
+    }
+  }
+
+  function onListScroll(list: HTMLDivElement) {
+    // Clamp both samples to the current bounds. Virtual row measurement can
+    // shorten the list, which must not look like a reversal at the bottom.
+    const end = Math.max(0, list.scrollHeight - list.clientHeight);
+    const top = Math.max(0, Math.min(list.scrollTop, end));
+    const previous = Math.min(previousTop.current, end);
+    const delta = top - previous;
+    previousTop.current = top;
+
+    if (!delta && top) return;
+
+    clearTimeout(settleTimer.current);
+    distance.stop();
+    // A short scroll can settle fully hidden near the top. Spread the reveal
+    // over the remaining scroll distance so the last pixel never causes a jump.
+    const current = distance.get();
+    const travel = delta < 0 && current > previous ? current * (top / previous) : current + delta;
+    const next = top === 0 ? 0 : Math.max(0, Math.min(buttonTravel, travel));
+    distance.set(next);
+
+    if (next === 0 || next === buttonTravel) hidden.current = next === buttonTravel;
+
+    // Older WebViews don't dispatch scrollend.
+    if (!("onscrollend" in list)) onScrollEnd();
+  }
+
+  return {
+    style: { scale: reducedMotion ? 1 : scale, opacity, pointerEvents },
+    onListScroll,
+    onScrollEnd,
+  };
+}
+
 export function ExpenseLog() {
   const { party, dev, setParticipantDetails } = useCurrentParty();
   const { expenses, hasNext, isLoadingNext, loadNext } = usePartyPaginatedExpenses(party.id);
@@ -36,6 +109,7 @@ export function ExpenseLog() {
     personalMode,
   } = useViewingParticipant();
 
+  const { style, onListScroll, onScrollEnd } = useAddButtonMotion();
   const navigate = useNavigate();
   const [isAddExpenseSheetOpen, setIsAddExpenseSheetOpen] = useState(false);
 
@@ -111,26 +185,29 @@ export function ExpenseLog() {
 
   return (
     <>
-      <div className="h-2 shrink-0" />
-
-      <div className="relative container flex min-h-0 flex-1 flex-col px-2">
+      <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
+        <m.div
+          style={style}
+          className="expense-add-action right-safe-or-4 absolute bottom-[calc(var(--navigation-bottom)+0.875rem)] z-10 origin-[50%_125%] has-[:focus-visible]:pointer-events-auto! has-[:focus-visible]:transform-none! has-[:focus-visible]:opacity-100!"
+        >
+          <IconButton
+            aria-label={t`Add an expense`}
+            icon="lucide.plus"
+            color="accent"
+            className="shadow-raised size-14"
+            iconClassName="size-7"
+            onPress={onAddExpensePress}
+          />
+        </m.div>
         <VirtualizedExpenseList
           expenses={filteredExpenses}
           partyId={party.id}
           hasNext={hasNext}
           isLoadingNext={isLoadingNext}
           loadNext={loadNext}
+          onScroll={onListScroll}
+          onScrollEnd={onScrollEnd}
         />
-
-        <div className="bottom-safe-offset-6 pointer-events-none absolute inset-x-2 flex justify-end">
-          <IconButton
-            aria-label={t`Add an expense`}
-            icon="lucide.plus"
-            color="accent"
-            className="shadow-raised pointer-events-auto h-14 w-14"
-            onPress={onAddExpensePress}
-          />
-        </div>
       </div>
 
       <ModalSheet isOpen={isAddExpenseSheetOpen} onOpenChange={setIsAddExpenseSheetOpen}>

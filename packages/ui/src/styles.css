@@ -230,3 +230,126 @@ a {
     transform: scale(1);
   }
 }
+
+/* Insets shared by floating controls and the scroll areas beneath them. */
+@utility floating-navigation {
+  timeline-scope: --navigation-tabs;
+  position: relative;
+  --navigation-top: calc(var(--safe-area-inset-top) + 3.75rem + var(--navigation-extra, 0px));
+  --navigation-bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4rem);
+}
+
+@utility navigation-glass {
+  border-radius: 9999px;
+  background-color: var(--surface-overlay-fill);
+  background-image: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.1),
+    transparent 60%,
+    rgb(255 255 255 / 0.05)
+  );
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    var(--elevation-raised);
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(in srgb, var(--surface-overlay-fill) 82%, transparent);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+    backdrop-filter: saturate(150%) blur(18px);
+  }
+}
+
+/* Keep the glass surfaces fixed. Only the title content needs to resize
+   so its ellipsis and focus ring follow the visible edge. */
+@media (prefers-reduced-motion: reduce) {
+  .navigation-action[inert] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-row:has(.navigation-action) {
+    > h1 {
+      margin-right: -3rem;
+      --header-motion: navigation-title;
+    }
+
+    > h1 > * {
+      --header-motion: navigation-label;
+    }
+
+    > :has(> .navigation-action) {
+      --header-motion: navigation-controls;
+    }
+
+    .navigation-action {
+      --header-motion: navigation-action-reveal;
+    }
+
+    > h1,
+    > h1 > *,
+    > :has(> .navigation-action),
+    .navigation-action {
+      /* The fallback seeks these paused keyframes in milliseconds. */
+      animation: var(--header-motion) 1s linear both paused;
+
+      @supports (timeline-scope: --navigation-tabs) and (animation-timeline: --navigation-tabs) {
+        animation: var(--header-motion) auto linear both;
+        animation-timeline: --navigation-tabs;
+      }
+    }
+  }
+}
+
+@keyframes navigation-title {
+  from {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 3rem 0 0 round 1.5rem);
+  }
+}
+
+@keyframes navigation-label {
+  from {
+    max-width: 100%;
+  }
+  to {
+    max-width: calc(100% - 3rem);
+  }
+}
+
+@keyframes navigation-controls {
+  from {
+    clip-path: inset(0 0 0 3rem round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+  }
+}
+
+@keyframes navigation-action-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem) scale(0.35);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Ease content out at the edges without blurring the spaces between controls. */
+@utility navigation-scroll {
+  scroll-padding-top: var(--navigation-top);
+  scroll-padding-bottom: var(--navigation-bottom);
+  mask-image: linear-gradient(
+    transparent,
+    black var(--navigation-top),
+    black calc(100% - var(--navigation-bottom)),
+    transparent calc(100% - var(--navigation-bottom) + 4rem)
+  );
+}

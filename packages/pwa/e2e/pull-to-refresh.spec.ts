@@ -19,7 +19,10 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect(indicator).toHaveCount(1);
   const heading = panel.getByRole("heading", { name: "How should I balance?" });
   await expect(heading).toBeVisible();
-  const panelTop = await panel.evaluate((element) => element.getBoundingClientRect().top);
+
+  const headerBottom = await page
+    .getByRole("button", { name: "Sort balances" })
+    .evaluate((element) => element.getBoundingClientRect().bottom);
 
   const indicatorBottom = () =>
     indicator.evaluate((element) => element.getBoundingClientRect().bottom);
@@ -54,10 +57,10 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect.poll(distance).toBeGreaterThan(72);
   await touch("touchmove", 180);
   await expect.poll(distance).toBeCloseTo(44, 0);
-  await expect.poll(indicatorBottom).toBeCloseTo(panelTop + 44, 0);
+  await expect.poll(indicatorBottom).toBeCloseTo(headerBottom + 44, 0);
   await touch("touchend", 180);
   await expect.poll(distance).toBe(0);
-  await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
+  await expect.poll(indicatorBottom).toBeCloseTo(headerBottom, 0);
 
   // A fast reversal can leave the cancellation spring with upward velocity.
   await touch("touchstart", 300);
@@ -92,5 +95,5 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect(spinner).toHaveCount(1);
   await expect(spinner).toHaveCount(0);
   await expect.poll(distance).toBe(0);
-  await expect.poll(indicatorBottom).toBeCloseTo(panelTop, 0);
+  await expect.poll(indicatorBottom).toBeCloseTo(headerBottom, 0);
 });
