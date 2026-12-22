@@ -1,5 +1,7 @@
+import { activeScreen } from "./harness/activeScreen";
 import type { Page } from "@playwright/test";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import { PartyPage } from "./pages/party.page";
 import { enterCalculatorValue } from "./harness/calculator";
 import { visibleSheetBounds } from "./harness/sheet-surface";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
@@ -788,11 +790,12 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
       mode === "fixed" ? "30" : mode === "latest-offline" ? "20" : "10",
     );
     await page.getByRole("button", { name: "Save", exact: true }).click();
+    await new PartyPage(page).openExpenseInLog("Foreign breakfast");
     await expect(
       page.getByRole("heading", { name: "Foreign breakfast", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(
+      activeScreen(page).getByText(
         mode === "fixed" ? /7,50\s*€/ : mode === "latest-offline" ? /5,00\s*€/ : /2,50\s*€/,
         { exact: true },
       ),

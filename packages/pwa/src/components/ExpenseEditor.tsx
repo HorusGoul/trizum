@@ -3,6 +3,8 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
+import { FloatingHeader } from "@trizum/ui/FloatingHeader";
+import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { BackButton } from "./BackButton";
 import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { useFilter } from "react-aria";
@@ -122,6 +124,17 @@ export function ExpenseEditor({
   const savedValuesRef = useRef(defaultValues);
   const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
+  const navigation = use(ModalSheetNavigationContext);
+
+  useEffect(() => {
+    if (!isValidationDialogOpen) return;
+
+    return navigation?.register(() => {
+      setIsValidationDialogOpen(false);
+
+      return true;
+    });
+  }, [isValidationDialogOpen, navigation]);
 
   const unsortedParticipants = useExpenseParticipants({
     paidBy: {
@@ -185,6 +198,16 @@ export function ExpenseEditor({
   });
 
   const formId = useId();
+  const submitAfterCalculator = useRef(false);
+
+  // Keyboard Save can run while the calculator still owns a history entry.
+  // Wait for the editor route to resume before saving and leaving it.
+  useEffect(() => {
+    if (activeCalculatorId || !submitAfterCalculator.current) return;
+
+    submitAfterCalculator.current = false;
+    void form.handleSubmit();
+  }, [activeCalculatorId, form]);
 
   const handleIncludeAllChange = (include: boolean) => {
     const newShares = { ...form.state.values.shares };
@@ -322,28 +345,29 @@ export function ExpenseEditor({
 
   return (
     <div className="flex min-h-full flex-col">
-      <ExpenseEditorHeader
-        submitButton={
-          <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-            {([canSubmit, isSubmitting]) =>
-              canSubmit ? (
-                <Suspense fallback={null}>
-                  <IconButton
-                    icon="lucide.check"
-                    aria-label={isSubmitting ? t`Submitting...` : t`Save`}
-                    color="accent"
-                    type="submit"
-                    form={formId}
-                    isDisabled={isSubmitting}
-                    className="shrink-0"
-                  />
-                </Suspense>
-              ) : null
-            }
-          </form.Subscribe>
-        }
-        title={title}
-      />
+      <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
+        {([canSubmit, isSubmitting]) => (
+          <FloatingHeader
+            title={title}
+            leading={<BackButton floating />}
+            scrollOnMobile={!!activeCalculatorId}
+          >
+            {canSubmit && (
+              <Suspense fallback={null}>
+                <IconButton
+                  icon="lucide.check"
+                  aria-label={isSubmitting ? t`Submitting...` : t`Save`}
+                  color="accent"
+                  type="submit"
+                  form={formId}
+                  isDisabled={isSubmitting}
+                  className="size-12 shrink-0"
+                />
+              </Suspense>
+            )}
+          </FloatingHeader>
+        )}
+      </form.Subscribe>
 
       <CurrencyContext value={currency}>
         <ExpenseEditorValidationStatus
@@ -359,7 +383,19 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) {
+          if (
+            invalidCalculatorId ||
+            form.state.isSubmitting ||
+            saveInFlightRef.current ||
+            submitAfterCalculator.current
+          ) {
+            return;
+          }
+
+          if (activeCalculatorId && onCloseCalculator) {
+            submitAfterCalculator.current = true;
+            onCloseCalculator();
+
             return;
           }
 
@@ -398,23 +434,6 @@ export function ExpenseEditor({
         <div className="h-[calc(4rem+var(--calculator-mobile-scroll-allowance,0px))] shrink-0 transition-[height] duration-200 ease-out md:h-16" />
       </form>
       {/* oxlint-enable react-doctor/tanstack-form-on-submit-requires-prevent-default */}
-    </div>
-  );
-}
-
-function ExpenseEditorHeader({
-  submitButton,
-  title,
-}: {
-  submitButton: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <div className="mt-safe container flex h-16 items-center px-2">
-      <BackButton />
-      <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>
-      <div className="flex-1" />
-      {submitButton}
     </div>
   );
 }

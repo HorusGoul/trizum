@@ -11,6 +11,7 @@ export function FloatingHeader({
   leading,
   title,
   titleLink,
+  scrollOnMobile = false,
   banner,
   children,
 }: {
@@ -18,6 +19,7 @@ export function FloatingHeader({
   leading?: ReactNode;
   title: string;
   titleLink?: { href: LinkProps["href"]; description: string };
+  scrollOnMobile?: boolean;
   banner?: ReactNode;
   children?: ReactNode;
 }) {
@@ -60,7 +62,10 @@ export function FloatingHeader({
         "px-safe-or-3.5 container z-10",
         titleLink
           ? "top-safe-offset-3 pointer-events-none absolute inset-x-0"
-          : "pt-safe-offset-3 sticky top-0 shrink-0 bg-neutral-100 pb-3 dark:bg-black",
+          : cn(
+              "pt-safe-offset-3 top-0 shrink-0 bg-neutral-100 pb-3 dark:bg-black",
+              scrollOnMobile ? "md:sticky" : "sticky",
+            ),
       )}
     >
       <div ref={row} className="navigation-row flex items-center gap-2 [contain:layout]">

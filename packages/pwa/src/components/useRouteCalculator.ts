@@ -90,6 +90,8 @@ export function useRouteCalculator({
   }
 
   function closeCalculator() {
+    if (calculatorId === undefined) return;
+
     const restoreScroll = captureWindowScrollRestoration();
 
     if (canCloseCalculatorWithHistoryBack(currentLocation.state)) {

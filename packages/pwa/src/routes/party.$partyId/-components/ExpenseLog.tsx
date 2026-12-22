@@ -126,6 +126,7 @@ export function ExpenseLog() {
     void navigate({
       to: "/party/$partyId/add",
       params: { partyId: party.id },
+      state: (state) => ({ ...state, expenseAddOpenedFromLog: true }),
       search: templateId ? { template: templateId } : {},
     });
   }
@@ -167,22 +168,6 @@ export function ExpenseLog() {
     );
   }
 
-  const filteredExpenses = expenses.filter((expense) => {
-    if (personalMode) {
-      if (expense.paidBy[viewingParticipant.id]) {
-        return true;
-      }
-
-      if (expense.shares[viewingParticipant.id]) {
-        return true;
-      }
-
-      return false;
-    }
-
-    return true;
-  });
-
   return (
     <>
       <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
@@ -200,7 +185,8 @@ export function ExpenseLog() {
           />
         </m.div>
         <VirtualizedExpenseList
-          expenses={filteredExpenses}
+          expenses={expenses}
+          personalParticipantId={personalMode ? viewingParticipant.id : undefined}
           partyId={party.id}
           hasNext={hasNext}
           isLoadingNext={isLoadingNext}

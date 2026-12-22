@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { activeToast } from "./harness/activeScreen";
 import { enterCalculatorValue } from "./harness/calculator";
 import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
@@ -53,6 +54,8 @@ function timelineScroller(dialog: Element) {
 
 async function openHistory(page: Page) {
   const history = page.getByRole("button", { name: /Edited .* by Blair/ });
+  // The confirmation sits above the sticky Edit action, over the history row.
+  await expect(activeToast(page, "Expense updated")).toBeHidden({ timeout: 10_000 });
   await history.click();
   const sheet = page.getByRole("dialog", { name: "Timeline" });
   const edit = sheet.getByRole("button", { name: /edited this expense/ });
@@ -112,7 +115,6 @@ test("expense history animates edit details from the visible sheet edge", async 
   });
 
   // Wait for native layout before advancing the spring frame by frame.
-  // Use the keyboard while the save toast can still cover the row.
   async function toggleEdit() {
     const before = await top();
     await edit.press("Enter");

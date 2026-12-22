@@ -62,6 +62,8 @@ body,
 }
 
 /* A retained party screen must not move notifications on the screen above it. */
+#root:has([data-stack-screen]:not([inert]) .expense-actions)
+  [data-sonner-toaster][data-y-position="bottom"],
 #root:has([data-stack-screen]:not([inert]) .floating-navigation [role="tablist"])
   [data-sonner-toaster][data-y-position="bottom"] {
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4.75rem);
