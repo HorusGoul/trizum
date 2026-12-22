@@ -1,7 +1,7 @@
 import { parentAt } from "#src/lib/routeParents.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { Icon } from "@trizum/ui/Icon";
 import { createFileRoute } from "@trizum/router";
 import { FAQItem } from "./-components/FAQItem.js";
@@ -14,14 +14,8 @@ export const Route = createFileRoute("/support")({
 
 function Support() {
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium text-neutral-950 dark:text-neutral-50">
-          <Trans>Support</Trans>
-        </h1>
-      </div>
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader title={t`Support`} />
 
       <div className="container flex flex-1 flex-col gap-8 px-4 py-6">
         {/* Header Section */}

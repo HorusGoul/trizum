@@ -80,7 +80,7 @@ export function PartyPendingComponent() {
   }
 
   return (
-    <div className="pt-safe-offset-24 flex min-h-full flex-col items-center px-6">
+    <div className="pt-safe-offset-24 pb-safe-offset-6 flex min-h-full flex-col items-center px-6">
       {/* Animated Logo - swing rotation */}
       <div className="relative mb-8">
         <TrizumSpinner size={80} className="text-accent-500 dark:text-accent-400" />
@@ -119,7 +119,8 @@ export function PartyPendingComponent() {
 
       {/* Troubleshooting section - appears after longer delay */}
       <div
-        className="mt-8 w-full max-w-sm transition-all duration-700"
+        inert={!showTroubleshooting}
+        className="mt-8 w-full max-w-sm transition-all duration-700 motion-reduce:transition-none"
         style={{
           opacity: showTroubleshooting ? 1 : 0,
           transform: showTroubleshooting ? "translateY(0)" : "translateY(20px)",

@@ -8,7 +8,7 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { useState } from "react";
 import { toast } from "sonner";
-import { BackButton } from "#src/components/BackButton.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import { TimelineRail, TimelineSheet } from "#src/components/Timeline.tsx";
@@ -120,12 +120,7 @@ function PartyTimeline() {
 
   return (
     <div className="flex h-dvh flex-col overflow-y-auto overscroll-y-contain bg-neutral-100 dark:bg-black">
-      <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton />
-        <h1 className="px-4 text-xl font-medium">
-          <Trans>Timeline</Trans>
-        </h1>
-      </div>
+      <ScreenHeader title={t`Timeline`} />
       <div className="pb-safe-offset-6 container flex flex-1 flex-col px-4">
         {rows.length === 0 && !hasMore ? (
           <EmptyTimeline />

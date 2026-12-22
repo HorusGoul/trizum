@@ -1,3 +1,5 @@
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
+import { useSubmitAfterCalculator } from "#src/components/useSubmitAfterCalculator.ts";
 import { CalculatorValidationContext } from "#src/components/CalculatorValidationContext.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
@@ -38,6 +40,7 @@ import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates_/$templateId")({
   parent: ({ params }) => parentAt("/party/$partyId/settings/expense-templates", params),
   component: ExpenseTemplateEditor,
+  notFoundComponent: () => <ScreenHeader title={t`Template not found`} />,
   validateSearch: (search): ExpenseTemplateEditorSearchParams =>
     expenseTemplateEditorSearchSchema.parse(search),
 });
@@ -278,15 +281,24 @@ function ExpenseTemplateEditor() {
     returnToTemplates();
   }
 
+  const submit = useSubmitAfterCalculator(form, activeCalculatorId, closeCalculator);
+
   const editor = (
     <div className="flex min-h-full flex-col">
-      <ExpenseTemplateEditorHeader form={form} formId={formId} isNew={isNew} partyId={partyId} />
+      <ExpenseTemplateEditorHeader
+        form={form}
+        formId={formId}
+        isNew={isNew}
+        scrollOnMobile={!!activeCalculatorId}
+      />
 
       <form
         id={formId}
         onSubmit={(event) => {
           event.preventDefault();
-          void form.handleSubmit();
+
+          if (invalidCalculatorId || form.state.isSubmitting) return;
+          submit();
         }}
         className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4"
       >

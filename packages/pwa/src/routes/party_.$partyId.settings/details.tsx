@@ -1,7 +1,6 @@
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useRouter } from "@trizum/router";
 import { Suspense, useEffect, useId, useRef } from "react";
@@ -11,7 +10,7 @@ import { useParty } from "#src/hooks/useParty.js";
 import { DEFAULT_PARTY_SYMBOL } from "#src/models/party.js";
 import { IconButton } from "@trizum/ui/IconButton";
 import { PartySettingsDetailsFields } from "./-components/PartySettingsDetailsFields.js";
-import { PartySettingsHeader } from "./-components/PartySettingsHeader.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import type { PartyDetailsFormValues } from "./-components/types.js";
 
 export const Route = createFileRoute("/party_/$partyId/settings/details")({
@@ -78,29 +77,25 @@ function PartyDetailsSettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PartySettingsHeader
-        title={<Trans>Party details</Trans>}
-        submitButton={
-          <form.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}
-          >
-            {([canSubmit, isSubmitting, isDirty]) =>
-              isSubmitting || (canSubmit && isDirty) ? (
-                <Suspense fallback={null}>
-                  <IconButton
-                    icon="lucide.check"
-                    aria-label={isSubmitting ? t`Submitting...` : t`Save`}
-                    color="accent"
-                    type="submit"
-                    form={formId}
-                    isPending={isSubmitting}
-                  />
-                </Suspense>
-              ) : null
-            }
-          </form.Subscribe>
-        }
-      />
+      <ScreenHeader title={t`Party details`}>
+        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
+          {([canSubmit, isSubmitting, isDirty]) =>
+            isSubmitting || (canSubmit && isDirty) ? (
+              <Suspense fallback={null}>
+                <IconButton
+                  icon="lucide.check"
+                  className="size-12 shrink-0"
+                  aria-label={isSubmitting ? t`Submitting...` : t`Save`}
+                  color="accent"
+                  type="submit"
+                  form={formId}
+                  isPending={isSubmitting}
+                />
+              </Suspense>
+            ) : null
+          }
+        </form.Subscribe>
+      </ScreenHeader>
 
       <form
         id={formId}
@@ -108,7 +103,7 @@ function PartyDetailsSettings() {
           event.preventDefault();
           void form.handleSubmit();
         }}
-        className="container mt-4 flex flex-col gap-6 px-4"
+        className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4"
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (

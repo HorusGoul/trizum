@@ -7,7 +7,7 @@ import {
   type CreatedPartyResult,
 } from "#src/components/PartyCreationComposer.tsx";
 import { parentAt } from "#src/lib/routeParents.ts";
-import { NewPartyHeader } from "./-components/NewPartyHeader.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 
 export const Route = createFileRoute("/new")({
   parent: parentAt("/"),
@@ -36,7 +36,7 @@ function New() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <NewPartyHeader />
+      <ScreenHeader title={t`New trizum`} />
 
       <div className="container flex flex-1 flex-col px-4">
         <PartyCreationComposer onCreated={onCreated} />

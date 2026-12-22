@@ -1,3 +1,4 @@
+import { useSubmitAfterCalculator } from "./useSubmitAfterCalculator.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -198,16 +199,7 @@ export function ExpenseEditor({
   });
 
   const formId = useId();
-  const submitAfterCalculator = useRef(false);
-
-  // Keyboard Save can run while the calculator still owns a history entry.
-  // Wait for the editor route to resume before saving and leaving it.
-  useEffect(() => {
-    if (activeCalculatorId || !submitAfterCalculator.current) return;
-
-    submitAfterCalculator.current = false;
-    void form.handleSubmit();
-  }, [activeCalculatorId, form]);
+  const submit = useSubmitAfterCalculator(form, activeCalculatorId, onCloseCalculator);
 
   const handleIncludeAllChange = (include: boolean) => {
     const newShares = { ...form.state.values.shares };
@@ -349,7 +341,7 @@ export function ExpenseEditor({
         {([canSubmit, isSubmitting]) => (
           <FloatingHeader
             title={title}
-            leading={<BackButton floating />}
+            leading={<BackButton />}
             scrollOnMobile={!!activeCalculatorId}
           >
             {canSubmit && (
@@ -383,23 +375,8 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (
-            invalidCalculatorId ||
-            form.state.isSubmitting ||
-            saveInFlightRef.current ||
-            submitAfterCalculator.current
-          ) {
-            return;
-          }
-
-          if (activeCalculatorId && onCloseCalculator) {
-            submitAfterCalculator.current = true;
-            onCloseCalculator();
-
-            return;
-          }
-
-          void form.handleSubmit();
+          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) return;
+          submit();
         }}
         className="container mt-4 flex flex-col px-4"
       >

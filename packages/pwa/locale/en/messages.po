@@ -4167,6 +4167,9 @@ msgstr "Template name is too long"
 msgid "Template names must be unique"
 msgstr "Template names must be unique"
 
+msgid "Template not found"
+msgstr "Template not found"
+
 msgid "Templates"
 msgstr "Templates"
 

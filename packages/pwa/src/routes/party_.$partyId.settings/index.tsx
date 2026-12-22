@@ -1,9 +1,10 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
 import { useParty } from "#src/hooks/useParty.js";
 import { DEFAULT_PARTY_SYMBOL } from "#src/models/party.js";
 import { Icon } from "@trizum/ui/Icon";
-import { PartySettingsHeader } from "./-components/PartySettingsHeader.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { PartySettingsLink } from "./-components/PartySettingsLink.js";
 import { PartySettingsSection } from "./-components/PartySettingsSection.js";
 import { PartyBoostCard } from "./-components/PartyBoostCard.js";
@@ -18,9 +19,9 @@ function PartySettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PartySettingsHeader title={<Trans>Party Settings</Trans>} />
+      <ScreenHeader title={t`Party Settings`} />
 
-      <main className="container mt-4 flex flex-col gap-6 px-4">
+      <main className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4">
         <PartySettingsSection icon="lucide.badge-info" title={<Trans>Party</Trans>}>
           <PartySettingsLink
             to="/party/$partyId/settings/details"

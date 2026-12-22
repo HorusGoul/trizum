@@ -17,7 +17,7 @@ export function ProfileScreen({
 }) {
   return (
     <div className="flex h-full flex-col">
-      <FloatingHeader title={title} leading={<BackButton floating />}>
+      <FloatingHeader title={title} leading={<BackButton />}>
         {action}
       </FloatingHeader>
       <div className="no-scrollbar flex-1 overflow-y-auto">

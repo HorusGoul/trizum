@@ -2,9 +2,9 @@ import { Trans } from "@lingui/react/macro";
 
 export function InProgressState({ name, progress }: { name: string; progress: number }) {
   return (
-    <div className="flex min-h-full flex-col items-center justify-center">
+    <div className="pt-safe pb-safe flex min-h-full flex-col items-center justify-center">
       <div className="w-full max-w-sm p-4 text-center">
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
+        <h1 className="px-4 text-xl font-medium">
           <Trans>Migration in progress</Trans>
         </h1>
         <p className="my-4 text-sm font-semibold text-neutral-950 dark:text-neutral-50">{name}</p>

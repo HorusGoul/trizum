@@ -19,7 +19,7 @@ import { AppSelect, SelectItem } from "@trizum/ui/Select";
 import { Switch } from "@trizum/ui/Switch";
 import { cn } from "@trizum/ui/utils";
 import { OnlyUseCustomTemplatesSheet } from "./-components/OnlyUseCustomTemplatesSheet.tsx";
-import { PartySettingsHeader } from "./-components/PartySettingsHeader.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
 
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates")({
@@ -130,7 +130,7 @@ function ExpenseTemplatesSettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PartySettingsHeader title={<Trans>Expense templates</Trans>} />
+      <ScreenHeader title={t`Expense templates`} />
 
       <main className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4">
         <PartySettingsSection icon="lucide.user-round" title={<Trans>Personal</Trans>}>

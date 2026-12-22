@@ -1,7 +1,7 @@
 import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { createFileRoute } from "@trizum/router";
 
 async function fetchLicenses(): Promise<string> {
@@ -23,14 +23,8 @@ export const Route = createFileRoute("/about_/third-party-licenses")({
     return { content };
   },
   pendingComponent: () => (
-    <div className="flex min-h-full flex-col">
-      <div className="container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Third-Party Licenses</Trans>
-        </h1>
-      </div>
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader title={t`Third-Party Licenses`} />
 
       <div className="container flex flex-1 flex-col items-center justify-center gap-4 px-4 py-6">
         <div className="text-neutral-600 dark:text-neutral-400">
@@ -40,14 +34,8 @@ export const Route = createFileRoute("/about_/third-party-licenses")({
     </div>
   ),
   errorComponent: ({ error }) => (
-    <div className="flex min-h-full flex-col">
-      <div className="container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Third-Party Licenses</Trans>
-        </h1>
-      </div>
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader title={t`Third-Party Licenses`} />
 
       <div className="container flex flex-1 flex-col gap-4 px-4 py-6">
         <p className="text-danger-700 dark:text-danger-300 text-center">
@@ -67,14 +55,8 @@ function ThirdPartyLicenses() {
   const { content } = Route.useLoaderData();
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Third-Party Licenses</Trans>
-        </h1>
-      </div>
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader title={t`Third-Party Licenses`} />
 
       <div className="container flex flex-1 flex-col gap-4 px-4">
         <p className="text-neutral-600 dark:text-neutral-400">

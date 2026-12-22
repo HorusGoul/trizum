@@ -1,5 +1,6 @@
+import { t } from "@lingui/core/macro";
 import { parentAt } from "#src/lib/routeParents.ts";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
 import { AccountAndUsageTerms } from "./-components/AccountAndUsageTerms.js";
@@ -14,14 +15,10 @@ export const Route = createFileRoute("/terms")({
 
 function Terms() {
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium text-neutral-950 dark:text-neutral-50">
-          <Trans comment="Title of the legal terms page">Terms of Service</Trans>
-        </h1>
-      </div>
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader
+        title={t({ message: "Terms of Service", comment: "Title of the legal terms page" })}
+      />
 
       <div className="container flex flex-1 flex-col gap-6 px-4 py-6">
         <p className="text-sm text-neutral-600 dark:text-neutral-400">

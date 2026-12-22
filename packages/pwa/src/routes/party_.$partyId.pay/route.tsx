@@ -10,7 +10,7 @@ import { z } from "zod";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { BackButton } from "#src/components/BackButton.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
@@ -36,6 +36,9 @@ interface PaySearchParams {
 export const Route = createFileRoute("/party_/$partyId/pay")({
   parent: partyBalancesParent,
   component: SettlementGuard,
+  errorComponent: () => (
+    <PaymentNotice message={t`Go back and try again from the balances list.`} />
+  ),
   async loader({ context, params, location }) {
     await guardParticipatingInParty(params.partyId, context, location);
   },
@@ -69,23 +72,24 @@ function SettlementGuard() {
   if (validPair && (me.id === fromId || me.id === toId)) return <RouteComponent />;
 
   return (
+    <PaymentNotice
+      message={
+        validPair
+          ? t`Only the payer or recipient can mark this debt as paid.`
+          : t`This debt is no longer available`
+      }
+    />
+  );
+}
+
+function PaymentNotice({ message }: { message: string }) {
+  return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Pay</Trans>
-        </h1>
-      </div>
+      <ScreenHeader title={t`Pay`} />
       <div className="container px-4 pt-4">
         <Alert variant="default">
           <Icon icon="lucide.badge-info" />
-          <AlertDescription>
-            {validPair ? (
-              <Trans>Only the payer or recipient can mark this debt as paid.</Trans>
-            ) : (
-              <Trans>This debt is no longer available</Trans>
-            )}
-          </AlertDescription>
+          <AlertDescription>{message}</AlertDescription>
         </Alert>
       </div>
     </div>
@@ -182,12 +186,10 @@ function RouteComponent() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          {isFromMe ? <Trans>Pay</Trans> : <Trans>Mark as paid</Trans>}
-        </h1>
-      </div>
+      <ScreenHeader
+        title={isFromMe ? t`Pay` : t`Mark as paid`}
+        scrollOnMobile={!!activeCalculatorId}
+      />
 
       <div className="container flex flex-col gap-4 px-4 pt-4">
         <div className="surface flex rounded-3xl p-5">
