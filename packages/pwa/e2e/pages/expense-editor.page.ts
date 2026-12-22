@@ -15,7 +15,7 @@ export class ExpenseEditorPage {
     const screen = activeScreen(page);
     this.addHeading = screen.getByRole("heading", { name: "New expense" });
     this.titleField = screen.getByLabel("Title");
-    this.amountField = screen.getByLabel("Amount");
+    this.amountField = screen.getByLabel("Amount", { exact: true });
     this.saveButton = screen.getByRole("button", { name: "Save" });
     this.backButton = screen.getByRole("button", { name: "Go Back" });
   }

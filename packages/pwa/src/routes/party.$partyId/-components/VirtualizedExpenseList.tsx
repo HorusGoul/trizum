@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { t } from "@lingui/core/macro";
+import { useNavigate } from "@trizum/router";
+import { toast } from "sonner";
 import { takeExpenseReveal } from "#src/lib/expenseLogReturn.ts";
 import { List, useDynamicRowHeight, useListRef, type RowComponentProps } from "react-window";
 import { useScrollRestorationCache } from "#src/hooks/useScrollRestorationCache.ts";
@@ -58,7 +61,8 @@ function ExpenseListRow({
 }
 
 export function VirtualizedExpenseList({
-  expenses,
+  expenses: allExpenses,
+  personalParticipantId,
   partyId,
   hasNext,
   isLoadingNext,
@@ -67,6 +71,7 @@ export function VirtualizedExpenseList({
   onScrollEnd,
 }: {
   expenses: Expense[];
+  personalParticipantId?: string;
   partyId: string;
   hasNext: boolean;
   isLoadingNext: boolean;
@@ -74,6 +79,14 @@ export function VirtualizedExpenseList({
   onScroll: (list: HTMLDivElement) => void;
   onScrollEnd: () => void;
 }) {
+  const navigate = useNavigate();
+
+  const expenses = personalParticipantId
+    ? allExpenses.filter(
+        (expense) => expense.paidBy[personalParticipantId] || expense.shares[personalParticipantId],
+      )
+    : allExpenses;
+
   const listRef = useListRef(null);
   const [deleteId, setDeleteId] = useState<string>();
   const scrollRestorationCache = useScrollRestorationCache(`party-${partyId}-expense-list`);
@@ -102,11 +115,29 @@ export function VirtualizedExpenseList({
 
     const index = expenses.findIndex((expense) => expense.id === createdId);
 
-    if (index < 0) return;
+    if (index < 0 && !allExpenses.some((expense) => expense.id === createdId)) return;
 
-    listRef.current.scrollToRow({ index, align: "center", behavior: "instant" });
     reveal.current = undefined;
-  }, [expenses, listRef, partyId]);
+
+    if (index >= 0) {
+      listRef.current.scrollToRow({ index, align: "center", behavior: "instant" });
+
+      return;
+    }
+
+    // Personal mode hides this row. Keep the filter and the current position.
+    toast.success(t`Expense added`, {
+      id: "add-expense",
+      action: {
+        label: t`Open expense`,
+        onClick: () =>
+          void navigate({
+            to: "/party/$partyId/expense/$expenseId",
+            params: { partyId, expenseId: createdId },
+          }),
+      },
+    });
+  }, [allExpenses, expenses, listRef, navigate, partyId]);
 
   // Restore pixels against the same measured layout, keyed by expense rather than row index.
   useEffect(() => {

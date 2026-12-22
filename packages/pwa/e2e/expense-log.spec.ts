@@ -1,4 +1,5 @@
-import { activeScreen } from "./harness/activeScreen";
+import { activeMenu, activeScreen } from "./harness/activeScreen";
+import { enterCalculatorValue } from "./harness/calculator";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
 import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { PartyPage } from "./pages/party.page";
@@ -44,6 +45,126 @@ function formatAmountText(amount: number) {
 }
 
 test.describe("Expense log", () => {
+  test("keyboard Save closes the calculator and submits Add and Edit once", async ({
+    harness,
+    page,
+  }) => {
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const detail = new ExpenseDetailPage(page);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(0),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    async function saveFromCalculator(amount: string) {
+      await editor.amountField.click();
+      await expect(page.getByRole("application", { name: "Calculator" })).toBeVisible();
+      await page.keyboard.type(amount);
+      await editor.saveButton.focus();
+      await expect(page).toHaveURL(/calculator=amount/);
+      await page.keyboard.press("Enter");
+    }
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    await party.openAddExpense();
+    await editor.expectLoaded();
+    await editor.fillTitle("Museum");
+    await editor.setParticipantIncluded("Blair", true);
+    await editor.setParticipantIncluded("Casey", true);
+    await saveFromCalculator("24");
+    await party.expectLoaded(partyId, "Weekend trip");
+    await party.expectExpenseInLog("Museum", "24,00");
+    await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
+    await party.openExpenseInLog("Museum");
+    await detail.openEdit();
+    await editor.expectEditLoaded(partyId, "Museum");
+    await saveFromCalculator("31");
+    await detail.expectLoaded(partyId, "Museum", "31,00");
+    await detail.goBack();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await party.expectExpenseInLog("Museum", "31,00");
+    await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
+  });
+
+  test("changing currency from the log returns to the log on save", async ({ harness, page }) => {
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(1),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    await party.openAddExpense();
+    await editor.expectLoaded();
+    await editor.fillTitle("Lunch abroad");
+    await editor.fillAmount(40);
+    await editor.setParticipantIncluded("Casey", true);
+    await activeScreen(page)
+      .getByRole("button", { name: /Currency$/ })
+      .click();
+    await page.getByRole("option", { name: /^USD/ }).click();
+    await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.75");
+    await editor.save();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await party.expectExpenseInLog("Lunch abroad", "30,00");
+  });
+
+  test("Personal mode offers a hidden expense without scrolling when the filter changes", async ({
+    harness,
+    page,
+  }) => {
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const detail = new ExpenseDetailPage(page);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(60),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    const scrollTop = () => party.expenseLogList.evaluate((list) => list.scrollTop);
+
+    async function togglePersonalMode() {
+      await activeScreen(page).getByRole("button", { name: "Menu", exact: true }).click();
+      await activeMenu(page)
+        .getByRole("menuitem", { name: /Personal mode/ })
+        .click();
+      await expect(activeMenu(page)).toBeHidden();
+    }
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    await party.expectLoaded(partyId, "Weekend trip");
+    await togglePersonalMode();
+    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 1300));
+    await expect.poll(scrollTop).toBeGreaterThan(1100);
+    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 440));
+    await expect.poll(scrollTop).toBe(440);
+    await party.openAddExpense();
+    await editor.expectLoaded();
+    await editor.fillTitle("Alex for Casey");
+    await editor.fillAmount(32);
+    await activeScreen(page)
+      .getByRole("button", { name: /Paid by$/ })
+      .click();
+    await page.getByRole("option", { name: "Alex" }).click();
+    await editor.setParticipantIncluded("Casey", true);
+    await editor.save();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await expect.poll(scrollTop).toBe(440);
+    await page.getByRole("button", { name: "Open expense" }).click();
+    await expect(detail.heading("Alex for Casey")).toBeVisible();
+    await detail.goBack();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await expect(party.expenseRow("Alex for Casey")).toHaveCount(0);
+    await togglePersonalMode();
+    await party.expectExpenseInLog("Alex for Casey", "32,00");
+    await expect.poll(scrollTop).toBe(440);
+  });
+
   test("keeps same-day virtualized rows contiguous as content and viewport sizes change", async ({
     harness,
     page,

@@ -198,6 +198,16 @@ export function ExpenseEditor({
   });
 
   const formId = useId();
+  const submitAfterCalculator = useRef(false);
+
+  // Keyboard Save can run while the calculator still owns a history entry.
+  // Wait for the editor route to resume before saving and leaving it.
+  useEffect(() => {
+    if (activeCalculatorId || !submitAfterCalculator.current) return;
+
+    submitAfterCalculator.current = false;
+    void form.handleSubmit();
+  }, [activeCalculatorId, form]);
 
   const handleIncludeAllChange = (include: boolean) => {
     const newShares = { ...form.state.values.shares };
@@ -373,7 +383,19 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) {
+          if (
+            invalidCalculatorId ||
+            form.state.isSubmitting ||
+            saveInFlightRef.current ||
+            submitAfterCalculator.current
+          ) {
+            return;
+          }
+
+          if (activeCalculatorId && onCloseCalculator) {
+            submitAfterCalculator.current = true;
+            onCloseCalculator();
+
             return;
           }
 
