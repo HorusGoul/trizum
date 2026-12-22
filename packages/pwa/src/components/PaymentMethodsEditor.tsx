@@ -70,18 +70,13 @@ export function PaymentMethodsEditor({
   });
 
   return (
-    <section className="flex flex-col gap-3 py-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">
-          <Trans>Get paid</Trans>
-        </h2>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          <Trans>
-            Your payment details are shared with people in your groups to help them settle debts
-            with you.
-          </Trans>
-        </p>
-      </div>
+    <section className="flex flex-col gap-4">
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <Trans>
+          Your payment details are shared with people in your groups to help them settle debts with
+          you.
+        </Trans>
+      </p>
       {hasMethods ? (
         <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
           {paymentMethodTypes.map((type) => {

@@ -112,17 +112,20 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   },
   "home-menu": async ({ page, harness }) => {
     await harness.gotoHome();
-    await activeScreen(page).getByRole("button", { name: "Profile and app menu" }).click();
+    await activeScreen(page).getByRole("button", { name: "Add or create" }).click();
     await expect(activeMenu(page)).toBeVisible();
   },
   "new-party": (context) => openRoute(context, "/new", "New trizum"),
   join: (context) => openRoute(context, "/join", "Join a party"),
-  settings: (context) => openRoute(context, "/settings", "Settings"),
+  settings: (context) => openRoute(context, "/settings", "Profile"),
   "settings-saved-toast": async ({ page, harness }) => {
     await harness.goto("/settings");
-    await activeScreen(page).getByLabel("Username").fill("Alex R.");
-    await activeScreen(page).getByRole("button", { name: "Save" }).click();
-    await waitForNavigationComplete(page, "/", { ready: new HomePage(page).menuButton });
+    await activeScreen(page)
+      .getByRole("button", { name: /Edit profile/ })
+      .click();
+    await activeDialog(page).getByLabel("Username").fill("Alex R.");
+    await activeDialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(activeDialog(page)).toBeHidden();
     await expect(activeToast(page, "Settings saved")).toBeVisible();
   },
   "cloud-sync": async ({ page, harness }) => {

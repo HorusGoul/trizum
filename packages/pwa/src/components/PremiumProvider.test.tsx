@@ -81,7 +81,7 @@ it.each([
             isUpdateRequired,
             isUpdating: false,
             update: async () => ({ status: "started" }),
-            checkForUpdate: () => {},
+            checkForUpdate: async () => "failed",
           }}
         >
           <PremiumProviderState

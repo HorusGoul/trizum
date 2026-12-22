@@ -14,6 +14,8 @@ export type UpdateResult = {
  */
 export type UpdateAction = "install" | "download" | "update-os";
 
+export type UpdateCheckResult = "available" | "current" | "failed";
+
 interface UpdateContextType {
   /** An update can be installed or downloaded for this client right now. */
   isUpdateAvailable: boolean;
@@ -27,7 +29,7 @@ interface UpdateContextType {
   isUpdateRequired: boolean;
   isUpdating: boolean;
   update: () => Promise<UpdateResult>;
-  checkForUpdate: () => void;
+  checkForUpdate: () => Promise<UpdateCheckResult>;
 }
 
 export const UpdateContext = createContext<UpdateContextType>({
@@ -36,7 +38,7 @@ export const UpdateContext = createContext<UpdateContextType>({
   isUpdateRequired: false,
   isUpdating: false,
   update: () => Promise.resolve({ status: "unavailable" }),
-  checkForUpdate: () => {},
+  checkForUpdate: async () => "failed",
 });
 
 /** Updates the user can start from the app: everything but waiting for a newer iOS. */

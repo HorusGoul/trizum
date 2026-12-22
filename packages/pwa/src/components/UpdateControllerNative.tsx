@@ -1,4 +1,9 @@
-import { canStartUpdate, UpdateContext, type UpdateAction } from "./UpdateContext";
+import {
+  canStartUpdate,
+  UpdateContext,
+  type UpdateAction,
+  type UpdateCheckResult,
+} from "./UpdateContext";
 import {
   getNativeAppUpdateState,
   performNativeAppUpdate,
@@ -47,26 +52,29 @@ export function UpdateControllerNative({
   const refreshRequestRef = useRef<Promise<UpdatePolicy | null> | null>(null);
 
   // The latest request wins, so a slow launch check can't undo a newer verdict.
-  async function refresh() {
+  async function refresh(): Promise<UpdateCheckResult> {
     const request = loadUpdatePolicy(refreshFlags);
     refreshRequestRef.current = request;
 
     const policy = await request;
 
-    if (request !== refreshRequestRef.current) return;
+    if (request !== refreshRequestRef.current) return "failed";
 
     // Apply the policy before the store answers: a cleared or unreachable
     // limit releases the screen even if the store check is slow or hangs.
     setSnapshot((current) => ({ ...current, policy }));
 
-    const { updateAction } = await updates.getNativeAppUpdateState({
+    const { updateAction, checkFailed } = await updates.getNativeAppUpdateState({
       appVersion,
       latestVersion: policy?.latestVersion ?? null,
     });
 
-    if (request === refreshRequestRef.current) {
-      setSnapshot({ policy, updateAction, isLaunchCheckSettled: policy !== null });
-    }
+    if (request !== refreshRequestRef.current) return "failed";
+    setSnapshot({ policy, updateAction, isLaunchCheckSettled: policy !== null });
+
+    if (checkFailed) return "failed";
+
+    return updateAction ? "available" : "current";
   }
 
   async function resume() {
@@ -141,7 +149,7 @@ export function UpdateControllerNative({
         isUpdateRequired: isBlocked,
         isUpdating,
         update,
-        checkForUpdate: () => void refresh(),
+        checkForUpdate: refresh,
       }}
     >
       {children}

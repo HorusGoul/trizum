@@ -501,6 +501,9 @@ msgstr "A template with this name already exists"
 msgid "About"
 msgstr "About"
 
+msgid "About trizum"
+msgstr "About trizum"
+
 msgid "Absolutely! trizum works without requiring any account or sign-up. Just create a group and start tracking expenses."
 msgstr "Absolutely! trizum works without requiring any account or sign-up. Just create a group and start tracking expenses."
 
@@ -509,6 +512,12 @@ msgstr "Accent color"
 
 msgid "Accept suggestions"
 msgstr "Accept suggestions"
+
+msgid "Access your parties on other devices"
+msgstr "Access your parties on other devices"
+
+msgid "Account"
+msgstr "Account"
 
 msgid "Account created"
 msgstr "Account created"
@@ -545,6 +554,9 @@ msgstr "Add a friend"
 
 msgid "Add a note or description…"
 msgstr "Add a note or description…"
+
+msgid "Add a sign-in method"
+msgstr "Add a sign-in method"
 
 msgid "Add an expense"
 msgstr "Add an expense"
@@ -1266,6 +1278,9 @@ msgstr "Costa Rican Colón"
 msgid "Could not apply cloud settings"
 msgstr "Could not apply cloud settings"
 
+msgid "Could not check sync status"
+msgstr "Could not check sync status"
+
 msgid "Could not confirm this action. Check the group in trizum before trying again."
 msgstr "Could not confirm this action. Check the group in trizum before trying again."
 
@@ -1303,9 +1318,6 @@ msgstr "Could not load cloud settings"
 msgid "Could not load sign-in methods"
 msgstr "Could not load sign-in methods"
 
-msgid "Could not load trizum cloud state"
-msgstr "Could not load trizum cloud state"
-
 msgid "Could not open Premium. Please try again."
 msgstr "Could not open Premium. Please try again."
 
@@ -1332,6 +1344,9 @@ msgstr "Could not save party details. Please try again."
 
 msgid "Could not save your identity change"
 msgstr "Could not save your identity change"
+
+msgid "Could not save your preference. Please try again."
+msgstr "Could not save your preference. Please try again."
 
 msgid "Could not send password email"
 msgstr "Could not send password email"
@@ -1550,6 +1565,9 @@ msgstr "Djiboutian Franc"
 msgid "Dominican Peso"
 msgstr "Dominican Peso"
 
+msgid "Done"
+msgstr "Done"
+
 msgid "Download on the App Store"
 msgstr "Download on the App Store"
 
@@ -1602,6 +1620,9 @@ msgstr "Edit"
 
 msgid "Edit {methodName}"
 msgstr "Edit {methodName}"
+
+msgid "Edit profile"
+msgstr "Edit profile"
 
 msgid "Edit template"
 msgstr "Edit template"
@@ -1964,8 +1985,8 @@ msgstr "Go back and try again from the balances list."
 msgid "Go back to home"
 msgstr "Go back to home"
 
-msgid "Go to Settings → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
-msgstr "Go to Settings → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
+msgid "Go to Profile → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
+msgstr "Go to Profile → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
 
 msgid "Gold (troy ounce)"
 msgstr "Gold (troy ounce)"
@@ -2185,6 +2206,9 @@ msgstr "Invalid calculation"
 
 msgid "Invalid QR code. This doesn't appear to be a trizum party code."
 msgstr "Invalid QR code. This doesn't appear to be a trizum party code."
+
+msgid "Invalid sync data"
+msgstr "Invalid sync data"
 
 msgid "Invalid tricount URL or key"
 msgstr "Invalid tricount URL or key"
@@ -2428,17 +2452,17 @@ msgstr "Manage"
 msgid "Manage expense templates"
 msgstr "Manage expense templates"
 
+msgid "Manage payment methods"
+msgstr "Manage payment methods"
+
 msgid "Manage Premium"
 msgstr "Manage Premium"
 
 msgid "Manage the participants list. Existing members can only be archived."
 msgstr "Manage the participants list. Existing members can only be archived."
 
-msgid "Manage trizum cloud"
-msgstr "Manage trizum cloud"
-
-msgid "Manage your cloud account and synced data."
-msgstr "Manage your cloud account and synced data."
+msgid "Manage your account and sign-in methods."
+msgstr "Manage your account and sign-in methods."
 
 msgid "Mark as paid"
 msgstr "Mark as paid"
@@ -2575,8 +2599,8 @@ msgstr "Name must be less than 50 characters"
 msgid "Name, icon and description"
 msgstr "Name, icon and description"
 
-msgid "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your settings, and profile pictures"
-msgstr "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your settings, and profile pictures"
+msgid "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your profile, and profile pictures"
+msgstr "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your profile, and profile pictures"
 
 msgid "Namibian Dollar"
 msgstr "Namibian Dollar"
@@ -2780,6 +2804,9 @@ msgstr "Nothing owed this year"
 msgid "of total spending"
 msgstr "of total spending"
 
+msgid "Off"
+msgstr "Off"
+
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices and for Party Boost, provide subscription management, and analyze purchase performance"
 msgstr "Offer purchases, restore purchases, verify Premium access across your signed-in devices and for Party Boost, provide subscription management, and analyze purchase performance"
 
@@ -2797,6 +2824,9 @@ msgstr "Older parties stay tucked away, not gone"
 
 msgid "Omani Rial"
 msgstr "Omani Rial"
+
+msgid "On"
+msgstr "On"
 
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
@@ -2878,6 +2908,9 @@ msgstr "Open GitHub releases"
 
 msgid "Open in trizum"
 msgstr "Open in trizum"
+
+msgid "Open last party"
+msgstr "Open last party"
 
 msgid "Open last party on launch"
 msgstr "Open last party on launch"
@@ -3054,6 +3087,9 @@ msgstr "Participants"
 msgid "Participants saved!"
 msgstr "Participants saved!"
 
+msgid "Parties"
+msgstr "Parties"
+
 #. Wrapped slide eyebrow for the people the user shared most expenses with
 msgid "Partners in crime"
 msgstr "Partners in crime"
@@ -3222,8 +3258,8 @@ msgstr "per year"
 msgid "Perfectly balanced"
 msgstr "Perfectly balanced"
 
-msgid "Permanently delete your trizum cloud account"
-msgstr "Permanently delete your trizum cloud account"
+msgid "Permanently delete your account"
+msgstr "Permanently delete your account"
 
 msgid "Personal"
 msgstr "Personal"
@@ -3261,6 +3297,10 @@ msgstr "Pick your name to join <0>{partyName}</0>, so you see the expenses and b
 msgid "Pin party"
 msgstr "Pin party"
 
+msgid "Pinned"
+msgstr "Pinned"
+
+msgctxt "Party list section"
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -3305,6 +3345,9 @@ msgstr "Polish Zloty"
 
 msgid "Popular currencies"
 msgstr "Popular currencies"
+
+msgid "Preferences"
+msgstr "Preferences"
 
 msgid "Premium"
 msgstr "Premium"
@@ -3380,6 +3423,9 @@ msgstr "Privacy Policy"
 msgid "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 msgstr "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 
+msgid "Profile"
+msgstr "Profile"
+
 msgid "Profile and app menu"
 msgstr "Profile and app menu"
 
@@ -3418,6 +3464,9 @@ msgstr "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this e
 
 msgid "Recent expenses"
 msgstr "Recent expenses"
+
+msgid "Recent parties"
+msgstr "Recent parties"
 
 msgid "Recommended match"
 msgstr "Recommended match"
@@ -3775,9 +3824,6 @@ msgstr "Sign in to get Premium"
 msgid "Sign in to purchase or restore Premium across your devices."
 msgstr "Sign in to purchase or restore Premium across your devices."
 
-msgid "Sign in to trizum cloud"
-msgstr "Sign in to trizum cloud"
-
 msgid "Sign in to trizum to link Premium to your account."
 msgstr "Sign in to trizum to link Premium to your account."
 
@@ -3959,8 +4005,8 @@ msgstr "still on the tab"
 msgid "Still settling up"
 msgstr "Still settling up"
 
-msgid "Stop trizum cloud on this device"
-msgstr "Stop trizum cloud on this device"
+msgid "Stop syncing on this device"
+msgstr "Stop syncing on this device"
 
 #. Accessible role description for the Wrapped story
 msgid "story"
@@ -4038,14 +4084,32 @@ msgstr "Symbol must be only one emoji"
 msgid "Symbol must contain only emojis"
 msgstr "Symbol must contain only emojis"
 
+msgid "Sync enabled on this device"
+msgstr "Sync enabled on this device"
+
+msgid "Sync is already enabled on this device"
+msgstr "Sync is already enabled on this device"
+
+msgid "Sync is not set up yet"
+msgstr "Sync is not set up yet"
+
 msgid "Sync profile settings"
 msgstr "Sync profile settings"
+
+msgid "Sync started"
+msgstr "Sync started"
+
+msgid "Sync will stop on this device. Your local data will stay here."
+msgstr "Sync will stop on this device. Your local data will stay here."
 
 msgid "Syncing party information..."
 msgstr "Syncing party information..."
 
 msgid "Syrian Pound"
 msgstr "Syrian Pound"
+
+msgid "System"
+msgstr "System"
 
 msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "System (fallbacks to {DEFAULT_LOCALE})"
@@ -4262,11 +4326,11 @@ msgstr "This changes who you are in this party across your devices."
 msgid "This debt is no longer available"
 msgstr "This debt is no longer available"
 
-msgid "This device already has local data. Using trizum cloud here will switch this device to your cloud data. Your local data on this device will stop being used."
-msgstr "This device already has local data. Using trizum cloud here will switch this device to your cloud data. Your local data on this device will stop being used."
+msgid "This device"
+msgstr "This device"
 
-msgid "This device is already using trizum cloud"
-msgstr "This device is already using trizum cloud"
+msgid "This device already has local data. If you switch to your account, this device will use your synced data instead. Your local data won’t be merged."
+msgstr "This device already has local data. If you switch to your account, this device will use your synced data instead. Your local data won’t be merged."
 
 msgid "This device is synced"
 msgstr "This device is synced"
@@ -4289,6 +4353,9 @@ msgstr "This is me"
 msgid "This isn't a valid ID"
 msgstr "This isn't a valid ID"
 
+msgid "This name is for new parties. To change it in an existing party, open Participants."
+msgstr "This name is for new parties. To change it in an existing party, open Participants."
+
 msgid "This party already has an active Party Boost."
 msgstr "This party already has an active Party Boost."
 
@@ -4301,11 +4368,8 @@ msgstr "This party will disappear from your list. Your expenses and balance will
 msgid "This party will receive your Party Boost. You will not be able to move it again for seven days."
 msgstr "This party will receive your Party Boost. You will not be able to move it again for seven days."
 
-msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
-msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
-
-msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
-msgstr "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
+msgid "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
+msgstr "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
 msgid "This project uses various open source libraries and tools."
 msgstr "This project uses various open source libraries and tools."
@@ -4321,9 +4385,6 @@ msgstr "This removes the template for everyone in the party. Existing expenses a
 
 msgid "This sign-in link is invalid or expired. Request a new link and try again."
 msgstr "This sign-in link is invalid or expired. Request a new link and try again."
-
-msgid "This stops trizum cloud on this device. Your local data stays on this device."
-msgstr "This stops trizum cloud on this device. Your local data stays on this device."
 
 msgid "This version of trizum is no longer supported."
 msgstr "This version of trizum is no longer supported."
@@ -4350,8 +4411,8 @@ msgstr "Title is too long"
 msgid "Title must be less than 50 characters"
 msgstr "Title must be less than 50 characters"
 
-msgid "To connect Google or Apple, choose an account with the same email address as your trizum cloud account."
-msgstr "To connect Google or Apple, choose an account with the same email address as your trizum cloud account."
+msgid "To connect Google or Apple, choose an account with the same email address as your trizum account."
+msgstr "To connect Google or Apple, choose an account with the same email address as your trizum account."
 
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
@@ -4438,21 +4499,6 @@ msgstr "trizum · {year} Wrapped"
 
 msgid "trizum balance for {partyName}"
 msgstr "trizum balance for {partyName}"
-
-msgid "trizum cloud"
-msgstr "trizum cloud"
-
-msgid "trizum cloud data is invalid"
-msgstr "trizum cloud data is invalid"
-
-msgid "trizum cloud enabled on this device"
-msgstr "trizum cloud enabled on this device"
-
-msgid "trizum cloud is not set up yet"
-msgstr "trizum cloud is not set up yet"
-
-msgid "trizum cloud started"
-msgstr "trizum cloud started"
 
 msgid "trizum could not finish connecting that sign-in method. Please try again."
 msgstr "trizum could not finish connecting that sign-in method. Please try again."
@@ -4590,11 +4636,11 @@ msgstr "Usage analytics"
 msgid "Use a promo code for trizum Premium."
 msgstr "Use a promo code for trizum Premium."
 
+msgid "Use account data"
+msgstr "Use account data"
+
 msgid "Use an invite link, QR code, or party code."
 msgstr "Use an invite link, QR code, or party code."
-
-msgid "Use cloud data"
-msgstr "Use cloud data"
 
 msgid "Use cloud settings"
 msgstr "Use cloud settings"
@@ -4614,8 +4660,8 @@ msgstr "Use the Service to store or distribute unlawful or infringing content"
 msgid "Use these bank details to make a transfer."
 msgstr "Use these bank details to make a transfer."
 
-msgid "Use trizum cloud on this device?"
-msgstr "Use trizum cloud on this device?"
+msgid "Use your account data on this device?"
+msgstr "Use your account data on this device?"
 
 msgid "Use your camera to scan a trizum invite"
 msgstr "Use your camera to scan a trizum invite"
@@ -4739,8 +4785,8 @@ msgstr "We may update these Terms to reflect changes to the Service, law, securi
 msgid "We sent a sign-in link to {email}. Open it to finish signing in."
 msgstr "We sent a sign-in link to {email}. Open it to finish signing in."
 
-msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
-msgstr "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
+msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we respect browser privacy signals."
+msgstr "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we respect browser privacy signals."
 
 msgid "We will email a password link to {email}. Your current password keeps working until you change it."
 msgstr "We will email a password link to {email}. Your current password keeps working until you change it."

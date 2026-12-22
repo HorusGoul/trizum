@@ -22,7 +22,6 @@ interface PartyListCardProps {
   actions?: PartyListCardAction[];
   partyId: AnyDocumentId;
   isArchived?: boolean;
-  isPinned?: boolean;
   currentParticipantId?: PartyParticipant["id"] | null;
 }
 
@@ -32,7 +31,6 @@ export function PartyListCard({
   actions = EMPTY_PARTY_LIST_CARD_ACTIONS,
   partyId,
   isArchived = false,
-  isPinned = false,
   currentParticipantId = null,
 }: PartyListCardProps) {
   const [party, handle] = useSuspenseDocument<Party>(partyId);
@@ -48,18 +46,6 @@ export function PartyListCard({
   const participantPreview = getParticipantPreview(party, currentParticipantId);
   const hasDescription = description.length > 0;
   const hasSupportingCopy = hasDescription || participantPreview !== null;
-
-  const statusBadge = isArchived
-    ? {
-        icon: "lucide.archive" as const,
-        label: <Trans>Archived</Trans>,
-      }
-    : isPinned
-      ? {
-          icon: "lucide.pin" as const,
-          label: <Trans>Pinned</Trans>,
-        }
-      : null;
 
   return (
     <div data-testid="party-list-card">
@@ -84,10 +70,12 @@ export function PartyListCard({
           <div className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
             <span className="pt-0.5">{symbolOrFirstLetter}</span>
 
-            {statusBadge ? (
+            {isArchived ? (
               <span className="absolute -right-1 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-950 text-white ring-2 ring-white dark:bg-neutral-50 dark:text-neutral-950 dark:ring-neutral-900">
-                <Icon icon={statusBadge.icon} width={11} height={11} />
-                <span className="sr-only">{statusBadge.label}</span>
+                <Icon icon="lucide.archive" width={11} height={11} />
+                <span className="sr-only">
+                  <Trans>Archived</Trans>
+                </span>
               </span>
             ) : null}
           </div>

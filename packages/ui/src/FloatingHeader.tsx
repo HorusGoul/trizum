@@ -1,10 +1,11 @@
 import type { MotionValue } from "motion/react";
 import type { LinkProps } from "react-aria-components";
+import { cn } from "./utils.js";
 import { RowLink } from "./RowLink.js";
 import { useMediaQuery } from "./useMediaQuery.js";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 
-/** Place inside a floating-navigation container, above the scrolling content. */
+/** Linked titles float above the scroller. Plain titles stay in the normal flow. */
 export function FloatingHeader({
   progress,
   leading,
@@ -52,26 +53,41 @@ export function FloatingHeader({
   }, [progress, reducedMotion]);
 
   const label = <span className="truncate">{title}</span>;
-  const titleClass = "flex h-full items-center rounded-full px-4 max-[365px]:px-3";
 
   return (
-    <header className="top-safe-offset-3 px-safe-or-3.5 pointer-events-none absolute inset-x-0 z-10 container">
+    <header
+      className={cn(
+        "px-safe-or-3.5 container z-10",
+        titleLink
+          ? "top-safe-offset-3 pointer-events-none absolute inset-x-0"
+          : "pt-safe-offset-3 sticky top-0 shrink-0 bg-neutral-100 pb-3 dark:bg-black",
+      )}
+    >
       <div ref={row} className="navigation-row flex items-center gap-2 [contain:layout]">
         {leading && (
           <div className="navigation-glass pointer-events-auto flex h-12 shrink-0 items-center">
             {leading}
           </div>
         )}
-        <h1 className="navigation-glass pointer-events-auto h-12 min-w-0 flex-1 text-left text-[1.0625rem] leading-5 font-semibold tracking-tight [contain:layout] max-[365px]:text-base">
+        <h1
+          className={cn(
+            "h-12 min-w-0 flex-1 text-left text-[1.0625rem] leading-5 font-semibold tracking-tight [contain:layout] max-[365px]:text-base",
+            titleLink ? "navigation-glass pointer-events-auto" : "flex items-center px-1",
+          )}
+        >
           {titleLink ? (
-            <RowLink href={titleLink.href} aria-describedby={descriptionId} className={titleClass}>
+            <RowLink
+              href={titleLink.href}
+              aria-describedby={descriptionId}
+              className="flex h-full items-center rounded-full px-4 max-[365px]:px-3"
+            >
               {label}
               <span hidden id={descriptionId}>
                 {titleLink.description}
               </span>
             </RowLink>
           ) : (
-            <span className={titleClass}>{label}</span>
+            label
           )}
         </h1>
         {children && (

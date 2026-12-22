@@ -401,12 +401,15 @@ export function ModalSheetDescription({ className, ...props }: ComponentPropsWit
 export function ModalSheetContent({
   className,
   disableScroll,
+  disableDrag,
   ...props
 }: ComponentPropsWithoutRef<"div"> & {
   /**
    * Turns off the sheet's own scroll area when a child (such as a `ListBox`) scrolls itself.
    */
   disableScroll?: boolean;
+  /** Keep gestures in the body with its controls, leaving the header draggable. */
+  disableDrag?: boolean;
 }) {
   const { expandOnScroll } = useModalSheetContext();
 
@@ -430,7 +433,7 @@ export function ModalSheetContent({
       // sheet (e.g. the calculator) may have left its overflow set to clip.
       scrollStyle={{ overflowY: disableScroll ? "clip" : "auto" }}
       disableScroll={disableScroll}
-      disableDrag={disableScroll}
+      disableDrag={disableDrag || disableScroll}
       scrollClassName={disableScroll ? "flex min-h-0 flex-col" : "min-h-0"}
     >
       {body}

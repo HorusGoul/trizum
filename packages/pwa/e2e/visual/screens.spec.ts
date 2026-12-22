@@ -52,7 +52,13 @@ async function signedOutSession(route: Route) {
   });
 }
 
-async function prepare(page: Page, harness: BrowserHarness, screen: Screen, locale: "en" | "es") {
+async function prepare(
+  page: Page,
+  harness: BrowserHarness,
+  screen: Screen,
+  locale: "en" | "es",
+  reference = false,
+) {
   await page.bringToFront();
 
   const spriteResponse = page.waitForResponse(
@@ -163,7 +169,11 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
           : screen === "create-party"
             ? labels.create
             : screen === "user-settings"
-              ? labels.settings
+              ? reference
+                ? labels.settings
+                : locale === "es"
+                  ? "Perfil"
+                  : "Profile"
               : screen === "party-settings"
                 ? labels.partySettings
                 : screen === "expense-form"
@@ -274,6 +284,7 @@ for (const locale of ["en", "es"] as const) {
             createBrowserHarness(referencePage, "reference"),
             screen,
             locale,
+            true,
           );
           // Stabilize the reference itself before using it as the live baseline.
           const referenceImage = await stableScreenshot(referencePage);

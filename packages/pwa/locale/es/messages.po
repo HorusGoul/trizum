@@ -498,6 +498,9 @@ msgstr "Ya existe una plantilla con este nombre"
 msgid "About"
 msgstr "Acerca de"
 
+msgid "About trizum"
+msgstr "Acerca de trizum"
+
 msgid "Absolutely! trizum works without requiring any account or sign-up. Just create a group and start tracking expenses."
 msgstr "¡Por supuesto! trizum funciona sin necesidad de crear una cuenta o registrarte. Solo crea un grupo y empieza a registrar gastos."
 
@@ -506,6 +509,12 @@ msgstr "Color de acento"
 
 msgid "Accept suggestions"
 msgstr "Aceptar sugerencias"
+
+msgid "Access your parties on other devices"
+msgstr "Accede a tus Grupos en otros dispositivos"
+
+msgid "Account"
+msgstr "Cuenta"
 
 msgid "Account created"
 msgstr "Cuenta creada"
@@ -542,6 +551,9 @@ msgstr "Añadir a alguien"
 
 msgid "Add a note or description…"
 msgstr "Añade una nota o descripción…"
+
+msgid "Add a sign-in method"
+msgstr "Añadir un método de inicio de sesión"
 
 msgid "Add an expense"
 msgstr "Añadir un gasto"
@@ -1029,6 +1041,9 @@ msgstr "Revisa tu correo para encontrar el enlace de inicio de sesión"
 msgid "Checking account…"
 msgstr "Comprobando la cuenta…"
 
+msgid "Checking for updates..."
+msgstr "Comprobando actualizaciones…"
+
 msgid "Checking Party Boost…"
 msgstr "Comprobando Party Boost…"
 
@@ -1248,6 +1263,9 @@ msgstr "Colón Costarricense"
 msgid "Could not apply cloud settings"
 msgstr "No se pudo aplicar la configuración en la nube"
 
+msgid "Could not check sync status"
+msgstr "No se pudo comprobar el estado de la sincronización"
+
 msgid "Could not confirm this action. Check the group in trizum before trying again."
 msgstr "No se pudo confirmar esta acción. Comprueba el Grupo en trizum antes de volver a intentarlo."
 
@@ -1285,9 +1303,6 @@ msgstr "No se pudo cargar la configuración en la nube"
 msgid "Could not load sign-in methods"
 msgstr "No se pudieron cargar los métodos de inicio de sesión"
 
-msgid "Could not load trizum cloud state"
-msgstr "No se pudo cargar el estado de trizum cloud"
-
 msgid "Could not open Premium. Please try again."
 msgstr "No se ha podido abrir Premium. Inténtalo de nuevo."
 
@@ -1314,6 +1329,9 @@ msgstr "No se han podido guardar los detalles del Grupo. Inténtalo de nuevo."
 
 msgid "Could not save your identity change"
 msgstr "No se ha podido guardar el cambio de identidad"
+
+msgid "Could not save your preference. Please try again."
+msgstr "No se ha podido guardar tu preferencia. Vuelve a intentarlo."
 
 msgid "Could not send password email"
 msgstr "No se pudo enviar el correo de contraseña"
@@ -1529,6 +1547,9 @@ msgstr "Franco Yibutiano"
 msgid "Dominican Peso"
 msgstr "Peso Dominicano"
 
+msgid "Done"
+msgstr "Listo"
+
 msgid "Download on the App Store"
 msgstr "Descargar en el App Store"
 
@@ -1581,6 +1602,9 @@ msgstr "Editar"
 
 msgid "Edit {methodName}"
 msgstr "Editar {methodName}"
+
+msgid "Edit profile"
+msgstr "Editar perfil"
 
 msgid "Edit template"
 msgstr "Editar plantilla"
@@ -1808,6 +1832,9 @@ msgstr "Error al acceder a la cámara"
 msgid "Failed to add expense"
 msgstr "Error al añadir el gasto"
 
+msgid "Failed to check for updates"
+msgstr "No se han podido comprobar las actualizaciones"
+
 msgid "Failed to copy party link to clipboard, please copy it manually"
 msgstr "Error al copiar el enlace del grupo al portapapeles, por favor cópialo manualmente"
 
@@ -1931,8 +1958,8 @@ msgstr "Vuelve atrás e inténtalo de nuevo desde la lista de saldos."
 msgid "Go back to home"
 msgstr "Volver al inicio"
 
-msgid "Go to Settings → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
-msgstr "Ve a Ajustes → Premium para elegir un plan, o usa Restaurar compras si ya has canjeado tu código."
+msgid "Go to Profile → Premium to choose a plan, or use Restore purchases if you already redeemed your code."
+msgstr "Ve a Perfil → Premium para elegir un plan, o usa Restaurar compras si ya has canjeado tu código."
 
 msgid "Gold (troy ounce)"
 msgstr "Oro (onza troy)"
@@ -2149,6 +2176,9 @@ msgstr "Cálculo no válido"
 
 msgid "Invalid QR code. This doesn't appear to be a trizum party code."
 msgstr "Código QR no válido. No parece ser un código de grupo de trizum."
+
+msgid "Invalid sync data"
+msgstr "Los datos de sincronización no son válidos"
 
 msgid "Invalid tricount URL or key"
 msgstr "URL o clave de Tricount no válida"
@@ -2389,17 +2419,17 @@ msgstr "Gestionar"
 msgid "Manage expense templates"
 msgstr "Gestionar plantillas de gasto"
 
+msgid "Manage payment methods"
+msgstr "Gestionar métodos de pago"
+
 msgid "Manage Premium"
 msgstr "Gestionar Premium"
 
 msgid "Manage the participants list. Existing members can only be archived."
 msgstr "Gestiona la lista de participantes. Los miembros existentes solo pueden ser archivados."
 
-msgid "Manage trizum cloud"
-msgstr "Gestionar trizum cloud"
-
-msgid "Manage your cloud account and synced data."
-msgstr "Gestiona tu cuenta en la nube y tus datos sincronizados."
+msgid "Manage your account and sign-in methods."
+msgstr "Gestiona tu cuenta y los métodos de inicio de sesión."
 
 msgid "Mark as paid"
 msgstr "Marcar como pagado"
@@ -2536,8 +2566,8 @@ msgstr "El nombre debe tener menos de 50 caracteres"
 msgid "Name, icon and description"
 msgstr "Nombre, icono y descripción"
 
-msgid "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your settings, and profile pictures"
-msgstr "Nombres de los participantes de tus Grupos de gastos y, opcionalmente, datos para recibir pagos (como números de teléfono, datos bancarios y nombres de usuario o enlaces de servicios de pago) si decides compartirlos en los ajustes, y fotos de perfil"
+msgid "Names of participants in your expense groups, and optionally payment receiving details (such as phone numbers, bank account details, and payment service usernames or links) if you choose to share them in your profile, and profile pictures"
+msgstr "Nombres de los participantes de tus Grupos de gastos y, opcionalmente, datos para recibir pagos (como números de teléfono, datos bancarios y nombres de usuario o enlaces de servicios de pago) si decides compartirlos en tu perfil, y fotos de perfil"
 
 msgid "Namibian Dollar"
 msgstr "Dólar Namibio"
@@ -2680,6 +2710,9 @@ msgstr "Aún no hay estadísticas de gastos"
 msgid "No timeline events yet"
 msgstr "Aún no hay eventos en la cronología"
 
+msgid "No updates available"
+msgstr "No hay actualizaciones disponibles"
+
 msgid "Nobody else is available in this party"
 msgstr "No hay nadie más disponible en este grupo"
 
@@ -2738,6 +2771,9 @@ msgstr "No debiste nada este año"
 msgid "of total spending"
 msgstr "del gasto total"
 
+msgid "Off"
+msgstr "No"
+
 msgid "Offer purchases, restore purchases, verify Premium access across your signed-in devices and for Party Boost, provide subscription management, and analyze purchase performance"
 msgstr "Ofrecer compras, restaurar compras, verificar el acceso Premium en los dispositivos donde hayas iniciado sesión y para Party Boost, gestionar suscripciones y analizar el rendimiento de las compras"
 
@@ -2755,6 +2791,9 @@ msgstr "Los grupos antiguos quedan apartados, no desaparecen"
 
 msgid "Omani Rial"
 msgstr "Rial Omaní"
+
+msgid "On"
+msgstr "Sí"
 
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "En un teclado, pulsa Ctrl+C o Comando+C para copiar."
@@ -2836,6 +2875,9 @@ msgstr "Abrir versiones en GitHub"
 
 msgid "Open in trizum"
 msgstr "Abrir en trizum"
+
+msgid "Open last party"
+msgstr "Abrir el último Grupo"
 
 msgid "Open last party on launch"
 msgstr "Abrir el último grupo al abrir la app"
@@ -3009,6 +3051,9 @@ msgstr "Participantes"
 msgid "Participants saved!"
 msgstr "¡Participantes guardados!"
 
+msgid "Parties"
+msgstr "Grupos"
+
 #. Wrapped slide eyebrow for the people the user shared most expenses with
 msgid "Partners in crime"
 msgstr "Compañeros de fechorías"
@@ -3171,8 +3216,8 @@ msgstr "al año"
 msgid "Perfectly balanced"
 msgstr "Perfectamente equilibrado"
 
-msgid "Permanently delete your trizum cloud account"
-msgstr "Eliminar permanentemente tu cuenta de trizum cloud"
+msgid "Permanently delete your account"
+msgstr "Eliminar tu cuenta de forma permanente"
 
 msgid "Personal"
 msgstr "Personal"
@@ -3212,6 +3257,10 @@ msgstr "Fijar grupo"
 
 msgid "Pinned"
 msgstr "Fijado"
+
+msgctxt "Party list section"
+msgid "Pinned"
+msgstr "Fijados"
 
 msgid "Pinned parties stay close. Recent activity keeps the rest in order."
 msgstr "Los grupos fijados se mantienen a mano. La actividad reciente mantiene el resto en orden."
@@ -3254,6 +3303,9 @@ msgstr "Zloty Polaco"
 
 msgid "Popular currencies"
 msgstr "Monedas populares"
+
+msgid "Preferences"
+msgstr "Preferencias"
 
 msgid "Premium"
 msgstr "Premium"
@@ -3329,6 +3381,9 @@ msgstr "Política de Privacidad"
 msgid "Probe, bypass, or interfere with security, access controls, rate limits, or account restrictions"
 msgstr "Sondear, eludir o interferir con la seguridad, los controles de acceso, los límites de uso o las restricciones de las cuentas"
 
+msgid "Profile"
+msgstr "Perfil"
+
 msgid "Profile and app menu"
 msgstr "Menú de perfil y aplicación"
 
@@ -3364,6 +3419,9 @@ msgstr "El recibo muestra {evidence}. Moneda del Grupo: {partyCurrency}. Cambia 
 
 msgid "Recent expenses"
 msgstr "Gastos recientes"
+
+msgid "Recent parties"
+msgstr "Grupos recientes"
 
 msgid "Recommended match"
 msgstr "Coincidencia recomendada"
@@ -3721,9 +3779,6 @@ msgstr "Inicia sesión para obtener Premium"
 msgid "Sign in to purchase or restore Premium across your devices."
 msgstr "Inicia sesión para comprar o restaurar Premium en tus dispositivos."
 
-msgid "Sign in to trizum cloud"
-msgstr "Iniciar sesión en trizum cloud"
-
 msgid "Sign in to trizum to link Premium to your account."
 msgstr "Inicia sesión en trizum para vincular Premium a tu cuenta."
 
@@ -3902,8 +3957,8 @@ msgstr "aún en juego"
 msgid "Still settling up"
 msgstr "Ajustando cuentas"
 
-msgid "Stop trizum cloud on this device"
-msgstr "Detener trizum cloud en este dispositivo"
+msgid "Stop syncing on this device"
+msgstr "Dejar de sincronizar en este dispositivo"
 
 #. Accessible role description for the Wrapped story
 msgid "story"
@@ -3981,14 +4036,32 @@ msgstr "El símbolo debe ser solo un emoji"
 msgid "Symbol must contain only emojis"
 msgstr "El símbolo solo debe contener emojis"
 
+msgid "Sync enabled on this device"
+msgstr "Sincronización activada en este dispositivo"
+
+msgid "Sync is already enabled on this device"
+msgstr "La sincronización ya está activada en este dispositivo"
+
+msgid "Sync is not set up yet"
+msgstr "La sincronización aún no está configurada"
+
 msgid "Sync profile settings"
 msgstr "Sincronizar configuración del perfil"
+
+msgid "Sync started"
+msgstr "Sincronización iniciada"
+
+msgid "Sync will stop on this device. Your local data will stay here."
+msgstr "La sincronización se detendrá en este dispositivo. Tus datos locales se conservarán aquí."
 
 msgid "Syncing party information..."
 msgstr "Sincronizando información del grupo..."
 
 msgid "Syrian Pound"
 msgstr "Libra Siria"
+
+msgid "System"
+msgstr "Sistema"
 
 msgid "System (fallbacks to {DEFAULT_LOCALE})"
 msgstr "Sistema (por defecto {DEFAULT_LOCALE})"
@@ -4205,11 +4278,11 @@ msgstr "Tu identidad en este Grupo cambiará en todos tus dispositivos."
 msgid "This debt is no longer available"
 msgstr "Esta deuda ya no está disponible"
 
-msgid "This device already has local data. Using trizum cloud here will switch this device to your cloud data. Your local data on this device will stop being used."
-msgstr "Este dispositivo ya tiene datos locales. Si usas trizum cloud aquí, este dispositivo cambiará a tus datos en la nube. Los datos locales de este dispositivo dejarán de usarse."
+msgid "This device"
+msgstr "Este dispositivo"
 
-msgid "This device is already using trizum cloud"
-msgstr "Este dispositivo ya usa trizum cloud"
+msgid "This device already has local data. If you switch to your account, this device will use your synced data instead. Your local data won’t be merged."
+msgstr "Este dispositivo ya tiene datos locales. Si cambias a tu cuenta, se usarán los datos sincronizados. Los datos locales no se combinarán con los de tu cuenta."
 
 msgid "This device is synced"
 msgstr "Este dispositivo está sincronizado"
@@ -4232,6 +4305,9 @@ msgstr "Soy yo"
 msgid "This isn't a valid ID"
 msgstr "Este no es un ID válido"
 
+msgid "This name is for new parties. To change it in an existing party, open Participants."
+msgstr "Este nombre se usará en los Grupos nuevos. Para cambiarlo en un Grupo existente, abre Participantes."
+
 msgid "This party already has an active Party Boost."
 msgstr "Este grupo ya tiene un Party Boost activo."
 
@@ -4244,11 +4320,8 @@ msgstr "Este Grupo desaparecerá de tu lista. Tus gastos y tu balance se mantend
 msgid "This party will receive your Party Boost. You will not be able to move it again for seven days."
 msgstr "Este grupo recibirá tu Party Boost. No podrás volver a moverlo durante siete días."
 
-msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain."
-msgstr "Esto elimina permanentemente tu cuenta de trizum cloud, los métodos de inicio de sesión y la configuración en la nube. Tus datos locales en este dispositivo se conservarán."
-
-msgid "This permanently deletes your trizum cloud account, sign-in methods, and cloud settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
-msgstr "Esto elimina permanentemente tu cuenta de trizum cloud, los métodos de inicio de sesión y la configuración en la nube. Tus datos locales permanecerán en este dispositivo. Eliminar tu cuenta no cancela una suscripción de la tienda y las compras de Premium no se pueden mover a una nueva cuenta de trizum. Gestiona cualquier suscripción activa antes de continuar."
+msgid "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
+msgstr "Esto elimina de forma permanente tu cuenta, los métodos de inicio de sesión y los ajustes de sincronización. Tus datos locales permanecerán en este dispositivo. Eliminar tu cuenta no cancela una suscripción de la tienda y las compras de Premium no se pueden mover a una nueva cuenta de trizum. Gestiona cualquier suscripción activa antes de continuar."
 
 msgid "This project uses various open source libraries and tools."
 msgstr "Este proyecto utiliza varias bibliotecas y herramientas de código abierto."
@@ -4264,9 +4337,6 @@ msgstr "Esto elimina la plantilla para todos los miembros del grupo. Los gastos 
 
 msgid "This sign-in link is invalid or expired. Request a new link and try again."
 msgstr "Este enlace de inicio de sesión no es válido o ha caducado. Solicita un enlace nuevo e inténtalo de nuevo."
-
-msgid "This stops trizum cloud on this device. Your local data stays on this device."
-msgstr "Esto detiene trizum cloud en este dispositivo. Tus datos locales se quedan en este dispositivo."
 
 msgid "This version of trizum is no longer supported."
 msgstr "Esta versión de trizum ya no es compatible."
@@ -4293,8 +4363,8 @@ msgstr "El título es demasiado largo"
 msgid "Title must be less than 50 characters"
 msgstr "El título debe tener menos de 50 caracteres"
 
-msgid "To connect Google or Apple, choose an account with the same email address as your trizum cloud account."
-msgstr "Para conectar Google o Apple, elige una cuenta con el mismo correo que tu cuenta de trizum cloud."
+msgid "To connect Google or Apple, choose an account with the same email address as your trizum account."
+msgstr "Para conectar Google o Apple, elige una cuenta con el mismo correo que tu cuenta de trizum."
 
 msgid "To join the <0>{0}</0>, please select who you are so that we can show you the expenses and stats that matter to you."
 msgstr "Para unirte al <0>{0}</0>, por favor selecciona quién eres para que podamos mostrarte los gastos y estadísticas que te importan."
@@ -4372,21 +4442,6 @@ msgstr "trizum · Wrapped {year}"
 
 msgid "trizum balance for {partyName}"
 msgstr "Balance de trizum de {partyName}"
-
-msgid "trizum cloud"
-msgstr "trizum cloud"
-
-msgid "trizum cloud data is invalid"
-msgstr "Los datos de trizum cloud no son válidos"
-
-msgid "trizum cloud enabled on this device"
-msgstr "trizum cloud activado en este dispositivo"
-
-msgid "trizum cloud is not set up yet"
-msgstr "trizum cloud todavía no está configurado"
-
-msgid "trizum cloud started"
-msgstr "trizum cloud iniciado"
 
 msgid "trizum could not finish connecting that sign-in method. Please try again."
 msgstr "trizum no pudo terminar de conectar ese método de inicio de sesión. Inténtalo de nuevo."
@@ -4518,11 +4573,11 @@ msgstr "Estadísticas de uso"
 msgid "Use a promo code for trizum Premium."
 msgstr "Usa un código promocional para trizum Premium."
 
+msgid "Use account data"
+msgstr "Usar datos de la cuenta"
+
 msgid "Use an invite link, QR code, or party code."
 msgstr "Usa un enlace de invitación, un código QR o el código del Grupo."
-
-msgid "Use cloud data"
-msgstr "Usar datos en la nube"
 
 msgid "Use cloud settings"
 msgstr "Usar configuración en la nube"
@@ -4542,8 +4597,8 @@ msgstr "Utilizar el Servicio para almacenar o distribuir contenido ilícito o qu
 msgid "Use these bank details to make a transfer."
 msgstr "Utiliza estos datos bancarios para hacer una transferencia."
 
-msgid "Use trizum cloud on this device?"
-msgstr "¿Usar trizum cloud en este dispositivo?"
+msgid "Use your account data on this device?"
+msgstr "¿Usar los datos de tu cuenta en este dispositivo?"
 
 msgid "Use your camera to scan a trizum invite"
 msgstr "Usa tu cámara para escanear una invitación de trizum"
@@ -4664,8 +4719,8 @@ msgstr "Podemos actualizar estos Términos para reflejar cambios en el Servicio,
 msgid "We sent a sign-in link to {email}. Open it to finish signing in."
 msgstr "Hemos enviado un enlace de inicio de sesión a {email}. Ábrelo para terminar de iniciar sesión."
 
-msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Settings, and we respect browser privacy signals."
-msgstr "Usamos estadísticas de uso sin cookies alojadas en nuestra propia infraestructura de Cloudflare para conocer las visitas a páginas y el uso de funciones. Excluimos nombres, importes, detalles de gastos e identificadores para compartir. Puedes desactivar las estadísticas en Ajustes y respetamos las señales de privacidad del navegador."
+msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we respect browser privacy signals."
+msgstr "Usamos estadísticas de uso sin cookies alojadas en nuestra propia infraestructura de Cloudflare para conocer las visitas a páginas y el uso de funciones. Excluimos nombres, importes, detalles de gastos e identificadores para compartir. Puedes desactivar las estadísticas en Perfil → Privacidad y respetamos las señales de privacidad del navegador."
 
 msgid "We will email a password link to {email}. Your current password keeps working until you change it."
 msgstr "Enviaremos un enlace de contraseña a {email}. Tu contraseña actual seguirá funcionando hasta que la cambies."

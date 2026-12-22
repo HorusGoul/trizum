@@ -104,8 +104,8 @@ export function createCloudSyncRoute({
       {
         error:
           c.req.method === "PUT"
-            ? "Could not save trizum cloud settings."
-            : "Failed to load trizum cloud settings.",
+            ? "Could not save sync settings."
+            : "Failed to load sync settings.",
       },
       500,
     );
@@ -140,7 +140,7 @@ export function createCloudSyncRoute({
               userId: userId,
             });
 
-            return c.json({ error: "trizum cloud is already set up for this account." }, 409);
+            return c.json({ error: "Sync is already set up for this account." }, 409);
           }
 
           return c.json(
@@ -162,7 +162,7 @@ export function createCloudSyncRoute({
             userId: userId,
           });
 
-          return c.json({ error: "Could not save trizum cloud settings." }, 500);
+          return c.json({ error: "Could not save sync settings." }, 500);
         }
 
         if (storedSettings.partyListDocumentId !== settings.partyListDocumentId) {
@@ -170,7 +170,7 @@ export function createCloudSyncRoute({
             userId: userId,
           });
 
-          return c.json({ error: "trizum cloud is already set up for this account." }, 409);
+          return c.json({ error: "Sync is already set up for this account." }, 409);
         }
 
         logger.info("Saved cloud user settings", {

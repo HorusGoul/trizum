@@ -1,8 +1,9 @@
-import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.js";
 import { IconButton } from "@trizum/ui/IconButton";
 
 export function BackButton({ floating = false }: { floating?: boolean }) {
+  const { t } = useLingui();
   const goBack = useBackNavigation();
 
   return (
