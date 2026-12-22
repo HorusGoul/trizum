@@ -142,6 +142,8 @@ function AddExpense() {
     try {
       toast.loading(t`Adding expense...`, {
         id: "add-expense",
+        // Sonner merges live notifications. Drop any previous Open expense action.
+        action: null,
       });
 
       const expense = await addExpenseToParty(createExpenseFromEditorValues(values));
