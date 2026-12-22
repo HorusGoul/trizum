@@ -74,17 +74,6 @@ body,
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 9rem);
 }
 
-/* Fade the scrolling page into the canvas behind the plain title. Only the
-   controls use glass. Keep the soft edge clear of the next touch target. */
-.screen-header {
-  background: linear-gradient(to bottom, var(--header-canvas) calc(100% - 1.5rem), transparent);
-  --header-canvas: var(--color-neutral-100);
-}
-
-.dark .screen-header {
-  --header-canvas: black;
-}
-
 .screen-header ~ * :focus {
   scroll-margin-top: calc(var(--safe-area-inset-top) + 4.5rem);
 }

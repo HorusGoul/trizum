@@ -146,7 +146,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
         </div>
 
         {canEditExpense(expense) && (
-          <div className="expense-actions px-safe-or-3.5 pb-safe-or-4 sticky bottom-0 z-10 container mt-auto bg-neutral-100 pt-3 dark:bg-black">
+          <div className="expense-actions px-safe-or-3.5 pb-safe-or-4 navigation-footer sticky bottom-0 z-10 container mt-auto pt-3">
             <ButtonLink
               size="lg"
               color="accent"

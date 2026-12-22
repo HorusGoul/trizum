@@ -75,8 +75,8 @@ export function FloatingHeader({
         titleLink
           ? "top-safe-offset-3 pointer-events-none absolute inset-x-0"
           : cn(
-              "pt-safe-offset-3 top-0 shrink-0 bg-neutral-100 pb-3 dark:bg-black",
-              scrollOnMobile ? "md:sticky" : "sticky",
+              "pt-safe-offset-3 top-0 shrink-0 pb-3",
+              scrollOnMobile ? "md:navigation-edge md:sticky" : "navigation-edge sticky",
             ),
         className,
       )}

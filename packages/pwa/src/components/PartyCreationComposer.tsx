@@ -469,7 +469,7 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
 
         <div
           ref={footerRef}
-          className="pb-safe-offset-4 sticky bottom-0 -mx-4 mt-auto bg-neutral-100 px-4 pt-3 dark:bg-black"
+          className="pb-safe-offset-4 navigation-footer sticky bottom-0 -mx-4 mt-auto px-4 pt-3"
         >
           <Button color="accent" size="lg" type="submit" className="font-semibold">
             <Trans>Next</Trans>

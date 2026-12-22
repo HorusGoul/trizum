@@ -71,6 +71,7 @@
 
   /* Fill of fields and field-like controls. The `surface` utility overrides it for everything nested inside. */
   --field-fill: var(--color-white);
+  --navigation-canvas: var(--color-neutral-100);
   --surface-fill: var(--color-white);
   --surface-overlay-fill: var(--color-white);
 
@@ -84,6 +85,7 @@
    * shade alone. Floating layers keep a deep shadow and a faint top highlight
    * so they separate from the surfaces they overlap.
    */
+  --navigation-canvas: var(--color-black);
   --surface-fill: var(--color-neutral-900);
   --surface-overlay-fill: var(--color-neutral-800);
   --elevation-raised: inset 0 0.5px 0 rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5);
@@ -257,6 +259,41 @@ a {
     -webkit-backdrop-filter: saturate(150%) blur(18px);
     backdrop-filter: saturate(150%) blur(18px);
   }
+}
+
+/* Fade only the backdrop. Titles, controls and their focus rings stay sharp. */
+@utility navigation-edge {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--navigation-canvas);
+    mask-image: linear-gradient(
+      var(--navigation-direction, to bottom),
+      black calc(100% - 1.75rem),
+      transparent
+    );
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      background: color-mix(in srgb, var(--navigation-canvas) 88%, transparent);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--navigation-canvas);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      mask-image: none;
+    }
+  }
+}
+
+@utility navigation-footer {
+  @apply navigation-edge;
+  --navigation-direction: to top;
 }
 
 /* Keep the glass surfaces fixed. Only the title content needs to resize

@@ -570,7 +570,7 @@ function Who() {
 
         <div
           ref={joinFooter}
-          className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black"
+          className="pb-safe-offset-6 navigation-footer sticky bottom-0 -mx-4 mt-auto flex flex-col gap-3 px-4 pt-4"
         >
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
@@ -904,7 +904,7 @@ function PerspectiveSwitcher({
           </output>
         ) : null}
       </div>
-      <div className="pb-safe-offset-4 sticky bottom-0 container mt-4 flex flex-col gap-2 bg-neutral-100 px-4 pt-3 text-center dark:bg-black">
+      <div className="pb-safe-offset-4 navigation-footer sticky bottom-0 container mt-4 flex flex-col gap-2 px-4 pt-3 text-center">
         {isStored ? (
           <Button
             color="accent"
