@@ -244,7 +244,8 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
   const navigate = useNavigate();
   const { auth, error: authCallbackError, returnTo } = search;
   const isAnimatedStack = useStackIsAnimated();
-  const stackOwnsMotion = useStackPresentation() === "modal" && isAnimatedStack;
+  const isModal = useStackPresentation() === "modal";
+  const stackOwnsMotion = isModal && isAnimatedStack;
   const session = useAppSession();
   const sessionUser = session.data?.user;
 
@@ -778,8 +779,18 @@ function useCloudSyncSettingsView({ search, onClose, onSignedIn }: CloudSyncSett
     if (onClose) {
       if (userId) onSignedIn?.(userId);
       onClose();
+
+      return;
+    }
+
+    // Profile can be a Home tab or a standalone screen. Dismiss its in-app
+    // dialog back to the retained screen. External callbacks need the URL.
+    const finish = () => void navigate({ href: returnTo ?? "/", replace: true });
+
+    if (isModal && returnTo === "/settings" && !auth) {
+      closeRouteState(currentLocation, router.history, finish);
     } else {
-      void navigate({ href: returnTo ?? "/", replace: true });
+      finish();
     }
   }
 

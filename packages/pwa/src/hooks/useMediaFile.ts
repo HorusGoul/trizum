@@ -91,6 +91,14 @@ export function useMediaFileObjectUrls(mediaFiles: MediaFile[]) {
   return entries.map((entry) => entry.url);
 }
 
+/** A profile stays usable even if its photo has not synced to this device. */
+export function useAvatarUrl(id: MediaFile["id"]) {
+  const [file] = useSuspenseDocument<MediaFile>(id);
+  const [url] = useMediaFileObjectUrls(file?.type === "mediaFile" ? [file] : []);
+
+  return url;
+}
+
 export function useMediaFile(mediaFileId: string) {
   if (!isValidDocumentId(mediaFileId)) {
     throw new Error("Malformed MediaFile ID");

@@ -7,7 +7,7 @@ import { IconButton } from "@trizum/ui/IconButton";
 import { TileButton } from "@trizum/ui/TileButton";
 import { Skeleton } from "@trizum/ui/Skeleton";
 import { getImageUploadErrorMessage, useMediaFileActions } from "#src/hooks/useMediaFileActions.js";
-import { useMediaFile } from "#src/hooks/useMediaFile.js";
+import { useAvatarUrl } from "#src/hooks/useMediaFile.js";
 import {
   compressionPresets,
   ImageProcessingError,
@@ -218,7 +218,7 @@ interface AvatarWithImageProps {
 }
 
 function AvatarWithImage({ avatarId, name }: AvatarWithImageProps) {
-  const { url } = useMediaFile(avatarId);
+  const url = useAvatarUrl(avatarId);
 
   return <Avatar url={url} name={name} className="h-32 w-32 text-lg" />;
 }

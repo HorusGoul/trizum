@@ -28,16 +28,25 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
   const { partyList, updateSettings } = usePartyList();
   const [open, setOpen] = useState(true);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [username, setUsername] = useState(partyList.username ?? "");
+
+  // Only write fields edited here. The live document may change while the sheet is open.
+  const [initial] = useState(() => ({
+    username: partyList.username ?? "",
+    avatarId: partyList.avatarId ?? null,
+    hue: partyList.hue ?? defaultThemeHue,
+  }));
+
+  const [username, setUsername] = useState(initial.username);
   const [uploading, setUploading] = useState(false);
-  const [avatarId, setAvatarId] = useState(partyList.avatarId ?? null);
-  const [hue, setHue] = useState(partyList.hue ?? defaultThemeHue);
+  const [avatarId, setAvatarId] = useState(initial.avatarId);
+  const [hue, setHue] = useState(initial.hue);
 
   const [touched, setTouched] = useState(false);
   const nameError = username.trim() ? validatePartyParticipantName(username) : t`Name is required`;
 
-  const identityChanged =
-    username.trim() !== partyList.username || avatarId !== (partyList.avatarId ?? null);
+  const nameChanged = username.trim() !== initial.username.trim();
+  const avatarChanged = avatarId !== initial.avatarId;
+  const identityChanged = nameChanged || avatarChanged;
 
   const titles = {
     identity: t`Edit profile`,
@@ -57,11 +66,12 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
 
       if (!identityChanged || nameError || uploading) return;
       updateSettings({
-        username: username.trim(),
-        ...(avatarId !== (partyList.avatarId ?? null) && { avatarId }),
+        ...(nameChanged && { username: username.trim() }),
+        ...(avatarChanged && { avatarId }),
       });
-    } else if (editor === "accent" && hue !== (partyList.hue ?? defaultThemeHue)) {
-      updateSettings({ hue });
+    } else if (editor === "accent") {
+      if (hue !== initial.hue) updateSettings({ hue });
+      else setThemeHue(partyList.hue ?? defaultThemeHue);
     }
 
     setOpen(false);

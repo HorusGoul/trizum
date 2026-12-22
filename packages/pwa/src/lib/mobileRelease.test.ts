@@ -37,13 +37,23 @@ describe("mobile release APK check", () => {
     ["an APK still uploading", async () => release(["trizum.apk"], { state: "starter", size: 0 })],
     ["an empty APK", async () => release(["trizum.apk"], { size: 0 })],
     ["a missing release", async () => Response.json({ message: "Not Found" }, { status: 404 })],
+  ])("reports no APK for %s", async (_name, respond) => {
+    await expect(createMobileReleaseApkCheck({ fetch: respond })("1.18.0")).resolves.toBe(false);
+  });
+
+  test.each([
     ["a rate limit", async () => Response.json({ message: "rate limit" }, { status: 403 })],
     ["a malformed body", async () => Response.json({ assets: "none" })],
     ["a network failure", async () => Promise.reject(new TypeError("Failed to fetch"))],
-  ])("reports no APK for %s", async (_name, respond) => {
-    const fetch = vi.fn<typeof globalThis.fetch>(respond);
+  ])("allows an immediate retry after %s", async (_name, respond) => {
+    const fetch = vi
+      .fn<typeof globalThis.fetch>(async () => release(["trizum.apk"]))
+      .mockImplementationOnce(respond);
 
-    await expect(createMobileReleaseApkCheck({ fetch })("1.18.0")).resolves.toBe(false);
+    const check = createMobileReleaseApkCheck({ fetch });
+
+    await expect(check("1.18.0")).resolves.toBeNull();
+    await expect(check("1.18.0")).resolves.toBe(true);
   });
 
   test("gives up after the timeout", async () => {
@@ -62,7 +72,7 @@ describe("mobile release APK check", () => {
       const result = createMobileReleaseApkCheck({ fetch, timeoutMs: 1_000 })("1.18.0");
       await vi.advanceTimersByTimeAsync(1_000);
 
-      await expect(result).resolves.toBe(false);
+      await expect(result).resolves.toBeNull();
     } finally {
       vi.useRealTimers();
     }

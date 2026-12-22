@@ -1,3 +1,4 @@
+import { mockPasswordSignIn } from "./harness/passwordSignIn";
 import { activeScreen, clickAndWaitForNavigation } from "./harness/activeScreen";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -115,37 +116,7 @@ test("optional FAQ sign-in keeps the edited code and browser Premium explains re
   harness,
   page,
 }) => {
-  let signedIn = false;
-
-  const user = {
-    id: "redemption-login",
-    name: "Alex",
-    email: "alex@example.com",
-    emailVerified: true,
-    image: null,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  await page.route("**/api/auth/get-session**", (route) =>
-    route.fulfill({ json: signedIn ? { user, session: { userId: user.id } } : null }),
-  );
-  await page.route("**/api/auth/list-accounts", (route) => route.fulfill({ json: [] }));
-  await page.route("**/api/cloud-sync/settings", (route) =>
-    route.fulfill({
-      json: {
-        settings:
-          route.request().method() === "PUT"
-            ? { ...route.request().postDataJSON(), updatedAt: Date.now() }
-            : null,
-      },
-    }),
-  );
-  await page.route("**/api/auth/sign-in/email", (route) => {
-    signedIn = true;
-
-    return route.fulfill({ json: { user } });
-  });
+  const user = await mockPasswordSignIn(page);
   await harness.goto("/redeem?code=FRIENDS");
   await page.getByRole("textbox", { name: "Promo code" }).fill("UPDATED");
   await page.getByText("How do I redeem my code?", { exact: true }).click();

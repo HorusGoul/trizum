@@ -195,7 +195,13 @@ async function getNativeUpdateRoute({
     // Direct APKs, Obtainium, Aurora and other installers: only offer a
     // version whose GitHub release already carries an APK.
     if (!support.wasInstalledByGooglePlayStore) {
-      return hasNewerRelease && latestVersion !== null && (await hasReleaseApk(latestVersion))
+      if (!hasNewerRelease || latestVersion === null) return { kind: "none" };
+
+      const hasApk = await hasReleaseApk(latestVersion);
+
+      if (hasApk === null) return { kind: "failed" };
+
+      return hasApk
         ? { kind: "github-release", href: getMobileReleaseUrl(latestVersion) }
         : { kind: "none" };
     }

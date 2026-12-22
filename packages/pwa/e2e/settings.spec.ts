@@ -1,3 +1,5 @@
+import { generateAutomergeUrl, parseAutomergeUrl } from "@automerge/automerge-repo/slim";
+import { mockPasswordSignIn } from "./harness/passwordSignIn";
 import {
   activeDialog,
   activeMenu,
@@ -238,6 +240,122 @@ test.describe("Settings forms", () => {
     await expect(activeToast(page, "Participants saved!")).toBeVisible();
   });
 
+  for (const origin of ["/", "/settings"] as const) {
+    test(`returns to the same Profile after password sign-in from ${origin}`, async ({
+      harness,
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 640 });
+      const user = await mockPasswordSignIn(page);
+      await harness.goto(origin);
+      const screen = activeScreen(page);
+      const profile = screen.getByRole("tab", { name: "Profile" });
+      const panel = screen.getByRole("tabpanel", { name: "Profile" });
+
+      if (origin === "/") {
+        await profile.click();
+        await expect(panel).toBeInViewport({ ratio: 1 });
+        await panel.evaluate((node) => {
+          node.scrollTop = 64;
+        });
+        await expect(panel).toHaveJSProperty("scrollTop", 64);
+      }
+
+      const content = origin === "/" ? panel : screen;
+      await content.getByRole("link", { name: /^Sign in/ }).click();
+      const dialog = activeDialog(page, "Sign in");
+      const password = dialog.getByRole("button", { name: "Sign in with password" });
+      await dialog.getByLabel("Email", { exact: true }).fill(user.email);
+      await password.click();
+      await dialog.getByLabel("Password", { exact: true }).fill("test-password");
+      await password.click();
+
+      await waitForNavigationComplete(page, origin, { heading: "Profile" });
+      await expect(content.getByRole("link", { name: "Account " + user.email })).toBeVisible();
+
+      if (origin === "/") {
+        await expect(profile).toHaveAttribute("aria-selected", "true");
+        await expect(profile).toBeInViewport();
+        await expect(panel).toHaveJSProperty("scrollTop", 64);
+        await expect(screen.getByRole("button", { name: "Go Back" })).toHaveCount(0);
+      } else {
+        await expect(profile).toHaveCount(0);
+        await screen.getByRole("button", { name: "Go Back" }).click();
+        await waitForNavigationComplete(page, "/");
+      }
+    });
+  }
+
+  test("uses standalone Profile for a sign-in link opened outside Home", async ({
+    harness,
+    page,
+  }) => {
+    await mockPasswordSignIn(page);
+    await harness.goto("/");
+    await activeScreen(page).getByRole("tab", { name: "Profile" }).click();
+    await activeScreen(page)
+      .getByRole("tabpanel", { name: "Profile" })
+      .getByRole("link", { name: /^Sign in/ })
+      .click();
+    const dialog = activeDialog(page, "Sign in");
+    await dialog.getByLabel("Email", { exact: true }).fill("alex@example.com");
+    await page.route("**/api/auth/sign-in/magic-link", (route) =>
+      route.fulfill({ json: { status: true } }),
+    );
+    const request = page.waitForRequest("**/api/auth/sign-in/magic-link");
+    await dialog.getByRole("button", { name: "Email me a sign-in link" }).click();
+    const callback = new URL((await request).postDataJSON().callbackURL, page.url());
+    expect(callback.searchParams.get("returnTo")).toBe("/settings");
+  });
+
+  test("keeps Home usable with a missing photo and saves only edited profile fields", async ({
+    harness,
+    page,
+  }) => {
+    await page.clock.install();
+    const avatarId = parseAutomergeUrl(generateAutomergeUrl()).documentId;
+    await harness.seedPartyList({ username: "Maya", avatarId });
+    const screen = activeScreen(page);
+    await expect.poll(() => harness.getDocumentState(avatarId)).toBe("unavailable");
+
+    // Run the offline document retries while Parties is selected.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      await page.clock.fastForward(15000);
+    }
+
+    await expect(screen.getByRole("link", { name: "Create a Party" })).toBeVisible();
+    await screen.getByRole("tab", { name: "Profile" }).click();
+    const edit = screen.getByRole("button", { name: /Edit profile/ });
+    await expect(edit.getByText("M", { exact: true })).toBeVisible();
+    await edit.click();
+    const dialog = activeDialog(page, "Edit profile");
+    await expect(dialog.getByText("M", { exact: true })).toBeVisible();
+    await harness.seedPartyList({ username: "Ada", avatarId });
+    const save = dialog.getByRole("button", { name: "Save" });
+    await expect(save).toBeDisabled();
+    await dialog
+      .locator('input[aria-label="Upload photo"]')
+      .setInputFiles("public/pwa-192x192.png");
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(edit).toContainText("Ada");
+    await expect(edit.locator("img")).toBeVisible();
+    expect((await harness.readPartyList()).username).toBe("Ada");
+  });
+
+  test("saving an untouched accent keeps a concurrent change", async ({ harness, page }) => {
+    await harness.seedPartyList({ hue: 250 });
+    await harness.goto("/settings");
+    const accent = activeScreen(page).getByRole("button", { name: "Accent color" });
+    await accent.click();
+    await expect(activeDialog(page).getByRole("slider")).toHaveValue("250");
+    await harness.seedPartyList({ hue: 100 });
+    await activeDialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(activeDialog(page)).toBeHidden();
+    await accent.click();
+    await expect(activeDialog(page).getByRole("slider")).toHaveValue("100");
+  });
+
   test("edits a local profile from Home, validates drafts and cancels with Back", async ({
     harness,
     page,
@@ -338,6 +456,10 @@ test.describe("Settings forms", () => {
     await expect(screen.getByRole("heading", { name: "Perfil", exact: true })).toBeVisible();
     await expect(screen.getByRole("switch", { name: "Abrir el último Grupo" })).not.toBeChecked();
     await expect(screen.getByRole("button", { name: /Idioma/ })).toContainText("Español");
+    await screen.getByRole("button", { name: /Idioma/ }).click();
+    await expect(options.getByRole("option")).toHaveText(["Sistema", "Inglés", "Español"]);
+    await page.keyboard.press("Escape");
+    await expect(options).toBeHidden();
     await screen.getByRole("link", { name: /Recibir pagos/ }).click();
     await expect(screen.getByRole("heading")).toHaveText(["Recibir pagos"]);
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);

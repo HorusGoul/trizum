@@ -4,10 +4,11 @@ import { Icon } from "@trizum/ui/Icon";
 import { RowButton } from "@trizum/ui/RowButton";
 import { Select, SelectItem, SelectListBox, SelectPopover, SelectValue } from "@trizum/ui/Select";
 import { SwitchField } from "@trizum/ui/SwitchField";
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SUPPORTED_LOCALES } from "#src/lib/locales.ts";
-import { useMediaFile } from "#src/hooks/useMediaFile.ts";
+import { useAvatarUrl } from "#src/hooks/useMediaFile.ts";
+import type { MediaFile } from "#src/models/media.ts";
 import { usePartyList } from "#src/hooks/usePartyList.ts";
 import { dismissSettingsFeedback } from "#src/lib/settingsFeedback.ts";
 import { useAppSession } from "#src/lib/auth-client.ts";
@@ -16,7 +17,6 @@ import { OfflineAccountNotice } from "../OfflineAccountNotice.tsx";
 import { UpdateRow } from "./UpdateRow.tsx";
 import { Chevron, ProfileGroup, ProfileRow } from "./ProfileLayout.tsx";
 import { PremiumRow } from "./PremiumRow.tsx";
-import { languageNames } from "./languageNames.ts";
 import { ProfileSheet, type Editor } from "./ProfileSheet.tsx";
 
 export function ProfileContent() {
@@ -24,6 +24,7 @@ export function ProfileContent() {
   const { partyList, savePreference } = usePartyList();
   const [editor, setEditor] = useState<Editor | null>(null);
   const name = partyList.username?.trim();
+  const languageNames = { system: t`System`, en: t`English`, es: t`Español` };
 
   function changePreference(values: Parameters<typeof savePreference>[0]) {
     dismissSettingsFeedback();
@@ -56,7 +57,7 @@ export function ProfileContent() {
           <span aria-hidden="true" className="shrink-0">
             {partyList.avatarId ? (
               <Suspense fallback={initials}>
-                <ProfilePhoto id={partyList.avatarId} />
+                <ProfilePhoto id={partyList.avatarId} fallback={initials} />
               </Suspense>
             ) : (
               initials
@@ -107,7 +108,7 @@ export function ProfileContent() {
             <SelectListBox>
               {(["system", ...SUPPORTED_LOCALES] as const).map((locale) => (
                 <SelectItem key={locale} id={locale}>
-                  {languageNames()[locale]}
+                  {languageNames[locale]}
                 </SelectItem>
               ))}
             </SelectListBox>
@@ -148,10 +149,10 @@ export function ProfileContent() {
   );
 }
 
-function ProfilePhoto({ id }: { id: string }) {
-  const { url } = useMediaFile(id);
+function ProfilePhoto({ id, fallback }: { id: MediaFile["id"]; fallback: ReactNode }) {
+  const url = useAvatarUrl(id);
 
-  return <Avatar url={url} alt="" className="size-14" />;
+  return url ? <Avatar url={url} alt="" className="size-14" /> : fallback;
 }
 
 function AccountRow() {
