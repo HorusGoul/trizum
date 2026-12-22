@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { takeExpenseReveal } from "#src/lib/expenseLogReturn.ts";
 import { List, useDynamicRowHeight, useListRef, type RowComponentProps } from "react-window";
 import { useScrollRestorationCache } from "#src/hooks/useScrollRestorationCache.ts";
 import type { Expense } from "#src/models/expense.js";
@@ -89,6 +90,23 @@ export function VirtualizedExpenseList({
   const loaderIndex = hasNext ? expenses.length : -1;
   const rowCount = expenses.length + (hasNext ? 1 : 0);
   const requestedNextPageRef = useRef(false);
+
+  // Wait for the new chunk to reach the list. Never reset scroll for a remote
+  // addition, an edit, or a return from viewing the same expense.
+  const reveal = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    reveal.current = takeExpenseReveal(partyId) ?? reveal.current;
+    const createdId = reveal.current;
+
+    if (!createdId || !listRef.current) return;
+
+    const index = expenses.findIndex((expense) => expense.id === createdId);
+
+    if (index < 0) return;
+
+    listRef.current.scrollToRow({ index, align: "center", behavior: "instant" });
+    reveal.current = undefined;
+  }, [expenses, listRef, partyId]);
 
   // Restore pixels against the same measured layout, keyed by expense rather than row index.
   useEffect(() => {

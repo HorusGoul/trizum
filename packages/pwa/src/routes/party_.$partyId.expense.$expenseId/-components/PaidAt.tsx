@@ -7,11 +7,13 @@ export function PaidAt({ paidAt }: Pick<Expense, "paidAt">) {
   const { i18n } = useLingui();
 
   return (
-    <dl className="flex items-center gap-2">
+    <dl className="flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
       <dt>
-        <Icon icon="lucide.calendar" aria-label={t`Paid at`} />
+        <Icon icon="lucide.calendar" className="size-4" aria-label={t`Paid at`} />
       </dt>
-      <dd className="font-medium">{paidAt.toLocaleDateString(i18n.locale)}</dd>
+      <dd className="font-medium">
+        {i18n.date(paidAt, { day: "numeric", month: "long", year: "numeric" })}
+      </dd>
     </dl>
   );
 }

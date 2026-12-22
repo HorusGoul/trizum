@@ -507,6 +507,8 @@ test.describe("Browser harness", () => {
     }
 
     await expenseEditorPage.save();
+    await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
+    await partyPage.openExpenseInLog(expenseEntryJourney.title);
 
     await expenseDetailPage.expectLoaded(
       seededParty.partyId,

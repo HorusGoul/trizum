@@ -168,7 +168,7 @@ function EditExpense() {
       );
 
       if (hasExpenseEditOpenedFromDetailState(currentLocation.state)) {
-        router.history.go(-1);
+        router.back();
       } else {
         await navigate({
           to: "/party/$partyId/expense/$expenseId",

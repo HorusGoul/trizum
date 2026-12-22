@@ -126,6 +126,7 @@ export function ExpenseLog() {
     void navigate({
       to: "/party/$partyId/add",
       params: { partyId: party.id },
+      state: (state) => ({ ...state, expenseAddOpenedFromLog: true }),
       search: templateId ? { template: templateId } : {},
     });
   }

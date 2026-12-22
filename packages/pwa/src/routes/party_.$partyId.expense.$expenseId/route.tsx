@@ -10,6 +10,8 @@ import { t } from "@lingui/core/macro";
 import { findExpenseById, getExpenseTotalAmount } from "#src/models/expense.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
+import { FloatingHeader } from "@trizum/ui/FloatingHeader";
+import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { BackButton } from "#src/components/BackButton.js";
 import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { MenuTrigger } from "react-aria-components";
@@ -102,31 +104,11 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
   return (
     <>
       <div className="flex min-h-full flex-col">
-        <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton />
-          <h1 className="max-h-12 truncate px-4 text-xl font-medium">{expense.name}</h1>
-          <div className="flex-1" />
+        <FloatingHeader title={expense.name} leading={<BackButton floating />}>
           <MenuTrigger>
-            <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
+            <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
             <Popover placement="bottom end" offset={8}>
               <Menu>
-                {canEditExpense(expense) ? (
-                  <MenuItem
-                    href={{
-                      to: "/party/$partyId/expense/$expenseId/edit",
-                      params: {
-                        expenseId,
-                        partyId,
-                      },
-                      state: markExpenseEditOpenedFromDetailState,
-                    }}
-                  >
-                    <Icon icon="lucide.pencil" width={20} height={20} className="mr-3" />
-                    <span className="h-3.5 leading-none">
-                      <Trans>Edit</Trans>
-                    </span>
-                  </MenuItem>
-                ) : null}
                 {duplicateLink ? (
                   <MenuItem href={duplicateLink}>
                     <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />
@@ -144,21 +126,42 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
               </Menu>
             </Popover>
           </MenuTrigger>
-        </div>
+        </FloatingHeader>
 
-        <div className="container flex flex-col gap-4 px-4 pt-4">
-          <Amount amount={getExpenseTotalAmount(expense)} originalAmount={expense.originalAmount} />
+        <div className="px-safe-or-3.5 pb-safe-offset-5 container flex flex-col gap-5 pt-1">
+          <div className="flex flex-col items-center gap-2 py-3 text-center">
+            <Amount
+              amount={getExpenseTotalAmount(expense)}
+              originalAmount={expense.originalAmount}
+            />
+            <ExchangeRate {...expense} />
+            <PaidAt {...expense} />
+          </div>
           <PaidBy {...expense} />
-          <PaidAt {...expense} />
-          <ExchangeRate {...expense} />
-          <Photos photos={expense.photos} onOpenGallery={openGallery} />
           <Shares {...expense} />
+          <Photos photos={expense.photos} onOpenGallery={openGallery} />
           <Suspense fallback={null}>
             <ExpenseTimeline expense={expense} />
           </Suspense>
         </div>
 
-        <div className="h-16 shrink-0" />
+        {canEditExpense(expense) && (
+          <div className="expense-actions px-safe-or-3.5 pb-safe-or-4 sticky bottom-0 z-10 container mt-auto bg-neutral-100 pt-3 dark:bg-black">
+            <ButtonLink
+              size="lg"
+              color="accent"
+              className="gap-2 font-semibold"
+              href={{
+                to: "/party/$partyId/expense/$expenseId/edit",
+                params: { expenseId, partyId },
+                state: markExpenseEditOpenedFromDetailState,
+              }}
+            >
+              <Icon icon="lucide.pencil" className="size-4" aria-hidden="true" />
+              <Trans>Edit</Trans>
+            </ButtonLink>
+          </div>
+        )}
       </div>
 
       <RouteMediaGallery

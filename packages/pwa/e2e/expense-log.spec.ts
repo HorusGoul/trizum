@@ -1,3 +1,4 @@
+import { activeScreen } from "./harness/activeScreen";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
 import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { PartyPage } from "./pages/party.page";
@@ -235,7 +236,6 @@ test.describe("Expense log", () => {
   test("returns a newly added expense to the top of the log", async ({ harness, page }) => {
     const partyPage = new PartyPage(page);
     const expenseEditorPage = new ExpenseEditorPage(page);
-    const expenseDetailPage = new ExpenseDetailPage(page);
     const expectedAmountText = formatAmountText(expenseEntryJourney.amount);
 
     const seededParty = await harness.seedJoinedParty({
@@ -258,12 +258,6 @@ test.describe("Expense log", () => {
       }
 
       await expenseEditorPage.save();
-      await expenseDetailPage.expectLoaded(
-        seededParty.partyId,
-        expenseLogJourney.newExpenseTitle,
-        expectedAmountText,
-      );
-      await expenseDetailPage.goBack();
     });
 
     await test.step("show the new expense above the seeded older entries", async () => {
@@ -336,6 +330,7 @@ test.describe("Expense log", () => {
     await detail.cancelDelete();
 
     await party.openExpenseInLog(expense.name);
+    await expect(detail.editLink).toHaveCount(0);
     await detail.menuButton.click();
     await expect(detail.deleteMenuItem).toBeVisible();
     await expect(page.getByRole("menuitem", { name: /^(Edit|Duplicate)$/ })).toHaveCount(0);
@@ -471,7 +466,7 @@ test.describe("Expense log", () => {
       participantName: defaultParticipants.blair.name,
     });
 
-    await test.step("open an existing expense and edit it from the detail menu", async () => {
+    await test.step("open an existing expense and edit it from its details", async () => {
       await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
       await partyPage.openExpenseInLog(originalTitle);
       await expenseDetailPage.expectLoaded(seededParty.partyId, originalTitle, seededAmountText);
@@ -523,7 +518,10 @@ test.describe("Expense log", () => {
     });
   });
 
-  test("returns to expense detail when backing out of edit", async ({ harness, page }) => {
+  test("keeps the saved detail on Back and recovers the draft from a direct edit link", async ({
+    harness,
+    page,
+  }) => {
     const partyPage = new PartyPage(page);
     const expenseEditorPage = new ExpenseEditorPage(page);
     const expenseDetailPage = new ExpenseDetailPage(page);
@@ -541,9 +539,19 @@ test.describe("Expense log", () => {
 
     await expenseDetailPage.openEdit();
     await expenseEditorPage.expectEditLoaded(seededParty.partyId, title);
+    const editPath = new URL(page.url()).pathname;
+    const draftTitle = "Cabin supplies";
+    await expenseEditorPage.fillTitle(draftTitle);
     await expenseEditorPage.goBack();
-
     await expenseDetailPage.expectLoaded(seededParty.partyId, title, seededAmountText);
+
+    await harness.goto(editPath);
+    await expect(expenseEditorPage.titleField).toHaveValue(draftTitle);
+    await expenseEditorPage.save();
+    await expenseDetailPage.expectLoaded(seededParty.partyId, draftTitle, seededAmountText);
+    await expenseDetailPage.goBack();
+    await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
+    await partyPage.expectExpenseInLog(draftTitle, seededAmountText);
   });
 
   test("opens the selected attachment on the first gallery render", async ({ harness, page }) => {
@@ -573,6 +581,12 @@ test.describe("Expense log", () => {
 
     await expect(page).toHaveURL(/\?media=1$/);
     await expect(page.locator("[data-media-gallery-image]")).toHaveJSProperty("naturalWidth", 192);
+    await page.goBack();
+    await expenseEditorPage.expectEditLoaded(seededParty.partyId, title);
+    await activeScreen(page).getByRole("button", { name: "Remove photo" }).nth(1).click();
+    await expect(attachmentButtons).toHaveCount(1);
+    await attachmentButtons.click();
+    await expect(page.locator("[data-media-gallery-image]")).toHaveJSProperty("naturalWidth", 64);
   });
 
   test("keeps gallery controls available while an attachment is loading", async ({
@@ -820,5 +834,135 @@ test.describe("Expense log", () => {
     await expect(page).toHaveURL(new RegExp(`/party/${seededParty.partyId}/add(?:\\?.*)?$`));
     await expect(expenseEditorPage.amountField).toHaveValue(draftAmount.toFixed(2));
     await expect(page.getByText("Title is required")).toBeVisible();
+  });
+});
+
+test.describe("Expense flow on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 } });
+
+  test("cancels at the original scroll offset, then adds, views and edits a split", async ({
+    page,
+    harness,
+  }) => {
+    test.slow();
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const detail = new ExpenseDetailPage(page);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(60),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    await party.expectLoaded(partyId, "Weekend trip");
+    const scrollTop = () => party.expenseLogList.evaluate((list) => list.scrollTop);
+    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 1300));
+    await expect.poll(scrollTop).toBeGreaterThan(1100);
+    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 940));
+    await expect.poll(scrollTop).toBe(940);
+    await party.addExpenseFab.tap();
+    await editor.expectLoaded();
+    await editor.fillTitle("Discard me");
+    await editor.backButton.tap();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await expect.poll(scrollTop).toBe(940);
+
+    await party.addExpenseFab.tap();
+    await editor.expectLoaded();
+    await expect(editor.titleField).toHaveValue("");
+    await expect(activeScreen(page).getByRole("tablist")).toHaveCount(0);
+    await editor.fillTitle("Riverside lunch");
+    await editor.fillAmount(84);
+    await editor.saveButton.tap();
+    const checks = page.getByRole("dialog", { name: "Expense checks" });
+    await expect(checks).toContainText("Include at least one person");
+    await page.goBack();
+    await expect(checks).toBeHidden();
+    await expect(editor.titleField).toHaveValue("Riverside lunch");
+    await activeScreen(page).getByText("Include all", { exact: true }).tap();
+    await expect(
+      activeScreen(page).getByRole("banner").getByRole("button", { name: "Save" }),
+    ).toBeInViewport({ ratio: 1 });
+    await editor.saveButton.tap();
+    await party.expectLoaded(partyId, "Weekend trip");
+    const row = party.expenseRow("Riverside lunch");
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await row.tap();
+    await detail.expectLoaded(partyId, "Riverside lunch", "84,00");
+    await expect(detail.editLink).toBeInViewport({ ratio: 1 });
+    await detail.editLink.tap();
+    await editor.expectEditLoaded(partyId, "Riverside lunch");
+    await activeScreen(page).getByRole("button", { name: "Increase shares for Blair" }).tap();
+    await expect(activeScreen(page).getByLabel("Amount for Blair", { exact: true })).toHaveValue(
+      "42",
+    );
+    await editor.saveButton.tap();
+    await detail.expectLoaded(partyId, "Riverside lunch", "84,00");
+    await expect(
+      activeScreen(page)
+        .getByRole("listitem")
+        .filter({ hasText: "Blair" })
+        .filter({ hasText: "42,00" }),
+    ).toBeVisible();
+    await detail.backButton.tap();
+    await party.expectLoaded(partyId, "Weekend trip");
+    await expect(row).toBeInViewport({ ratio: 1 });
+  });
+
+  test("keeps Spanish actions inside the safe area at 320px", async ({ page, harness }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const { partyId } = await harness.seedParty(createExpenseLogFixture(2));
+    await harness.seedPartyList({
+      username: "Blair",
+      locale: "es",
+      parties: { [partyId]: true },
+      participantInParties: { [partyId]: defaultParticipants.blair.id },
+    });
+    await harness.goto(`/party/${partyId}/add`);
+    await page.evaluate(() => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    const screen = activeScreen(page);
+    const title = "Desayuno en la terraza del hotel";
+    const save = screen.getByRole("button", { name: "Guardar", exact: true });
+    const edit = screen.getByRole("link", { name: "Editar", exact: true });
+
+    async function checkLayout(action: Locator) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(() => screen.evaluate((node) => node.scrollWidth <= node.clientWidth))
+        .toBe(true);
+      await expect
+        .poll(() =>
+          screen
+            .getByRole("button", { name: "Volver", exact: true })
+            .evaluate((node) => node.getBoundingClientRect().top),
+        )
+        .toBeGreaterThanOrEqual(44);
+      await expect
+        .poll(() => action.evaluate((node) => node.getBoundingClientRect().bottom))
+        .toBeLessThanOrEqual(606);
+    }
+
+    await screen.getByLabel("Título", { exact: true }).fill(title);
+    const amount = screen.getByLabel("Cantidad", { exact: true });
+    await amount.tap();
+    await expect(page).toHaveURL(/calculator=amount/);
+    await page.keyboard.type("36");
+    await page.keyboard.press("Enter");
+    await expect(page).not.toHaveURL(/calculator=/);
+    await screen.getByText("Incluir todos", { exact: true }).tap();
+    await checkLayout(save);
+    await page.screenshot({ path: test.info().outputPath("es-add.png") });
+    await save.tap();
+    await expect(screen.getByRole("heading", { name: title })).toBeVisible();
+    await checkLayout(edit);
+    await page.screenshot({ path: test.info().outputPath("es-detail.png") });
+    await edit.tap();
+    await expect(screen.getByLabel("Título", { exact: true })).toHaveValue(title);
+    await checkLayout(save);
   });
 });
