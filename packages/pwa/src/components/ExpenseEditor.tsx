@@ -337,7 +337,11 @@ export function ExpenseEditor({
     <div className="flex min-h-full flex-col">
       <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
         {([canSubmit, isSubmitting]) => (
-          <FloatingHeader title={title} leading={<BackButton floating />}>
+          <FloatingHeader
+            title={title}
+            leading={<BackButton floating />}
+            scrollOnMobile={!!activeCalculatorId}
+          >
             {canSubmit && (
               <Suspense fallback={null}>
                 <IconButton
