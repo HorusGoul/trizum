@@ -405,21 +405,22 @@ test.describe("Home navigation", () => {
     const scrollPosition = () => panel.evaluate((node) => node.scrollTop);
     await expect(screen.getByRole("heading", { name: "Pinned" })).toBeVisible();
     await expect(screen.getByRole("heading", { name: "Recent parties" })).toBeVisible();
-    const glass = panel.locator("header > [aria-hidden=true]");
 
-    const expectGlassAt = async (scrollTop: number, opacity: string) => {
-      await panel.evaluate((node, y) => {
-        node.scrollTop = y;
-      }, scrollTop);
-      await expect(glass).toHaveCSS("opacity", opacity);
-    };
+    const headerBackdrop = () =>
+      panel.locator("header").evaluate((header) => {
+        const backdrop = getComputedStyle(header, "::before");
 
-    await expect(glass).toHaveCSS("transition-duration", "0s");
-    await expect(glass).toHaveCSS("opacity", "0");
-    await expectGlassAt(24, "0.5");
-    await expectGlassAt(48, "1");
-    await expectGlassAt(12, "0.25");
-    await expectGlassAt(0, "0");
+        return {
+          top: header.getBoundingClientRect().top,
+          mask: backdrop.maskImage,
+          filter: backdrop.backdropFilter,
+          background: backdrop.backgroundColor,
+        };
+      });
+
+    const initialBackdrop = await headerBackdrop();
+    expect(initialBackdrop.mask).toContain("linear-gradient");
+    expect(initialBackdrop.filter).toContain("blur(");
 
     const left = (await home.partiesTab.boundingBox())!;
     const right = (await home.profileTab.boundingBox())!;
@@ -431,7 +432,7 @@ test.describe("Home navigation", () => {
     await panel.evaluate((node) => {
       node.scrollTop = node.scrollHeight;
     });
-    await expect(glass).toHaveCSS("opacity", "1");
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
     const listTop = await scrollPosition();
     expect(listTop).toBeGreaterThan(0);
     const archive = (await home.archivedPartiesLink.boundingBox())!;
@@ -449,13 +450,14 @@ test.describe("Home navigation", () => {
     await home.profileTab.tap();
     const profileTitle = screen.getByRole("heading", { name: "Profile" });
     await expect(profileTitle).toBeInViewport({ ratio: 1 });
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
     await expect(profileTitle.getByRole("link")).toHaveCount(0);
     await panel.evaluate((node) => {
       node.scrollTop = 90;
     });
     await home.partiesTab.tap();
     await expect.poll(scrollPosition).toBe(listTop);
-    await expect(glass).toHaveCSS("opacity", "1");
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
     await home.partiesTab.press("ArrowRight");
     await expect(home.profileTab).toBeFocused();
     await expect.poll(scrollPosition).toBe(90);

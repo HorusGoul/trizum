@@ -15,8 +15,7 @@ import { MenuTrigger, type Key } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
-import { m, useScroll, useTransform } from "motion/react";
-import { use, useRef, useState, type RefObject } from "react";
+import { use, useState } from "react";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { CardLink } from "@trizum/ui/CardLink";
@@ -77,7 +76,6 @@ const homePanel =
 
 function HomeTabs() {
   const { t } = useLingui();
-  const partiesPanel = useRef<HTMLDivElement>(null);
   const [selectedTab, setSelectedTab] = useState<Key>("parties");
 
   return (
@@ -92,8 +90,7 @@ function HomeTabs() {
           label: t`Parties`,
           icon: "lucide.users",
           panelClassName: homePanel,
-          panelRef: partiesPanel,
-          node: <Parties panelRef={partiesPanel} />,
+          node: <Parties />,
         },
         {
           id: "profile",
@@ -114,7 +111,7 @@ function HomeTabs() {
   );
 }
 
-function Parties({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
+function Parties() {
   const { partyList, setPartyArchived, setPartyPinned } = usePartyList();
 
   const { activePartyIds, activeCount, archivedCount, pinnedActiveCount } =
@@ -141,7 +138,7 @@ function Parties({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
 
   return (
     <>
-      <PartiesHeader showAdd={showPartyHub} panelRef={panelRef} />
+      <PartiesHeader showAdd={showPartyHub} />
       <HomeBanner isVisible={showPartyHub} />
       {!showPartyHub ? (
         <EmptyState />
@@ -184,26 +181,12 @@ function Parties({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   );
 }
 
-function PartiesHeader({
-  showAdd,
-  panelRef,
-}: {
-  showAdd: boolean;
-  panelRef: RefObject<HTMLDivElement | null>;
-}) {
+function PartiesHeader({ showAdd }: { showAdd: boolean }) {
   const { t } = useLingui();
   const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
 
-  const { scrollY } = useScroll({ container: panelRef });
-  const opacity = useTransform(scrollY, [0, 48], [0, 1]);
-
   return (
-    <header className="pt-safe sticky top-0 z-10 mb-4 shrink-0">
-      <m.div
-        aria-hidden="true"
-        className="navigation-glass pointer-events-none absolute inset-0 -z-10 rounded-none shadow-none"
-        style={{ opacity }}
-      />
+    <header className="pt-safe navigation-edge sticky top-0 z-10 mb-4 shrink-0">
       <div className="px-safe-or-3.5 container flex h-16 items-center">
         <h1 className="pl-1 text-2xl font-bold tracking-tight">trizum</h1>
 
