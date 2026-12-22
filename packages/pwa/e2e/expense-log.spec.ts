@@ -44,6 +44,23 @@ function formatAmountText(amount: number) {
   return amount.toFixed(2).replace(".", ",");
 }
 
+async function scrollUpToRevealAdd(list: Locator, target: number) {
+  await expect
+    .poll(() => list.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBeGreaterThan(1300);
+
+  // scrollTop changes immediately. Wait for the list to receive each direction
+  // so WebKit cannot combine both moves into one downward scroll that hides Add.
+  await list.evaluate(async (element, target) => {
+    for (const top of [1300, target]) {
+      await new Promise<void>((resolve) => {
+        element.addEventListener("scroll", () => resolve(), { once: true });
+        element.scrollTo(0, top);
+      });
+    }
+  }, target);
+}
+
 async function addExpenseForOtherParticipants(party: PartyPage, editor: ExpenseEditorPage) {
   const { page } = party;
   await party.openAddExpense();
@@ -153,9 +170,7 @@ test.describe("Expense log", () => {
     await harness.navigate(`/party/${partyId}?tab=expenses`);
     await party.expectLoaded(partyId, "Weekend trip");
     await togglePersonalMode();
-    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 1300));
-    await expect.poll(scrollTop).toBeGreaterThan(1100);
-    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 440));
+    await scrollUpToRevealAdd(party.expenseLogList, 440);
     await expect.poll(scrollTop).toBe(440);
     await addExpenseForOtherParticipants(party, editor);
     await party.expectLoaded(partyId, "Weekend trip");
@@ -1015,9 +1030,7 @@ test.describe("Expense flow on a phone", () => {
     await harness.navigate(`/party/${partyId}?tab=expenses`);
     await party.expectLoaded(partyId, "Weekend trip");
     const scrollTop = () => party.expenseLogList.evaluate((list) => list.scrollTop);
-    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 1300));
-    await expect.poll(scrollTop).toBeGreaterThan(1100);
-    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 940));
+    await scrollUpToRevealAdd(party.expenseLogList, 940);
     await expect.poll(scrollTop).toBe(940);
     await party.addExpenseFab.tap();
     await editor.expectLoaded();
