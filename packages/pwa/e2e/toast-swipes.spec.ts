@@ -1,3 +1,4 @@
+import { activeScreen } from "./harness/activeScreen";
 import { expect, test } from "./harness/trizum.fixture";
 
 test.use({ hasTouch: true });
@@ -12,12 +13,15 @@ const gestures = [
 for (const direction of ["left", "right", "bottom"] as const) {
   for (const gesture of gestures) {
     test(`${direction}: ${gesture.name} ${gesture.dismisses ? "dismisses" : "snaps back"}`, async ({
+      harness,
       page,
       browserName,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto("/settings");
-      await page.getByRole("button", { name: /Edit profile/ }).click();
+      await harness.goto("/settings");
+      await activeScreen(page)
+        .getByRole("button", { name: /Edit profile/ })
+        .click();
       await page.getByLabel("Username", { exact: true }).fill("Toast tester");
       await page.getByRole("button", { name: "Save", exact: true }).click();
       const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Settings saved" });

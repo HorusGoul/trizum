@@ -1,3 +1,4 @@
+import { activeScreen, clickAndWaitForNavigation } from "./harness/activeScreen";
 import { expect, test } from "./harness/trizum.fixture";
 
 test("branded Apple links prefill a code, stay out of search results, and use Apple's fixed destination", async ({
@@ -356,11 +357,14 @@ test("standalone unavailable account still uses route-backed Back navigation", a
     route.fulfill({ status: 503, json: { message: "Unavailable" } }),
   );
   await harness.goto("/settings/cloud-sync");
+  const account = activeScreen(page);
   await expect(
-    page.getByText("Your account could not be checked. Connect to the internet and try again.", {
+    account.getByText("Your account could not be checked. Connect to the internet and try again.", {
       exact: true,
     }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Go Back", exact: true }).click();
-  await expect(page).not.toHaveURL((url) => url.pathname === "/settings/cloud-sync");
+  await clickAndWaitForNavigation(
+    account.getByRole("button", { name: "Go Back", exact: true }),
+    "/",
+  );
 });
