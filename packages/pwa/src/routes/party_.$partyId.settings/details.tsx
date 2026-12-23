@@ -1,3 +1,4 @@
+import { trackUntouchedValues } from "./-components/trackUntouchedValues.ts";
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -30,12 +31,16 @@ function PartyDetailsSettings() {
   const cancelSaveCompletion = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => cancelSaveCompletion.current?.(), []);
 
+  const defaultValues = {
+    name: party.name,
+    symbol: party.symbol || DEFAULT_PARTY_SYMBOL,
+    description: party.description,
+  } satisfies PartyDetailsFormValues;
+
+  const baseline = useRef(defaultValues);
+
   const form = useForm({
-    defaultValues: {
-      name: party.name,
-      symbol: party.symbol || DEFAULT_PARTY_SYMBOL,
-      description: party.description,
-    } satisfies PartyDetailsFormValues,
+    defaultValues,
     onSubmit: async ({ value }) => {
       let canCompleteHere = true;
 
@@ -52,7 +57,7 @@ function PartyDetailsSettings() {
       let didSave = false;
 
       try {
-        await updateDetails(value);
+        await updateDetails(value, baseline.current);
         didSave = true;
       } catch {
         if (canCompleteHere) toast.error(t`Could not save party details. Please try again.`);
@@ -74,6 +79,14 @@ function PartyDetailsSettings() {
       returnToSettings();
     },
   });
+
+  useEffect(
+    () =>
+      trackUntouchedValues(form, (values) => {
+        baseline.current = values;
+      }),
+    [form],
+  );
 
   return (
     <div className="flex min-h-full flex-col">
@@ -103,7 +116,7 @@ function PartyDetailsSettings() {
           event.preventDefault();
           void form.handleSubmit();
         }}
-        className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4"
+        className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1"
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (

@@ -32,11 +32,9 @@ test.describe("Settings forms", () => {
     await screen.getByRole("button", { name: "Menu" }).click();
     await menu.getByRole("menuitem", { name: "Settings" }).click();
     await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
-    await expect(screen.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
-    await expect(screen.getByRole("heading", { name: "People", level: 2 })).toBeVisible();
-    await screen
-      .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
-      .click();
+    await expect(screen.getByRole("link", { name: "Participants 3" })).toBeVisible();
+    await expect(screen.getByRole("link", { name: "Expense templates" })).toBeVisible();
+    await screen.getByRole("link", { name: /Weekend trip Party details/ }).click();
     await waitForNavigationComplete(page, `${settingsPath}/details`, { heading: "Party details" });
 
     const nameField = screen.getByLabel("Name", { exact: true });
@@ -73,9 +71,7 @@ test.describe("Settings forms", () => {
 
     await harness.navigate(`/party/${seededParty.partyId}/settings`);
     await expect(screen.getByRole("heading", { name: "Party Settings" })).toBeVisible();
-    await screen
-      .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
-      .click();
+    await screen.getByRole("link", { name: /Weekend trip Party details/ }).click();
     await waitForNavigationComplete(page, detailsPath, { heading: "Party details" });
 
     const nameField = screen.getByLabel("Name", { exact: true });
@@ -162,9 +158,7 @@ test.describe("Settings forms", () => {
     await screen.getByRole("button", { name: "Menu" }).click();
     await menu.getByRole("menuitem", { name: "Settings" }).click();
     await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
-    await screen
-      .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
-      .click();
+    await screen.getByRole("link", { name: /^Participants\b/ }).click();
     await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
 
     const addFriend = screen.getByRole("textbox", { name: "Add a friend" });
@@ -194,9 +188,7 @@ test.describe("Settings forms", () => {
     await screen.getByRole("button", { name: "Menu" }).click();
     await menu.getByRole("menuitem", { name: "Settings" }).click();
     await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
-    await screen
-      .getByRole("link", { name: /Participants Add, edit, and archive participants/ })
-      .click();
+    await screen.getByRole("link", { name: /^Participants\b/ }).click();
     await waitForNavigationComplete(page, participantsPath, { heading: "Participants" });
     await expect(participants).toHaveCount(5);
     await expect(participants.nth(3)).toHaveValue("Morgan");
@@ -223,6 +215,8 @@ test.describe("Settings forms", () => {
     const required = screen.getByText("At least one participant is required");
 
     await addFriend.fill("   ");
+    await expect(addFriend).toBeFocused();
+    await expect(friend).toHaveCount(0);
     await expect(save).toBeHidden();
     await screen.getByRole("button", { name: "Archive", exact: true }).click();
     await expect(required).toBeVisible();

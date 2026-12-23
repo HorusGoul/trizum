@@ -344,10 +344,9 @@ test.describe("Expense templates", () => {
     });
 
     await harness.navigate(`/party/${seededParty.partyId}/settings`);
-    await expect(page.getByRole("heading", { name: "Expenses", level: 2 })).toBeVisible();
 
     const expenseTemplatesLink = page.getByRole("link", {
-      name: /Expense templates Configure reusable defaults for new expenses/,
+      name: /^Expense templates$/,
     });
 
     await expect(

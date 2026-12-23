@@ -1,3 +1,4 @@
+import { trackUntouchedValues } from "#src/routes/party_.$partyId.settings/-components/trackUntouchedValues.ts";
 import { save, getObjectId } from "@automerge/automerge";
 import {
   editSessionDuration,
@@ -229,6 +230,49 @@ describe("getPartyHelpers", () => {
       description: "Updated description",
       participants: originalParticipants,
     });
+  });
+
+  test("saving details preserves sync after editing and compares against the last untouched form", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+
+    function readDetails() {
+      const { name, description, symbol } = partyHandle.doc();
+
+      return { name, description, symbol: symbol ?? "🎉" };
+    }
+
+    const original = readDetails();
+    const form = new FormApi({ defaultValues: original });
+    const unmount = form.mount();
+    let baseline = original;
+
+    const stop = trackUntouchedValues(form, (values) => {
+      baseline = values;
+    });
+
+    partyHandle.change((doc) => {
+      doc.name = "Synced trip";
+    });
+    form.update({ defaultValues: readDetails() });
+    form.setFieldValue("name", original.name);
+    form.setFieldValue("description", "Temporary draft");
+    form.setFieldValue("description", original.description);
+    partyHandle.change((doc) => {
+      doc.symbol = "🌊";
+      doc.description = "From another device";
+    });
+    form.update({ defaultValues: readDetails() });
+    await helpers.updateDetails(form.state.values, baseline);
+    expect(readDetails()).toEqual({
+      name: original.name,
+      symbol: "🌊",
+      description: "From another device",
+    });
+    stop();
+    unmount();
   });
 
   test("acknowledges updated details only after storage can reopen them", async ({

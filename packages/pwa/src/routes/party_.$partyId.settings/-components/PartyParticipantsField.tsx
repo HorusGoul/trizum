@@ -1,4 +1,5 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { ProfileGroup } from "#src/components/profile/ProfileLayout.tsx";
+import { useLingui } from "@lingui/react/macro";
 import { FriendRows, getFriendError } from "#src/components/FriendRows.tsx";
 import type { AppFormApi } from "#src/lib/reactFormTypes.ts";
 import { PartyParticipantRow } from "./PartyParticipantRow.js";
@@ -54,31 +55,26 @@ export function PartyParticipantsField({
         }
 
         return (
-          <div className="flex flex-col gap-4 pb-16">
-            <section className="surface overflow-hidden rounded-3xl">
-              <p className="px-4 pt-4 pb-2 text-sm text-neutral-600 dark:text-neutral-400">
-                <Trans>Manage the participants list. Existing members can only be archived.</Trans>
-              </p>
-              <div className="divide-y divide-neutral-950/5 dark:divide-white/10">
-                {active}
-                <form.Field
-                  name="friends"
-                  validators={{
-                    onSubmit: ({ value }) => value.map(getFriendError).find(Boolean),
-                  }}
-                >
-                  {(friends) => (
-                    <FriendRows
-                      rows={friends.state.value}
-                      onChange={friends.handleChange}
-                      isDisabled={isDisabled}
-                      showErrors={showErrors}
-                    />
-                  )}
-                </form.Field>
-              </div>
-            </section>
+          <div className="flex flex-col gap-5">
+            <div className="surface overflow-hidden rounded-3xl">
+              <form.Field
+                name="friends"
+                validators={{
+                  onSubmit: ({ value }) => value.map(getFriendError).find(Boolean),
+                }}
+              >
+                {(friends) => (
+                  <FriendRows
+                    rows={friends.state.value}
+                    onChange={friends.handleChange}
+                    isDisabled={isDisabled}
+                    showErrors={showErrors}
+                  />
+                )}
+              </form.Field>
+            </div>
 
+            {active.length > 0 && <ProfileGroup title={t`Active`}>{active}</ProfileGroup>}
             {field.state.meta.errors.length > 0 ? (
               <span role="alert" className="text-danger-500 text-sm font-medium">
                 {field.state.meta.errors.join(", ")}
@@ -86,12 +82,7 @@ export function PartyParticipantsField({
             ) : null}
 
             {archived.length > 0 ? (
-              <section className="surface overflow-hidden rounded-3xl pb-2">
-                <h2 className="px-4 pt-4 pb-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-                  <Trans>Archived participants</Trans>
-                </h2>
-                <div className="divide-y divide-neutral-950/5 dark:divide-white/10">{archived}</div>
-              </section>
+              <ProfileGroup title={t`Archived participants`}>{archived}</ProfileGroup>
             ) : null}
           </div>
         );

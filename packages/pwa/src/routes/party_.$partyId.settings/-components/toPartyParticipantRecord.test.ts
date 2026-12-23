@@ -1,3 +1,4 @@
+import { trackUntouchedValues } from "./trackUntouchedValues.ts";
 import { describe, expect, test } from "vite-plus/test";
 import { Repo } from "@automerge/automerge-repo";
 import { FormApi } from "@tanstack/react-form";
@@ -5,11 +6,7 @@ import type { Party, PartyParticipant } from "#src/models/party.ts";
 import type { PaymentMethods } from "#src/models/paymentMethod.ts";
 import type { PartyParticipantsFormValues } from "./types.ts";
 import { createPartyHelperFactory } from "#src/hooks/useParty.ts";
-import {
-  getParticipantChanges,
-  toPartyParticipantRecord,
-  trackUntouchedParticipants,
-} from "./toPartyParticipantRecord.js";
+import { getParticipantChanges, toPartyParticipantRecord } from "./toPartyParticipantRecord.js";
 
 describe("toPartyParticipantRecord", () => {
   test.each<{ label: string; paymentMethods?: PaymentMethods }>([
@@ -218,7 +215,7 @@ describe("getParticipantChanges", () => {
       const unmount = form.mount();
       let baseline: readonly PartyParticipant[] = [];
 
-      const stopTracking = trackUntouchedParticipants(form, (participants) => {
+      const stopTracking = trackUntouchedValues(form, ({ participants }) => {
         baseline = participants;
       });
 

@@ -47,7 +47,10 @@ export function PartyParticipantRow({
             className="flex flex-col gap-1 py-1.5 pr-2 pl-4"
           >
             <div className="flex min-h-10 items-center gap-3">
-              <InitialAvatar name={field.state.value} className="size-9 text-sm" />
+              <InitialAvatar
+                name={field.state.value}
+                className="pointer-events-none size-9 text-sm"
+              />
               <Input
                 className={cn(
                   framelessInput,
@@ -56,10 +59,11 @@ export function PartyParticipantRow({
               />
               <IconButton
                 icon={participant.isArchived ? "lucide.archive-restore" : "lucide.archive"}
+                aria-description={participant.name}
                 aria-label={participant.isArchived ? t`Restore` : t`Archive`}
                 onPress={onArchiveToggle}
-                className="size-10 shrink-0 text-neutral-500 dark:text-neutral-400"
-                iconClassName="size-4"
+                className="size-11 shrink-0 text-neutral-500 dark:text-neutral-400"
+                iconClassName="size-5"
                 slot={null}
                 isDisabled={isDisabled}
               />

@@ -25,7 +25,7 @@ function createEmptyFriendRow(): DraftFriend {
 
 /** Keeps one empty row at the end of the list, where the next friend is typed. */
 function withTrailingEmptyRow(rows: DraftFriend[]): DraftFriend[] {
-  return rows.at(-1)?.name === "" ? rows : [...rows, createEmptyFriendRow()];
+  return rows.at(-1)?.name.trim() === "" ? rows : [...rows, createEmptyFriendRow()];
 }
 
 /** The first name keeps the row's participant ID. */
@@ -144,7 +144,7 @@ export function FriendRows({
     >
       {rows.map((row, index) => {
         const friendName = row.name.trim();
-        const isTrailingEmpty = index === rows.length - 1 && row.name === "";
+        const isTrailingEmpty = index === rows.length - 1 && friendName === "";
         const friendError = getFriendError(row);
 
         const showFriendError =
