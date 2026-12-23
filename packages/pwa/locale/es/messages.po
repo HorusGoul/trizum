@@ -4119,6 +4119,9 @@ msgstr "El nombre de la plantilla es demasiado largo"
 msgid "Template names must be unique"
 msgstr "Los nombres de las plantillas deben ser únicos"
 
+msgid "Template not found"
+msgstr "No se encontró la plantilla"
+
 msgid "Templates"
 msgstr "Plantillas"
 

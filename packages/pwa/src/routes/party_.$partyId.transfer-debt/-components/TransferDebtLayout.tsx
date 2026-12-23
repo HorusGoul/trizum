@@ -1,38 +1,17 @@
-import { t } from "@lingui/core/macro";
-import { BackButton } from "#src/components/BackButton.tsx";
-import { IconButton } from "@trizum/ui/IconButton";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 
 export function TransferDebtLayout({
   title,
   children,
-  showBackButton = true,
   onBackPress,
 }: {
-  title: string;
+  title?: string;
   children: React.ReactNode;
-  showBackButton?: boolean;
   onBackPress?: () => void;
 }) {
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        {showBackButton ? (
-          onBackPress ? (
-            <IconButton
-              icon="lucide.arrow-left"
-              aria-label={t`Go Back`}
-              className="shrink-0"
-              onPress={onBackPress}
-            />
-          ) : (
-            <BackButton />
-          )
-        ) : (
-          <div className="h-10 w-10 shrink-0" />
-        )}
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>
-      </div>
-
+    <div className="pb-safe flex min-h-full flex-col">
+      {title && <ScreenHeader title={title} onBackPress={onBackPress} />}
       {children}
     </div>
   );

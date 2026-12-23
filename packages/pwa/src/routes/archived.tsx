@@ -5,7 +5,7 @@ import { t } from "@lingui/core/macro";
 import { createFileRoute } from "@trizum/router";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { toast } from "sonner";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import type { PartyList } from "#src/models/partyList.js";
@@ -26,13 +26,7 @@ function ArchivedParties() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Archived Parties</Trans>
-        </h1>
-      </div>
+      <ScreenHeader title={t`Archived Parties`} />
 
       <div className="pb-safe-offset-8 container mt-4 flex flex-1 flex-col gap-4 px-2">
         {archivedPartyIds.length > 0 ? (

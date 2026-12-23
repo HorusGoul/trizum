@@ -2,7 +2,7 @@ import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { CardButton } from "@trizum/ui/CardButton";
 import { parseQRCodeForPartyId } from "#src/lib/qr.js";
 import { RouteQRScanner } from "#src/components/RouteQRScanner.js";
@@ -115,13 +115,8 @@ function Join() {
 
   return (
     <>
-      <div className="flex min-h-full flex-col">
-        <div className="mt-safe container flex h-16 items-center px-2">
-          <BackButton />
-          <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-            <Trans>Join a party</Trans>
-          </h1>
-        </div>
+      <div className="pb-safe flex min-h-full flex-col">
+        <ScreenHeader title={t`Join a party`} />
 
         {/* Primary action: Scan QR code */}
         <div className="container mt-4 px-4">

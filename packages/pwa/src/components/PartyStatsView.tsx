@@ -265,7 +265,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
   });
 
   return (
-    <div className="container flex min-h-full flex-col gap-5 px-4 pt-3 pb-24">
+    <div className="isolate container flex min-h-full flex-col gap-5 px-4 pt-3 pb-24">
       {wrappedEnabled ? <WrappedBanner partyId={party.id} symbol={party.symbol} /> : null}
 
       <section className="flex flex-wrap items-center justify-end gap-2">

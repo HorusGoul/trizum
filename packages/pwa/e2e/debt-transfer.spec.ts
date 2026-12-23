@@ -1,3 +1,4 @@
+import { activeScreen } from "./harness/activeScreen";
 import { ExpensePage } from "./pages/expense.page";
 import { PartyPage } from "./pages/party.page";
 import { TransferDebtPage } from "./pages/transfer-debt.page";
@@ -76,6 +77,15 @@ test.describe("Debt transfer", () => {
       await transferDebtPage.expectRecommendedParticipant(
         debtTransferJourney.destinationCreditorParticipant.name,
       );
+      await transferDebtPage.chooseParticipant(
+        debtTransferJourney.destinationCreditorParticipant.name,
+      );
+    });
+
+    await test.step("Back revisits the creditor before leaving the transfer", async () => {
+      await transferDebtPage.expectConfirmationStep();
+      await activeScreen(page).getByRole("button", { name: "Go Back" }).click();
+      await transferDebtPage.expectParticipantStep();
       await transferDebtPage.chooseParticipant(
         debtTransferJourney.destinationCreditorParticipant.name,
       );

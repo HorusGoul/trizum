@@ -9,9 +9,9 @@ export function SuccessState({ partyId }: { partyId: Party["id"] }) {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center">
+    <div className="pt-safe pb-safe flex min-h-full flex-col items-center justify-center">
       <div className="w-full max-w-sm p-4 text-center">
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
+        <h1 className="px-4 text-xl font-medium">
           <Trans>Migration successful</Trans>
         </h1>
 
@@ -34,7 +34,7 @@ export function ErrorState({ onCheckLink }: { onCheckLink: () => void }) {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center">
+    <div className="pt-safe pb-safe flex min-h-full flex-col items-center justify-center">
       <div className="w-full max-w-sm px-4 py-8 text-center">
         <div className="surface mx-auto mb-5 flex size-13 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300">
           <Icon icon="lucide.unlink" />

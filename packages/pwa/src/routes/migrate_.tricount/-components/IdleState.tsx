@@ -1,8 +1,7 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { Suspense, useId } from "react";
-import { BackButton } from "#src/components/BackButton.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { extractTricountId } from "#src/lib/tricount.ts";
 import { Checkbox } from "@trizum/ui/Checkbox";
 import { IconButton } from "@trizum/ui/IconButton";
@@ -33,22 +32,15 @@ export function IdleState({
   const formId = useId();
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Migrate from Tricount</Trans>
-        </h1>
-
-        <div className="flex-1" />
-
+    <div className="pb-safe flex min-h-full flex-col">
+      <ScreenHeader title={t`Migrate from Tricount`}>
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) =>
             canSubmit ? (
               <Suspense fallback={null}>
                 <IconButton
                   icon="lucide.check"
+                  className="size-12 shrink-0"
                   aria-label={isSubmitting ? t`Submitting...` : t`Save`}
                   color="accent"
                   type="submit"
@@ -59,7 +51,7 @@ export function IdleState({
             ) : null
           }
         </form.Subscribe>
-      </div>
+      </ScreenHeader>
 
       <div className="h-2" />
 

@@ -36,9 +36,9 @@ export function TransferSuccessState({
         </m.div>
       </div>
 
-      <h2 className="mt-8 text-3xl font-semibold tracking-tight">
+      <h1 className="mt-8 text-3xl font-semibold tracking-tight">
         <Trans>Debt transferred</Trans>
-      </h2>
+      </h1>
 
       <p className="mt-3 max-w-sm text-sm leading-6 text-neutral-600 dark:text-neutral-400">
         <Trans>

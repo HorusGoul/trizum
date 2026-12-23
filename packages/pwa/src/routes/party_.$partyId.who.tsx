@@ -8,7 +8,7 @@ import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { useParty } from "#src/hooks/useParty.js";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { usePartyParticipants } from "#src/hooks/usePartyParticipants.js";
@@ -140,7 +140,7 @@ function Who() {
   const partyName = party.name;
   const headingId = useId();
   const newNameInputId = useId();
-  const joinHeader = useRef<HTMLDivElement>(null);
+  const joinHeader = useRef<HTMLElement>(null);
   const joinFooter = useRef<HTMLDivElement>(null);
   const [isAddSelfOpen, setIsAddSelfOpen] = useState(false);
   const [newName, setNewName] = useState(() => getSuggestedName(partyList.username));
@@ -453,33 +453,29 @@ function Who() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div
+      <ScreenHeader
         ref={joinHeader}
-        className={cn(
-          "container flex items-center justify-between gap-3 px-2",
-          showSearch
-            ? "pt-safe-offset-3 sticky top-0 z-10 bg-neutral-100 pb-3 dark:bg-black"
-            : "mt-safe h-16",
-        )}
+        titleId={headingId}
+        title={t`Who are you?`}
+        subtitle={
+          showSearch ? (
+            <form.Subscribe selector={(state) => state.values.participantId}>
+              {(id) => (
+                <output className="block truncate text-sm font-medium text-neutral-600 empty:hidden dark:text-neutral-400">
+                  {participants.find((person) => person.id === id)?.name}
+                </output>
+              )}
+            </form.Subscribe>
+          ) : null
+        }
       >
-        <BackButton />
-
-        {showSearch ? (
-          <form.Subscribe selector={(state) => state.values.participantId}>
-            {(id) => (
-              <output className="flex-1 truncate text-center font-medium text-neutral-950 dark:text-neutral-50">
-                {participants.find((person) => person.id === id)?.name}
-              </output>
-            )}
-          </form.Subscribe>
-        ) : null}
-
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
           {([canSubmit, isSubmitting, isDirty]) =>
             canSubmit && isDirty ? (
               <Suspense fallback={null}>
                 <IconButton
                   icon="lucide.check"
+                  className="size-12 shrink-0"
                   aria-label={isSubmitting ? t`Submitting...` : t`Save`}
                   color="accent"
                   type="submit"
@@ -490,16 +486,10 @@ function Who() {
             ) : null
           }
         </form.Subscribe>
-      </div>
+      </ScreenHeader>
 
       <div className="container flex flex-1 flex-col gap-2 px-4">
         <div className="mb-4 flex flex-col gap-2 px-1 pt-2">
-          <h1
-            id={headingId}
-            className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50"
-          >
-            <Trans>Who are you?</Trans>
-          </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
             <Trans>
               Pick your name to join{" "}
@@ -580,7 +570,7 @@ function Who() {
 
         <div
           ref={joinFooter}
-          className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black"
+          className="pb-safe-offset-6 navigation-footer sticky bottom-0 -mx-4 mt-auto flex flex-col gap-3 px-4 pt-4"
         >
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
@@ -874,14 +864,9 @@ function PerspectiveSwitcher({
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-      </div>
+      <ScreenHeader titleId={headingId} title={t`Switch perspective`} />
       <div className="container flex flex-1 flex-col gap-2 px-4">
         <div className="mb-3 flex flex-col gap-2 px-1 pt-2">
-          <h1 id={headingId} className="text-3xl font-bold tracking-tight">
-            <Trans>Switch perspective</Trans>
-          </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
             <Trans>
               You're {myName} in {partyName}. Pick someone to view their balances and expenses.
@@ -919,7 +904,7 @@ function PerspectiveSwitcher({
           </output>
         ) : null}
       </div>
-      <div className="pb-safe-offset-4 sticky bottom-0 container mt-4 flex flex-col gap-2 bg-neutral-100 px-4 pt-3 text-center dark:bg-black">
+      <div className="pb-safe-offset-4 navigation-footer sticky bottom-0 container mt-4 flex flex-col gap-2 px-4 pt-3 text-center">
         {isStored ? (
           <Button
             color="accent"

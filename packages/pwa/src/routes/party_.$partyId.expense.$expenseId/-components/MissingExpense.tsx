@@ -8,7 +8,7 @@ import { BackButton } from "#src/components/BackButton.tsx";
 export function MissingExpense({ partyId }: { partyId: string }) {
   return (
     <div className="flex min-h-full flex-col">
-      <FloatingHeader title={t`Expense not found`} leading={<BackButton floating />} />
+      <FloatingHeader title={t`Expense not found`} leading={<BackButton />} />
       <div className="pb-safe-offset-6 container my-auto px-4">
         <div className="surface mx-auto flex max-w-sm flex-col gap-5 rounded-3xl p-5">
           <div aria-live="polite">

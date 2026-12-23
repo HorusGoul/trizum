@@ -226,6 +226,14 @@ function getDestinationPartyOptions(
 export const Route = createFileRoute("/party_/$partyId/transfer-debt")({
   parent: partyBalancesParent,
   component: RouteComponent,
+  errorComponent: () => (
+    <TransferDebtLayout title={t`Transfer debt`}>
+      <InlineAlert
+        title={t`Something went wrong`}
+        description={t`Go back and try again from the balances list.`}
+      />
+    </TransferDebtLayout>
+  ),
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): TransferDebtSearchParams => {
     const result = z
@@ -342,7 +350,7 @@ function useTransferDebtRouteView() {
     activeStep === "confirm"
       ? t`Confirm transfer`
       : activeStep === "success"
-        ? t`Debt transferred`
+        ? undefined
         : t`Transfer debt`;
 
   const previousStep = getPreviousTransferStep({
@@ -400,11 +408,7 @@ function useTransferDebtRouteView() {
   }
 
   return (
-    <TransferDebtLayout
-      title={pageTitle}
-      showBackButton={activeStep !== "success"}
-      onBackPress={onBackPress}
-    >
+    <TransferDebtLayout title={pageTitle} onBackPress={onBackPress}>
       <LazyMotion features={domAnimation}>
         <AnimatePresence initial={false} mode="wait">
           {activeStep === "success" ? (

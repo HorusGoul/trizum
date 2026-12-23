@@ -73,3 +73,7 @@ body,
   [data-sonner-toaster][data-y-position="bottom"] {
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 9rem);
 }
+
+.screen-header ~ * :focus {
+  scroll-margin-top: calc(var(--safe-area-inset-top) + 4.5rem);
+}

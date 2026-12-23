@@ -188,7 +188,7 @@ function PartyById() {
     >
       <FloatingHeader
         progress={tabProgress}
-        leading={<BackButton floating />}
+        leading={<BackButton />}
         title={partyTitle}
         titleLink={{
           href: { to: "/party/$partyId/settings", params: { partyId } },

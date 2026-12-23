@@ -104,7 +104,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
   return (
     <>
       <div className="flex min-h-full flex-col">
-        <FloatingHeader title={expense.name} leading={<BackButton floating />}>
+        <FloatingHeader title={expense.name} leading={<BackButton />}>
           <MenuTrigger>
             <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
             <Popover placement="bottom end" offset={8}>
@@ -146,7 +146,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
         </div>
 
         {canEditExpense(expense) && (
-          <div className="expense-actions px-safe-or-3.5 pb-safe-or-4 sticky bottom-0 z-10 container mt-auto bg-neutral-100 pt-3 dark:bg-black">
+          <div className="expense-actions px-safe-or-3.5 pb-safe-or-4 navigation-footer sticky bottom-0 z-10 container mt-auto pt-3">
             <ButtonLink
               size="lg"
               color="accent"
