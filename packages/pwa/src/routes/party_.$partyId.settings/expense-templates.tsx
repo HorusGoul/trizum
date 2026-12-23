@@ -4,8 +4,8 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
-import { CardLink } from "@trizum/ui/CardLink";
-import { useState } from "react";
+import { RowLink } from "@trizum/ui/RowLink";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.ts";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
@@ -14,13 +14,12 @@ import {
   MAX_EXPENSE_TEMPLATES,
 } from "#src/models/expenseTemplate.ts";
 import { Icon } from "@trizum/ui/Icon";
-import { Button } from "@trizum/ui/Button";
+import { IconButton } from "@trizum/ui/IconButton";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
-import { Switch } from "@trizum/ui/Switch";
-import { cn } from "@trizum/ui/utils";
+import { SwitchField } from "@trizum/ui/SwitchField";
 import { OnlyUseCustomTemplatesSheet } from "./-components/OnlyUseCustomTemplatesSheet.tsx";
 import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
-import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
+import { Chevron, ProfileGroup } from "#src/components/profile/ProfileLayout.tsx";
 
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates")({
   parent: partySettingsParent,
@@ -34,10 +33,6 @@ interface DefaultTemplateOption {
 }
 
 const BLANK_TEMPLATE_ID = "blank";
-const ALWAYS_USE_DEFAULT_TEMPLATE_ID = "always-use-default-expense-template";
-const ALWAYS_USE_DEFAULT_TEMPLATE_DESCRIPTION_ID = `${ALWAYS_USE_DEFAULT_TEMPLATE_ID}-description`;
-const ONLY_USE_CUSTOM_TEMPLATES_ID = "only-use-custom-expense-templates";
-const ONLY_USE_CUSTOM_TEMPLATES_DESCRIPTION_ID = `${ONLY_USE_CUSTOM_TEMPLATES_ID}-description`;
 
 function announceTemplateLimit() {
   toast(t`You can create up to ${MAX_EXPENSE_TEMPLATES} custom templates.`);
@@ -55,6 +50,8 @@ function ExpenseTemplatesSettings() {
   } = useParty(partyId);
 
   const participant = useCurrentParticipant();
+  const personalDescription = useId();
+  const partyDescription = useId();
   const [isOnlyCustomTemplatesSheetOpen, setIsOnlyCustomTemplatesSheetOpen] = useState(false);
 
   const templates = Object.values(party.expenseTemplates ?? {}).sort((left, right) =>
@@ -130,188 +127,155 @@ function ExpenseTemplatesSettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <ScreenHeader title={t`Expense templates`} />
+      <ScreenHeader title={t`Expense templates`}>
+        {canAddTemplate ? (
+          <ButtonLink
+            href={{
+              to: "/party/$partyId/settings/expense-templates/$templateId",
+              params: { partyId, templateId: "new" },
+            }}
+            aria-label={t`Add`}
+            className="size-12 shrink-0 p-0"
+          >
+            <Icon icon="lucide.plus" className="size-6" />
+          </ButtonLink>
+        ) : (
+          <IconButton
+            icon="lucide.plus"
+            aria-label={t`Add`}
+            className="size-12 shrink-0"
+            onPress={announceTemplateLimit}
+          />
+        )}
+      </ScreenHeader>
 
-      <main className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4">
-        <PartySettingsSection icon="lucide.user-round" title={<Trans>Personal</Trans>}>
-          <div className="flex items-center justify-between gap-4 rounded-xl py-2">
-            <label
-              htmlFor={ALWAYS_USE_DEFAULT_TEMPLATE_ID}
-              aria-label={t`Always use default template`}
-              className="flex min-w-0 cursor-pointer flex-col select-none"
+      <main className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
+        <ProfileGroup
+          title={
+            <span className="flex items-center justify-between gap-2">
+              <Trans>Custom templates</Trans>
+              <span className="shrink-0 tabular-nums">
+                {templateCount} / {MAX_EXPENSE_TEMPLATES}
+              </span>
+            </span>
+          }
+        >
+          {templates.length === 0 && (
+            <div className="flex items-center gap-3 p-4">
+              <Icon
+                icon="lucide.layout-template"
+                className="size-6 shrink-0 text-neutral-500 dark:text-neutral-400"
+              />
+              <div>
+                <p className="font-medium">
+                  <Trans>No custom templates yet</Trans>
+                </p>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                  <Trans>Create one to prefill common expense details and splits.</Trans>
+                </p>
+              </div>
+            </div>
+          )}
+          {templates.map((template) => (
+            <RowLink
+              key={template.id}
+              href={{
+                to: "/party/$partyId/settings/expense-templates/$templateId",
+                params: { partyId, templateId: template.id },
+              }}
+              className="flex min-h-14 items-center gap-3 px-4 py-2.5"
             >
-              <span className="text-sm font-medium">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-xl dark:bg-neutral-800"
+              >
+                {template.symbol}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-medium [overflow-wrap:anywhere]">{template.name}</span>
+                {selectedDefaultId === template.id && (
+                  <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                    <Trans>Default</Trans>
+                  </span>
+                )}
+              </span>
+              <Chevron />
+            </RowLink>
+          ))}
+        </ProfileGroup>
+
+        <ProfileGroup title={t`Party`}>
+          <AppSelect<DefaultTemplateOption>
+            className="px-4 py-4"
+            label={t`Default template`}
+            items={defaultOptions}
+            selectedKey={selectedDefaultId}
+            onSelectionChange={(key) => {
+              const templateId = String(key);
+              setDefaultExpenseTemplate(templateId === BLANK_TEMPLATE_ID ? undefined : templateId);
+
+              if (templateId !== selectedDefaultId) trackEvent("expense_template_default_changed");
+            }}
+          >
+            {(option) => (
+              <SelectItem key={option.id} value={option} textValue={option.label}>
+                <span className="mr-2 text-base">{option.symbol}</span>
+                {option.label}
+              </SelectItem>
+            )}
+          </AppSelect>
+          <SwitchField
+            className="relative min-h-14 px-4 py-3"
+            aria-label={t`Only use custom templates`}
+            aria-describedby={partyDescription}
+            label={
+              <span className="text-base leading-tight">
+                <Trans>Only use custom templates</Trans>
+              </span>
+            }
+            description={
+              <span id={partyDescription}>
+                {templateCount > 0 ? (
+                  <Trans>Hide the blank option when adding an expense.</Trans>
+                ) : (
+                  <Trans>Create a custom template to enable this setting.</Trans>
+                )}
+              </span>
+            }
+            isDisabled={templateCount === 0}
+            isSelected={onlyUseCustomTemplates}
+            onChange={changeOnlyUseCustomTemplates}
+          />
+        </ProfileGroup>
+
+        <ProfileGroup title={t`Personal`}>
+          <SwitchField
+            className="relative min-h-14 px-4 py-3"
+            aria-label={t`Always use default template`}
+            aria-describedby={personalDescription}
+            label={
+              <span className="text-base leading-tight">
                 <Trans>Always use default template</Trans>
               </span>
-              <span
-                id={ALWAYS_USE_DEFAULT_TEMPLATE_DESCRIPTION_ID}
-                className="text-sm text-neutral-600 dark:text-neutral-400"
-              >
+            }
+            description={
+              <span id={personalDescription}>
                 <Trans>Skip the template picker when you add an expense.</Trans>
               </span>
-            </label>
-            <Switch
-              id={ALWAYS_USE_DEFAULT_TEMPLATE_ID}
-              aria-label={t`Always use default template`}
-              aria-describedby={ALWAYS_USE_DEFAULT_TEMPLATE_DESCRIPTION_ID}
-              isSelected={participant.alwaysUseDefaultExpenseTemplate ?? false}
-              onChange={(isSelected) => {
-                setParticipantDetails(participant.id, {
-                  alwaysUseDefaultExpenseTemplate: isSelected,
-                });
-                trackEvent(
-                  isSelected
-                    ? "expense_template_shortcut_enabled"
-                    : "expense_template_shortcut_disabled",
-                );
-              }}
-            />
-          </div>
-        </PartySettingsSection>
-
-        <PartySettingsSection icon="lucide.users" title={<Trans>Party</Trans>}>
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col">
-              <AppSelect<DefaultTemplateOption>
-                className="py-2"
-                label={t`Default template`}
-                items={defaultOptions}
-                selectedKey={selectedDefaultId}
-                onSelectionChange={(key) => {
-                  const templateId = String(key);
-                  setDefaultExpenseTemplate(
-                    templateId === BLANK_TEMPLATE_ID ? undefined : templateId,
-                  );
-
-                  if (templateId !== selectedDefaultId)
-                    trackEvent("expense_template_default_changed");
-                }}
-              >
-                {(option) => (
-                  <SelectItem key={option.id} value={option} textValue={option.label}>
-                    <span className="mr-2 text-base">{option.symbol}</span>
-                    {option.label}
-                  </SelectItem>
-                )}
-              </AppSelect>
-
-              <div className="flex items-center justify-between gap-4 rounded-xl py-2">
-                <label
-                  htmlFor={ONLY_USE_CUSTOM_TEMPLATES_ID}
-                  aria-label={t`Only use custom templates`}
-                  className={cn(
-                    "flex min-w-0 flex-col select-none",
-                    templateCount > 0 ? "cursor-pointer" : "cursor-not-allowed opacity-70",
-                  )}
-                >
-                  <span className="text-sm font-medium">
-                    <Trans>Only use custom templates</Trans>
-                  </span>
-                  <span
-                    id={ONLY_USE_CUSTOM_TEMPLATES_DESCRIPTION_ID}
-                    className="text-sm text-neutral-600 dark:text-neutral-400"
-                  >
-                    {templateCount > 0 ? (
-                      <Trans>Hide the blank option when adding an expense.</Trans>
-                    ) : (
-                      <Trans>Create a custom template to enable this setting.</Trans>
-                    )}
-                  </span>
-                </label>
-                <Switch
-                  id={ONLY_USE_CUSTOM_TEMPLATES_ID}
-                  aria-label={t`Only use custom templates`}
-                  aria-describedby={ONLY_USE_CUSTOM_TEMPLATES_DESCRIPTION_ID}
-                  isDisabled={templateCount === 0}
-                  isSelected={onlyUseCustomTemplates}
-                  onChange={changeOnlyUseCustomTemplates}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="font-semibold">
-                    <Trans>Custom templates</Trans>
-                  </h3>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    <Trans>
-                      {templateCount} of {MAX_EXPENSE_TEMPLATES} custom templates
-                    </Trans>
-                  </p>
-                </div>
-
-                {canAddTemplate ? (
-                  <ButtonLink
-                    href={{
-                      to: "/party/$partyId/settings/expense-templates/$templateId",
-                      params: { partyId, templateId: "new" },
-                    }}
-                    color="neutral"
-                    size="sm"
-                    className="w-auto gap-1.5 px-3.5 font-medium"
-                  >
-                    <Icon icon="lucide.plus" className="size-3.5" />
-                    <Trans>Add</Trans>
-                  </ButtonLink>
-                ) : (
-                  <Button
-                    color="neutral"
-                    size="sm"
-                    className="w-auto gap-1.5 px-3.5 font-medium"
-                    onPress={announceTemplateLimit}
-                  >
-                    <Icon icon="lucide.plus" className="size-3.5" />
-                    <Trans>Add</Trans>
-                  </Button>
-                )}
-              </div>
-
-              {templates.length === 0 ? (
-                <div className="surface flex flex-col items-center gap-2 rounded-3xl px-6 py-8 text-center">
-                  <Icon
-                    icon="lucide.layout-template"
-                    className="size-8 text-neutral-400 dark:text-neutral-500"
-                  />
-                  <p className="font-medium">
-                    <Trans>No custom templates yet</Trans>
-                  </p>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    <Trans>Create one to prefill common expense details and splits.</Trans>
-                  </p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {templates.map((template) => (
-                    <CardLink
-                      key={template.id}
-                      href={{
-                        to: "/party/$partyId/settings/expense-templates/$templateId",
-                        params: { partyId, templateId: template.id },
-                      }}
-                      className="min-h-18 items-center gap-3 px-4 py-3"
-                    >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl dark:bg-neutral-800">
-                        {template.symbol}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-medium">{template.name}</span>
-                      {party.defaultExpenseTemplateId === template.id ? (
-                        <span className="rounded-full bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
-                          <Trans>Default</Trans>
-                        </span>
-                      ) : null}
-                      <Icon
-                        icon="lucide.chevron-right"
-                        className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
-                      />
-                    </CardLink>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </PartySettingsSection>
+            }
+            isSelected={participant.alwaysUseDefaultExpenseTemplate ?? false}
+            onChange={(isSelected) => {
+              setParticipantDetails(participant.id, {
+                alwaysUseDefaultExpenseTemplate: isSelected,
+              });
+              trackEvent(
+                isSelected
+                  ? "expense_template_shortcut_enabled"
+                  : "expense_template_shortcut_disabled",
+              );
+            }}
+          />
+        </ProfileGroup>
       </main>
 
       <OnlyUseCustomTemplatesSheet

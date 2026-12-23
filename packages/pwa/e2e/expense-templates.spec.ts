@@ -58,6 +58,34 @@ async function openExpenseTemplatePicker(page: Page, partyId: string) {
   return dialog;
 }
 
+test.describe("Compact template settings", () => {
+  test.use({ viewport: { width: 320, height: 480 }, hasTouch: true, locale: "es-ES" });
+
+  test("keeps Add within reach while scrolling Spanish preferences", async ({ harness, page }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+    const screen = activeScreen(page);
+    const heading = screen.getByRole("heading", { name: "Plantillas de gasto" });
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await screen.getByRole("switch").last().scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const add = screen.getByRole("link", { name: "Sumar" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await add.tap();
+    await expect(screen.getByRole("heading", { name: "Nueva plantilla" })).toBeVisible();
+  });
+});
+
 test.describe("Expense templates", () => {
   test("animates initial and settled sheet reopenings without backdrop flashes", async ({
     harness,
@@ -357,7 +385,9 @@ test.describe("Expense templates", () => {
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Personal", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Custom templates", level: 3 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Custom templates 0 / 4", level: 2 }),
+    ).toBeVisible();
     await expect(page.getByText("No custom templates yet")).toBeVisible();
     await expect(page.getByRole("button", { name: /Blank Default template/ })).toContainText("📄");
 
