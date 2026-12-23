@@ -36,13 +36,20 @@ function captureWindowScrollRestoration() {
 
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
+  const pathname = window.location.pathname;
+
+  function restore() {
+    // Closing changes only the query. A keyboard Save can leave the editor
+    // before the next frame, when the stack owns the destination's scroll.
+    if (window.location.pathname === pathname) window.scrollTo(scrollX, scrollY);
+  }
 
   return () => {
     window.requestAnimationFrame(() => {
-      window.scrollTo(scrollX, scrollY);
-      window.requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+      restore();
+      window.requestAnimationFrame(restore);
     });
-    window.setTimeout(() => window.scrollTo(scrollX, scrollY), 50);
+    window.setTimeout(restore, 50);
   };
 }
 
