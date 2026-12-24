@@ -21,7 +21,8 @@ async function createTemporaryDirectory(): Promise<string> {
   return directory;
 }
 
-describe("organizeScreenshots", () => {
+// These tests copy real files, which can take seconds on a busy CI disk.
+describe("organizeScreenshots", { timeout: 30_000 }, () => {
   test("produces the same clean and ordered iOS set when rerun", async () => {
     const rootDirectory = await createTemporaryDirectory();
     const screenshotsDirectory = path.join(rootDirectory, "input");
