@@ -2393,6 +2393,9 @@ msgstr "Dejar el grupo"
 msgid "Lebanese Pound"
 msgstr "Libra Libanesa"
 
+msgid "Legal"
+msgstr "Información legal"
+
 msgid "Lesotho Loti"
 msgstr "Loti de Lesoto"
 

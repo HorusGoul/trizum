@@ -1,4 +1,6 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
+import { useLocation } from "@trizum/router";
+import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
 import { RowButton } from "@trizum/ui/RowButton";
@@ -15,12 +17,16 @@ export function ProfileScreen({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const entry = useLocation({ select: (location) => location.state.__TSR_key });
+  const panel = useRef<HTMLDivElement>(null);
+  useScrollRestoration({ cacheKey: `profile-screen-${entry}`, scrollElementRef: panel });
+
   return (
     <div className="flex h-full flex-col">
       <FloatingHeader title={title} leading={<BackButton />}>
         {action}
       </FloatingHeader>
-      <div className="no-scrollbar flex-1 overflow-y-auto">
+      <div ref={panel} className="no-scrollbar flex-1 overflow-y-auto">
         <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
           {children}
         </div>

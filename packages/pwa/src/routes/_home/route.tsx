@@ -15,7 +15,7 @@ import { MenuTrigger, type Key } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { CardLink } from "@trizum/ui/CardLink";
@@ -28,6 +28,7 @@ import { NoActivePartiesCard } from "#src/routes/index/-components/NoActiveParti
 import { HomeBanner } from "#src/routes/index/-components/HomeBanner.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { getAuthSessionStatus } from "#src/lib/authSessionStatus.ts";
+import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
 import { useStackPresentation } from "@trizum/router/stack";
 
 interface HomeSearch {
@@ -74,16 +75,32 @@ function Home() {
 const homePanel =
   "rounded-none scroll-pt-[calc(var(--navigation-top)+1rem)] scroll-pb-[calc(var(--navigation-bottom)+1rem)] pb-[calc(var(--navigation-bottom)+1rem)]";
 
+// Opening a second screen from About evicts Home from the mounted stack.
+// Only restore Profile for the history entry the user actually left.
+let profileEntry: string | undefined;
+
 function HomeTabs() {
   const { t } = useLingui();
-  const [selectedTab, setSelectedTab] = useState<Key>("parties");
+  const entry = useLocation({ select: (location) => location.state.__TSR_key });
+
+  const [selectedTab, setSelectedTab] = useState<Key>(() =>
+    entry && entry === profileEntry ? "profile" : "parties",
+  );
+
+  const profilePanel = useRef<HTMLDivElement>(null);
+  useScrollRestoration({ cacheKey: `profile-tab-${entry}`, scrollElementRef: profilePanel });
+
+  function selectTab(tab: Key) {
+    profileEntry = tab === "profile" ? entry : undefined;
+    setSelectedTab(tab);
+  }
 
   return (
     <AnimatedTabs
       variant="floating"
       label={t`Home`}
       selectedTab={selectedTab}
-      onSelectedTabChange={setSelectedTab}
+      onSelectedTabChange={selectTab}
       tabs={[
         {
           id: "parties",
@@ -94,6 +111,7 @@ function HomeTabs() {
         },
         {
           id: "profile",
+          panelRef: profilePanel,
           label: t`Profile`,
           icon: "lucide.user-round",
           panelClassName: homePanel,
