@@ -145,6 +145,9 @@ export default defineConfig(({ mode }) => {
             "codegen",
           ],
           cache: {
+            // Local migrations touch D1 even when no migration is pending.
+            // Keep Wrangler config and migrations tracked, but ignore local data.
+            input: [{ auto: true }, "!.wrangler/state/**"],
             env: [
               "SENTRY_AUTH_TOKEN",
               "TRIZUM_LIVE_ADS",
@@ -187,7 +190,10 @@ export default defineConfig(({ mode }) => {
             "@trizum/router-dev#build",
             "@trizum/stack-motion#build",
           ],
-          cache: false,
+          cache: {
+            input: [{ auto: true }, "!src/generated/**", "../ui/src/**", "../ui/icons/**"],
+            output: ["src/generated/iconSprite.svg", "src/generated/iconSprite.gen.ts"],
+          },
         },
         deploy: {
           command: "vp exec wrangler deploy",
