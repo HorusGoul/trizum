@@ -33,7 +33,7 @@ export const reviewScreens = [
   { id: "support", title: "Support", group: "Home and app", scroll: true },
   { id: "privacy-policy", title: "Privacy policy", group: "Home and app", scroll: true },
   { id: "terms", title: "Terms", group: "Home and app", scroll: true },
-  { id: "migrate-tricount", title: "Migrate from Tricount", group: "Home and app" },
+  { id: "migrate-tricount", title: "Import from Tricount", group: "Home and app" },
   { id: "redeem", title: "Redeem code", group: "Home and app" },
   { id: "redeem-code", title: "Redeem code, filled", group: "Home and app" },
   { id: "reset-password", title: "Reset password", group: "Home and app" },

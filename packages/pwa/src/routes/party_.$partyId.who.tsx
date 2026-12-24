@@ -1,7 +1,8 @@
+import { useParticipantSearch } from "#src/hooks/useParticipantSearch.ts";
+import { ConfirmNamesake, NamesakeDetails } from "#src/components/ConfirmNamesake.tsx";
 import { showPartyEntryToast } from "#src/lib/partyEntryToast.ts";
-import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
+import { ParticipantRadio, ParticipantSearch } from "#src/components/ParticipantPicker.tsx";
 import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
-import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
@@ -25,14 +26,10 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { AppTextField } from "@trizum/ui/fields/TextField";
-import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import {
-  useMultipleSuspenseDocument,
-  useSuspenseDocument,
-} from "#src/lib/automerge/suspense-hooks.ts";
+import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
   abandonPendingJoin,
@@ -46,9 +43,9 @@ import {
 } from "#src/lib/joinParty.ts";
 import { createSubmissionState, submitThenNavigate } from "#src/lib/submitThenNavigate.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.ts";
-import type { Party, PartyExpenseChunkBalances, PartyParticipant } from "#src/models/party.ts";
-import { Suspense, useEffect, useId, useRef, type ReactNode, useState } from "react";
-import { Radio, RadioGroup } from "react-aria-components";
+import type { Party, PartyParticipant } from "#src/models/party.ts";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
 
 interface WhoSearchParams {
@@ -82,43 +79,6 @@ function getSuggestedName(username: string | undefined): string {
 
   // A legacy profile name too long for a participant would only be rejected.
   return validatePartyParticipantName(name) === null ? name : "";
-}
-
-function useParticipantSearch(participants: PartyParticipant[]) {
-  const [query, setQuery] = useState("");
-  const showSearch = participants.length > 6;
-  const term = showSearch ? normalizeParticipantName(query) : "";
-
-  const visible = term
-    ? participants.filter((person) => normalizeParticipantName(person.name).includes(term))
-    : participants;
-
-  return { query, setQuery, showSearch, visible };
-}
-
-function ParticipantSearch({
-  value,
-  onChange,
-  isDisabled,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  isDisabled?: boolean;
-}) {
-  const { t } = useLingui();
-  const label = t`Search participants`;
-
-  return (
-    <AppTextField
-      type="search"
-      aria-label={label}
-      placeholder={label}
-      value={value}
-      onChange={onChange}
-      isDisabled={isDisabled}
-      className="[&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
-    />
-  );
 }
 
 function Who() {
@@ -434,7 +394,6 @@ function Who() {
   const { query, setQuery, showSearch, visible } = useParticipantSearch(participants);
   const duplicateNumbers = getDuplicateParticipantNumbers(participants);
   const confirming = participants.find((participant) => participant.id === confirmingId);
-  const name = confirming?.name;
 
   if (!needsToJoin && !isAddSelfOpen) {
     return (
@@ -601,48 +560,21 @@ function Who() {
       </div>
 
       {confirming && (
-        <ModalSheet
-          isOpen
-          onOpenChange={(open) => {
-            if (!open) setConfirmingId(null);
+        <ConfirmNamesake
+          name={confirming.name}
+          details={
+            <NamesakeDetails
+              party={party}
+              participantId={confirming.id}
+              option={duplicateNumbers.get(confirming.id)}
+            />
+          }
+          onDismiss={() => setConfirmingId(null)}
+          onConfirm={() => {
+            setConfirmingId(null);
+            void selectExistingParticipant(confirming.id, confirming.name);
           }}
-        >
-          <ModalSheetHeader>
-            <ModalSheetSection className="flex flex-col gap-1">
-              <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
-                <Trans>Join as {name}?</Trans>
-              </ModalSheetTitle>
-              <NamesakeDetails
-                party={party}
-                participantId={confirming.id}
-                option={duplicateNumbers.get(confirming.id)}
-              />
-              <ModalSheetDescription>
-                <Trans>
-                  More than one person has this name. Joining adds your profile and payment details
-                  to this entry. If you're unsure, check with the person who invited you.
-                </Trans>
-              </ModalSheetDescription>
-            </ModalSheetSection>
-          </ModalSheetHeader>
-          <ModalSheetContent>
-            <ModalSheetSection className="flex flex-col gap-3 pt-3">
-              <Button
-                color="accent"
-                size="lg"
-                onPress={() => {
-                  setConfirmingId(null);
-                  void selectExistingParticipant(confirming.id, confirming.name);
-                }}
-              >
-                <Trans>This is me</Trans>
-              </Button>
-              <Button color="neutral" size="lg" onPress={() => setConfirmingId(null)}>
-                <Trans>Cancel</Trans>
-              </Button>
-            </ModalSheetSection>
-          </ModalSheetContent>
-        </ModalSheet>
+        />
       )}
 
       <ModalSheet
@@ -708,113 +640,6 @@ function Who() {
         </ModalSheetContent>
       </ModalSheet>
     </div>
-  );
-}
-
-function NamesakeDetails({
-  party,
-  participantId,
-  option,
-}: {
-  party: Party;
-  participantId: string;
-  option?: number;
-}) {
-  if (option === undefined) return null;
-
-  return (
-    <span className="block text-sm text-neutral-600 dark:text-neutral-400">
-      <Trans>Option {option}</Trans>
-      <Suspense fallback={null}>
-        <NamesakeBalance party={party} participantId={participantId} />
-      </Suspense>
-    </span>
-  );
-}
-
-function NamesakeBalance({ party, participantId }: { party: Party; participantId: string }) {
-  // A missing chunk would show a misleading partial balance. Keep the numbered option usable.
-  const chunks = useMultipleSuspenseDocument<PartyExpenseChunkBalances>(
-    party.chunkRefs.map((ref) => ref.balancesId),
-  );
-
-  let balance = 0;
-
-  for (const { doc } of chunks) {
-    if (!doc?.balances) return null;
-    const entry = doc.balances[participantId];
-
-    if (!entry) continue;
-
-    if (!Number.isSafeInteger(entry.stats?.balance)) return null;
-    balance += entry.stats.balance;
-  }
-
-  const amount = formatCurrencyAmount(Math.abs(balance), party.currency, "$0.00");
-
-  return (
-    <>
-      {" · "}
-      {balance < 0 ? (
-        <Trans>Owes {amount}</Trans>
-      ) : balance > 0 ? (
-        <Trans>Is owed {amount}</Trans>
-      ) : (
-        <Trans>Settled up</Trans>
-      )}
-    </>
-  );
-}
-
-function ParticipantRadio({
-  value,
-  name,
-  description,
-  children,
-}: {
-  value: string;
-  name: string;
-  description?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <Radio
-      value={value}
-      className={({ isFocusVisible, isPressed, isDisabled }) =>
-        cn(
-          "group relative flex min-h-14 cursor-pointer items-center px-4 py-3.5 outline-hidden transition-colors",
-          isPressed && "bg-neutral-950/5 dark:bg-white/10",
-          isFocusVisible && "ring-2 ring-accent-500 ring-inset dark:ring-accent-400",
-          isDisabled && "cursor-not-allowed opacity-60",
-        )
-      }
-    >
-      {({ isSelected, isPressed }) => (
-        <div
-          className={cn(
-            "flex w-full items-center justify-between gap-3 transition-transform duration-160 ease-out-strong",
-            isPressed && "motion-safe:scale-[0.98]",
-          )}
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-medium wrap-anywhere text-neutral-950 dark:text-neutral-50">
-              {name}
-            </span>
-            {description}
-          </span>
-          {children}
-          <Icon
-            icon={isSelected ? "lucide.circle-check" : "lucide.circle"}
-            className={cn(
-              "size-6 shrink-0 transition-colors",
-              isSelected
-                ? "text-accent-500 dark:text-accent-400"
-                : "text-neutral-300 dark:text-neutral-600",
-            )}
-          />
-        </div>
-      )}
-    </Radio>
   );
 }
 

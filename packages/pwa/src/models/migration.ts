@@ -14,6 +14,8 @@ export type { MigrationData } from "./migrationData";
 
 const logger = getLogger("models", "migration");
 
+export class AttachmentImportError extends Error {}
+
 interface CreatePartyFromMigrationDataParams {
   repo: Repo;
   data: MigrationData;
@@ -62,9 +64,20 @@ export async function createPartyFromMigrationData({
   // Import photos
   const photoMap = new Map<string, MediaFile["id"]>();
 
-  if (importAttachments) {
+  const photoCount = importAttachments ? data.photos.length : 0;
+  const totalItems = photoCount + data.expenses.length;
+
+  if (photoCount > 0) {
     try {
       let importedPhotoCount = 0;
+
+      const reportPhotos = () =>
+        onProgress?.({
+          name: t`Importing attachments (${importedPhotoCount} of ${photoCount})`,
+          progress: importedPhotoCount / totalItems,
+        });
+
+      reportPhotos();
 
       await Promise.all(
         data.photos.map(async (photo) => {
@@ -94,15 +107,12 @@ export async function createPartyFromMigrationData({
           photoMap.set(photo.id, mediaFileId);
           importedPhotoCount += 1;
 
-          onProgress?.({
-            name: `Importing attachments (${importedPhotoCount} of ${data.photos.length})`,
-            progress: importedPhotoCount / data.photos.length,
-          });
+          reportPhotos();
         }),
       );
     } catch (error) {
       logger.error("Failed to import photos during migration", { error });
-      throw new Error(
+      throw new AttachmentImportError(
         `Error importing photos: ${error instanceof Error ? error.message : "Unknown error"}`,
       );
     }
@@ -160,9 +170,12 @@ export async function createPartyFromMigrationData({
         );
       });
 
+    const expenseName = expense.name;
+    const importedCount = index + 1;
+    const expenseCount = data.expenses.length;
     onProgress?.({
-      name: `Imported ${expense.name} (${index + 1} of ${data.expenses.length})`,
-      progress: (index + 1) / data.expenses.length,
+      name: t`Imported ${expenseName} (${importedCount} of ${expenseCount})`,
+      progress: (photoCount + importedCount) / totalItems,
     });
 
     await importExpenseAtIndex(index + 1);
