@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { MAX_RECEIPT_REQUEST_BYTES } from "../../src/lib/api/receiptContract";
 import { createReceiptImageTestHarness } from "../premium/receiptImageTestHarness";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { createPartyBoostTestHarness } from "../premium/partyBoostTestHarness";
 import type { ReceiptAnalysisAI } from "../premium/receiptSuggestions";
 
@@ -22,17 +22,20 @@ describe("receipt analysis authorization and contract", () => {
   const run = vi.fn<ReceiptAnalysisAI["run"]>();
   const limit = vi.fn<RateLimit["limit"]>();
   let images: ReturnType<typeof createReceiptImageTestHarness>;
-  beforeEach(async () => {
+  beforeAll(async () => {
     harness = await createPartyBoostTestHarness();
+  }, 30_000);
+  afterAll(async () => {
+    await harness?.dispose();
+  });
+  beforeEach(async () => {
+    await harness.resetPartyState();
     run.mockReset().mockResolvedValue(completion(JSON.stringify(receipt)));
     limit.mockReset().mockResolvedValue({ success: true });
     images = createReceiptImageTestHarness();
     harness.env.IMAGES = images.images;
     harness.env.AI = { run };
     harness.env.RECEIPT_RATE_LIMITER = { limit };
-  }, 30_000);
-  afterEach(async () => {
-    await harness.dispose();
   });
 
   function gemmaInput() {

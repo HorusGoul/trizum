@@ -7,7 +7,7 @@ export default defineConfig({
     tasks: {
       build: { command: "vp build", cache: false },
       check: { command: "vp check .", dependsOn: ["@trizum/logging#build"] },
-      test: { command: "vp test .", cache: false },
+      test: { command: "vp test ." },
     },
   },
   test: { include: ["src/**/*.test.ts"], name: "receipt-benchmark" },
