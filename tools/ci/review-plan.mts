@@ -49,6 +49,14 @@ const risks: Risk[] = [
     ],
   },
   {
+    area: "IndexedDB persistence",
+    matches:
+      /^packages\/(storage\/|pwa\/(src\/lib\/storage\.|e2e\/(party-details-persistence|repayment-edit)\.spec\.ts$))/,
+    compare:
+      "Hold a save acknowledgment and a party read. Check that the form stays locked and that a missing expense redirects only after loading.",
+    suites: ["e2e/party-details-persistence.spec.ts", "e2e/repayment-edit.spec.ts"],
+  },
+  {
     area: "Balance synchronization",
     matches:
       /^packages\/pwa\/src\/(lib\/(appWorker\/|automerge|expenseChunk|expenses\.|recalculatePartyBalances\.)|hooks\/useParty\.|models\/(party|expense))/,
