@@ -58,6 +58,73 @@ async function openExpenseTemplatePicker(page: Page, partyId: string) {
   return dialog;
 }
 
+test.describe("Compact template settings", () => {
+  test.use({ viewport: { width: 320, height: 480 }, hasTouch: true, locale: "es-ES" });
+
+  test("keeps the template icon aligned and discards a scrolled draft on Back", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+    const screen = activeScreen(page);
+    const add = screen.getByRole("link", { name: "Sumar" });
+    await add.tap();
+
+    const name = screen.getByRole("textbox", { name: "Nombre", exact: true });
+    const icon = screen.getByRole("button", { name: "Icono de la plantilla" });
+
+    await expect(name).toHaveValue("Plantilla 1");
+    await expect(icon).toBeVisible();
+    const [nameBox, iconBox] = await Promise.all([name.boundingBox(), icon.boundingBox()]);
+    expect(Math.abs(nameBox!.y - iconBox!.y)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await name.fill("Desayuno");
+    await screen.getByText("Incluir siempre a todos", { exact: true }).tap();
+    await expect(screen.getByRole("switch", { name: "Incluir siempre a todos" })).toBeChecked();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const back = screen.getByRole("button", { name: "Volver" });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await expect(screen.getByRole("button", { name: "Guardar" })).toBeInViewport({ ratio: 1 });
+    await back.tap();
+    await add.tap();
+    await expect(name).toHaveValue("Plantilla 1");
+    await expect(screen.getByRole("switch", { name: "Incluir siempre a todos" })).not.toBeChecked();
+  });
+
+  test("keeps Add within reach while scrolling Spanish preferences", async ({ harness, page }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+    const screen = activeScreen(page);
+    const heading = screen.getByRole("heading", { name: "Plantillas de gasto" });
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await screen.getByRole("switch").last().scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const add = screen.getByRole("link", { name: "Sumar" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await add.tap();
+    await expect(screen.getByRole("heading", { name: "Nueva plantilla" })).toBeVisible();
+  });
+});
+
 test.describe("Expense templates", () => {
   test("animates initial and settled sheet reopenings without backdrop flashes", async ({
     harness,
@@ -344,10 +411,9 @@ test.describe("Expense templates", () => {
     });
 
     await harness.navigate(`/party/${seededParty.partyId}/settings`);
-    await expect(page.getByRole("heading", { name: "Expenses", level: 2 })).toBeVisible();
 
     const expenseTemplatesLink = page.getByRole("link", {
-      name: /Expense templates Configure reusable defaults for new expenses/,
+      name: /^Expense templates$/,
     });
 
     await expect(
@@ -358,12 +424,14 @@ test.describe("Expense templates", () => {
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Personal", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Custom templates", level: 3 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Custom templates 0 / 4", level: 2 }),
+    ).toBeVisible();
     await expect(page.getByText("No custom templates yet")).toBeVisible();
     await expect(page.getByRole("button", { name: /Blank Default template/ })).toContainText("📄");
 
     await page.getByRole("link", { name: "Add" }).click();
-    await expect(page.getByRole("heading", { name: "Template", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Participants", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Expense defaults", level: 2 })).toBeVisible();
     await expect(page.getByLabel("Template icon")).toHaveText("🧾");
 
@@ -413,6 +481,32 @@ test.describe("Expense templates", () => {
 
     await expect(page.getByText("Expense template saved").last()).toBeVisible();
     await expect(page.getByRole("link", { name: /Team dinner/ })).toBeVisible();
+  });
+
+  test("keeps the edited template after cancelling deletion and removes it on confirmation", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await createExpenseTemplate(harness, page, partyId, { name: "Shared dinner" });
+    await expect(page.getByText("Expense template created")).toBeHidden();
+    const screen = activeScreen(page);
+    await screen.getByRole("link", { name: "Shared dinner" }).click();
+    const name = screen.getByRole("textbox", { name: "Name", exact: true });
+    await name.fill("Team dinner");
+    const remove = screen.getByRole("button", { name: "Delete template" });
+    const dialog = page.getByRole("dialog", { name: "Delete expense template?" });
+    await remove.click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(name).toHaveValue("Team dinner");
+    await remove.click();
+    await dialog.getByRole("button", { name: "Delete template" }).click();
+    await expect(screen.getByText("No custom templates yet")).toBeVisible();
   });
 
   test("keeps explicit participants distinct from always including everyone", async ({

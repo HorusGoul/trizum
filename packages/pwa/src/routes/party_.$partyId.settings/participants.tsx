@@ -1,3 +1,4 @@
+import { trackUntouchedValues } from "./-components/trackUntouchedValues.ts";
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -20,7 +21,6 @@ import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import {
   getParticipantChanges,
   toPartyParticipantRecord,
-  trackUntouchedParticipants,
 } from "./-components/toPartyParticipantRecord.js";
 import type { PartyParticipantsFormValues } from "./-components/types.js";
 
@@ -97,7 +97,7 @@ function PartyParticipantSettings() {
   // user, is a change.
   useEffect(
     () =>
-      trackUntouchedParticipants(form, (participants) => {
+      trackUntouchedValues(form, ({ participants }) => {
         baselineRef.current = participants;
       }),
     [form],
@@ -148,7 +148,7 @@ function PartyParticipantSettings() {
           event.preventDefault();
           submitParticipants();
         }}
-        className="container mt-4 flex flex-col px-4"
+        className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col pt-1"
       >
         {saveError && (
           <p

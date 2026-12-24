@@ -43,16 +43,16 @@ export function PartyBoostCard({
 
   return (
     <>
-      <div className="surface flex flex-col gap-4 rounded-3xl p-5">
+      <div className="surface flex flex-col gap-4 rounded-3xl p-4">
         <div className="flex items-start gap-3">
           <span className="text-accent-500 dark:text-accent-400 flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
             <Icon icon="lucide.sparkles" width={21} height={21} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h3 className="font-semibold">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">
                 <Trans>Party Boost</Trans>
-              </h3>
+              </h2>
               {status?.party.isBoosted ? (
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
                   <Trans>Active</Trans>

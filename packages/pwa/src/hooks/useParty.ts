@@ -225,15 +225,32 @@ export function createPartyHelperFactory(
       void recalculateBalances();
     }
 
-    async function updateDetails(values: Pick<Party, "name" | "symbol" | "description">) {
-      const changes = partyChanges(handle.doc(), values);
-      handle.change((doc) => {
-        doc.name = values.name;
+    async function updateDetails(
+      values: Pick<Party, "name" | "symbol" | "description">,
+      baseline?: Pick<Party, "name" | "symbol" | "description">,
+      onApplied?: () => void,
+    ) {
+      const current = handle.doc();
 
-        if (values.symbol === undefined) delete doc.symbol;
-        else doc.symbol = values.symbol;
-        doc.description = values.description;
+      const changes = partyChanges(current, {
+        name: baseline?.name === values.name ? current.name : values.name,
+        symbol: baseline && baseline.symbol === values.symbol ? current.symbol : values.symbol,
+        description:
+          baseline?.description === values.description ? current.description : values.description,
       });
+
+      handle.change((doc) => {
+        if (changes.name) doc.name = values.name;
+
+        if (changes.symbol) {
+          if (values.symbol === undefined) delete doc.symbol;
+          else doc.symbol = values.symbol;
+        }
+
+        if (changes.description) doc.description = values.description;
+      });
+
+      onApplied?.();
 
       if (Object.keys(changes).length) await record({ type: "party.updated", changes });
       await repo.flush([handle.documentId]);

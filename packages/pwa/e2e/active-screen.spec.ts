@@ -150,9 +150,7 @@ test.describe("Active-screen test framework", () => {
     await menu.getByRole("menuitem", { name: "Settings" }).click();
     await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
 
-    await screen
-      .getByRole("link", { name: /Weekend trip Party title, description and icon/ })
-      .click();
+    await screen.getByRole("link", { name: /Weekend trip Party details/ }).click();
     await waitForNavigationComplete(page, detailsPath, { heading: "Party details" });
 
     await screen.getByLabel("Name", { exact: true }).fill("Alpine retreat");

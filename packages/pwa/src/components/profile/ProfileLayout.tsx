@@ -29,7 +29,7 @@ export function ProfileScreen({
   );
 }
 
-export function ProfileGroup({ title, children }: { title?: string; children: ReactNode }) {
+export function ProfileGroup({ title, children }: { title?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
       {title && (

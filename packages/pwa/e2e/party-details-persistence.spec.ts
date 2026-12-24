@@ -180,15 +180,18 @@ test("a failed details save keeps the draft available for retry", async ({
     });
   }
 
+  await screen.getByLabel("Name", { exact: true }).fill("Weekend trip");
+  await screen.getByLabel("Description", { exact: true }).fill("Updated on retry");
   await screen.getByRole("button", { name: "Save", exact: true }).click();
   await expectSaveAndNavigationComplete(page, {
     expectedPath: settings,
     toastText: "Party details saved!",
     heading: "Party Settings",
   });
-  await expect(screen.getByRole("link", { name: /Retry this save/ })).toBeVisible();
+  await expect(screen.getByRole("link", { name: /Weekend trip/ })).toBeVisible();
   await harness.goto(details);
-  await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Retry this save");
+  await expect(screen.getByLabel("Name", { exact: true })).toHaveValue("Weekend trip");
+  await expect(screen.getByLabel("Description", { exact: true })).toHaveValue("Updated on retry");
 });
 
 test("details cannot change while their save acknowledgment is pending", async ({

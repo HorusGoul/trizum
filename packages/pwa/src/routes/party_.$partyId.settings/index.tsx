@@ -1,12 +1,10 @@
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
+import { CardLink } from "@trizum/ui/CardLink";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
+import { Chevron, ProfileGroup, ProfileRow } from "#src/components/profile/ProfileLayout.tsx";
 import { useParty } from "#src/hooks/useParty.js";
 import { DEFAULT_PARTY_SYMBOL } from "#src/models/party.js";
-import { Icon } from "@trizum/ui/Icon";
-import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
-import { PartySettingsLink } from "./-components/PartySettingsLink.js";
-import { PartySettingsSection } from "./-components/PartySettingsSection.js";
 import { PartyBoostCard } from "./-components/PartyBoostCard.js";
 
 export const Route = createFileRoute("/party_/$partyId/settings/")({
@@ -17,56 +15,50 @@ function PartySettings() {
   const { partyId } = Route.useParams();
   const { party } = useParty(partyId);
 
+  const activeCount = Object.values(party.participants).filter(
+    (person) => !person.isArchived,
+  ).length;
+
   return (
     <div className="flex min-h-full flex-col">
       <ScreenHeader title={t`Party Settings`} />
+      <main className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
+        <CardLink
+          href={{ to: "/party/$partyId/settings/details", params: { partyId } }}
+          className="items-center gap-3 px-4 py-5"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none grid size-14 shrink-0 place-items-center rounded-full bg-neutral-100 text-3xl dark:bg-neutral-800"
+          >
+            {party.symbol || DEFAULT_PARTY_SYMBOL}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="line-clamp-2 text-xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">
+              {party.name}
+            </span>
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">
+              {t`Party details`} · {party.currency}
+            </span>
+          </span>
+          <Chevron />
+        </CardLink>
 
-      <main className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4">
-        <PartySettingsSection icon="lucide.badge-info" title={<Trans>Party</Trans>}>
-          <PartySettingsLink
-            to="/party/$partyId/settings/details"
-            partyId={partyId}
-            badge={
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
-                {party.symbol || DEFAULT_PARTY_SYMBOL}
-              </span>
-            }
-            title={party.name}
-            description={<Trans>Party title, description and icon</Trans>}
+        <ProfileGroup>
+          <ProfileRow
+            icon="lucide.users"
+            title={t`Participants`}
+            value={activeCount}
+            href={{ to: "/party/$partyId/settings/participants", params: { partyId } }}
           />
-        </PartySettingsSection>
-
-        <PartySettingsSection icon="lucide.users" title={<Trans>People</Trans>}>
-          <PartySettingsLink
-            to="/party/$partyId/settings/participants"
-            partyId={partyId}
-            badge={
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
-                <Icon icon="lucide.user-cog" width={22} height={22} />
-              </span>
-            }
-            title={<Trans>Participants</Trans>}
-            description={<Trans>Add, edit, and archive participants</Trans>}
+          <ProfileRow
+            icon="lucide.layout-template"
+            title={t`Expense templates`}
+            href={{ to: "/party/$partyId/settings/expense-templates", params: { partyId } }}
           />
-        </PartySettingsSection>
+        </ProfileGroup>
 
-        <PartySettingsSection icon="lucide.receipt-text" title={<Trans>Expenses</Trans>}>
-          <PartySettingsLink
-            to="/party/$partyId/settings/expense-templates"
-            partyId={partyId}
-            badge={
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
-                <Icon icon="lucide.layout-template" width={22} height={22} />
-              </span>
-            }
-            title={<Trans>Expense templates</Trans>}
-            description={<Trans>Configure reusable defaults for new expenses</Trans>}
-          />
-        </PartySettingsSection>
-
-        <PartySettingsSection icon="lucide.sparkles" title={<Trans>Premium</Trans>}>
-          <PartyBoostCard partyDocumentId={partyId} boost={party.boost} />
-        </PartySettingsSection>
+        <PartyBoostCard partyDocumentId={partyId} boost={party.boost} />
       </main>
     </div>
   );

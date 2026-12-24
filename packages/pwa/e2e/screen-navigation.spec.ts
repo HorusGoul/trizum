@@ -79,7 +79,7 @@ test.describe("Compact navigation", () => {
     const screen = activeScreen(page);
     const balances = screen.getByRole("tabpanel", { name: "Balances" });
     const back = screen.getByRole("button", { name: "Go Back" });
-    const details = screen.getByRole("link", { name: /Party title, description and icon/ });
+    const details = screen.getByRole("link", { name: /Party details/ });
     const field = screen.getByLabel("Name", { exact: true });
     const save = screen.getByRole("button", { name: "Save", exact: true });
 
@@ -126,6 +126,69 @@ test.describe("Compact navigation", () => {
 
   test.describe("Spanish", () => {
     test.use({ locale: "es-ES", colorScheme: "dark" });
+
+    test("long participant lists keep Back reachable and discard unsaved pasted names", async ({
+      harness,
+      page,
+    }) => {
+      const fixture = createPartyFixture();
+      const names = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Persona ${i}` }));
+
+      const { partyId } = await harness.seedJoinedParty({
+        fixture: {
+          ...fixture,
+          party: {
+            ...fixture.party,
+            name: "Vacaciones en la costa con toda la familia",
+            participants: {
+              ...fixture.party.participants,
+              ...Object.fromEntries(names.map((person) => [person.id, person])),
+            },
+          },
+        },
+        memberParticipantId: defaultParticipants.blair.id,
+      });
+
+      const settings = `/party/${partyId}/settings`;
+      const screen = activeScreen(page);
+      const back = screen.getByRole("button", { name: "Volver" });
+      await harness.goto(settings);
+      await page.evaluate(() => {
+        document.documentElement.style.setProperty("--safe-area-inset-top", "32px");
+        document.documentElement.style.setProperty("--safe-area-inset-bottom", "24px");
+      });
+      const people = screen.getByRole("link", { name: "Participantes 43" });
+      await expect(people).toBeInViewport();
+      await expect(screen.getByRole("link", { name: "Plantillas de gasto" })).toBeVisible();
+      await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Configuración del Grupo");
+      await people.tap();
+      const add = screen.getByRole("textbox", { name: "Añadir a alguien" });
+      await expect(add).toBeInViewport();
+      await add.evaluate((input) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", "Ana\nLucía");
+        input.dispatchEvent(
+          new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }),
+        );
+      });
+      await expect(screen.getByRole("textbox").nth(1)).toHaveValue("Lucía");
+      const save = screen.getByRole("button", { name: "Guardar", exact: true });
+      await expect(save).toBeVisible();
+      await screen
+        .getByText("P", { exact: true })
+        .last()
+        .evaluate((node) => node.scrollIntoView({ block: "start" }));
+      await expect(back).toBeInViewport({ ratio: 1 });
+      await expect(save).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      );
+      await back.tap();
+      await expect(people).toBeVisible();
+      await people.tap();
+      await expect(add).toBeEmpty();
+      await expect(save).toHaveCount(0);
+    });
 
     test("a direct license error keeps its title and keyboard Back to About", async ({
       harness,
@@ -174,6 +237,8 @@ test("keyboard Save in the template calculator returns to the list exactly once"
   await clickAndWaitForNavigation(add, `${list}/new`, { heading: "New template" });
   await screen.getByLabel("Name", { exact: true }).fill("Breakfast");
   await screen.getByLabel("Amount", { exact: true }).click();
+  // A pointer over the returned list’s toast pauses its dismissal in WebKit.
+  await page.mouse.move(0, 0);
   await expect(activeOverlay(page, "application", "Calculator")).toBeVisible();
   await page.keyboard.type("24");
   await save.focus();
@@ -214,4 +279,39 @@ test("incomplete payment links and a missing template keep their direct-entry pa
   await harness.goto(`${templates}/deleted`);
   await expect(screen.getByRole("heading", { name: "Template not found" })).toBeVisible();
   await clickAndWaitForNavigation(back, templates, { heading: "Expense templates" });
+});
+
+test("direct party settings routes preserve the draft under the symbol picker and fall back to their parents", async ({
+  harness,
+  page,
+}) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  const settings = `/party/${partyId}/settings`;
+  const screen = activeScreen(page);
+  const back = screen.getByRole("button", { name: "Go Back" });
+  await harness.goto(`${settings}/details`);
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
+  const name = screen.getByLabel("Name", { exact: true });
+  await name.fill("Unfinished trip");
+  await screen.getByRole("button", { name: "Symbol", exact: true }).press("Enter");
+  const emojis = page.getByRole("list", { name: "Emoji list" });
+  await expect(emojis).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(emojis).toBeHidden();
+  await expect(name).toHaveValue("Unfinished trip");
+  await back.press("Enter");
+  await waitForNavigationComplete(page, settings, { heading: "Party Settings" });
+  await expect(screen.getByRole("link", { name: /Weekend trip/ })).toBeVisible();
+  await harness.goto(`${settings}/participants`);
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
+  await expect(screen.getByRole("textbox", { name: "Add a friend" })).toBeInViewport();
+  await back.press("Enter");
+  await waitForNavigationComplete(page, settings, { heading: "Party Settings" });
+  await back.press("Enter");
+  await expect(screen.getByRole("link", { name: /Weekend trip/ })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/party/${partyId}(?:[?].*)?$`));
 });
