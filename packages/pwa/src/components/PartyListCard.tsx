@@ -1,13 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
-import { Suspense, useId, type ComponentProps, type ReactNode } from "react";
-import type { Party, PartyExpenseChunkBalances, PartyParticipant } from "#src/models/party.js";
+import { useId, type ComponentProps, type ReactNode } from "react";
+import type { Party, PartyParticipant } from "#src/models/party.js";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
-import {
-  useMultipleSuspenseDocument,
-  useSuspenseDocument,
-} from "#src/lib/automerge/suspense-hooks.js";
+import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
+import { usePartyListBalance } from "#src/hooks/usePartyListBalance.ts";
 import { RowLink } from "@trizum/ui/RowLink";
 import type { Icon } from "@trizum/ui/Icon";
 import { ItemActions } from "@trizum/ui/ItemActions";
@@ -55,7 +53,7 @@ export function PartyListCard({
   const participantPreview = getParticipantPreview(party, currentParticipantId);
   const hasDescription = description.length > 0;
   const participant = currentParticipantId ? party.participants[currentParticipantId] : undefined;
-  const showBalance = participant && !participant.isArchived && party.chunkRefs.length > 0;
+  const showBalance = participant && party.chunkRefs.length > 0;
   const hasSupportingCopy = hasDescription || participantPreview !== null || showBalance;
 
   return (
@@ -108,9 +106,7 @@ export function PartyListCard({
                 ) : null}
                 {hasDescription ? <p className="truncate">{description}</p> : null}
                 {showBalance ? (
-                  <Suspense fallback={null}>
-                    <PersonalBalance party={party} participantId={participant.id} />
-                  </Suspense>
+                  <PersonalBalance party={party} participantId={participant.id} />
                 ) : null}
               </div>
             ) : null}
@@ -183,26 +179,9 @@ function PersonalBalance({
   party: Party;
   participantId: PartyParticipant["id"];
 }) {
-  const chunks = useMultipleSuspenseDocument<PartyExpenseChunkBalances>(
-    party.chunkRefs.map(({ balancesId }) => balancesId),
-  );
+  const balance = usePartyListBalance(party, participantId);
 
-  let balance = 0;
-
-  for (const { doc } of chunks) {
-    // Older summaries can predate the participant. A missing summary makes the total unknown.
-    if (doc?.partyId !== party.id || !doc.balances) return null;
-
-    const entry = doc.balances[participantId];
-
-    if (!entry) continue;
-
-    if (!Number.isSafeInteger(entry.stats?.balance)) return null;
-
-    balance += entry.stats.balance;
-  }
-
-  if (!balance || !Number.isSafeInteger(balance)) return null;
+  if (!balance) return null;
 
   return (
     <span className="mt-1 block font-semibold wrap-anywhere tabular-nums">
