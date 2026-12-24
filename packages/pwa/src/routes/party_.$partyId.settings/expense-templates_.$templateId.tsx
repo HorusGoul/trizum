@@ -17,7 +17,7 @@ import { CurrencySelect } from "#src/components/CurrencySelect.tsx";
 import { CurrencyContext } from "#src/components/CurrencyContext.tsx";
 import { useExchangeRates } from "#src/hooks/useExchangeRates.ts";
 import { getExchangeRate } from "#src/lib/exchangeRateTables.ts";
-import { EmojiPicker } from "#src/components/EmojiPicker.tsx";
+import { AppEmojiField } from "#src/components/AppEmojiField.tsx";
 import { ExpenseParticipantsSection } from "#src/components/ExpenseEditor.tsx";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { useParty } from "#src/hooks/useParty.ts";
@@ -28,14 +28,14 @@ import {
   MAX_EXPENSE_TEMPLATES,
   type ExpenseTemplateEditorValues,
 } from "#src/models/expenseTemplate.ts";
-import { Button } from "@trizum/ui/Button";
+import { RowButton } from "@trizum/ui/RowButton";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
-import { Switch } from "@trizum/ui/Switch";
+import { SwitchField } from "@trizum/ui/SwitchField";
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import { ArchivedParticipantsAlert } from "./-components/ArchivedParticipantsAlert.tsx";
 import { DeleteExpenseTemplateSheet } from "./-components/DeleteExpenseTemplateSheet.tsx";
 import { ExpenseTemplateEditorHeader } from "./-components/ExpenseTemplateEditorHeader.tsx";
-import { PartySettingsSection } from "./-components/PartySettingsSection.tsx";
+import { ProfileGroup } from "#src/components/profile/ProfileLayout.tsx";
 
 export const Route = createFileRoute("/party_/$partyId/settings/expense-templates_/$templateId")({
   parent: ({ params }) => parentAt("/party/$partyId/settings/expense-templates", params),
@@ -58,8 +58,6 @@ interface PayerOption {
   label: string;
 }
 
-const ALWAYS_INCLUDE_EVERYONE_ID = "always-include-everyone";
-const ALWAYS_INCLUDE_EVERYONE_DESCRIPTION_ID = `${ALWAYS_INCLUDE_EVERYONE_ID}-description`;
 const DEFAULT_TEMPLATE_NAME = msg`Template {number}`;
 
 function getNextTemplateName({
@@ -131,6 +129,7 @@ function ExpenseTemplateEditor() {
   const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
   const formId = useId();
+  const includeDescriptionId = useId();
 
   const activeParticipants = Object.values(party.participants)
     .filter((participant) => !participant.isArchived)
@@ -300,52 +299,46 @@ function ExpenseTemplateEditor() {
           if (invalidCalculatorId || form.state.isSubmitting) return;
           submit();
         }}
-        className="pb-safe-offset-6 container mt-4 flex flex-col gap-6 px-4"
+        className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1"
       >
-        <PartySettingsSection icon="lucide.layout-template" title={<Trans>Template</Trans>}>
-          <div className="flex items-start gap-3 py-2">
-            <form.Field
-              name="name"
-              validators={{
-                onChange: ({ value }) => validateTemplateName(value),
-              }}
-            >
-              {(field) => (
-                <AppTextField
-                  label={t`Name`}
-                  name={field.name}
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                  minLength={1}
-                  maxLength={40}
-                  isInvalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
-                  errorMessage={field.state.meta.errors.join(", ")}
-                  className="min-w-0 flex-1"
-                />
-              )}
-            </form.Field>
+        <div className="flex items-start gap-2">
+          <form.Field
+            name="name"
+            validators={{
+              onChange: ({ value }) => validateTemplateName(value),
+            }}
+          >
+            {(field) => (
+              <AppTextField
+                label={t`Name`}
+                name={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                minLength={1}
+                maxLength={40}
+                isInvalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
+                errorMessage={field.state.meta.errors.join(", ")}
+                className="min-w-0 flex-1"
+              />
+            )}
+          </form.Field>
 
-            <form.Field name="symbol">
-              {(field) => (
-                <div className="flex shrink-0 flex-col gap-2">
-                  <span aria-hidden="true" className="invisible text-sm leading-none font-medium">
-                    <Trans>Icon</Trans>
-                  </span>
-                  <EmojiPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                    aria-label={t`Template icon`}
-                  />
-                </div>
-              )}
-            </form.Field>
-          </div>
-        </PartySettingsSection>
+          <form.Field name="symbol">
+            {(field) => (
+              <AppEmojiField
+                label={t`Template icon`}
+                visuallyHideLabel
+                value={field.state.value}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+        </div>
 
-        <PartySettingsSection icon="lucide.receipt-text" title={<Trans>Expense defaults</Trans>}>
-          <CurrencyContext value={currency}>
-            <div className="flex flex-col gap-4 py-2">
+        <CurrencyContext value={currency}>
+          <ProfileGroup title={t`Expense defaults`}>
+            <div className="flex flex-col gap-4 p-4">
               <form.Field
                 name="expenseName"
                 validators={{
@@ -368,7 +361,7 @@ function ExpenseTemplateEditor() {
                 )}
               </form.Field>
 
-              <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <form.Field name="amount">
                   {(field) => (
                     <CurrencyField
@@ -478,56 +471,56 @@ function ExpenseTemplateEditor() {
                   </AppSelect>
                 )}
               </form.Field>
+            </div>
+          </ProfileGroup>
 
-              <div className="flex items-center justify-between gap-4 rounded-xl py-2">
-                <label
-                  htmlFor={ALWAYS_INCLUDE_EVERYONE_ID}
-                  aria-label={t`Always include everyone`}
-                  className="flex min-w-0 cursor-pointer flex-col select-none"
-                >
-                  <span className="text-sm font-medium">
+          <div className="flex flex-col gap-2">
+            <ProfileGroup title={t`Participants`}>
+              <SwitchField
+                className="relative min-h-14 px-4 py-3"
+                aria-label={t`Always include everyone`}
+                aria-describedby={includeDescriptionId}
+                label={
+                  <span className="text-base leading-tight">
                     <Trans>Always include everyone</Trans>
                   </span>
-                  <span
-                    id={ALWAYS_INCLUDE_EVERYONE_DESCRIPTION_ID}
-                    className="text-sm text-neutral-600 dark:text-neutral-400"
-                  >
+                }
+                description={
+                  <span id={includeDescriptionId}>
                     <Trans>Select everyone now and automatically include new participants.</Trans>
                   </span>
-                </label>
-                <Switch
-                  id={ALWAYS_INCLUDE_EVERYONE_ID}
-                  aria-label={t`Always include everyone`}
-                  aria-describedby={ALWAYS_INCLUDE_EVERYONE_DESCRIPTION_ID}
-                  isDisabled={invalidCalculatorId?.startsWith("share-")}
-                  isSelected={participantSelection === "all"}
-                  onChange={includeAllParticipants}
-                />
-              </div>
-
-              <ExpenseParticipantsSection
-                className="mt-0"
-                {...calculatorProps}
-                amount={amount}
-                calculatorAttachmentPhotoIds={[]}
-                onSharesChange={setShares}
-                participants={activeParticipants}
-                shares={shares}
+                }
+                isDisabled={invalidCalculatorId?.startsWith("share-")}
+                isSelected={participantSelection === "all"}
+                onChange={includeAllParticipants}
               />
+            </ProfileGroup>
 
-              <ArchivedParticipantsAlert isVisible={archivedReferencedParticipants.length > 0} />
-            </div>
-          </CurrencyContext>
-        </PartySettingsSection>
+            <ExpenseParticipantsSection
+              className="mt-0"
+              {...calculatorProps}
+              amount={amount}
+              calculatorAttachmentPhotoIds={[]}
+              onSharesChange={setShares}
+              participants={activeParticipants}
+              shares={shares}
+            />
+
+            <ArchivedParticipantsAlert isVisible={archivedReferencedParticipants.length > 0} />
+          </div>
+        </CurrencyContext>
 
         {!isNew ? (
-          <Button
-            type="button"
-            className="text-danger-600 dark:text-danger-400"
-            onPress={() => setIsDeleteSheetOpen(true)}
-          >
-            <Trans>Delete template</Trans>
-          </Button>
+          <ProfileGroup>
+            <RowButton
+              type="button"
+              tone="danger"
+              className="min-h-14 w-full px-4 py-3 text-center font-medium"
+              onPress={() => setIsDeleteSheetOpen(true)}
+            >
+              <Trans>Delete template</Trans>
+            </RowButton>
+          </ProfileGroup>
         ) : null}
       </form>
 

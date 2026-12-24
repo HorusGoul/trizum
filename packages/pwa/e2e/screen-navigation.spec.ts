@@ -237,6 +237,8 @@ test("keyboard Save in the template calculator returns to the list exactly once"
   await clickAndWaitForNavigation(add, `${list}/new`, { heading: "New template" });
   await screen.getByLabel("Name", { exact: true }).fill("Breakfast");
   await screen.getByLabel("Amount", { exact: true }).click();
+  // A pointer over the returned list’s toast pauses its dismissal in WebKit.
+  await page.mouse.move(0, 0);
   await expect(activeOverlay(page, "application", "Calculator")).toBeVisible();
   await page.keyboard.type("24");
   await save.focus();
