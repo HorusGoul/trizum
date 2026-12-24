@@ -5,7 +5,6 @@
 merge_queue:
   # Validate up to five cumulative queue candidates concurrently, then merge
   # in order. Each candidate includes the PRs ahead of it in the queue.
-  mode: serial
   max_parallel_checks: 5
   reset_on_external_merge: always
   status_comments: all
