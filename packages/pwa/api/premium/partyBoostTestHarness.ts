@@ -144,11 +144,55 @@ export async function createPartyBoostTestHarness() {
     });
   });
 
+  // Keep the real sign-up and session validation. Each case gets fresh
+  // memberships, documents and boosts even when it reuses a signed-in user.
+  const sessions: Awaited<ReturnType<typeof signUp>>[] = [];
+  let nextUser = 0;
+
+  async function signUp() {
+    const request = new Request("http://localhost:8787/api/auth/sign-up/email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:8787" },
+      body: JSON.stringify({
+        name: "Test member",
+        email: `${crypto.randomUUID()}@example.test`,
+        password: "test-password-only",
+      }),
+    });
+
+    const response = await createAuth(env, platform.ctx, request).handler(request);
+
+    if (!response.ok)
+      throw new Error(`Test signup failed: ${response.status} ${await response.text()}`);
+    // SAFETY: The in-process signup route succeeded; the harness needs only the generated user ID from that response.
+    const { user } = (await response.json()) as { user: { id: string } };
+
+    const cookie = response.headers
+      .getSetCookie()
+      .map((value) => value.split(";")[0])
+      .join("; ");
+
+    return { id: user.id, cookie };
+  }
+
   return {
     env,
     customers,
     documents,
     requests,
+    async resetPartyState() {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM party_boost"),
+        env.DB.prepare("DELETE FROM cloud_user_settings"),
+      ]);
+      nextUser = 0;
+      documents.clear();
+      customers.clear();
+      requests.length = 0;
+      revenueCatStatus = 200;
+      syncUnavailable = false;
+      writesUnavailable = false;
+    },
     setRevenueCatStatus(status: number) {
       revenueCatStatus = status;
     },
@@ -165,27 +209,8 @@ export async function createPartyBoostTestHarness() {
       return id;
     },
     async createUser() {
-      const request = new Request("http://localhost:8787/api/auth/sign-up/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Origin: "http://localhost:8787" },
-        body: JSON.stringify({
-          name: "Test member",
-          email: `${crypto.randomUUID()}@example.test`,
-          password: "test-password-only",
-        }),
-      });
-
-      const response = await createAuth(env, platform.ctx, request).handler(request);
-
-      if (!response.ok)
-        throw new Error(`Test signup failed: ${response.status} ${await response.text()}`);
-      // SAFETY: The in-process signup route succeeded; the harness needs only the generated user ID from that response.
-      const { user } = (await response.json()) as { user: { id: string } };
-
-      const cookie = response.headers
-        .getSetCookie()
-        .map((value) => value.split(";")[0])
-        .join("; ");
+      const index = nextUser++;
+      const { id, cookie } = (sessions[index] ??= await signUp());
 
       const listId = createDocumentId();
 
@@ -205,13 +230,13 @@ export async function createPartyBoostTestHarness() {
       await env.DB.prepare(
         "INSERT INTO cloud_user_settings (userId, partyListDocumentId, updatedAt) VALUES (?, ?, ?)",
       )
-        .bind(user.id, listId, Date.now())
+        .bind(id, listId, Date.now())
         .run();
       const participantId = crypto.randomUUID();
 
       return {
         participantId,
-        id: user.id,
+        id,
         cookie,
         join(partyId: DocumentId) {
           const party = documents.get(partyId)!;
