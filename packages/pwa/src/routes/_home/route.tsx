@@ -5,8 +5,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { createFileRoute, Outlet, useLocation } from "@trizum/router";
 import type { Party } from "#src/models/party.js";
 import type { PartyList } from "#src/models/partyList.js";
-import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
+import {
+  PartyListCard,
+  PartyListGroup,
+  type PartyListCardAction,
+} from "#src/components/PartyListCard.tsx";
 import { getOrderedPartySections, isPartyPinned } from "#src/lib/partyListOrdering.ts";
+import { cn } from "@trizum/ui/utils";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
@@ -106,7 +111,8 @@ function HomeTabs() {
           id: "parties",
           label: t`Parties`,
           icon: "lucide.users",
-          panelClassName: homePanel,
+          // Keep the offset on Back when opening a party moves its row up the list.
+          panelClassName: `${homePanel} [overflow-anchor:none]`,
           node: <Parties />,
         },
         {
@@ -156,34 +162,46 @@ function Parties() {
 
   return (
     <>
-      <PartiesHeader showAdd={showPartyHub} />
+      <PartiesHeader showAdd={showPartyHub} centered={activeCount > 0} />
       <HomeBanner isVisible={showPartyHub} />
       {!showPartyHub ? (
         <EmptyState />
       ) : activeCount === 0 ? (
         <NoActivePartiesCard />
       ) : (
-        <main className="px-safe-or-3.5 container flex flex-col gap-5">
+        <main className="px-safe-or-3.5 container flex flex-col gap-6">
           {pinnedActiveCount > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="flex items-center gap-2 px-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                <Icon icon="lucide.pin" width={15} height={15} />
+              <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                <Icon icon="lucide.pin" width={16} height={16} aria-hidden="true" />
                 <Trans context="Party list section">Pinned</Trans>
               </h2>
-              {activePartyIds.slice(0, pinnedActiveCount).map(partyCard)}
+              <PartyListGroup>
+                {activePartyIds.slice(0, pinnedActiveCount).map(partyCard)}
+              </PartyListGroup>
             </section>
           )}
           {activeCount > pinnedActiveCount && (
             <section className="flex flex-col gap-2">
-              <h2 className="px-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-                <Trans>Recent parties</Trans>
-              </h2>
-              {activePartyIds.slice(pinnedActiveCount).map(partyCard)}
+              {pinnedActiveCount > 0 && (
+                <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  <Icon icon="lucide.history" width={16} height={16} aria-hidden="true" />
+                  <Trans>Recent parties</Trans>
+                </h2>
+              )}
+              <PartyListGroup>
+                {activePartyIds.slice(pinnedActiveCount).map(partyCard)}
+              </PartyListGroup>
             </section>
           )}
           {archivedCount > 0 && (
-            <CardLink href={{ to: "/archived" }} className="items-center gap-3">
-              <Icon icon="lucide.folder-archive" width={20} height={20} />
+            <CardLink href={{ to: "/archived" }} className="items-center gap-3 py-3">
+              <Icon
+                icon="lucide.folder-archive"
+                width={20}
+                height={20}
+                className="mx-3.5 shrink-0 text-neutral-600 dark:text-neutral-400"
+              />
               <span className="flex-1 font-medium">
                 <Trans>Archived parties</Trans>
               </span>
@@ -199,14 +217,15 @@ function Parties() {
   );
 }
 
-function PartiesHeader({ showAdd }: { showAdd: boolean }) {
+function PartiesHeader({ showAdd, centered }: { showAdd: boolean; centered: boolean }) {
   const { t } = useLingui();
   const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
 
   return (
     <header className="pt-safe navigation-edge sticky top-0 z-10 mb-4 shrink-0">
       <div className="px-safe-or-3.5 container flex h-16 items-center">
-        <h1 className="pl-1 text-2xl font-bold tracking-tight">trizum</h1>
+        {centered && <div className="flex-1" />}
+        <h1 className={cn("text-2xl font-bold tracking-tight", !centered && "pl-1")}>trizum</h1>
 
         <span
           aria-label="Beta"
@@ -215,47 +234,47 @@ function PartiesHeader({ showAdd }: { showAdd: boolean }) {
           βeta
         </span>
 
-        <div className="flex-1" />
+        <div className="flex flex-1 items-center justify-end">
+          {isUpdateAvailable ? (
+            <IconButton
+              icon={updateAction === "download" ? "lucide.download" : "lucide.circle-arrow-down"}
+              aria-label={
+                updateAction === "download"
+                  ? t`New version available to download`
+                  : t`Update available`
+              }
+              pressAction={async () => {
+                const result = await update();
+                showUpdateResultFeedback(result);
+              }}
+              isPending={isUpdating}
+              className="size-12"
+              iconClassName="motion-safe:animate-pulse duration-1000 ease-in-out"
+            />
+          ) : null}
 
-        {isUpdateAvailable ? (
-          <IconButton
-            icon={updateAction === "download" ? "lucide.download" : "lucide.circle-arrow-down"}
-            aria-label={
-              updateAction === "download"
-                ? t`New version available to download`
-                : t`Update available`
-            }
-            pressAction={async () => {
-              const result = await update();
-              showUpdateResultFeedback(result);
-            }}
-            isPending={isUpdating}
-            className="size-12"
-            iconClassName="motion-safe:animate-pulse duration-1000 ease-in-out"
-          />
-        ) : null}
-
-        {showAdd && (
-          <MenuTrigger>
-            <IconButton aria-label={t`Add or create`} icon="lucide.plus" className="size-12" />
-            <Popover placement="bottom end" offset={8}>
-              <Menu className="min-w-60">
-                <MenuItem href={{ to: "/new" }}>
-                  <Icon icon="lucide.list-plus" width={20} height={20} className="mr-3" />
-                  <Trans>Create a new Party</Trans>
-                </MenuItem>
-                <MenuItem href={{ to: "/join" }}>
-                  <Icon icon="lucide.ampersand" width={20} height={20} className="mr-3" />
-                  <Trans>Join a party</Trans>
-                </MenuItem>
-                <MenuItem href={{ to: "/migrate/tricount" }}>
-                  <Icon icon="lucide.import" width={20} height={20} className="mr-3" />
-                  <Trans>Import from Tricount</Trans>
-                </MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
-        )}
+          {showAdd && (
+            <MenuTrigger>
+              <IconButton aria-label={t`Add or create`} icon="lucide.plus" className="size-12" />
+              <Popover placement="bottom end" offset={8}>
+                <Menu className="min-w-60">
+                  <MenuItem href={{ to: "/new" }}>
+                    <Icon icon="lucide.list-plus" width={20} height={20} className="mr-3" />
+                    <Trans>Create a new Party</Trans>
+                  </MenuItem>
+                  <MenuItem href={{ to: "/join" }}>
+                    <Icon icon="lucide.ampersand" width={20} height={20} className="mr-3" />
+                    <Trans>Join a party</Trans>
+                  </MenuItem>
+                  <MenuItem href={{ to: "/migrate/tricount" }}>
+                    <Icon icon="lucide.import" width={20} height={20} className="mr-3" />
+                    <Trans>Import from Tricount</Trans>
+                  </MenuItem>
+                </Menu>
+              </Popover>
+            </MenuTrigger>
+          )}
+        </div>
       </div>
     </header>
   );
