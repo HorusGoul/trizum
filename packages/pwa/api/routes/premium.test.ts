@@ -1,13 +1,4 @@
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from "vite-plus/test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 import { createPartyBoostTestHarness } from "../premium/partyBoostTestHarness";
 import { PARTY_BOOST_TRANSFER_INTERVAL_MS } from "../premium/partyBoost";
 
@@ -19,13 +10,10 @@ describe("Party Boost HTTP lifecycle with local D1", () => {
   afterAll(async () => {
     await harness?.dispose();
   });
-  beforeEach(() => {
-    harness.requests.length = 0;
+  beforeEach(async () => {
+    await harness.resetPartyState();
   });
   afterEach(() => {
-    harness.setRevenueCatStatus(200);
-    harness.setSyncUnavailable(false);
-    harness.setWritesUnavailable(false);
     harness.env.REVENUECAT_SECRET_API_KEY = "test-only-key";
     harness.env.PARTY_BOOST_SANDBOX_USER_ID = undefined;
   });
@@ -491,6 +479,20 @@ describe("Party Boost HTTP lifecycle with local D1", () => {
     expect(Object.keys(harness.documents.get(party)!.boost as object)).toEqual([
       assignment!.boostId,
     ]);
+  });
+
+  test("reuses sign-in without carrying party state into the next case", async () => {
+    const { owner, party } = await activate();
+    await harness.resetPartyState();
+    const next = await harness.createUser();
+
+    expect(next.id).toBe(owner.id);
+    expect(next.participantId).not.toBe(owner.participantId);
+    expect(harness.documents.has(party)).toBe(false);
+    expect(harness.customers.size).toBe(0);
+    expect(harness.requests).toHaveLength(0);
+    expect(await harness.assignment(next.id)).toBeNull();
+    expect((await harness.request("GET", harness.createParty(), next.cookie)).status).toBe(403);
   });
 
   async function activate() {
