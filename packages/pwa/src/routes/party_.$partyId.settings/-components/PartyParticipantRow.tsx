@@ -3,6 +3,7 @@ import { IconButton } from "@trizum/ui/IconButton";
 import { FieldError } from "@trizum/ui/fields/Field";
 import { Input, TextField } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
+import { useId } from "react";
 import { framelessInput } from "#src/components/FriendRows.tsx";
 import { InitialAvatar } from "#src/components/InitialAvatar.tsx";
 import type { AppFormApi } from "#src/lib/reactFormTypes.ts";
@@ -25,6 +26,7 @@ export function PartyParticipantRow({
   participant: PartyParticipant;
 }) {
   const { t } = useLingui();
+  const nameId = useId();
 
   return (
     <div>
@@ -57,9 +59,12 @@ export function PartyParticipantRow({
                   "min-w-0 flex-1 scroll-mt-6 scroll-mb-32 py-1.5 text-base text-neutral-950 dark:text-neutral-50",
                 )}
               />
+              <span id={nameId} hidden>
+                {field.state.value}
+              </span>
               <IconButton
                 icon={participant.isArchived ? "lucide.archive-restore" : "lucide.archive"}
-                aria-description={participant.name}
+                aria-describedby={nameId}
                 aria-label={participant.isArchived ? t`Restore` : t`Archive`}
                 onPress={onArchiveToggle}
                 className="size-11 shrink-0 text-neutral-500 dark:text-neutral-400"

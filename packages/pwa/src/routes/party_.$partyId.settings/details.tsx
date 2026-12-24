@@ -57,7 +57,11 @@ function PartyDetailsSettings() {
       let didSave = false;
 
       try {
-        await updateDetails(value, baseline.current);
+        await updateDetails(value, baseline.current, () => {
+          // A failed flush leaves the edit in memory. Compare retries with
+          // that draft so reverting a field counts as a change.
+          baseline.current = value;
+        });
         didSave = true;
       } catch {
         if (canCompleteHere) toast.error(t`Could not save party details. Please try again.`);

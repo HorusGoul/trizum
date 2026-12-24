@@ -197,6 +197,33 @@ test.describe("Settings forms", () => {
     await expect(friends).toHaveCount(0);
   });
 
+  test("describes Archive and Restore with the participant's current name", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/participants`);
+
+    const screen = activeScreen(page);
+    const archive = screen.getByRole("button", { name: "Archive", exact: true });
+    const restore = screen.getByRole("button", { name: "Restore", exact: true });
+
+    await expect(archive).toHaveCount(3);
+    await expect(archive.first()).toHaveAccessibleDescription("Alex");
+    await expect(archive.nth(1)).toHaveAccessibleDescription("Blair");
+    await archive.first().click();
+    await expect(restore).toHaveAccessibleDescription("Alex");
+    await restore.click();
+    await screen.getByRole("textbox", { name: "Participant name" }).first().fill("Alexandra");
+    await expect(archive.first()).toHaveAccessibleDescription("Alexandra");
+    await archive.first().click();
+    await expect(restore).toHaveAccessibleDescription("Alexandra");
+  });
+
   test("requires a valid replacement when archiving the last participant", async ({
     harness,
     page,
@@ -223,7 +250,13 @@ test.describe("Settings forms", () => {
     await expect(save).toBeHidden();
     await screen.getByRole("button", { name: "Restore", exact: true }).click();
     await expect(required).toBeHidden();
+    await addFriend.fill("Taylor");
+    await friend.clear();
     await screen.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect(
+      screen.getByRole("button", { name: "Restore", exact: true }),
+    ).toHaveAccessibleDescription("Alex");
+    await expect(required).toBeVisible();
     await addFriend.fill("x".repeat(51));
     await expect(required).toBeHidden();
     await save.click();

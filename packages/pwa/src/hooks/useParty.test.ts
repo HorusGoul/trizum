@@ -275,6 +275,44 @@ describe("getPartyHelpers", () => {
     unmount();
   });
 
+  test("retrying a reverted name preserves a symbol synced before the failed save", async ({
+    onTestFinished,
+  }) => {
+    const storage = createMemoryStorage();
+    const { helpers, partyHandle, repo } = createPartyHelpers(storage);
+    onTestFinished(() => repo.shutdown());
+    await repo.flush([partyHandle.documentId]);
+
+    const { name, description, symbol } = partyHandle.doc();
+    const original = { name, description, symbol };
+    const draft = { ...original, name: "First attempt" };
+    let baseline = original;
+
+    partyHandle.change((doc) => {
+      doc.symbol = "🌊";
+    });
+
+    const failure = vi.spyOn(storage, "save").mockRejectedValue(new Error("Storage full"));
+
+    try {
+      await expect(
+        helpers.updateDetails(draft, baseline, () => {
+          baseline = draft;
+        }),
+      ).rejects.toThrow("Storage full");
+    } finally {
+      failure.mockRestore();
+    }
+
+    expect(partyHandle.doc().name).toBe(draft.name);
+    await helpers.updateDetails({ ...original, description: "Second attempt" }, baseline);
+
+    const reopened = openSnapshot(storage, onTestFinished);
+    const persisted = await reopened.find<Party>(partyHandle.documentId);
+
+    expect(persisted.doc()).toMatchObject({ name, description: "Second attempt", symbol: "🌊" });
+  });
+
   test("acknowledges updated details only after storage can reopen them", async ({
     onTestFinished,
   }) => {

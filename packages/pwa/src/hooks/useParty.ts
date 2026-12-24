@@ -228,6 +228,7 @@ export function createPartyHelperFactory(
     async function updateDetails(
       values: Pick<Party, "name" | "symbol" | "description">,
       baseline?: Pick<Party, "name" | "symbol" | "description">,
+      onApplied?: () => void,
     ) {
       const current = handle.doc();
 
@@ -248,6 +249,8 @@ export function createPartyHelperFactory(
 
         if (changes.description) doc.description = values.description;
       });
+
+      onApplied?.();
 
       if (Object.keys(changes).length) await record({ type: "party.updated", changes });
       await repo.flush([handle.documentId]);

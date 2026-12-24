@@ -65,6 +65,7 @@ export function PartyParticipantsField({
               >
                 {(friends) => (
                   <FriendRows
+                    reuseClearedRow
                     rows={friends.state.value}
                     onChange={friends.handleChange}
                     isDisabled={isDisabled}
