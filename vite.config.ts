@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { defineConfig, type UserConfig } from "vite-plus";
 import reactDoctorConfig, { reactDoctorSettings } from "./doctor.config.ts";
 
@@ -85,6 +86,31 @@ function rootAppCommandGuard() {
     enforce: "pre",
     name: "trizum-root-app-command-guard",
   } satisfies NonNullable<UserConfig["plugins"]>[number];
+}
+
+function stagedCatalogTasks() {
+  // Include both sides of moves out of a source tree. lint-staged only
+  // passes the destination and omits deleted files from its argument list.
+  const inputs = execFileSync("git", [
+    "diff",
+    "--cached",
+    "--name-only",
+    "--no-renames",
+    "-z",
+    "--",
+    "packages/pwa/src",
+    "packages/pwa/locale",
+    "packages/pwa/lingui.config.ts",
+    "packages/pwa/package.json",
+    "packages/ui/src",
+    "packages/ui/lingui.config.ts",
+    "packages/ui/package.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+  ]);
+
+  return inputs.length ? ["vp run lingui:extract"] : [];
 }
 
 const toolingConfig = {
@@ -247,7 +273,7 @@ const toolingConfig = {
     ],
   },
   staged: {
-    "*": ["vp check --fix", () => "vp run lingui:extract"],
+    "*": ["vp check --fix", stagedCatalogTasks],
   },
   plugins: [rootAppCommandGuard()],
   run: {
