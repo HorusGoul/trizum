@@ -3,7 +3,8 @@ import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
 import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { createFileRoute } from "@trizum/router";
-import { AboutLink } from "./-components/AboutLink.js";
+import { ExternalLinkRow } from "#src/components/ExternalLinkRow.tsx";
+import { ProfileGroup, ProfileRow } from "#src/components/profile/ProfileLayout.tsx";
 import { Contributor } from "./-components/Contributor.js";
 import { FeatureItem } from "./-components/FeatureItem.js";
 import { SupportIdRow } from "./-components/SupportIdRow.tsx";
@@ -20,44 +21,78 @@ function About() {
   const [currentYear] = useState(() => new Date().getFullYear());
 
   return (
-    <div className="pb-safe flex min-h-full flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title={t`About`} />
 
-      <div className="container flex flex-1 flex-col gap-8 px-4 py-6">
-        {/* App Info Section */}
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col items-center gap-2">
-            <h2 className="text-4xl font-bold text-neutral-950 dark:text-neutral-50">trizum</h2>
-            <div className="flex items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-              <p>
-                <Trans>Version</Trans> {version}
-              </p>
-              {commit !== "unknown" && (
-                <a
-                  href={`https://github.com/HorusGoul/trizum/commit/${commit}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-visible:ring-accent-500 dark:focus-visible:ring-accent-400 rounded-lg bg-neutral-950/5 px-1.5 pt-1 pb-0.5 font-mono leading-none text-neutral-700 outline-hidden hover:bg-neutral-950/10 hover:text-neutral-950 focus-visible:ring-2 dark:bg-white/10 dark:text-neutral-300 dark:hover:bg-white/15 dark:hover:text-neutral-50"
-                >
-                  {commit}
-                </a>
-              )}
+      <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
+        <section className="px-1">
+          <div className="flex items-center gap-4">
+            <img src="/pwa-192x192.png" alt="" className="size-16 rounded-2xl" />
+            <div className="min-w-0">
+              <h2 className="text-3xl font-bold tracking-tight">trizum</h2>
+              <div className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-600 dark:text-neutral-400">
+                <p>
+                  <Trans>Version</Trans> {version}
+                </p>
+                {commit !== "unknown" && (
+                  <a
+                    href={`https://github.com/HorusGoul/trizum/commit/${commit}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-visible:ring-accent-500 relative rounded-lg bg-neutral-950/5 px-2 py-0.5 font-mono text-xs outline-hidden after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-neutral-950/10 focus-visible:ring-2 dark:bg-white/10 dark:hover:bg-white/15"
+                  >
+                    {commit}
+                  </a>
+                )}
+              </div>
             </div>
           </div>
-
-          <p className="text-center text-lg text-neutral-600 dark:text-neutral-400">
+          <p className="mt-3 text-pretty text-neutral-600 dark:text-neutral-400">
             <Trans>
               Split expenses for trips, groups, and couples. Add costs together, see who owes what,
               and settle up easily.
             </Trans>
           </p>
         </section>
-
-        {/* Features Section */}
-        <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
+        <ProfileGroup>
+          <ProfileRow href={{ to: "/support" }} icon="lucide.circle-help" title={t`Support`} />
+          <ExternalLinkRow
+            href="https://github.com/HorusGoul/trizum/issues"
+            icon="lucide.bug"
+            label={<Trans>Report an Issue</Trans>}
+          />
+          <SupportIdRow />
+        </ProfileGroup>
+        <ProfileGroup title={t`Legal`}>
+          <ProfileRow
+            href={{ to: "/privacy-policy" }}
+            icon="lucide.shield"
+            title={t`Privacy Policy`}
+          />
+          <ProfileRow
+            href={{ to: "/terms" }}
+            icon="lucide.scroll-text"
+            title={t({ message: "Terms of Service", comment: "Link to the legal terms page" })}
+          />
+          <ExternalLinkRow
+            href="https://github.com/HorusGoul/trizum/blob/main/LICENSE"
+            icon="lucide.scale"
+            label={<Trans>License</Trans>}
+          />
+          <ProfileRow
+            href={{ to: "/about/third-party-licenses" }}
+            icon="lucide.book-open"
+            title={t`Third-Party Licenses`}
+          />
+        </ProfileGroup>
+        <ProfileGroup title={t`Credits`}>
+          <Contributor username="HorusGoul" website="https://horus.dev" />
+          <Contributor username="marionauta" />
+        </ProfileGroup>
+        <section className="flex flex-col gap-3 px-1">
+          <h2 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <Trans>Features</Trans>
-          </h3>
+          </h2>
           <ul className="flex flex-col gap-3">
             <FeatureItem
               icon="lucide.users"
@@ -90,81 +125,9 @@ function About() {
             />
           </ul>
         </section>
-
-        {/* Links Section */}
-        <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-            <Trans>Links</Trans>
-          </h3>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
-            <AboutLink
-              href="https://github.com/HorusGoul/trizum"
-              icon="brand.github"
-              label={<Trans>View on GitHub</Trans>}
-            />
-            <AboutLink
-              href="https://github.com/HorusGoul/trizum/issues"
-              icon="lucide.bug"
-              label={<Trans>Report an Issue</Trans>}
-            />
-            <AboutLink
-              href="https://github.com/HorusGoul/trizum/blob/main/LICENSE"
-              icon="lucide.scale"
-              label={<Trans>License</Trans>}
-            />
-            <AboutLink
-              href={{ to: "/support" }}
-              icon="lucide.circle-help"
-              label={<Trans>Support</Trans>}
-            />
-            <SupportIdRow />
-            <AboutLink
-              href={{ to: "/privacy-policy" }}
-              icon="lucide.shield"
-              label={<Trans>Privacy Policy</Trans>}
-            />
-            <AboutLink
-              href={{ to: "/terms" }}
-              icon="lucide.scroll-text"
-              label={<Trans comment="Link to the legal terms page">Terms of Service</Trans>}
-            />
-          </div>
-        </section>
-
-        {/* Contributors Section */}
-        <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-            <Trans>Contributors</Trans>
-          </h3>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
-            <Contributor username="HorusGoul" website="https://horus.dev" />
-            <Contributor username="marionauta" />
-          </div>
-        </section>
-
-        {/* Credits Section */}
-        <section className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-            <Trans>Credits</Trans>
-          </h3>
-          <p className="text-neutral-600 dark:text-neutral-400">
-            <Trans>This project uses various open source libraries and tools.</Trans>
-          </p>
-          <div className="surface flex flex-col divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
-            <AboutLink
-              href={{ to: "/about/third-party-licenses" }}
-              icon="lucide.book-open"
-              label={<Trans>View Third-Party Licenses</Trans>}
-            />
-          </div>
-        </section>
-
-        {/* Footer */}
-        <section className="mt-8 pt-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
-          <p>
-            <Trans>© {currentYear} trizum</Trans>
-          </p>
-        </section>
+        <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">
+          <Trans>© {currentYear} trizum</Trans>
+        </p>
       </div>
     </div>
   );

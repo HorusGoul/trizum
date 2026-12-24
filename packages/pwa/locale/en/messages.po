@@ -2426,6 +2426,9 @@ msgstr "Leave party"
 msgid "Lebanese Pound"
 msgstr "Lebanese Pound"
 
+msgid "Legal"
+msgstr "Legal"
+
 msgid "Lesotho Loti"
 msgstr "Lesotho Loti"
 
