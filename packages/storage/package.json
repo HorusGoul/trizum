@@ -1,0 +1,45 @@
+{
+  "name": "@trizum/storage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared native and browser storage for Automerge and preferences.",
+  "keywords": [],
+  "license": "MIT",
+  "author": "Horus Lugo <hola@horus.dev> (https://horus.dev)",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#*": "./*"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "cleanup": "rm -rf dist",
+    "dev": "tsc -b tsconfig.json --watch"
+  },
+  "dependencies": {
+    "@automerge/automerge-repo": "catalog:",
+    "@automerge/automerge-repo-storage-indexeddb": "catalog:",
+    "@capacitor/core": "catalog:",
+    "base64-js": "catalog:",
+    "idb": "catalog:"
+  },
+  "devDependencies": {
+    "@trizum/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "fake-indexeddb": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

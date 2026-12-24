@@ -9,6 +9,7 @@ runtime and package-manager problems.
 - [`mise.toml`](../../mise.toml): native-tooling Ruby version.
 - [`package.json`](../../package.json): pnpm version and workspace scripts.
 - [`vite.config.ts`](../../vite.config.ts): Vite+ configuration and workspace tasks.
+- [Storage build targets](../../packages/storage/README.md#building-and-testing) for native Rust and WebAssembly.
 - Each package's `package.json` and `vite.config.ts`: package commands.
 
 Development and CI use the Node.js 26 release in `.node-version`. The server

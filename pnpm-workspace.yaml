@@ -118,6 +118,9 @@ catalog:
   babel-plugin-polyfill-corejs3: 1.0.0
   babel-plugin-react-compiler: 1.0.0
   barcode-detector: 3.0.8
+  base64-js: 1.5.1
+  fake-indexeddb: 6.2.4
+  idb: 7.1.1
   better-auth: 1.7.27
   browser-image-compression: 2.0.2
   browserslist: 4.28.4

@@ -5,7 +5,7 @@ import * as ReactDOM from "react-dom/client";
 import { Repo } from "@automerge/automerge-repo"; // inits automerge
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import { BrowserWebSocketClientAdapter } from "@automerge/automerge-repo-network-websocket";
-import { createRecoveringStorage } from "./lib/recoveringStorage.ts";
+import { appStorage } from "./lib/storage.ts";
 import {
   RouterProvider,
   createBrowserHistory,
@@ -165,13 +165,14 @@ function shouldPreserveCalculatorSearchScroll({
 
 // Create automerge repository
 const repo = new Repo({
-  storage: createRecoveringStorage(),
+  storage: appStorage.documents,
   network: [isOfflineOnly ? null : new BrowserWebSocketClientAdapter(WSS_URL)].filter(isNonNull),
 });
 
 const deferredPartyListImports = new Map<DocumentId, Uint8Array>();
 
 const workerInitialization = initializeAppWorker({
+  sharedStorage: appStorage.usesNativeStorage ? appStorage.documents : undefined,
   repo,
   wssUrl: WSS_URL,
   isOfflineOnly,

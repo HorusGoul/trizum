@@ -32,8 +32,8 @@ packages/mobile/
 The iOS wrapper uses a single `UIWindowScene`, required for apps built with
 the iOS 27 SDK. `Info.plist` assigns `Main.storyboard` to `SceneDelegate`;
 UIKit creates the window and the existing `BridgeViewController`, which
-registers the custom App Open ad plugin. Do not create a second bridge in
-`SceneDelegate`.
+registers the App Open ad, media sharing and [native storage](../../storage/README.md)
+plugins. Do not create a second bridge in `SceneDelegate`.
 
 Scene connection, URL contexts, and universal links are forwarded to
 Capacitor's `SceneDelegateProxy`. This preserves cold-start link delivery

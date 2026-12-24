@@ -55,6 +55,16 @@ jobs:
           node-version-file: ".node-version"
           cache: true
 
+      - name: Check native and WebAssembly storage
+        if: matrix.script == 'test'
+        working-directory: packages/storage/rust
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --locked
+          cargo check --locked --target wasm32-unknown-unknown
+          cd ..
+          vp run test:native
+
       - name: vp run ${{ matrix.script }}
         # Pushes delegate Capacitor sync to mobile jobs. Exercise the full build weekly.
         run: |
@@ -424,6 +434,11 @@ jobs:
         with:
           node-version-file: ".node-version"
           cache: true
+
+      - name: Set up Android storage targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - name: Setup Java
         uses: actions/setup-java@v6

@@ -1,6 +1,6 @@
 import type { StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 import { expect, test, vi } from "vite-plus/test";
-import { createRecoveringStorage } from "./recoveringStorage.ts";
+import { createRecoveringStorage } from "./recoveringStorage.js";
 
 function storageThatFails(error?: DOMException): StorageAdapterInterface {
   async function check() {

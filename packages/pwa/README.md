@@ -5,6 +5,7 @@ The main React application, with Automerge-backed client state and a Cloudflare 
 ## Start here
 
 - [Routes](./src/routes), [design system](../ui/README.md), and [app components](./src/components).
+- [Storage and native migration](../storage/README.md) for Automerge and preferences.
 - [Business logic](./src/lib) and [domain models](./src/models).
 - [Package tasks](./vite.config.ts) and [scripts](./package.json).
 - **Change UI or client state:** [PWA conventions](../../docs/agents/pwa.md).

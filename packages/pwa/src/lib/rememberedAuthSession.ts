@@ -1,7 +1,6 @@
 import { getAuthResultToken, readRememberedAuthUser as readUser } from "./authResponse.ts";
 import type { AuthSessionUser } from "./auth-client";
-
-const STORAGE_KEY = "trizumRememberedAccount.v1";
+import { REMEMBERED_ACCOUNT_KEY as STORAGE_KEY } from "./storage.ts";
 
 type AccountStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -29,14 +28,14 @@ export function isRememberedSessionSignedOut(state: RememberedSessionState) {
 /** Owns auth fetches and a remembered display identity, never server authorization. */
 export function createRememberedAuthSession({
   storage,
-  canRestore = () => true,
+  credentialState = () => "available",
   isOnline = () => true,
   fetch: fetchRequest,
   clearToken,
   captureToken,
 }: {
   storage: () => AccountStorage | undefined;
-  canRestore?: () => boolean;
+  credentialState?: () => "available" | "missing" | "unavailable";
   isOnline?: () => boolean;
   fetch: typeof fetch;
   clearToken: () => void;
@@ -52,17 +51,19 @@ export function createRememberedAuthSession({
   // A sign-in clears the previous token, and on native that notifies `clear` back; it must not end the sign-in.
   let clearingTokenForSignIn = false;
 
+  const offline = !isOnline() || credentialState() === "unavailable";
+
   let state: RememberedSessionState = {
     user: restoreUser(),
-    error: isOnline() ? null : new Error("Session network unavailable"),
-    isOffline: !isOnline(),
+    error: offline ? new Error("Session unavailable") : null,
+    isOffline: offline,
     isResolved: false,
     isSigningIn: false,
   };
 
   function restoreUser() {
     try {
-      if (!canRestore()) {
+      if (credentialState() === "missing") {
         storage()?.removeItem(STORAGE_KEY);
 
         return null;
@@ -187,6 +188,12 @@ export function createRememberedAuthSession({
     let response: Response;
 
     try {
+      // An anonymous session check would erase the cached account while
+      // its credential is unreadable. Explicit sign-in and sign-out still work.
+      if (operation === "session" && credentialState() === "unavailable") {
+        throw new TypeError("Protected session unavailable");
+      }
+
       response = await fetchRequest(input, init);
     } catch (error) {
       if (operation === "session") recordFailure(requestId);
@@ -281,7 +288,7 @@ export function createRememberedAuthSession({
     let user: AuthSessionUser | null = null;
 
     try {
-      user = value && canRestore() ? readUser(JSON.parse(value)) : null;
+      user = value && credentialState() !== "missing" ? readUser(JSON.parse(value)) : null;
     } catch {
       // Invalid or removed data from another tab must not retain an old identity.
     }
