@@ -188,7 +188,7 @@ jobs:
         # run fewer tests. Rebalance from the merged report's timings.
         env:
           PORTLESS_HTTPS: "0"
-          PWTEST_SHARD_WEIGHTS: "75:139:33:17:46:76"
+          PWTEST_SHARD_WEIGHTS: "75:121:42:25:51:72"
         run: |
           # GitHub's shared container home is writable by other users.
           export PORTLESS_STATE_DIR

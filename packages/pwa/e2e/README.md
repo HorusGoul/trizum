@@ -100,7 +100,7 @@ up to two workers per shard and at most one running WebKit. To reproduce a
 shard from the workspace root, replace `1` with the shard number in this command.
 
 ```sh
-CI=true PWTEST_SHARD_WEIGHTS=75:139:33:17:46:76 vp run --filter @trizum/pwa test:e2e --shard=1/6
+CI=true PWTEST_SHARD_WEIGHTS=75:121:42:25:51:72 vp run --filter @trizum/pwa test:e2e --shard=1/6
 ```
 
 Each CI shard uploads a blob report, including retry traces and failure
