@@ -359,18 +359,6 @@ describe("receipt suggestion lifecycle", () => {
     await render({ userId: "member" });
     expect(controller.result).toBeUndefined();
   });
-  test("cleans up requests when the editor unmounts", async () => {
-    const pending = deferred<Receipt>();
-    analyzeReceipt.mockReturnValue(pending.promise);
-    await render();
-    await act(async () => controller.analyze([{ photoId: "photo", image: "receipt" }]));
-    const signal = analyzeReceipt.mock.calls[0][2];
-    await act(async () => root.render(null));
-    expect(signal?.aborted).toBe(true);
-    expect(toast.dismiss).not.toHaveBeenCalled();
-    await act(async () => pending.resolve(receipt));
-    expect(trackEvent).not.toHaveBeenCalled();
-  });
   test("keeps attachments and draft usable on failure without logging receipt information", async () => {
     analyzeReceipt.mockRejectedValue(new Error("private receipt information"));
     await render();

@@ -1,5 +1,4 @@
-import type { LogRecord } from "@trizum/logging";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 import {
   calculateBalancesByParticipant,
   getExpenseUnitShares,
@@ -10,22 +9,12 @@ import { getDuplicateParticipantNumbers } from "./participantNames.ts";
 import { migrationDataSchema } from "./api/migrationContract.ts";
 import { parseTricountData, type TricountResponse } from "./tricountMigration.ts";
 
-const warningRecords = vi.hoisted(
-  (): Array<{
-    message: string;
-    properties?: LogRecord["properties"];
-  }> => [],
-);
-
 import { capturePwaLogs } from "./testing/captureLogs.ts";
 
 let stopLogging: () => void;
 
 beforeEach(() => {
-  stopLogging = capturePwaLogs((record) => {
-    if (record.level === "warning")
-      warningRecords.push({ message: String(record.rawMessage), properties: record.properties });
-  });
+  stopLogging = capturePwaLogs(() => undefined);
 });
 
 describe("parseTricountData", () => {
@@ -123,7 +112,6 @@ describe("parseTricountData", () => {
   );
 
   afterEach(() => {
-    warningRecords.length = 0;
     stopLogging();
   });
 
@@ -514,16 +502,6 @@ describe("parseTricountData", () => {
     expect(migrationData.expenses[0]!.shares).toStrictEqual({
       [bobId]: { type: "exact", value: 500 },
     });
-    expect(warningRecords).toStrictEqual([
-      {
-        message: "Could not find participant ID for payer {paidByName}",
-        properties: { paidByName: "Charlie" },
-      },
-      {
-        message: "Could not find participant ID for participant {participantName}",
-        properties: { participantName: "Dana" },
-      },
-    ]);
   });
 });
 

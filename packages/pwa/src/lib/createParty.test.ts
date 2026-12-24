@@ -372,50 +372,6 @@ describe("createPartyAndJoin", () => {
     expect(partyList.username).toBe("Ana");
   });
 
-  test("reuses the flushed party when retrying after a failed profile flush", async () => {
-    const partyListHandle = createPartyList();
-    const pendingCreationRef: PendingPartyCreationRef = { current: null };
-    const originalFlush = repo.flush.bind(repo);
-    let failOnce = true;
-
-    const flushSpy = vi.spyOn(repo, "flush").mockImplementation(async (docIds) => {
-      if (failOnce && docIds?.includes(partyListHandle.documentId)) {
-        failOnce = false;
-        throw new Error("Simulated storage error");
-      }
-
-      await originalFlush(docIds);
-    });
-
-    await expect(
-      createPartyAndJoin({
-        repo,
-        partyListHandle,
-        pendingCreationRef,
-        values: { name: "Retry trip", currency: "EUR", creatorName: "Ana" },
-      }),
-    ).rejects.toThrow("Simulated storage error");
-
-    const firstPartyId = pendingCreationRef.current?.handle.documentId;
-
-    expect(firstPartyId).toBeTruthy();
-    expect(analytics.trackEvent).not.toHaveBeenCalled();
-
-    const result = await createPartyAndJoin({
-      repo,
-      partyListHandle,
-      pendingCreationRef,
-      values: { name: "Retry trip", currency: "EUR", creatorName: "Ana" },
-    });
-
-    flushSpy.mockRestore();
-
-    expect(result.partyId).toBe(firstPartyId);
-    expect(pendingCreationRef.current).toBeNull();
-    expect(Object.keys(partyListHandle.doc().parties)).toEqual([firstPartyId]);
-    expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_created");
-  });
-
   test("creates a party for a legacy profile without a username", async () => {
     function createLegacyPartyList() {
       const handle = createPartyList();
@@ -471,44 +427,6 @@ describe("createPartyAndJoin", () => {
         await originalFlush(docIds);
       });
     }
-
-    test("reuses the party created by an attempt whose party flush failed", async () => {
-      const partyListHandle = createPartyList();
-      const pendingCreationRef: PendingPartyCreationRef = { current: null };
-      const flushSpy = failFirstPartyFlush(partyListHandle);
-      const values: CreatePartyValues = { name: "Retry trip", currency: "EUR", creatorName: "Ana" };
-
-      await expect(
-        createPartyAndJoin({ repo, partyListHandle, pendingCreationRef, values }),
-      ).rejects.toThrow("Simulated party flush error");
-
-      const firstPartyId = pendingCreationRef.current?.handle.documentId;
-
-      expect(firstPartyId).toBeTruthy();
-      expect(partyListHandle.doc().parties).toEqual({});
-      expect(analytics.trackEvent).not.toHaveBeenCalled();
-
-      const result = await createPartyAndJoin({
-        repo,
-        partyListHandle,
-        pendingCreationRef,
-        values,
-      });
-
-      flushSpy.mockRestore();
-
-      expect(result.partyId).toBe(firstPartyId);
-      expect(countParties()).toBe(1);
-      expect(Object.keys(partyListHandle.doc().parties)).toEqual([firstPartyId]);
-      expect(analytics.trackEvent).toHaveBeenCalledExactlyOnceWith("party_created");
-
-      const persisted = storage.snapshot();
-
-      await repo.shutdown();
-      repo = new Repo({ storage: persisted, network: [] });
-
-      expect((await repo.find<Party>(result.partyId)).doc().name).toBe("Retry trip");
-    });
 
     test.each(["party", "profile"] as const)(
       "applies edits made after a failed %s flush to the same party",

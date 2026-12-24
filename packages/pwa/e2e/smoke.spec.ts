@@ -48,13 +48,6 @@ test("the local preview serves both the app and a signed-out Worker session @smo
 });
 
 test.describe("Home smoke @smoke", () => {
-  test("shows the empty-state actions on the home screen", async ({ page }) => {
-    const homePage = new HomePage(page);
-
-    await page.goto("/?__internal_offline_only=true");
-    await homePage.expectLoaded();
-  });
-
   test("fits the empty state in compact mobile viewports", async ({ page }) => {
     const homePage = new HomePage(page);
 

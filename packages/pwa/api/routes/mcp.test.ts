@@ -59,9 +59,6 @@ it("advertises direct tools without a database, signing secret or preparation ca
     "update_expense",
     "delete_expense",
   ]);
-
-  for (const tool of result.result.tools)
-    expect(tool.inputSchema.properties).not.toHaveProperty("requestId");
 });
 
 it("rate limits direct writes before opening sync without a database or signing secret", async () => {

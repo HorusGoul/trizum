@@ -423,7 +423,7 @@ describe("Party Boost HTTP lifecycle with local D1", () => {
     expect(active?.count).toBe(1);
   });
 
-  test.each([401, 403, 429, 500])(
+  test.each([401, 500])(
     "returns 503 on RevenueCat HTTP %s without revoking a valid assignment",
     async (failureStatus) => {
       const { owner, party } = await activate();

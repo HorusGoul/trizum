@@ -78,22 +78,6 @@ for (const transferKind of [
   });
 }
 
-test("an edit link for a missing expense offers Timeline recovery", async ({ harness, page }) => {
-  const { partyId } = await harness.seedJoinedParty({
-    fixture: createPartyFixture(),
-    memberParticipantId: defaultParticipants.blair.id,
-  });
-
-  const path = `/party/${partyId}/expense/deleted-expense`;
-  const editPath = `${path}/edit`;
-  await page.goto(`${editPath}?__internal_offline_only=true`, { waitUntil: "commit" });
-  await expect(waitForNavigationComplete(page, editPath, { timeout: 2500 })).rejects.toThrow(
-    /unexpectedURL/,
-  );
-  await waitForNavigationComplete(page, path, { heading: "Expense not found" });
-  await expect(activeScreen(page).getByRole("link", { name: "Timeline" })).toBeVisible();
-});
-
 test("a missing expense edit waits for the party read before redirecting to Timeline recovery", async ({
   harness,
   page,

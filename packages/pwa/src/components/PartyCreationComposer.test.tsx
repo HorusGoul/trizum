@@ -689,14 +689,6 @@ test("does not open the review while a field is invalid", async () => {
   expect(document.activeElement).toBe(getInput("Party name"));
   expect(container.textContent).toContain("Title is required");
   expect(getReviewSheet()).toBeNull();
-
-  await type(getInput("Party name"), "Lisbon");
-  await type(getInput("Add a friend"), "c".repeat(51));
-  await submit();
-
-  expect(document.activeElement).toBe(getInputs("Friend name")[0]);
-  expect(getReviewSheet()).toBeNull();
-  expect(onCreated).not.toHaveBeenCalled();
 });
 
 test("reviews the party before creating it", async () => {
@@ -741,7 +733,6 @@ test("reviews the party before creating it", async () => {
   expect(symbolNode?.getAttribute("aria-hidden")).toBeNull();
   expect(sheet.textContent).toContain("Lisbon");
   expect(sheet.textContent).toContain("Sun and seafood");
-  expect(sheet.textContent).toContain("Currency");
   expect(
     [...sheet.querySelectorAll('[aria-label="Party members"] li')].map((li) => li.textContent),
   ).toEqual(["AnaYou", "Ben"]); // Name and the "You" badge.

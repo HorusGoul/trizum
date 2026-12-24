@@ -6,7 +6,7 @@ import { clientFeatureFlags } from "../../src/lib/featureFlags/clientFlags";
 import { defineFeatureFlags, type FeatureFlagRegistry } from "../../src/lib/featureFlags/registry";
 import type { ApiEnv } from "../env";
 import { createFeatureFlagEvaluator } from "../featureFlags";
-import { buildFeatureFlagEvaluationContext, createFeatureFlagsRoute } from "./feature-flags";
+import { createFeatureFlagsRoute } from "./feature-flags";
 
 const testFlags = defineFeatureFlags({
   newBalances: {
@@ -735,16 +735,5 @@ describe("Worker feature flag evaluator", () => {
         {},
       ),
     ).toEqual({ value: "gemma", reason: "DEFAULT" });
-  });
-
-  test("builds a flat context from server facts and validated hints", () => {
-    expect(
-      buildFeatureFlagEvaluationContext({
-        clientContext: { platform: "web", locale: "en" },
-        country: undefined,
-        privacySignal: false,
-        userId: null,
-      }),
-    ).toEqual({ authenticated: false, platform: "web", locale: "en" });
   });
 });

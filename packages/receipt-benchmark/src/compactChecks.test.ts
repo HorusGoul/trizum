@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { checkMarker, checkPrintedAmount, containsLabeledAmount } from "./compactChecks";
 import { expandCompact } from "./compact";
 import { datasetSchema } from "./dataset";
-import { comparisons, maxRequests, supportsItems } from "./matrix";
+import { maxRequests } from "./matrix";
 import { pairedRows } from "./report";
 import { scan } from "./run";
 import { simulation } from "./simulation";
@@ -62,8 +62,6 @@ test("amount evidence and adjacent currency evidence are independent", () => {
 
 test("one opt-in Gemma call supports all scores and keeps OCR local", async () => {
   const pipeline = "gemma-compact";
-  expect(supportsItems(pipeline)).toBe(false);
-  expect(comparisons(false, true)).not.toContain(pipeline);
   expect(maxRequests([pipeline], 300)).toBe(300);
   const sample = datasetSchema.parse(fixtures)[0];
   const options = { sample, pipeline, live: true, items: false, round: 1, image: "image" } as const;

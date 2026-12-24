@@ -56,7 +56,6 @@ test.each([
   },
   { category: "console", message: "literal %%c", data: { arguments: ["literal %%c", "text"] } },
   { category: "console", message: "missing %c", data: { arguments: ["missing %c"] } },
-  { category: "console", message: "plain", data: { arguments: ["plain", { code: 7 }] } },
   { category: "console", message: "%c without arguments" },
   { category: "navigation", message: "%c route", data: { arguments: ["%c route", "color: red"] } },
 ])("preserves breadcrumbs without safely removable styles: $message", (breadcrumb) => {

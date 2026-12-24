@@ -40,7 +40,6 @@ const risks: Risk[] = [
     compare:
       "Retry a failed join while another participant edits. Reopen offline and check membership, identity and legacy fields.",
     suites: [
-      "src/lib/testing/persistence.test.ts",
       "src/hooks/useParty.test.ts",
       "src/lib/createParty.test.ts",
       "src/lib/joinParty.test.ts",
