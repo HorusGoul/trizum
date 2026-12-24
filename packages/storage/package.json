@@ -29,7 +29,6 @@
   },
   "dependencies": {
     "@automerge/automerge-repo": "catalog:",
-    "@automerge/automerge-repo-storage-indexeddb": "catalog:",
     "@capacitor/core": "catalog:",
     "base64-js": "catalog:",
     "idb": "catalog:"

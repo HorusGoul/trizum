@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import "fake-indexeddb/auto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function fixture() {
+function fixture(documentIdKeys: string[] = []) {
   const local = new Map<string, string>();
 
   const legacyPreferences: Preferences = {
@@ -60,6 +61,7 @@ function fixture() {
   const options = {
     legacyPreferences,
     sharedKeys: ["partyListId"],
+    documentIdKeys,
     sessionKey: "token",
     rememberedAccountKey: "user",
     onError,
@@ -117,7 +119,7 @@ async function useRustDatabase(native: NativeStorage) {
 }
 
 test("imports a real IndexedDB document, edits it, flushes and reopens both stores independently", async () => {
-  const { openWeb, openNative, local, native } = fixture();
+  const { openWeb, openNative, local, native } = fixture(["partyListId"]);
 
   if (process.env.TRIZUM_STORAGE_NATIVE) await useRustDatabase(native);
   const web = await openWeb();
@@ -247,9 +249,12 @@ test("replays a failed preference write and a pending sign-out on the next launc
 
 test("keeps the original token until the protected store accepts the migration", async () => {
   const { local, native, openNative } = fixture();
+  local.set("token", "previous");
+  await openNative();
   local.set("token", "existing");
-  vi.spyOn(native, "writeSession").mockRejectedValueOnce(new Error("locked"));
+  vi.spyOn(native, "writeSession").mockRejectedValueOnce(new Error("replacement failed"));
   expect((await openNative()).preferences.getItem("token")).toBeNull();
+  expect((await native.readSession()).token).toBe("previous");
   expect(local.get("token")).toBe("existing");
   expect((await openNative()).preferences.getItem("token")).toBe("existing");
   expect(local.has("token")).toBe(false);
@@ -301,7 +306,7 @@ test("ignores an earlier installation's Keychain token and respects native prefe
 });
 
 test("keeps offline edits and the new account after downgrade and re-upgrade", async () => {
-  const { openNative, openWeb, native, local } = fixture();
+  const { openNative, openWeb, native, local } = fixture(["partyListId"]);
 
   if (process.env.TRIZUM_STORAGE_NATIVE) await useRustDatabase(native);
   const mobile = await openNative();
@@ -387,7 +392,7 @@ test("preserves the previous SQLite snapshot on replication failure and repairs 
 });
 
 test("repeated protected reads can fail without blocking offline access or erasing the session", async () => {
-  const { native, openNative, onError, local } = fixture();
+  const { native, openNative, onError, local } = fixture(["partyListId"]);
 
   if (process.env.TRIZUM_STORAGE_NATIVE) await useRustDatabase(native);
   local.set("token", "existing");
@@ -504,4 +509,202 @@ test("retries an interrupted WebView rebuild without pruning the remaining nativ
   const recovered = await openNative();
   expect(await recovered.documents.loadRange([])).toHaveLength(3);
   expect(await web.documents.load(["b"])).toEqual(Uint8Array.of(2));
+});
+
+test("restores mirrored profile and documents when the Android no-backup directory is empty", async () => {
+  const { openNative, rows, local } = fixture(["partyListId"]);
+  const initial = await openNative();
+  const repo = new Repo({ network: [], storage: initial.documents });
+  const list = repo.create({ name: "local only" });
+  initial.preferences.setItem("partyListId", list.documentId);
+  await initial.flushPreferences();
+  await repo.flush();
+  await initial.flushPreferences();
+  await repo.shutdown();
+  expect(rows.has("preferences/partyListId/")).toBe(true);
+  rows.clear();
+  const restored = await openNative();
+  expect(restored.preferences.getItem("partyListId")).toBe(list.documentId);
+  expect(local.get("partyListId")).toBe(list.documentId);
+  expect(rows.has("preferences/partyListId/")).toBe(true);
+  const reopened = new Repo({ network: [], storage: restored.documents });
+  expect((await reopened.find(list.documentId)).doc()).toEqual({ name: "local only" });
+  await reopened.shutdown();
+});
+
+test.each(["save", "remove", "removeRange"] as const)(
+  "a late IndexedDB abort during %s rejects without blocking other documents",
+  async (operation) => {
+    const { openNative, openWeb, native } = fixture();
+    const { documents } = await openNative();
+    await documents.save(["a"], Uint8Array.of(1));
+    const write = vi.spyOn(native, "write");
+    const remove = vi.spyOn(native, "remove");
+    const transaction = IDBDatabase.prototype.transaction;
+
+    const spy = vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementationOnce(function (
+      this: IDBDatabase,
+      ...args
+    ) {
+      const tx = transaction.apply(this, args);
+      tx.addEventListener("success", () => tx.abort(), { capture: true, once: true });
+
+      return tx;
+    });
+
+    try {
+      const result =
+        operation === "save"
+          ? documents.save(["a"], Uint8Array.of(2))
+          : documents[operation](["a"]);
+
+      await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(write).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(await (await openWeb()).documents.load(["a"])).toEqual(Uint8Array.of(1));
+    await documents.save(["b"], Uint8Array.of(3));
+    expect(await documents.load(["b"])).toEqual(Uint8Array.of(3));
+  },
+);
+
+test("a failed SQLite read still opens the document and later edits replicate", async () => {
+  const { openNative, native, onError } = fixture();
+  const { documents } = await openNative();
+  const repo = new Repo({ network: [], storage: documents });
+  const list = repo.create({ name: "restored" });
+  await repo.flush();
+  await repo.shutdown();
+  const read = native.read;
+
+  const spy = vi.spyOn(native, "read").mockImplementation(async (options) => {
+    if (options.key.endsWith("/snapshot/")) throw new Error("read failed");
+
+    return read(options);
+  });
+
+  const reopened = new Repo({ network: [], storage: documents });
+  const handle = await reopened.find<{ name: string }>(list.documentId);
+  expect(handle.doc().name).toBe("restored");
+  expect(onError).toHaveBeenCalledOnce();
+  spy.mockRestore();
+  const write = vi.spyOn(native, "write");
+  handle.change((doc) => {
+    doc.name = "updated";
+  });
+  await reopened.flush();
+  expect(write).toHaveBeenCalled();
+  await reopened.shutdown();
+  await documents.save(["mutable"], Uint8Array.of(9));
+  vi.spyOn(native, "read").mockRejectedValueOnce(new Error("read failed"));
+  expect(await documents.load(["mutable"])).toEqual(Uint8Array.of(9));
+  expect(onError).toHaveBeenCalledTimes(2);
+});
+
+test("repeated token headers never invalidate an already protected token", async () => {
+  const { local, native, openNative } = fixture();
+  local.set("token", "existing");
+  const mobile = await openNative();
+  const write = vi.spyOn(native, "writeSession").mockRejectedValueOnce(new Error("locked"));
+  mobile.preferences.setItem("token", "existing");
+  await mobile.flushPreferences();
+  expect(write).not.toHaveBeenCalled();
+  expect((await openNative()).preferences.getItem("token")).toBe("existing");
+  mobile.preferences.setItem("token", "replacement");
+  await expect(mobile.flushPreferences()).rejects.toThrow("locked");
+  mobile.preferences.setItem("token", "replacement");
+  mobile.preferences.setItem("token", "replacement");
+  await mobile.flushPreferences();
+  expect(write).toHaveBeenCalledTimes(2);
+  expect((await openNative()).preferences.getItem("token")).toBe("replacement");
+});
+
+test("a failed local mirror cannot roll back a successful profile change", async () => {
+  const { openNative, local, legacyPreferences } = fixture();
+  local.set("partyListId", "a");
+  const mobile = await openNative();
+  vi.spyOn(legacyPreferences, "setItem").mockImplementationOnce(() => {
+    throw new Error("full");
+  });
+  mobile.preferences.setItem("partyListId", "b");
+  await mobile.flushPreferences();
+  expect(local.get("partyListId")).toBe("a");
+  expect((await openNative()).preferences.getItem("partyListId")).toBe("b");
+  expect(local.get("partyListId")).toBe("b");
+  local.set("partyListId", "c");
+  expect((await openNative()).preferences.getItem("partyListId")).toBe("c");
+});
+
+test.each([true, false])(
+  "a failed first snapshot keeps a recoverable list after purge=%s",
+  async (purge) => {
+    const { openNative, native, local } = fixture(["partyListId"]);
+
+    if (process.env.TRIZUM_STORAGE_NATIVE) await useRustDatabase(native);
+    const mobile = await openNative();
+    const repo = new Repo({ network: [], storage: mobile.documents });
+    const original = repo.create({ name: "before" });
+    await repo.flush();
+    mobile.preferences.setItem("partyListId", original.documentId);
+    await mobile.flushPreferences();
+    const write = native.write;
+
+    const spy = vi.spyOn(native, "write").mockImplementation((options) => {
+      if (options.entries.some((row) => row.key.includes("/snapshot/"))) throw new Error("failed");
+
+      return write(options);
+    });
+
+    const replacement = repo.create({ name: "after" });
+    mobile.preferences.setItem("partyListId", replacement.documentId);
+    await repo.flush();
+    await mobile.flushPreferences();
+    await repo.shutdown();
+    spy.mockRestore();
+
+    if (purge) {
+      vi.stubGlobal("indexedDB", new IDBFactory());
+      local.clear();
+    }
+
+    const recovered = await openNative();
+    const id = purge ? original.documentId : replacement.documentId;
+    expect(recovered.preferences.getItem("partyListId")).toBe(id);
+    const reader = new Repo({ network: [], storage: recovered.documents });
+    expect((await reader.find(id)).doc()).toEqual({ name: purge ? "before" : "after" });
+    await reader.shutdown();
+  },
+);
+
+test("limits the encoded import size and sends oversized attachments individually", async () => {
+  const { openWeb, openNative, native } = fixture();
+  const { documents } = await openWeb();
+  const sizes = [1, 1, 2, 4, 5, 1];
+
+  for (const [i, size] of sizes.entries()) {
+    await documents.save([String(i)], new Uint8Array(size * 1024 * 1024));
+  }
+
+  const write = native.write;
+  const batches: number[] = [];
+  const multiRecordSizes: number[] = [];
+  native.write = (options) => {
+    const { entries } = options;
+
+    if (entries[0].key.startsWith("documents/")) {
+      batches.push(entries.length);
+
+      if (entries.length > 1)
+        multiRecordSizes.push(entries.reduce((sum, entry) => sum + entry.value.length, 0));
+    }
+
+    return write(options);
+  };
+
+  await openNative();
+  expect(batches).toEqual([2, 1, 1, 1, 1]);
+  expect(Math.max(...multiRecordSizes)).toBeLessThanOrEqual(4 * 1024 * 1024);
 });

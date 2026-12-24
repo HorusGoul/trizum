@@ -19,9 +19,6 @@ catalogs:
     '@automerge/automerge-repo-network-websocket':
       specifier: 2.5.6
       version: 2.5.6
-    '@automerge/automerge-repo-storage-indexeddb':
-      specifier: 2.5.6
-      version: 2.5.6
     '@babel/core':
       specifier: 8.0.9
       version: 8.0.9
@@ -1483,9 +1480,6 @@ importers:
       '@automerge/automerge-repo':
         specifier: 'catalog:'
         version: 2.5.6(patch_hash=a429e3298e1f3fec34f5cb9db576d8f79414c418d4677b0afe84c8b17a748019)(supports-color@10.2.2)
-      '@automerge/automerge-repo-storage-indexeddb':
-        specifier: 'catalog:'
-        version: 2.5.6(supports-color@10.2.2)
       '@capacitor/core':
         specifier: 'catalog:'
         version: 8.5.3
@@ -1762,9 +1756,6 @@ packages:
 
   '@automerge/automerge-repo-network-websocket@2.5.6':
     resolution: {integrity: sha512-xs/xzOCTf5ZuqhDUtBO1VQ3QOnunEobjtgEqGNu7UcoD2uYWET1ANHVfS+ZzSV8IOA1O9jFAPXxzc4FXoSL0hQ==}
-
-  '@automerge/automerge-repo-storage-indexeddb@2.5.6':
-    resolution: {integrity: sha512-3349orECq2Mj3mo9q6f9ZeXwDkP3lAm6KaivP5+znUpv6Ze+IraE36DdL5GVdzIm+cXej0yWSOCQOalnTMPcQg==}
 
   '@automerge/automerge-repo@2.5.6':
     resolution: {integrity: sha512-ZXM6TOAwm192g3+zIxYvlB+Z3O00NP+psErOwvbSype8fFO+dhc8tB/jPwfZJqmn1ULUz5w7gssKEynwcYFRSA==}
@@ -11489,12 +11480,6 @@ snapshots:
       - bufferutil
       - supports-color
       - utf-8-validate
-
-  '@automerge/automerge-repo-storage-indexeddb@2.5.6(supports-color@10.2.2)':
-    dependencies:
-      '@automerge/automerge-repo': 2.5.6(patch_hash=a429e3298e1f3fec34f5cb9db576d8f79414c418d4677b0afe84c8b17a748019)(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
 
   '@automerge/automerge-repo@2.5.6(patch_hash=a429e3298e1f3fec34f5cb9db576d8f79414c418d4677b0afe84c8b17a748019)(supports-color@10.2.2)':
     dependencies:

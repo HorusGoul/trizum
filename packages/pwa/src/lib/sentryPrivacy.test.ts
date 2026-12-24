@@ -1,3 +1,5 @@
+import { openStorage } from "@trizum/storage";
+import { initializeStorage } from "./storage.ts";
 import * as Sentry from "@sentry/react";
 import { getSentrySink } from "@logtape/sentry";
 import { configureTrizumLogging, getTrizumLogger } from "@trizum/logging";
@@ -292,4 +294,44 @@ test("removes password-reset credentials from outgoing request telemetry", async
       },
     ],
   });
+});
+
+test("storage startup reports a redacted error and opens recovery only on fatal failure", async () => {
+  const envelopes = initializeRecordingClient();
+  configureTrizumLogging({
+    surface: "pwa",
+    reset: true,
+    surfaceSinks: ["sentry"],
+    extraSinks: { sentry: getSentrySink() },
+  });
+  const recovery = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+
+  const ready = await initializeStorage(recovery, async () => {
+    throw new Error("documents/" + documentId + "/ secret-token");
+  });
+
+  expect(ready).toBe(false);
+  expect(recovery).toHaveBeenCalledOnce();
+
+  const offline = await initializeStorage(recovery, async (options) => {
+    options.onError(new Error("Protected session unavailable"));
+
+    return openStorage({ ...options, native: null });
+  });
+
+  expect(offline).toBe(true);
+  expect(recovery).toHaveBeenCalledOnce();
+  await Sentry.flush(2000);
+
+  const events = envelopes
+    .flatMap(([, items]) => items)
+    .filter(([header]) => header.type === "event");
+
+  expect(events).toHaveLength(2);
+  expect(events.map(([, event]) => event)).toMatchObject([
+    { logentry: { message: "Storage initialization failed" } },
+    { logentry: { message: "Protected session unavailable" } },
+  ]);
+  expect(JSON.stringify(envelopes)).not.toContain(documentId);
+  expect(JSON.stringify(envelopes)).not.toContain("secret-token");
 });

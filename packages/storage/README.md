@@ -16,13 +16,15 @@ pending native writes have completed.
   Capacitor calls on behalf of the worker.
 - During rollout, writes and removals commit to IndexedDB first. Automerge
   can delete old chunks only after the new snapshot is durable there. Reads
-  normally use SQLite. If a SQLite write fails, the adapter reports the error
-  and uses IndexedDB for the rest of that session. An IndexedDB write failure
-  rejects the operation. The two stores have no shared transaction.
+  normally use SQLite. A failed read retries against IndexedDB. If a SQLite
+  write fails, the adapter reports the error and uses IndexedDB for the rest
+  of that session. An IndexedDB write failure rejects the operation, including
+  an abort after the request succeeds. The stores have no shared transaction.
 - Before either repository opens, [reconciliation](./src/migration.ts) compares
   keys, imports missing snapshots, incremental chunks and mutable records in
-  batches, then prunes obsolete chunks. This includes offline edits and deletes
-  from an older app. A string key outside Automerge's array key range marks a
+  batches of up to 16 records and 4 MiB of encoded keys and values, then prunes
+  obsolete chunks. A larger record crosses the bridge on its own. This
+  includes offline edits and deletes from an older app. A string key outside Automerge's array key range marks a
   paired IndexedDB database. When the WebView database is gone, startup copies
   missing records back from SQLite before writing that marker. If reconciliation
   fails, startup stops and can retry safely.
@@ -30,8 +32,11 @@ pending native writes have completed.
   mutations through the shared adapter. Direct SQLite edits bypass rollback
   replication and can be overwritten at the next launch.
 - Add a non-secret preference name to `sharedKeys` to migrate it. The app
-  currently shares `partyListId`. Other settings stay in localStorage. Each
-  shared key records the last mirrored value and any pending write so startup
+  declares `partyListId` in `documentIdKeys` so SQLite only selects a list
+  after its first snapshot is durable. A restored WebView repopulates an
+  empty native database even when it still has mirror markers. Other
+  settings stay in localStorage. Each shared key records the last mirrored
+  value and any pending write so startup
   can detect older app changes, including removals. External changes take
   effect at the next launch.
 
@@ -58,9 +63,12 @@ token for an authenticated network operation. It grants the full session.
 
 On iOS, the session uses the app's default Keychain access group. The item is
 available after the first unlock and stays on that device. Android uses a
-Keystore-backed AES-GCM key. During upgrade, the app removes the WebView
+Keystore-backed AES-GCM key and verifies the committed bytes after a write.
+A missing key or invalid authentication tag means the session is gone.
+During upgrade, the app removes the WebView
 token after the protected write succeeds. An interrupted token change clears
-the session on restart. The token is never mirrored back to localStorage or
+the session on restart. Repeated headers for an already saved token are ignored.
+The token is never mirrored back to localStorage or
 SQLite, so an older build may require signing in again. On re-upgrade,
 a token written by that build takes precedence. Removal of a previously
 remembered account signals sign-out. If protected session access fails,

@@ -6,6 +6,7 @@ export default defineConfig({
       build: {
         command: "NODE_ENV=production tsc -b tsconfig.json --force",
         cache: {
+          input: [{ auto: true }, "src/**", "tsconfig.json", "!dist/**", "!**/*.tsbuildinfo"],
           output: ["dist/**"],
         },
       },

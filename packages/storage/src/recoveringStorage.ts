@@ -1,9 +1,9 @@
 import type { StorageAdapterInterface } from "@automerge/automerge-repo/slim";
-import { IndexedDBStorageAdapter } from "@automerge/automerge-repo-storage-indexeddb";
+import { createIndexedDBAdapter } from "./indexedDB.js";
 
 /** Reopen a browser-closed connection once, without hiding persistent storage failures. */
 export function createRecoveringStorage(
-  createAdapter: () => StorageAdapterInterface = () => new IndexedDBStorageAdapter("trizum"),
+  createAdapter: () => StorageAdapterInterface = createIndexedDBAdapter,
 ): StorageAdapterInterface {
   let adapter: StorageAdapterInterface | undefined;
 

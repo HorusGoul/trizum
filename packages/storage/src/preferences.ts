@@ -1,5 +1,5 @@
 import { fromByteArray, toByteArray } from "base64-js";
-import type { NativeStorage } from "./native.js";
+import { documentKey, type NativeStorage } from "./native.js";
 
 export type Preferences = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -20,10 +20,12 @@ export async function openPreferences(
   sharedKeys: readonly string[],
   sessionKey: string,
   onError: (error: Error) => void,
-  rememberedAccountKey?: string,
+  rememberedAccountKey: string | undefined,
+  documentIdKeys: readonly string[],
 ) {
   const values = new Map<string, string | null>();
   const pending = new Map<string, Promise<void>>();
+  const waitingForSnapshot = new Map<string, string>();
 
   // A full WebView must not prevent a native write, especially sign-out.
   function mirror(operation: () => void) {
@@ -45,6 +47,8 @@ export async function openPreferences(
   let initialized = (await native.read({ key: checkpoint, range: false })).entries.length > 0;
 
   async function persist(key: string, value: string | null) {
+    waitingForSnapshot.delete(key);
+
     if (key === sessionKey) {
       await native.writeSession({ token: value ?? undefined });
 
@@ -55,6 +59,21 @@ export async function openPreferences(
     } else if (value === null) {
       await native.remove({ key: preferenceKey(key), range: false });
     } else {
+      if (documentIdKeys.includes(key)) {
+        // A newly created list can be selected before Repo flushes its first
+        // snapshot. Keep the last recoverable native selection until then.
+        waitingForSnapshot.set(key, value);
+
+        const { entries } = await native.read({
+          key: documentKey([value, "snapshot"]),
+          range: true,
+          keysOnly: true,
+        });
+
+        if (!entries.length) return false;
+        waitingForSnapshot.delete(key);
+      }
+
       await native.write({
         entries: [
           { key: preferenceKey(key), value: fromByteArray(new TextEncoder().encode(value)) },
@@ -62,9 +81,38 @@ export async function openPreferences(
         insertOnly: false,
       });
     }
+
+    return true;
+  }
+
+  // Android can restore a mirrored WebView without the no-backup database.
+  // Import shared values before initializing this installation's checkpoint.
+  for (const key of sharedKeys) {
+    if (key === sessionKey) continue;
+    const { entries } = await native.read({ key: preferenceKey(key), range: false });
+    const stored = entries.length ? new TextDecoder().decode(toByteArray(entries[0].value)) : null;
+    const previous = legacy.getItem(key);
+    const mirrored = legacy.getItem(mirroredKey(key));
+    // A changed local copy came from an older app. If the entire WebView
+    // was purged, both the value and the marker are absent.
+    const changed = mirrored === null ? previous !== null : mirrored !== JSON.stringify(previous);
+
+    const useLegacy =
+      (!initialized && previous !== null) || changed || legacy.getItem(pendingKey(key)) !== null;
+
+    const value = useLegacy ? previous : stored;
+    values.set(key, value);
+
+    if (value !== stored && !(await persist(key, value))) continue;
+    mirror(() => {
+      if (value !== previous) writeLocal(key, value);
+      legacy.setItem(mirroredKey(key), JSON.stringify(value));
+      legacy.removeItem(pendingKey(key));
+    });
   }
 
   let sessionUnavailable = false;
+  let sessionWriteFailed = false;
   const oldToken = legacy.getItem(sessionKey);
   const interrupted = legacy.getItem(pendingKey(sessionKey)) !== null;
   // Older binaries clear their remembered account on sign-out. Only record
@@ -97,27 +145,6 @@ export async function openPreferences(
     onError(new Error("Protected session unavailable"));
   }
 
-  for (const key of sharedKeys) {
-    if (key === sessionKey) continue;
-    const { entries } = await native.read({ key: preferenceKey(key), range: false });
-    const stored = entries.length ? new TextDecoder().decode(toByteArray(entries[0].value)) : null;
-    const previous = legacy.getItem(key);
-    const mirrored = legacy.getItem(mirroredKey(key));
-    // A changed local copy came from an older app. If the entire WebView
-    // was purged, both the value and the marker are absent.
-    const changed = mirrored === null ? previous !== null : mirrored !== JSON.stringify(previous);
-    const useLegacy = changed || legacy.getItem(pendingKey(key)) !== null;
-    const value = useLegacy ? previous : stored;
-    values.set(key, value);
-
-    if (value !== stored) await persist(key, value);
-    mirror(() => {
-      if (value !== previous) writeLocal(key, value);
-      legacy.setItem(mirroredKey(key), JSON.stringify(value));
-      legacy.removeItem(pendingKey(key));
-    });
-  }
-
   function update(key: string, value: string | null) {
     if (!values.has(key)) {
       writeLocal(key, value);
@@ -127,30 +154,52 @@ export async function openPreferences(
       return;
     }
 
-    if (key === sessionKey) sessionUnavailable = false;
+    // A repeated response header must not leave a sign-out marker for a
+    // token that is already durable. A failed write still needs a retry.
+    if (key === sessionKey && value !== null && values.get(key) === value && !sessionWriteFailed)
+      return;
+
+    if (key === sessionKey) {
+      sessionUnavailable = false;
+      sessionWriteFailed = false;
+    }
+
     values.set(key, value);
     mirror(() => {
       writeLocal(key, key === sessionKey ? null : value);
       legacy.setItem(pendingKey(key), "1");
     });
+    enqueue(key, value);
+  }
+
+  function enqueue(key: string, value: string | null) {
     const previous = pending.get(key) ?? Promise.resolve();
 
     const write = previous
       .catch(() => {})
       .then(async () => {
-        await persist(key, value);
+        const saved = await persist(key, value);
 
         if (pending.get(key) === write) {
-          mirror(() => {
-            if (key !== sessionKey) legacy.setItem(mirroredKey(key), JSON.stringify(value));
-            legacy.removeItem(pendingKey(key));
-          });
+          if (saved) {
+            mirror(() => {
+              if (key !== sessionKey && legacy.getItem(key) === value) {
+                legacy.setItem(mirroredKey(key), JSON.stringify(value));
+              }
+
+              legacy.removeItem(pendingKey(key));
+            });
+          }
+
           pending.delete(key);
         }
       });
 
     pending.set(key, write);
-    void write.catch(onError);
+    void write.catch((error) => {
+      if (key === sessionKey && pending.get(key) === write) sessionWriteFailed = true;
+      onError(error);
+    });
   }
 
   const preferences: Preferences = {
@@ -161,6 +210,11 @@ export async function openPreferences(
 
   return {
     preferences,
+    onSnapshot: (id: string) => {
+      for (const [key, waiting] of waitingForSnapshot) {
+        if (id === waiting && values.get(key) === id) enqueue(key, id);
+      }
+    },
     isSessionUnavailable: () => sessionUnavailable,
     async flushPreferences() {
       await Promise.all(pending.values());

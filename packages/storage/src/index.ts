@@ -17,14 +17,16 @@ function nativeStorage() {
 }
 
 export async function openStorage({
-  sharedKeys,
+  sharedKeys = [],
+  documentIdKeys = [],
   sessionKey,
   rememberedAccountKey,
   onError,
   native = nativeStorage(),
   legacyPreferences = browserPreferences,
 }: {
-  sharedKeys: readonly string[];
+  sharedKeys?: readonly string[];
+  documentIdKeys?: readonly string[];
   sessionKey: string;
   rememberedAccountKey?: string;
   onError: (error: Error) => void;
@@ -43,18 +45,24 @@ export async function openStorage({
 
   await reconcileDocuments(native);
 
-  const settings = await openPreferences(
+  const { onSnapshot, ...settings } = await openPreferences(
     native,
     legacyPreferences,
-    sharedKeys,
+    [...new Set([...sharedKeys, ...documentIdKeys])],
     sessionKey,
     onError,
     rememberedAccountKey,
+    documentIdKeys,
   );
 
   return {
     ...settings,
-    documents: dualWriteDocuments(createNativeAdapter(native), createRecoveringStorage(), onError),
+    documents: dualWriteDocuments(
+      createNativeAdapter(native),
+      createRecoveringStorage(),
+      onError,
+      onSnapshot,
+    ),
     usesNativeStorage: true,
   };
 }
