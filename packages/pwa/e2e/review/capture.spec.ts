@@ -71,6 +71,11 @@ function createReviewPartyFixture() {
   };
 }
 
+async function openEntrySheet({ page, harness }: CaptureContext, path: string, title: string) {
+  await harness.goto(path);
+  await waitForNavigationComplete(page, path, { ready: activeDialog(page, title) });
+}
+
 async function openRoute({ page, harness }: CaptureContext, path: string, heading: string) {
   await harness.goto(path);
   await waitForNavigationComplete(page, path, {
@@ -116,7 +121,7 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
     await expect(activeMenu(page)).toBeVisible();
   },
   "new-party": (context) => openRoute(context, "/new", "New trizum"),
-  join: (context) => openRoute(context, "/join", "Join a party"),
+  join: (context) => openEntrySheet(context, "/join", "Join a party"),
   settings: (context) => openRoute(context, "/settings", "Profile"),
   "settings-saved-toast": async ({ page, harness }) => {
     await harness.goto("/settings");
@@ -138,7 +143,8 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   support: (context) => openRoute(context, "/support", "Support"),
   "privacy-policy": (context) => openRoute(context, "/privacy-policy", "Privacy Policy"),
   terms: (context) => openRoute(context, "/terms", "Terms of Service"),
-  "migrate-tricount": (context) => openRoute(context, "/migrate/tricount", "Migrate from Tricount"),
+  "migrate-tricount": (context) =>
+    openEntrySheet(context, "/migrate/tricount", "Import from Tricount"),
   redeem: (context) => openPromoCode(context),
   "redeem-code": (context) => openPromoCode(context, "TRIZUM-TEST"),
   "reset-password": async ({ page, harness }) => {

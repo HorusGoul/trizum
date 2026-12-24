@@ -680,6 +680,9 @@ msgstr "Importe a pagar ({currency})"
 msgid "Amount, payer and split edits"
 msgstr "Cambios de importe, pagador y reparto"
 
+msgid "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
+msgstr "No se ha podido descargar un adjunto. Vuelve a intentarlo o desactiva los adjuntos para importar solo los gastos."
+
 msgid "and"
 msgstr "y"
 
@@ -1029,6 +1032,9 @@ msgstr "Comprueba que has copiado el enlace completo para compartir de tricount.
 msgid "Check tricount link"
 msgstr "Comprobar enlace de tricount"
 
+msgid "Check your connection and make sure you copied the full sharing link."
+msgstr "Comprueba tu conexión y asegúrate de haber copiado el enlace completo."
+
 msgid "Check your connection and try again."
 msgstr "Comprueba tu conexión e inténtalo de nuevo."
 
@@ -1043,6 +1049,9 @@ msgstr "Comprobando la cuenta…"
 
 msgid "Checking for updates..."
 msgstr "Comprobando actualizaciones…"
+
+msgid "Checking link…"
+msgstr "Comprobando enlace…"
 
 msgid "Checking Party Boost…"
 msgstr "Comprobando Party Boost…"
@@ -1080,6 +1089,9 @@ msgstr "Elige la moneda para los gastos de este grupo"
 msgid "Choose who receives it"
 msgstr "Elige quién la recibe"
 
+msgid "Choose who you are when you open the party."
+msgstr "Elige quién eres al abrir el grupo."
+
 msgid "Clear all"
 msgstr "Borrar todo"
 
@@ -1088,6 +1100,9 @@ msgstr "Borrar expresión"
 
 msgid "Clear search"
 msgstr "Borrar búsqueda"
+
+msgid "Clear selection"
+msgstr "Borrar selección"
 
 msgid "Close"
 msgstr "Cerrar"
@@ -1348,6 +1363,9 @@ msgstr "No se pudo conectar el método de inicio de sesión"
 msgid "Couldn't import this tricount"
 msgstr "No se ha podido importar este tricount"
 
+msgid "Couldn’t open this link"
+msgstr "No se ha podido abrir el enlace"
+
 msgid "Create a custom template to enable this setting."
 msgstr "Crea una plantilla personalizada para activar esta opción."
 
@@ -1371,6 +1389,9 @@ msgstr "Crear Grupo"
 
 msgid "Created {date} by {actor}"
 msgstr "Creado el {date} por {actor}"
+
+msgid "Creating your party…"
+msgstr "Creando tu grupo…"
 
 msgid "Creditor"
 msgstr "Acreedor"
@@ -1877,6 +1898,9 @@ msgstr "Sugerencias"
 msgid "Features"
 msgstr "Características"
 
+msgid "Fetching expenses and participants…"
+msgstr "Obteniendo gastos y participantes…"
+
 msgid "Fijian Dollar"
 msgstr "Dólar Fiyiano"
 
@@ -2135,17 +2159,38 @@ msgstr "Impacto en mi balance: <0/>"
 msgid "Import attachments"
 msgstr "Importar adjuntos"
 
+msgid "Import complete"
+msgstr "Importación completada"
+
+msgid "Import failed. Check your connection and try again."
+msgstr "No se ha podido importar. Comprueba tu conexión e inténtalo de nuevo."
+
 msgid "Import from Tricount"
 msgstr "Importar desde Tricount"
+
+msgid "Import party"
+msgstr "Importar grupo"
 
 msgid "Import your existing Tricount data"
 msgstr "Importa tu grupo de Tricount"
 
+#. placeholder {0}: expense.name
+#. placeholder {1}: index + 1
+#. placeholder {2}: data.expenses.length
 msgid "Imported {0} ({1} of {2})"
 msgstr "Importado {0} ({1} de {2})"
 
+msgid "Imported {expenseName} ({importedCount} of {expenseCount})"
+msgstr "Importado {expenseName} ({importedCount} de {expenseCount})"
+
 msgid "Importing attachments ({0} of {1})"
 msgstr "Importando adjuntos ({0} de {1})"
+
+msgid "Importing attachments ({importedPhotoCount} of {photoCount})"
+msgstr "Importando adjuntos ({importedPhotoCount} de {photoCount})"
+
+msgid "Importing from Tricount"
+msgstr "Importando desde Tricount"
 
 msgid "Importing Tricount data..."
 msgstr "Importando datos de Tricount..."
@@ -2237,6 +2282,9 @@ msgstr "Unirse a un Grupo"
 msgid "Join a trizum"
 msgstr "Unirse a un trizum"
 
+msgid "Join as {name}"
+msgstr "Unirme como {name}"
+
 msgid "Join as {name}?"
 msgstr "¿Unirte como {name}?"
 
@@ -2263,6 +2311,9 @@ msgstr "Tenge Kazajo"
 
 msgid "Keep local data"
 msgstr "Mantener datos locales"
+
+msgid "Keep the app open until the import finishes."
+msgstr "Mantén la aplicación abierta hasta que termine la importación."
 
 msgid "Keep your profile settings available on your signed-in devices."
 msgstr "Mantén la configuración de tu perfil disponible en los dispositivos donde has iniciado sesión."
@@ -2892,6 +2943,9 @@ msgstr "Abrir Grupo"
 msgid "Open tab"
 msgstr "Cuenta abierta"
 
+msgid "Open the group in Tricount, tap Share and copy the invitation link. You can also paste the whole invitation here."
+msgstr "Abre el grupo en Tricount, toca Compartir y copia el enlace de invitación. También puedes pegar aquí la invitación completa."
+
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Abre la app de trizum instalada e inicia sesión en la cuenta que quieras usar para Premium."
 
@@ -3163,8 +3217,17 @@ msgstr "El inicio de sesión con contraseña está activado"
 msgid "Password updated"
 msgstr "Contraseña actualizada"
 
+msgid "Paste a link, key or sharing message. You’ll review the party before importing."
+msgstr "Pega un enlace, una clave o un mensaje de invitación. Podrás revisar el grupo antes de importarlo."
+
+msgid "Paste a valid Tricount sharing message, link or key."
+msgstr "Pega un mensaje de invitación, enlace o clave de Tricount válido."
+
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Pega el mensaje de compartir de Tricount, la URL (p. ej., https://tricount.com/abc123), o la clave directa"
+
+msgid "Paste your invite"
+msgstr "Pega tu invitación"
 
 msgid "Pause"
 msgstr "Pausar"
@@ -3360,6 +3423,9 @@ msgstr "Premium, pensado para compartir."
 msgid "Preparing image…"
 msgstr "Preparando imagen…"
 
+msgid "Preview party"
+msgstr "Vista previa del grupo"
+
 msgid "Preview payment link"
 msgstr "Ver enlace de pago"
 
@@ -3546,6 +3612,9 @@ msgstr "Política de privacidad de RevenueCat"
 
 msgid "Review expense"
 msgstr "Revisar gasto"
+
+msgid "Review import"
+msgstr "Revisar importación"
 
 msgid "Review party"
 msgstr "Revisa el Grupo"
@@ -4278,6 +4347,9 @@ msgstr "Esta aplicación utiliza las siguientes bibliotecas y herramientas de c�
 msgid "This changes who you are in this party across your devices."
 msgstr "Tu identidad en este Grupo cambiará en todos tus dispositivos."
 
+msgid "This creates a separate copy in trizum. Changes won’t sync with Tricount."
+msgstr "Se creará una copia independiente en trizum. Los cambios no se sincronizarán con Tricount."
+
 msgid "This debt is no longer available"
 msgstr "Esta deuda ya no está disponible"
 
@@ -4594,6 +4666,9 @@ msgstr "Úsala en este dispositivo para continuar con tus datos en la nube."
 msgid "Use personal mode to filter only your expenses."
 msgstr "Usa el modo personal para filtrar solo tus gastos."
 
+msgid "Use the link or party code your friend sent you."
+msgstr "Usa el enlace o el código del grupo que te han enviado."
+
 msgid "Use the Service to store or distribute unlawful or infringing content"
 msgstr "Utilizar el Servicio para almacenar o distribuir contenido ilícito o que vulnere derechos"
 
@@ -4769,6 +4844,9 @@ msgstr "Cuando usas Premium en la aplicación instalada para Android o iOS, prop
 
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Cuando la legislación aplicable exige consentimiento, usamos la Plataforma de Gestión del Consentimiento de Google para solicitarlo antes de usar el almacenamiento local o datos personales para publicidad personalizada. Puedes retirar ese consentimiento mediante Privacidad y configuración de cookies cuando ese control sea obligatorio. Cuando esté permitido sin consentimiento, la entrega de anuncios no personalizados, el control de frecuencia, la medición, la seguridad y la prevención del fraude pueden basarse en nuestro interés legítimo en financiar y proteger el Servicio, sin perjuicio de tus derechos y opciones aplicables."
+
+msgid "Where do I find the link?"
+msgstr "¿Dónde encuentro el enlace?"
 
 msgid "Who are you?"
 msgstr "¿Quién eres?"

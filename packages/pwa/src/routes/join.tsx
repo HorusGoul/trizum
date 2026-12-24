@@ -2,18 +2,15 @@ import { parentAt } from "#src/lib/routeParents.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
+import { PartyEntrySheet } from "#src/components/PartyEntrySheet.tsx";
+import { PartyEntry } from "#src/components/PartyEntry.tsx";
 import { CardButton } from "@trizum/ui/CardButton";
 import { parseQRCodeForPartyId } from "#src/lib/qr.js";
 import { RouteQRScanner } from "#src/components/RouteQRScanner.js";
 import { useRouteQRScanner } from "#src/components/useRouteQRScanner.js";
-import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
-import { AppTextField } from "@trizum/ui/fields/TextField";
-import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useLocation, useNavigate, useRouter } from "@trizum/router";
-import { useId } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 interface JoinSearchParams {
   scanning?: boolean;
@@ -21,15 +18,12 @@ interface JoinSearchParams {
 
 export const Route = createFileRoute("/join")({
   parent: parentAt("/"),
+  presentation: "modal",
   component: Join,
   validateSearch: (search: AppSearch): JoinSearchParams => ({
     scanning: search.scanning === true || search.scanning === "true",
   }),
 });
-
-interface JoinFormValues {
-  id: string;
-}
 
 function validateQRCode(value: string) {
   const partyId = parseQRCodeForPartyId(value);
@@ -51,6 +45,7 @@ function validateId(id: string) {
 }
 
 function Join() {
+  const [invite, setInvite] = useState("");
   const router = useRouter();
   const currentLocation = useLocation();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -66,10 +61,9 @@ function Join() {
     history: router.history,
   });
 
-  function handleScan(value: string) {
+  function joinParty(value: string) {
     const partyId = parseQRCodeForPartyId(value);
 
-    // At this point validation already passed, partyId should exist
     if (!partyId) return;
 
     void navigate({
@@ -80,121 +74,38 @@ function Join() {
     });
   }
 
-  function onJoinParty(value: JoinFormValues) {
-    const isUrl = value.id.includes("/");
-    const partyId = parseQRCodeForPartyId(value.id);
-
-    if (!partyId) {
-      toast.error(isUrl ? t`Invalid trizum party link` : t`Invalid trizum party code`);
-
-      return;
-    }
-
-    void navigate({
-      to: "/party/$partyId",
-      replace: true,
-      params: {
-        partyId,
-      },
-      search: {
-        tab: "expenses",
-      },
-    });
-  }
-
-  const form = useForm({
-    defaultValues: {
-      id: "",
-    },
-    onSubmit: ({ value }) => {
-      onJoinParty(value);
-    },
-  });
-
-  const formId = useId();
-
   return (
     <>
-      <div className="pb-safe flex min-h-full flex-col">
-        <ScreenHeader title={t`Join a party`} />
-
-        {/* Primary action: Scan QR code */}
-        <div className="container mt-4 px-4">
-          <CardButton onPress={openScanner}>
-            <Icon
-              icon="lucide.scan-qr-code"
-              width={24}
-              height={24}
-              className="text-neutral-600 dark:text-neutral-400"
-            />
-            <div className="flex flex-1 flex-col">
-              <span className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+      {!isOpen && (
+        <PartyEntrySheet title={t`Join a party`}>
+          <PartyEntry
+            name="id"
+            label={t`Link or code`}
+            placeholder={t`Paste your invite`}
+            description={t`Use the link or party code your friend sent you.`}
+            value={invite}
+            onChange={setInvite}
+            error={invite ? validateId(invite) : undefined}
+            action={t`Join`}
+            onSubmit={() => joinParty(invite)}
+          >
+            <CardButton
+              onPress={openScanner}
+              className="min-h-14 items-center gap-3 rounded-2xl bg-neutral-100 px-4 dark:bg-neutral-800"
+            >
+              <Icon icon="lucide.scan-qr-code" width={26} height={26} />
+              <span className="flex-1 text-left text-base font-medium">
                 <Trans>Scan QR code</Trans>
               </span>
-              <span className="text-sm text-neutral-600 dark:text-neutral-400">
-                <Trans>Use your camera to scan a trizum invite</Trans>
-              </span>
-            </div>
-          </CardButton>
-        </div>
-
-        {/* Divider */}
-        <div className="container mt-6 flex items-center gap-4 px-4">
-          <div className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
-          <span className="text-sm text-neutral-500 dark:text-neutral-400">
-            <Trans>or enter a link or code</Trans>
-          </span>
-          <div className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
-        </div>
-
-        {/* Secondary action: Manual entry */}
-        <form
-          id={formId}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void form.handleSubmit();
-          }}
-          className="container mt-6 flex flex-col gap-4 px-4"
-        >
-          <form.Field
-            name="id"
-            validators={{
-              onChange: ({ value }) => validateId(value),
-            }}
-          >
-            {(field) => (
-              <AppTextField
-                label={t`Link or code`}
-                description={t`Enter the link or code of the trizum party you want to join`}
-                minLength={1}
-                name={field.name}
-                value={field.state.value}
-                onChange={field.handleChange}
-                onBlur={field.handleBlur}
-                errorMessage={field.state.meta.errors?.join(", ")}
-                isInvalid={field.state.meta.isTouched && field.state.meta.errors?.length > 0}
-              />
-            )}
-          </form.Field>
-
-          <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-            {([canSubmit, isSubmitting]) => (
-              <Button
-                color="accent"
-                type="submit"
-                isDisabled={!canSubmit || isSubmitting}
-                className="gap-2"
-              >
-                <Trans>Join</Trans>
-              </Button>
-            )}
-          </form.Subscribe>
-        </form>
-      </div>
+              <Icon icon="lucide.chevron-right" className="size-5 text-neutral-400" />
+            </CardButton>
+          </PartyEntry>
+        </PartyEntrySheet>
+      )}
 
       <RouteQRScanner
         isOpen={isOpen}
-        onScan={handleScan}
+        onScan={joinParty}
         onClose={closeScanner}
         validate={validateQRCode}
       />

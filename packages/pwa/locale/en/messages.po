@@ -686,6 +686,9 @@ msgstr "Amount to pay ({currency})"
 msgid "Amount, payer and split edits"
 msgstr "Amount, payer and split edits"
 
+msgid "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
+msgstr "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
+
 msgid "and"
 msgstr "and"
 
@@ -1044,6 +1047,9 @@ msgstr "Check that you copied the full sharing link from tricount. If the link i
 msgid "Check tricount link"
 msgstr "Check tricount link"
 
+msgid "Check your connection and make sure you copied the full sharing link."
+msgstr "Check your connection and make sure you copied the full sharing link."
+
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
@@ -1058,6 +1064,9 @@ msgstr "Checking account…"
 
 msgid "Checking for updates..."
 msgstr "Checking for updates..."
+
+msgid "Checking link…"
+msgstr "Checking link…"
 
 msgid "Checking Party Boost…"
 msgstr "Checking Party Boost…"
@@ -1095,6 +1104,9 @@ msgstr "Choose the currency for expenses in this party"
 msgid "Choose who receives it"
 msgstr "Choose who receives it"
 
+msgid "Choose who you are when you open the party."
+msgstr "Choose who you are when you open the party."
+
 msgid "Clear all"
 msgstr "Clear all"
 
@@ -1103,6 +1115,9 @@ msgstr "Clear expression"
 
 msgid "Clear search"
 msgstr "Clear search"
+
+msgid "Clear selection"
+msgstr "Clear selection"
 
 msgid "Close"
 msgstr "Close"
@@ -1363,6 +1378,9 @@ msgstr "Couldn't connect sign-in method"
 msgid "Couldn't import this tricount"
 msgstr "Couldn't import this tricount"
 
+msgid "Couldn’t open this link"
+msgstr "Couldn’t open this link"
+
 msgid "Create a custom template to enable this setting."
 msgstr "Create a custom template to enable this setting."
 
@@ -1389,6 +1407,9 @@ msgstr "Created {date} by {actor}"
 
 msgid "Created with ❤️ by the open source community. Special thanks to all contributors who made this project possible."
 msgstr "Created with ❤️ by the open source community. Special thanks to all contributors who made this project possible."
+
+msgid "Creating your party…"
+msgstr "Creating your party…"
 
 msgid "Creditor"
 msgstr "Creditor"
@@ -1904,6 +1925,9 @@ msgstr "Feature Requests"
 msgid "Features"
 msgstr "Features"
 
+msgid "Fetching expenses and participants…"
+msgstr "Fetching expenses and participants…"
+
 msgid "Fijian Dollar"
 msgstr "Fijian Dollar"
 
@@ -2165,17 +2189,38 @@ msgstr "Impact on my balance: <0/>"
 msgid "Import attachments"
 msgstr "Import attachments"
 
+msgid "Import complete"
+msgstr "Import complete"
+
+msgid "Import failed. Check your connection and try again."
+msgstr "Import failed. Check your connection and try again."
+
 msgid "Import from Tricount"
 msgstr "Import from Tricount"
+
+msgid "Import party"
+msgstr "Import party"
 
 msgid "Import your existing Tricount data"
 msgstr "Import your existing Tricount data"
 
+#. placeholder {0}: expense.name
+#. placeholder {1}: index + 1
+#. placeholder {2}: data.expenses.length
 msgid "Imported {0} ({1} of {2})"
 msgstr "Imported {0} ({1} of {2})"
 
+msgid "Imported {expenseName} ({importedCount} of {expenseCount})"
+msgstr "Imported {expenseName} ({importedCount} of {expenseCount})"
+
 msgid "Importing attachments ({0} of {1})"
 msgstr "Importing attachments ({0} of {1})"
+
+msgid "Importing attachments ({importedPhotoCount} of {photoCount})"
+msgstr "Importing attachments ({importedPhotoCount} of {photoCount})"
+
+msgid "Importing from Tricount"
+msgstr "Importing from Tricount"
 
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
@@ -2267,6 +2312,9 @@ msgstr "Join a Party"
 msgid "Join a trizum"
 msgstr "Join a trizum"
 
+msgid "Join as {name}"
+msgstr "Join as {name}"
+
 msgid "Join as {name}?"
 msgstr "Join as {name}?"
 
@@ -2296,6 +2344,9 @@ msgstr "Kazakhstani Tenge"
 
 msgid "Keep local data"
 msgstr "Keep local data"
+
+msgid "Keep the app open until the import finishes."
+msgstr "Keep the app open until the import finishes."
 
 msgid "Keep your profile settings available on your signed-in devices."
 msgstr "Keep your profile settings available on your signed-in devices."
@@ -2925,6 +2976,9 @@ msgstr "Open party"
 msgid "Open tab"
 msgstr "Open tab"
 
+msgid "Open the group in Tricount, tap Share and copy the invitation link. You can also paste the whole invitation here."
+msgstr "Open the group in Tricount, tap Share and copy the invitation link. You can also paste the whole invitation here."
+
 msgid "Open the installed trizum app and sign in to the account you want to use for Premium."
 msgstr "Open the installed trizum app and sign in to the account you want to use for Premium."
 
@@ -3205,8 +3259,17 @@ msgstr "Password sign-in is enabled"
 msgid "Password updated"
 msgstr "Password updated"
 
+msgid "Paste a link, key or sharing message. You’ll review the party before importing."
+msgstr "Paste a link, key or sharing message. You’ll review the party before importing."
+
+msgid "Paste a valid Tricount sharing message, link or key."
+msgstr "Paste a valid Tricount sharing message, link or key."
+
 msgid "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
 msgstr "Paste the Tricount sharing message, URL (e.g., https://tricount.com/abc123), or the direct key"
+
+msgid "Paste your invite"
+msgstr "Paste your invite"
 
 msgid "Pause"
 msgstr "Pause"
@@ -3402,6 +3465,9 @@ msgstr "Premium, made for sharing."
 msgid "Preparing image…"
 msgstr "Preparing image…"
 
+msgid "Preview party"
+msgstr "Preview party"
+
 msgid "Preview payment link"
 msgstr "Preview payment link"
 
@@ -3591,6 +3657,9 @@ msgstr "RevenueCat's Privacy Policy"
 
 msgid "Review expense"
 msgstr "Review expense"
+
+msgid "Review import"
+msgstr "Review import"
 
 msgid "Review party"
 msgstr "Review party"
@@ -4326,6 +4395,9 @@ msgstr "This application uses the following open source libraries and tools. Bel
 msgid "This changes who you are in this party across your devices."
 msgstr "This changes who you are in this party across your devices."
 
+msgid "This creates a separate copy in trizum. Changes won’t sync with Tricount."
+msgstr "This creates a separate copy in trizum. Changes won’t sync with Tricount."
+
 msgid "This debt is no longer available"
 msgstr "This debt is no longer available"
 
@@ -4657,6 +4729,9 @@ msgstr "Use it on this device to continue with your cloud data."
 msgid "Use personal mode to filter only your expenses."
 msgstr "Use personal mode to filter only your expenses."
 
+msgid "Use the link or party code your friend sent you."
+msgstr "Use the link or party code your friend sent you."
+
 msgid "Use the Service to store or distribute unlawful or infringing content"
 msgstr "Use the Service to store or distribute unlawful or infringing content"
 
@@ -4835,6 +4910,9 @@ msgstr "When you use Premium in the installed Android or iOS app, we provide Rev
 
 msgid "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
 msgstr "Where applicable law requires consent, we use Google's User Messaging Platform to request it before using local storage or personal data for personalized advertising. You may withdraw that consent through Privacy and cookie settings when that control is required. Where permitted without consent, non-personalized ad delivery, frequency control, measurement, security, and fraud prevention may be based on our legitimate interests in funding and protecting the Service, subject to your applicable rights and choices."
+
+msgid "Where do I find the link?"
+msgstr "Where do I find the link?"
 
 msgid "Who are you?"
 msgstr "Who are you?"

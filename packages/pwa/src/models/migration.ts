@@ -6,6 +6,7 @@ import { getMediaFileHelpers } from "#src/hooks/useMediaFileActions.ts";
 import type { MediaFile } from "./media";
 import { compressionPresets } from "#src/lib/imageCompression.ts";
 import { getLogger } from "#src/lib/log.ts";
+import { withTricountTimeout } from "#src/lib/tricount.ts";
 import { assertValidExpenseTransferFields } from "./expense";
 import type { MigrationData } from "./migrationData";
 import { t } from "@lingui/core/macro";
@@ -13,6 +14,8 @@ import { t } from "@lingui/core/macro";
 export type { MigrationData } from "./migrationData";
 
 const logger = getLogger("models", "migration");
+
+export class AttachmentImportError extends Error {}
 
 interface CreatePartyFromMigrationDataParams {
   repo: Repo;
@@ -62,26 +65,39 @@ export async function createPartyFromMigrationData({
   // Import photos
   const photoMap = new Map<string, MediaFile["id"]>();
 
-  if (importAttachments) {
+  const photoCount = importAttachments ? data.photos.length : 0;
+  const totalItems = photoCount + data.expenses.length;
+
+  if (photoCount > 0) {
     try {
       let importedPhotoCount = 0;
 
+      const reportPhotos = () =>
+        onProgress?.({
+          name: t`Importing attachments (${importedPhotoCount} of ${photoCount})`,
+          progress: importedPhotoCount / totalItems,
+        });
+
+      reportPhotos();
+
       await Promise.all(
         data.photos.map(async (photo) => {
-          const response = await fetch(photo.url);
+          const blob = await withTricountTimeout(async (signal) => {
+            const response = await fetch(photo.url, { signal });
 
-          if (!response.ok) {
-            const status = response.status;
-            throw new Error(
-              t({
-                comment:
-                  "Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.",
-                message: `Could not import attachment (HTTP ${status})`,
-              }),
-            );
-          }
+            if (!response.ok) {
+              const status = response.status;
+              throw new Error(
+                t({
+                  comment:
+                    "Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.",
+                  message: `Could not import attachment (HTTP ${status})`,
+                }),
+              );
+            }
 
-          const blob = await response.blob();
+            return response.blob();
+          });
 
           const [mediaFileId] = await createMediaFile(
             blob,
@@ -94,15 +110,12 @@ export async function createPartyFromMigrationData({
           photoMap.set(photo.id, mediaFileId);
           importedPhotoCount += 1;
 
-          onProgress?.({
-            name: `Importing attachments (${importedPhotoCount} of ${data.photos.length})`,
-            progress: importedPhotoCount / data.photos.length,
-          });
+          reportPhotos();
         }),
       );
     } catch (error) {
       logger.error("Failed to import photos during migration", { error });
-      throw new Error(
+      throw new AttachmentImportError(
         `Error importing photos: ${error instanceof Error ? error.message : "Unknown error"}`,
       );
     }
@@ -160,9 +173,12 @@ export async function createPartyFromMigrationData({
         );
       });
 
+    const expenseName = expense.name;
+    const importedCount = index + 1;
+    const expenseCount = data.expenses.length;
     onProgress?.({
-      name: `Imported ${expense.name} (${index + 1} of ${data.expenses.length})`,
-      progress: (index + 1) / data.expenses.length,
+      name: t`Imported ${expenseName} (${importedCount} of ${expenseCount})`,
+      progress: (photoCount + importedCount) / totalItems,
     });
 
     await importExpenseAtIndex(index + 1);

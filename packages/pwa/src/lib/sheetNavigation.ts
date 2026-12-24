@@ -103,6 +103,9 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
 
     if (
       !guard ||
+      // Returning from a scanner can mount its sheet during this very pop.
+      // Its newly pushed guard is still current, so Back hasn't consumed it.
+      window.history.state?.[guardStateKey] === owner ||
       event.state?.[guardStateKey] === owner ||
       event.state?.__TSR_key !== guard.key ||
       window.location.pathname + window.location.search + window.location.hash !== guard.href
