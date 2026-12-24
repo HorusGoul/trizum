@@ -89,6 +89,10 @@ function rootAppCommandGuard() {
 }
 
 function stagedCatalogTasks() {
+  if (process.env.TRIZUM_PRE_COMMIT !== "1") {
+    return ["vp run lingui:extract"];
+  }
+
   // Include both sides of moves out of a source tree. lint-staged only
   // passes the destination and omits deleted files from its argument list.
   const inputs = execFileSync("git", [
