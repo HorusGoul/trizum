@@ -64,7 +64,7 @@ export function NamesakeDetails({
   participantId,
   option,
 }: {
-  party: Party;
+  party: Party | undefined;
   participantId: string;
   option?: number;
 }) {
@@ -73,9 +73,11 @@ export function NamesakeDetails({
   return (
     <span className="block text-sm text-neutral-600 dark:text-neutral-400">
       <Trans>Option {option}</Trans>
-      <Suspense fallback={null}>
-        <NamesakeBalance party={party} participantId={participantId} />
-      </Suspense>
+      {party && (
+        <Suspense fallback={null}>
+          <NamesakeBalance party={party} participantId={participantId} />
+        </Suspense>
+      )}
     </span>
   );
 }

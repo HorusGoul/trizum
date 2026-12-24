@@ -32,7 +32,7 @@ export function OpenImportedParty({
   const navigate = useNavigate();
   const submission = useRef(createSubmissionState<void>());
   const pendingSelectionRef = useRef<PendingPartySelection | null>(null);
-  const [confirming, setConfirming] = useState<Party>();
+  const [confirming, setConfirming] = useState<{ party: Party | undefined }>();
   const [opening, setOpening] = useState(false);
 
   async function open(confirmedName?: string) {
@@ -42,8 +42,10 @@ export function OpenImportedParty({
 
     try {
       if (option && !confirmedName && !submission.current.completed) {
-        await appWorker.recalculateBalances(partyId);
-        setConfirming((await repo.find<Party>(partyId)).doc());
+        const ready = await appWorker.recalculateBalances(partyId);
+
+        // An unavailable chunk leaves the balance map empty even if someone owes money.
+        setConfirming({ party: ready ? (await repo.find<Party>(partyId)).doc() : undefined });
       } else {
         await submitThenNavigate(submission.current, {
           submit: async () => {
@@ -104,7 +106,11 @@ export function OpenImportedParty({
         <ConfirmNamesake
           name={participant.name}
           details={
-            <NamesakeDetails party={confirming} participantId={participant.id} option={option} />
+            <NamesakeDetails
+              party={confirming.party}
+              participantId={participant.id}
+              option={option}
+            />
           }
           onDismiss={() => setConfirming(undefined)}
           onConfirm={() => {

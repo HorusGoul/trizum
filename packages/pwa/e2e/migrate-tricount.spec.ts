@@ -27,7 +27,7 @@ test("validates before lookup and lets people correct an unavailable link in pla
   expect(keys).toEqual(["abc123", "corrected456"]);
 });
 
-test("keeps the identity chosen during import through an attachment retry and reload", async ({
+test("keeps the identity chosen during import through an attachment timeout and reload", async ({
   harness,
   page,
 }) => {
@@ -36,19 +36,12 @@ test("keeps the identity chosen during import through an attachment retry and re
     photos: [{ id: "receipt", url: "https://fixture.invalid/receipt" }],
   };
 
-  let release!: () => void;
-
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-
+  await page.clock.install();
   let downloads = 0;
   await page.route("**/api/migrate?*", (route) => route.fulfill({ json: data }));
-  await page.route("https://fixture.invalid/receipt", async (route) => {
+  await page.route("https://fixture.invalid/receipt", () => {
+    // Leave the download pending until the client aborts it.
     downloads++;
-    await gate;
-
-    return route.abort();
   });
   await harness.goto("/migrate/tricount");
   const field = page.getByLabel("Tricount URL or key");
@@ -68,7 +61,7 @@ test("keeps the identity chosen during import through an attachment retry and re
   await expect(page.getByRole("button", { name: "Join as Alex" })).toBeDisabled();
   await page.goBack();
   await expect(progress).toBeVisible();
-  release();
+  await page.clock.fastForward(61_000);
   await expect(review.getByRole("alert")).toContainText("turn off attachments");
   expect(downloads).toBe(1);
   await review.getByText("Import attachments", { exact: false }).click();
@@ -87,27 +80,19 @@ test("keeps the identity chosen during import through an attachment retry and re
   expect(downloads).toBe(1);
 });
 
-test("blocks Back while importing and retries a network failure without retyping", async ({
+test("blocks Back during lookup and retries a stalled preview without retyping", async ({
   harness,
   page,
 }) => {
   const fixture = createImbalancedPartyFixture();
-  let release!: () => void;
-
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  await page.clock.install();
 
   const keys: string[] = [];
   await page.route("**/api/migrate?*", async (route) => {
     keys.push(new URL(route.request().url()).searchParams.get("key") ?? "");
 
-    if (keys.length === 1) {
-      await gate;
-      await route.abort();
-
-      return;
-    }
+    // Only the retry receives a response.
+    if (keys.length === 1) return;
 
     await route.fulfill({ json: fixture });
   });
@@ -120,7 +105,9 @@ test("blocks Back while importing and retries a network failure without retyping
   await expect(page.getByText("Fetching expenses and participants…")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/migrate\/tricount/);
-  release();
+  await page.clock.fastForward(61_000);
+  await expect(page.getByRole("alert")).toContainText("Couldn’t open this link");
+  await expect(key).toHaveValue("trip123");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);

@@ -6,6 +6,7 @@ import { getMediaFileHelpers } from "#src/hooks/useMediaFileActions.ts";
 import type { MediaFile } from "./media";
 import { compressionPresets } from "#src/lib/imageCompression.ts";
 import { getLogger } from "#src/lib/log.ts";
+import { withTricountTimeout } from "#src/lib/tricount.ts";
 import { assertValidExpenseTransferFields } from "./expense";
 import type { MigrationData } from "./migrationData";
 import { t } from "@lingui/core/macro";
@@ -81,20 +82,22 @@ export async function createPartyFromMigrationData({
 
       await Promise.all(
         data.photos.map(async (photo) => {
-          const response = await fetch(photo.url);
+          const blob = await withTricountTimeout(async (signal) => {
+            const response = await fetch(photo.url, { signal });
 
-          if (!response.ok) {
-            const status = response.status;
-            throw new Error(
-              t({
-                comment:
-                  "Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.",
-                message: `Could not import attachment (HTTP ${status})`,
-              }),
-            );
-          }
+            if (!response.ok) {
+              const status = response.status;
+              throw new Error(
+                t({
+                  comment:
+                    "Error shown when a receipt attachment download fails during a Tricount import. HTTP status is a technical error code.",
+                  message: `Could not import attachment (HTTP ${status})`,
+                }),
+              );
+            }
 
-          const blob = await response.blob();
+            return response.blob();
+          });
 
           const [mediaFileId] = await createMediaFile(
             blob,

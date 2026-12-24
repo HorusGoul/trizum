@@ -21,6 +21,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { parseTricountData } from "#src/lib/tricountMigration.ts";
+import { appWorker } from "#src/lib/appWorker/client.ts";
+import { recalculatePartyBalances } from "#src/lib/recalculatePartyBalances.ts";
+import { getPartyHelpers } from "#src/hooks/useParty.ts";
+import { OpenImportedParty } from "./migrate_.tricount/-components/OpenImportedParty.tsx";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { bindAnalytics, initializeAnalytics } from "#src/lib/analytics.ts";
@@ -558,6 +562,46 @@ it.each(["legacy", "Tricount"])(
     expect(profile.doc().participantInParties[partyId]).toBe(second);
   },
 );
+
+it("keeps the namesake number without claiming a balance until import balances are ready", async () => {
+  const second = { id: "bob", name: "Alex (2)", importedAlias: "Alex" };
+  const worker = vi.spyOn(appWorker, "recalculateBalances").mockResolvedValue(false);
+
+  const { party, router } = await setup(false, undefined, () => (
+    <OpenImportedParty
+      partyId={party.documentId}
+      participant={second}
+      option={2}
+      onLockChange={() => {}}
+    />
+  ));
+
+  await act(async () => {
+    party.change((doc) => {
+      doc.participants.alice.name = "Alex";
+      doc.participants.bob = second;
+    });
+    await getPartyHelpers(repo, party, { skipTimeline: true }).addExpenseToParty({
+      name: "Dinner",
+      paidAt: new Date(),
+      paidBy: { alice: 2000 },
+      shares: { bob: { type: "divide", value: 1 } },
+      photos: [],
+    });
+    await router.navigate({ href: `/party/${party.documentId}` });
+  });
+
+  const dialog = () => document.querySelector('[role="dialog"]')?.textContent;
+
+  await press("Join as Alex (2)");
+  expect(dialog()).toContain("Option 2");
+  expect(dialog()).not.toMatch(/Settled up|Owes|Is owed/);
+  await press("Cancel");
+
+  worker.mockImplementation((id) => recalculatePartyBalances(repo, id));
+  await press("Join as Alex (2)");
+  await vi.waitFor(() => expect(dialog()).toContain("Option 2 · Owes 20,00"));
+});
 
 it("numbers similar names even with equal balances and allows joining separately", async () => {
   const { profile, party } = await setup();

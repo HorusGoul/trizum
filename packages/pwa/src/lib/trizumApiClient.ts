@@ -44,6 +44,7 @@ import {
 import { getAuthBaseURL } from "./authBaseUrl.ts";
 import { fetchWithNativeAuth } from "./nativeAuthSession.ts";
 import { getAppLink } from "./link";
+import { withTricountTimeout } from "./tricount.ts";
 import {
   receiptRequestSchema,
   receiptSchema,
@@ -207,7 +208,13 @@ export function createTrizumApiClient(options: TrizumApiClientOptions): TrizumAp
           { fetch: options.publicFetch ?? options.fetch },
         );
 
-        return parseMigrationResponse(await migrationTransport.index.$get({ query }));
+        const transport = migrationTransport;
+
+        return withTricountTimeout(async (signal) => {
+          const response = await transport.index.$get({ query }, { init: { signal } });
+
+          return parseMigrationResponse(response);
+        });
       },
     },
     premium: {
