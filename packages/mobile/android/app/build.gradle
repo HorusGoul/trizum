@@ -74,3 +74,15 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+def rustStorage = file('../../../storage/rust')
+def rustLibraries = layout.buildDirectory.dir('generated/trizum-storage/jniLibs')
+android.sourceSets.main.jniLibs.srcDir(rustLibraries.get().asFile)
+def buildRustStorage = tasks.register('buildRustStorage', Exec) {
+    inputs.files(fileTree(rustStorage) { exclude 'target/**' })
+    outputs.dir(rustLibraries)
+    def ndk = System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_ROOT')
+    commandLine 'bash', new File(rustStorage, 'build-android.sh'), rustLibraries.get().asFile,
+        ndk ?: new File(android.sdkDirectory, 'ndk/28.2.13676358')
+}
+tasks.named('preBuild').configure { dependsOn(buildRustStorage) }

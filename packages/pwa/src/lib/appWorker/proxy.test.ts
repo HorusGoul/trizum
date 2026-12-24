@@ -5,7 +5,13 @@ import {
   parseAutomergeUrl,
 } from "@automerge/automerge-repo/slim";
 import { WorkerAdapter, type WorkerEndpoint } from "./WorkerAdapter.ts";
-import { defineAppWorkerProvider, injectAppWorker } from "./proxy.ts";
+import { createMemoryStorage } from "../testing/memoryStorage.ts";
+import {
+  defineAppWorkerProvider,
+  injectAppWorker,
+  injectStorage,
+  provideStorage,
+} from "./proxy.ts";
 import type { AppWorkerApi } from "./proxy.ts";
 
 // SAFETY: The transport test only forwards this opaque peer identifier.
@@ -139,3 +145,26 @@ function createWorkerEndpoints(workerDelay: number) {
     },
   };
 }
+
+test("the worker reads and writes the main repo's adapter without detaching its bytes", async () => {
+  const { port1, port2 } = new MessageChannel();
+  port1.start();
+  port2.start();
+
+  try {
+    const storage = createMemoryStorage();
+    provideStorage(new WorkerAdapter(port1), storage);
+    const worker = injectStorage(new WorkerAdapter(port2));
+    const data = Uint8Array.of(1, 0, 255);
+    await worker.save(["doc", "snapshot"], data);
+    expect(await storage.load(["doc", "snapshot"])).toEqual(data);
+    expect(await worker.loadRange(["doc"])).toEqual([{ key: ["doc", "snapshot"], data }]);
+    await worker.removeRange(["doc"]);
+    expect(await storage.loadRange([])).toEqual([]);
+    vi.spyOn(storage, "save").mockRejectedValueOnce(new Error("storage full"));
+    await expect(worker.save(["doc"], data)).rejects.toThrow("storage full");
+  } finally {
+    port1.close();
+    port2.close();
+  }
+});

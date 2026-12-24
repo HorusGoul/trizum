@@ -34,13 +34,13 @@ async function holdNextSaveAcknowledgment(page: Page) {
       const transaction = original.apply(this, args);
 
       if (this.name === "trizum" && args[1] === "readwrite" && holdWrites) {
-        // The adapter's oncomplete is installed after this listener. Hold only
-        // its acknowledgment, while allowing the real IndexedDB write to commit.
+        // Let the real write commit, then delay delivery to the adapter's
+        // completion listeners until the form assertions have run.
         transaction.addEventListener("complete", (event) => {
           if (!holdWrites) return;
 
           event.stopImmediatePropagation();
-          acknowledgeHeldWrites.push(() => transaction.oncomplete?.call(transaction, event));
+          acknowledgeHeldWrites.push(() => transaction.dispatchEvent(new Event("complete")));
 
           testWindow.releasePersistenceTest = () => {
             holdWrites = false;

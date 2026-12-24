@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Capacitor } from "@capacitor/core";
 import { useLingui } from "@lingui/react/macro";
@@ -359,7 +360,7 @@ function getCacheKey(userId: string, partyDocumentId: string) {
 
 function readCachedPartyBoostStatus(userId: string, partyDocumentId: string) {
   try {
-    const value = localStorage.getItem(getCacheKey(userId, partyDocumentId));
+    const value = preferences.getItem(getCacheKey(userId, partyDocumentId));
     const parsedValue: unknown = value ? JSON.parse(value) : null;
 
     return isPartyBoostStatus(parsedValue) ? parsedValue : null;
@@ -374,7 +375,7 @@ function writeCachedPartyBoostStatus(
   status: PartyBoostStatus,
 ) {
   try {
-    localStorage.setItem(getCacheKey(userId, partyDocumentId), JSON.stringify(status));
+    preferences.setItem(getCacheKey(userId, partyDocumentId), JSON.stringify(status));
   } catch {
     // The authoritative state is still available from the server when storage is unavailable.
   }
@@ -382,7 +383,7 @@ function writeCachedPartyBoostStatus(
 
 function clearCachedPartyBoostStatus(userId: string, partyDocumentId: string) {
   try {
-    localStorage.removeItem(getCacheKey(userId, partyDocumentId));
+    preferences.removeItem(getCacheKey(userId, partyDocumentId));
   } catch {
     // The stale cache is ignored for the rest of this mounted view.
   }

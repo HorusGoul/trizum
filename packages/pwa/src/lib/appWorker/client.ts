@@ -4,14 +4,15 @@ import {
   createRecalculateBalancesRequest,
   waitForDocumentHeads,
 } from "./balanceSync.ts";
-import type { Repo } from "@automerge/automerge-repo/slim";
+import type { Repo, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 import { MessageChannelNetworkAdapter } from "@automerge/automerge-repo-network-messagechannel";
 import { getLogger } from "#src/lib/log.ts";
 import { WorkerAdapter } from "./WorkerAdapter.ts";
-import { injectAppWorker, type AppWorkerApi } from "./proxy.ts";
+import { injectAppWorker, provideStorage, type AppWorkerApi } from "./proxy.ts";
 
 export interface InitializeAppWorkerOptions {
   repo: Repo;
+  sharedStorage?: StorageAdapterInterface;
   wssUrl: string;
   isOfflineOnly: boolean;
 }
@@ -69,7 +70,9 @@ export function createAppWorkerClient({
     return client.initializePromise;
   }
 
-  function getAppWorkerClient({ repo, wssUrl, isOfflineOnly }: InitializeAppWorkerOptions) {
+  function getAppWorkerClient(options: InitializeAppWorkerOptions) {
+    const { repo, wssUrl, isOfflineOnly, sharedStorage } = options;
+
     if (appWorkerClient) {
       return appWorkerClient;
     }
@@ -82,7 +85,11 @@ export function createAppWorkerClient({
       type: "module",
     });
 
-    const api = connect(new WorkerAdapter(worker, "app-worker-injector"));
+    const adapter = new WorkerAdapter(worker, "app-worker-injector");
+
+    if (sharedStorage) provideStorage(adapter, sharedStorage);
+
+    const api = connect(adapter);
     const repoChannel = new MessageChannel();
     const repoNetworkAdapter = new MessageChannelNetworkAdapter(repoChannel.port1);
 
@@ -91,6 +98,7 @@ export function createAppWorkerClient({
     const initializePromise = api.initialize({
       mainPeerId: repo.peerId,
       repoPort: repoChannel.port2,
+      useSharedStorage: Boolean(sharedStorage),
       wssUrl,
       isOfflineOnly,
     });
@@ -99,7 +107,7 @@ export function createAppWorkerClient({
       api,
       initializePromise,
       pendingCalls: new Set(),
-      options: { repo, wssUrl, isOfflineOnly },
+      options,
       repoNetworkAdapter,
       repoPort: repoChannel.port1,
       worker,

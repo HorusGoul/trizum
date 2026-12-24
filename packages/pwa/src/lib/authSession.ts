@@ -1,3 +1,4 @@
+import { appStorage, preferences } from "#src/lib/storage.ts";
 import { Capacitor } from "@capacitor/core";
 import { createRememberedAuthSession } from "./rememberedAuthSession";
 import {
@@ -9,8 +10,12 @@ import {
 } from "./nativeAuthSession";
 
 export const rememberedSession = createRememberedAuthSession({
-  storage: () => (typeof localStorage === "undefined" ? undefined : localStorage),
-  canRestore: () => !Capacitor.isNativePlatform() || Boolean(getNativeAuthToken()),
+  storage: () => preferences,
+  credentialState() {
+    if (!Capacitor.isNativePlatform() || getNativeAuthToken()) return "available";
+
+    return appStorage?.isSessionUnavailable() ? "unavailable" : "missing";
+  },
   isOnline: () => typeof navigator === "undefined" || navigator.onLine,
   fetch: (...args) => fetch(...args),
   clearToken: clearNativeAuthToken,

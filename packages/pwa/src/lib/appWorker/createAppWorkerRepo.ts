@@ -2,8 +2,11 @@ import { Repo } from "@automerge/automerge-repo";
 import type { NetworkAdapterInterface, PeerId } from "@automerge/automerge-repo/slim";
 import { MessageChannelNetworkAdapter } from "@automerge/automerge-repo-network-messagechannel";
 import { BrowserWebSocketClientAdapter } from "@automerge/automerge-repo-network-websocket";
-import { createRecoveringStorage } from "../recoveringStorage.ts";
-import type { AppWorkerInitializeOptions } from "./proxy.ts";
+import { createRecoveringStorage } from "@trizum/storage";
+import { WorkerAdapter, type WorkerEndpoint } from "./WorkerAdapter.ts";
+import { injectStorage, type AppWorkerInitializeOptions } from "./proxy.ts";
+
+declare const self: WorkerEndpoint;
 
 export function createAppWorkerRepo(options: AppWorkerInitializeOptions) {
   const network: NetworkAdapterInterface[] = [new MessageChannelNetworkAdapter(options.repoPort)];
@@ -13,7 +16,9 @@ export function createAppWorkerRepo(options: AppWorkerInitializeOptions) {
   }
 
   return new Repo({
-    storage: createRecoveringStorage(),
+    storage: options.useSharedStorage
+      ? injectStorage(new WorkerAdapter(self))
+      : createRecoveringStorage(),
     network,
     shareConfig: workerShareConfig(options.mainPeerId),
   });

@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { z } from "zod";
 import { cloudUserSettingsSchema } from "./api/cloudSyncContract.ts";
 import type { LinkedAuthAccount } from "#src/lib/auth-client.ts";
@@ -31,7 +32,7 @@ export function hasLocalPartyListData(partyList: PartyList) {
 
 export function readCachedCloudAccountState(userId: string) {
   try {
-    const value = localStorage.getItem(getCloudAccountStateCacheKey(userId));
+    const value = preferences.getItem(getCloudAccountStateCacheKey(userId));
 
     if (!value) {
       return null;
@@ -54,7 +55,7 @@ export function writeCachedCloudAccountState(
   state: Omit<CachedCloudAccountState, "cachedAt">,
 ) {
   try {
-    localStorage.setItem(
+    preferences.setItem(
       getCloudAccountStateCacheKey(userId),
       JSON.stringify({
         ...state,
@@ -68,7 +69,7 @@ export function writeCachedCloudAccountState(
 
 export function clearCachedCloudAccountState(userId: string) {
   try {
-    localStorage.removeItem(getCloudAccountStateCacheKey(userId));
+    preferences.removeItem(getCloudAccountStateCacheKey(userId));
   } catch {
     // localStorage can be unavailable in restricted browser contexts.
   }

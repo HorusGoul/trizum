@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeAppOpenAdPlugin.class);
         registerPlugin(NativeMediaSharePlugin.class);
         registerPlugin(PredictiveBackPlugin.class);
+        registerPlugin(TrizumStoragePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

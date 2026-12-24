@@ -16,6 +16,17 @@ const android = { ...none, androidBuild: true, androidSync: true };
 const native = { ...android, iosSync: true };
 const all = { ...native, androidRuby: true, iosRuby: true };
 
+void test("storage changes exercise both native wrappers", () => {
+  for (const path of [
+    "packages/storage/rust/src/native.rs",
+    "packages/storage/src/migration.ts",
+    "packages/pwa/src/bootstrap.tsx",
+    "packages/pwa/src/lib/storage.ts",
+  ]) {
+    assert.deepEqual(mobileChanges([path]), native, path);
+  }
+});
+
 void test("ordinary app, design system, localization and test changes skip native jobs", () => {
   assert.deepEqual(mobileChanges([]), none);
   assert.deepEqual(

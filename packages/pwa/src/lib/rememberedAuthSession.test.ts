@@ -19,7 +19,7 @@ function setup({ storageUnavailable = false } = {}) {
   };
 
   let online = true;
-  let nativeTokenAvailable = true;
+  let credential: "available" | "missing" | "unavailable" = "available";
   const fetchMock = vi.fn<typeof fetch>();
   const clearToken = vi.fn<() => void>();
   const captureToken = vi.fn<(response: Response, token?: string) => void>();
@@ -35,7 +35,7 @@ function setup({ storageUnavailable = false } = {}) {
       clearToken,
       captureToken,
       isOnline: () => online,
-      canRestore: () => nativeTokenAvailable,
+      credentialState: () => credential,
     });
 
   const session = createSession();
@@ -54,7 +54,10 @@ function setup({ storageUnavailable = false } = {}) {
       session.connectivityChanged();
     },
     removeNativeToken: () => {
-      nativeTokenAvailable = false;
+      credential = "missing";
+    },
+    lockCredentials: () => {
+      credential = "unavailable";
     },
     async signIn() {
       fetchMock.mockResolvedValueOnce(
@@ -84,6 +87,23 @@ describe("remembered account continuity", () => {
     expect(coldStart.getSnapshot()).toMatchObject({ user: alice, isOffline: true });
     expect([...app.values.values()].join()).not.toContain("private-token");
     expect([...app.values.values()].join()).not.toContain('"session"');
+  });
+
+  test("keeps the last account offline while its credential is inaccessible", async () => {
+    const app = setup();
+    await app.signIn();
+    app.lockCredentials();
+    const coldStart = app.createSession();
+    expect(coldStart.getSnapshot()).toMatchObject({ user: alice, isOffline: true });
+    app.fetchMock.mockClear();
+    await expect(coldStart.fetch("https://trizum.app/api/auth/get-session")).rejects.toThrow(
+      "Protected session unavailable",
+    );
+    expect(app.fetchMock).not.toHaveBeenCalled();
+    expect(isRememberedSessionSignedOut(coldStart.getSnapshot())).toBe(false);
+    expect(app.createSession().getSnapshot().user).toMatchObject(alice);
+    coldStart.clear();
+    expect(app.createSession().getSnapshot().user).toBeNull();
   });
 
   test("does not restore a native identity after its bearer token is removed", async () => {

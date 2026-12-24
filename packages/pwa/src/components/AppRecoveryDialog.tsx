@@ -8,8 +8,8 @@ import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { cn } from "@trizum/ui/utils";
 
-export function AppRecoveryDialog() {
-  const [isOpen, setIsOpen] = useState(false);
+export function AppRecoveryDialog({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   useAdProtectedFlow(isOpen);
 
   useEffect(() => {

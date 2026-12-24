@@ -107,25 +107,29 @@ test("a missing expense edit waits for the party read before redirecting to Time
   const editPath = `${path}/edit`;
   await page.addInitScript((id) => {
     // oxlint-disable-next-line typescript/unbound-method -- Restore the original method and call it with the same object store.
-    const openCursor = IDBObjectStore.prototype.openCursor;
-    IDBObjectStore.prototype.openCursor = function (query, direction) {
-      const request = openCursor.call(this, query, direction);
+    const getAll = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (...args) {
+      const request = getAll.apply(this, args);
+      const [query] = args;
 
       if (
         this.transaction.db.name === "trizum" &&
         query instanceof IDBKeyRange &&
         query.lower[0] === id
       ) {
-        IDBObjectStore.prototype.openCursor = openCursor;
-        // Let IndexedDB deliver every row. Hold only the final callback that
-        // resolves Automerge's loadRange for this party.
-        request.addEventListener("success", (event) => {
-          if (request.result) return;
-          event.stopImmediatePropagation();
-          Object.assign(window, {
-            releasePartyRead: () => request.onsuccess?.call(request, event),
-          });
-        });
+        IDBObjectStore.prototype.getAll = getAll;
+        // Hold the real range result until the route has shown its loading
+        // state. Remove this listener before delivering success to idb.
+        request.addEventListener(
+          "success",
+          (event) => {
+            event.stopImmediatePropagation();
+            Object.assign(window, {
+              releasePartyRead: () => request.dispatchEvent(new Event("success")),
+            });
+          },
+          { once: true },
+        );
       }
 
       return request;
