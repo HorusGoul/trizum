@@ -103,7 +103,12 @@ export async function openPreferences(
     const value = useLegacy ? previous : stored;
     values.set(key, value);
 
-    if (value !== stored && !(await persist(key, value))) continue;
+    if (value !== stored && !(await persist(key, value))) {
+      // A partial restore may need more than one launch to fetch this list.
+      mirror(() => legacy.setItem(pendingKey(key), "1"));
+      continue;
+    }
+
     mirror(() => {
       if (value !== previous) writeLocal(key, value);
       legacy.setItem(mirroredKey(key), JSON.stringify(value));
@@ -183,8 +188,10 @@ export async function openPreferences(
         if (pending.get(key) === write) {
           if (saved) {
             mirror(() => {
-              if (key !== sessionKey && legacy.getItem(key) === value) {
-                legacy.setItem(mirroredKey(key), JSON.stringify(value));
+              if (key !== sessionKey) {
+                // A failed local write may leave an intermediate list in the
+                // WebView. Only a later change to that value is a rollback edit.
+                legacy.setItem(mirroredKey(key), JSON.stringify(legacy.getItem(key)));
               }
 
               legacy.removeItem(pendingKey(key));

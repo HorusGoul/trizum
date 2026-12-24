@@ -708,3 +708,41 @@ test("limits the encoded import size and sends oversized attachments individuall
   expect(batches).toEqual([2, 1, 1, 1, 1]);
   expect(Math.max(...multiRecordSizes)).toBeLessThanOrEqual(4 * 1024 * 1024);
 });
+
+test.each([true, false])(
+  "a failed third profile mirror preserves the last native switch after waiting=%s",
+  async (wait) => {
+    const { openNative, local, legacyPreferences } = fixture(["partyListId"]);
+    const mobile = await openNative();
+
+    for (const id of ["a", "c"])
+      await mobile.documents.save([id, "snapshot", "one"], Uint8Array.of(1));
+    mobile.preferences.setItem("partyListId", "a");
+    await mobile.flushPreferences();
+    mobile.preferences.setItem("partyListId", "b");
+
+    if (wait) await mobile.flushPreferences();
+    vi.spyOn(legacyPreferences, "setItem").mockImplementationOnce(() => {
+      throw new Error("full");
+    });
+    mobile.preferences.setItem("partyListId", "c");
+    await mobile.flushPreferences();
+    expect(local.get("partyListId")).toBe("b");
+    expect((await openNative()).preferences.getItem("partyListId")).toBe("c");
+    expect(local.get("partyListId")).toBe("c");
+  },
+);
+
+test("a partially restored list stays selected across launches until its first snapshot", async () => {
+  const { openNative, local, rows } = fixture(["partyListId"]);
+  local.set("partyListId", "z");
+  local.set("trizum.storage.mirrored:partyListId", JSON.stringify("z"));
+  expect((await openNative()).preferences.getItem("partyListId")).toBe("z");
+  const second = await openNative();
+  expect(second.preferences.getItem("partyListId")).toBe("z");
+  expect(rows.has("preferences/partyListId/")).toBe(false);
+  await second.documents.save(["z", "snapshot", "one"], Uint8Array.of(1));
+  await second.flushPreferences();
+  local.clear();
+  expect((await openNative()).preferences.getItem("partyListId")).toBe("z");
+});
