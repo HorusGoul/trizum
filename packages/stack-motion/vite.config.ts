@@ -18,8 +18,7 @@ export default defineConfig({
       // The unit tests, then a model check of the order in which the presenter and the stack
       // act (spec/StackMotion.tla).
       test: {
-        command:
-          "vp test . && vp exec everystate -config spec/StackMotion.cfg spec/StackMotion.tla",
+        command: "vp test . && everystate -config spec/StackMotion.cfg spec/StackMotion.tla",
         dependsOn: ["@trizum/router-dev#build"],
       },
     },
