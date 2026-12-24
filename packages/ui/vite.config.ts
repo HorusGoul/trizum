@@ -12,11 +12,7 @@ const entries = Object.fromEntries(
     .map((file) => [file.replace(/\.tsx?$/, ""), path.resolve(sourceRoot, file)]),
 );
 
-const dependencies = [
-  "@trizum/icon-sprite#build",
-  "@trizum/tw-dynamic-themes#build",
-  "@trizum/tailwindcss-safe-area-capacitor#build",
-];
+const dependencies = ["@trizum/icon-sprite#build", "@trizum/tailwindcss-safe-area-capacitor#build"];
 
 export default defineConfig({
   plugins: [createUIReactPlugins()],
@@ -35,13 +31,21 @@ export default defineConfig({
   run: {
     tasks: {
       codegen: {
-        command: [
-          "node ../icon-sprite/dist/cli.js ./iconSprite.config.mjs",
-          "vp exec twdt accent 250 src/generated/tw-dynamic-themes.css",
-          "vp run lingui:compile",
-        ],
-        dependsOn: dependencies,
-        cache: false,
+        command: "node ../icon-sprite/dist/cli.js ./iconSprite.config.mjs",
+        dependsOn: [...dependencies, "theme:generate", "lingui:compile"],
+        cache: {
+          input: [{ auto: true }, "!src/generated/**"],
+          output: ["src/generated/iconSprite.gen.ts", "src/generated/iconSprite.svg"],
+        },
+      },
+      "theme:generate": {
+        command: "twdt accent 250 src/generated/tw-dynamic-themes.css",
+        dependsOn: ["@trizum/tw-dynamic-themes#build"],
+        cache: { output: ["src/generated/tw-dynamic-themes.css"] },
+      },
+      "lingui:compile": {
+        command: "lingui compile --strict",
+        cache: { output: ["src/locales/*/messages.ts"] },
       },
       build: {
         command: "vp build && tsc -b tsconfig.json --force --emitDeclarationOnly",
