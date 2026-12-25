@@ -53,6 +53,7 @@ class AppStoreReleaseTest < Minitest::Test
     @fastfile.events.clear
     @fastfile.creative_failure = false
     @fastfile.sleep_hook = nil
+    use_local_screenshots(["screenshots/en-US/1.png"])
     @processing_failure = false
     @build = Build.new("uploaded-build", "1.13.6", "10130600")
     @version = Object.new
@@ -100,6 +101,10 @@ class AppStoreReleaseTest < Minitest::Test
 
   def run_lane(name, options = {})
     with_apple { @fastfile.runner.lanes.fetch(:ios).fetch(name).call(options) }
+  end
+
+  def use_local_screenshots(files)
+    @fastfile.define_singleton_method(:local_screenshots) { files }
   end
 
   def submissions
@@ -301,5 +306,34 @@ class AppStoreReleaseTest < Minitest::Test
     refute @fastfile.events.assoc(:cancel_review)
     refute @fastfile.events.assoc(:attach)
     assert_empty submissions
+  end
+
+  def test_screenshot_uploads_replace_the_listing_without_a_binary
+    [:upload_metadata_and_screenshots, :upload_screenshots].each do |lane|
+      @fastfile.events.clear
+      run_lane(lane)
+
+      upload = @fastfile.events.assoc(:deliver).last
+      assert upload.fetch(:sync_screenshots)
+      assert upload.fetch(:skip_binary_upload)
+      refute upload.fetch(:skip_screenshots)
+    end
+  end
+
+  def test_screenshot_uploads_stop_when_there_are_none_to_upload
+    use_local_screenshots([])
+
+    {
+      upload_metadata_and_screenshots: {},
+      upload_screenshots: {},
+      deploy_appstore_full: { skip_screenshots: false }
+    }.each do |lane, options|
+      error = assert_raises(FastlaneCore::Interface::FastlaneError) { run_lane(lane, options) }
+      assert_match(/No screenshots/, error.message)
+    end
+
+    assert_empty @fastfile.events
+    run_lane(:deploy_appstore_full)
+    assert @fastfile.events.assoc(:deliver)
   end
 end
