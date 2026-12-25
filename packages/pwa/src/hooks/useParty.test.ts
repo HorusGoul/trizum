@@ -393,6 +393,31 @@ describe("getPartyHelpers", () => {
     expect(Object.keys(partyHandle.doc().participants).sort()).toEqual(["alice", "bob"]);
   });
 
+  test("saves names without surrounding spaces and ignores a change that only adds them", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+
+    await helpers.updateParticipants({
+      added: [createParticipant("carol", " Carol ")],
+      updated: { alice: { name: " Alicia\t" }, bob: { name: "Bob " } },
+    });
+
+    const names = Object.values(partyHandle.doc().participants).map(({ name }) => name);
+    expect(names).toEqual(["Alicia", "Bob", "Carol"]);
+
+    const chunks = await Promise.all(
+      timelineRefs(partyHandle.doc()).map(({ chunkId }) => repo.find<PartyTimelineChunk>(chunkId)),
+    );
+
+    const events = chunks.flatMap((chunk) => chunk.doc().entries);
+    expect(events).toMatchObject([
+      { type: "participant.renamed", name: "Alicia", previousName: "Alice" },
+      { type: "participant.added", name: "Carol" },
+    ]);
+  });
+
   test("rejects pasted names that collide with each other or an existing participant", async ({
     onTestFinished,
   }) => {

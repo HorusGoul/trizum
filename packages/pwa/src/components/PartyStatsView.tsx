@@ -2,6 +2,7 @@ import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { endOfWeek, getLocalTimeZone, startOfWeek, today } from "@internationalized/date";
 import type { CalendarDate } from "@internationalized/date";
 import { t } from "@lingui/core/macro";
+import type { I18n } from "@lingui/core";
 import { useLingui } from "@lingui/react";
 import { LazyMotion, domAnimation, m as motion, useReducedMotion } from "motion/react";
 import { Trans } from "@lingui/react/macro";
@@ -859,6 +860,8 @@ function StatsAvatarBadge({ children }: { children: ReactNode }) {
 }
 
 function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
+  const { i18n } = useLingui();
+
   return (
     <PopoverTrigger>
       <Button color="input-like" size="sm" className="gap-2 px-3 font-medium sm:w-auto">
@@ -866,7 +869,7 @@ function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
           icon="lucide.calendar"
           className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
         />
-        <span className="truncate">{formatRangeLabel(value)}</span>
+        <span className="truncate">{formatRangeLabel(i18n, value)}</span>
       </Button>
 
       <Popover className="w-auto p-2" placement="bottom end">
@@ -969,28 +972,13 @@ function formatPercent(value: number) {
   return `${Math.round(value * 100)}%`;
 }
 
-const shortDateFormatter = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-});
-
-const shortDateWithYearFormatter = new Intl.DateTimeFormat(undefined, {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-
-function formatRangeLabel(range: StatsCustomRange) {
+function formatRangeLabel(i18n: I18n, range: StatsCustomRange) {
   const sameYear = range.start.year === range.end.year;
   const startDate = new Date(range.start.year, range.start.month - 1, range.start.day);
   const endDate = new Date(range.end.year, range.end.month - 1, range.end.day);
+  const shortDate = { day: "numeric", month: "short" } as const;
+  const shortDateWithYear = { ...shortDate, year: "numeric" } as const;
+  const startLabel = i18n.date(startDate, sameYear ? shortDate : shortDateWithYear);
 
-  if (sameYear) {
-    const startLabel = shortDateFormatter.format(startDate);
-    const endLabel = shortDateWithYearFormatter.format(endDate);
-
-    return `${startLabel} - ${endLabel}`;
-  }
-
-  return `${shortDateWithYearFormatter.format(startDate)} - ${shortDateWithYearFormatter.format(endDate)}`;
+  return `${startLabel} - ${i18n.date(endDate, shortDateWithYear)}`;
 }

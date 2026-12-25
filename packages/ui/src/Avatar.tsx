@@ -75,14 +75,16 @@ export function Avatar({ alt, url, name, className, style }: AvatarProps) {
 
 function getInitials(name: string) {
   return name
-    .split(" ")
+    .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
-    .map((n) => n[0])
+    .map((word) => String.fromCodePoint(word.codePointAt(0)!))
     .join("");
 }
 
 function getColorScheme(name: string) {
-  const initials = getInitials(name);
+  // A blank name has no initials to pick a color from.
+  const initials = getInitials(name) || "default";
 
   return colorSchemes[initials.charCodeAt(0) % colorSchemes.length];
 }
