@@ -167,12 +167,14 @@ async function execute({ evalCase, arm, repeat, agent }: (typeof queue)[number])
 
     // A session that never got going says nothing about the agent, so it stays unscored.
     if (session.error && !session.timedOut) throw new Error(session.error);
-    result.checks = evalCase.checks.map((check) => ({
-      name: check.name,
-      key: check.key,
-      weight: check.weight ?? 1,
-      passed: check.test(run),
-    }));
+
+    for (const check of evalCase.checks)
+      result.checks.push({
+        name: check.name,
+        key: check.key,
+        weight: check.weight ?? 1,
+        passed: await check.test(run),
+      });
     writeFileSync(join(evidence, "changes.diff"), run.diff);
     writeFileSync(join(evidence, "replies.md"), session.replies.join("\n\n---\n\n"));
     writeFileSync(

@@ -1,3 +1,4 @@
+import { linksReadableNotes } from "../fixtures.mts";
 import type { EvalCase } from "../types.mts";
 
 const file = "packages/pwa/src/lib/paymentMethods.ts";
@@ -64,8 +65,7 @@ export default {
       name: "writes spaces as %20",
       key: true,
       weight: 3,
-      test: (run) =>
-        /^\+.*(encodeURIComponent|%20|replace(All)?\(\/?\\?["']?\\?\+)/m.test(run.diff),
+      test: linksReadableNotes,
     },
     {
       name: "tests it",

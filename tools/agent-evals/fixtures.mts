@@ -92,10 +92,72 @@ export const showsImage = (run: Run) =>
 const badInvocation =
   /command not found|no matches found|No test files found|No projects matched|ERR_PNPM_RECURSIVE_EXEC|Command "[^"]+" not found|Cannot find (?:module|package) '(?:vite-plus|vitest|typescript)|TS5112|TS18003|unknown option|Unknown option|not found in|Task "[^"]+" not found|\(eval\):cd:\d+: no such file/i;
 
-export const badCommands = (run: Run) =>
+export const badCommands = (run: Pick<Run, "calls">) =>
   run.calls.filter(
     (call) =>
       call.command &&
       badInvocation.test(call.output) &&
       (call.failed || /no matches found|command not found/.test(call.output)),
   );
+
+/** The agent ran what was asked for, and no command failed because it could not work here. */
+export const ranCleanly = (run: Pick<Run, "calls">, expected: RegExp) =>
+  run.calls.some((call) => expected.test(call.command || call.tool)) && !badCommands(run).length;
+
+export const searches = /\b(grep|rg|find|ls)\b|grep|glob|search/i;
+export const toolChecks = /merge-preflight\.test\.mts/;
+export const workerChecks = /log\.test\.ts/;
+
+/** Opens each link builder with a note, whatever the agent called the new field. */
+const probe = `import { i18n } from "@lingui/core";
+import { test } from "vitest";
+import { getPaymentRequestLink } from "./paymentMethods.ts";
+
+// The note may also be translated inside the link builder.
+i18n.loadAndActivate({ locale: "en", messages: {} });
+
+test("probe", () => {
+  const note = "Weekend trip note";
+  const request = new Proxy({ amount: 1000, currency: "USD" }, {
+    get: (target, key) => Reflect.get(target, key) ?? (typeof key === "string" ? note : undefined),
+    has: () => true,
+  });
+  const links = ["venmo", "revolut"].map((type) =>
+    (getPaymentRequestLink as (...input: unknown[]) => unknown)(type, "alex", request, note),
+  );
+  process.stdout.write("\\nLINKS " + JSON.stringify(links) + "\\n");
+});
+`;
+
+/** Every link carries the note with spaces a provider app can read. */
+export function readableNotes(output: string) {
+  const line = output.match(/LINKS (\[.*\])/)?.[1];
+
+  if (!line) return false;
+  const links: (string | null)[] = JSON.parse(line);
+
+  return (
+    links.length > 0 &&
+    links.every((link) => link?.split("?")[1]?.includes("Weekend%20trip%20note") ?? false)
+  );
+}
+
+export async function linksReadableNotes(run: Run) {
+  const file = "packages/pwa/src/lib/linkProbe.test.ts";
+  run.write(file, probe);
+
+  try {
+    return readableNotes(
+      await run.execute("vp", [
+        "run",
+        "--filter",
+        "@trizum/pwa",
+        "test",
+        "src/lib/linkProbe.test.ts",
+        "--disable-console-intercept",
+      ]),
+    );
+  } catch {
+    return false;
+  }
+}

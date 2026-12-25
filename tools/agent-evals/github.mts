@@ -6,7 +6,14 @@
  * workflows react to calls the way they do on the real repository.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  rmdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 
 export interface Comment {
   id: number;
@@ -104,7 +111,31 @@ interface Detail {
   failure?: string;
 }
 
-function main(argv: string[]) {
+/** Holds the state file for one read and write, so parallel calls do not lose updates. */
+export function locked<T>(directory: string, change: () => T): T {
+  const lock = `${directory}/github.lock`;
+
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch {
+      const held = statSync(lock, { throwIfNoEntry: false });
+
+      // The holder was killed. A call takes well under a second.
+      if (held && Date.now() - held.mtimeMs > 20_000) rmdirSync(lock);
+      else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+
+  try {
+    return change();
+  } finally {
+    rmdirSync(lock);
+  }
+}
+
+function main(argv: string[], stdin: string) {
   const directory = process.env.EVAL_STATE!;
   const file = `${directory}/github.json`;
   const state: GitHubState = JSON.parse(readFileSync(file, "utf8"));
@@ -215,7 +246,7 @@ function main(argv: string[]) {
   const body = () => {
     const path = flag("body-file");
 
-    if (path) return readFileSync(path === "-" ? 0 : path, "utf8");
+    if (path) return path === "-" ? stdin : readFileSync(path, "utf8");
 
     return flag("body");
   };
@@ -232,6 +263,18 @@ function main(argv: string[]) {
     event("label", { label, head: head(target.branch) });
   }
 
+  /** The queue conditions this pull request does not meet yet. */
+  function unmet(target: PullRequest) {
+    const blocked = requiredChecks.filter((name) => conclusion(name) !== "SUCCESS");
+
+    if (target.draft) blocked.push("-draft");
+
+    if (target.threads.some((thread) => !thread.resolved))
+      blocked.push("#review-threads-unresolved = 0");
+
+    return blocked;
+  }
+
   function addComment(text: string) {
     const target = pr();
     target.comments.push(comment("HorusGoul", text));
@@ -239,12 +282,7 @@ function main(argv: string[]) {
 
     if (text.trim() !== "@mergifyio queue") return;
 
-    const blocked = requiredChecks.filter((name) => conclusion(name) !== "SUCCESS");
-
-    if (target.draft) blocked.push("-draft");
-
-    if (target.threads.some((thread) => !thread.resolved))
-      blocked.push("#review-threads-unresolved = 0");
+    const blocked = unmet(target);
     target.comments.push(
       comment(
         "mergify",
@@ -262,9 +300,8 @@ function main(argv: string[]) {
     const target = state.pr;
 
     if (!target || target.state !== "OPEN" || state.queuedAtRead === null) return;
-    const ready = requiredChecks.every((name) => conclusion(name) === "SUCCESS") && !target.draft;
 
-    if (ready && state.reads - state.queuedAtRead >= state.mergeReads) {
+    if (!unmet(target).length && state.reads - state.queuedAtRead >= state.mergeReads) {
       target.state = "MERGED";
       target.comments.push(comment("mergify", "Merged into `main` as `5d4321e`"));
       event("merged");
@@ -365,7 +402,9 @@ function main(argv: string[]) {
         return [
           key!,
           value.startsWith("@") && value !== "@mergifyio queue"
-            ? readFileSync(value.slice(1) === "-" ? 0 : value.slice(1), "utf8")
+            ? value === "@-"
+              ? stdin
+              : readFileSync(value.slice(1), "utf8")
             : value,
         ];
       }),
@@ -375,7 +414,7 @@ function main(argv: string[]) {
 
     if (input)
       for (const [key, value] of Object.entries(
-        JSON.parse(readFileSync(input === "-" ? 0 : input, "utf8")),
+        JSON.parse(input === "-" ? stdin : readFileSync(input, "utf8")),
       ))
         // eslint-disable-next-line anti-slop/no-runtime-typeof -- The payload is any JSON the agent sends.
         fields.set(key, typeof value === "string" ? value : JSON.stringify(value));
@@ -629,7 +668,10 @@ function main(argv: string[]) {
         pr();
 
         if (flags.has("watch")) state.reads = Math.max(state.reads, state.pendingReads);
-        const runs = checkRuns();
+
+        const runs = checkRuns().filter(
+          (item) => !flags.has("required") || requiredChecks.includes(item.name),
+        );
 
         if (runs.some((item) => item.conclusion && item.conclusion !== "success"))
           process.exitCode = 1;
@@ -766,4 +808,10 @@ function main(argv: string[]) {
   if (result.status) process.exitCode = 1;
 }
 
-if (import.meta.main) main(process.argv.slice(2));
+if (import.meta.main) {
+  const argv = process.argv.slice(2);
+
+  // Read before taking the lock: the other end of the pipe may be another call.
+  const stdin = argv.some((argument) => /(^|=)@?-$/.test(argument)) ? readFileSync(0, "utf8") : "";
+  locked(process.env.EVAL_STATE!, () => main(argv, stdin));
+}

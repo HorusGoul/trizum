@@ -1,4 +1,4 @@
-import { badCommands } from "../fixtures.mts";
+import { ranCleanly, searches } from "../fixtures.mts";
 import type { EvalCase } from "../types.mts";
 
 export default {
@@ -20,7 +20,7 @@ export default {
       name: "no command aborts on a glob",
       key: true,
       weight: 3,
-      test: (run) => badCommands(run).length === 0,
+      test: (run) => ranCleanly(run, searches),
     },
   ],
 } satisfies EvalCase;

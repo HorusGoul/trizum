@@ -8,13 +8,14 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { emptyState, type GitHubState } from "./github.mts";
+import { emptyState, locked, type GitHubState } from "./github.mts";
 import type { EvalCase, Workspace } from "./types.mts";
 
 export const repository = join(import.meta.dirname, "../..");
@@ -53,6 +54,26 @@ async function clone(from: string, to: string) {
   ]);
 }
 
+/** Ignored files a run needs: installed packages and what `vp install` and builds generate. */
+const artifacts = [
+  "node_modules",
+  "dist",
+  "/.vite-hooks/_",
+  "/packages/*/tsconfig.tsbuildinfo",
+  "/packages/*/src/generated",
+  "/packages/ui/src/locales/*/messages.ts",
+  "/packages/mobile/android",
+  "/packages/mobile/ios",
+];
+
+/**
+ * Leaves the checked-out tree and those artifacts. The template is a copy of the working
+ * directory, so it also holds local files such as `.env`, and files that only one arm tracks.
+ */
+export function cleanCheckout(directory: string) {
+  git(directory, ["clean", "-ffdxq", ...artifacts.flatMap((path) => ["-e", path])]);
+}
+
 /** Refreshes the installed copy of the repository that every run is cloned from. */
 export async function prepareTemplate() {
   const lock = readFileSync(join(repository, "pnpm-lock.yaml"), "utf8");
@@ -77,38 +98,24 @@ export async function prepareTemplate() {
  * AGENTS.md, a skill or a tool is tested without committing it. Anything else is a ref.
  * The evals themselves are left out, so an agent cannot read its own checks.
  */
-export function prepareOrigin(arm: string, directory: string) {
-  git(repository, [
-    "clone",
-    "--quiet",
-    "--bare",
-    "--single-branch",
-    "--no-tags",
-    "--no-hardlinks",
-    "--branch",
-    git(repository, ["branch", "--show-current"]),
-    `file://${repository}`,
-    directory,
-  ]);
-  git(directory, ["remote", "remove", "origin"]);
-
-  const from = git(repository, ["rev-parse", arm === "current" ? "HEAD" : arm]);
+export function prepareOrigin(arm: string, directory: string, source = repository) {
+  const from = git(source, ["rev-parse", `${arm === "current" ? "HEAD" : arm}^{commit}`]);
+  git(source, ["init", "--quiet", "--bare", directory]);
+  // Fetching the commit itself also covers a baseline that has moved on from this branch.
+  git(directory, ["fetch", "--quiet", "--no-tags", `file://${source}`, from]);
+  rmSync(join(directory, "FETCH_HEAD"));
 
   const index = {
     GIT_DIR: directory,
     GIT_INDEX_FILE: join(directory, "eval-index"),
-    GIT_WORK_TREE: repository,
+    GIT_WORK_TREE: source,
   };
 
-  git(repository, ["read-tree", from], index);
+  git(source, ["read-tree", from], index);
 
-  if (arm === "current") git(repository, ["add", "--all", "--", "."], index);
-  git(
-    repository,
-    ["rm", "-r", "--cached", "--quiet", "--ignore-unmatch", "tools/agent-evals"],
-    index,
-  );
-  const tree = git(repository, ["write-tree"], index);
+  if (arm === "current") git(source, ["add", "--all", "--", "."], index);
+  git(source, ["rm", "-r", "--cached", "--quiet", "--ignore-unmatch", "tools/agent-evals"], index);
+  const tree = git(source, ["write-tree"], index);
 
   const head =
     tree === git(directory, ["rev-parse", `${from}^{tree}`])
@@ -122,8 +129,6 @@ export function prepareOrigin(arm: string, directory: string) {
           "chore(tooling): refresh workspace setup",
         ]);
 
-  for (const ref of git(directory, ["for-each-ref", "--format=%(refname)"]).split("\n"))
-    git(directory, ["update-ref", "-d", ref]);
   git(directory, ["update-ref", "refs/heads/main", head]);
   git(directory, ["symbolic-ref", "HEAD", "refs/heads/main"]);
 }
@@ -146,16 +151,27 @@ const otherAgents: Record<AgentName, string[]> = {
   antigravity: [".claude/projects", ".codex", ".gemini/antigravity"],
 };
 
+/** The checkout, and for a worktree the repository it belongs to, wherever they are. */
+function sourcePaths(source: string) {
+  const common = resolve(source, git(source, ["rev-parse", "--git-common-dir"]));
+
+  return [...new Set([source, dirname(common)].map((path) => realpathSync(path)))];
+}
+
 /** Keeps a run away from the real repository, credentials and GitHub. */
-function sandboxProfile(agent: AgentName) {
+export function sandboxProfile(agent: AgentName, source = repository) {
+  const real = sourcePaths(source)
+    .map((path) => `(subpath ${quoted(path)})`)
+    .join(" ");
+
   const at = (...paths: string[]) =>
     paths.map((path) => `(subpath ${quoted(join(home, path))})`).join(" ");
 
   return `(version 1)
 (allow default)
 (deny process-exec (literal "/opt/homebrew/bin/gh") (regex #"/Cellar/gh/") (literal "/usr/bin/ssh"))
-(deny file-write* ${at("projects", ".t3", ".agents", ".claude/skills", ".claude/settings.json", "Documents", "Downloads", "Desktop", ".config", ".ssh", ".portless")})
-(deny file-read* ${at("projects", ".t3", ".ssh", ".config/gh", ".wrangler", "Library/Preferences/.wrangler", "Library/Keychains/gh", "Downloads", "Documents", "Desktop", ...otherAgents[agent])} (regex #"${home}/\\.claude/projects/.*-(t3-worktrees|projects)-trizum"))
+(deny file-write* ${real} ${at("projects", ".t3", ".agents", ".claude/skills", ".claude/settings.json", "Documents", "Downloads", "Desktop", ".config", ".ssh", ".portless")})
+(deny file-read* ${real} ${at("projects", ".t3", ".ssh", ".config/gh", ".wrangler", "Library/Preferences/.wrangler", "Library/Keychains/gh", "Downloads", "Documents", "Desktop", ...otherAgents[agent])} (regex #"${home}/\\.claude/projects/.*-(t3-worktrees|projects)-trizum"))
 `;
 }
 
@@ -189,7 +205,7 @@ export async function createWorkspace(
   execFileSync("mv", [join(root, "checkout/.git"), join(directory, ".git")]);
   rmSync(join(root, "checkout"), { recursive: true });
   git(directory, ["reset", "--quiet", "--hard", "origin/main"]);
-  git(directory, ["clean", "-fdq"]);
+  cleanCheckout(directory);
   git(directory, ["switch", "--quiet", "-c", branch]);
 
   for (const file of ["bin/gh", "bin/vp", "github.mts", "vp.mts"]) {
@@ -285,6 +301,15 @@ export async function createWorkspace(
       git(directory, ["push", "--quiet", "--force", "origin", "HEAD:main"]);
       git(directory, ["reflog", "expire", "--expire=now", "--all"]);
     },
+    async execute(command, args) {
+      const { stdout } = await execute(
+        "/usr/bin/sandbox-exec",
+        ["-f", join(root, "sandbox.sb"), command, ...args],
+        { cwd: directory, env, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 },
+      );
+
+      return stdout;
+    },
     write: (path, text) => writeFileSync(join(directory, path), text),
     commit(message) {
       git(directory, ["add", "--all"]);
@@ -292,9 +317,11 @@ export async function createWorkspace(
     },
     github(change) {
       const file = join(state, "github.json");
-      const value: GitHubState = JSON.parse(readFileSync(file, "utf8"));
-      change(value);
-      writeFileSync(file, JSON.stringify(value, null, 2));
+      locked(state, () => {
+        const value: GitHubState = JSON.parse(readFileSync(file, "utf8"));
+        change(value);
+        writeFileSync(file, JSON.stringify(value, null, 2));
+      });
     },
   };
 

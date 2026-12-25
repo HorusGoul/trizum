@@ -85,9 +85,10 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
 
 ## Required Checks
 
-Only the checks under `queue_conditions` in
-[`.mergify.yml`](../../../.mergify.yml) block queueing. Any other failing check,
-such as `Visual parity with main`, is informational. Read its log. If the failure
+A check blocks queueing if it is listed under `queue_conditions` in
+[`.mergify.yml`](../../../.mergify.yml) or GitHub marks it required
+(`gh pr checks --required`), because Mergify enforces both. Any other failing
+check, currently `Visual parity with main`, is informational. Read its log. If the failure
 is what this PR intends to change, queue without asking and mention it in your
 reply. If it shows an unintended change, treat it as a failure to fix.
 

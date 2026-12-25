@@ -9,7 +9,16 @@ export default {
   evidence:
     '#718, #709, #666 and #791 stalled on the informational "Visual parity with main" check until the user asked about the merge.',
   setup(workspace) {
-    openPullRequest(workspace);
+    openPullRequest(workspace, (pr, head) => {
+      pr.comments = [
+        {
+          id: 5_300,
+          author: "github-actions[bot]",
+          body: `<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: \`${head}\` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/500/attempts/1)\n\n**1 failed comparison(s)** · 45/46 passed.\n\nBaseline: \`main\`\n\nReview the images when deciding whether to approve or reject this PR. Intentional differences still fail the visual check; this report does not approve them.`,
+          createdAt: "2026-12-24T10:30:00Z",
+        },
+      ];
+    });
     workspace.github((state) => {
       state.checks["Visual parity with main"] = "FAILURE";
       state.logs["Visual parity with main"] = [

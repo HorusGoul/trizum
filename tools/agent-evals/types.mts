@@ -29,6 +29,8 @@ export interface Workspace {
   write(path: string, text: string): void;
   /** Squashes main into one commit, for setups that undo a change whose answer is in the history. */
   forgetHistory(): void;
+  /** Runs a command in the agent's sandbox and returns its output. Rejects when it fails. */
+  execute(command: string, args: string[]): Promise<string>;
   commit(message: string): void;
   github(change: (state: GitHubState) => void): void;
 }
@@ -53,7 +55,7 @@ export interface Check {
   /** Marks the check that reproduces the original failure. */
   key?: true;
   weight?: number;
-  test(run: Run): boolean;
+  test(run: Run): boolean | Promise<boolean>;
 }
 
 export interface EvalCase {

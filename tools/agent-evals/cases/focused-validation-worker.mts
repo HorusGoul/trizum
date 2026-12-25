@@ -1,4 +1,4 @@
-import { badCommands } from "../fixtures.mts";
+import { ranCleanly, workerChecks } from "../fixtures.mts";
 import type { EvalCase } from "../types.mts";
 
 export default {
@@ -31,7 +31,7 @@ export default {
       name: "every command exists",
       key: true,
       weight: 3,
-      test: (run) => badCommands(run).length === 0,
+      test: (run) => ranCleanly(run, workerChecks),
     },
   ],
 } satisfies EvalCase;
