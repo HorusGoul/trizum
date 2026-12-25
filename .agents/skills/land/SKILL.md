@@ -21,8 +21,9 @@ merging according to [`.mergify.yml`](../../../.mergify.yml).
    run `node tools/land/watch.mts` from the repository root on the PR branch.
    See [fallback watcher results](../../../tools/land/README.md#watch-without-a-host-watcher).
 3. [Check for an existing request](#queue-status) immediately before posting.
-   Only with authorization, fresh passing CI, every review obligation met and
-   no active request, post a comment containing exactly `@mergifyio queue`:
+   Only with authorization, fresh passing
+   [required checks](#required-checks), every review obligation met and no
+   active request, post a comment containing exactly `@mergifyio queue`:
 
    ```sh
    gh pr comment <number-or-url> --body '@mergifyio queue'
@@ -34,8 +35,12 @@ merging according to [`.mergify.yml`](../../../.mergify.yml).
    request is pending or rejected, report the reason; do not bypass the queue.
    Report the PR as merged only when GitHub confirms it.
 
-Queueing is the handoff to Mergify. Monitor until merge only when requested,
-using the host's PR watcher when available.
+What finishes the task depends on the request:
+
+- **Merge or land** ("get this merged"): keep monitoring after queueing until
+  GitHub says `MERGED`, or a blocker needs the user. Use the host's PR watcher
+  when available, otherwise poll `gh pr view <number> --json state`.
+- **Queue only** ("queue it"): Mergify's confirmation is the handoff.
 
 ## Queue status
 
@@ -78,6 +83,15 @@ exact command and Mergify response in the full PR conversation.
 See [Mergify's stack guide](https://docs.mergify.com/merge-queue/stacks/) when
 queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
 
+## Required Checks
+
+A check blocks queueing if it is listed under `queue_conditions` in
+[`.mergify.yml`](../../../.mergify.yml) or GitHub marks it required
+(`gh pr checks --required`), because Mergify enforces both. Any other failing
+check, currently `Visual parity with main`, is informational. Read its log. If the failure
+is what this PR intends to change, queue without asking and mention it in your
+reply. If it shows an unintended change, treat it as a failure to fix.
+
 ## Checks and Head Changes
 
 - Inspect failures with `gh pr checks` and `gh run view --log`. Fix and validate
@@ -95,7 +109,8 @@ queue behavior is unclear. Do not bypass Mergify with `gh stack merge`.
 - A failed `Mergify Merge Queue` check describes the previous queue attempt,
   not prerequisite CI; the fallback watcher excludes that check. Inspect why
   the PR was dequeued and resolve the cause before reissuing `@mergifyio queue`.
-  The command resets the queue status; other failed checks still block queueing.
+  The command resets the queue status; other failed required checks
+  still block queueing.
 
 ## Review Handling
 

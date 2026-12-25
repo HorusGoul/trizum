@@ -33,6 +33,17 @@ const visualReport = {
   body: "<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: `dd39aad7ccc7a7a816b66d7c138c6426a563086e` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/49397840299/attempts/1) · [Full report (download)](https://github.com/HorusGoul/trizum/actions/runs/49397840299/artifacts/16811088340)\n\n**All 80 visual comparisons passed.** Previous failure images have been cleared.",
 };
 
+const visualFailure = {
+  ...failed,
+  name: "Visual parity with main",
+  app: { slug: "github-actions" },
+};
+
+const failedReport = {
+  ...visualReport,
+  body: "<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: `abcdef0` · [Run (attempt 1)](https://github.com/HorusGoul/trizum/actions/runs/1/attempts/1)\n\n**1 failed comparison(s)** · 79/80 passed.\n\nBaseline: `main`\n\nReview the images when deciding whether to approve or reject this PR.",
+};
+
 const cases = [
   {
     name: "current successful rerun supersedes failure and ignores Mergify queue status",
@@ -47,6 +58,66 @@ const cases = [
   {
     name: "same queue name from another app still blocks",
     checks: [green, { ...queue, app: { slug: "other" } }],
+    code: 3,
+  },
+  {
+    name: "informational visual failure does not block",
+    checks: [green, visualFailure],
+    code: 0,
+  },
+  {
+    name: "the report of an informational visual failure does not block either",
+    checks: [green, visualFailure],
+    issues: [failedReport],
+    code: 0,
+  },
+  {
+    name: "a visual check that timed out compared nothing and still blocks",
+    checks: [green, { ...visualFailure, conclusion: "timed_out" }],
+    code: 3,
+  },
+  {
+    name: "a visual check required on main still blocks",
+    checks: [green, visualFailure],
+    issues: [failedReport],
+    required: ["Visual parity with main"],
+    code: 3,
+  },
+  {
+    name: "a visual report for another head needs attention",
+    checks: [green, visualFailure],
+    issues: [{ ...failedReport, body: failedReport.body.replace("abcdef0", "1234567") }],
+    code: 2,
+  },
+  {
+    name: "a visual report that was not published needs attention",
+    checks: [green, visualFailure],
+    issues: [
+      {
+        ...failedReport,
+        body: failedReport.body.replace(
+          /\*\*1 failed[^]*/,
+          "**Visual report publication failed.**",
+        ),
+      },
+    ],
+    code: 2,
+  },
+  {
+    name: "a human comment next to a failed visual report",
+    checks: [green, visualFailure],
+    issues: [failedReport, feedback],
+    code: 2,
+  },
+  {
+    name: "a failed prerequisite next to a failed visual report",
+    checks: [failed, visualFailure],
+    issues: [failedReport],
+    code: 3,
+  },
+  {
+    name: "same visual check name from another app still blocks",
+    checks: [green, { ...failed, name: "Visual parity with main", app: { slug: "other" } }],
     code: 3,
   },
   {
@@ -155,6 +226,7 @@ type Scenario = {
   issues?: (typeof feedback)[];
   inline?: (typeof feedback)[];
   reviews?: (typeof review)[];
+  required?: string[];
 };
 
 function github(fixture: Scenario = {}) {
@@ -182,6 +254,21 @@ function github(fixture: Scenario = {}) {
       ],
       ["issues/42/comments", JSON.stringify([[], fixture.issues ?? []])],
       ["pulls/42/comments", JSON.stringify([[], fixture.inline ?? []])],
+      [
+        "rules/branches/main",
+        JSON.stringify([
+          [
+            {
+              type: "required_status_checks",
+              parameters: {
+                required_status_checks: (fixture.required ?? ["E2E"]).map((context) => ({
+                  context,
+                })),
+              },
+            },
+          ],
+        ]),
+      ],
       ["pulls/42/reviews", JSON.stringify([[], fixture.reviews ?? []])],
     ]);
 

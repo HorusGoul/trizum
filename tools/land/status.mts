@@ -3,6 +3,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { informationalChecks } from "./checks.mts";
 import { inspectPullfrog, type Review } from "./pullfrog.mts";
 import { inspectQueue, isQueueActivity, type Comment, type Snapshot } from "./queue.mts";
 
@@ -183,11 +184,12 @@ export function inspectLanding({
   const queue = inspectQueue(pr, previous);
   const state = queue.receipt.state;
   const blockers: string[] = [];
+  const informational: string[] = [];
   let key: string | undefined;
   let pullfrog: ReturnType<typeof inspectPullfrog>["summary"] | undefined;
 
   function result(next: string) {
-    return { queue, next, blockers, reviewKey: key, pullfrog };
+    return { queue, next, blockers, informational, reviewKey: key, pullfrog };
   }
 
   if (
@@ -263,8 +265,29 @@ export function inspectLanding({
 
   if (staleQueueCheck) failed.delete(queueCheck.name);
 
+  // A failure to read and report, not a blocker. As above, the name alone cannot
+  // excuse a check that did not run in this repository's workflows.
+  const actions = target && `https://github.com/${target[1]}/${target[2]}/actions/runs/`;
+
+  const optional = checks.filter(
+    (check) =>
+      actions &&
+      informationalChecks.has(check.name) &&
+      check.required !== true &&
+      check.status === "failure" &&
+      check.url?.startsWith(actions) &&
+      checks.filter((other) => other.name === check.name).length === 1,
+  );
+
+  for (const check of optional) {
+    failed.delete(check.name);
+    informational.push(check.name);
+  }
+
   for (const check of checks) {
     if (staleQueueCheck && check === queueCheck) continue;
+
+    if (optional.includes(check)) continue;
 
     if (check.status === "success" || check.status === "pending") continue;
 

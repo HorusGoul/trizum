@@ -172,6 +172,7 @@ packages/server/build/
 # Claude
 .claude/*
 !.claude/skills
+!.claude/settings.json
 
 # Codex
 .codex/*
