@@ -23,7 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function setup({ isEditing = false } = {}) {
+async function setup({ isEditing = false, search = "" } = {}) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   vi.stubGlobal(
@@ -76,6 +76,7 @@ async function setup({ isEditing = false } = {}) {
     path: "/party/$partyId/expense/$expenseId/edit",
     component: EditRoute.options.component,
     loader: EditRoute.options.loader,
+    validateSearch: EditRoute.options.validateSearch,
   };
 
   const router = createRouter({
@@ -86,7 +87,7 @@ async function setup({ isEditing = false } = {}) {
       createRoute({ getParentRoute: () => RootRoute, path: "/party/$partyId" }),
       createRoute({ getParentRoute: () => RootRoute, path: "/party/$partyId/timeline" }),
     ]),
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history: createMemoryHistory({ initialEntries: [path + search] }),
   });
 
   onTestFinished(async () => {
@@ -180,6 +181,23 @@ it("offers recovery when the expense is deleted while it is being edited", async
     await helpers.restoreExpense(expense);
   });
   expect(container.querySelector("h1")?.textContent).toBe("Editing Lunch");
+});
+
+it("shows the restored editor when the photo that was open is gone", async () => {
+  const { expense, helpers, container, open } = await setup({
+    isEditing: true,
+    search: "?media=0",
+  });
+
+  await open();
+  await act(async () => {
+    await helpers.removeExpense(expense.id);
+  });
+  await act(async () => {
+    await helpers.restoreExpense(expense);
+  });
+  expect(container.querySelector("h1")?.textContent).toBe("Editing Lunch");
+  expect(document.querySelector("[data-media-gallery-overlay]")).toBeNull();
 });
 
 it("still offers recovery when the party has no expense chunks", async () => {
