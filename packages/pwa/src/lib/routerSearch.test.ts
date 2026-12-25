@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter } from "@trizum/router";
-import { parseAppSearch, stringifyAppSearch, expenseEditorSearchSchema } from "./routerSearch.ts";
+import {
+  parseAppSearch,
+  stringifyAppSearch,
+  expenseEditorSearchSchema,
+  optionalAppPathSchema,
+} from "./routerSearch.ts";
 import { parseRedemptionSearch } from "./premium/premiumRedemption.ts";
 
 describe("opaque code search values", () => {
@@ -58,5 +63,33 @@ describe("expense editor query decoding", () => {
       calculator: undefined,
       media: undefined,
     });
+  });
+});
+
+describe("in-app redirect paths", () => {
+  it.each([
+    "/",
+    "/party/abc",
+    "/party/abc/expense/1%3A2?media=0#top",
+    "/redeem?next=https://a.com",
+  ])("keeps %s", (path) => {
+    expect(optionalAppPathSchema.parse(path)).toBe(path);
+  });
+
+  it.each([
+    "https://evil.example/party",
+    "javascript:alert(1)",
+    "//evil.example",
+    "//app.invalid/party",
+    "/\\evil.example",
+    "/\t/evil.example",
+    " //evil.example",
+    "/.//evil.example",
+    "party/abc",
+    "",
+    7,
+    undefined,
+  ])("drops %j", (path) => {
+    expect(optionalAppPathSchema.parse(path)).toBeUndefined();
   });
 });
