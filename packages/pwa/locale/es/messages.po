@@ -644,6 +644,9 @@ msgstr "Tras la prueba gratuita, se cobrarán {price} automáticamente hasta que
 msgid "Albanian Lek"
 msgstr "Lek Albanés"
 
+msgid "Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount."
+msgstr "Alex puede cubrir 80 $ de los 90 $ que le corresponden a Sofia, aunque no participó en el alojamiento. Usamos el importe menor."
+
 msgid "Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo."
 msgstr "Alex ya está al día. Mantenemos el orden inicial, así que Maya cubre los últimos 10 $ de Sofia antes de pasar a Leo."
 
@@ -1996,6 +1999,9 @@ msgstr "Piso compartido"
 msgid "Flexible Splits"
 msgstr "Repartos flexibles"
 
+msgid "Follow the example step by step. Nothing changes in your party."
+msgstr "Sigue el ejemplo paso a paso. No cambiará nada en tu Grupo."
+
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Sigue las instrucciones de la tienda e introduce tu código si te lo pide. Revisa la oferta antes de confirmar."
 
@@ -2232,6 +2238,9 @@ msgstr "Imagen descargada y texto copiado"
 
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
+
+msgid "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
+msgstr "Imagina que Alex, Maya, Sofia y Leo se van de viaje. Sofia paga el alojamiento, pero Alex se queda en otro sitio. ¿Por qué podría acabar pagando a Sofia?"
 
 msgid "Impact on {name}'s balance:"
 msgstr "Impacto en el balance de {name}:"
@@ -4151,6 +4160,9 @@ msgstr "Rupia de Sri Lanka"
 #. Label for the start date field in the custom range filter on the party stats screen
 msgid "Start date"
 msgstr "Fecha de inicio"
+
+msgid "Start example"
+msgstr "Ver ejemplo"
 
 msgid "Start free trial"
 msgstr "Iniciar prueba gratuita"

@@ -49,7 +49,39 @@ const max = Math.max(...names.map((name) => Math.abs(balances[name].stats.balanc
 const money = (value: number) => formatCurrencyAmount(value, "USD", "$0.00");
 
 export function SettlementGuide({ onClose }: { onClose: () => void }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(-1);
+
+  if (step < 0)
+    return (
+      <>
+        <ModalSheetHeader>
+          <ModalSheetSection>
+            <ModalSheetTitle className="text-2xl tracking-tight">
+              <Trans>How settling works</Trans>
+            </ModalSheetTitle>
+          </ModalSheetSection>
+        </ModalSheetHeader>
+        <ModalSheetContent>
+          <ModalSheetSection className="flex flex-col gap-2 py-2">
+            <p className="text-pretty">
+              <Trans>
+                Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex
+                stays elsewhere. Why might Alex still pay Sofia?
+              </Trans>
+            </p>
+            <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
+              <Trans>Follow the example step by step. Nothing changes in your party.</Trans>
+            </p>
+            <Button size="lg" color="accent" onPress={() => setStep(0)}>
+              <Trans>Start example</Trans>
+            </Button>
+            <Button color="transparent" onPress={onClose}>
+              <Trans>Skip</Trans>
+            </Button>
+          </ModalSheetSection>
+        </ModalSheetContent>
+      </>
+    );
 
   const titles = [
     t`What did Alex share?`,
@@ -65,7 +97,7 @@ export function SettlementGuide({ onClose }: { onClose: () => void }) {
     t`Alex skipped lodging, split dinner four ways and shared the taxi and concert with one other person each.`,
     t`Alex paid nothing up front. Dinner, the taxi and the concert add up to $30 + $20 + $30 = $80.`,
     t`We sort each side once. Alex owes the most and Sofia has the most to get back. We keep this order for the whole plan.`,
-    t`Even without a shared bill, Alex can cover $80 of Sofia’s $90. We use the smaller amount.`,
+    t`Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount.`,
     t`Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo.`,
     t`Maya still owes $60 and Leo needs $60. This payment brings them both to zero.`,
     t`All four balances reached zero. This example didn’t change your party.`,

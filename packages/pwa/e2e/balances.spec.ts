@@ -30,6 +30,8 @@ test("replays a fixed settlement example without changing the party", async ({ p
   await screen.getByRole("button", { name: /Why Alex/ }).click();
   const dialog = activeDialog(page);
   await dialog.getByRole("button", { name: "How settling works" }).click();
+  await expect(dialog.getByText(/Nothing changes in your party/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Start example" }).click();
   await expect(dialog.getByText("Lodging", { exact: true })).toBeVisible();
   const next = dialog.getByRole("button", { name: "Next" });
   await next.click();

@@ -1072,7 +1072,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("balances")).toContain("Group balances");
   expect(content("balances")).toContain("Bob owes ");
   expect(content("balances")).toContain("Alice");
-  expect(content("balances")).toContain("Received ");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("balances")).not.toContain("Transfer to another party");
 
   expect(content("balances")).not.toContain("Viewing");
@@ -1091,7 +1091,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("expenses")).toContain("Impact on my balance:");
   expect(content("expenses")).toContain("Taxi");
   expect(content("balances")).toContain("You get back ");
-  expect(content("balances")).toContain("Received ");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("stats")).not.toContain("Viewing");
   expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(before);
 });

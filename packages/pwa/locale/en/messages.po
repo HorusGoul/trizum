@@ -650,6 +650,9 @@ msgstr "After the free trial, {price} is charged automatically until canceled."
 msgid "Albanian Lek"
 msgstr "Albanian Lek"
 
+msgid "Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount."
+msgstr "Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount."
+
 msgid "Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo."
 msgstr "Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo."
 
@@ -2023,6 +2026,9 @@ msgstr "Flatmates"
 msgid "Flexible Splits"
 msgstr "Flexible Splits"
 
+msgid "Follow the example step by step. Nothing changes in your party."
+msgstr "Follow the example step by step. Nothing changes in your party."
+
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 
@@ -2265,6 +2271,9 @@ msgstr "Image downloaded and caption copied"
 
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
+
+msgid "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
+msgstr "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
 
 msgid "Impact on {name}'s balance:"
 msgstr "Impact on {name}'s balance:"
@@ -4199,6 +4208,9 @@ msgstr "Sri Lankan Rupee"
 #. Label for the start date field in the custom range filter on the party stats screen
 msgid "Start date"
 msgstr "Start date"
+
+msgid "Start example"
+msgstr "Start example"
 
 msgid "Start free trial"
 msgstr "Start free trial"

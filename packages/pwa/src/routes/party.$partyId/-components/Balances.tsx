@@ -109,7 +109,7 @@ export function Balances({
 
   return (
     <PullToRefresh scrollElementRef={panelRef} refreshAction={onRefresh}>
-      <div className="container flex flex-col gap-5 px-4 pt-3 pb-8">
+      <div className="container flex flex-col gap-5 px-4 pt-3 pb-[calc(var(--navigation-bottom)+1.5rem)]">
         {personal.length ? (
           <section>
             <div className="flex items-center gap-1">

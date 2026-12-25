@@ -100,6 +100,18 @@ test.describe("Compact navigation", () => {
 
     await harness.navigate(partyPath);
     await expect(balances.getByRole("heading", { name: "Group balances" })).toBeVisible();
+    await balances.evaluate((panel) => {
+      panel.scrollTop = panel.scrollHeight;
+    });
+    const lastPayment = balances.getByTestId("balance-action-card").last();
+    const tabs = screen.getByRole("tab", { name: "Balances" });
+    await expect
+      .poll(async () => {
+        const bottom = await lastPayment.evaluate((row) => row.getBoundingClientRect().bottom);
+
+        return (await tabs.evaluate((tab) => tab.getBoundingClientRect().top)) - bottom;
+      })
+      .toBeGreaterThanOrEqual(16);
     await openSettingsAt(40);
     await back.tap();
     await waitForNavigationComplete(page, partyPath, { heading: /Weekend trip/ });
