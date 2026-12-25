@@ -156,7 +156,6 @@ test.each(["before", "after"])(
     const { documentId } = peer.create({ name: "Trip" });
     const container = document.createElement("div");
     const root = createRoot(container);
-    onTestFinished(() => act(async () => root.unmount()));
 
     if (mounted === "after") await readMissing(() => documentCache.readAsync(repo, documentId));
 
@@ -172,25 +171,30 @@ test.each(["before", "after"])(
       );
     }
 
-    if (mounted === "before") {
-      await act(() =>
-        readMissing(async () => {
-          await mount();
-          await documentCache.readAsync(repo, documentId);
-        }),
-      );
-    } else {
-      await mount();
+    try {
+      if (mounted === "before") {
+        await act(() =>
+          readMissing(async () => {
+            await mount();
+            await documentCache.readAsync(repo, documentId);
+          }),
+        );
+      } else {
+        await mount();
+      }
+
+      expect(container.textContent).toBe("Missing");
+
+      await act(async () => {
+        connect(repo, peer);
+        await vi.waitFor(() =>
+          expect(documentCache.getValueIfCached(repo, documentId)).toBeDefined(),
+        );
+      });
+      expect(container.textContent).toBe("Trip");
+    } finally {
+      // Before afterEach clears the caches the reader is subscribed to.
+      await act(async () => root.unmount());
     }
-
-    expect(container.textContent).toBe("Missing");
-
-    await act(async () => {
-      connect(repo, peer);
-      await vi.waitFor(() =>
-        expect(documentCache.getValueIfCached(repo, documentId)).toBeDefined(),
-      );
-    });
-    expect(container.textContent).toBe("Trip");
   },
 );
