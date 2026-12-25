@@ -1,9 +1,15 @@
 import { watchRestores } from "#src/lib/restoreConflicts.ts";
 import type { PartyExpenseChunk } from "#src/models/party.ts";
-import type { AnyDocumentId, Doc, DocHandle, Repo } from "@automerge/automerge-repo/slim";
+import {
+  interpretAsDocumentId,
+  type AnyDocumentId,
+  type Doc,
+  type DocHandle,
+  type Repo,
+} from "@automerge/automerge-repo/slim";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { use, useSyncExternalStore } from "react";
-import { createCache, type Cache } from "@trizum/react-suspense-cache";
+import { createCache, STATUS_RESOLVED, type Cache } from "@trizum/react-suspense-cache";
 
 // TODO: These retry and delay stuff should be moved to the trizum SDK in the future, suspense hooks
 // should be simpler
@@ -128,6 +134,51 @@ export async function retryWithExponentialBackoff<T>(
   return runAttempt(0);
 }
 
+function openHandle(handle: DocHandle<{ type?: string }>) {
+  if (handle.isDeleted()) {
+    return undefined;
+  }
+
+  if (handle.doc()?.type === "expenseChunk") {
+    // SAFETY: The persisted type discriminator identifies a party expense chunk.
+    watchRestores(handle as DocHandle<PartyExpenseChunk>, (partyId) => {
+      void import("../appWorker/client.ts").then(({ appWorker }) =>
+        appWorker.recalculateBalances(partyId),
+      );
+    });
+  }
+
+  return handle;
+}
+
+/** Replaces the cached "not found" with the handle when a missing document finally arrives. */
+function watchForDocument(repo: Repo, id: AnyDocumentId) {
+  let handle: DocHandle<{ type?: string }> | undefined;
+
+  try {
+    handle = repo.handles[interpretAsDocumentId(id)];
+  } catch {
+    // A malformed ID never becomes a document.
+  }
+
+  // Deleted documents have no handle, so they stay not found.
+  if (!handle) return undefined;
+
+  if (handle.isReady()) return openHandle(handle);
+
+  handle.once("heads-changed", () => {
+    // The event fires just before the handle becomes ready.
+    void handle.whenReady().then(() => {
+      // An entry evicted since then is loaded again by its next reader.
+      if (handleCache.getStatus(repo, id) !== STATUS_RESOLVED) return;
+
+      handleCache.cache(openHandle(handle), repo, id);
+    });
+  });
+
+  return undefined;
+}
+
 export const handleCache = createCache<[Repo, AnyDocumentId], DocHandle<unknown> | undefined>({
   async load([repo, id]) {
     try {
@@ -138,25 +189,11 @@ export const handleCache = createCache<[Repo, AnyDocumentId], DocHandle<unknown>
         });
       });
 
-      if (handle.isDeleted()) {
-        return undefined;
-      }
-
-      const doc = handle.doc();
-
-      if (doc?.type === "expenseChunk") {
-        // SAFETY: The persisted type discriminator identifies a party expense chunk.
-        watchRestores(handle as DocHandle<PartyExpenseChunk>, (partyId) => {
-          void import("../appWorker/client.ts").then(({ appWorker }) =>
-            appWorker.recalculateBalances(partyId),
-          );
-        });
-      }
-
-      return handle;
+      return openHandle(handle);
     } catch {
-      // If all retries fail, return undefined to indicate the document doesn't exist
-      return undefined;
+      // Every retry failed, so the document is missing for now. It can still sync later,
+      // for example once a device that opened the app offline reconnects.
+      return watchForDocument(repo, id);
     }
   },
   getKey: ([_, id]) => String(id),
@@ -168,36 +205,53 @@ export const documentCache = withLiveSubscription<[Repo, AnyDocumentId], Doc<unk
   getKey: getDocumentCacheKey,
   getCache: ({ onEviction, getKey, onUpdate }) =>
     createCache({
-      async load(params) {
+      async load(params, { signal }) {
         const [repo, id] = params;
-        const maybeHandle = await handleCache.readAsync(repo, id);
 
-        // Handle doesn't exist - document not found
-        if (!maybeHandle) {
-          return undefined;
+        // Attaches the live updates and returns the current document.
+        function follow(handle: DocHandle<unknown>) {
+          function onChange() {
+            onUpdate(params, handle.doc());
+          }
+
+          function onDelete() {
+            onUpdate(params, undefined);
+          }
+
+          handle.on("delete", onDelete);
+          handle.on("change", onChange);
+
+          onEviction(params, () => {
+            handle.off("delete", onDelete);
+            handle.off("change", onChange);
+          });
+
+          return handle.doc();
         }
 
-        // Capture in a const for closure usage
-        const handle = maybeHandle;
-        const doc = handle.doc();
+        const handle =
+          (await handleCache.readAsync(repo, id)) ?? handleCache.getValueIfCached(repo, id);
 
-        function onChange() {
-          onUpdate(params, handle.doc());
-        }
+        // Evicted while loading, so nothing would remove the listeners added below.
+        if (signal.aborted) return undefined;
 
-        function onDelete() {
-          onUpdate(params, undefined);
-        }
+        if (handle) return follow(handle);
 
-        handle.on("delete", onDelete);
-        handle.on("change", onChange);
+        // Document not found. Pick it up if handleCache gets hold of it later.
+        const unsubscribe = handleCache.subscribe(
+          (data) => {
+            if (data.status !== STATUS_RESOLVED || !data.value) return;
 
-        onEviction(params, () => {
-          handle.off("delete", onDelete);
-          handle.off("change", onChange);
-        });
+            unsubscribe();
+            onUpdate(params, follow(data.value));
+          },
+          repo,
+          id,
+        );
 
-        return doc;
+        onEviction(params, unsubscribe);
+
+        return undefined;
       },
       getKey,
     }),
@@ -286,8 +340,17 @@ export const multipleDocumentCache = withLiveSubscription<
 export function useSuspenseHandle<T>(id: AnyDocumentId): DocHandle<T> | undefined {
   const repo = useRepo();
 
+  // Suspense cache read to ensure the handle is loaded.
+  use(handleCache.readAsync(repo, id));
+
+  // A missing document can still sync later, which replaces the cached handle.
+  const handle = useSyncExternalStore(
+    (change) => handleCache.subscribe(change, repo, id),
+    () => handleCache.getValueIfCached(repo, id),
+  );
+
   // SAFETY: The caller chooses T for the document ID it owns; these shared caches erase document types while preserving the matching handle/document pair.
-  return use(handleCache.readAsync(repo, id)) as DocHandle<T> | undefined;
+  return handle as DocHandle<T> | undefined;
 }
 
 interface UseSuspenseDocumentOptions<IsRequired extends boolean = false> {
