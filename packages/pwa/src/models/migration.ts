@@ -136,17 +136,37 @@ export async function createPartyFromMigrationData({
   await importExpenseAtIndex(0);
 
   if (partyListHandle) {
-    // The party must be stored before the profile points at it.
-    await repo.flush();
+    // The party must be stored before the profile points at it. Other documents the repo
+    // has open may be unavailable, which would make flushing everything throw.
+    await repo.flush([
+      partyId,
+      ...handle.doc().chunkRefs.flatMap(({ chunkId, balancesId }) => [chunkId, balancesId]),
+      ...photoMap.values(),
+    ]);
+    await listParty(partyListHandle);
+  }
 
-    partyListHandle.change((list) => {
+  // Opening the party from home doesn't calculate its balances.
+  if (data.expenses.length > 0) await helpers.recalculateBalances();
+
+  async function listParty(listHandle: DocHandle<PartyList>) {
+    listHandle.change((list) => {
       list.parties[partyId] = true;
 
       if (!list.lastUsedAt) list.lastUsedAt = {};
       list.lastUsedAt[partyId] = Date.now();
     });
 
-    await repo.flush([partyListHandle.documentId]);
+    try {
+      await repo.flush([listHandle.documentId]);
+    } catch (error) {
+      // Trying again imports a new copy, so this one must not stay listed.
+      listHandle.change((list) => {
+        delete list.parties[partyId];
+        delete list.lastUsedAt?.[partyId];
+      });
+      throw error;
+    }
   }
 
   async function importExpenseAtIndex(index: number): Promise<void> {
