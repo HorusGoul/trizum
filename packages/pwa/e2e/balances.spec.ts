@@ -136,6 +136,9 @@ test("a partial payment counts even when the new plan changes the recipient", as
 
   await harness.navigate(`/party/${partyId}?tab=balances`);
   const screen = activeScreen(page);
+  const otherPayment = screen.getByRole("button", { name: /Maya → Sofia.*Why this payment/ });
+  await expect(otherPayment).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(otherPayment).toContainText("10,00");
   const personal = screen.getByTestId("balance-action-card").filter({ hasText: "To Sofia" });
   await personal.getByRole("button", { name: /Pay 80,00/ }).click();
   await enterCalculatorValue(screen.getByRole("textbox", { name: /Amount to pay/ }), "20");
