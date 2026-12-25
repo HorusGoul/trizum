@@ -27,7 +27,8 @@ export function RouteMediaGallery({
   onIndexChange,
   onClose,
 }: RouteMediaGalleryProps) {
-  const isOpen = galleryIndex !== undefined && galleryIndex >= 0;
+  // The index comes from the URL, so its photo may be gone or never have existed.
+  const isOpen = galleryIndex !== undefined && photoIds[galleryIndex] !== undefined;
   const [lastIndex, setLastIndex] = useState(galleryIndex);
 
   if (isOpen && galleryIndex !== lastIndex) setLastIndex(galleryIndex);
