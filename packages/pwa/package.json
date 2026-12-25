@@ -91,6 +91,7 @@
   "devDependencies": {
     "@babel/core": "catalog:",
     "@cloudflare/vite-plugin": "catalog:",
+    "@jridgewell/remapping": "catalog:",
     "@lingui/babel-plugin-lingui-macro": "catalog:",
     "@lingui/cli": "catalog:",
     "@lingui/conf": "catalog:",
