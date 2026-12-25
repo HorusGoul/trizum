@@ -62,8 +62,6 @@ const artifacts = [
   "/packages/*/tsconfig.tsbuildinfo",
   "/packages/*/src/generated",
   "/packages/ui/src/locales/*/messages.ts",
-  "/packages/mobile/android",
-  "/packages/mobile/ios",
 ];
 
 /**

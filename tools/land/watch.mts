@@ -379,6 +379,13 @@ export async function watch(
 
   for (;;) {
     const { runs, issues, inline, reviews } = await api.snapshot(pr);
+
+    const required = runs.some(
+      (run) => informationalChecks.has(run.name) && run.conclusion === "failure",
+    )
+      ? await api.required()
+      : new Set<string>();
+
     // Re-read after the paginated requests so a push during a green poll wins.
     const current = await api.pr();
 
@@ -392,12 +399,7 @@ export async function watch(
 
     if (message) return { code: 2, message };
 
-    const { failures, informational, pending, missing } = checkStatus(
-      runs,
-      runs.some((run) => informationalChecks.has(run.name) && run.conclusion === "failure")
-        ? await api.required()
-        : new Set(),
-    );
+    const { failures, informational, pending, missing } = checkStatus(runs, required);
 
     if (failures.length) return { code: 3, message: `Checks failed\n${failures.join("\n")}` };
 
