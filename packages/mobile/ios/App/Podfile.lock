@@ -1,4 +1,6 @@
 PODS:
+  - AjuarezsoCapacitorHighRefreshRate (0.7.1):
+    - Capacitor
   - AppAuth (1.7.6):
     - AppAuth/Core (= 1.7.6)
     - AppAuth/ExternalUserAgent (= 1.7.6)
@@ -78,6 +80,7 @@ PODS:
     - RevenueCat (= 5.98.0)
 
 DEPENDENCIES:
+  - "AjuarezsoCapacitorHighRefreshRate (from `../../../../node_modules/.pnpm/@ajuarezso+capacitor-high-refresh-rate@0.7.1_patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba9_fffd7dbc867720aa2621b4e1158373bf/node_modules/@ajuarezso/capacitor-high-refresh-rate`)"
   - "Capacitor (from `../../../../node_modules/.pnpm/@capacitor+ios@8.5.3_@capacitor+core@8.5.3/node_modules/@capacitor/ios`)"
   - "CapacitorApp (from `../../../../node_modules/.pnpm/@capacitor+app@8.1.2_@capacitor+core@8.5.3/node_modules/@capacitor/app`)"
   - "CapacitorCamera (from `../../../../node_modules/.pnpm/@capacitor+camera@8.2.6_@capacitor+core@8.5.3/node_modules/@capacitor/camera`)"
@@ -112,6 +115,8 @@ SPEC REPOS:
     - RevenueCatUI
 
 EXTERNAL SOURCES:
+  AjuarezsoCapacitorHighRefreshRate:
+    :path: "../../../../node_modules/.pnpm/@ajuarezso+capacitor-high-refresh-rate@0.7.1_patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba9_fffd7dbc867720aa2621b4e1158373bf/node_modules/@ajuarezso/capacitor-high-refresh-rate"
   Capacitor:
     :path: "../../../../node_modules/.pnpm/@capacitor+ios@8.5.3_@capacitor+core@8.5.3/node_modules/@capacitor/ios"
   CapacitorApp:
@@ -140,6 +145,7 @@ EXTERNAL SOURCES:
     :path: "../../../../node_modules/.pnpm/@revenuecat+purchases-capacitor-ui@13.7.6_@capacitor+core@8.5.3_@revenuecat+purchases-c_38ffea0f6cc7f67989844c25b772113a/node_modules/@revenuecat/purchases-capacitor-ui"
 
 SPEC CHECKSUMS:
+  AjuarezsoCapacitorHighRefreshRate: 9255bfd4adc807f0bd0ae4a67ad3d92bbcc60e74
   AppAuth: 58e37c546bb9bf2073c1392ccba8cef35ff283cb
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   Capacitor: 2f67eaeb8ed79909cd35b5e7439a5c2a9ca58e0f
@@ -170,6 +176,6 @@ SPEC CHECKSUMS:
   RevenuecatPurchasesCapacitorUi: 53ebdc22abd8868344aa36b49fe8aa13c8176b93
   RevenueCatUI: 8f089ba531a2393465cb5062e2009eb3a6e42927
 
-PODFILE CHECKSUM: 76825e6920c4f32816ee33fa16cbc1f76b2421b4
+PODFILE CHECKSUM: 8001563ede408fd5473b852aec244569ab7ef698
 
 COCOAPODS: 1.17.0
