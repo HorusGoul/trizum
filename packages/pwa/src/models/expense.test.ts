@@ -490,6 +490,42 @@ describe("calculateBalancesByParticipant", () => {
   });
 });
 
+describe("participants with zero shares", () => {
+  test.each([
+    { name: "missing cents", total: 1000, weights: [1, 1, 1, 0], expected: [334, 333, 333, 0] },
+    { name: "extra cents", total: 200, weights: [1, 1, 1, 0], expected: [66, 67, 67, 0] },
+    {
+      name: "more than one cent",
+      total: 500,
+      weights: [1, 1, 1, 1, 1, 1, 0],
+      expected: [84, 84, 83, 83, 83, 83, 0],
+    },
+    { name: "zero listed first", total: 1000, weights: [0, 1, 1, 1], expected: [0, 334, 333, 333] },
+  ])("never receive leftover cents: $name", ({ total, weights, expected }) => {
+    const ids = weights.map((_, index) => `user${index}`);
+
+    const expense = createExpense({
+      paidBy: { payer: total },
+      shares: Object.fromEntries(
+        ids.map((id, index) => [id, { type: "divide", value: weights[index] }]),
+      ),
+    });
+
+    const expectedShares = Object.fromEntries(ids.map((id, index) => [id, expected[index]]));
+
+    const balances = calculateBalancesByParticipant(
+      [expense],
+      Object.fromEntries(["payer", ...ids].map((id) => [id, { id, name: id }])),
+    );
+
+    expect(getExpenseUnitShares(expense)).toStrictEqual(expectedShares);
+    expect(Object.fromEntries(ids.map((id) => [id, balances[id].stats.userOwes]))).toStrictEqual(
+      expectedShares,
+    );
+    expect(balances.payer.stats.owedToUser).toBe(total);
+  });
+});
+
 describe("transferKind hashing, diffing, and helpers", () => {
   test("preserves legacy hashes when transferKind is absent and distinguishes each transferKind", () => {
     const base: Expense = {

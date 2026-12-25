@@ -260,7 +260,8 @@ function allocateMinorUnitsByNearest(
     return amounts;
   }
 
-  const sortedIndexes = amounts.map((_, index) => index);
+  // A zero share takes no part in the split, so it never absorbs leftover cents.
+  const sortedIndexes = [...ratios.keys()].filter((index) => ratios[index] > 0);
   sortedIndexes.sort((a, b) => {
     if (roundingError > 0) {
       return amounts[a] - amounts[b];

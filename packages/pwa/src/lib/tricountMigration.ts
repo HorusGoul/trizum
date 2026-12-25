@@ -70,6 +70,7 @@ export interface TricountResponse {
               currency: string;
               value: string;
             };
+            amount_local?: { currency: string; value: string };
             membership: {
               RegistryMembershipNonUser: TricountMembershipReference;
             };
@@ -179,6 +180,13 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     // Check if this is a transfer transaction
     const isTransfer = transaction.type_transaction === "BALANCE";
 
+    const isIncome = transaction.type_transaction === "INCOME";
+
+    const incomeRepayments: Pick<
+      MigrationData["expenses"][number],
+      "paidBy" | "shares" | "originalAmount" | "exchangeRate"
+    >[] = [];
+
     // Create paidBy record
     const paidBy: Record<string, number> = {};
     paidBy[paidById] = totalAmountInCents;
@@ -206,6 +214,27 @@ export function parseTricountData(data: TricountResponse): MigrationData {
       }
 
       const amountInCents = parseAmountInCents(allocation.amount.value);
+
+      if (isIncome) {
+        // The recipient holds everyone's part of the income. Record each other
+        // person's part as paid by them for the recipient, who then owes it back.
+        if (participantId !== paidById && amountInCents > 0) {
+          incomeRepayments.push({
+            paidBy: { [participantId]: amountInCents },
+            shares: { [paidById]: { type: "divide", value: 1 } },
+            ...getTricountConversion(
+              {
+                amount: allocation.amount,
+                amount_local: allocation.amount_local,
+                exchange_rate: transaction.exchange_rate,
+              },
+              registry.currency,
+            ),
+          });
+        }
+
+        continue;
+      }
 
       if (allocation.type === "AMOUNT") {
         if (amountInCents === 0) {
@@ -241,6 +270,20 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     // Parse date
     const paidAt = new Date(transaction.date);
 
+    if (isIncome) {
+      for (const repayment of incomeRepayments) {
+        expenses.push({
+          name: nameWithSuffix(transaction.description, " (income)"),
+          paidAt: paidAt.toISOString(),
+          photos: expensePhotos,
+          isTransfer: false,
+          ...repayment,
+        });
+      }
+
+      continue;
+    }
+
     const expense: MigrationData["expenses"][number] = {
       name: transaction.description,
       paidAt: paidAt.toISOString(),
@@ -268,14 +311,18 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     participants,
   };
 
+  // Skipped entries must not make the import download photos nobody will see.
+  const usedPhotoIds = new Set(expenses.flatMap((expense) => expense.photos));
+
   return {
     party,
     expenses,
-    photos,
+    photos: photos.filter((photo) => usedPhotoIds.has(photo.id)),
   };
 }
 
-function participantNameWithSuffix(name: string, suffix = "") {
+/** Participant names and expense titles share the same 50-character limit. */
+function nameWithSuffix(name: string, suffix = "") {
   // Leave room for the suffix without cutting a UTF-16 surrogate pair.
   const prefix = name
     .trim()
@@ -289,14 +336,14 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
   // Reserve original names first so a later "Alex (2)" never has to be renamed.
   const reserved = new Set(
     memberships.map(({ RegistryMembershipNonUser: member }) =>
-      normalizeParticipantName(participantNameWithSuffix(member.alias.display_name)),
+      normalizeParticipantName(nameWithSuffix(member.alias.display_name)),
     ),
   );
 
   const nextNumber = new Map<string, number>();
 
   return (name: string) => {
-    const original = participantNameWithSuffix(name);
+    const original = nameWithSuffix(name);
     const key = normalizeParticipantName(original);
     let number = nextNumber.get(key);
 
@@ -306,11 +353,11 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
       return { name: original };
     }
 
-    let candidate = participantNameWithSuffix(original, ` (${number})`);
+    let candidate = nameWithSuffix(original, ` (${number})`);
 
     while (reserved.has(normalizeParticipantName(candidate))) {
       number++;
-      candidate = participantNameWithSuffix(original, ` (${number})`);
+      candidate = nameWithSuffix(original, ` (${number})`);
     }
 
     reserved.add(normalizeParticipantName(candidate));
@@ -488,7 +535,10 @@ function parseAmountInCents(value: string) {
 }
 
 /** Tricount's amount and allocations are already in the registry currency. */
-function getTricountConversion(transaction: TricountEntry, partyCurrency: string) {
+function getTricountConversion(
+  transaction: Pick<TricountEntry, "amount" | "amount_local" | "exchange_rate">,
+  partyCurrency: string,
+) {
   const original = transaction.amount_local;
 
   if (!original || original.currency === partyCurrency) return {};
