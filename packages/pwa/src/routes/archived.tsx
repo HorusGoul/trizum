@@ -6,7 +6,11 @@ import { createFileRoute } from "@trizum/router";
 import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { toast } from "sonner";
 import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
-import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
+import {
+  PartyListCard,
+  PartyListGroup,
+  type PartyListCardAction,
+} from "#src/components/PartyListCard.tsx";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import type { PartyList } from "#src/models/partyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
@@ -28,32 +32,33 @@ function ArchivedParties() {
     <div className="flex min-h-full flex-col">
       <ScreenHeader title={t`Archived Parties`} />
 
-      <div className="pb-safe-offset-8 container mt-4 flex flex-1 flex-col gap-4 px-2">
+      <div className="pb-safe-offset-8 px-safe-or-3.5 container mt-4 flex flex-1 flex-col">
         {archivedPartyIds.length > 0 ? (
-          archivedPartyIds.map((partyId) => {
-            const actions: PartyListCardAction[] = [
-              {
-                key: "restore",
-                icon: "lucide.archive-restore",
-                label: t`Restore to home`,
-                onAction: () => {
-                  setPartyArchived(partyId, false);
-                  trackEvent("party_restored");
-                  toast.success(t`Party restored to home`);
+          <PartyListGroup>
+            {archivedPartyIds.map((partyId) => {
+              const actions: PartyListCardAction[] = [
+                {
+                  key: "restore",
+                  icon: "lucide.archive-restore",
+                  label: t`Restore to home`,
+                  onAction: () => {
+                    setPartyArchived(partyId, false);
+                    trackEvent("party_restored");
+                    toast.success(t`Party restored to home`);
+                  },
                 },
-              },
-            ];
+              ];
 
-            return (
-              <PartyListCard
-                actions={actions}
-                key={partyId}
-                partyId={partyId}
-                isArchived={true}
-                currentParticipantId={partyList.participantInParties[partyId] ?? null}
-              />
-            );
-          })
+              return (
+                <PartyListCard
+                  actions={actions}
+                  key={partyId}
+                  partyId={partyId}
+                  currentParticipantId={partyList.participantInParties[partyId] ?? null}
+                />
+              );
+            })}
+          </PartyListGroup>
         ) : (
           <ArchivedEmptyState />
         )}

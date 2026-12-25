@@ -3,12 +3,13 @@ import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import type { Party, PartyParticipant } from "#src/models/party.js";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
-import { CardLink } from "@trizum/ui/CardLink";
-import { Icon } from "@trizum/ui/Icon";
+import { usePartyListBalance } from "#src/hooks/usePartyListBalance.ts";
+import { RowLink } from "@trizum/ui/RowLink";
+import type { Icon } from "@trizum/ui/Icon";
 import { ItemActions } from "@trizum/ui/ItemActions";
 import type { ModalSheetActionTone } from "@trizum/ui/ModalSheet";
-import { cn } from "@trizum/ui/utils";
 
 export interface PartyListCardAction {
   key: string;
@@ -21,16 +22,22 @@ export interface PartyListCardAction {
 interface PartyListCardProps {
   actions?: PartyListCardAction[];
   partyId: AnyDocumentId;
-  isArchived?: boolean;
   currentParticipantId?: PartyParticipant["id"] | null;
 }
 
 const EMPTY_PARTY_LIST_CARD_ACTIONS: PartyListCardAction[] = [];
 
+export function PartyListGroup({ children }: { children: ReactNode }) {
+  return (
+    <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
+      {children}
+    </div>
+  );
+}
+
 export function PartyListCard({
   actions = EMPTY_PARTY_LIST_CARD_ACTIONS,
   partyId,
-  isArchived = false,
   currentParticipantId = null,
 }: PartyListCardProps) {
   const [party, handle] = useSuspenseDocument<Party>(partyId);
@@ -41,11 +48,13 @@ export function PartyListCard({
     return null;
   }
 
-  const symbolOrFirstLetter = party.symbol || party.name.charAt(0).toUpperCase();
+  const symbolOrFirstLetter = party.symbol || Array.from(party.name.trim())[0]?.toUpperCase();
   const description = party.description.trim();
   const participantPreview = getParticipantPreview(party, currentParticipantId);
   const hasDescription = description.length > 0;
-  const hasSupportingCopy = hasDescription || participantPreview !== null;
+  const participant = currentParticipantId ? party.participants[currentParticipantId] : undefined;
+  const showBalance = participant && party.chunkRefs.length > 0;
+  const hasSupportingCopy = hasDescription || participantPreview !== null || showBalance;
 
   return (
     <div data-testid="party-list-card">
@@ -55,9 +64,9 @@ export function PartyListCard({
         itemLabelId={titleId}
         title={party.name}
         longPressDescription={t`Long press for party actions`}
-        placement="card"
+        placement="row"
       >
-        <CardLink
+        <RowLink
           href={{
             to: "/party/$partyId",
             params: { partyId: party.id },
@@ -65,65 +74,44 @@ export function PartyListCard({
           }}
           aria-labelledby={titleId}
           aria-describedby={hasSupportingCopy ? detailsId : undefined}
-          className={hasSupportingCopy ? "items-start" : "items-center"}
+          className="flex items-start gap-3 px-4 py-3 text-neutral-950 dark:text-neutral-50"
         >
-          <div className="relative mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50">
-            <span className="pt-0.5">{symbolOrFirstLetter}</span>
-
-            {isArchived ? (
-              <span className="absolute -right-1 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-950 text-white ring-2 ring-white dark:bg-neutral-50 dark:text-neutral-950 dark:ring-neutral-900">
-                <Icon icon="lucide.archive" width={11} height={11} />
-                <span className="sr-only">
-                  <Trans>Archived</Trans>
-                </span>
-              </span>
-            ) : null}
-          </div>
-
-          <div
-            className={cn(
-              "min-w-0 flex-1",
-              hasSupportingCopy ? undefined : "flex min-h-14 items-center",
-            )}
+          <span
+            aria-hidden="true"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-2xl leading-none font-semibold dark:bg-neutral-800"
           >
+            {symbolOrFirstLetter}
+          </span>
+          <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-center">
             <span
               id={titleId}
-              className="line-clamp-2 block text-lg font-semibold tracking-tight text-neutral-950 sm:line-clamp-1 dark:text-neutral-50"
+              className="line-clamp-2 text-lg leading-6 font-semibold tracking-tight wrap-anywhere"
             >
               {party.name}
             </span>
-
             {hasSupportingCopy ? (
-              <div id={detailsId}>
+              <div
+                id={detailsId}
+                className="mt-0.5 text-sm leading-5 text-neutral-600 dark:text-neutral-400"
+              >
                 {participantPreview ? (
-                  <p className="mt-1 flex min-w-0 items-start gap-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                    <Icon
-                      icon="lucide.users"
-                      width={16}
-                      height={16}
-                      aria-hidden="true"
-                      className="mt-1 shrink-0"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block sm:hidden">
-                        <ParticipantPreviewText preview={participantPreview.mobile} />
-                      </span>
-                      <span className="line-clamp-1 hidden sm:block">
-                        <ParticipantPreviewText preview={participantPreview.desktop} />
-                      </span>
-                    </span>
-                  </p>
+                  <>
+                    <p className="truncate sm:hidden">
+                      <ParticipantPreviewText preview={participantPreview.mobile} />
+                    </p>
+                    <p className="hidden truncate sm:block">
+                      <ParticipantPreviewText preview={participantPreview.desktop} />
+                    </p>
+                  </>
                 ) : null}
-
-                {hasDescription ? (
-                  <p className="mt-1 text-sm leading-6 text-neutral-600 italic dark:text-neutral-400">
-                    {description}
-                  </p>
+                {hasDescription ? <p className="truncate">{description}</p> : null}
+                {showBalance ? (
+                  <PersonalBalance party={party} participantId={participant.id} />
                 ) : null}
               </div>
             ) : null}
           </div>
-        </CardLink>
+        </RowLink>
       </ItemActions>
     </div>
   );
@@ -182,4 +170,34 @@ function getParticipantPreviewVariant(visibleParticipantNames: string[], maxName
     names: previewNames.join(", "),
     remainingCount: visibleParticipantNames.length - previewNames.length,
   };
+}
+
+function PersonalBalance({
+  party,
+  participantId,
+}: {
+  party: Party;
+  participantId: PartyParticipant["id"];
+}) {
+  const balance = usePartyListBalance(party, participantId);
+
+  if (!balance) return null;
+
+  return (
+    <span className="mt-1 block font-semibold wrap-anywhere tabular-nums">
+      <span className="sr-only">
+        <Trans>Your balance</Trans>{" "}
+      </span>
+      <span
+        className={
+          balance > 0
+            ? "text-success-700 dark:text-success-400"
+            : "text-danger-700 dark:text-danger-400"
+        }
+      >
+        {balance > 0 ? "+" : ""}
+        {formatCurrencyAmount(balance, party.currency, "$0.00")}
+      </span>
+    </span>
+  );
 }

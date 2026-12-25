@@ -7,7 +7,7 @@ import {
 import type { Locator, Page } from "@playwright/test";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
-import { defaultParticipants } from "./harness/scenarios";
+import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 
 test.describe("Home party management", () => {
   test("orders active parties by pinned and recent use, and moves archived parties to their own screen", async ({
@@ -139,6 +139,19 @@ test.describe("Home party management", () => {
       await expect(page.getByRole("menu")).toBeHidden();
     });
 
+    await test.step("pin and unpin a recent party from its context menu", async () => {
+      const skiTrip = homePage.partyLink("Recent ski trip");
+      await skiTrip.click({ button: "right" });
+      await activeMenu(page).getByRole("menuitem", { name: "Pin party", exact: true }).click();
+      await expect(homePage.partyCards.first()).toContainText("Recent ski trip");
+      await expect(page.getByRole("heading", { name: "Recent parties" })).toHaveCount(0);
+
+      await skiTrip.click({ button: "right" });
+      await activeMenu(page).getByRole("menuitem", { name: "Unpin party" }).click();
+      await expect(homePage.partyCards.first()).toContainText("Pinned dinner club");
+      await expect(page.getByRole("heading", { name: "Recent parties" })).toBeVisible();
+    });
+
     await test.step("list archived parties on the archived screen", async () => {
       await homePage.openArchivedParties();
 
@@ -174,6 +187,98 @@ test.describe("Home party management", () => {
       await expect(partyCards).toHaveCount(3);
       await expect(partyCards.nth(0)).toContainText("Pinned dinner club");
     });
+  });
+
+  test("loads personal balances on a fresh visit without opening expense histories", async ({
+    harness,
+    page,
+  }) => {
+    const home = new HomePage(page);
+
+    const dinner = createImbalancedPartyFixture();
+    dinner.party.name = "Dinner club";
+
+    const [active, archived, even] = await harness.seedParties([
+      createImbalancedPartyFixture(),
+      createImbalancedPartyFixture(),
+      {
+        ...dinner,
+        expenses: [
+          ...dinner.expenses,
+          {
+            name: "Blair pays Alex back",
+            paidAt: "2026-02-15T12:00:00.000Z",
+            paidBy: { [defaultParticipants.blair.id]: 3000 },
+            shares: { [defaultParticipants.alex.id]: { type: "exact", value: 3000 } },
+            photos: [],
+          },
+        ],
+      },
+    ]);
+
+    await harness.seedPartyList({
+      parties: { [active.partyId]: true, [archived.partyId]: true, [even.partyId]: true },
+      archivedParties: { [archived.partyId]: true },
+      participantInParties: {
+        [active.partyId]: defaultParticipants.blair.id,
+        [archived.partyId]: defaultParticipants.alex.id,
+        [even.partyId]: defaultParticipants.blair.id,
+      },
+    });
+
+    await harness.goto("/");
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*-30,00\s*€/);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (id) => window.__internal_getBalanceDocumentStates?.(id).chunks,
+          even.partyId,
+        ),
+      )
+      .toEqual([{ balances: "ready", expenses: "missing" }]);
+    await expect(home.partyCard("Dinner club")).not.toContainText("Your balance");
+
+    const chunks = await page.evaluate(
+      (id) => window.__internal_getBalanceDocumentStates?.(id).chunks,
+      active.partyId,
+    );
+
+    expect(chunks).toEqual([{ balances: "ready", expenses: "missing" }]);
+
+    await home.openArchivedParties();
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*\+60,00\s*€/);
+  });
+
+  test("keeps an archived participant's debt visible before and after archiving the party", async ({
+    harness,
+    page,
+  }) => {
+    const home = new HomePage(page);
+    const trip = createImbalancedPartyFixture();
+    const blair = defaultParticipants.blair;
+
+    const [active] = await harness.seedParties([
+      {
+        ...trip,
+        party: {
+          ...trip.party,
+          participants: { ...trip.party.participants, [blair.id]: { ...blair, isArchived: true } },
+        },
+      },
+    ]);
+
+    await harness.seedPartyList({
+      parties: { [active.partyId]: true },
+      participantInParties: { [active.partyId]: blair.id },
+    });
+
+    await harness.goto("/");
+    const tripRow = home.partyCard("Weekend trip");
+    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
+    await home.partyLink("Weekend trip").click({ button: "right" });
+    await activeMenu(page).getByRole("menuitem", { name: "Archive party" }).click();
+    await home.openArchivedParties();
+    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
   });
 
   test("opens home party actions from a touch long press", async ({ harness, page }) => {
@@ -486,6 +591,14 @@ test.describe("Home navigation", () => {
     await waitForNavigationComplete(page, "/", { ready: home.partiesTab });
     await expect(bar.getByRole("tab")).toHaveText(["Parties", "Profile"]);
     await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(listTop);
+
+    await home.openArchivedParties();
+    await expect(home.partyLink("Trip 8")).toBeVisible();
+    await screen.getByRole("button", { name: "Go Back" }).tap();
+    await waitForNavigationComplete(page, "/", { ready: home.partiesTab });
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(listTop);
   });
 
   test("reverses a touch swipe across the midpoint without opening a party", async ({
