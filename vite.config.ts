@@ -307,13 +307,22 @@ const toolingConfig = {
       },
       "test:workspace": {
         command: "vp run --filter './packages/*' test",
-        dependsOn: ["test:ci", "test:lint-plugins", "test:merge-preflight", "test:land"],
+        dependsOn: [
+          "test:ci",
+          "test:lint-plugins",
+          "test:merge-preflight",
+          "test:land",
+          "test:agent-evals",
+        ],
       },
       "test:ci": {
         command: "node --test tools/ci/*.test.mts",
       },
       "test:land": {
         command: "node --test tools/land/*.test.mts",
+      },
+      "test:agent-evals": {
+        command: "node --test tools/agent-evals/*.test.mts",
       },
       "test:lint-plugins": {
         command: "node --test tools/oxlint/*.test.ts",

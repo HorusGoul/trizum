@@ -3,6 +3,7 @@
 import { execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify, stripVTControlCharacters } from "node:util";
+import { informationalChecks } from "./checks.mts";
 
 type PullRequest = {
   number: number;
@@ -121,16 +122,19 @@ function checkStatus(runs: Check[]) {
   );
 
   const failures: string[] = [];
+  const informational: string[] = [];
   let pending = false;
 
   for (const check of latest) {
     if (check.status !== "completed") pending = true;
     else if (!["success", "neutral", "skipped"].includes(check.conclusion ?? "")) {
-      failures.push(`${check.name}: ${check.conclusion ?? "missing conclusion"}`);
+      const optional = informationalChecks.has(check.name) && check.app?.slug === "github-actions";
+      const list = optional ? informational : failures;
+      list.push(`${check.name}: ${check.conclusion ?? "missing conclusion"}`);
     }
   }
 
-  return { failures, pending, missing: checks.length === 0 };
+  return { failures, informational, pending, missing: checks.length === 0 };
 }
 
 function commentTime(comment: Comment) {
@@ -348,7 +352,7 @@ export async function watch(
     const message = feedback(issues, inline, reviews, allowed);
 
     if (message) return { code: 2, message };
-    const { failures, pending, missing } = checkStatus(runs);
+    const { failures, informational, pending, missing } = checkStatus(runs);
 
     if (failures.length) return { code: 3, message: `Checks failed\n${failures.join("\n")}` };
 
@@ -359,7 +363,14 @@ export async function watch(
     }
 
     if (!missing && !pending && current.mergeable === "MERGEABLE") {
-      return { code: 0, message: `Checks passed for ${pr.url} at ${pr.headRefOid}.` };
+      const passed = `Checks passed for ${pr.url} at ${pr.headRefOid}.`;
+
+      return {
+        code: 0,
+        message: informational.length
+          ? `${passed}\nFailed without blocking the queue. Read the log and mention it:\n${informational.join("\n")}`
+          : passed,
+      };
     }
 
     await wait(pollMs);

@@ -50,6 +50,19 @@ const cases = [
     code: 3,
   },
   {
+    name: "informational visual failure does not block",
+    checks: [
+      green,
+      { ...failed, name: "Visual parity with main", app: { slug: "github-actions" } },
+    ],
+    code: 0,
+  },
+  {
+    name: "same visual check name from another app still blocks",
+    checks: [green, { ...failed, name: "Visual parity with main", app: { slug: "other" } }],
+    code: 3,
+  },
+  {
     name: "new head while waiting",
     checks: [pending],
     updated: { headRefOid: "123abcd" },

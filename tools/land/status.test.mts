@@ -74,6 +74,37 @@ void test("a reviewed advisory stays settled across CI wakes, but never authoriz
   }
 });
 
+void test("a failing visual comparison is reported without blocking the queue", () => {
+  const visual = {
+    name: "Visual parity with main",
+    status: "failure",
+    required: false,
+    url: "https://github.com/HorusGoul/trizum/actions/runs/7/job/8",
+  };
+
+  const inspect = (...extra: Input["pr"]["checkRuns"] & object) =>
+    inspectLanding({
+      ...input,
+      pr: {
+        ...pr,
+        checks: { ...pr.checks, failed: extra.map(({ name }) => name) },
+        checkRuns: [check, ...extra],
+      },
+    });
+
+  assert.equal(inspect(visual).next, "verify-queue-gates");
+  assert.deepEqual(inspect(visual).informational, [visual.name]);
+
+  for (const blocking of [
+    { ...visual, required: true },
+    { ...visual, url: "https://example.com/runs/7" },
+    { ...visual, name: "E2E (webkit)" },
+  ]) {
+    assert.equal(inspect(blocking).next, "address-blockers");
+    assert.deepEqual(inspect(blocking).blockers, [`Check failed: ${blocking.name}.`]);
+  }
+});
+
 void test("a changed summary, discussion, inline reply or base triggers inspection on an unchanged queue", () => {
   const comment = { ...summary, id: "3", kind: "issue-comment", body: "New reproduction" };
 
