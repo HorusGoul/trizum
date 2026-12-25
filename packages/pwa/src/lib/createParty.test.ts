@@ -466,6 +466,12 @@ describe("createPartyAndJoin", () => {
           }),
         ).rejects.toThrow("Simulated storage error");
 
+        // The profile must not point at a party that was never stored.
+        expect(Object.keys(partyListHandle.doc().parties)).toEqual(
+          failedDocument === "party" ? [] : [pendingCreationRef.current?.handle.documentId],
+        );
+        expect(analytics.trackEvent).not.toHaveBeenCalled();
+
         const result = await createPartyAndJoin({
           repo,
           partyListHandle,
