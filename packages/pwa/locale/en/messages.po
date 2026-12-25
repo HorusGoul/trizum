@@ -36,6 +36,10 @@ msgstr "{0, plural, one {# bill} other {# bills}}"
 msgid "{0, plural, one {# day free} other {# days free}}"
 msgstr "{0, plural, one {# day free} other {# days free}}"
 
+#. placeholder {0}: stats.totalExpenseCount
+msgid "{0, plural, one {# expense} other {# expenses}}"
+msgstr "{0, plural, one {# expense} other {# expenses}}"
+
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {# issue must be resolved before saving.} other {# issues must be resolved before saving.}}"
 msgstr "{0, plural, one {# issue must be resolved before saving.} other {# issues must be resolved before saving.}}"
@@ -47,6 +51,10 @@ msgstr "{0, plural, one {# month free} other {# months free}}"
 #. placeholder {0}: calendar.activeMonthCount
 msgid "{0, plural, one {# month} other {# months}}"
 msgstr "{0, plural, one {# month} other {# months}}"
+
+#. placeholder {0}: leaderboard.length
+msgid "{0, plural, one {# participant} other {# participants}}"
+msgstr "{0, plural, one {# participant} other {# participants}}"
 
 #. placeholder {0}: settlements.userSettledCount
 msgid "{0, plural, one {# was yours · {yourSettledMoney}} other {# were yours · {yourSettledMoney}}}"
@@ -561,6 +569,9 @@ msgstr "Add a sign-in method"
 msgid "Add an expense"
 msgstr "Add an expense"
 
+msgid "Add an expense to see how much you’ve spent."
+msgstr "Add an expense to see how much you’ve spent."
+
 msgid "Add Apple as a sign-in method"
 msgstr "Add Apple as a sign-in method"
 
@@ -688,6 +699,9 @@ msgstr "Amount to pay ({currency})"
 
 msgid "Amount, payer and split edits"
 msgstr "Amount, payer and split edits"
+
+msgid "Amounts paid for expenses. Transfers are excluded."
+msgstr "Amounts paid for expenses. Transfers are excluded."
 
 msgid "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
 msgstr "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
@@ -2479,6 +2493,9 @@ msgstr "Loading Premium options"
 msgid "Loading sign-in…"
 msgstr "Loading sign-in…"
 
+msgid "Loading stats…"
+msgstr "Loading stats…"
+
 msgid "Local filter only"
 msgstr "Local filter only"
 
@@ -2769,6 +2786,9 @@ msgstr "No emoji found"
 
 msgid "No expense templates yet"
 msgstr "No expense templates yet"
+
+msgid "No expenses in this period"
+msgstr "No expenses in this period"
 
 msgid "No expenses yet"
 msgstr "No expenses yet"
@@ -3890,6 +3910,9 @@ msgstr "Shares sum up to <0>{0} {1}</0> while the expense amount is <1>{amount} 
 msgid "Shares sum up to <0>{totalAmount} {currency}</0> while the expense amount is <1>{expenseAmount} {currency}</1>."
 msgstr "Shares sum up to <0>{totalAmount} {currency}</0> while the expense amount is <1>{expenseAmount} {currency}</1>."
 
+msgid "Show all time"
+msgstr "Show all time"
+
 msgid "Sierra Leonean Leone"
 msgstr "Sierra Leonean Leone"
 
@@ -4940,6 +4963,9 @@ msgstr "Who are you?"
 
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "Who is invited to this party? You can add more participants later."
+
+msgid "Who paid"
+msgstr "Who paid"
 
 #. Subtitle under 'Your ride or die' clarifying it counts shared bills
 msgid "Who you split the most bills with"

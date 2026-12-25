@@ -36,6 +36,10 @@ msgstr "{0, plural, one {# gasto} other {# gastos}}"
 msgid "{0, plural, one {# day free} other {# days free}}"
 msgstr "{0, plural, one {# día gratis} other {# días gratis}}"
 
+#. placeholder {0}: stats.totalExpenseCount
+msgid "{0, plural, one {# expense} other {# expenses}}"
+msgstr "{0, plural, one {# gasto} other {# gastos}}"
+
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {# issue must be resolved before saving.} other {# issues must be resolved before saving.}}"
 msgstr "{0, plural, one {Se debe resolver # problema antes de guardar.} other {Se deben resolver # problemas antes de guardar.}}"
@@ -47,6 +51,10 @@ msgstr "{0, plural, one {# mes gratis} other {# meses gratis}}"
 #. placeholder {0}: calendar.activeMonthCount
 msgid "{0, plural, one {# month} other {# months}}"
 msgstr "{0, plural, one {# mes} other {# meses}}"
+
+#. placeholder {0}: leaderboard.length
+msgid "{0, plural, one {# participant} other {# participants}}"
+msgstr "{0, plural, one {# participante} other {# participantes}}"
 
 #. placeholder {0}: settlements.userSettledCount
 msgid "{0, plural, one {# was yours · {yourSettledMoney}} other {# were yours · {yourSettledMoney}}}"
@@ -558,6 +566,9 @@ msgstr "Añadir un método de inicio de sesión"
 msgid "Add an expense"
 msgstr "Añadir un gasto"
 
+msgid "Add an expense to see how much you’ve spent."
+msgstr "Añade un gasto para ver cuánto has gastado."
+
 msgid "Add Apple as a sign-in method"
 msgstr "Añadir Apple como método de inicio de sesión"
 
@@ -682,6 +693,9 @@ msgstr "Importe a pagar ({currency})"
 
 msgid "Amount, payer and split edits"
 msgstr "Cambios de importe, pagador y reparto"
+
+msgid "Amounts paid for expenses. Transfers are excluded."
+msgstr "Importes pagados por gastos. Se excluyen las transferencias."
 
 msgid "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
 msgstr "No se ha podido descargar un adjunto. Vuelve a intentarlo o desactiva los adjuntos para importar solo los gastos."
@@ -2446,6 +2460,9 @@ msgstr "Cargando opciones de Premium"
 msgid "Loading sign-in…"
 msgstr "Cargando inicio de sesión…"
 
+msgid "Loading stats…"
+msgstr "Cargando estadísticas…"
+
 msgid "Local filter only"
 msgstr "Filtro solo en este dispositivo"
 
@@ -2736,6 +2753,9 @@ msgstr "No se encontraron emojis"
 
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
+
+msgid "No expenses in this period"
+msgstr "No hay gastos en este período"
 
 msgid "No expenses yet"
 msgstr "Aún no hay gastos"
@@ -3845,6 +3865,9 @@ msgstr "Las partes suman <0>{0} {1}</0> mientras que la cantidad del gasto es <1
 msgid "Shares sum up to <0>{totalAmount} {currency}</0> while the expense amount is <1>{expenseAmount} {currency}</1>."
 msgstr "Las partes suman <0>{totalAmount} {currency}</0> mientras que la cantidad del gasto es <1>{expenseAmount} {currency}</1>."
 
+msgid "Show all time"
+msgstr "Ver todo el historial"
+
 msgid "Sierra Leonean Leone"
 msgstr "Leone de Sierra Leona"
 
@@ -4874,6 +4897,9 @@ msgstr "¿Quién eres?"
 
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "¿Quién está invitado a este grupo? Puedes añadir más participantes más tarde."
+
+msgid "Who paid"
+msgstr "Quién ha pagado"
 
 #. Subtitle under 'Your ride or die' clarifying it counts shared bills
 msgid "Who you split the most bills with"
