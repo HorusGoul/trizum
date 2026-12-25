@@ -59,6 +59,29 @@ manual browser history entries for shared modal sheets.
 - Follow the [design language](./design-language.md): neutral surfaces with
   explicit `dark:` variants, sparing `accent`, no borders, and large radii.
 
+## Links to other apps
+
+Payment, mail and chat apps can show a `+` in a link as a literal plus. Encode
+values with `encodeURIComponent`, which writes spaces as `%20`. Do not put the text of
+`URLSearchParams` in these links, since it writes spaces as `+`. Assert the full link
+text in a test: reading it back through `URL` hides the difference.
+
+## Show UI changes
+
+Tests do not show the user what changed. After a change that can be seen, include
+an image of the changed state in your final message as `![Name](/absolute/path.png)`.
+Look at the image yourself first.
+
+- **A screen in the [gallery list](../../packages/pwa/e2e/review/screens.ts):** run
+  `vp run --filter @trizum/pwa review:capture --grep <screen id>`. Dark and light
+  images land in `packages/pwa/visual-review/`.
+- **Any other state**, such as offline or a menu: add
+  `await page.screenshot({ path: "visual-review/<name>.png" })` where a browser test
+  reaches that state, run that test, then remove the line.
+- **Motion:** show a frame from the middle of the transition, or a recording.
+
+If you could not capture it, say so and why.
+
 ## Browser support
 
 - The supported browsers are the `browserslist` field in

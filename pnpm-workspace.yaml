@@ -76,6 +76,7 @@ catalog:
   "@hono/node-server": 2.1.5
   "@hono/zod-openapi": 1.6.3
   "@internationalized/date": 3.12.4
+  "@jridgewell/remapping": 2.3.5
   "@kubiks/otel-drizzle": 2.1.0
   "@libsql/client": 0.18.0
   "@lingui/babel-plugin-lingui-macro": 6.10.1

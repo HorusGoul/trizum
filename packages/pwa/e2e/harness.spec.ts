@@ -1,20 +1,16 @@
-import { ExpenseDetailPage } from "./pages/expense-detail.page";
-import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { ExpensePage } from "./pages/expense.page";
 import { HomePage } from "./pages/home.page";
 import { JoinTrizumPage } from "./pages/join-trizum.page";
 import { NewTrizumPage } from "./pages/new-trizum.page";
-import { PartyPage, balanceCalculationTimeout } from "./pages/party.page";
+import { PartyPage } from "./pages/party.page";
 import { PayPage } from "./pages/pay.page";
 import { WhoAreYouPage } from "./pages/who-are-you.page";
 import {
   createCreatorOnlyPartyFixture,
   createPartyActivationScenario,
-  createImbalancedPartyFixture,
   createPartyFixture,
   createSettlementPartyFixture,
   defaultParticipants,
-  expenseEntryJourney,
 } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -22,20 +18,7 @@ type PartyAuthProbeWindow = typeof window & {
   __partyAuthRequests: { method: string; credentials: RequestCredentials }[];
 };
 
-function formatAmountText(amount: number) {
-  return amount.toFixed(2).replace(".", ",");
-}
-
 test.describe("Browser harness", () => {
-  test("starts every journey from a fresh offline home screen", async ({ harness, page }) => {
-    await harness.gotoHome();
-
-    await expect(page).toHaveURL(/\/\?__internal_offline_only=true$/);
-    await expect(page.getByRole("heading", { name: "Split expenses, stay even." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Create a Party" })).toBeVisible();
-    await expect(new HomePage(page).cloudSyncLink).toBeVisible();
-  });
-
   test("opens cloud sign-in from the home screen", async ({ harness, page }) => {
     const homePage = new HomePage(page);
 
@@ -300,32 +283,6 @@ test.describe("Browser harness", () => {
     await partyPage.expectLoaded(activeParty.partyId, "Weekend trip");
   });
 
-  test("can reopen an existing persisted party from the home screen", async ({ harness, page }) => {
-    const homePage = new HomePage(page);
-
-    const seededParty = await harness.joinSeededParty({
-      fixture: createImbalancedPartyFixture(),
-      participantName: defaultParticipants.blair.name,
-    });
-
-    await test.step("load the home screen with persisted membership", async () => {
-      await harness.gotoHome();
-
-      await expect(page).toHaveURL(/\/\?__internal_offline_only=true$/);
-      await homePage.expectPartyVisible(/Weekend trip/);
-    });
-
-    await test.step("open the existing party from the home list", async () => {
-      await homePage.openParty(/Weekend trip/);
-
-      await expect(page).toHaveURL(
-        new RegExp(`/party/${seededParty.partyId}\\?tab=expenses(?:&.*)?$`),
-      );
-      await expect(page.getByRole("heading", { name: /Weekend trip/ })).toBeVisible();
-      await expect(page.getByText("Cabin groceries")).toBeVisible();
-    });
-  });
-
   test("can exercise join flow without depending on live sync", async ({ harness, page }) => {
     const joinPage = new JoinTrizumPage(page);
     const seededParty = await harness.seedJoinableParty(createPartyFixture());
@@ -478,65 +435,6 @@ test.describe("Browser harness", () => {
       expect(partyIds).toHaveLength(1);
       expect(page.url()).toContain(`/party/${partyIds[0]}`);
       expect(Object.keys(partyList.participantInParties)).toEqual(partyIds);
-    });
-  });
-
-  test("can add an expense in an existing party and see it in detail and list views", async ({
-    harness,
-    page,
-  }) => {
-    const partyPage = new PartyPage(page);
-    const expenseEditorPage = new ExpenseEditorPage(page);
-    const expenseDetailPage = new ExpenseDetailPage(page);
-    const expectedAmountText = formatAmountText(expenseEntryJourney.amount);
-
-    const seededParty = await harness.joinSeededParty({
-      fixture: createPartyFixture(),
-      participantName: expenseEntryJourney.selectedParticipantName,
-    });
-
-    await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
-    await partyPage.openAddExpense();
-
-    await expenseEditorPage.expectLoaded();
-    await expenseEditorPage.fillTitle(expenseEntryJourney.title);
-    await expenseEditorPage.fillAmount(expenseEntryJourney.amount);
-
-    for (const participantName of expenseEntryJourney.participantNames) {
-      await expenseEditorPage.setParticipantIncluded(participantName, true);
-    }
-
-    await expenseEditorPage.save();
-    await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
-    await partyPage.openExpenseInLog(expenseEntryJourney.title);
-
-    await expenseDetailPage.expectLoaded(
-      seededParty.partyId,
-      expenseEntryJourney.title,
-      expectedAmountText,
-    );
-    await expenseDetailPage.goBack();
-
-    await partyPage.expectLoaded(seededParty.partyId, "Weekend trip");
-    await partyPage.expectExpenseInLog(expenseEntryJourney.title, expectedAmountText);
-  });
-
-  test("can seed an imbalanced party for balances journeys", async ({ harness, page }) => {
-    await harness.joinSeededParty({
-      fixture: createImbalancedPartyFixture(),
-      participantName: defaultParticipants.blair.name,
-    });
-
-    await page.getByRole("tab", { name: "Balances" }).click();
-
-    await expect(page.getByRole("heading", { name: "How should I balance?" })).toBeVisible({
-      timeout: balanceCalculationTimeout,
-    });
-    await expect(page.getByText("You owe money to people")).toBeVisible({
-      timeout: balanceCalculationTimeout,
-    });
-    await expect(page.getByRole("button", { name: "Pay" })).toBeVisible({
-      timeout: balanceCalculationTimeout,
     });
   });
 

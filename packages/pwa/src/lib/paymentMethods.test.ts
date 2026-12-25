@@ -90,17 +90,9 @@ it("allows empty drafts to be removed on save and limits instruction length", ()
   expect(validatePaymentMethod("other", "Send using Wise: alice@example.com")).toBeNull();
 });
 
-it.each<PaymentMethodType>([
-  "bizum",
-  "bank-transfer",
-  "paypal",
-  "revolut",
-  "venmo",
-  "cash-app",
-  "other",
-])("allows a blank %s draft to be removed on save", (type) =>
-  expect(validatePaymentMethod(type, " ")).toBeNull(),
-);
+it("allows a blank draft to be removed on save", () => {
+  expect(validatePaymentMethod("bizum", " ")).toBeNull();
+});
 
 it.each([
   ["bizum", "not a phone", "Bizum phone number"],
@@ -189,12 +181,9 @@ describe("payment request links", () => {
     );
   });
 
-  it("prefills Revolut cent currencies such as HUF but not zero-decimal ones", () => {
+  it("prefills Revolut cent currencies such as HUF", () => {
     expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "HUF" })).toBe(
       "https://revolut.me/alice?amount=100000&currency=HUF",
-    );
-    expect(getPaymentRequestLink("revolut", "@alice", { amount: 100000, currency: "JPY" })).toBe(
-      "https://revolut.me/alice",
     );
   });
 

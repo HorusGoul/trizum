@@ -1,4 +1,4 @@
-import imageCompression from "browser-image-compression";
+import imageCompression, { type Options as CompressorOptions } from "browser-image-compression";
 import { parse } from "exifr";
 import { getLogger } from "#src/lib/log.ts";
 
@@ -315,6 +315,14 @@ function supportsImageFormat(mimeType: string): boolean {
   }
 }
 
+function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality: number,
+): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, mimeType, quality));
+}
+
 /**
  * Safely converts canvas to blob with fallback for unsupported formats
  */
@@ -323,37 +331,37 @@ async function canvasToBlob(
   mimeType: string,
   quality: number = 0.9,
 ): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob);
-        } else {
-          // Fallback to JPEG if the requested format fails
-          if (mimeType !== "image/jpeg") {
-            logger.warning("Failed to convert image to {mimeType}; falling back to JPEG", {
-              mimeType,
-            });
-            canvas.toBlob(
-              (fallbackBlob) => {
-                if (fallbackBlob) {
-                  resolve(fallbackBlob);
-                } else {
-                  reject(new Error("Failed to convert canvas to blob"));
-                }
-              },
-              "image/jpeg",
-              quality,
-            );
-          } else {
-            reject(new Error("Failed to convert canvas to blob"));
-          }
-        }
-      },
-      mimeType,
-      quality,
-    );
-  });
+  const blob = await encodeCanvas(canvas, mimeType, quality);
+
+  // Browsers that cannot encode a format produce a PNG instead of failing. Safari
+  // does this for WebP, and a photo stored as PNG is many times larger.
+  const isUnsupportedWebp = mimeType === "image/webp" && blob?.type !== mimeType;
+
+  if (blob && !isUnsupportedWebp) return blob;
+
+  if (mimeType !== "image/jpeg") {
+    logger.warning("Failed to convert image to {mimeType}; falling back to JPEG", { mimeType });
+    fillTransparency(canvas);
+
+    const fallbackBlob = await encodeCanvas(canvas, "image/jpeg", quality);
+
+    if (fallbackBlob) return fallbackBlob;
+  }
+
+  throw new Error("Failed to convert canvas to blob");
+}
+
+/** Paints white behind the image: JPEG has no transparency and would turn it black. */
+function fillTransparency(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) return;
+
+  // The context still carries the orientation transform.
+  ctx.resetTransform();
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
 /**
@@ -362,6 +370,7 @@ async function canvasToBlob(
 export async function processImage(
   file: File,
   options: ImageCompressionOptions = {},
+  compress: (file: File, options: CompressorOptions) => Promise<File> = imageCompression,
 ): Promise<ProcessedImage> {
   const opts = { ...DEFAULT_OPTIONS, ...options };
   const originalSize = file.size;
@@ -402,8 +411,9 @@ export async function processImage(
     // Convert canvas to blob (this removes EXIF data)
     const correctedBlob = await canvasToBlob(correctedCanvas, mimeType, 0.9);
 
-    // Check if compression is needed
-    const needsCompression = originalSize > opts.maxSizeBeforeCompress * 1024 * 1024;
+    // Re-encoding can grow a small upload past the limit, so check both sizes
+    const needsCompression =
+      Math.max(originalSize, correctedBlob.size) > opts.maxSizeBeforeCompress * 1024 * 1024;
 
     let finalBlob: Blob;
     let compressedSize: number;
@@ -411,14 +421,14 @@ export async function processImage(
     if (needsCompression) {
       // Convert blob to file for compression
       const correctedFile = new File([correctedBlob], normalizedFile.name, {
-        type: mimeType,
+        type: correctedBlob.type || mimeType,
         lastModified: normalizedFile.lastModified,
       });
 
       processingStage = "compress";
 
       // Compress the image
-      const compressedFile = await imageCompression(correctedFile, {
+      const compressedFile = await compress(correctedFile, {
         maxSizeMB: opts.maxSizeMB,
         maxWidthOrHeight: opts.maxWidthOrHeight,
         initialQuality: opts.initialQuality,

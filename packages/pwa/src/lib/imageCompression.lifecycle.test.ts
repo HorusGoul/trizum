@@ -8,6 +8,93 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** A canvas that encodes the supported formats and, like browsers do, produces a PNG for others. */
+function stubCanvas(sizes: Record<string, number>) {
+  const fillRect = vi.fn<CanvasRenderingContext2D["fillRect"]>();
+
+  const context = {
+    drawImage: vi.fn<CanvasRenderingContext2D["drawImage"]>(),
+    resetTransform: vi.fn<CanvasRenderingContext2D["resetTransform"]>(),
+    fillRect,
+  };
+
+  vi.stubGlobal(
+    "Image",
+    class {
+      width = 40;
+      height = 30;
+      onload?: () => void;
+      set src(_value: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    },
+  );
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      getContext: () => context,
+      toBlob(callback: BlobCallback, requested: string) {
+        const type = requested in sizes ? requested : "image/png";
+        callback(new Blob([new Uint8Array(sizes[type])], { type }));
+      },
+    }),
+  });
+  vi.stubGlobal("URL", {
+    createObjectURL: () => "blob:image",
+    revokeObjectURL: vi.fn<typeof URL.revokeObjectURL>(),
+  });
+
+  return { fillRect };
+}
+
+const MEGABYTE = 1024 * 1024;
+
+function createCompressor() {
+  return vi.fn<(file: File) => Promise<File>>((file) => Promise.resolve(file));
+}
+
+it("stores WebP uploads as JPEG on white when the browser cannot encode WebP", async () => {
+  const { fillRect } = stubCanvas({ "image/png": 900, "image/jpeg": 100 });
+
+  const result = await processImage(new File(["image"], "photo.webp", { type: "image/webp" }));
+
+  expect(result).toMatchObject({ outputMimeType: "image/jpeg", compressedSize: 100 });
+  expect(result.blob.type).toBe("image/jpeg");
+  expect(fillRect).toHaveBeenCalledExactlyOnceWith(0, 0, 40, 30);
+});
+
+it.each(["image/webp", "image/png"])("keeps %s when the browser can encode it", async (type) => {
+  const { fillRect } = stubCanvas({ "image/webp": 100, "image/png": 900, "image/jpeg": 100 });
+
+  const result = await processImage(new File(["image"], "photo", { type }));
+
+  expect(result.outputMimeType).toBe(type);
+  expect(fillRect).not.toHaveBeenCalled();
+});
+
+it("compresses a small upload that re-encoding grew past the limit, with its real type", async () => {
+  stubCanvas({ "image/png": 6 * MEGABYTE });
+
+  const compress = createCompressor();
+
+  await processImage(new File(["image"], "photo.gif", { type: "image/gif" }), {}, compress);
+
+  expect(compress).toHaveBeenCalledOnce();
+  expect(compress.mock.calls[0][0]).toMatchObject({
+    type: "image/png",
+    size: 6 * MEGABYTE,
+  });
+});
+
+it("does not compress uploads that stay under the limit", async () => {
+  stubCanvas({ "image/jpeg": 100 });
+
+  const compress = createCompressor();
+
+  await processImage(new File(["image"], "photo.jpg", { type: "image/jpeg" }), {}, compress);
+
+  expect(compress).not.toHaveBeenCalled();
+});
+
 it("does not allocate a blob URL when canvas is unavailable", async () => {
   const createObjectURL = vi.fn<typeof URL.createObjectURL>();
   vi.stubGlobal("URL", { createObjectURL });

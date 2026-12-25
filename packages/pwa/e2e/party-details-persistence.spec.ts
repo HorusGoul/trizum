@@ -116,10 +116,7 @@ test("a confirmed details save survives an immediate document reload", async ({
   await expect(screen.getByRole("button", { name: "Symbol", exact: true })).toHaveText("🏕️");
 });
 
-test("a failed details save keeps the draft available for retry", async ({
-  harness,
-  page,
-}, testInfo) => {
+test("a failed details save keeps the draft available for retry", async ({ harness, page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
 
   const { partyId } = await harness.seedJoinedParty({
@@ -172,7 +169,6 @@ test("a failed details save keeps the draft available for retry", async ({
         return Boolean(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 812);
       })
       .toBe(true);
-    await page.screenshot({ path: testInfo.outputPath("save-error-retains-draft.png") });
   } finally {
     await page.evaluate(() => {
       // SAFETY: The persistence test installs these optional release/restore hooks on window and removes them during cleanup.

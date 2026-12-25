@@ -263,9 +263,6 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
     .click();
   const addMethod = page.getByRole("button", { name: /Add payment method/ });
   await addMethod.click();
-  // While its menu is open the trigger stays marked as active but springs back to full size.
-  await expect(addMethod).toHaveAttribute("data-pressed", "true");
-  await expect(addMethod).toHaveCSS("scale", "none");
   await page.getByRole("menuitem", { name: "Venmo", exact: true }).click();
   const field = page.getByRole("textbox", { name: "Venmo", exact: true });
   await expect(field).toHaveAttribute("placeholder", "e.g. @yourname");

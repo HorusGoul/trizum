@@ -3,6 +3,7 @@
 import { execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify, stripVTControlCharacters } from "node:util";
+import { informationalChecks } from "./checks.mts";
 
 type PullRequest = {
   number: number;
@@ -35,6 +36,11 @@ type Comment = {
   in_reply_to_id?: number;
 };
 
+type Rule = {
+  type: string;
+  parameters?: { required_status_checks?: { context: string }[] };
+};
+
 type Review = {
   user: Author | null;
   state: string;
@@ -57,8 +63,20 @@ const deploymentMarkers = [
   "<!-- trizum-android-internal-testing-artifacts -->",
 ];
 
-function informationalNotice(body: string) {
+function informationalNotice(body: string, head: string) {
   if (deploymentMarkers.some((marker) => body.startsWith(marker))) return true;
+
+  // The comparison itself failed. The check result decides whether that blocks.
+  // A report for another head, or one that could not be published, stays feedback.
+  if (
+    body.startsWith(
+      `<!-- trizum-visual-regression -->\n### Visual regression report\n\nCommit: \`${head}\` · `,
+    ) &&
+    /^[^\n]*\n\n\*\*[1-9]\d* failed comparison\(s\)\*\* · \d+\/[1-9]\d* passed\.\n\n/.test(
+      body.slice(body.indexOf("Commit: ")),
+    )
+  )
+    return true;
 
   // The visual publisher reuses one marker for passes, failures and cancellations.
   return (
@@ -107,7 +125,7 @@ function latestBy<T>(items: T[], key: (item: T) => string, time: (item: T) => nu
   return latest.values();
 }
 
-function checkStatus(runs: Check[]) {
+function checkStatus(runs: Check[], required: Set<string>) {
   // A previous queue attempt isn't prerequisite CI. Only Mergify owns this exception.
   const checks = runs.filter(
     (run) => run.name !== "Mergify Merge Queue" || run.app?.slug !== "mergify",
@@ -121,16 +139,24 @@ function checkStatus(runs: Check[]) {
   );
 
   const failures: string[] = [];
+  const informational: string[] = [];
   let pending = false;
 
   for (const check of latest) {
     if (check.status !== "completed") pending = true;
     else if (!["success", "neutral", "skipped"].includes(check.conclusion ?? "")) {
-      failures.push(`${check.name}: ${check.conclusion ?? "missing conclusion"}`);
+      const optional =
+        informationalChecks.has(check.name) &&
+        check.conclusion === "failure" &&
+        !required.has(check.name) &&
+        check.app?.slug === "github-actions";
+
+      const list = optional ? informational : failures;
+      list.push(`${check.name}: ${check.conclusion ?? "missing conclusion"}`);
     }
   }
 
-  return { failures, pending, missing: checks.length === 0 };
+  return { failures, informational, pending, missing: checks.length === 0 };
 }
 
 function commentTime(comment: Comment) {
@@ -141,7 +167,13 @@ function reviewTime(review: Review) {
   return timestamp(review.submitted_at ?? review.created_at);
 }
 
-function feedback(issues: Comment[], inline: Comment[], reviews: Review[], allowed: Set<string>) {
+function feedback(
+  issues: Comment[],
+  inline: Comment[],
+  reviews: Review[],
+  allowed: Set<string>,
+  head: string,
+) {
   function human(user: Author | null) {
     return (
       user &&
@@ -185,7 +217,7 @@ function feedback(issues: Comment[], inline: Comment[], reviews: Review[], allow
 
     if (body === "@mergifyio queue") continue;
 
-    if (comment.user?.login === "github-actions[bot]" && informationalNotice(body)) continue;
+    if (comment.user?.login === "github-actions[bot]" && informationalNotice(body, head)) continue;
 
     if (human(comment.user) && !body.startsWith("[codex]") && !body.includes("@codex review")) {
       return unresolved;
@@ -290,6 +322,17 @@ function github(run: Run, wait: Wait) {
 
       return pr;
     },
+    /** Mergify also enforces the checks GitHub's rules require on main. */
+    async required() {
+      const rules = await pages<Rule[]>("rules/branches/main");
+
+      return new Set(
+        rules
+          .flat()
+          .flatMap((rule) => rule.parameters?.required_status_checks ?? [])
+          .map((check) => check.context),
+      );
+    },
     async snapshot(pr: PullRequest) {
       const [checks, issues, inline, reviews] = await Promise.all([
         pages<{ check_runs: Check[]; total_count: number }>(`commits/${pr.headRefOid}/check-runs`),
@@ -336,6 +379,13 @@ export async function watch(
 
   for (;;) {
     const { runs, issues, inline, reviews } = await api.snapshot(pr);
+
+    const required = runs.some(
+      (run) => informationalChecks.has(run.name) && run.conclusion === "failure",
+    )
+      ? await api.required()
+      : new Set<string>();
+
     // Re-read after the paginated requests so a push during a green poll wins.
     const current = await api.pr();
 
@@ -345,10 +395,11 @@ export async function watch(
       return { code: 4, message: "PR head changed. Recheck CI and reviews on the new head." };
     }
 
-    const message = feedback(issues, inline, reviews, allowed);
+    const message = feedback(issues, inline, reviews, allowed, pr.headRefOid);
 
     if (message) return { code: 2, message };
-    const { failures, pending, missing } = checkStatus(runs);
+
+    const { failures, informational, pending, missing } = checkStatus(runs, required);
 
     if (failures.length) return { code: 3, message: `Checks failed\n${failures.join("\n")}` };
 
@@ -359,7 +410,14 @@ export async function watch(
     }
 
     if (!missing && !pending && current.mergeable === "MERGEABLE") {
-      return { code: 0, message: `Checks passed for ${pr.url} at ${pr.headRefOid}.` };
+      const passed = `Checks passed for ${pr.url} at ${pr.headRefOid}.`;
+
+      return {
+        code: 0,
+        message: informational.length
+          ? `${passed}\nFailed without blocking the queue. Read the log or report and mention it:\n${informational.join("\n")}`
+          : passed,
+      };
     }
 
     await wait(pollMs);

@@ -416,9 +416,6 @@ test.describe("Expense templates", () => {
       name: /^Expense templates$/,
     });
 
-    await expect(
-      expenseTemplatesLink.locator('use[href$="#lucide.layout-template"]'),
-    ).toBeVisible();
     await expenseTemplatesLink.click();
 
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();

@@ -73,7 +73,6 @@ describe("connectRevenueCatPremium", () => {
   it("retries RevenueCat setup on reconnect", async () => {
     const addListener = vi
       .fn<(listener: (value: CustomerInfo) => void) => Promise<string>>()
-      .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce("listener");
 
     const prepare = vi

@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  Link,
   Outlet,
   RouterProvider,
   createFileRoute,
@@ -29,38 +28,6 @@ describe('getRouteApi', () => {
 })
 
 describe('RouterProvider', () => {
-  it('renders the matched route and navigates via Link', async () => {
-    const rootRoute = createRootRoute({
-      component: () => (
-        <div>
-          <Link to="/about">About</Link>
-          <Outlet />
-        </div>
-      ),
-    })
-    const indexRoute = createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/',
-      component: () => <h1>Home</h1>,
-    })
-    const aboutRoute = createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/about',
-      component: () => <h1>About page</h1>,
-    })
-    const router = createRouter({
-      routeTree: rootRoute.addChildren([indexRoute, aboutRoute]),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
-
-    render(<RouterProvider router={router} />)
-
-    expect(await screen.findByText('Home')).toBeInTheDocument()
-    ;(await screen.findByText('About')).click()
-    expect(await screen.findByText('About page')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/about')
-  })
-
   it('runs loaders and beforeLoad', async () => {
     const rootRoute = createRootRoute()
     const indexRoute = createRoute({

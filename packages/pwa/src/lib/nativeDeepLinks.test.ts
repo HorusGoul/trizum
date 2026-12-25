@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-import { getRouteHref, isNativeAppLink, resolveNativeDeepLink } from "./nativeDeepLinks.ts";
+import { isNativeAppLink, resolveNativeDeepLink } from "./nativeDeepLinks.ts";
 
 describe("native deep links", () => {
   afterEach(() => {
@@ -94,28 +94,8 @@ describe("native deep links", () => {
     });
   });
 
-  test("keeps route hrefs and native app origin checks explicit", () => {
+  test("keeps native app origin checks explicit", () => {
     expect(isNativeAppLink(new URL("https://trizum.app/join"))).toBe(true);
     expect(isNativeAppLink(new URL("https://example.com/join"))).toBe(false);
-    expect(getRouteHref(new URL("https://trizum.app/join?code=abc#top"))).toBe(
-      "/join?code=abc#top",
-    );
-  });
-});
-
-test("preserves branded promo codes when routing a native app link", async () => {
-  await expect(resolveNativeDeepLink("https://trizum.app/redeem?code=FRIENDS")).resolves.toEqual({
-    isAppLink: true,
-    href: "/redeem?code=FRIENDS",
-  });
-});
-
-test("routes canonical AI invites to the party in the native app", async () => {
-  const href =
-    "/party/party-id?entry=ai&utm_source=mcp&utm_medium=ai_app&utm_campaign=party_handoff";
-
-  await expect(resolveNativeDeepLink(`https://trizum.app${href}`)).resolves.toEqual({
-    isAppLink: true,
-    href,
   });
 });

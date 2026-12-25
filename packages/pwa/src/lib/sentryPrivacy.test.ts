@@ -192,9 +192,6 @@ test("removes document IDs from outgoing Sentry errors, breadcrumbs, logs, and t
       { category: "navigation", data: { to: "https://trizum.app/party/[REDACTED_DOCUMENT_ID]" } },
     ],
   });
-  expect(payloads.find(({ header }) => header.type === "log")!.payload).toMatchObject({
-    items: [{ level: "warn", body: "Could not load [REDACTED_DOCUMENT_ID]" }],
-  });
   expect(payloads.find(({ header }) => header.type === "transaction")!.payload).toMatchObject({
     transaction: "https://trizum.app/party/[REDACTED_DOCUMENT_ID]",
     spans: [

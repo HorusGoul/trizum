@@ -38,7 +38,15 @@ export function testRevenueCatNativeLoading(platform: "ios" | "android") {
 
       return { customerInfo: createCustomerInfo() };
     });
-  });
+
+    // Transforming these modules can take seconds on a busy machine. Load them
+    // here so the test timeouts only cover the plugin calls.
+    await Promise.all([
+      import("@revenuecat/purchases-capacitor"),
+      import("./revenueCatClient.ts"),
+      import("./premiumCommerce.ts"),
+    ]);
+  }, 60_000);
 
   it(`loads the real Purchases plugin for account synchronization on ${platform}`, async () => {
     const { createRevenueCatClient } = await import("./revenueCatClient.ts");

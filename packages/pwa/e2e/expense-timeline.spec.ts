@@ -251,6 +251,9 @@ test("expense history expands with native scrolling and reopens compact", async 
   await expect.poll(top).toBeCloseTo(compactTop, 0);
   await sheet.getByRole("button", { name: "Close", exact: true }).click();
   await expect(sheet).toHaveCount(0);
+  // The dialog leaves the accessibility tree before its exit ends. Reopening
+  // during the exit keeps the expanded row, so wait until the sheet unmounts.
+  await expect.poll(() => scroller.evaluate((el) => el.isConnected)).toBe(false);
   await history.click();
   await expect(edit).toBeVisible();
   await expect.poll(top).toBeCloseTo(initial, 0);

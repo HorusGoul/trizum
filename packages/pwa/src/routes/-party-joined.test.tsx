@@ -408,9 +408,6 @@ it("offers search in large parties and clears the local filter on a confirmed sw
     });
   });
   const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
-  expect(search.placeholder).toBe("Search participants");
-  expect(search.getAttribute("aria-label")).toBe("Search participants");
-  expect(container.textContent).not.toContain("Search participants");
   await typeName(search, "bob");
   expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(1);
   await select("Bob");

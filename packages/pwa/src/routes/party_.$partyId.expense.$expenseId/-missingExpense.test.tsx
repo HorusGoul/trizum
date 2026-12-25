@@ -14,6 +14,7 @@ import { initializeI18n } from "#src/lib/i18n.ts";
 import type { Party } from "#src/models/party.ts";
 import { getPartyListHandle } from "#src/models/partyList.ts";
 import { Route as RootRoute } from "../__root.tsx";
+import { Route as EditRoute } from "../party_.$partyId.expense.$expenseId_.edit/route.tsx";
 import { Route } from "./route.tsx";
 
 afterEach(() => {
@@ -22,7 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function setup() {
+async function setup({ isEditing = false, search = "" } = {}) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   vi.stubGlobal(
@@ -60,6 +61,8 @@ async function setup() {
   const partyPath = `/party/${partyId}`;
   const detailPath = `${partyPath}/expense/${encodeURIComponent(expense.id)}`;
 
+  const path = isEditing ? `${detailPath}/edit` : detailPath;
+
   const detailOptions = {
     getParentRoute: () => RootRoute,
     id: "/party_/$partyId/expense/$expenseId",
@@ -67,14 +70,24 @@ async function setup() {
     component: Route.options.component,
   };
 
+  const editOptions = {
+    getParentRoute: () => RootRoute,
+    id: "/party_/$partyId/expense/$expenseId_/edit",
+    path: "/party/$partyId/expense/$expenseId/edit",
+    component: EditRoute.options.component,
+    loader: EditRoute.options.loader,
+    validateSearch: EditRoute.options.validateSearch,
+  };
+
   const router = createRouter({
     context: { repo },
     routeTree: RootRoute.addChildren([
       Route.update(detailOptions),
+      EditRoute.update(editOptions),
       createRoute({ getParentRoute: () => RootRoute, path: "/party/$partyId" }),
       createRoute({ getParentRoute: () => RootRoute, path: "/party/$partyId/timeline" }),
     ]),
-    history: createMemoryHistory({ initialEntries: [detailPath] }),
+    history: createMemoryHistory({ initialEntries: [path + search] }),
   });
 
   onTestFinished(async () => {
@@ -151,6 +164,40 @@ it("reacts to deletion and restoration while the expense is open", async () => {
     await helpers.restoreExpense(expense);
   });
   expect(container.querySelector("h1")?.textContent).toBe("Lunch");
+});
+
+it("offers recovery when the expense is deleted while it is being edited", async () => {
+  const { partyPath, expense, helpers, container, open } = await setup({ isEditing: true });
+  await open();
+  expect(container.querySelector("h1")?.textContent).toBe("Editing Lunch");
+
+  await act(async () => {
+    await helpers.removeExpense(expense.id);
+  });
+  expect(container.querySelector("h1")?.textContent).toBe("Expense not found");
+  expect(container.querySelector(`a[href="${partyPath}/timeline"]`)).not.toBeNull();
+
+  await act(async () => {
+    await helpers.restoreExpense(expense);
+  });
+  expect(container.querySelector("h1")?.textContent).toBe("Editing Lunch");
+});
+
+it("shows the restored editor when the photo that was open is gone", async () => {
+  const { expense, helpers, container, open } = await setup({
+    isEditing: true,
+    search: "?media=0",
+  });
+
+  await open();
+  await act(async () => {
+    await helpers.removeExpense(expense.id);
+  });
+  await act(async () => {
+    await helpers.restoreExpense(expense);
+  });
+  expect(container.querySelector("h1")?.textContent).toBe("Editing Lunch");
+  expect(document.querySelector("[data-media-gallery-overlay]")).toBeNull();
 });
 
 it("still offers recovery when the party has no expense chunks", async () => {

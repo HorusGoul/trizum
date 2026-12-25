@@ -1,3 +1,32 @@
+diff --git a/dist/index.js b/dist/index.js
+index c9a0a5f..72c024d 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -116,7 +116,11 @@ function topLevelAwait(options) {
+                     return;
+                 }
+                 const newAst = (0, transform_1.transformModule)(bundleChunks[moduleName], bundleAsts[moduleName], moduleName, bundleInfo, resolvedOptions);
+-                let code = SWC.printSync(newAst, { minify }).code;
++                const printed = SWC.printSync(newAst, { minify, sourceMaps: !!resolvedOptions.onSourceMap });
++                let code = printed.code;
++                // Maps the printed code to the chunk as it was before this plugin.
++                if (resolvedOptions.onSourceMap)
++                    resolvedOptions.onSourceMap(moduleName, printed.map);
+                 if (buildTarget !== "esnext") {
+                     code = await buildRawTarget(code);
+                 }
+diff --git a/dist/options.d.ts b/dist/options.d.ts
+index 7ef5cf5..79e105d 100644
+--- a/dist/options.d.ts
++++ b/dist/options.d.ts
+@@ -7,5 +7,7 @@ export interface Options {
+      * @default i => `__tla_${i}`
+      */
+     promiseImportName?: (i: number) => string;
++    /** Receives a source map from each transformed chunk to that chunk's previous code. */
++    onSourceMap?: (fileName: string, map: string) => void;
+ }
+ export declare const DEFAULT_OPTIONS: Options;
 diff --git a/dist/transform.js b/dist/transform.js
 index 18a8e9f5aeadb92aa6eac1697f56bc7a9ef1f4d0..557e1c12c872bcfe1ecf474546fe6b8b445ac2f8 100644
 --- a/dist/transform.js

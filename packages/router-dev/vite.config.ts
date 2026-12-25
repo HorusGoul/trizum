@@ -23,7 +23,7 @@ export default defineConfig({
         },
       },
       test: {
-        command: "vp exec vitest run --config vitest.config.ts",
+        command: "vp test run --config vitest.config.ts",
       },
     },
   },

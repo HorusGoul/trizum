@@ -6,7 +6,10 @@ export default defineConfig({
       codegen: {
         command: "node ../icon-sprite/dist/cli.js ./iconSprite.config.mjs",
         dependsOn: ["@trizum/ui#build"],
-        cache: false,
+        cache: {
+          input: [{ auto: true }, "!src/generated/**", "../ui/src/**", "../ui/icons/**"],
+          output: ["src/generated/iconSprite.svg", "src/generated/iconSprite.gen.ts"],
+        },
       },
       build: {
         command:

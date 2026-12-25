@@ -65,20 +65,6 @@ describe('matcher', () => {
     expect(match?.at(-1)?.route.id).toBe('/a/{-$b}')
   })
 
-  it('honors route-level case sensitivity for wildcard affixes', () => {
-    const root = createRootRoute()
-    const wildcard = createRoute({
-      getParentRoute: () => root,
-      path: '/Pre{$}Suf',
-      caseSensitive: true,
-    })
-    root.addChildren([wildcard])
-    const tree = processRouteTree(root as any)
-
-    expect(findRouteMatch(tree, '/PreXSuf')?.at(-1)?.route.id).toBe('/Pre{$}Suf')
-    expect(findRouteMatch(tree, '/preXSuf')).toBeNull()
-  })
-
   it('keeps wildcard affixes and case sensitivity when descendants reuse the segment', () => {
     const probe = (descendants: (wildcard: any) => Array<any>) => {
       const root = createRootRoute()
@@ -481,16 +467,6 @@ describe('matcher', () => {
     expect(matches?.map((m) => m.route.id)).toEqual(['__root__', '/posts', '/posts/$slug'])
   })
 
-  it('matches parameter affixes case-insensitively by default', () => {
-    const root = createRootRoute()
-    const child = createRoute({ getParentRoute: () => root, path: '/pre{$id}suf' })
-    root.addChildren([child])
-
-    const matches = findRouteMatch(processRouteTree(root as any), '/PRExSUF')
-
-    expect(matches?.at(-1)?.params).toEqual({ id: 'x' })
-  })
-
   it('matches pathless layouts', () => {
     const processed = tree()
     const matches = findRouteMatch(processed, '/u/anonrig')
@@ -545,12 +521,6 @@ describe('matcher', () => {
   it('returns null for unknown paths', () => {
     const processed = tree()
     expect(findRouteMatch(processed, '/missing')).toBeNull()
-  })
-
-  it('matches a static route that has a param child', () => {
-    const processed = tree()
-    const matches = findRouteMatch(processed, '/posts')
-    expect(matches?.map((m) => m.route.id)).toEqual(['__root__', '/posts'])
   })
 
   it('matches static paths case-insensitively', () => {

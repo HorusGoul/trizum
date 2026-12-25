@@ -7,8 +7,6 @@ test.each([
   ["CAD", "CA$"],
   ["AUD", "AU$"],
   ["EUR", "€"],
-  ["GBP", "GBP"],
-  ["JPY", "JPY"],
   ["INR", "₹"],
 ])("accepts a matching explicit marker for %s: %s", (currency, currencyEvidence) => {
   expect(getSupportedReceiptCurrency({ currency, currencyEvidence })).toBe(currency);

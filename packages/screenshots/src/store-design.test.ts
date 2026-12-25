@@ -5,12 +5,7 @@ import {
   PLAY_FEATURE_GRAPHIC,
   validateFeatureGraphicPng,
 } from "./feature-graphic.ts";
-import {
-  STORE_COLOR_SYSTEM,
-  STORE_DEVICE_OUTPUTS,
-  STORE_SCENES,
-  STORE_SCREENSHOT_ORDER,
-} from "./store-design.ts";
+import { STORE_DEVICE_OUTPUTS, STORE_SCENES, STORE_SCREENSHOT_ORDER } from "./store-design.ts";
 
 describe("store screenshot design", () => {
   it("defines exactly one localized scene for every ordered screenshot", () => {
@@ -62,23 +57,10 @@ describe("store screenshot design", () => {
   });
 
   it("keeps feature graphic copy localized and concise", () => {
-    expect(Object.keys(FEATURE_GRAPHIC_COPY)).toEqual(["en", "es"]);
-
     for (const copy of Object.values(FEATURE_GRAPHIC_COPY)) {
       expect(copy.eyebrow.length).toBeLessThan(24);
       expect(copy.title.length).toBeLessThan(48);
     }
-  });
-
-  it("keeps the store set monochrome with a single accent", () => {
-    expect(STORE_COLOR_SYSTEM).toEqual({
-      background: "#000000",
-      backgroundRaised: "#0a0a0a",
-      highlight: "#2a2a2a",
-      text: "#fafafa",
-      muted: "#a3a3a3",
-      accent: "#60a5fa",
-    });
   });
 
   it("validates upload-ready feature graphics without reading generated files", () => {

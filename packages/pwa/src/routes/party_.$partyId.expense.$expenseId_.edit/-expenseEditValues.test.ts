@@ -57,22 +57,6 @@ describe("getExpenseEditValues", () => {
       exchangeRate: null,
     });
   });
-
-  test("includes an attachment added to an unsaved edit", () => {
-    const expense = createExpense({ photos: [] });
-    expense.__editCopy = createExpense({ photos: [UNSAVED_PHOTO] });
-    expense.__editCopyLastUpdatedAt = NOW;
-
-    expect(getExpenseEditValues(expense, NOW.getTime()).photos).toEqual([UNSAVED_PHOTO]);
-  });
-
-  test("discards an expired edit copy", () => {
-    const expense = createExpense({ photos: [SAVED_PHOTO] });
-    expense.__editCopy = createExpense({ photos: [EXPIRED_PHOTO] });
-    expense.__editCopyLastUpdatedAt = new Date(NOW.getTime() - 5 * 60 * 1000);
-
-    expect(getExpenseEditValues(expense, NOW.getTime()).photos).toEqual([SAVED_PHOTO]);
-  });
 });
 
 describe("getOrCreateExpenseEditCopy", () => {

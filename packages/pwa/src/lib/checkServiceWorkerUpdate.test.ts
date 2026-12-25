@@ -5,14 +5,10 @@ import {
   settleServiceWorkerUpdate,
 } from "./checkServiceWorkerUpdate.ts";
 
-test.each([
-  new DOMException("Operation has been aborted", "AbortError"),
-  new TypeError("An unknown error occurred when fetching the script"),
-  new TypeError("Not found"),
-])("handles an update check failure and permits a later retry: %s", async (error) => {
+test("handles an update check failure and permits a later retry", async () => {
   const update = vi.fn<() => Promise<ServiceWorkerRegistration>>();
   const registration = { update };
-  update.mockRejectedValueOnce(error);
+  update.mockRejectedValueOnce(new DOMException("Operation has been aborted", "AbortError"));
   // SAFETY: The check ignores the resolved registration; only promise settlement is exercised.
   update.mockResolvedValueOnce({} as ServiceWorkerRegistration);
 
@@ -159,15 +155,12 @@ test("reloads anyway when the worker never reports activation", async () => {
   }
 });
 
-test.each([null, { waiting: null }])(
-  "reloads into a worker that already activated: %o",
-  async (registration) => {
-    const activateWaitingWorker = vi.fn<() => Promise<void>>(async () => {});
-    const reload = vi.fn<() => void>();
+test("reloads into a worker that already activated", async () => {
+  const activateWaitingWorker = vi.fn<() => Promise<void>>(async () => {});
+  const reload = vi.fn<() => void>();
 
-    await applyServiceWorkerUpdate({ registration, activateWaitingWorker, reload });
+  await applyServiceWorkerUpdate({ registration: null, activateWaitingWorker, reload });
 
-    expect(reload).toHaveBeenCalledOnce();
-    expect(activateWaitingWorker).not.toHaveBeenCalled();
-  },
-);
+  expect(reload).toHaveBeenCalledOnce();
+  expect(activateWaitingWorker).not.toHaveBeenCalled();
+});

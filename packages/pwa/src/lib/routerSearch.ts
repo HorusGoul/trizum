@@ -42,6 +42,21 @@ export const optionalNonemptySearchTextSchema = z.string().min(1).optional().cat
 export const optionalSearchNumberSchema = z.number().optional().catch(undefined);
 export const optionalMediaIndexSchema = z.number().min(0).optional().catch(undefined);
 
+/**
+ * A link to follow inside the app. Search values come from shared URLs, so anything
+ * a browser would resolve to another site ("//evil", "/\\evil") is dropped.
+ */
+export const optionalAppPathSchema = z.string().refine(isAppPath).optional().catch(undefined);
+
+function isAppPath(path: string): boolean {
+  // Browsers ignore tabs and line breaks in a URL and read "\\" as "/".
+  if (!/^\/(?![/\\])/.test(path.replace(/[\t\n\r]/g, ""))) return false;
+  const base = "https://app.invalid";
+
+  // Dot segments can still leave a path that starts with "//".
+  return URL.canParse(path, base) && !new URL(path, base).pathname.startsWith("//");
+}
+
 export const expenseEditorSearchSchema = z.object({
   calculator: optionalNonemptySearchTextSchema,
   media: optionalMediaIndexSchema,

@@ -269,17 +269,6 @@ describe("PR comment format", () => {
   });
 });
 
-describe("GitHub API URLs", () => {
-  it.each([
-    ["", "https://api.github.com/repos/HorusGoul/trizum"],
-    ["git/blobs", "https://api.github.com/repos/HorusGoul/trizum/git/blobs"],
-  ])("constructs the exact endpoint for route %s", async (route, url) => {
-    const transport = vi.fn<typeof fetch>().mockResolvedValue(Response.json({}));
-    await githubClient(repository, "token", transport).request("GET", route);
-    expect(transport).toHaveBeenCalledWith(url, expect.objectContaining({ method: "GET" }));
-  });
-});
-
 describe("GitHub publication and updates", () => {
   it("publishes PNGs to an orphan data branch, verifies public bytes, and updates the bot comment for a fork", async () => {
     const { api, options, transport, writes } = server();

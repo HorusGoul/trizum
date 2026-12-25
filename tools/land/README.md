@@ -33,7 +33,8 @@ counts distinct reviewed commits across the PR. After two rounds it lists
 later explicit optional Pullfrog summaries in `pullfrog.deferred`. Blocking,
 human, edited and ambiguous feedback remains visible. If a review lacks
 a commit identifier, supply verified SHAs by review ID in `reviewCommits`.
-Check `blockers` for failures,
+Read the log of each failed check in `informational` and mention it. Those
+checks do not block queueing. Check `blockers` for failures,
 changes requested and unresolved threads, including outdated lines. Reconcile
 any ambiguous queue state or incomplete read. A failed or cancelled request
 requires investigation and explicit authorization for a retry.
@@ -98,7 +99,7 @@ default human reviewer `HorusGoul`.
 
 | Exit | Result                                                                          |
 | ---- | ------------------------------------------------------------------------------- |
-| 0    | Reported checks passed and no watched feedback is outstanding on the same head. |
+| 0    | Checks passed, other than any it names, and no watched feedback is outstanding. |
 | 1    | GitHub CLI or data error. Inspect the error before continuing.                  |
 | 2    | Address review feedback.                                                        |
 | 3    | Investigate failed checks or missing prerequisite checks after 120 seconds.     |

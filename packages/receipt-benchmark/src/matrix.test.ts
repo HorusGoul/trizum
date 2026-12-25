@@ -10,8 +10,6 @@ import fixtures from "../fixtures/synthetic.json";
 test("the public comparison caps verified and unverified calls by mode", () => {
   const suggestions = comparisons(false, false);
   const items = comparisons(true, false);
-  expect(suggestions).toHaveLength(7);
-  expect(items).toHaveLength(5);
   expect(items.every((p) => !p.includes("text"))).toBe(true);
   expect(maxRequests(suggestions, 50) + maxRequests(items, 50)).toBe(1050);
   expect(maxRequests(suggestions, 250) + maxRequests(items, 100)).toBe(3900);

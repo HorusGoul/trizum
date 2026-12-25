@@ -29,7 +29,6 @@
   },
   "scripts": {
     "lingui:extract": "vp exec lingui extract",
-    "lingui:compile": "vp exec lingui compile --strict",
     "storybook": "vp run storybook:dev"
   },
   "dependencies": {

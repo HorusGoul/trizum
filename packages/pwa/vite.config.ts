@@ -13,7 +13,6 @@ import browserslistToEsbuild from "browserslist-to-esbuild";
 import { tanstackRouter } from "@trizum/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
-import topLevelAwait from "vite-plugin-top-level-await";
 import { lingui } from "@lingui/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 import license from "rollup-plugin-license";
@@ -23,6 +22,7 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { createIconSpritePlugin } from "@trizum/icon-sprite/vite";
 import iconSpriteConfig from "./iconSprite.config.mjs";
 import { portlessServer } from "./scripts/localServer.ts";
+import { topLevelAwaitPlugin } from "./scripts/topLevelAwaitPlugin.ts";
 
 const ReactCompilerConfig = {};
 const sentryOrg = "horusdev";
@@ -80,8 +80,7 @@ const packageJson = JSON.parse(
 
 // package.json "browserslist" lists the browsers the app supports. The build
 // compiles syntax down to them, and core-js fills in the built-ins they lack.
-// Resolve it to esbuild targets because vite-plugin-top-level-await forwards
-// build.target to esbuild, which does not accept Vite's special target strings.
+// Vite's build.target takes esbuild-style targets rather than a browserslist.
 const supportedBrowsers = packageJson.browserslist;
 const buildTarget = browserslistToEsbuild(supportedBrowsers);
 
@@ -145,6 +144,9 @@ export default defineConfig(({ mode }) => {
             "codegen",
           ],
           cache: {
+            // Local migrations touch D1 even when no migration is pending.
+            // Keep Wrangler config and migrations tracked, but ignore local data.
+            input: [{ auto: true }, "!.wrangler/state/**"],
             env: [
               "SENTRY_AUTH_TOKEN",
               "TRIZUM_LIVE_ADS",
@@ -187,7 +189,10 @@ export default defineConfig(({ mode }) => {
             "@trizum/router-dev#build",
             "@trizum/stack-motion#build",
           ],
-          cache: false,
+          cache: {
+            input: [{ auto: true }, "!src/generated/**", "../ui/src/**", "../ui/icons/**"],
+            output: ["src/generated/iconSprite.svg", "src/generated/iconSprite.gen.ts"],
+          },
         },
         deploy: {
           command: "vp exec wrangler deploy",
@@ -354,7 +359,13 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: "es",
-      plugins: () => [wasm() as Plugin, topLevelAwait() as Plugin, polyfillBuiltInsPlugin()],
+      plugins: () => [
+        wasm() as Plugin,
+        topLevelAwaitPlugin(),
+        // The main build receives the finished worker as an asset, too late to add its comment.
+        appendSourceMappingURLPlugin(),
+        polyfillBuiltInsPlugin(),
+      ],
     },
     resolve: {
       alias: [
@@ -381,7 +392,12 @@ export default defineConfig(({ mode }) => {
       ...(isTest
         ? []
         : [
-            cloudflare({ remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true" }),
+            cloudflare({
+              remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true",
+              // wrangler.jsonc names the production sync server. The API has to look for
+              // documents on the same server as the client it is running with.
+              config: { vars: { AUTOMERGE_WSS_URL: process.env.VITE_APP_WSS_URL } },
+            }),
             sentryCloudflareVitePlugin({
               _experimental: {
                 autoInstrumentation: true,
@@ -562,7 +578,7 @@ function appendSourceMappingURLPlugin(): Plugin {
 
 function clientTopLevelAwaitPlugin(): Plugin {
   return perEnvironmentPlugin("trizum-client-top-level-await", (environment) =>
-    environment.config.consumer === "client" ? topLevelAwait() : false,
+    environment.config.consumer === "client" ? topLevelAwaitPlugin() : false,
   );
 }
 

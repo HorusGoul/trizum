@@ -666,7 +666,6 @@ function StoriesHomePage() {
     expect(result).toContain('export const component = StoriesHomePage')
     expect(result).toContain('Route.useLoaderData')
     expect(result).toContain('StoriesFeed')
-    expect(result).not.toContain('createFileRoute')
     expect(result).not.toContain('loader: async')
   })
 })

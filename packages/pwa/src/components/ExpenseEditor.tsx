@@ -804,7 +804,8 @@ function ParticipantItem({
 
                     newShares[participant.id] = {
                       type: "divide",
-                      value,
+                      // Clearing the field commits NaN, which would crash the split calculation.
+                      value: value || 0,
                     };
 
                     updateShares(newShares);

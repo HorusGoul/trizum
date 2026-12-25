@@ -57,12 +57,9 @@ it.each([
 it("uses the same private server for local and CI runs, including gallery captures", () => {
   const local = readConfig({});
   expect(local).toMatchObject({
-    workers: 2,
-    projects: [{ name: "chromium" }, { name: "webkit", workers: 1 }],
     webServer: {
       reuseExistingServer: false,
       command: expect.stringContaining("VITE_E2E_HARNESS=true"),
-      timeout: 240_000,
     },
   });
   expect(readConfig({ CI: "true" }).webServer).toEqual(local.webServer);

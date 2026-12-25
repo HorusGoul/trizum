@@ -80,32 +80,6 @@ describe("document ID redaction at every sink", () => {
     });
   });
 
-  test("does not retain an array subclass's inherited serializer", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const serializer = vi.fn<() => { documentId: string }>(() => ({ documentId }));
-
-    class Values extends Array<unknown> {
-      toJSON() {
-        return serializer();
-      }
-    }
-
-    const values = new Values(documentId);
-    values.push(values);
-    configureTrizumLogging({ surface: "pwa", consoleFormat: "json" });
-
-    getTrizumLogger("pwa").warning("Lookup failed", { values });
-
-    expect(serializer).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String));
-    // SAFETY: The JSON console formatter emits one string argument, as asserted above; the console spy retains the wider native signature.
-    const output = warn.mock.calls[0]![0] as string;
-    expect(output).not.toContain(documentId);
-    expect(JSON.parse(output)).toMatchObject({
-      properties: { values: [redactedId, "[Circular]"] },
-    });
-  });
-
   test("copies array subclasses without invoking methods, species, or element getters", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const serializer = vi.fn<() => { documentId: string }>(() => ({ documentId }));
@@ -349,6 +323,39 @@ describe("document ID redaction at every sink", () => {
         },
       },
     });
+  });
+
+  test.each([
+    `https://trizum.app/party/${documentId}/who?redirectTo=%2Fparty%2F${documentId}`,
+    `/who?redirectTo=%2Fparty%2F${documentId}%2Fexpense%2F${otherDocumentId}%3A${documentId}`,
+    `/who?redirectTo=%252Fparty%252F${documentId}`,
+    `/share?text=automerge%3a${documentId}%0A${otherDocumentId}`,
+    `/share?text=%250A${documentId}%2509${otherDocumentId}%25250A${otherDocumentId}`,
+    `/share?text=%25${otherDocumentId}%2525${otherDocumentId}`,
+    `/share?text=%2F${otherDocumentId}I%2F${otherDocumentId}O%2F${otherDocumentId}l`,
+  ])("redacts document IDs in percent-encoded URLs: %s", (url) => {
+    expect(redactValue(url)).not.toContain(documentId);
+    expect(redactValue(url)).not.toContain(otherDocumentId);
+    expect(redactValue(url)).toBe(
+      url.replaceAll(documentId, redactedId).replaceAll(otherDocumentId, redactedId),
+    );
+  });
+
+  test("retains and redacts the name and message of a DOMException", () => {
+    const error = new DOMException(
+      `Document ${documentId} exceeds the quota`,
+      "QuotaExceededError",
+    );
+
+    expect(redactValue(error)).toMatchObject({
+      name: "QuotaExceededError",
+      message: `Document ${redactedId} exceeds the quota`,
+    });
+
+    // The getters throw for an object that only inherits from DOMException.
+    const impostor: unknown = Object.create(DOMException.prototype);
+
+    expect(redactValue(impostor)).toMatchObject({ name: "[Accessor]", message: "[Accessor]" });
   });
 
   test("preserves ordinary IDs and stack locations that are not document IDs", () => {

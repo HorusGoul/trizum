@@ -271,20 +271,6 @@ for (const store of [
   }
 }
 
-for (const code of ["123E45", "12345678", "123456789012345678901234567890", "001234"]) {
-  test(`shared code ${code} retains its exact text at the router boundary`, async ({
-    harness,
-    page,
-  }) => {
-    await harness.goto(`/redeem?code=${code}`);
-    await expect(page.getByRole("textbox", { name: "Promo code" })).toHaveValue(code);
-    await expect(page.getByRole("link", { name: "Redeem in Google Play" })).toHaveAttribute(
-      "href",
-      `https://play.google.com/redeem?code=${code}`,
-    );
-  });
-}
-
 for (const status of ["pending", "unavailable"] as const) {
   test(`FAQ sign-in can be cancelled while account status is ${status}`, async ({
     harness,

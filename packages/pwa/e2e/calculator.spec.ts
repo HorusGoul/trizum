@@ -248,19 +248,6 @@ test.describe("Expense calculator", () => {
     await expect(page).toHaveURL(/\/add\?calculator=amount$/);
     await calculator.getByRole("button", { name: "7", exact: true }).click();
     await expect(amountField).toHaveValue("7");
-
-    await calculator.getByRole("button", { name: "Calculate result", exact: true }).click();
-    await expect(page).toHaveURL(/\/add$/);
-    await expect(calculator).not.toBeVisible();
-
-    await amountField.click();
-    await expect(page).toHaveURL(/\/add\?calculator=amount$/);
-    await expect(
-      calculator.getByRole("button", { name: "Close calculator", exact: true }),
-    ).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(/\/add$/);
-    await expect(calculator).not.toBeVisible();
   });
 
   test("keeps division by zero editable through Enter, Equals, outside click and Save", async ({

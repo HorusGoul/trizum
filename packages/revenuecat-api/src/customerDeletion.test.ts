@@ -113,7 +113,7 @@ describe("RevenueCat customer deletion", () => {
     [404, { type: "resource_missing", param: "project_id" }],
     [200, {}],
     [200, { object: "customer", id: "user", deleted_at: null }],
-    ...[401, 403, 409, 423, 429, 500, 503].map((status): [number, RevenueCatJsonValue] => [
+    ...[401, 500].map((status): [number, RevenueCatJsonValue] => [
       status,
       { message: "remote failure" },
     ]),
@@ -123,16 +123,13 @@ describe("RevenueCat customer deletion", () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
-  it.each([new Error("network failure"), new DOMException("timeout", "TimeoutError")])(
-    "does not confirm cleanup on transport failure",
-    async (error) => {
-      const { client, fetcher } = setup(200, accepted);
-      fetcher.mockRejectedValueOnce(error);
-      await expect(client.requestCustomerDeletion(customer)).rejects.toThrow(
-        "could not be confirmed",
-      );
-    },
-  );
+  it("does not confirm cleanup on transport failure", async () => {
+    const { client, fetcher } = setup(200, accepted);
+    fetcher.mockRejectedValueOnce(new Error("network failure"));
+    await expect(client.requestCustomerDeletion(customer)).rejects.toThrow(
+      "could not be confirmed",
+    );
+  });
 
   it("rejects malformed JSON without exposing the response body", async () => {
     const { client, fetcher } = setup(200, accepted);

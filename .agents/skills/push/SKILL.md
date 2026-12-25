@@ -57,7 +57,10 @@ description:
      including newly added work, removed work, or changed approach.
    - Do not reuse stale description text from earlier iterations.
 7. Check the rendered PR body against the template and fix any omissions.
-8. Reply with the PR URL from `gh pr view`.
+8. If this PR has shipped an [internal build](../../../docs/agents/git-workflow.md#internal-builds),
+   add its release label again for the new head.
+9. Reply with the PR URL from `gh pr view`. For a visible change, include the
+   [screenshot](../../../docs/agents/pwa.md#show-ui-changes).
 
 ## Merge preflight
 

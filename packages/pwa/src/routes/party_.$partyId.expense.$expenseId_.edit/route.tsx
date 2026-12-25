@@ -33,6 +33,7 @@ import {
   getExpenseEditSession,
 } from "./-expenseEditValues.ts";
 import { hasExpenseEditOpenedFromDetailState } from "./-expenseEditRouteState.ts";
+import { MissingExpense } from "../party_.$partyId.expense.$expenseId/-components/MissingExpense.tsx";
 import { useAdvertising } from "#src/lib/advertising/AdvertisingContext.ts";
 
 interface EditExpenseSearchParams {
@@ -76,16 +77,23 @@ export const Route = createFileRoute("/party_/$partyId/expense/$expenseId_/edit"
 const logger = getLogger("routes", "EditExpense");
 
 function EditExpense() {
-  const {
-    expenseId,
-    chunkId,
-    partyId,
-    expense,
-    onUpdateExpense,
-    onChangeExpense,
-    subscribeToExpenseChanges,
-  } = useExpense();
+  const { expense, ...editing } = useExpense();
 
+  // Someone else can delete the expense while it is open here.
+  if (!expense) return <MissingExpense partyId={editing.partyId} />;
+
+  return <ExpenseEditForm savedExpense={expense} {...editing} />;
+}
+
+function ExpenseEditForm({
+  savedExpense,
+  expenseId,
+  chunkId,
+  partyId,
+  onUpdateExpense,
+  onChangeExpense,
+  subscribeToExpenseChanges,
+}: { savedExpense: Expense } & Omit<ReturnType<typeof useExpense>, "expense">) {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const router = useRouter();
@@ -122,11 +130,6 @@ function EditExpense() {
     history: router.history,
   });
 
-  if (!expense) {
-    throw new Error("Expense not found");
-  }
-
-  const savedExpense = expense;
   const session = getExpenseEditSession(savedExpense);
   const formValues = session.values;
   const draftContributorIds = useRef(session.draftContributorIds);

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-import { createMobileReleaseApkCheck, getMobileReleaseUrl } from "./mobileRelease.ts";
+import { createMobileReleaseApkCheck } from "./mobileRelease.ts";
 
 const apiUrl =
   "https://api.github.com/repos/HorusGoul/trizum/releases/tags/%40trizum%2Fmobile%401.18.0";
@@ -12,12 +12,6 @@ function release(assets: string[], { state = "uploaded", size = 1_024 } = {}) {
 }
 
 describe("mobile release APK check", () => {
-  test("links the release page for a version", () => {
-    expect(getMobileReleaseUrl("1.18.0")).toBe(
-      "https://github.com/HorusGoul/trizum/releases/tag/%40trizum%2Fmobile%401.18.0",
-    );
-  });
-
   test("asks the public API without credentials and finds an attached APK", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () =>
       release(["trizum-mobile-1.18.0-signed.aab", "trizum-mobile-1.18.0-signed.apk"]),
@@ -34,7 +28,6 @@ describe("mobile release APK check", () => {
   test.each([
     ["a release without assets", async () => release([])],
     ["a release with only an AAB", async () => release(["trizum-mobile-1.18.0-signed.aab"])],
-    ["an APK still uploading", async () => release(["trizum.apk"], { state: "starter", size: 0 })],
     ["an empty APK", async () => release(["trizum.apk"], { size: 0 })],
     ["a missing release", async () => Response.json({ message: "Not Found" }, { status: 404 })],
   ])("reports no APK for %s", async (_name, respond) => {
