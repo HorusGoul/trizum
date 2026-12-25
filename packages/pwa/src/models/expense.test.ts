@@ -1,3 +1,4 @@
+import * as Automerge from "@automerge/automerge";
 import { describe, test, expect } from "vite-plus/test";
 import {
   applyExpenseDiff,
@@ -523,6 +524,33 @@ describe("participants with zero shares", () => {
       expectedShares,
     );
     expect(balances.payer.stats.owedToUser).toBe(total);
+  });
+});
+
+describe("saving photo changes to a stored expense", () => {
+  test.each([
+    ["abc", "a"],
+    ["ab", ""],
+    ["abcd", "d"],
+    ["abc", "c"],
+    ["abcd", "ad"],
+    ["a", "abc"],
+    ["abc", "cba"],
+  ])("changes %s to %s in the document and its reopened copy", (before, after) => {
+    // SAFETY: These synthetic IDs are only stored and compared, never loaded.
+    const photos = (ids: string) => ids.split("") as Expense["photos"];
+
+    const expense = {
+      ...createExpense({ paidBy: { alice: 100 }, shares: { alice: { type: "divide", value: 1 } } }),
+      photos: photos(before),
+    };
+
+    const doc = Automerge.change(Automerge.from({ expense }), (draft) => {
+      applyExpenseDiff(draft.expense, { ...expense, photos: photos(after) });
+    });
+
+    expect(doc.expense.photos).toEqual(photos(after));
+    expect(Automerge.load(Automerge.save(doc))).toEqual(doc);
   });
 });
 
