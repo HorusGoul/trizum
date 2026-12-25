@@ -337,14 +337,32 @@ platform :ios do
     )
   end
 
-  desc "Download existing metadata from App Store Connect"
-  lane :download_metadata do
+  # Synchronizing removes the screenshots that are missing locally, and they are
+  # not in git, so a clean checkout would remove every one from the listing.
+  def require_local_screenshots
+    return if local_screenshots.any?
+
+    UI.user_error!(
+      "No screenshots in fastlane/screenshots, so uploading would remove all of them from the listing. " \
+      "Prepare them first (packages/mobile/docs/store-metadata.md), or run upload_metadata for text only."
+    )
+  end
+
+  def local_screenshots
+    Dir.glob(File.expand_path("screenshots/*/*.{png,jpg,jpeg}", __dir__), File::FNM_CASEFOLD)
+  end
+
+  desc "Upload metadata and screenshots (no build)"
+  lane :upload_metadata_and_screenshots do
+    require_local_screenshots
     load_api_key
     deliver(
       app_identifier: IOS_APP_IDENTIFIER,
       skip_binary_upload: true,
       skip_screenshots: false,
       force: true,
+      sync_screenshots: true,
+      screenshot_processing_timeout: IOS_SCREENSHOT_PROCESSING_TIMEOUT_SECONDS,
       run_precheck_before_submit: false
     )
   end
@@ -365,6 +383,7 @@ platform :ios do
 
   desc "Upload screenshots only"
   lane :upload_screenshots do
+    require_local_screenshots
     load_api_key
     deliver(
       app_identifier: IOS_APP_IDENTIFIER,
@@ -387,6 +406,7 @@ platform :ios do
     submit_for_review = options[:submit_for_review].nil? ? true : options[:submit_for_review]
     automatic_release = options[:automatic_release] || false
     skip_screenshots = options[:skip_screenshots].nil? ? true : options[:skip_screenshots]
+    require_local_screenshots unless skip_screenshots
 
     # Apple can take longer to process a new header video than the rest of the
     # release takes, so it starts first.

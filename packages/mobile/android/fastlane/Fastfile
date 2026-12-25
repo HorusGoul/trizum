@@ -262,12 +262,16 @@ platform :android do
     )
   end
 
-  desc "Promote beta track to production"
+  desc "Release the beta track's build to all production users"
+  desc "Options: release_status (status of the beta release to promote, default: draft)"
   lane :promote_to_production do |options|
     upload_to_play_store(
       track: "beta",
       track_promote_to: "production",
+      # release_status picks the beta release to promote, and deploy_beta uploads
+      # drafts. track_promote_release_status is the status it gets in production.
       release_status: options[:release_status] || "draft",
+      track_promote_release_status: "completed",
       skip_upload_aab: true,
       skip_upload_apk: true,
       skip_upload_metadata: true,
