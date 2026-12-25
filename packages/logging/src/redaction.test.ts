@@ -325,6 +325,36 @@ describe("document ID redaction at every sink", () => {
     });
   });
 
+  test.each([
+    `https://trizum.app/party/${documentId}/who?redirectTo=%2Fparty%2F${documentId}`,
+    `/who?redirectTo=%2Fparty%2F${documentId}%2Fexpense%2F${otherDocumentId}%3A${documentId}`,
+    `/who?redirectTo=%252Fparty%252F${documentId}`,
+    `/share?text=automerge%3a${documentId}%0A${otherDocumentId}`,
+  ])("redacts document IDs in percent-encoded URLs: %s", (url) => {
+    expect(redactValue(url)).not.toContain(documentId);
+    expect(redactValue(url)).not.toContain(otherDocumentId);
+    expect(redactValue(url)).toBe(
+      url.replaceAll(documentId, redactedId).replaceAll(otherDocumentId, redactedId),
+    );
+  });
+
+  test("retains and redacts the name and message of a DOMException", () => {
+    const error = new DOMException(
+      `Document ${documentId} exceeds the quota`,
+      "QuotaExceededError",
+    );
+
+    expect(redactValue(error)).toMatchObject({
+      name: "QuotaExceededError",
+      message: `Document ${redactedId} exceeds the quota`,
+    });
+
+    // The getters throw for an object that only inherits from DOMException.
+    const impostor: unknown = Object.create(DOMException.prototype);
+
+    expect(redactValue(impostor)).toMatchObject({ name: "[Accessor]", message: "[Accessor]" });
+  });
+
   test("preserves ordinary IDs and stack locations that are not document IDs", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configureTrizumLogging({ surface: "pwa", consoleFormat: "json" });

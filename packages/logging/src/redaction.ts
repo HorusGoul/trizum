@@ -46,12 +46,36 @@ const diagnosticParseOptions = { error: () => "Invalid diagnostic value" };
 
 const nativeErrorStackDescriptor = getPropertyDescriptor(new Error(), "stack");
 
+// DOMException exposes name and message as prototype getters. Reading them through
+// the platform's own getters runs no user code.
+const nativeDomExceptionDescriptors = new Map(
+  Object.entries(Object.getOwnPropertyDescriptors(DOMException.prototype)).filter(([field]) =>
+    ["name", "message"].includes(field),
+  ),
+);
+
 function getPropertyDescriptor(value: Error, key: string): PropertyDescriptor | undefined {
   for (let current: object | null = value; current; current = Object.getPrototypeOf(current)) {
     const descriptor = Object.getOwnPropertyDescriptor(current, key);
 
     if (descriptor) return descriptor;
   }
+}
+
+/** Reads a string field without running user code, or returns undefined when it cannot. */
+function readErrorString(error: Error, key: string): string | undefined {
+  const descriptor = getPropertyDescriptor(error, key);
+  let value: unknown = descriptor?.value;
+
+  if (descriptor?.get && descriptor.get === nativeDomExceptionDescriptors.get(key)?.get) {
+    try {
+      value = descriptor.get.call(error);
+    } catch {
+      return undefined;
+    }
+  }
+
+  return logStringSchema.safeParse(value, diagnosticParseOptions).data;
 }
 
 function redactErrorField(
@@ -68,15 +92,7 @@ function redactErrorField(
     key === "stack" &&
     nativeErrorStackDescriptor?.get &&
     descriptor.get === nativeErrorStackDescriptor.get &&
-    ["name", "message"].every((field) => {
-      const property = getPropertyDescriptor(error, field);
-
-      return (
-        property &&
-        "value" in property &&
-        logStringSchema.safeParse(property.value, diagnosticParseOptions).success
-      );
-    })
+    ["name", "message"].every((field) => readErrorString(error, field) !== undefined)
   ) {
     let value: unknown;
 
@@ -89,7 +105,7 @@ function redactErrorField(
     return redactor.parse(value);
   }
 
-  return "[Accessor]";
+  return redactor.parse(readErrorString(error, key) ?? "[Accessor]");
 }
 
 function redactString(value: string): string {
@@ -99,13 +115,25 @@ function redactString(value: string): string {
     "$1[REDACTED_RESET_TOKEN]",
   );
 
-  // Automerge document IDs are Base58Check-encoded 16-byte UUIDs. Checking the
-  // checksum avoids masking unrelated identifiers and stack function names.
-  return value.replace(/[1-9A-HJ-NP-Za-km-z]{20,}/g, (candidate) =>
-    candidate.length <= 28 && bs58check.decodeUnsafe(candidate)?.length === 16
-      ? REDACTED_DOCUMENT_ID
-      : candidate,
-  );
+  // The digits of a percent escape are valid Base58, so in an encoded URL they
+  // would join the ID after them ("%2F<id>") and spoil its checksum. Matching the
+  // escape first, including a re-encoded one ("%252F"), keeps them apart.
+  return value
+    .replace(/[1-9A-HJ-NP-Za-km-z]{20,}/g, redactDocumentId)
+    .replace(
+      /(%(?:25)*[\da-f]{2})([1-9A-HJ-NP-Za-km-z]{20,})/gi,
+      (_match, escape: string, candidate: string) => escape + redactDocumentId(candidate),
+    );
+}
+
+/**
+ * Automerge document IDs are Base58Check-encoded 16-byte UUIDs. Checking the
+ * checksum avoids masking unrelated identifiers and stack function names.
+ */
+function redactDocumentId(candidate: string): string {
+  return candidate.length <= 28 && bs58check.decodeUnsafe(candidate)?.length === 16
+    ? REDACTED_DOCUMENT_ID
+    : candidate;
 }
 
 const redactValueSchema = z.unknown().transform((input): RedactedValue => {
