@@ -80,6 +80,7 @@ describe("in-app redirect paths", () => {
     "https://evil.example/party",
     "javascript:alert(1)",
     "//evil.example",
+    "//app.invalid/party",
     "/\\evil.example",
     "/\t/evil.example",
     " //evil.example",

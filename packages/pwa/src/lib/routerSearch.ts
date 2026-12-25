@@ -49,10 +49,12 @@ export const optionalMediaIndexSchema = z.number().min(0).optional().catch(undef
 export const optionalAppPathSchema = z.string().refine(isAppPath).optional().catch(undefined);
 
 function isAppPath(path: string): boolean {
+  // Browsers ignore tabs and line breaks in a URL and read "\\" as "/".
+  if (!/^\/(?![/\\])/.test(path.replace(/[\t\n\r]/g, ""))) return false;
   const base = "https://app.invalid";
-  const url = path.startsWith("/") && URL.canParse(path, base) ? new URL(path, base) : null;
 
-  return url?.origin === base && !url.pathname.startsWith("//");
+  // Dot segments can still leave a path that starts with "//".
+  return URL.canParse(path, base) && !new URL(path, base).pathname.startsWith("//");
 }
 
 export const expenseEditorSearchSchema = z.object({
