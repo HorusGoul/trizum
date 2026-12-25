@@ -1,15 +1,33 @@
+import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
+import { t } from "@lingui/core/macro";
+import { Icon } from "@trizum/ui/Icon";
+import { IconButton } from "@trizum/ui/IconButton";
+import { RowButton } from "@trizum/ui/RowButton";
+import { Button } from "@trizum/ui/Button";
+import { PullToRefresh } from "@trizum/ui/PullToRefresh";
 import { useEligibleDebtTransferParties } from "#src/hooks/useEligibleDebtTransferParties.ts";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyBalances } from "#src/hooks/usePartyBalances.ts";
-import { useCurrentParty } from "#src/hooks/useParty.js";
+import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
-import { simplifyBalanceTransactions } from "#src/models/expense.js";
-import type { BalancesSortedBy } from "#src/models/party.js";
-import { Icon } from "@trizum/ui/Icon";
-import { BalanceActionItem } from "./BalanceActionItem.js";
-import { BalanceItem } from "./BalanceItem.js";
-import { PullToRefresh } from "@trizum/ui/PullToRefresh";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import { simplifyBalanceTransactions, type SimplifiedTransaction } from "#src/models/expense.ts";
+import type { BalancesSortedBy } from "#src/models/party.ts";
+import { BalanceActionItem } from "./BalanceActionItem.tsx";
+import { BalanceItem } from "./BalanceItem.tsx";
+import { TransferDebtAction } from "./TransferDebtAction.tsx";
+import { BalanceExplanation, type Explanation } from "./BalanceExplanation.tsx";
+
+const preference = "trizum.balances.collapsed";
+
+function initialCollapsed() {
+  try {
+    return localStorage.getItem(preference) === "true";
+  } catch {
+    return false;
+  }
+}
 
 export function Balances({
   panelRef,
@@ -21,216 +39,169 @@ export function Balances({
   onRefresh: () => Promise<void>;
 }) {
   const { party } = useCurrentParty();
-  const { viewingParticipant: participant, isViewingAsOther } = useViewingParticipant();
-  const name = participant.name;
+
+  const {
+    viewingParticipant: view,
+    currentParticipant: me,
+    isViewingAsOther,
+  } = useViewingParticipant();
+
   const balances = usePartyBalances(party.id);
+  const canTransfer = useEligibleDebtTransferParties().length > 0;
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const [othersOpen, setOthersOpen] = useState(true);
+  const [topic, setTopic] = useState<Explanation>();
+  useScrollRestoration({ cacheKey: `party-${party.id}-balances`, scrollElementRef: panelRef });
+  const rows = Object.values(balances).filter((b) => b.stats.balance !== 0);
+  rows.sort((a, b) =>
+    sortedBy === "name"
+      ? party.participants[a.participantId].name.localeCompare(
+          party.participants[b.participantId].name,
+        )
+      : (sortedBy === "balance-ascending" ? 1 : -1) * (a.stats.balance - b.stats.balance),
+  );
+  const plan = simplifyBalanceTransactions(balances);
+  const involvesView = (tx: SimplifiedTransaction) => tx.fromId === view.id || tx.toId === view.id;
+  const personal = plan.filter(involvesView);
+  const others = plan.filter((tx) => !involvesView(tx));
+  const balance = balances[view.id].stats.balance;
+  const name = view.name;
+  const total = formatCurrencyAmount(Math.abs(balance), party.currency, "$0.00");
 
-  useScrollRestoration({
-    cacheKey: `party-${party.id}-balances`,
-    scrollElementRef: panelRef,
-  });
+  const heading =
+    balance < 0
+      ? isViewingAsOther
+        ? t`${name} owes ${total}`
+        : t`You owe ${total}`
+      : isViewingAsOther
+        ? t`${name} gets back ${total}`
+        : t`You get back ${total}`;
 
-  const sortedBalancesByParticipant = [];
+  function toggle() {
+    setCollapsed(!collapsed);
 
-  for (const balance of Object.values(balances)) {
-    if (balance.stats.balance !== 0) {
-      sortedBalancesByParticipant.push({
-        ...balance,
-        participant: party.participants[balance.participantId],
-      });
+    try {
+      localStorage.setItem(preference, String(!collapsed));
+    } catch {
+      // Storage can be unavailable in private browsing. Keep the in-memory choice.
     }
   }
 
-  sortedBalancesByParticipant.sort((a, b) => {
-    switch (sortedBy) {
-      case "name":
-        return a.participant.name.localeCompare(b.participant.name);
-      case "balance-ascending":
-        return a.stats.balance - b.stats.balance;
-      case "balance-descending":
-        return b.stats.balance - a.stats.balance;
-    }
-  });
+  const debts = plan.filter((tx) => tx.fromId === me.id);
+  const transferList = debts.some(involvesView) ? personal : others;
 
-  const hasSortedBalances = sortedBalancesByParticipant.length > 0;
-  const simplifiedTransactions = simplifyBalanceTransactions(balances);
-  const userOwesMap = [];
-  const owedToUserMap = [];
-  const allOtherDiffs = [];
-
-  for (const tx of simplifiedTransactions) {
-    if (tx.fromId === participant.id) {
-      userOwesMap.push({
-        participantId: tx.toId,
-        amount: tx.amount,
-      });
-      continue;
-    }
-
-    if (tx.toId === participant.id) {
-      owedToUserMap.push({
-        participantId: tx.fromId,
-        amount: tx.amount,
-      });
-      continue;
-    }
-
-    allOtherDiffs.push({
-      fromId: tx.fromId,
-      toId: tx.toId,
-      amount: tx.amount,
-    });
+  function payments(items: SimplifiedTransaction[]) {
+    return (
+      <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
+        {items.map((tx) => (
+          <BalanceActionItem
+            key={JSON.stringify([tx.fromId, tx.toId])}
+            {...tx}
+            onExplain={() => setTopic(tx)}
+          />
+        ))}
+        {canTransfer && items === transferList && debts.length > 0 && (
+          <TransferDebtAction debts={debts} />
+        )}
+      </div>
+    );
   }
-
-  const isFullyBalanced = userOwesMap.length === 0 && owedToUserMap.length === 0;
-  const eligibleTransferParties = useEligibleDebtTransferParties();
-  const canTransferDebt = eligibleTransferParties.length > 0;
 
   return (
     <PullToRefresh scrollElementRef={panelRef} refreshAction={onRefresh}>
-      {hasSortedBalances ? (
-        <>
-          <div className="h-8 shrink-0" />
-
-          <div className="container flex flex-col gap-4 px-4">
-            {sortedBalancesByParticipant.map(({ participant, stats, visualRatio }) => (
-              <BalanceItem
-                key={participant.id}
-                participant={participant}
-                stats={stats}
-                visualRatio={visualRatio}
+      <div className="container flex flex-col gap-5 px-4 pt-3 pb-8">
+        {personal.length ? (
+          <section>
+            <div className="flex items-center gap-1">
+              <h2 className="min-w-0 flex-1">
+                <RowButton
+                  aria-expanded={!collapsed}
+                  className="flex min-h-14 items-center justify-between gap-2 px-1 text-left text-xl font-semibold tracking-tight wrap-anywhere"
+                  onPress={toggle}
+                >
+                  {heading}
+                  <Icon
+                    icon="lucide.chevron-down"
+                    className={collapsed ? "size-5 shrink-0" : "size-5 shrink-0 rotate-180"}
+                  />
+                </RowButton>
+              </h2>
+              <IconButton
+                icon="lucide.info"
+                aria-label={t`Why this amount?`}
+                onPress={() => setTopic("amount")}
               />
-            ))}
-          </div>
-          <div className="h-8 shrink-0" />
-        </>
-      ) : (
-        <div className="h-5 shrink-0" />
-      )}
-
-      {isFullyBalanced ? null : (
-        <div className="container mt-4 mb-4 flex flex-col gap-4 px-4">
-          <h2 className="px-2 text-xl font-semibold">
-            {isViewingAsOther ? (
-              <Trans>How should {name} balance?</Trans>
+            </div>
+            {!collapsed && payments(personal)}
+          </section>
+        ) : (
+          <h2 className="px-1 pt-3 text-xl font-semibold">
+            {!rows.length ? (
+              <Trans>Everyone’s settled</Trans>
+            ) : isViewingAsOther ? (
+              <Trans>{name} is settled</Trans>
             ) : (
-              <Trans>How should I balance?</Trans>
+              <Trans>You’re settled</Trans>
             )}
           </h2>
-
-          <p className="px-2 text-lg text-neutral-600 dark:text-neutral-400">
-            {isViewingAsOther ? (
-              <Trans>These payments settle {name}’s balance.</Trans>
-            ) : (
-              <Trans>
-                Here is a list of operations you and other party members can do to balance your
-                position.
-              </Trans>
+        )}
+        <section>
+          <div className="flex flex-wrap items-center justify-between gap-x-1 px-1">
+            {rows.length > 0 && (
+              <h2 className="text-xl font-semibold tracking-tight">
+                <Trans>Group balances</Trans>
+              </h2>
             )}
-          </p>
-        </div>
-      )}
-
-      <div className="container flex flex-col gap-4 px-2">
-        {userOwesMap.length > 0 ? (
-          <>
-            <h3 className="text-warning-500 flex items-center px-4">
-              <Icon icon="lucide.circle-alert" width={24} height={24} className="mr-3" />
-
-              <span className="text-xl font-semibold">
-                {isViewingAsOther ? (
-                  <Trans>{name} owes money to people</Trans>
-                ) : (
-                  <Trans>You owe money to people</Trans>
-                )}
-              </span>
-            </h3>
-
-            {userOwesMap.map(({ participantId, amount }) => (
-              <BalanceActionItem
-                key={participantId}
-                fromId={participant.id}
-                toId={participantId}
-                amount={amount}
-                canTransferDebt={canTransferDebt}
-              />
-            ))}
-          </>
-        ) : (
-          <div className="text-success-500 flex items-center px-4">
-            <Icon icon="lucide.circle-check" width={24} height={24} className="mr-3" />
-
-            <span className="text-xl font-semibold">
-              {isViewingAsOther ? (
-                <Trans>{name} is debt free!</Trans>
-              ) : (
-                <Trans>You&apos;re debt free!</Trans>
-              )}
-            </span>
+            <Button
+              color="transparent"
+              className="text-accent-700 dark:text-accent-300 min-h-11 w-auto px-0 text-sm"
+              onPress={() => setTopic("guide")}
+            >
+              <Trans>How settling works</Trans>
+            </Button>
           </div>
-        )}
-
-        {owedToUserMap.length > 0 ? (
-          <>
-            <h3 className="text-warning-500 flex items-center px-4">
-              <Icon icon="lucide.circle-alert" width={24} height={24} className="mr-3" />
-
-              <span className="text-xl font-semibold">
-                {isViewingAsOther ? (
-                  <Trans>People that owe {name} money</Trans>
-                ) : (
-                  <Trans>People that owe you money</Trans>
-                )}
-              </span>
-            </h3>
-
-            {owedToUserMap.map(({ participantId, amount }) => (
-              <BalanceActionItem
-                key={participantId}
-                fromId={participantId}
-                toId={participant.id}
-                canTransferDebt={canTransferDebt}
-                amount={amount}
-              />
-            ))}
-          </>
-        ) : (
-          <div className="text-success-500 flex items-center px-4">
-            <Icon icon="lucide.circle-check" width={24} height={24} className="mr-3" />
-
-            <span className="text-xl font-semibold">
-              {isViewingAsOther ? (
-                <Trans>Nobody owes {name} money!</Trans>
-              ) : (
-                <Trans>Nobody owes you money!</Trans>
-              )}
-            </span>
-          </div>
-        )}
-
-        {allOtherDiffs.length > 0 ? (
-          <>
-            <h2 className="flex items-center px-4 text-neutral-600 dark:text-neutral-400">
-              <Icon icon="lucide.circle-help" width={24} height={24} className="mr-3" />
-
-              <span className="text-xl font-semibold">
-                <Trans>Other operations</Trans>
-              </span>
+          {rows.map(({ participantId, stats, visualRatio }) => (
+            <BalanceItem
+              key={participantId}
+              name={party.participants[participantId].name}
+              active={participantId === view.id}
+              me={!isViewingAsOther && participantId === me.id}
+              amount={
+                <>
+                  {stats.balance > 0 ? "+" : ""}
+                  {formatCurrencyAmount(stats.balance, party.currency, "$0.00")}
+                </>
+              }
+              ratio={Math.sign(stats.balance) * Math.abs(visualRatio)}
+            />
+          ))}
+        </section>
+        {others.length > 0 && (
+          <section>
+            <h2>
+              <RowButton
+                aria-expanded={othersOpen}
+                className="flex min-h-12 items-center justify-between px-1 text-xl font-semibold tracking-tight"
+                onPress={() => setOthersOpen(!othersOpen)}
+              >
+                <Trans>Other payments</Trans>
+                <Icon
+                  icon="lucide.chevron-down"
+                  className={othersOpen ? "size-5 rotate-180" : "size-5"}
+                />
+              </RowButton>
             </h2>
-
-            {allOtherDiffs.map(({ fromId, toId, amount }) => (
-              <BalanceActionItem
-                key={fromId + toId}
-                canTransferDebt={canTransferDebt}
-                fromId={fromId}
-                toId={toId}
-                amount={amount}
-              />
-            ))}
-          </>
-        ) : null}
+            {othersOpen && payments(others)}
+          </section>
+        )}
       </div>
-      <div className="h-8 shrink-0" />
+      <BalanceExplanation
+        topic={topic}
+        onChange={setTopic}
+        balances={balances}
+        participantId={view.id}
+        plan={plan}
+      />
     </PullToRefresh>
   );
 }

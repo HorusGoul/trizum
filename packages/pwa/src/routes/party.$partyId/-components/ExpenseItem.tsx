@@ -1,3 +1,4 @@
+import type { CurrencyCode } from "#src/lib/money.ts";
 import { useId, useRef, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -144,49 +145,84 @@ export function ExpenseItem({
           }}
           className="flex min-h-16 items-center gap-3 px-4 py-2.5"
         >
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span id={titleId} className="truncate font-semibold tracking-tight">
-              {expense.name}
-            </span>
-            <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
-              {payers.length === 1 && payers[0] === currentParticipant.id ? (
-                <Trans>Paid by you</Trans>
-              ) : (
-                <Trans>Paid by {payerNames}</Trans>
-              )}
-            </span>
-            <span className="sr-only">{i18n.date(date)}</span>
-          </span>
-          <span className="flex max-w-[55%] flex-col gap-0.5 text-end font-semibold wrap-anywhere tabular-nums">
-            <CurrencyText
-              amount={expense.originalAmount?.amount ?? getExpenseTotalAmount(expense)}
-              currency={expense.originalAmount?.currency ?? party.currency}
-              className="tracking-tight"
-            />
-            {expense.originalAmount ? (
-              <CurrencyText
-                amount={getExpenseTotalAmount(expense)}
-                currency={party.currency}
-                className="text-sm font-normal text-neutral-600 dark:text-neutral-400"
-                variant="inherit"
-              />
-            ) : null}
-            <span className="text-sm">
-              <span className="sr-only">
-                {isViewingAsOther ? (
-                  <Trans>Impact on {name}&apos;s balance:</Trans>
-                ) : (
-                  <Trans>Impact on my balance:</Trans>
-                )}
-              </span>
-              <span className={cn(impact > 0 && "text-success-600 dark:text-success-400")}>
-                {impact > 0 ? "+" : null}
-                <CurrencyText amount={impact} currency={party.currency} variant="diff" />
-              </span>
-            </span>
-          </span>
+          <ExpenseRowContent
+            expense={expense}
+            currency={party.currency}
+            titleId={titleId}
+            paidByMe={payers.length === 1 && payers[0] === currentParticipant.id}
+            payerNames={payerNames}
+            dateLabel={i18n.date(date)}
+            impact={impact}
+            name={name}
+            isViewingAsOther={isViewingAsOther}
+          />
         </RowLink>
       </ItemActions>
+    </>
+  );
+}
+
+export function ExpenseRowContent({
+  expense,
+  currency,
+  titleId,
+  paidByMe,
+  payerNames,
+  dateLabel,
+  impact,
+  name,
+  isViewingAsOther,
+}: {
+  expense: Expense;
+  currency: CurrencyCode;
+  titleId?: string;
+  paidByMe?: boolean;
+  payerNames: string;
+  dateLabel?: string;
+  impact: number;
+  name: string;
+  isViewingAsOther: boolean;
+}) {
+  return (
+    <>
+      {" "}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span id={titleId} className="truncate font-semibold tracking-tight">
+          {expense.name}
+        </span>
+        <span className="truncate text-sm text-neutral-600 dark:text-neutral-400">
+          {paidByMe ? <Trans>Paid by you</Trans> : <Trans>Paid by {payerNames}</Trans>}
+        </span>
+        {dateLabel && <span className="sr-only">{dateLabel}</span>}
+      </span>
+      <span className="flex max-w-[55%] flex-col gap-0.5 text-end font-semibold wrap-anywhere tabular-nums">
+        <CurrencyText
+          amount={expense.originalAmount?.amount ?? getExpenseTotalAmount(expense)}
+          currency={expense.originalAmount?.currency ?? currency}
+          className="tracking-tight"
+        />
+        {expense.originalAmount ? (
+          <CurrencyText
+            amount={getExpenseTotalAmount(expense)}
+            currency={currency}
+            className="text-sm font-normal text-neutral-600 dark:text-neutral-400"
+            variant="inherit"
+          />
+        ) : null}
+        <span className="text-sm">
+          <span className="sr-only">
+            {isViewingAsOther ? (
+              <Trans>Impact on {name}&apos;s balance:</Trans>
+            ) : (
+              <Trans>Impact on my balance:</Trans>
+            )}
+          </span>
+          <span className={cn(impact > 0 && "text-success-600 dark:text-success-400")}>
+            {impact > 0 ? "+" : null}
+            <CurrencyText amount={impact} currency={currency} variant="diff" />
+          </span>
+        </span>
+      </span>
     </>
   );
 }

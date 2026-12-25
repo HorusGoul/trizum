@@ -58,14 +58,11 @@ test.describe("Debt transfer", () => {
       await harness.navigate(`/party/${originParty.partyId}?tab=balances`);
       await originPartyPage.expectLoaded(originParty.partyId, debtTransferJourney.originPartyName);
       await originPartyPage.expectSettlementActionVisible(originAction);
-      await originPartyPage.expectSettlementActionButtonVisible(
-        originAction,
-        "Transfer to another party",
-      );
+      await expect(originPartyPage.transferDebtButton).toBeVisible();
     });
 
     await test.step("choose the recommended destination creditor", async () => {
-      await originPartyPage.openSettlementActionButton(originAction, "Transfer to another party");
+      await originPartyPage.transferDebtButton.click();
 
       await transferDebtPage.expectLoaded();
       await transferDebtPage.expectSearchParams({
@@ -122,12 +119,6 @@ test.describe("Debt transfer", () => {
     const originPartyPage = new PartyPage(page);
     const transferDebtPage = new TransferDebtPage(page);
 
-    const originAction = {
-      actionLabel: "Pay" as const,
-      fromLabel: `${defaultParticipants.blair.name} (me)`,
-      toLabel: defaultParticipants.alex.name,
-    };
-
     const [originParty, destinationParty] = await harness.seedParties([
       createSettlementPartyFixture(),
       createDebtTransferDestinationFixture({
@@ -149,7 +140,7 @@ test.describe("Debt transfer", () => {
     });
 
     await harness.navigate(`/party/${originParty.partyId}?tab=balances`);
-    await originPartyPage.openSettlementActionButton(originAction, "Transfer to another party");
+    await originPartyPage.transferDebtButton.click();
 
     await transferDebtPage.expectLoaded();
     await transferDebtPage.expectConfirmationStep();
@@ -191,9 +182,6 @@ test.describe("Debt transfer", () => {
     await harness.navigate(`/party/${originParty.partyId}?tab=balances`);
     await originPartyPage.expectLoaded(originParty.partyId, debtTransferJourney.originPartyName);
     await originPartyPage.expectSettlementActionVisible(originAction);
-    await originPartyPage.expectSettlementActionButtonHidden(
-      originAction,
-      "Transfer to another party",
-    );
+    await expect(originPartyPage.transferDebtButton).toHaveCount(0);
   });
 });
