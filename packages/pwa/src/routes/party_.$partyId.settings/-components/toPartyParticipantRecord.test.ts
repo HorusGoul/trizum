@@ -86,6 +86,20 @@ describe("toPartyParticipantRecord", () => {
 });
 
 describe("getParticipantChanges", () => {
+  test.each([
+    { saved: "Bob", typed: "Bob ", updated: {} },
+    { saved: "Bob", typed: " Robert ", updated: { bob: { name: "Robert" } } },
+    { saved: "Bob ", typed: "Bob ", updated: {} },
+    { saved: "Bob ", typed: "Bob", updated: { bob: { name: "Bob" } } },
+  ])("compares $typed typed over $saved without outer spaces", ({ saved, typed, updated }) => {
+    const changes = getParticipantChanges([{ id: "bob", name: saved }], {
+      participants: [{ id: "bob", name: typed }],
+      friends: [],
+    });
+
+    expect(changes.updated).toEqual(updated);
+  });
+
   test("saving a rename keeps a rename and archive synced to an untouched row", async () => {
     const repo = new Repo({ network: [] });
 

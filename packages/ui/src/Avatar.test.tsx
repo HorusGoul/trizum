@@ -20,6 +20,8 @@ test.each([
   [" Ana ", "A"],
   ["Ana  López", "AL"],
   ["😀 Ana", "😀A"],
+  ["👍🏽 Ana", "👍🏽A"],
+  ["🇪🇸 Ana", "🇪🇸A"],
 ])("shows the initials of %j", (name, initials) => {
   expect(render(name)).toEqual({ text: initials, color: expect.any(String) });
 });

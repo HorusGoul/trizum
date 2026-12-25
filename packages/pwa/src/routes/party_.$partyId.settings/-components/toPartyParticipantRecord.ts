@@ -47,7 +47,10 @@ export function getParticipantChanges(
 
     const change: PartyParticipantChange = {};
 
-    if (participant.name !== original.name) change.name = participant.name;
+    // Names are saved trimmed, so an edit that only adds spaces isn't a rename.
+    const name = participant.name.trim();
+
+    if (participant.name !== original.name && name !== original.name) change.name = name;
 
     if (Boolean(participant.isArchived) !== Boolean(original.isArchived)) {
       change.isArchived = Boolean(participant.isArchived);
