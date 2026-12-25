@@ -1,11 +1,11 @@
-import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { endOfWeek, getLocalTimeZone, startOfWeek, today } from "@internationalized/date";
 import type { CalendarDate } from "@internationalized/date";
 import { t } from "@lingui/core/macro";
-import type { I18n } from "@lingui/core";
 import { useLingui } from "@lingui/react";
 import { LazyMotion, domAnimation, m as motion, useReducedMotion } from "motion/react";
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
+import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
@@ -15,6 +15,7 @@ import { useMultipleSuspenseDocument } from "#src/lib/automerge/suspense-hooks.j
 import {
   calculatePartyStats,
   getPartyStatsAvailablePastYears,
+  getPartyStatsDateBounds,
   type PartyStatsParticipantStat,
   type PartyStatsTimeframe,
 } from "#src/lib/partyStats.ts";
@@ -38,16 +39,17 @@ import {
 } from "@trizum/ui/Calendar";
 import { Icon } from "@trizum/ui/Icon";
 import { Popover, PopoverDialog, PopoverTrigger } from "@trizum/ui/Popover";
-import { AppSelect, SelectItem } from "@trizum/ui/Select";
-import { cn } from "@trizum/ui/utils";
+import { RowButton } from "@trizum/ui/RowButton";
 import {
-  Suspense,
-  startTransition,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type RefObject,
-} from "react";
+  Select,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectPopover,
+  SelectListBox,
+} from "@trizum/ui/Select";
+import { cn } from "@trizum/ui/utils";
+import { Suspense, startTransition, useState, type ComponentProps, type RefObject } from "react";
 
 interface PartyStatsViewProps {
   scrollElementRef: RefObject<HTMLDivElement | null>;
@@ -58,40 +60,14 @@ interface StatsTimeframeOption {
   label: string;
 }
 
-interface StatsSummaryCardProps {
-  icon: "lucide.calendar" | "lucide.scale";
-  label: string;
-  value: ReactNode;
-  description: ReactNode;
-  badge?: ReactNode;
-  compact?: boolean;
-}
-
-interface StatsPodiumEntry {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  participant: PartyStatsParticipantStat;
-  rank: number;
-  shareOfTotal: number;
-  tier: "first" | "second" | "third";
-}
-
-interface StatsPodiumProps {
-  currency: ComponentProps<typeof CurrencyText>["currency"];
-  first?: StatsPodiumEntry;
-  second?: StatsPodiumEntry;
-  third?: StatsPodiumEntry;
-}
-
 interface StatsParticipantRowProps {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
   participant: PartyStatsParticipantStat;
+  option?: number;
   totalSpent: number;
-  rank: number;
-}
-
-interface StatsEmptyStateProps {
-  hasAnyTrackedExpense: boolean;
+  rank?: number;
+  compactAmount?: string;
 }
 
 interface StatsCustomRange {
@@ -111,53 +87,15 @@ type PartyStatsTimeframeKey =
   | "custom-range"
   | `year:${number}`;
 
-const getRankingNameClassName = (name: string, variant: "list" | "podium") => {
-  const normalizedLength = name.trim().length;
-
-  if (variant === "podium") {
-    if (normalizedLength >= 14) {
-      return "text-sm sm:text-base";
-    }
-
-    if (normalizedLength >= 10) {
-      return "text-base sm:text-lg";
-    }
-
-    return "text-lg sm:text-xl";
-  }
-
-  if (normalizedLength >= 18) {
-    return "text-sm sm:text-base";
-  }
-
-  if (normalizedLength >= 12) {
-    return "text-base sm:text-lg";
-  }
-
-  return "text-lg";
-};
-
-const getRankingAmountClassName = (amount: number, variant: "list" | "podium" | "winner") => {
-  const digits = Math.abs(Math.trunc(amount)).toString().length;
-
-  if (variant === "winner") {
-    return digits >= 5 ? "text-xl sm:text-2xl" : "text-2xl";
-  }
-
-  if (variant === "podium") {
-    return digits >= 5 ? "text-base sm:text-lg" : "text-lg";
-  }
-
-  if (digits >= 5) {
-    return "text-base sm:text-lg";
-  }
-
-  return "text-lg";
-};
-
 export function PartyStatsView({ scrollElementRef }: PartyStatsViewProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <output className="block p-4 text-center">
+          <Trans>Loading stats…</Trans>
+        </output>
+      }
+    >
       <PartyStatsContent scrollElementRef={scrollElementRef} />
     </Suspense>
   );
@@ -174,7 +112,8 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
 
   const expenses = chunkDocuments.flatMap(({ doc }) => doc.expenses);
   const timezone = getLocalTimeZone();
-  const pastYears = getPartyStatsAvailablePastYears({ expenses });
+  const now = today(timezone).toDate(timezone);
+  const pastYears = getPartyStatsAvailablePastYears({ expenses, now });
   const [timeframeKey, setTimeframeKey] = useState<PartyStatsTimeframeKey>("all-time");
 
   const [customRange, setCustomRange] = useState<StatsCustomRange>(() =>
@@ -183,12 +122,6 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
       timezone,
     }),
   );
-
-  const allTimeStats = calculatePartyStats({
-    expenses,
-    participants: party.participants,
-    timeframe: "all-time",
-  });
 
   const timeframeOptions: StatsTimeframeOption[] = [
     { id: "all-time", label: t`All time` },
@@ -213,50 +146,51 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
 
   const timeframe = getStatsTimeframe(selectedTimeframeKey, customRange, timezone);
 
-  const stats =
-    selectedTimeframeKey === "all-time"
-      ? allTimeStats
-      : calculatePartyStats({
-          expenses,
-          participants: party.participants,
-          timeframe,
-        });
+  const stats = calculatePartyStats({
+    expenses,
+    participants: party.participants,
+    timeframe,
+    now,
+  });
 
-  const hasAnyTrackedExpense = allTimeStats.totalExpenseCount > 0;
   const leaderboard = stats.ranking;
-  const winner = leaderboard[0] ?? null;
-  const podium = leaderboard.slice(0, 3);
-  const restOfLeaderboard = leaderboard.slice(3);
+  const duplicateNumbers = getDuplicateParticipantNumbers(Object.values(party.participants));
+  const formattedTotal = formatCurrencyAmount(stats.totalSpent, party.currency, "$0.00");
 
-  const firstPlace = winner
-    ? {
-        avatarId: party.participants[winner.participantId]?.avatarId,
-        participant: winner,
-        rank: 1,
-        shareOfTotal: stats.totalSpent > 0 ? winner.totalSpent / stats.totalSpent : 0,
-        tier: "first" as const,
-      }
-    : undefined;
+  const showPodium = leaderboard.length > 1;
 
-  const secondPlace = podium[1]
-    ? {
-        avatarId: party.participants[podium[1].participantId]?.avatarId,
-        participant: podium[1],
-        rank: 2,
-        shareOfTotal: stats.totalSpent > 0 ? podium[1].totalSpent / stats.totalSpent : 0,
-        tier: "second" as const,
-      }
-    : undefined;
+  // Budget for two or three columns on a 320px phone at 12px minimum type.
+  const compactPodium =
+    showPodium &&
+    leaderboard
+      .slice(0, 3)
+      .some(
+        (participant) =>
+          formatCurrencyAmount(participant.totalSpent, party.currency, "$0.00").length >
+          (leaderboard.length === 2 ? 18 : 12),
+      );
 
-  const thirdPlace = podium[2]
-    ? {
-        avatarId: party.participants[podium[2].participantId]?.avatarId,
-        participant: podium[2],
-        rank: 3,
-        shareOfTotal: stats.totalSpent > 0 ? podium[2].totalSpent / stats.totalSpent : 0,
-        tier: "third" as const,
-      }
-    : undefined;
+  const compactFormatter = compactPodium
+    ? new Intl.NumberFormat(i18n.locale, {
+        notation: "compact",
+        maximumSignificantDigits: 3,
+        style: "currency",
+        currency: party.currency,
+        currencyDisplay: "narrowSymbol",
+      })
+    : null;
+
+  const bounds = getPartyStatsDateBounds(expenses);
+  const hasAnyTrackedExpense = bounds !== null;
+
+  const period =
+    selectedTimeframeKey === "all-time" && bounds
+      ? formatRangeLabel(bounds.start, bounds.end, i18n.locale)
+      : selectedTimeframeKey === "current-month"
+        ? i18n.date(now, { month: "long", year: "numeric" })
+        : selectedTimeframeKey === "current-year"
+          ? now.getFullYear()
+          : null;
 
   const wrappedEnabled = useFeatureFlag(LATEST_WRAPPED_EDITION.flag);
 
@@ -266,35 +200,46 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
   });
 
   return (
-    <div className="isolate container flex min-h-full flex-col gap-5 px-4 pt-3 pb-24">
+    <div className="isolate container flex flex-col gap-5 px-4 pt-3 pb-24">
       {wrappedEnabled ? <WrappedBanner partyId={party.id} symbol={party.symbol} /> : null}
 
-      <section className="flex flex-wrap items-center justify-end gap-2">
-        <AppSelect<StatsTimeframeOption>
-          aria-label={t({
-            comment: "Label for the timeframe filter on the party stats screen",
-            message: "Timeframe",
-          })}
-          className="w-full gap-0 sm:w-auto [&>button]:h-9 [&>button]:w-full [&>button]:rounded-full [&>button]:px-3 sm:[&>button]:w-auto sm:[&>button]:min-w-44"
-          items={timeframeOptions}
-          selectedKey={selectedTimeframeKey}
-          onSelectionChange={(nextTimeframe) => {
-            if (!nextTimeframe) {
-              return;
-            }
+      <section className="flex flex-col items-center gap-1 px-1 pb-3 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-1">
+          <h2 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            <Trans>Total spent</Trans>
+          </h2>
+          <Select<StatsTimeframeOption>
+            aria-label={t({
+              comment: "Label for the timeframe filter on the party stats screen",
+              message: "Timeframe",
+            })}
+            className="max-w-full"
+            selectedKey={selectedTimeframeKey}
+            onSelectionChange={(nextTimeframe) => {
+              if (!nextTimeframe) {
+                return;
+              }
 
-            startTransition(() => {
-              // SAFETY: The selected key passed the timeframe lookup above; React Aria widens the declared item keys.
-              setTimeframeKey(nextTimeframe as PartyStatsTimeframeKey);
-            });
-          }}
-        >
-          {(option) => (
-            <SelectItem key={option.id} value={option} textValue={option.label}>
-              {option.label}
-            </SelectItem>
-          )}
-        </AppSelect>
+              startTransition(() => {
+                // SAFETY: The selected key passed the timeframe lookup above; React Aria widens the declared item keys.
+                setTimeframeKey(nextTimeframe as PartyStatsTimeframeKey);
+              });
+            }}
+          >
+            <SelectTrigger className="text-accent-600 dark:text-accent-400 h-11 gap-1 rounded-full bg-transparent px-1 font-semibold dark:bg-transparent [&>svg]:text-current">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopover className="min-w-56" placement="bottom">
+              <SelectListBox items={timeframeOptions}>
+                {(option) => (
+                  <SelectItem key={option.id} value={option} textValue={option.label}>
+                    {option.label}
+                  </SelectItem>
+                )}
+              </SelectListBox>
+            </SelectPopover>
+          </Select>
+        </div>
 
         {selectedTimeframeKey === "custom-range" ? (
           <CompactRangePicker
@@ -306,88 +251,92 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
             }}
           />
         ) : null}
-      </section>
-
-      <section className="surface rounded-3xl p-5 text-neutral-950 lg:p-6 dark:text-white">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold tracking-[0.24em] text-neutral-600 uppercase dark:text-neutral-400">
-              <Trans>Total spent</Trans>
-            </div>
-
-            <div className="mt-3">
-              <CurrencyText
-                amount={stats.totalSpent}
-                currency={party.currency}
-                className="text-[2.7rem] font-semibold tracking-tight sm:text-5xl lg:text-[4rem]"
-                variant="inherit"
-              />
-            </div>
-
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-              <Trans>Across the selected timeframe</Trans>
-            </p>
-          </div>
-
-          <StatsSummaryCard
-            compact
-            icon="lucide.calendar"
-            label={t`Expenses counted`}
-            value={
-              <span className="text-lg font-semibold tracking-tight">
-                {stats.totalExpenseCount}
+        <div aria-live="polite" aria-atomic="true" className="w-full space-y-1">
+          <span
+            className={cn(
+              "block font-semibold tracking-tight wrap-anywhere",
+              formattedTotal.length > 18
+                ? "text-xl"
+                : formattedTotal.length > 14
+                  ? "text-2xl"
+                  : formattedTotal.length > 11
+                    ? "text-3xl"
+                    : "text-[2.5rem] leading-tight",
+            )}
+          >
+            {/* Allow a line break before the currency instead of inside its code. */}
+            {formattedTotal.replace("\u00a0", " ")}
+          </span>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm text-neutral-600 max-[365px]:flex-col dark:text-neutral-400">
+            <span>
+              <Plural value={stats.totalExpenseCount} one="# expense" other="# expenses" />
+            </span>
+            {period && (
+              <span>
+                <span className="max-[365px]:hidden">· </span>
+                {period}
               </span>
-            }
-            description={<Trans>Non-transfer expenses in this timeframe</Trans>}
-          />
+            )}
+          </div>
         </div>
       </section>
 
-      {hasAnyTrackedExpense ? (
-        stats.totalExpenseCount > 0 ? (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold text-neutral-950 dark:text-neutral-50">
-                <Trans>Participants</Trans>
-              </h2>
-
-              <div className="text-sm text-neutral-600 dark:text-neutral-400">
-                {leaderboard.length} <Trans>participants</Trans>
-              </div>
-            </div>
-
-            {firstPlace || secondPlace || thirdPlace ? (
-              <StatsPodium
+      {stats.totalExpenseCount === 0 ? (
+        <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
+          <h2 className="text-lg font-semibold">
+            {hasAnyTrackedExpense ? (
+              <Trans>No expenses in this period</Trans>
+            ) : (
+              <Trans>No spending stats yet</Trans>
+            )}
+          </h2>
+          {hasAnyTrackedExpense ? (
+            <Button color="neutral" onPress={() => setTimeframeKey("all-time")}>
+              <Trans>Show all time</Trans>
+            </Button>
+          ) : (
+            <p className="text-neutral-600 dark:text-neutral-400">
+              <Trans>Add an expense to see how much you’ve spent.</Trans>
+            </p>
+          )}
+        </div>
+      ) : leaderboard.length > 0 ? (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+            <h2 className="text-xl font-semibold">
+              <Trans>Who paid</Trans>
+            </h2>
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">
+              <Plural value={leaderboard.length} one="# participant" other="# participants" />
+            </span>
+          </div>
+          <ol
+            className={cn(
+              "surface grid grid-cols-1 rounded-3xl",
+              showPodium && "gap-x-1.5 px-3 pt-8",
+              showPodium && (leaderboard.length === 2 ? "grid-cols-2" : "grid-cols-3"),
+            )}
+          >
+            {leaderboard.map((participant, index) => (
+              <StatsParticipantRow
+                key={participant.participantId}
+                avatarId={party.participants[participant.participantId]?.avatarId}
+                rank={showPodium ? index + 1 : undefined}
                 currency={party.currency}
-                first={firstPlace}
-                second={secondPlace}
-                third={thirdPlace}
+                participant={participant}
+                option={duplicateNumbers.get(participant.participantId)}
+                totalSpent={stats.totalSpent}
+                compactAmount={
+                  index < 3 ? compactFormatter?.format(participant.totalSpent / 100) : undefined
+                }
               />
-            ) : null}
-
-            {restOfLeaderboard.length > 0 ? (
-              <div className="flex flex-col gap-3">
-                {restOfLeaderboard.map((participant, index) => (
-                  <StatsParticipantRow
-                    avatarId={party.participants[participant.participantId]?.avatarId}
-                    key={participant.participantId}
-                    currency={party.currency}
-                    participant={participant}
-                    rank={index + 4}
-                    totalSpent={stats.totalSpent}
-                  />
-                ))}
-              </div>
-            ) : null}
-          </section>
-        ) : (
-          <StatsEmptyState hasAnyTrackedExpense={true} />
-        )
-      ) : (
-        <StatsEmptyState hasAnyTrackedExpense={false} />
-      )}
-
-      <div aria-hidden="true" className="h-16 shrink-0" />
+            ))}
+          </ol>
+          <p className="px-1 text-sm text-neutral-600 dark:text-neutral-400">
+            <Trans>Amounts paid for expenses. Transfers are excluded.</Trans>
+          </p>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -481,264 +430,32 @@ function WrappedBanner({ partyId, symbol }: { partyId: string; symbol?: string }
   );
 }
 
-function StatsSummaryCard({
-  icon,
-  label,
-  value,
-  description,
-  badge,
-  compact = false,
-}: StatsSummaryCardProps) {
-  if (compact) {
-    return (
-      <div className="inline-flex max-w-full items-center gap-2 self-start rounded-full bg-neutral-950/5 px-3 py-2 sm:self-start dark:bg-white/10">
-        <span className="rounded-full bg-neutral-950/5 p-1.5 dark:bg-white/10">
-          <Icon icon={icon} width={14} height={14} />
-        </span>
+const podiumSteps = [
+  "h-20 from-yellow-200 to-amber-400 text-amber-950",
+  "h-14 from-slate-100 to-slate-400 text-slate-900",
+  "h-10 from-orange-200 to-orange-500 text-orange-950",
+];
 
-        <span className="text-base font-semibold tracking-tight">{value}</span>
-        <span className="text-[11px] font-semibold tracking-[0.18em] text-neutral-600 uppercase dark:text-neutral-400">
-          {label}
-        </span>
-
-        {badge !== undefined && badge !== null ? (
-          <span className="inline-flex items-center rounded-full bg-neutral-950/5 px-2 py-1 text-[10px] font-semibold dark:bg-white/10">
-            {badge}
-          </span>
-        ) : null}
-
-        <span className="sr-only">{description}</span>
-      </div>
-    );
-  }
-
+function WinnerCrown() {
   return (
-    <div className={cn("w-full rounded-2xl bg-neutral-950/5 sm:w-52 dark:bg-white/10", "p-4")}>
-      <div className="flex items-start gap-3">
-        <div className="rounded-full bg-neutral-950/5 p-3 dark:bg-white/10">
-          <Icon icon={icon} width={20} height={20} />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="text-[11px] font-semibold tracking-[0.18em] text-neutral-600 uppercase dark:text-neutral-400">
-              {label}
-            </div>
-
-            {badge !== undefined && badge !== null ? (
-              <div className="inline-flex items-center rounded-full bg-neutral-950/5 px-2.5 py-1 text-[11px] font-semibold dark:bg-white/10">
-                {badge}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-3">{value}</div>
-          <div className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{description}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatsPodium({ currency, first, second, third }: StatsPodiumProps) {
-  return (
-    <div className="surface rounded-3xl p-4">
-      <div className="grid grid-cols-3 items-end gap-3">
-        {second ? (
-          <SecondPlacePodiumColumn
-            key={second.participant.participantId}
-            avatarId={second.avatarId}
-            currency={currency}
-            entry={second}
-          />
-        ) : (
-          <div />
-        )}
-
-        {first ? (
-          <FirstPlacePodiumColumn
-            key={first.participant.participantId}
-            avatarId={first.avatarId}
-            currency={currency}
-            entry={first}
-          />
-        ) : (
-          <div />
-        )}
-
-        {third ? (
-          <ThirdPlacePodiumColumn
-            key={third.participant.participantId}
-            avatarId={third.avatarId}
-            currency={currency}
-            entry={third}
-          />
-        ) : (
-          <div />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FirstPlacePodiumColumn({
-  avatarId,
-  currency,
-  entry,
-}: {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  currency: ComponentProps<typeof CurrencyText>["currency"];
-  entry: StatsPodiumEntry;
-}) {
-  return (
-    <StatsPodiumColumnShell
-      amountClassName="text-2xl"
-      avatarClassName="h-16 w-16 text-base ring-yellow-400/60 dark:ring-yellow-400/50"
-      avatarId={avatarId}
-      currency={currency}
-      entry={entry}
-      iconName="lucide.trophy"
-      nameClassName="text-xl"
-      pedestalClassName="min-h-40 bg-gradient-to-t from-yellow-500 via-amber-400 to-yellow-300 text-yellow-950 dark:from-yellow-600 dark:via-amber-500 dark:to-yellow-400"
-      rankClassName="bg-yellow-400/20 text-yellow-800 dark:bg-yellow-400/15 dark:text-yellow-200"
-    />
-  );
-}
-
-function SecondPlacePodiumColumn({
-  avatarId,
-  currency,
-  entry,
-}: {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  currency: ComponentProps<typeof CurrencyText>["currency"];
-  entry: StatsPodiumEntry;
-}) {
-  return (
-    <StatsPodiumColumnShell
-      amountClassName="text-lg"
-      avatarClassName="h-14 w-14 text-sm ring-neutral-100 dark:ring-neutral-800"
-      avatarId={avatarId}
-      currency={currency}
-      entry={entry}
-      iconName="lucide.scale"
-      nameClassName="text-lg"
-      pedestalClassName="min-h-32 bg-gradient-to-t from-neutral-200 to-neutral-100 text-neutral-950 dark:from-neutral-800 dark:to-neutral-700 dark:text-neutral-50"
-      rankClassName="bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-    />
-  );
-}
-
-function ThirdPlacePodiumColumn({
-  avatarId,
-  currency,
-  entry,
-}: {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  currency: ComponentProps<typeof CurrencyText>["currency"];
-  entry: StatsPodiumEntry;
-}) {
-  return (
-    <StatsPodiumColumnShell
-      amountClassName="text-lg"
-      avatarClassName="h-14 w-14 text-sm ring-neutral-100 dark:ring-neutral-800"
-      avatarId={avatarId}
-      currency={currency}
-      entry={entry}
-      iconName="lucide.scale"
-      nameClassName="text-lg"
-      pedestalClassName="min-h-24 bg-gradient-to-t from-orange-300 to-amber-100 text-orange-950 dark:from-orange-900 dark:to-amber-800 dark:text-amber-50"
-      rankClassName="bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-    />
-  );
-}
-
-function StatsPodiumColumnShell({
-  avatarId,
-  currency,
-  entry,
-  amountClassName,
-  avatarClassName,
-  iconName,
-  nameClassName,
-  pedestalClassName,
-  rankClassName,
-}: {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  currency: ComponentProps<typeof CurrencyText>["currency"];
-  entry: StatsPodiumEntry;
-  amountClassName: string;
-  avatarClassName: string;
-  iconName: ComponentProps<typeof Icon>["icon"];
-  nameClassName: string;
-  pedestalClassName: string;
-  rankClassName: string;
-}) {
-  const { participant, rank, shareOfTotal } = entry;
-  const nameSizeClassName = getRankingNameClassName(participant.name, "podium");
-
-  const amountSizeClassName = getRankingAmountClassName(
-    participant.totalSpent,
-    rank === 1 ? "winner" : "podium",
-  );
-
-  return (
-    <div className="flex min-w-0 flex-col items-center text-center">
-      <div
-        className={cn(
-          "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]",
-          rankClassName,
-        )}
-      >
-        #{rank}
-      </div>
-
-      <StatsParticipantAvatar
-        avatarId={avatarId}
-        badge={
-          <ParticipantBadge
-            participantId={participant.participantId}
-            className="ring-2 ring-white dark:ring-neutral-900"
-          />
-        }
-        className={cn("relative z-10 mt-3 ring-4 ring-inset", avatarClassName)}
-        name={participant.name}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 32 22"
+      className="absolute -top-5 left-1/2 w-7 -translate-x-1/2 fill-amber-400"
+    >
+      <path d="M2 5.5 10 11 16 2l6 9 8-5.5-3 12a42 42 0 0 0-22 0Z" />
+      <path
+        d="M6 20q10-2.7 20 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="text-amber-500"
       />
-
-      <div className="mt-3 min-w-0">
-        <div className="flex flex-wrap items-center justify-center">
-          <span
-            className={cn(
-              "truncate font-semibold tracking-tight text-neutral-950 dark:text-neutral-50",
-              nameClassName,
-              nameSizeClassName,
-            )}
-          >
-            {participant.name}
-          </span>
-        </div>
-
-        <div className="mt-1 text-[11px] font-medium tracking-[0.18em] text-neutral-600 uppercase dark:text-neutral-400">
-          {formatPercent(shareOfTotal)}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "mt-4 flex w-full flex-col items-center justify-end rounded-t-3xl px-3 pb-4 pt-5 text-center",
-          pedestalClassName,
-        )}
-      >
-        <Icon icon={iconName} className="mb-2 size-5" />
-
-        <CurrencyText
-          amount={participant.totalSpent}
-          currency={currency}
-          className={cn("font-semibold tracking-tight", amountClassName, amountSizeClassName)}
-          variant="inherit"
-        />
-      </div>
-    </div>
+      <circle cx="2" cy="5.5" r="2" />
+      <circle cx="16" cy="2" r="2" />
+      <circle cx="30" cy="5.5" r="2" />
+    </svg>
   );
 }
 
@@ -746,89 +463,133 @@ function StatsParticipantRow({
   avatarId,
   currency,
   participant,
+  option,
   totalSpent,
   rank,
+  compactAmount,
 }: StatsParticipantRowProps) {
-  const nameSizeClassName = getRankingNameClassName(participant.name, "list");
-  const amountSizeClassName = getRankingAmountClassName(participant.totalSpent, "list");
+  const ratio = totalSpent > 0 ? participant.totalSpent / totalSpent : 0;
+  const label = option ? `${participant.name} · ${t`Option ${option}`}` : participant.name;
+  const avatar = <Avatar name={participant.name} className="size-10" />;
 
-  return (
-    <div className="surface rounded-3xl p-4">
-      <div className="flex items-start gap-4">
-        <StatsParticipantAvatar
-          avatarId={avatarId}
-          badge={<StatsAvatarBadge>#{rank}</StatsAvatarBadge>}
-          className="h-10 w-10 shrink-0 text-xs ring-2 ring-neutral-100 ring-inset dark:ring-neutral-800"
-          name={participant.name}
-        />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={cn(
-                    "truncate font-semibold text-neutral-950 dark:text-neutral-50",
-                    nameSizeClassName,
-                  )}
-                >
-                  {participant.name}
-                </span>
-
-                <ParticipantBadge participantId={participant.participantId} />
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
-                <span className="rounded-full bg-neutral-100 px-2 py-1 dark:bg-neutral-800">
-                  {formatPercent(totalSpent > 0 ? participant.totalSpent / totalSpent : 0)}
-                </span>
-                <span>
-                  <Trans>of total spending</Trans>
-                </span>
-              </div>
-            </div>
-
-            <CurrencyText
-              amount={participant.totalSpent}
-              currency={currency}
-              className={cn("font-semibold", amountSizeClassName)}
-              variant="inherit"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatsParticipantAvatar({
-  avatarId,
-  name,
-  className,
-  badge,
-}: {
-  avatarId?: PartyParticipant["avatarId"] | null;
-  name: string;
-  className?: string;
-  badge?: ReactNode;
-}) {
-  const avatar = avatarId ? (
-    <Suspense fallback={<Avatar className={className} name={name} />}>
-      <StatsParticipantAvatarImage avatarId={avatarId} className={className} name={name} />
+  const portrait = avatarId ? (
+    <Suspense fallback={avatar}>
+      <StatsParticipantAvatarImage
+        avatarId={avatarId}
+        name={participant.name}
+        className="size-10"
+      />
     </Suspense>
   ) : (
-    <Avatar className={className} name={name} />
+    avatar
   );
 
-  if (!badge) {
-    return avatar;
+  const archived = participant.isArchived && (
+    <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+      <Trans>Archived</Trans>
+    </span>
+  );
+
+  if (rank && rank <= 3) {
+    return (
+      <li
+        className={cn(
+          "relative row-start-1 @container flex min-w-0 flex-col items-center justify-end gap-1 pb-3 text-center",
+          rank === 1 && "col-start-2",
+          rank === 2 && "col-start-1 pt-6",
+          rank === 3 && "col-start-3 pt-10",
+        )}
+      >
+        <span className="sr-only">#{rank}</span>
+        <div className="relative mb-1">
+          <div aria-hidden="true">{portrait}</div>
+          {rank === 1 && <WinnerCrown />}
+        </div>
+        <div className="flex max-w-full flex-1 flex-col items-center">
+          <span className="max-w-full text-sm font-semibold wrap-anywhere">{label}</span>
+          {archived}
+        </div>
+        {compactAmount ? (
+          <PopoverTrigger>
+            <RowButton
+              className="-my-2.5 min-h-11 w-full rounded-xl text-center text-sm font-semibold tracking-tight underline decoration-dotted underline-offset-4"
+              aria-label={`${label} · ${formatCurrencyAmount(participant.totalSpent, currency, "$0.00")}`}
+            >
+              {compactAmount}
+            </RowButton>
+            <Popover placement="top">
+              <PopoverDialog aria-label={label} className="px-4 py-3 font-semibold tabular-nums">
+                <CurrencyText amount={participant.totalSpent} currency={currency} />
+              </PopoverDialog>
+            </Popover>
+          </PopoverTrigger>
+        ) : (
+          <CurrencyText
+            amount={participant.totalSpent}
+            currency={currency}
+            className="max-w-full text-center text-[clamp(0.75rem,14cqi,0.875rem)] font-semibold tracking-tight wrap-anywhere"
+          />
+        )}
+        <span className="text-xs text-neutral-600 dark:text-neutral-400">
+          {formatPercent(ratio)}
+        </span>
+        <div
+          aria-hidden="true"
+          className={cn(
+            "mt-1 w-full rounded-t-2xl rounded-b-md bg-linear-to-b pt-1.5 text-xl font-extrabold",
+            podiumSteps[rank - 1],
+          )}
+        >
+          {rank}
+        </div>
+      </li>
+    );
   }
 
   return (
-    <div className="relative inline-flex shrink-0">
-      {avatar}
-      <div className="absolute -right-1 -bottom-1 z-20">{badge}</div>
-    </div>
+    <li
+      className={cn(
+        "relative col-span-full flex items-center gap-3 px-4 py-3 [&:not(:first-child)]:border-t border-neutral-950/5 dark:border-white/10",
+        rank && "-mx-3",
+      )}
+    >
+      {rank && <span className="sr-only">#{rank}</span>}
+      <div aria-hidden="true" className="relative shrink-0">
+        {portrait}
+        {rank && (
+          <span className="absolute -right-1 -bottom-1 grid h-5 min-w-5 place-items-center rounded-full bg-neutral-100 px-1 text-xs font-bold dark:bg-neutral-700">
+            {rank}
+          </span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 font-semibold">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="wrap-anywhere">{label}</span>
+            {archived}
+          </div>
+          <CurrencyText
+            amount={participant.totalSpent}
+            currency={currency}
+            className="ml-auto wrap-anywhere tabular-nums"
+          />
+        </div>
+        <div className="mt-1 flex items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800"
+          >
+            <div
+              className="bg-accent-500 dark:bg-accent-400 h-full rounded-full"
+              style={{ width: `${ratio * 100}%` }}
+            />
+          </div>
+          <span className="w-10 text-right text-sm text-neutral-600 tabular-nums dark:text-neutral-400">
+            {formatPercent(ratio)}
+          </span>
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -846,34 +607,25 @@ function StatsParticipantAvatarImage({
   return <Avatar className={className} name={name} url={url} />;
 }
 
-function StatsAvatarBadge({ children }: { children: ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] ring-2 ring-white dark:ring-neutral-900",
-        "bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
   const { i18n } = useLingui();
+  const timezone = getLocalTimeZone();
+  const [isOpen, setOpen] = useState(false);
 
   return (
-    <PopoverTrigger>
-      <Button color="input-like" size="sm" className="gap-2 px-3 font-medium sm:w-auto">
+    <PopoverTrigger isOpen={isOpen} onOpenChange={setOpen}>
+      <Button color="input-like" size="md" className="gap-2 font-medium">
         <Icon
           icon="lucide.calendar"
           className="size-4 shrink-0 text-neutral-500 dark:text-neutral-400"
         />
-        <span className="truncate">{formatRangeLabel(i18n, value)}</span>
+        <span className="whitespace-normal">
+          {formatRangeLabel(value.start.toDate(timezone), value.end.toDate(timezone), i18n.locale)}
+        </span>
       </Button>
 
       <Popover className="w-auto p-2" placement="bottom end">
-        <PopoverDialog className="p-2">
+        <PopoverDialog aria-label={t`Custom range`} className="p-2">
           <RangeCalendar
             aria-label={t({
               comment: "Label for the custom range calendar popover on the party stats screen",
@@ -885,6 +637,7 @@ function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
                 return;
               }
 
+              setOpen(false);
               onChange({
                 start: nextRange.start,
                 end: nextRange.end,
@@ -892,7 +645,7 @@ function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
             }}
           >
             <CalendarHeading />
-            <CalendarGrid>
+            <CalendarGrid className="max-[360px]:border-spacing-x-0">
               <CalendarGridHeader>
                 {(day) => <CalendarHeaderCell>{day}</CalendarHeaderCell>}
               </CalendarGridHeader>
@@ -902,30 +655,6 @@ function CompactRangePicker({ value, onChange }: CompactRangePickerProps) {
         </PopoverDialog>
       </Popover>
     </PopoverTrigger>
-  );
-}
-
-function StatsEmptyState({ hasAnyTrackedExpense }: StatsEmptyStateProps) {
-  return (
-    <div className="surface rounded-3xl p-6 text-center">
-      <h2 className="text-xl font-semibold">
-        {hasAnyTrackedExpense ? (
-          <Trans>No spending stats for this timeframe</Trans>
-        ) : (
-          <Trans>No spending stats yet</Trans>
-        )}
-      </h2>
-
-      <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-        {hasAnyTrackedExpense ? (
-          <Trans>Try another timeframe to compare a different period of your party.</Trans>
-        ) : (
-          <Trans>
-            Add expenses to this party to unlock totals, rankings, and individual spend.
-          </Trans>
-        )}
-      </p>
-    </div>
   );
 }
 
@@ -972,13 +701,14 @@ function formatPercent(value: number) {
   return `${Math.round(value * 100)}%`;
 }
 
-function formatRangeLabel(i18n: I18n, range: StatsCustomRange) {
-  const sameYear = range.start.year === range.end.year;
-  const startDate = new Date(range.start.year, range.start.month - 1, range.start.day);
-  const endDate = new Date(range.end.year, range.end.month - 1, range.end.day);
-  const shortDate = { day: "numeric", month: "short" } as const;
-  const shortDateWithYear = { ...shortDate, year: "numeric" } as const;
-  const startLabel = i18n.date(startDate, sameYear ? shortDate : shortDateWithYear);
+function formatRangeLabel(start: Date, end: Date, locale: string) {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
-  return `${startLabel} - ${i18n.date(endDate, shortDateWithYear)}`;
+  return (
+    formatter.formatRange?.(start, end) ?? `${formatter.format(start)} – ${formatter.format(end)}`
+  );
 }

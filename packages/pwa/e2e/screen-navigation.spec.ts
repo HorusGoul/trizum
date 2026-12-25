@@ -49,6 +49,10 @@ test.describe("Compact navigation", () => {
     await harness.navigate(partyPath);
     await harness.navigate(`/party/${partyId}/stats`);
     const screen = activeScreen(page);
+    const ranking = screen.getByRole("listitem");
+    await expect(ranking).toHaveCount(6);
+    await expect(ranking.first()).toContainText(/#1.*Alex/);
+    await expect(ranking.nth(3)).toContainText(/#4.*Drew/);
     const avatar = screen.getByText("B", { exact: true }).first();
     await avatar.evaluate((element) => element.scrollIntoView({ block: "start" }));
     await expect(avatar).toBeInViewport();

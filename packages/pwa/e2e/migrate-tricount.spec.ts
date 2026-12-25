@@ -1,3 +1,4 @@
+import { activeScreen } from "./harness/activeScreen";
 import { createImbalancedPartyFixture } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -113,7 +114,7 @@ test("blocks Back during lookup and retries a stalled preview without retyping",
   await expect(page.getByRole("dialog").getByRole("checkbox")).toHaveCount(0);
   await page.getByRole("button", { name: "Import party" }).click();
   await expect(page.getByRole("heading", { name: "Import complete" })).toBeFocused();
-  await expect(page.getByText(fixture.party.name, { exact: true })).toBeVisible();
+  await expect(activeScreen(page).getByText(fixture.party.name, { exact: true })).toBeVisible();
   expect(keys).toEqual(["trip123", "trip123"]);
   await page.getByRole("button", { name: "View party" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Who are you?" })).toBeVisible();

@@ -1078,12 +1078,11 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   expect(content("balances")).not.toContain("Viewing");
   expect(content("balances")).not.toContain("Me");
 
-  for (const id of ["detail", "stats"]) {
-    expect(content(id)).toContain("Me");
-    expect(content(id)).toContain("Viewing");
-  }
-
-  expect(content("stats")).toContain("BobViewing");
+  expect(content("stats")).toContain("Alice");
+  expect(content("stats")).toContain("Bob");
+  expect(content("stats")).not.toContain("Me");
+  expect(content("stats")).not.toContain("Viewing");
+  expect(content("detail")).toContain("Me");
   expect(content("detail")?.match(/BobViewing/g)).toHaveLength(2);
   await press("Filter");
   expect(content("expenses")).not.toContain("Taxi");
