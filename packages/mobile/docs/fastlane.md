@@ -37,6 +37,10 @@ requirements.
 | `deploy_production`     | Upload to Play Store production                |
 | `promote_to_production` | Release the beta build to all production users |
 
+`promote_to_production` releases the beta binary unchanged. Beta builds from CI
+show test ads, so [build for production](./monetization.md) instead when the
+release needs live ads.
+
 ```bash
 cd packages/mobile/android
 bundle exec fastlane build_debug

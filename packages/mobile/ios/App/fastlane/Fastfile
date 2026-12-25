@@ -345,6 +345,8 @@ platform :ios do
       skip_binary_upload: true,
       skip_screenshots: false,
       force: true,
+      sync_screenshots: true,
+      screenshot_processing_timeout: IOS_SCREENSHOT_PROCESSING_TIMEOUT_SECONDS,
       run_precheck_before_submit: false
     )
   end
