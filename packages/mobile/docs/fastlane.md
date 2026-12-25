@@ -173,7 +173,8 @@ bundle exec fastlane deploy_appstore_full automatic_release:true
 # Update metadata only (no new build)
 bundle exec fastlane upload_metadata
 
-# Update metadata and screenshots (no new build)
+# Update metadata and screenshots (no new build). Prepare the complete screenshot
+# set first (see store-metadata.md): any missing locally are removed from the listing.
 bundle exec fastlane upload_metadata_and_screenshots
 ```
 
