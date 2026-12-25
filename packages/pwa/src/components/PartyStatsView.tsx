@@ -197,6 +197,8 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
 
   return (
     <div className="isolate container flex flex-col gap-5 px-4 pt-3 pb-24">
+      {wrappedEnabled ? <WrappedBanner partyId={party.id} symbol={party.symbol} /> : null}
+
       <section className="flex flex-col items-center gap-1 px-1 pb-3 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-1">
           <h2 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
@@ -328,7 +330,6 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
           </p>
         </section>
       ) : null}
-      {wrappedEnabled ? <WrappedBanner partyId={party.id} symbol={party.symbol} /> : null}
     </div>
   );
 }

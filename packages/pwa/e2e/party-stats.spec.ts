@@ -207,3 +207,25 @@ test("large payments keep the podium and expose one exact ranking entry per pers
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("Wrapped opens from above the spending summary when enabled", async ({ page, harness }) => {
+  await page.route("**/api/flags", (route) =>
+    route.fulfill({ json: { userId: null, flags: { wrapped2026: { value: true } } } }),
+  );
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createExpenseLogFixture(2),
+    memberParticipantId: defaultParticipants.alex.id,
+  });
+
+  await harness.navigate(`/party/${partyId}/stats`);
+  const screen = activeScreen(page);
+  const wrapped = screen.getByRole("link", { name: /Wrapped/ });
+  await expect(wrapped).toHaveAttribute("href", `/party/${partyId}/wrapped/2026`);
+  await expect(wrapped).toBeInViewport();
+  const summary = screen.getByRole("heading", { name: "Total spent" });
+  const bottom = await wrapped.evaluate((element) => element.getBoundingClientRect().bottom);
+  expect(bottom).toBeLessThanOrEqual(
+    await summary.evaluate((element) => element.getBoundingClientRect().top),
+  );
+});
