@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/react";
 import { LazyMotion, domAnimation, m as motion, useReducedMotion } from "motion/react";
 import { Plural, Trans } from "@lingui/react/macro";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import { CurrencyText } from "#src/components/CurrencyText.js";
 import { useFeatureFlag } from "#src/hooks/useFeatureFlag.ts";
 import { useMediaFile } from "#src/hooks/useMediaFile.ts";
@@ -63,6 +64,7 @@ interface StatsParticipantRowProps {
   avatarId?: PartyParticipant["avatarId"] | null;
   currency: ComponentProps<typeof CurrencyText>["currency"];
   participant: PartyStatsParticipantStat;
+  option?: number;
   totalSpent: number;
   rank?: number;
   compactAmount?: string;
@@ -152,6 +154,8 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
   });
 
   const leaderboard = stats.ranking;
+  const duplicateNumbers = getDuplicateParticipantNumbers(Object.values(party.participants));
+  const formattedTotal = formatCurrencyAmount(stats.totalSpent, party.currency, "$0.00");
 
   const showPodium = leaderboard.length > 1;
 
@@ -248,19 +252,21 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
           />
         ) : null}
         <div aria-live="polite" aria-atomic="true" className="w-full space-y-1">
-          <CurrencyText
-            amount={stats.totalSpent}
-            currency={party.currency}
-            variant="inherit"
+          <span
             className={cn(
               "block font-semibold tracking-tight wrap-anywhere",
-              stats.totalSpent >= 10_000_000_000
-                ? "text-2xl"
-                : stats.totalSpent >= 10_000_000
-                  ? "text-3xl"
-                  : "text-[2.5rem] leading-tight",
+              formattedTotal.length > 18
+                ? "text-xl"
+                : formattedTotal.length > 14
+                  ? "text-2xl"
+                  : formattedTotal.length > 11
+                    ? "text-3xl"
+                    : "text-[2.5rem] leading-tight",
             )}
-          />
+          >
+            {/* Allow a line break before the currency instead of inside its code. */}
+            {formattedTotal.replace("\u00a0", " ")}
+          </span>
           <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm text-neutral-600 max-[365px]:flex-col dark:text-neutral-400">
             <span>
               <Plural value={stats.totalExpenseCount} one="# expense" other="# expenses" />
@@ -318,6 +324,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
                 rank={showPodium ? index + 1 : undefined}
                 currency={party.currency}
                 participant={participant}
+                option={duplicateNumbers.get(participant.participantId)}
                 totalSpent={stats.totalSpent}
                 compactAmount={
                   index < 3 ? compactFormatter?.format(participant.totalSpent / 100) : undefined
@@ -456,11 +463,13 @@ function StatsParticipantRow({
   avatarId,
   currency,
   participant,
+  option,
   totalSpent,
   rank,
   compactAmount,
 }: StatsParticipantRowProps) {
   const ratio = totalSpent > 0 ? participant.totalSpent / totalSpent : 0;
+  const label = option ? `${participant.name} · ${t`Option ${option}`}` : participant.name;
   const avatar = <Avatar name={participant.name} className="size-10" />;
 
   const portrait = avatarId ? (
@@ -497,22 +506,19 @@ function StatsParticipantRow({
           {rank === 1 && <WinnerCrown />}
         </div>
         <div className="flex max-w-full flex-1 flex-col items-center">
-          <span className="max-w-full text-sm font-semibold wrap-anywhere">{participant.name}</span>
+          <span className="max-w-full text-sm font-semibold wrap-anywhere">{label}</span>
           {archived}
         </div>
         {compactAmount ? (
           <PopoverTrigger>
             <RowButton
               className="-my-2.5 min-h-11 w-full rounded-xl text-center text-sm font-semibold tracking-tight underline decoration-dotted underline-offset-4"
-              aria-label={`${participant.name} · ${formatCurrencyAmount(participant.totalSpent, currency, "$0.00")}`}
+              aria-label={`${label} · ${formatCurrencyAmount(participant.totalSpent, currency, "$0.00")}`}
             >
               {compactAmount}
             </RowButton>
             <Popover placement="top">
-              <PopoverDialog
-                aria-label={participant.name}
-                className="px-4 py-3 font-semibold tabular-nums"
-              >
+              <PopoverDialog aria-label={label} className="px-4 py-3 font-semibold tabular-nums">
                 <CurrencyText amount={participant.totalSpent} currency={currency} />
               </PopoverDialog>
             </Popover>
@@ -559,7 +565,7 @@ function StatsParticipantRow({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 font-semibold">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className="wrap-anywhere">{participant.name}</span>
+            <span className="wrap-anywhere">{label}</span>
             {archived}
           </div>
           <CurrencyText

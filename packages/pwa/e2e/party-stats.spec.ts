@@ -60,6 +60,71 @@ test("ranks payments, recovers from an empty period and preserves the party scro
   await expect(panel).toHaveJSProperty("scrollTop", 320);
 });
 
+test("namesake labels follow the payer when filtering changes the ranking", async ({
+  harness,
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-03-17T12:00:00Z"));
+  const fixture = createExpenseLogFixture(2);
+  const { alex, blair } = defaultParticipants;
+  const [older, recent] = fixture.expenses;
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: {
+      ...fixture,
+      party: {
+        ...fixture.party,
+        participants: { ...fixture.party.participants, [blair.id]: { ...blair, name: alex.name } },
+      },
+      expenses: [
+        { ...older, paidBy: { [alex.id]: 2500 } },
+        { ...recent, paidAt: "2026-03-10T12:00:00Z", paidBy: { [blair.id]: 1250 } },
+      ],
+    },
+    memberParticipantId: blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}/stats`);
+  const screen = activeScreen(page);
+  const rows = screen.getByRole("listitem");
+  await expect(rows.first()).toContainText(/Alex · Option 1.*25,00/);
+  await expect(rows.last()).toContainText(/Alex · Option 2.*12,50/);
+  await screen.getByRole("button", { name: /Timeframe/ }).tap();
+  await page.getByRole("option", { name: "Current month" }).tap();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(/Alex · Option 2.*12,50/);
+});
+
+test("the Spanish total fits a three-letter currency on one line", async ({ page, harness }) => {
+  const fixture = createExpenseLogFixture(1);
+  const { alex, blair } = defaultParticipants;
+
+  const { partyId } = await harness.seedParty({
+    ...fixture,
+    party: { ...fixture.party, currency: "CHF" },
+    expenses: [{ ...fixture.expenses[0], paidBy: { [alex.id]: 7_150_000, [blair.id]: 2675 } }],
+  });
+
+  await harness.seedPartyList({
+    username: alex.name,
+    locale: "es",
+    parties: { [partyId]: true },
+    participantInParties: { [partyId]: alex.id },
+  });
+  await harness.goto(`/party/${partyId}/stats`);
+  const total = activeScreen(page).getByText("71.526,75 CHF", { exact: true });
+  await expect(total).toBeVisible();
+
+  const lines = await total.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+
+    return range.getClientRects().length;
+  });
+
+  expect(lines).toBe(1);
+});
+
 test("Spanish custom range uses the app locale on an English device", async ({ page, harness }) => {
   await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"));
   const { partyId } = await harness.seedParty(createExpenseLogFixture(1));
@@ -209,6 +274,7 @@ test("large payments keep the podium and expose one exact ranking entry per pers
 });
 
 test("Wrapped opens from above the spending summary when enabled", async ({ page, harness }) => {
+  await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
   await page.route("**/api/flags", (route) =>
     route.fulfill({ json: { userId: null, flags: { wrapped2026: { value: true } } } }),
   );
