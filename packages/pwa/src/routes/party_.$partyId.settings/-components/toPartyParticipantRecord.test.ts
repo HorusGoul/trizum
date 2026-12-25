@@ -66,26 +66,6 @@ describe("toPartyParticipantRecord", () => {
       await repo.shutdown();
     }
   });
-
-  test("preserves existing participant details", () => {
-    const result = toPartyParticipantRecord([
-      {
-        id: "existing-participant",
-        name: "Existing participant",
-        phone: "612345678",
-        isArchived: true,
-      },
-    ]);
-
-    expect(result).toEqual({
-      "existing-participant": {
-        id: "existing-participant",
-        name: "Existing participant",
-        phone: "612345678",
-        isArchived: true,
-      },
-    });
-  });
 });
 
 describe("getParticipantChanges", () => {

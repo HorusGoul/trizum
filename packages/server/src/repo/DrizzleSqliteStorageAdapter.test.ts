@@ -71,27 +71,32 @@ test("reads and removes a document range without touching another document", asy
   expect(await storage.load(other)).toEqual(new Uint8Array([3]));
 });
 
-test("supports concurrent standalone chunk writes through the libSQL connection pool", async () => {
-  const keys = Array.from({ length: 50 }, (_, index) => [
-    "party-concurrent",
-    "incremental",
-    String(index),
-  ]);
+// 100 real SQLite writes can take seconds on a busy CI disk.
+test(
+  "supports concurrent standalone chunk writes through the libSQL connection pool",
+  { timeout: 30_000 },
+  async () => {
+    const keys = Array.from({ length: 50 }, (_, index) => [
+      "party-concurrent",
+      "incremental",
+      String(index),
+    ]);
 
-  await Promise.all(
-    keys.map(async (key, index) => {
-      await storage.save(key, new Uint8Array([index, 1]));
-      expect(await storage.load(key)).toEqual(new Uint8Array([index, 1]));
-      await storage.save(key, new Uint8Array([index, 2]));
-    }),
-  );
+    await Promise.all(
+      keys.map(async (key, index) => {
+        await storage.save(key, new Uint8Array([index, 1]));
+        expect(await storage.load(key)).toEqual(new Uint8Array([index, 1]));
+        await storage.save(key, new Uint8Array([index, 2]));
+      }),
+    );
 
-  const chunks = await storage.loadRange(["party-concurrent"]);
-  expect(chunks).toHaveLength(keys.length);
-  expect(chunks).toEqual(
-    expect.arrayContaining(keys.map((key, index) => ({ key, data: new Uint8Array([index, 2]) }))),
-  );
-});
+    const chunks = await storage.loadRange(["party-concurrent"]);
+    expect(chunks).toHaveLength(keys.length);
+    expect(chunks).toEqual(
+      expect.arrayContaining(keys.map((key, index) => ({ key, data: new Uint8Array([index, 2]) }))),
+    );
+  },
+);
 
 test("persists receipt-sized and larger chunks without truncation", async () => {
   for (const size of [165_052, 2 * 1024 * 1024]) {

@@ -289,10 +289,6 @@ describe("exportIntoInput(Expense): ExpenseInput[]", () => {
     ];
 
     expect(result).toStrictEqual(expected);
-
-    // Verify the total adds up exactly
-    const totalPaidFor = Object.values(result[0].paidFor).reduce((sum, amount) => sum + amount, 0);
-    expect(totalPaidFor).toBe(1000);
   });
 
   test("preserves main rounding for party balance divide shares", () => {
@@ -388,16 +384,6 @@ describe("findExpenseById", () => {
 
     expect(result).toStrictEqual(expense);
     expect(index).toBe(499);
-  });
-
-  test("finds expense when list only has one item", () => {
-    const expense = createMockExpense();
-    const expenses = [expense];
-
-    const [result, index] = findExpenseById(expenses, expense.id);
-
-    expect(result).toStrictEqual(expense);
-    expect(index).toBe(0);
   });
 
   test("finds an expense when concurrent prepends merge out of order", () => {

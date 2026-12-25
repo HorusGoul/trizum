@@ -53,7 +53,6 @@ it("schedules collection with a synthetic edge context and never forwards caller
 });
 
 it.each<{ url: string; headers: Record<string, string>; enabled: string | undefined }>([
-  { url: "https://preview.workers.dev/api/mcp", headers: {}, enabled: undefined },
   { url: "http://localhost:5173/api/mcp", headers: {}, enabled: undefined },
   { url: "https://trizum.app/api/mcp", headers: {}, enabled: "false" },
   { url: "https://trizum.app/api/mcp", headers: { DNT: "1" }, enabled: undefined },

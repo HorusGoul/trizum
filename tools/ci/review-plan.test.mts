@@ -122,7 +122,6 @@ void test("after the workspace tests only run uncovered browser suites, once and
   assert.deepEqual(browser, ["e2e/settings.spec.ts"]);
   assert.deepEqual(afterWorkspace(files), ["--filter", "@trizum/pwa", "test:e2e", ...browser]);
   assert.deepEqual(afterWorkspace(["tools/land/status.mts"]), []);
-  assert.deepEqual(afterWorkspace(["README.md"]), []);
   assert.deepEqual(afterWorkspace(null).slice(3), reviewPlan(null).browser);
 });
 

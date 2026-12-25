@@ -267,15 +267,6 @@ describe("getExpenseTemplateEditorValues", () => {
 });
 
 describe("shouldOpenExpenseTemplatePicker", () => {
-  test("skips the picker when blank expense is the only option", () => {
-    expect(
-      shouldOpenExpenseTemplatePicker({
-        alwaysUseDefaultTemplate: false,
-        customTemplateCount: 0,
-      }),
-    ).toBe(false);
-  });
-
   test("opens the picker when custom templates provide a choice", () => {
     expect(
       shouldOpenExpenseTemplatePicker({

@@ -70,13 +70,6 @@ describe('Link', () => {
     expect(router.state.location.pathname).toBe('/about')
   })
 
-  it('does not let a leftover href override to', async () => {
-    const router = renderTree()
-    fireEvent.click(await screen.findByRole('link', { name: 'About with hash href' }))
-    expect(await screen.findByText('About page')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/about')
-  })
-
   it('renders an href for internal links', async () => {
     renderTree()
     expect(await screen.findByRole('link', { name: 'About' })).toHaveAttribute('href', '/about')

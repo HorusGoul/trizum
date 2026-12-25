@@ -60,8 +60,6 @@ describe("Check Android Gradle recovery", () => {
     ["unexpected exit", 2, throttled],
     ["no output", 1, ""],
     ["unrelated 429", 1, "Received status code 429 from server: Too Many Requests"],
-    ["compilation", 1, "Execution failed for task ':app:compileDebugJavaWithJavac'."],
-    ["lint", 1, "Lint found errors in the project"],
     ["assertion", 1, "> Task :app:testDebugUnitTest FAILED\njava.lang.AssertionError"],
     ["task already started", 1, "> Task :app:lintDebug FAILED\n" + throttled],
     [

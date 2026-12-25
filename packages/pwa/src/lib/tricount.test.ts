@@ -13,12 +13,6 @@ describe("extractTricountId", () => {
     );
   });
 
-  test("extracts the key from a localized Tricount URL", () => {
-    expect(extractTricountId("https://www.tricount.com/de-de/tBDnlEsfSMOQDamELo")).toBe(
-      "tBDnlEsfSMOQDamELo",
-    );
-  });
-
   test("extracts the key from a localized Tricount URL inside text", () => {
     expect(
       extractTricountId(

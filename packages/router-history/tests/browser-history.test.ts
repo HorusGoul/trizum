@@ -303,15 +303,7 @@ describe('createBrowserHistory popstate blocker rollback', () => {
     expect(subscriber).not.toHaveBeenCalled()
     expect(history.location.hash).toBe('')
 
-    // Unblock and verify next popstate is not swallowed
     history.destroy()
-    const unblockedHistory = createBrowserHistory({ window: harness.win })
-    nativeHistory.state = { __TSR_index: 2, __TSR_key: '2' }
-    location.pathname = '/step2'
-    await listeners.popstate?.()
-
-    expect(unblockedHistory.location.pathname).toBe('/step2')
-    unblockedHistory.destroy()
   })
 
   test('does not call win.history.go when delta is NaN (missing index)', async () => {

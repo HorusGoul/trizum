@@ -95,23 +95,24 @@ relative to an already scoped card.
 
 ## Validation
 
-CI runs the full Chromium and WebKit suite across four weighted shards, with
+CI runs the full Chromium and WebKit suite across six weighted shards, with
 up to two workers per shard and at most one running WebKit. To reproduce a
 shard from the workspace root, replace `1` with the shard number in this command.
 
 ```sh
-CI=true PWTEST_SHARD_WEIGHTS=3:6:2:5 vp run --filter @trizum/pwa test:e2e --shard=1/4
+CI=true PWTEST_SHARD_WEIGHTS=75:121:42:25:51:72 vp run --filter @trizum/pwa test:e2e --shard=1/6
 ```
 
 Each CI shard uploads a blob report, including retry traces and failure
 screenshots. CI merges them into the `playwright-report` artifact on successful
 and failed runs. Reports are retained for seven days. The required `E2E` check
-verifies that every selected shard passed and all four reports are present.
+verifies that every selected shard passed and all six reports are present.
 
 The GitHub Actions summary shows Playwright wall time per shard (excluding
 installation and build), the spread between shards, and retries. The ten
 slowest tests include time spent on all attempts. Compare both the slowest
-shard and retry counts when tuning workers or shard weights.
+shard and retry counts when tuning workers or shard weights. The weights count
+consecutive tests, so rebalance them after adding or removing many tests.
 
 `pwa-offline.spec.ts` explicitly allows real service workers in Chromium to
 verify activation, cached offline reload, and deep navigation with a synthetic

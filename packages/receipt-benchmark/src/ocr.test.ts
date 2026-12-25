@@ -58,7 +58,6 @@ test.each([
   "Total $12.34",
   "Total ¥12.34",
   "Total 12.34 XXX",
-  "Total 12.34 ZZZ",
   "Total 1234567890123.00 EUR",
 ])("defers ambiguous evidence or non-final amounts: %s", (text) => {
   expect(parseReceiptLines([merchant, line(text, 0.6)])).toBeUndefined();

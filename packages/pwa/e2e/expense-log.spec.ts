@@ -696,6 +696,18 @@ test.describe("Expense log", () => {
 
     if (!box) throw new Error("Expected the gallery image");
 
+    // Below 1x the image springs straight back, so polling can miss it.
+    // Record every scale the image is given instead.
+    const scales = await image.evaluateHandle((element) => {
+      const target = element.parentElement!;
+      const seen: number[] = [];
+      new MutationObserver(() => {
+        seen.push(new DOMMatrixReadOnly(getComputedStyle(target).transform).a);
+      }).observe(target, { attributes: true, attributeFilter: ["style"] });
+
+      return seen;
+    });
+
     for (const deltaY of [-20, -50, -100, 600]) {
       // Ctrl+wheel is use-gesture's desktop pinch input, including rubber-banding below 1x.
       await image.dispatchEvent("wheel", {
@@ -707,14 +719,11 @@ test.describe("Expense log", () => {
         cancelable: true,
       });
 
-      const scale = expect.poll(() =>
-        image.evaluate(
-          (element) => new DOMMatrixReadOnly(getComputedStyle(element.parentElement!).transform).a,
-        ),
-      );
-
-      if (deltaY < 0) await scale.toBeGreaterThan(1);
-      else await scale.toBeLessThan(1);
+      if (deltaY < 0) {
+        await expect.poll(() => scales.evaluate((seen) => seen.at(-1))).toBeGreaterThan(1);
+      } else {
+        await expect.poll(() => scales.evaluate((seen) => Math.min(...seen))).toBeLessThan(1);
+      }
 
       await expectGalleryBackdrop(overlay, "dimmed");
     }

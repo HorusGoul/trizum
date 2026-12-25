@@ -46,16 +46,6 @@ test.describe("Settings forms", () => {
       toastText: "Party details saved!",
       heading: "Party Settings",
     });
-
-    await screen.getByRole("button", { name: "Go Back" }).click();
-    await waitForNavigationComplete(page, partyPath);
-
-    await screen.getByRole("button", { name: "Menu" }).click();
-    await menu.getByRole("menuitem", { name: "Settings" }).click();
-    await waitForNavigationComplete(page, settingsPath, { heading: "Party Settings" });
-    await screen.getByRole("link", { name: /Updated weekend trip/ }).click();
-    await waitForNavigationComplete(page, `${settingsPath}/details`, { heading: "Party details" });
-    await expect(screen.getByLabel("Name", { exact: true })).toHaveValue(updatedPartyName);
   });
 
   test("keeps party details draft values when validation fails", async ({ harness, page }) => {

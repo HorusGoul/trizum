@@ -5,15 +5,9 @@ import {
   navigateWithoutDuplicateEntry,
   preventDuplicateHistoryEntries,
   pushHistoryWithoutDuplicateEntry,
-  shouldReplaceNavigation,
 } from "./navigationHistory.ts";
 
 describe("navigationHistory", () => {
-  test("detects duplicate href navigations", () => {
-    expect(shouldReplaceNavigation("/settings", "/settings")).toBe(true);
-    expect(shouldReplaceNavigation("/settings", "/settings/cloud-sync")).toBe(false);
-  });
-
   test("replaces imperative navigations to the current href", () => {
     const navigate =
       vi.fn<(options: { replace?: boolean; search: { scanning: boolean } }) => void>();

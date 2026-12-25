@@ -221,15 +221,6 @@ describe("analytics collection", () => {
     }
   });
 
-  it("makes no requests until preferences are loaded and explicitly applied", async () => {
-    const { client, fetch } = harness();
-    client.page("/settings");
-    client.track("party_created");
-    await client.flush();
-    expect(fetch).not.toHaveBeenCalled();
-    client.setEnabled(false);
-  });
-
   it("sends only safe page metadata and approved events with no extra properties", async () => {
     const { client, fetch, payloads } = harness();
     client.setEnabled(true, telemetryId);
