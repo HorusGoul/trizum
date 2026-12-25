@@ -65,12 +65,12 @@ export function SettlementGuide({ onClose }: { onClose: () => void }) {
           <ModalSheetSection className="flex flex-col gap-2 py-2">
             <p className="text-pretty">
               <Trans>
-                Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex
-                stays elsewhere. Why might Alex still pay Sofia?
+                In this example, four friends share expenses on a trip. See how trizum works out who
+                pays whom and how much.
               </Trans>
             </p>
             <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
-              <Trans>Follow the example step by step. Nothing changes in your party.</Trans>
+              <Trans>Nothing changes in your party.</Trans>
             </p>
             <Button size="lg" color="accent" onPress={() => setStep(0)}>
               <Trans>Start example</Trans>

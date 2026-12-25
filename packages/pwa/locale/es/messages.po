@@ -1999,9 +1999,6 @@ msgstr "Piso compartido"
 msgid "Flexible Splits"
 msgstr "Repartos flexibles"
 
-msgid "Follow the example step by step. Nothing changes in your party."
-msgstr "Sigue el ejemplo paso a paso. No cambiará nada en tu Grupo."
-
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Sigue las instrucciones de la tienda e introduce tu código si te lo pide. Revisa la oferta antes de confirmar."
 
@@ -2239,9 +2236,6 @@ msgstr "Imagen descargada y texto copiado"
 msgid "Image must be smaller than 10MB"
 msgstr "La imagen debe ser menor de 10MB"
 
-msgid "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
-msgstr "Imagina que Alex, Maya, Sofia y Leo se van de viaje. Sofia paga el alojamiento, pero Alex se queda en otro sitio. ¿Por qué podría acabar pagando a Sofia?"
-
 msgid "Impact on {name}'s balance:"
 msgstr "Impacto en el balance de {name}:"
 
@@ -2292,6 +2286,9 @@ msgstr "Importando desde Tricount"
 
 msgid "Importing Tricount data..."
 msgstr "Importando datos de Tricount..."
+
+msgid "In this example, four friends share expenses on a trip. See how trizum works out who pays whom and how much."
+msgstr "En este ejemplo, cuatro amigos comparten gastos durante un viaje. Descubre cómo calcula trizum quién paga a quién y cuánto."
 
 msgid "Include all"
 msgstr "Incluir todos"
@@ -2940,6 +2937,9 @@ msgstr "No configurada"
 
 msgid "Not signed in"
 msgstr "No has iniciado sesión"
+
+msgid "Nothing changes in your party."
+msgstr "No cambiará nada en tu Grupo."
 
 msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 msgstr "Todavía no se ha registrado nada en {partyName} este año. Añade gastos y vuelve para revivir lo más destacado."

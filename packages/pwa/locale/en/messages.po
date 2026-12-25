@@ -2026,9 +2026,6 @@ msgstr "Flatmates"
 msgid "Flexible Splits"
 msgstr "Flexible Splits"
 
-msgid "Follow the example step by step. Nothing changes in your party."
-msgstr "Follow the example step by step. Nothing changes in your party."
-
 msgid "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 msgstr "Follow the store's instructions and enter your code if asked. Check the offer before confirming."
 
@@ -2272,9 +2269,6 @@ msgstr "Image downloaded and caption copied"
 msgid "Image must be smaller than 10MB"
 msgstr "Image must be smaller than 10MB"
 
-msgid "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
-msgstr "Imagine Alex, Maya, Sofia and Leo go on a trip. Sofia pays for lodging, but Alex stays elsewhere. Why might Alex still pay Sofia?"
-
 msgid "Impact on {name}'s balance:"
 msgstr "Impact on {name}'s balance:"
 
@@ -2322,6 +2316,9 @@ msgstr "Importing from Tricount"
 
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
+
+msgid "In this example, four friends share expenses on a trip. See how trizum works out who pays whom and how much."
+msgstr "In this example, four friends share expenses on a trip. See how trizum works out who pays whom and how much."
 
 msgid "Include all"
 msgstr "Include all"
@@ -2973,6 +2970,9 @@ msgstr "Not set up"
 
 msgid "Not signed in"
 msgstr "Not signed in"
+
+msgid "Nothing changes in your party."
+msgstr "Nothing changes in your party."
 
 msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 msgstr "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
