@@ -310,6 +310,124 @@ describe("parseTricountData", () => {
     });
   });
 
+  test("imports income as each other person's part paid for the recipient", () => {
+    const url = "https://img.example.test/refund.jpg";
+
+    const data = createTricountResponse({
+      memberships: [
+        createMembership(1, "Alice"),
+        createMembership(2, "Bob"),
+        createMembership(3, "Cora"),
+      ],
+      entries: [
+        createEntry({
+          id: 1,
+          amount: "-100.00",
+          description: "Hotel",
+          paidBy: "Alice",
+          typeTransaction: "NORMAL",
+          allocations: [
+            createRatioAllocation("Alice", "-33.34"),
+            createRatioAllocation("Bob", "-33.33"),
+            createRatioAllocation("Cora", "-33.33"),
+          ],
+        }),
+        createEntry({
+          id: 2,
+          amount: "60.00",
+          description: "Hotel",
+          paidBy: "Alice",
+          typeTransaction: "INCOME",
+          allocations: [
+            createRatioAllocation("Alice", "20.00"),
+            createRatioAllocation("Bob", "20.00"),
+            createAmountAllocation("Cora", "20.00"),
+          ],
+          attachment: [createAttachment([url])],
+        }),
+      ],
+    });
+
+    const { expenses, photos } = migrationDataSchema.parse(parseTricountData(data));
+
+    const repayment = {
+      name: "Hotel (income)",
+      paidAt: "2024-10-01T00:00:00.000Z",
+      shares: { TCM_1: { type: "divide", value: 1 } },
+      photos: [photos[0]!.id],
+      isTransfer: false,
+    };
+
+    expect(expenses.slice(1)).toStrictEqual([
+      { ...repayment, paidBy: { TCM_3: 2000 } },
+      { ...repayment, paidBy: { TCM_2: 2000 } },
+    ]);
+    expect(getBalancesByParticipantName(data)).toStrictEqual({
+      Alice: 2666,
+      Bob: -1333,
+      Cora: -1333,
+    });
+  });
+
+  test("imports income for someone else and skips income that only concerns the recipient", () => {
+    const createIncome = (id: number, allocations: TricountAllocation[]) =>
+      createEntry({
+        id,
+        amount: "10.00",
+        description: "Deposit",
+        paidBy: "Alice",
+        typeTransaction: "INCOME",
+        allocations,
+      });
+
+    const data = createTricountResponse({
+      memberships: [createMembership(1, "Alice"), createMembership(2, "Bob")],
+      entries: [
+        createIncome(1, [
+          createAmountAllocation("Alice", "0.00"),
+          createRatioAllocation("Bob", "10.00"),
+        ]),
+        createIncome(2, [
+          createRatioAllocation("Alice", "10.00"),
+          createAmountAllocation("Bob", "0.00"),
+        ]),
+      ],
+    });
+
+    expect(parseTricountData(data).expenses).toHaveLength(1);
+    expect(getBalancesByParticipantName(data)).toStrictEqual({ Alice: -1000, Bob: 1000 });
+  });
+
+  test("keeps the original currency of each part of a foreign income", () => {
+    const allocation = createRatioAllocation("Bob", "45.00");
+    allocation.amount_local = { currency: "USD", value: "50.00" };
+
+    const entry = createEntry({
+      id: 1,
+      amount: "90.00",
+      description: "Refund",
+      paidBy: "Alice",
+      typeTransaction: "INCOME",
+      allocations: [createRatioAllocation("Alice", "45.00"), allocation],
+    });
+
+    entry.amount_local = { currency: "USD", value: "100.00" };
+    entry.exchange_rate = "0.9";
+
+    const data = createTricountResponse({
+      memberships: [createMembership(1, "Alice"), createMembership(2, "Bob")],
+      entries: [entry],
+    });
+
+    expect(migrationDataSchema.parse(parseTricountData(data)).expenses).toMatchObject([
+      {
+        paidBy: { TCM_2: 4500 },
+        originalAmount: { amount: 5000, currency: "USD" },
+        exchangeRate: 0.9,
+      },
+    ]);
+  });
+
   test("deduplicates attachment URLs and maps photo IDs back to each expense", () => {
     const sharedUrl = "https://img.example.test/shared.jpg";
     const secondUrl = "https://img.example.test/second.jpg";
