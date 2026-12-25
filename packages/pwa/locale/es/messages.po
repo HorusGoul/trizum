@@ -582,6 +582,9 @@ msgstr "Añadir o crear"
 msgid "Add participant"
 msgstr "Añadir participante"
 
+msgid "Add participants"
+msgstr "Añadir participantes"
+
 msgid "Add password sign-in"
 msgstr "Añadir inicio de sesión con contraseña"
 
@@ -1624,6 +1627,9 @@ msgstr "Editar"
 msgid "Edit {methodName}"
 msgstr "Editar {methodName}"
 
+msgid "Edit names or expense templates"
+msgstr "Edita los nombres o las plantillas de gastos"
+
 msgid "Edit profile"
 msgstr "Editar perfil"
 
@@ -2234,6 +2240,9 @@ msgstr "Código de grupo de trizum no válido"
 msgid "Invalid trizum party link"
 msgstr "Enlace de grupo de trizum no válido"
 
+msgid "Invite friends"
+msgstr "Invitar a amigos"
+
 msgid "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 msgstr "Invita a tus amigos con un enlace o un código QR, sin necesidad de cuenta, y mira quién está editando contigo"
 
@@ -2727,6 +2736,9 @@ msgstr "No se encontraron emojis"
 
 msgid "No expense templates yet"
 msgstr "Todavía no hay plantillas de gasto"
+
+msgid "No expenses yet"
+msgstr "Aún no hay gastos"
 
 msgid "No logging times to read yet"
 msgstr "Todavía no hay horas de registro que analizar"
@@ -3781,6 +3793,9 @@ msgstr "Rupia de Seychelles"
 msgid "Share"
 msgstr "Compartir"
 
+msgid "Share a link or QR code"
+msgstr "Comparte el enlace o el código QR"
+
 msgid "Share image"
 msgstr "Compartir imagen"
 
@@ -4001,6 +4016,9 @@ msgstr "Reparte gastos, mantén las cuentas claras."
 
 msgid "Split total does not match"
 msgstr "El total de las partes no coincide"
+
+msgid "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
+msgstr "¿Cena en grupo? Introduce el total, elige quién pagó y marca a quienes cenaron."
 
 msgid "Sri Lankan Rupee"
 msgstr "Rupia de Sri Lanka"
@@ -4914,6 +4932,9 @@ msgstr "Puedes crear y utilizar Grupos de gastos compartidos mediante agentes co
 msgid "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 msgstr "Puedes crear hasta {MAX_EXPENSE_TEMPLATES} plantillas personalizadas."
 
+msgid "You can log expenses on your own. Add someone else to split a bill."
+msgstr "Puedes anotar tus gastos desde ya. Para repartirlos, añade a alguien más."
+
 msgid "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 msgstr "Puedes gestionar o cancelar una suscripción mediante el Centro de atención al cliente de trizum o a través de tu cuenta del App Store de Apple o de Google Play. Eliminar trizum o tu cuenta de trizum no cancela una suscripción de la tienda."
 
@@ -5014,6 +5035,9 @@ msgstr "Ahora estás viendo el grupo como {participantName}"
 
 msgid "You’re still owed {amount}."
 msgstr "Aún te deben {amount}."
+
+msgid "You’re the only participant"
+msgstr "Solo estás tú en el Grupo"
 
 msgid "Your {year} story starts with one expense"
 msgstr "Tu historia de {year} empieza con un gasto"

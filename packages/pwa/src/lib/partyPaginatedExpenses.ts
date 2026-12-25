@@ -8,6 +8,7 @@ const DEFAULT_PAGE_SIZE = 1;
 
 export interface PartyPaginatedExpensesSnapshot {
   expenses: Expense[];
+  isEmpty: boolean;
   hasNext: boolean;
   isLoadingNext: boolean;
 }
@@ -132,6 +133,8 @@ export function createPartyExpensePagination(cache: PartyExpenseCache = defaultP
 
     return {
       expenses,
+      // An older cached page can have no next page while newer chunks are missing.
+      isEmpty: expenses.length === 0 && loadedChunkIds.length === chunkIds.length,
       hasNext: Boolean(nextChunkId),
       isLoadingNext: nextChunkId != null && cache.getStatus(repo, nextChunkId) === STATUS_PENDING,
     };

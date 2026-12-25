@@ -585,6 +585,9 @@ msgstr "Add or create"
 msgid "Add participant"
 msgstr "Add participant"
 
+msgid "Add participants"
+msgstr "Add participants"
+
 msgid "Add password sign-in"
 msgstr "Add password sign-in"
 
@@ -1642,6 +1645,9 @@ msgstr "Edit"
 msgid "Edit {methodName}"
 msgstr "Edit {methodName}"
 
+msgid "Edit names or expense templates"
+msgstr "Edit names or expense templates"
+
 msgid "Edit profile"
 msgstr "Edit profile"
 
@@ -2264,6 +2270,9 @@ msgstr "Invalid trizum party code"
 msgid "Invalid trizum party link"
 msgstr "Invalid trizum party link"
 
+msgid "Invite friends"
+msgstr "Invite friends"
+
 msgid "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 msgstr "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 
@@ -2760,6 +2769,9 @@ msgstr "No emoji found"
 
 msgid "No expense templates yet"
 msgstr "No expense templates yet"
+
+msgid "No expenses yet"
+msgstr "No expenses yet"
 
 msgid "No logging times to read yet"
 msgstr "No logging times to read yet"
@@ -3826,6 +3838,9 @@ msgstr "Seychellois Rupee"
 msgid "Share"
 msgstr "Share"
 
+msgid "Share a link or QR code"
+msgstr "Share a link or QR code"
+
 msgid "Share image"
 msgstr "Share image"
 
@@ -4049,6 +4064,9 @@ msgstr "Split expenses, stay even."
 
 msgid "Split total does not match"
 msgstr "Split total does not match"
+
+msgid "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
+msgstr "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
 
 msgid "Sri Lankan Rupee"
 msgstr "Sri Lankan Rupee"
@@ -4980,6 +4998,9 @@ msgstr "You can create and use shared expense groups through connected agents wi
 msgid "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 msgstr "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 
+msgid "You can log expenses on your own. Add someone else to split a bill."
+msgstr "You can log expenses on your own. Add someone else to split a bill."
+
 msgid "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 msgstr "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 
@@ -5080,6 +5101,9 @@ msgstr "You're now seeing the party as {participantName}"
 
 msgid "You’re still owed {amount}."
 msgstr "You’re still owed {amount}."
+
+msgid "You’re the only participant"
+msgstr "You’re the only participant"
 
 msgid "Your {year} story starts with one expense"
 msgstr "Your {year} story starts with one expense"
