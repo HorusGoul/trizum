@@ -387,7 +387,12 @@ export default defineConfig(({ mode }) => {
       ...(isTest
         ? []
         : [
-            cloudflare({ remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true" }),
+            cloudflare({
+              remoteBindings: process.env.CLOUDFLARE_REMOTE_BINDINGS === "true",
+              // wrangler.jsonc names the production sync server. The API has to look for
+              // documents on the same server as the client it is running with.
+              config: { vars: { AUTOMERGE_WSS_URL: process.env.VITE_APP_WSS_URL } },
+            }),
             sentryCloudflareVitePlugin({
               _experimental: {
                 autoInstrumentation: true,
