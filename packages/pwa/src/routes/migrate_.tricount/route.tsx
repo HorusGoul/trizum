@@ -5,7 +5,7 @@ import { t } from "@lingui/core/macro";
 import { createFileRoute } from "@trizum/router";
 import { use, useEffect, useState } from "react";
 import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
-import { useRepo } from "#src/lib/automerge/useRepo.ts";
+import { usePartyListDocument } from "#src/hooks/usePartyList.ts";
 import {
   AttachmentImportError,
   createPartyFromMigrationData,
@@ -34,7 +34,7 @@ function RouteComponent() {
   const [link, setLink] = useState<string>();
   const [attachments, setAttachments] = useState(true);
   const [participantId, setParticipantId] = useState<string | null>(null);
-  const repo = useRepo();
+  const { repo, partyListHandle } = usePartyListDocument();
   const navigation = use(ModalSheetNavigationContext);
   const busy = state.type === "checking" || state.type === "importing";
 
@@ -68,6 +68,7 @@ function RouteComponent() {
         repo,
         data,
         importAttachments: attachments,
+        partyListHandle,
         onProgress: (progress) => {
           // Other attachment downloads may still finish after a failed request.
           if (!failed) setState({ type: "importing", data, ...progress });

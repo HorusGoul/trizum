@@ -195,3 +195,45 @@ test.describe("compact Spanish import", () => {
     await expect(submit).toBeDisabled();
   });
 });
+
+test("keeps an imported party on home when the user leaves before opening it", async ({
+  harness,
+  page,
+}) => {
+  await page.route("**/api/migrate?*", (route) =>
+    route.fulfill({
+      json: {
+        party: {
+          type: "party",
+          name: "Imported trip",
+          description: "",
+          currency: "EUR",
+          participants: {
+            alice: { id: "alice", name: "Alice" },
+            bob: { id: "bob", name: "Bob" },
+          },
+        },
+        expenses: [
+          {
+            name: "Lunch",
+            paidAt: "2026-01-01T00:00:00.000Z",
+            paidBy: { alice: 1000 },
+            shares: { alice: { type: "divide", value: 1 }, bob: { type: "divide", value: 1 } },
+            photos: [],
+          },
+        ],
+        photos: [],
+      },
+    }),
+  );
+  await harness.goto("/migrate/tricount");
+  await page.getByLabel("Tricount URL or key").fill("https://tricount.com/abc123");
+  await page.getByRole("button", { name: "Preview party" }).click();
+  await page.getByRole("button", { name: "Import party" }).click();
+  await expect(page.getByRole("heading", { name: "Import complete" })).toBeVisible();
+
+  await harness.goto("/");
+  await page.getByRole("link", { name: /Imported trip/ }).click();
+  await expect(page).toHaveURL(/\/party\/[^/]+\/who/);
+  await expect(page.getByText("Alice", { exact: true })).toBeVisible();
+});

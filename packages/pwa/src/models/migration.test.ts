@@ -2,6 +2,8 @@ import { Repo, type DocHandle } from "@automerge/automerge-repo";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import type { PartyExpenseChunk } from "./party";
 import type { Party } from "./party";
+import type { PartyList } from "./partyList";
+import { createMemoryStorage } from "#src/lib/testing/memoryStorage.ts";
 import { i18n } from "@lingui/core";
 import { getPartyHelpers } from "#src/hooks/useParty.ts";
 import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
@@ -51,6 +53,18 @@ function createMigrationData(
     expenses: dataOverrides.expenses ?? [],
     photos: dataOverrides.photos ?? [],
   };
+}
+
+function createPartyList(repo: Repo) {
+  // SAFETY: These tests never read the placeholder ID.
+  return repo.create<PartyList>({
+    id: "" as PartyList["id"],
+    type: "partyList",
+    username: "",
+    phone: "",
+    parties: {},
+    participantInParties: {},
+  });
 }
 
 describe("createPartyFromMigrationData", () => {
@@ -143,6 +157,43 @@ describe("createPartyFromMigrationData", () => {
     const chunk = (await repo.find<PartyExpenseChunk>(party.chunkRefs[0]!.chunkId)).doc();
     expect(chunk.expenses).toHaveLength(1);
     expect(chunk.expenses[0]).toMatchObject({ name: "Lunch", paidBy: { alice: 1000 } });
+  });
+
+  test("stores the finished party in the profile, waiting for the user to pick who they are", async () => {
+    const storage = createMemoryStorage();
+    const repo = new Repo({ storage, network: [] });
+    testRepos.push(repo);
+
+    const partyListHandle = createPartyList(repo);
+
+    const partyId = await createPartyFromMigrationData({
+      repo,
+      data: createMigrationData({ participants: { alice: { id: "alice", name: "Alice" } } }),
+      partyListHandle,
+    });
+
+    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
+    testRepos.push(reopened);
+    const partyList = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
+    expect(partyList.parties).toEqual({ [partyId]: true });
+    expect(partyList.participantInParties).toEqual({});
+    expect((await reopened.find<Party>(partyId)).doc().name).toBe("Andalusian Point");
+  });
+
+  test("leaves the profile alone when the import fails", async () => {
+    const { repo } = createMockRepo();
+    const partyListHandle = createPartyList(repo);
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("offline")));
+
+    await expect(
+      createPartyFromMigrationData({
+        repo,
+        data: createMigrationData({}, { photos: [{ id: "a", url: "https://example.com/a.jpg" }] }),
+        importAttachments: true,
+        partyListHandle,
+      }),
+    ).rejects.toThrow("offline");
+    expect(partyListHandle.doc().parties).toEqual({});
   });
 
   test("rejects an expense write failure instead of leaving the import pending", async () => {

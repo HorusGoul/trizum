@@ -1,6 +1,7 @@
 import { getExpenseConversionFields } from "../lib/currencyConversion";
-import type { DocumentId, Repo } from "@automerge/automerge-repo/slim";
+import type { DocHandle, DocumentId, Repo } from "@automerge/automerge-repo/slim";
 import type { Party } from "./party";
+import type { PartyList } from "./partyList";
 import { getPartyHelpers } from "#src/hooks/useParty.ts";
 import { getMediaFileHelpers } from "#src/hooks/useMediaFileActions.ts";
 import type { MediaFile } from "./media";
@@ -21,6 +22,11 @@ interface CreatePartyFromMigrationDataParams {
   repo: Repo;
   data: MigrationData;
   importAttachments?: boolean;
+  /**
+   * The profile to list the finished party in. It has no participant until the user picks
+   * who they are, but it stays reachable from home if they leave before that.
+   */
+  partyListHandle?: DocHandle<PartyList>;
   onProgress?: ({ name, progress }: { name: string; progress: number }) => void;
 }
 
@@ -28,6 +34,7 @@ export async function createPartyFromMigrationData({
   repo,
   data,
   importAttachments = false,
+  partyListHandle,
   onProgress,
 }: CreatePartyFromMigrationDataParams) {
   for (const expense of data.expenses) {
@@ -127,6 +134,20 @@ export async function createPartyFromMigrationData({
   data.expenses.sort((a, b) => new Date(a.paidAt).getTime() - new Date(b.paidAt).getTime());
 
   await importExpenseAtIndex(0);
+
+  if (partyListHandle) {
+    // The party must be stored before the profile points at it.
+    await repo.flush();
+
+    partyListHandle.change((list) => {
+      list.parties[partyId] = true;
+
+      if (!list.lastUsedAt) list.lastUsedAt = {};
+      list.lastUsedAt[partyId] = Date.now();
+    });
+
+    await repo.flush([partyListHandle.documentId]);
+  }
 
   async function importExpenseAtIndex(index: number): Promise<void> {
     const expense = data.expenses[index];
