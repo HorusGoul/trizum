@@ -166,6 +166,11 @@ function PartyById() {
   const participantName = viewingParticipant.name;
   const myName = participant.name;
 
+  function openShareSheet() {
+    dismissPartyEntryToast();
+    setIsShareSheetOpen(true);
+  }
+
   function onTogglePersonalMode() {
     if (isViewingAsOther) {
       setViewingPersonalMode(!personalMode);
@@ -384,12 +389,7 @@ function PartyById() {
                 </div>
               </MenuItem>
 
-              <MenuItem
-                onAction={() => {
-                  dismissPartyEntryToast();
-                  setIsShareSheetOpen(true);
-                }}
-              >
+              <MenuItem onAction={openShareSheet}>
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
                 <span className="h-3.5 leading-none">
                   <Trans>Share party</Trans>
@@ -445,7 +445,7 @@ function PartyById() {
             {
               id: "expenses",
               label: t`Expenses`,
-              node: <ExpenseLog />,
+              node: <ExpenseLog onInvite={openShareSheet} />,
               icon: "lucide.scroll-text",
             },
             {

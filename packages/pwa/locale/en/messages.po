@@ -579,6 +579,9 @@ msgstr "Add friends now or invite them later"
 msgid "Add Google as a sign-in method"
 msgstr "Add Google as a sign-in method"
 
+msgid "Add names to split expenses"
+msgstr "Add names to split expenses"
+
 msgid "Add or create"
 msgstr "Add or create"
 
@@ -1642,6 +1645,9 @@ msgstr "Edit"
 msgid "Edit {methodName}"
 msgstr "Edit {methodName}"
 
+msgid "Edit names or expense templates"
+msgstr "Edit names or expense templates"
+
 msgid "Edit profile"
 msgstr "Edit profile"
 
@@ -2264,6 +2270,9 @@ msgstr "Invalid trizum party code"
 msgid "Invalid trizum party link"
 msgstr "Invalid trizum party link"
 
+msgid "Invite friends"
+msgstr "Invite friends"
+
 msgid "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 msgstr "Invite friends with a link or QR code, no account needed, and see who is editing along with you"
 
@@ -2760,6 +2769,9 @@ msgstr "No emoji found"
 
 msgid "No expense templates yet"
 msgstr "No expense templates yet"
+
+msgid "No expenses yet"
+msgstr "No expenses yet"
 
 msgid "No logging times to read yet"
 msgstr "No logging times to read yet"
@@ -3826,6 +3838,9 @@ msgstr "Seychellois Rupee"
 msgid "Share"
 msgstr "Share"
 
+msgid "Share a link or QR code"
+msgstr "Share a link or QR code"
+
 msgid "Share image"
 msgstr "Share image"
 
@@ -4049,6 +4064,9 @@ msgstr "Split expenses, stay even."
 
 msgid "Split total does not match"
 msgstr "Split total does not match"
+
+msgid "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
+msgstr "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
 
 msgid "Sri Lankan Rupee"
 msgstr "Sri Lankan Rupee"

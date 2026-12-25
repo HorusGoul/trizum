@@ -1,9 +1,10 @@
-import { activeMenu, activeScreen, activeToast } from "./harness/activeScreen";
+import { activeDialog, activeMenu, activeScreen, activeToast } from "./harness/activeScreen";
 import { enterCalculatorValue } from "./harness/calculator";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
 import { ExpenseEditorPage } from "./pages/expense-editor.page";
 import { PartyPage } from "./pages/party.page";
 import {
+  createCreatorOnlyPartyFixture,
   createImbalancedPartyFixture,
   createExpenseLogFixture,
   createExpenseLogTitle,
@@ -76,6 +77,52 @@ async function addExpenseForOtherParticipants(party: PartyPage, editor: ExpenseE
 }
 
 test.describe("Expense log", () => {
+  test("empty party shortcuts return to the log on Back and cancel", async ({ harness, page }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(0),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.goto(`/party/${partyId}?tab=expenses`);
+    const screen = activeScreen(page);
+    const invite = screen.getByRole("button", { name: /Invite friends/ });
+    const party = new PartyPage(page);
+    await expect(party.addExpenseFab).toHaveCount(1);
+    await expect(party.addExpenseFab).toHaveText("Add an expense");
+    await invite.press("Enter");
+    const dialog = activeDialog(page, "Share party");
+    await expect(dialog.getByRole("button", { name: "Copy party link" })).toBeVisible();
+    await page.goBack();
+    await expect(dialog).toBeHidden();
+    await expect(invite).toBeVisible();
+    await screen.getByRole("link", { name: /Party settings Edit names/ }).click();
+    await expect(screen.getByRole("heading", { name: "Party Settings" })).toBeVisible();
+    await page.goBack();
+    await expect(invite).toBeVisible();
+    await party.openAddExpense();
+    const editor = new ExpenseEditorPage(page);
+    await editor.expectLoaded();
+    await editor.goBack();
+    await expect(invite).toBeVisible();
+  });
+
+  test("a first expense hidden by Personal mode still clears the shortcuts", async ({
+    harness,
+    page,
+  }) => {
+    const fixture = createExpenseLogFixture(0);
+    const { blair } = defaultParticipants;
+    Object.assign(fixture.party.participants[blair.id], { personalMode: true });
+    const { partyId } = await harness.seedJoinedParty({ fixture, memberParticipantId: blair.id });
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    const party = new PartyPage(page);
+    await addExpenseForOtherParticipants(party, new ExpenseEditorPage(page));
+    await expect(page.getByRole("button", { name: "Open expense" })).toBeVisible();
+    await expect(party.expenseRow("Alex for Casey")).toHaveCount(0);
+    await expect(activeScreen(page).getByText("No expenses yet")).toHaveCount(0);
+    await expect(party.addExpenseFab).toHaveText("");
+  });
+
   test("keyboard Save closes the calculator and submits Add and Edit once", async ({
     harness,
     page,
@@ -107,6 +154,8 @@ test.describe("Expense log", () => {
     await saveFromCalculator("24");
     await party.expectLoaded(partyId, "Weekend trip");
     await party.expectExpenseInLog("Museum", "24,00");
+    await expect(party.addExpenseFab).toHaveText("");
+    await expect(activeScreen(page).getByText("Invite friends")).toHaveCount(0);
     await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
     await party.openExpenseInLog("Museum");
     await detail.openEdit();
@@ -1079,6 +1128,45 @@ test.describe("Expense flow on a phone", () => {
     await detail.backButton.tap();
     await party.expectLoaded(partyId, "Weekend trip");
     await expect(row).toBeInViewport({ ratio: 1 });
+  });
+
+  test("solo party keeps shortcuts reachable in Spanish with safe areas", async ({
+    page,
+    harness,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const fixture = createCreatorOnlyPartyFixture();
+    const { alex } = defaultParticipants;
+    fixture.party.name = "Fin de semana en la playa con todo el equipo";
+    const { partyId } = await harness.seedParty(fixture);
+    await harness.seedPartyList({
+      username: "Alex",
+      locale: "es",
+      parties: { [partyId]: true },
+      participantInParties: { [partyId]: alex.id },
+    });
+    await harness.goto(`/party/${partyId}?tab=expenses`);
+    await page.evaluate(() => {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    const screen = activeScreen(page);
+    const add = screen.getByRole("button", { name: "Añadir un gasto" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await expect
+      .poll(() => screen.evaluate((node) => node.scrollWidth <= node.clientWidth))
+      .toBe(true);
+    const settings = screen.getByRole("link", { name: /Ajustes del Grupo Añade/ });
+    await settings.tap();
+    await expect(screen.getByRole("heading", { name: "Configuración del Grupo" })).toBeVisible();
+    await page.goBack();
+    await screen.getByRole("button", { name: /Invitar a amigos/ }).tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await add.tap();
+    await expect(screen.getByLabel("Título", { exact: true })).toBeVisible();
   });
 
   test("keeps Spanish actions inside the safe area at 320px", async ({ page, harness }) => {

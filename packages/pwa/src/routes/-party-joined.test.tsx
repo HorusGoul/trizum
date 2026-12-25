@@ -1011,7 +1011,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
       <>
         <PerspectiveProbe />
         <section id="expenses">
-          <ExpenseLog />
+          <ExpenseLog onInvite={() => {}} />
         </section>
         <section id="balances">
           <Balances panelRef={ref} sortedBy="name" onRefresh={() => Promise.resolve()} />
@@ -1147,9 +1147,7 @@ it("keeps the membership until leaving the party is confirmed", async () => {
   expect(getHeads(party.doc())).toEqual(before[1]);
 });
 
-it("shows the real participant’s balance before leaving the party while viewing as someone else", async () => {
-  const PartyScreen = PartyRoute.options.component!;
-  const { party } = await setup(true, undefined, () => <PartyScreen />);
+async function receiveDinner(party: Awaited<ReturnType<typeof setup>>["party"]) {
   const partyId = party.documentId;
   const createdAt = new Date();
 
@@ -1186,6 +1184,44 @@ it("shows the real participant’s balance before leaving the party while viewin
       doc.chunkRefs.push({ chunkId: chunk.documentId, balancesId: balances.documentId, createdAt });
     });
   });
+
+  return { chunk, balances, dinner };
+}
+
+it("keeps sharing available when the first expense arrives and restores shortcuts after deletion", async () => {
+  const PartyScreen = PartyRoute.options.component!;
+
+  const { party } = await setup(
+    true,
+    undefined,
+    () => <PartyScreen />,
+    (id) => `/party/${id}?tab=expenses`,
+  );
+
+  const invite = () =>
+    [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Invite friends"),
+    );
+
+  await vi.waitFor(() => expect(invite()).toBeDefined());
+  await act(async () => invite()!.click());
+  const copy = () => findButton("Copy party link");
+  await vi.waitFor(() => expect(copy()).toBeDefined());
+  const { chunk } = await receiveDinner(party);
+  await vi.waitFor(() => expect(invite()).toBeUndefined());
+  expect(copy()?.disabled).toBe(false);
+  await act(async () => {
+    chunk.change((doc) => {
+      doc.expenses.splice(0, 1);
+    });
+  });
+  await vi.waitFor(() => expect(invite()).toBeDefined());
+});
+
+it("shows the real participant’s balance before leaving the party while viewing as someone else", async () => {
+  const PartyScreen = PartyRoute.options.component!;
+  const { party } = await setup(true, undefined, () => <PartyScreen />);
+  const { balances, dinner } = await receiveDinner(party);
   await select("Bob");
   await press("View as Bob (read-only)");
   const dialog = await openLeaveDialog();

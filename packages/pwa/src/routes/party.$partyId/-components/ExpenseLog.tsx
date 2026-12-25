@@ -3,6 +3,9 @@ import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
+import { Button } from "@trizum/ui/Button";
+import { ProfileGroup, ProfileRow } from "#src/components/profile/ProfileLayout.tsx";
+import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { RowButton } from "@trizum/ui/RowButton";
 import { useEffect, useRef, useState } from "react";
 import { animate, m, useMotionValue, useTransform } from "motion/react";
@@ -99,9 +102,12 @@ function useAddButtonMotion() {
   };
 }
 
-export function ExpenseLog() {
+export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
   const { party, dev, setParticipantDetails } = useCurrentParty();
-  const { expenses, hasNext, isLoadingNext, loadNext } = usePartyPaginatedExpenses(party.id);
+
+  const { expenses, isEmpty, hasNext, isLoadingNext, loadNext } = usePartyPaginatedExpenses(
+    party.id,
+  );
 
   const {
     currentParticipant: participant,
@@ -132,6 +138,8 @@ export function ExpenseLog() {
   }
 
   function onAddExpensePress() {
+    if (isEmpty) dismissPartyEntryToast();
+
     if (
       shouldOpenExpenseTemplatePicker({
         alwaysUseDefaultTemplate: participant.alwaysUseDefaultExpenseTemplate ?? false,
@@ -172,28 +180,71 @@ export function ExpenseLog() {
     <>
       <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
         <m.div
-          style={style}
+          style={isEmpty ? undefined : style}
           className="expense-add-action right-safe-or-4 absolute bottom-[calc(var(--navigation-bottom)+0.875rem)] z-10 origin-[50%_125%] has-[:focus-visible]:pointer-events-auto! has-[:focus-visible]:transform-none! has-[:focus-visible]:opacity-100!"
         >
-          <IconButton
+          <Button
             aria-label={t`Add an expense`}
-            icon="lucide.plus"
             color="accent"
-            className="shadow-raised size-14"
-            iconClassName="size-7"
+            className={cn(
+              "shadow-raised h-14",
+              isEmpty
+                ? "gap-2 bg-accent-600 pr-3.5 pl-5 font-semibold data-[hovered]:bg-accent-700"
+                : "w-14",
+            )}
             onPress={onAddExpensePress}
-          />
+          >
+            {isEmpty && <Trans>Add an expense</Trans>}
+            <Icon icon="lucide.plus" className="size-7" />
+          </Button>
         </m.div>
-        <VirtualizedExpenseList
-          expenses={expenses}
-          personalParticipantId={personalMode ? viewingParticipant.id : undefined}
-          partyId={party.id}
-          hasNext={hasNext}
-          isLoadingNext={isLoadingNext}
-          loadNext={loadNext}
-          onScroll={onListScroll}
-          onScrollEnd={onScrollEnd}
-        />
+        {isEmpty ? (
+          <div className="navigation-scroll no-scrollbar min-h-0 flex-1 scroll-pb-[calc(var(--navigation-bottom)+5rem)] overflow-y-auto overscroll-y-contain pt-(--navigation-top) pb-[calc(var(--navigation-bottom)+5.5rem)]">
+            <div className="mx-auto max-w-md">
+              <div className="px-1 pt-6 pb-5">
+                <h2 className="text-2xl font-bold tracking-tight">
+                  <Trans>No expenses yet</Trans>
+                </h2>
+                <p className="mt-2 text-pretty text-neutral-600 dark:text-neutral-400">
+                  <Trans>
+                    Splitting dinner? Enter the total, choose who paid and select everyone who ate.
+                  </Trans>
+                </p>
+              </div>
+              <ProfileGroup>
+                <ProfileRow
+                  icon="lucide.share"
+                  title={t`Invite friends`}
+                  description={t`Share a link or QR code`}
+                  onPress={onInvite}
+                />
+                <ProfileRow
+                  icon="lucide.settings"
+                  title={t`Party settings`}
+                  description={
+                    Object.values(party.participants).some(
+                      (person) => !person.isArchived && person.id !== participant.id,
+                    )
+                      ? t`Edit names or expense templates`
+                      : t`Add names to split expenses`
+                  }
+                  href={{ to: "/party/$partyId/settings", params: { partyId: party.id } }}
+                />
+              </ProfileGroup>
+            </div>
+          </div>
+        ) : (
+          <VirtualizedExpenseList
+            expenses={expenses}
+            personalParticipantId={personalMode ? viewingParticipant.id : undefined}
+            partyId={party.id}
+            hasNext={hasNext}
+            isLoadingNext={isLoadingNext}
+            loadNext={loadNext}
+            onScroll={onListScroll}
+            onScrollEnd={onScrollEnd}
+          />
+        )}
       </div>
 
       <ModalSheet isOpen={isAddExpenseSheetOpen} onOpenChange={setIsAddExpenseSheetOpen}>
