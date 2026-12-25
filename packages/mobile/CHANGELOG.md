@@ -1,5 +1,13 @@
 # @trizum/mobile
 
+## 1.18.1
+
+### Patch Changes
+
+- Updated dependencies [[`13e2a4b`](https://github.com/HorusGoul/trizum/commit/13e2a4b5bda5dc5f29e726dfba4aaec3031ce56d), [`bd28653`](https://github.com/HorusGoul/trizum/commit/bd28653b8b8961e871874853a8b235ab754b921e), [`5222f47`](https://github.com/HorusGoul/trizum/commit/5222f4797d4a85e2c0b17ab082337f788547c712), [`3684a65`](https://github.com/HorusGoul/trizum/commit/3684a65e5cf37563cadfbdec49d9897841529804), [`abd4bcb`](https://github.com/HorusGoul/trizum/commit/abd4bcb232b29a54c8aa5233ad4aae6df04494bf), [`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9), [`2350ea3`](https://github.com/HorusGoul/trizum/commit/2350ea3b7f4b0ef384320f1d943a837deea6253d), [`da5fbc2`](https://github.com/HorusGoul/trizum/commit/da5fbc265634aacd98cfabb26b418481fd40de24)]:
+  - @trizum/pwa@1.18.1
+  - @trizum/logging@1.1.4
+
 ## 1.18.0
 
 ### Minor Changes

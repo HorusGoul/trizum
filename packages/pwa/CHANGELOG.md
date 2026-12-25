@@ -1,5 +1,28 @@
 # @trizum/pwa
 
+## 1.18.1
+
+### Patch Changes
+
+- [#817](https://github.com/HorusGoul/trizum/pull/817) [`13e2a4b`](https://github.com/HorusGoul/trizum/commit/13e2a4b5bda5dc5f29e726dfba4aaec3031ce56d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix the expense editor crashing when a participant's share count is cleared, and stop charging leftover cents to participants with zero shares
+
+- [#819](https://github.com/HorusGoul/trizum/pull/819) [`bd28653`](https://github.com/HorusGoul/trizum/commit/bd28653b8b8961e871874853a8b235ab754b921e) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix Tricount imports recording income, such as refunds, as expenses and reversing who owes whom
+
+- [#826](https://github.com/HorusGoul/trizum/pull/826) [`5222f47`](https://github.com/HorusGoul/trizum/commit/5222f4797d4a85e2c0b17ab082337f788547c712) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show parties and expenses that finish syncing after the app gave up loading them, without needing a restart
+
+- [#830](https://github.com/HorusGoul/trizum/pull/830) [`3684a65`](https://github.com/HorusGoul/trizum/commit/3684a65e5cf37563cadfbdec49d9897841529804) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Make the app about 25% smaller to unpack and quicker to download by minifying every part of it
+
+- [#825](https://github.com/HorusGoul/trizum/pull/825) [`abd4bcb`](https://github.com/HorusGoul/trizum/commit/abd4bcb232b29a54c8aa5233ad4aae6df04494bf) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix saving an expense after removing several photos, and show recovery options instead of an error when an expense is deleted while someone is editing it
+
+- [#821](https://github.com/HorusGoul/trizum/pull/821) [`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Redact document IDs in percent-encoded URLs, and keep the name and message of browser errors such as `QuotaExceededError` in logs and error reports
+
+- [#824](https://github.com/HorusGoul/trizum/pull/824) [`2350ea3`](https://github.com/HorusGoul/trizum/commit/2350ea3b7f4b0ef384320f1d943a837deea6253d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Only follow links within the app after someone picks who they are in a party
+
+- [#822](https://github.com/HorusGoul/trizum/pull/822) [`da5fbc2`](https://github.com/HorusGoul/trizum/commit/da5fbc265634aacd98cfabb26b418481fd40de24) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix WebP photos being stored as oversized PNGs on Safari, and compress images that grow past the size limit while being processed
+- Updated dependencies [[`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9)]:
+  - @trizum/logging@1.1.4
+  - @trizum/react-suspense-cache@0.1.5
+
 ## 1.18.0
 
 ### Minor Changes

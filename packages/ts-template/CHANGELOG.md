@@ -1,5 +1,12 @@
 # @trizum/ts-template
 
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9)]:
+  - @trizum/logging@1.1.4
+
 ## 1.0.4
 
 ### Patch Changes
