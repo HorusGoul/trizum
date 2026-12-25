@@ -162,7 +162,7 @@ const repo = (files: Record<string, string>) => {
 };
 
 void test("a run keeps installed packages, but no local or other arm's files", () => {
-  const { directory, write } = repo({
+  const { directory, git, write } = repo({
     ".gitignore": ".env\n.claude/*\nnode_modules\n",
     "a.ts": "",
   });
@@ -170,10 +170,14 @@ void test("a run keeps installed packages, but no local or other arm's files", (
   write(".env", "SECRET=1");
   write(".claude/settings.json", "{}");
   write("packages/pwa/node_modules/x/index.js", "");
+  // Source files that only the other arm tracks.
+  write("packages/mobile/android/app/src/main/java/Example.kt", "");
+  write("packages/mobile/ios/App/App/Example.swift", "");
   cleanCheckout(directory);
   assert.ok(!existsSync(join(directory, ".env")));
   assert.ok(!existsSync(join(directory, ".claude/settings.json")));
   assert.ok(existsSync(join(directory, "packages/pwa/node_modules/x/index.js")));
+  assert.equal(git("status", "--porcelain", "--untracked-files=all", "--", "packages/mobile"), "");
 });
 
 void test("a baseline that moved on from this branch still becomes an origin", () => {

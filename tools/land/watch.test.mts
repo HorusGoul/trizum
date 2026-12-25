@@ -298,6 +298,22 @@ void test("a push during green checks prevents a stale success", async () => {
   assert.equal(result.code, 4);
 });
 
+void test("a push during the rules lookup prevents a stale success", async () => {
+  const checks = [green, visualFailure];
+  const before = github({ checks });
+  const after = github({ checks, pr: { ...pr, headRefOid: "123abcd" } });
+  let pushed = false;
+
+  const result = await watch((args) => {
+    if (args.at(-1)?.includes("rules/branches/main")) pushed = true;
+
+    return (pushed ? after : before)(args);
+  }, noWait);
+
+  assert.ok(pushed);
+  assert.equal(result.code, 4);
+});
+
 void test("closing the PR or losing review pages cannot yield a clean snapshot", async () => {
   await assert.rejects(
     watch(github({ updated: { state: "CLOSED" } }), noWait),
