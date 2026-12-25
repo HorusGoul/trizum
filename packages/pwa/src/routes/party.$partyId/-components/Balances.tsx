@@ -128,6 +128,7 @@ export function Balances({
               </h2>
               <IconButton
                 icon="lucide.info"
+                className="size-12"
                 aria-label={t`Why this amount?`}
                 onPress={() => setTopic("amount")}
               />
