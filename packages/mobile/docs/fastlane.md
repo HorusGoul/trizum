@@ -27,14 +27,15 @@ binary uploads. See the [Android disclosure guide](../android/fastlane/play-disc
 for the Data safety CSV lane, the 1.13.0 audit, submission status, and deletion
 requirements.
 
-| Lane                | Description                         |
-| ------------------- | ----------------------------------- |
-| `build_debug`       | Build debug APK                     |
-| `build_release`     | Build release APK (signed)          |
-| `build_aab`         | Build release AAB for Play Store    |
-| `deploy_internal`   | Upload to Play Store internal track |
-| `deploy_beta`       | Upload to Play Store beta track     |
-| `deploy_production` | Upload to Play Store production     |
+| Lane                    | Description                                    |
+| ----------------------- | ---------------------------------------------- |
+| `build_debug`           | Build debug APK                                |
+| `build_release`         | Build release APK (signed)                     |
+| `build_aab`             | Build release AAB for Play Store               |
+| `deploy_internal`       | Upload to Play Store internal track            |
+| `deploy_beta`           | Upload to Play Store beta track                |
+| `deploy_production`     | Upload to Play Store production                |
+| `promote_to_production` | Release the beta build to all production users |
 
 ```bash
 cd packages/mobile/android
@@ -78,13 +79,13 @@ are documented in the [creative generation guide](../../screenshots/docs/creativ
 
 **Metadata Lanes:**
 
-| Lane                     | Description                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `download_metadata`      | Download existing metadata from App Store Connect                             |
-| `upload_metadata`        | Upload metadata only (no build)                                               |
-| `upload_screenshots`     | Upload screenshots only                                                       |
-| `stage_creative_assets`  | Upload selected header/search images or videos without attaching them         |
-| `upload_creative_assets` | Upload selected header/search images or videos and attach them to the release |
+| Lane                              | Description                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| `upload_metadata_and_screenshots` | Upload metadata and screenshots (no build)                                    |
+| `upload_metadata`                 | Upload metadata only (no build)                                               |
+| `upload_screenshots`              | Upload screenshots only                                                       |
+| `stage_creative_assets`           | Upload selected header/search images or videos without attaching them         |
+| `upload_creative_assets`          | Upload selected header/search images or videos and attach them to the release |
 
 Screenshot synchronization polls Apple every 30 seconds. After five minutes of
 processing, incomplete screenshots enter Fastlane's delete-and-reupload retry
@@ -168,8 +169,8 @@ bundle exec fastlane deploy_appstore_full automatic_release:true
 # Update metadata only (no new build)
 bundle exec fastlane upload_metadata
 
-# Download existing metadata from App Store Connect
-bundle exec fastlane download_metadata
+# Update metadata and screenshots (no new build)
+bundle exec fastlane upload_metadata_and_screenshots
 ```
 
 Dry-run the iOS Ruby pipeline without signing, building, or uploading:

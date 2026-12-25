@@ -337,8 +337,8 @@ platform :ios do
     )
   end
 
-  desc "Download existing metadata from App Store Connect"
-  lane :download_metadata do
+  desc "Upload metadata and screenshots (no build)"
+  lane :upload_metadata_and_screenshots do
     load_api_key
     deliver(
       app_identifier: IOS_APP_IDENTIFIER,

@@ -12,7 +12,7 @@
   "violenceCartoonOrFantasy": "NONE",
   "violenceRealistic": "NONE",
   "violenceRealisticProlongedGraphicOrSadistic": "NONE",
-  "advertising": false,
+  "advertising": true,
   "ageAssurance": false,
   "gambling": false,
   "healthOrWellnessTopics": false,
