@@ -2,6 +2,9 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../../../node_modules/.pnpm/@capacitor+android@8.5.3_@capacitor+core@8.5.3/node_modules/@capacitor/android/capacitor')
 
+include ':ajuarezso-capacitor-high-refresh-rate'
+project(':ajuarezso-capacitor-high-refresh-rate').projectDir = new File('../../../node_modules/.pnpm/@ajuarezso+capacitor-high-refresh-rate@0.7.1_patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba9_fffd7dbc867720aa2621b4e1158373bf/node_modules/@ajuarezso/capacitor-high-refresh-rate/android')
+
 include ':capacitor-community-admob'
 project(':capacitor-community-admob').projectDir = new File('../../../node_modules/.pnpm/@capacitor-community+admob@8.2.1_patch_hash=15953e1082871e5c959242e397a132e2d2a806c5145380e2a872b5fb98f4d93d/node_modules/@capacitor-community/admob/android')
 
