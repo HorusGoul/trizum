@@ -58,6 +58,7 @@ import { configurePwaLogging, getLogger } from "./lib/log.ts";
 import { appWorker, initializeAppWorker } from "./lib/appWorker/client.ts";
 import { getAutomergeWssUrl, getIsAutomergeOfflineOnly } from "./lib/automergeSyncConfig.ts";
 import { resolveNativeDeepLink } from "./lib/nativeDeepLinks.ts";
+import { connectNativeRefreshRate } from "./lib/nativeRefreshRate.ts";
 import {
   preventDuplicateHistoryEntries,
   pushHistoryWithoutDuplicateEntry,
@@ -457,6 +458,8 @@ function InnerWrap({ children }: { children: React.ReactNode }) {
   // Initialize the party list to set the locale and other
   // settings on bootstrap.
   const { partyListHandle } = usePartyList();
+
+  useEffect(() => connectNativeRefreshRate(), []);
 
   useEffect(() => {
     return bindAnalytics(partyListHandle, () => getActiveRouter().state.location.pathname);
