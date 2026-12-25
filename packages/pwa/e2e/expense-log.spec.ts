@@ -106,6 +106,35 @@ test.describe("Expense log", () => {
     await expect(invite).toBeVisible();
   });
 
+  test("a solo participant can keep logging expenses without adding anyone", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createCreatorOnlyPartyFixture(),
+      memberParticipantId: defaultParticipants.alex.id,
+    });
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    const party = new PartyPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const solo = activeScreen(page).getByRole("heading", { name: "You’re the only participant" });
+    await expect(solo).toBeVisible();
+
+    for (const title of ["Breakfast", "Train ticket"]) {
+      await party.openAddExpense();
+      await editor.expectLoaded();
+      await expect(editor.participantCheckbox("Alex")).toBeChecked();
+      await editor.fillTitle(title);
+      await editor.fillAmount(12);
+      await editor.save();
+      await party.expectExpenseInLog(title, "12,00");
+      await expect(solo).toHaveCount(0);
+    }
+
+    await expect(party.expenseLogList.getByRole("link")).toHaveCount(2);
+  });
+
   test("a first expense hidden by Personal mode still clears the shortcuts", async ({
     harness,
     page,
@@ -1158,7 +1187,16 @@ test.describe("Expense flow on a phone", () => {
     await expect
       .poll(() => screen.evaluate((node) => node.scrollWidth <= node.clientWidth))
       .toBe(true);
-    const settings = screen.getByRole("link", { name: /Ajustes del Grupo Añade/ });
+    const solo = screen.getByRole("heading", { name: "Solo estás tú en el Grupo" });
+    const participants = screen.getByRole("link", { name: "Añadir participantes" });
+    await expect(solo).toBeVisible();
+    await participants.tap();
+    await screen.getByRole("textbox", { name: "Añadir a alguien" }).fill("Sam");
+    await screen.getByRole("button", { name: "Guardar", exact: true }).tap();
+    await expect(screen.getByRole("heading", { name: "Aún no hay gastos" })).toBeVisible();
+    await expect(solo).toHaveCount(0);
+    await expect(participants).toHaveCount(0);
+    const settings = screen.getByRole("link", { name: /Ajustes del Grupo Edita/ });
     await settings.tap();
     await expect(screen.getByRole("heading", { name: "Configuración del Grupo" })).toBeVisible();
     await page.goBack();

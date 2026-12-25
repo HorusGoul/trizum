@@ -12,6 +12,7 @@ import { animate, m, useMotionValue, useTransform } from "motion/react";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
+import { isOnlyActiveParticipant } from "#src/models/party.ts";
 import { useCurrentParty } from "#src/hooks/useParty.js";
 import {
   BLANK_EXPENSE_TEMPLATE_SYMBOL,
@@ -115,6 +116,8 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
     personalMode,
   } = useViewingParticipant();
 
+  const isSolo = isEmpty && isOnlyActiveParticipant(party, participant.id);
+
   const { style, onListScroll, onScrollEnd } = useAddButtonMotion();
   const navigate = useNavigate();
   const [isAddExpenseSheetOpen, setIsAddExpenseSheetOpen] = useState(false);
@@ -203,15 +206,36 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
             <div className="mx-auto max-w-md">
               <div className="px-1 pt-6 pb-5">
                 <h2 className="text-2xl font-bold tracking-tight">
-                  <Trans>No expenses yet</Trans>
+                  {isSolo ? (
+                    <Trans>You’re the only participant</Trans>
+                  ) : (
+                    <Trans>No expenses yet</Trans>
+                  )}
                 </h2>
                 <p className="mt-2 text-pretty text-neutral-600 dark:text-neutral-400">
-                  <Trans>
-                    Splitting dinner? Enter the total, choose who paid and select everyone who ate.
-                  </Trans>
+                  {isSolo ? (
+                    <Trans>
+                      You can log expenses on your own. Add someone else to split a bill.
+                    </Trans>
+                  ) : (
+                    <Trans>
+                      Splitting dinner? Enter the total, choose who paid and select everyone who
+                      ate.
+                    </Trans>
+                  )}
                 </p>
               </div>
               <ProfileGroup>
+                {isSolo && (
+                  <ProfileRow
+                    icon="lucide.users"
+                    title={t`Add participants`}
+                    href={{
+                      to: "/party/$partyId/settings/participants",
+                      params: { partyId: party.id },
+                    }}
+                  />
+                )}
                 <ProfileRow
                   icon="lucide.share"
                   title={t`Invite friends`}
@@ -221,13 +245,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
                 <ProfileRow
                   icon="lucide.settings"
                   title={t`Party settings`}
-                  description={
-                    Object.values(party.participants).some(
-                      (person) => !person.isArchived && person.id !== participant.id,
-                    )
-                      ? t`Edit names or expense templates`
-                      : t`Add names to split expenses`
-                  }
+                  description={t`Edit names or expense templates`}
                   href={{ to: "/party/$partyId/settings", params: { partyId: party.id } }}
                 />
               </ProfileGroup>

@@ -576,14 +576,14 @@ msgstr "Añade a tus amigos ahora o invítalos más tarde"
 msgid "Add Google as a sign-in method"
 msgstr "Añadir Google como método de inicio de sesión"
 
-msgid "Add names to split expenses"
-msgstr "Añade nombres para repartir gastos"
-
 msgid "Add or create"
 msgstr "Añadir o crear"
 
 msgid "Add participant"
 msgstr "Añadir participante"
+
+msgid "Add participants"
+msgstr "Añadir participantes"
 
 msgid "Add password sign-in"
 msgstr "Añadir inicio de sesión con contraseña"
@@ -4932,6 +4932,9 @@ msgstr "Puedes crear y utilizar Grupos de gastos compartidos mediante agentes co
 msgid "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 msgstr "Puedes crear hasta {MAX_EXPENSE_TEMPLATES} plantillas personalizadas."
 
+msgid "You can log expenses on your own. Add someone else to split a bill."
+msgstr "Puedes anotar tus gastos desde ya. Para repartirlos, añade a alguien más."
+
 msgid "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 msgstr "Puedes gestionar o cancelar una suscripción mediante el Centro de atención al cliente de trizum o a través de tu cuenta del App Store de Apple o de Google Play. Eliminar trizum o tu cuenta de trizum no cancela una suscripción de la tienda."
 
@@ -5032,6 +5035,9 @@ msgstr "Ahora estás viendo el grupo como {participantName}"
 
 msgid "You’re still owed {amount}."
 msgstr "Aún te deben {amount}."
+
+msgid "You’re the only participant"
+msgstr "Solo estás tú en el Grupo"
 
 msgid "Your {year} story starts with one expense"
 msgstr "Tu historia de {year} empieza con un gasto"

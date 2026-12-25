@@ -579,14 +579,14 @@ msgstr "Add friends now or invite them later"
 msgid "Add Google as a sign-in method"
 msgstr "Add Google as a sign-in method"
 
-msgid "Add names to split expenses"
-msgstr "Add names to split expenses"
-
 msgid "Add or create"
 msgstr "Add or create"
 
 msgid "Add participant"
 msgstr "Add participant"
+
+msgid "Add participants"
+msgstr "Add participants"
 
 msgid "Add password sign-in"
 msgstr "Add password sign-in"
@@ -4998,6 +4998,9 @@ msgstr "You can create and use shared expense groups through connected agents wi
 msgid "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 msgstr "You can create up to {MAX_EXPENSE_TEMPLATES} custom templates."
 
+msgid "You can log expenses on your own. Add someone else to split a bill."
+msgstr "You can log expenses on your own. Add someone else to split a bill."
+
 msgid "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 msgstr "You can manage or cancel a subscription through the Customer Center in trizum or through your Apple App Store or Google Play account. Deleting trizum or deleting your trizum account does not cancel a store subscription."
 
@@ -5098,6 +5101,9 @@ msgstr "You're now seeing the party as {participantName}"
 
 msgid "You’re still owed {amount}."
 msgstr "You’re still owed {amount}."
+
+msgid "You’re the only participant"
+msgstr "You’re the only participant"
 
 msgid "Your {year} story starts with one expense"
 msgstr "Your {year} story starts with one expense"

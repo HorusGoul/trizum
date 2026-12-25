@@ -55,6 +55,12 @@ export interface PartyParticipant {
   alwaysUseDefaultExpenseTemplate?: boolean;
 }
 
+export function isOnlyActiveParticipant(party: Party, participantId: ParticipantId) {
+  const active = Object.values(party.participants).filter((person) => !person.isArchived);
+
+  return active.length === 1 && active[0].id === participantId;
+}
+
 export interface PartyExpenseChunkRef {
   chunkId: PartyExpenseChunk["id"];
   createdAt: Date;
