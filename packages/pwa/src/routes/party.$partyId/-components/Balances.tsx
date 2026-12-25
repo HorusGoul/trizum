@@ -101,11 +101,13 @@ export function Balances({
         ))}
         {items === personal && (
           <RowButton
-            className="flex min-h-12 items-center gap-4 px-4 py-3 text-left text-sm font-medium"
+            className="flex min-h-12 items-center gap-2 py-3 ps-3 pe-4 text-left text-sm font-medium"
             aria-haspopup="dialog"
             onPress={() => setTopic("amount")}
           >
-            <Icon icon="lucide.calculator" className="size-5 text-neutral-500" />
+            <span className="grid w-9 shrink-0 place-items-center">
+              <Icon icon="lucide.calculator" className="size-5 text-neutral-500" />
+            </span>
             <span className="flex-1">
               <Trans>Why this amount?</Trans>
             </span>

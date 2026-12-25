@@ -48,7 +48,7 @@ export function TransferDebtAction({ debts }: { debts: SimplifiedTransaction[] }
   return (
     <>
       <RowButton
-        className="flex min-h-12 items-center gap-4 px-4 py-3 text-left text-sm font-medium"
+        className="flex min-h-12 items-center gap-2 py-3 ps-3 pe-4 text-left text-sm font-medium"
         onPress={() => {
           if (debts.length === 1) {
             transfer(debts[0]);
@@ -60,7 +60,9 @@ export function TransferDebtAction({ debts }: { debts: SimplifiedTransaction[] }
           setOpen(true);
         }}
       >
-        <Icon icon="lucide.corner-down-right" className="size-5 text-neutral-500" />
+        <span className="grid w-9 shrink-0 place-items-center">
+          <Icon icon="lucide.corner-down-right" className="size-5 text-neutral-500" />
+        </span>
         <span className="flex-1">
           <Trans>Transfer to another party</Trans>
         </span>
