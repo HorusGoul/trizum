@@ -738,6 +738,35 @@ test.describe("Expense log", () => {
     });
   });
 
+  test("deleting the last expense restores Add after scrolling it away", async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 640, height: 260 });
+    const party = new PartyPage(page);
+    const title = createExpenseLogTitle(0);
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createExpenseLogFixture(1),
+      memberParticipantId: expenseLogJourney.memberParticipantId,
+    });
+
+    await harness.navigate(`/party/${partyId}?tab=expenses`);
+    await expect(party.expenseRow(title)).toBeVisible();
+    await party.expenseLogList.evaluate((list) => list.scrollTo(0, 65));
+    await expect(party.addExpenseFab).toHaveCSS("pointer-events", "none");
+
+    const sheet = await holdExpense(party, title);
+    await sheet.getByRole("button", { name: "Delete" }).click();
+    await activeDialog(page, "Delete expense")
+      .getByRole("button", { name: "Delete expense" })
+      .click();
+    await expect(party.addExpenseFab).toHaveText("Add an expense");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await party.openAddExpense();
+    await new ExpenseEditorPage(page).expectLoaded();
+  });
+
   test("requires confirmation before deleting an expense", async ({ harness, page }) => {
     const partyPage = new PartyPage(page);
     const expenseDetailPage = new ExpenseDetailPage(page);

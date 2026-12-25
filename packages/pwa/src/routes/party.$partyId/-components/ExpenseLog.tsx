@@ -35,7 +35,7 @@ import { VirtualizedExpenseList } from "./VirtualizedExpenseList.js";
 // One button height of native scrolling takes the action into the bar.
 const buttonTravel = 56;
 
-function useAddButtonMotion() {
+function useAddButtonMotion(isEmpty: boolean) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const distance = useMotionValue(0);
   const previousTop = useRef(0);
@@ -46,6 +46,15 @@ function useAddButtonMotion() {
   const pointerEvents = useTransform(distance, (value) => (value > 14 ? "none" : "auto"));
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
+
+  useEffect(() => {
+    // The empty log has no list scroll events to reveal a hidden action.
+    if (!isEmpty) return;
+    clearTimeout(settleTimer.current);
+    previousTop.current = 0;
+    hidden.current = false;
+    distance.jump(0);
+  }, [distance, isEmpty]);
 
   function settle() {
     const current = distance.get();
@@ -118,7 +127,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
 
   const isSolo = isEmpty && isOnlyActiveParticipant(party, participant.id);
 
-  const { style, onListScroll, onScrollEnd } = useAddButtonMotion();
+  const { style, onListScroll, onScrollEnd } = useAddButtonMotion(isEmpty);
   const navigate = useNavigate();
   const [isAddExpenseSheetOpen, setIsAddExpenseSheetOpen] = useState(false);
 
@@ -183,7 +192,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
     <>
       <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
         <m.div
-          style={isEmpty ? undefined : style}
+          style={style}
           className="expense-add-action right-safe-or-4 absolute bottom-[calc(var(--navigation-bottom)+0.875rem)] z-10 origin-[50%_125%] has-[:focus-visible]:pointer-events-auto! has-[:focus-visible]:transform-none! has-[:focus-visible]:opacity-100!"
         >
           <Button
@@ -192,7 +201,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
             className={cn(
               "shadow-raised h-14",
               isEmpty
-                ? "gap-2 bg-accent-600 pr-3.5 pl-5 font-semibold data-[hovered]:bg-accent-700"
+                ? "gap-2 bg-accent-600 pr-3.5 pl-5 font-semibold data-[hovered]:bg-accent-700 dark:bg-accent-600"
                 : "w-14",
             )}
             onPress={onAddExpensePress}
