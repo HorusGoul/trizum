@@ -116,14 +116,30 @@ function redactString(value: string): string {
   );
 
   // The digits of a percent escape are valid Base58, so in an encoded URL they
-  // would join the ID after them ("%2F<id>") and spoil its checksum. Matching the
-  // escape first, including a re-encoded one ("%252F"), keeps them apart.
+  // join the ID after them ("%2F<id>") and spoil its checksum.
   return value
     .replace(/[1-9A-HJ-NP-Za-km-z]{20,}/g, redactDocumentId)
-    .replace(
-      /(%(?:25)*[\da-f]{2})([1-9A-HJ-NP-Za-km-z]{20,})/gi,
-      (_match, escape: string, candidate: string) => escape + redactDocumentId(candidate),
-    );
+    .replace(/%([\da-fA-F]{2}[1-9A-HJ-NP-Za-km-z]{20,})/g, (_match, run: string) => {
+      return `%${redactEscapedDocumentId(run)}`;
+    });
+}
+
+/**
+ * Redacts the ID after a percent escape, given without its "%". An escape can be
+ * re-encoded ("%252F"), and an ID can start with hex digits too, so only the
+ * checksum tells where the escape ends.
+ */
+function redactEscapedDocumentId(run: string): string {
+  for (let end = 2; /^[\da-f]{2}$/i.test(run.slice(end - 2, end)); end += 2) {
+    const redacted = redactDocumentId(run.slice(end));
+
+    if (redacted === REDACTED_DOCUMENT_ID) return run.slice(0, end) + redacted;
+
+    // Only an encoded "%" can be followed by more of the escape.
+    if (run.slice(end - 2, end) !== "25") break;
+  }
+
+  return run;
 }
 
 /**
