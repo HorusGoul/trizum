@@ -15,7 +15,7 @@ import { TimelineRail, TimelineSheet } from "#src/components/Timeline.tsx";
 import { actorName, restoredBy } from "#src/lib/timelineLabels.ts";
 import { filterTimeline, type TimelineFilter } from "#src/lib/timelineFilter.ts";
 import { DeletedDetails, EditDiff } from "#src/components/TimelineDetails.tsx";
-import { useTimeline } from "#src/hooks/useTimeline.ts";
+import { usePartyTimeline } from "#src/hooks/useTimeline.ts";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
@@ -71,7 +71,7 @@ function EmptyTimeline() {
 
 function PartyTimeline() {
   const { party } = useCurrentParty();
-  const { rows, hasMore, loadMore } = useTimeline(party);
+  const { rows, hasMore, isLoadingMore, scroller, end } = usePartyTimeline(party);
   const [filter, setFilter] = useState<TimelineFilter>("all");
 
   const [selected, setSelected] = useState<{
@@ -91,6 +91,7 @@ function PartyTimeline() {
     ["people", t`People`],
   ];
 
+  const isEmpty = rows.length === 0 && !hasMore;
   const filtered = filterTimeline(rows, filter);
 
   function openExpense(expenseId: string) {
@@ -119,49 +120,69 @@ function PartyTimeline() {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-y-auto overscroll-y-contain bg-neutral-100 dark:bg-black">
-      <ScreenHeader title={t`Timeline`} />
-      <div className="pb-safe-offset-6 container flex flex-1 flex-col px-4">
-        {rows.length === 0 && !hasMore ? (
+    <div
+      ref={scroller}
+      className="flex h-dvh flex-col overflow-y-auto overscroll-y-contain bg-neutral-100 dark:bg-black"
+    >
+      <div className="navigation-edge sticky top-0 z-10 shrink-0 before:-bottom-4">
+        <ScreenHeader title={t`Timeline`} />
+        {!isEmpty && (
+          <div className="px-safe-or-3 relative z-10 container -mt-2 pb-1">
+            <fieldset
+              aria-label={t`Timeline`}
+              className="no-scrollbar -mx-1.5 flex min-w-0 scroll-px-1.5 overflow-x-auto overscroll-x-contain mask-x-from-[calc(100%-0.375rem)] px-1.5 motion-safe:scroll-smooth sm:w-fit sm:max-w-full"
+            >
+              {filters.map(([key, label]) => (
+                <Button
+                  key={key}
+                  size="sm"
+                  aria-pressed={key === filter}
+                  onPress={({ target }) => {
+                    target.scrollIntoView({ block: "nearest", inline: "center" });
+
+                    if (key === filter) return;
+
+                    setFilter(key);
+                    scroller.current?.scrollTo({ top: 0 });
+                  }}
+                  className="h-11 w-auto min-w-11 shrink-0 grow px-0 text-[0.8125rem] font-medium text-neutral-600 aria-pressed:text-neutral-950 dark:text-neutral-400 dark:aria-pressed:text-neutral-50"
+                >
+                  <span
+                    className={`flex h-8 w-full items-center justify-center rounded-full px-3 max-[360px]:px-2 ${key === filter ? "bg-neutral-950/10 dark:bg-white/15" : ""}`}
+                  >
+                    {label}
+                  </span>
+                </Button>
+              ))}
+            </fieldset>
+          </div>
+        )}
+      </div>
+      <div className="pb-safe-offset-6 px-safe-or-4 container flex flex-1 flex-col [&_:focus]:scroll-mt-[calc(var(--safe-area-inset-top)+7rem)]">
+        {isEmpty ? (
           <EmptyTimeline />
         ) : (
           <>
-            <div className="flex flex-wrap gap-1.5">
-              {filters.map(([key, label]) => (
-                <div key={key} className="surface rounded-full">
-                  <Button
-                    size="sm"
-                    color={key === filter ? "accent" : "transparent"}
-                    aria-pressed={key === filter}
-                    onPress={() => setFilter(key)}
-                    className="w-auto px-3"
-                  >
-                    {label}
-                  </Button>
-                </div>
-              ))}
-            </div>
             <TimelineRail
               rows={filtered}
               party={party}
               restored={restored}
               onSelect={(entry) => void select(entry)}
             />
-            {!filtered.length && (
-              <output className="my-6 text-center text-sm">
-                {hasMore ? (
-                  <Trans>No matches in the events loaded so far</Trans>
-                ) : (
-                  <Trans>No matching events</Trans>
+            {hasMore ? (
+              <div ref={end} className="flex h-11 shrink-0 items-center justify-center">
+                {isLoadingMore && (
+                  <output className="text-sm text-neutral-600 dark:text-neutral-400">
+                    <Trans>Loading older events…</Trans>
+                  </output>
                 )}
+              </div>
+            ) : !filtered.length ? (
+              <output className="my-6 text-center text-sm">
+                <Trans>No matching events</Trans>
               </output>
-            )}
+            ) : null}
           </>
-        )}
-        {hasMore && (
-          <Button color="neutral" onPress={loadMore}>
-            <Trans>Load older events</Trans>
-          </Button>
         )}
       </div>
       {selected && (

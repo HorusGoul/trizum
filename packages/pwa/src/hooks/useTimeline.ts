@@ -1,13 +1,31 @@
-import { useMultipleSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
+import { useRepo } from "#src/lib/automerge/useRepo.ts";
+import {
+  multipleDocumentCache,
+  useMultipleSuspenseDocument,
+} from "#src/lib/automerge/suspense-hooks.ts";
 import { coalesceTimeline, timelineRefs, type PartyTimelineChunk } from "#src/models/timeline.ts";
 import type { Party } from "#src/models/party.ts";
-import { useState, startTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 export function useTimeline(party: Party, expenseId?: string) {
+  const repo = useRepo();
   const [pages, setPages] = useState(1);
+  const [isLoadingMore, startTransition] = useTransition();
   const refs = timelineRefs(party);
   const visible = refs.slice(0, pages);
   const chunks = useMultipleSuspenseDocument<PartyTimelineChunk>(visible.map((ref) => ref.chunkId));
+
+  const loadMore = useCallback(() => {
+    startTransition(async () => {
+      const ids = timelineRefs(party)
+        .slice(0, pages + 1)
+        .map((ref) => ref.chunkId);
+
+      // Warm the next document set before switching the live subscription.
+      await multipleDocumentCache.readAsync(repo, ids);
+      startTransition(() => setPages(pages + 1));
+    });
+  }, [pages, party, repo]);
 
   const entries = chunks
     .flatMap(({ doc }) =>
@@ -23,6 +41,34 @@ export function useTimeline(party: Party, expenseId?: string) {
   return {
     rows,
     hasMore: visible.length < refs.length,
-    loadMore: () => startTransition(() => setPages((n) => n + 1)),
+    isLoadingMore,
+    loadMore,
   };
+}
+
+export function usePartyTimeline(party: Party) {
+  const { rows, hasMore, isLoadingMore, loadMore } = useTimeline(party);
+  const scroller = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+
+  // Observe again after each page, even when the filter left the end in view.
+  useEffect(() => {
+    if (!hasMore || isLoadingMore || !end.current) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        observer.disconnect();
+        loadMore();
+      },
+      { root: scroller.current, rootMargin: "0px 0px 240px" },
+    );
+
+    observer.observe(end.current);
+
+    return () => observer.disconnect();
+  }, [hasMore, isLoadingMore, loadMore]);
+
+  return { rows, hasMore, isLoadingMore, scroller, end };
 }

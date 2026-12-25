@@ -2487,6 +2487,9 @@ msgstr "Load older events"
 msgid "Loading licenses..."
 msgstr "Loading licenses..."
 
+msgid "Loading older events…"
+msgstr "Loading older events…"
+
 msgid "Loading Premium options"
 msgstr "Loading Premium options"
 
