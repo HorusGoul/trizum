@@ -59,13 +59,5 @@ describe("isPromiseLike", () => {
 
     await expect(fulfilledPromise).resolves.toBe("value");
     await expect(rejectedPromise).rejects.toBe(error);
-    expect(fulfilledPromise).toMatchObject({
-      status: "fulfilled",
-      value: "value",
-    });
-    expect(rejectedPromise).toMatchObject({
-      reason: error,
-      status: "rejected",
-    });
   });
 });

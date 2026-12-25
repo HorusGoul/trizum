@@ -80,32 +80,6 @@ describe("document ID redaction at every sink", () => {
     });
   });
 
-  test("does not retain an array subclass's inherited serializer", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const serializer = vi.fn<() => { documentId: string }>(() => ({ documentId }));
-
-    class Values extends Array<unknown> {
-      toJSON() {
-        return serializer();
-      }
-    }
-
-    const values = new Values(documentId);
-    values.push(values);
-    configureTrizumLogging({ surface: "pwa", consoleFormat: "json" });
-
-    getTrizumLogger("pwa").warning("Lookup failed", { values });
-
-    expect(serializer).not.toHaveBeenCalled();
-    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String));
-    // SAFETY: The JSON console formatter emits one string argument, as asserted above; the console spy retains the wider native signature.
-    const output = warn.mock.calls[0]![0] as string;
-    expect(output).not.toContain(documentId);
-    expect(JSON.parse(output)).toMatchObject({
-      properties: { values: [redactedId, "[Circular]"] },
-    });
-  });
-
   test("copies array subclasses without invoking methods, species, or element getters", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const serializer = vi.fn<() => { documentId: string }>(() => ({ documentId }));

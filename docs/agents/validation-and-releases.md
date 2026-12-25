@@ -28,6 +28,22 @@ Read this when validating changes or preparing a PR or release.
 - For persisted model or mutation changes, verify the required
   [Automerge persistence coverage](./coding.md#automerge-persistence-tests).
 
+### Waiting for local validation
+
+The [validation coordinator](../../packages/validation-coordinator/README.md)
+runs one top-level job per worktree. When all three checks are needed, run
+them in one terminal so a failure stops the sequence:
+
+```sh
+vp run check && vp run test && vp run build
+```
+
+Keep the command session and wait for its exit status. If the tool returns a
+session ID, resume that session with a longer wait. Repeatedly reading the
+last lines of a log can replay old output and miss the exit status. If a job
+appears stuck, use `vp run validation:status` to distinguish a queued request
+from a running process before investigating its logs.
+
 ## Release notes
 
 Create a changeset before opening a PR for user-facing changes. Use the

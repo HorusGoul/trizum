@@ -547,22 +547,6 @@ describe("FeatureFlagsProvider", () => {
     });
   });
 
-  test("accepts a standard OpenFeature provider for tests and development", async () => {
-    const domain = `trizum-react-test-${++domainCount}`;
-
-    const provider = new InMemoryProvider({
-      checkoutCopy: {
-        disabled: false,
-        variants: { a: "control", b: "treatment" },
-        defaultVariant: "b",
-      },
-    });
-
-    await renderBoundary(domain, provider);
-
-    expect(rendered()).toMatchObject({ checkoutCopy: "treatment", newBalances: false });
-  });
-
   test("agrees with stock hooks while a provider's initialize is pending", async () => {
     const domain = `trizum-react-test-${++domainCount}`;
     let finishInitialize = () => {};

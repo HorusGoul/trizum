@@ -142,3 +142,35 @@ test("a shrinking group never leaves a hidden search filtering a small list", as
   expect(checkbox("Include all").checked).toBe(false);
   expect(checkbox("Ana").checked).toBe(false);
 });
+
+test.each([
+  ["", 0],
+  ["2", 2],
+])("committing %j as a share count stores %d", async (text, expected) => {
+  const shares: ExpenseEditorShares = {
+    Ana: { type: "divide", value: 1 },
+    Ben: { type: "divide", value: 3 },
+  };
+
+  await render(shares);
+  const input = container.querySelector<HTMLInputElement>('input[aria-label="Shares for Ben"]');
+
+  if (!input) throw new Error("Missing share count field");
+
+  await act(async () => input.focus());
+  await act(async () => {
+    // SAFETY: React tracks input edits via the native value setter.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => input.blur());
+
+  const nextShares: ExpenseEditorShares = {
+    Ana: { type: "divide", value: 1 },
+    Ben: { type: "divide", value: expected },
+  };
+
+  expect(onSharesChange).toHaveBeenCalledExactlyOnceWith(nextShares);
+  await render(nextShares);
+  expect(input.value).toBe(String(expected));
+});

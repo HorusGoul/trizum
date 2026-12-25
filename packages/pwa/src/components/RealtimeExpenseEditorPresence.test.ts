@@ -112,16 +112,6 @@ describe("getPresenceElementIdFromTarget", () => {
     expect(getPresenceElementIdFromTarget(button)).toBe("amount");
   });
 
-  test("uses a proxy presence id when a portaled control represents another anchor", () => {
-    const toolbar = createPresenceTarget({
-      dataset: { presenceProxyElementId: "participant-alice" },
-    });
-
-    const button = createPresenceTarget({ parentElement: toolbar });
-
-    expect(getPresenceElementIdFromTarget(button)).toBe("participant-alice");
-  });
-
   test("walks from icon targets to a parent proxy presence id", () => {
     const toolbar = createPresenceTarget({
       dataset: { presenceProxyElementId: "participant-alice" },

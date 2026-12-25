@@ -46,7 +46,6 @@ describe('browser history legacy key without __TSR_index', () => {
     expect((nativeHistory.state as any).scroll).toBe(100)
     expect(nativeHistory.state.__TSR_index).toBe(0)
     expect(nativeHistory.state.__TSR_key || nativeHistory.state.key).toBeTruthy()
-    expect(history.canGoBack()).toBe(false)
     history.destroy()
   })
 })

@@ -141,18 +141,11 @@ it("returns saved conversion details to agents through the standard expense resu
   expect(JSON.parse(content.text)).toEqual(converted);
 });
 
-it("validates write arguments before touching the service and returns structured party data", async () => {
-  const { client, service } = await connect();
+it("returns structured party data", async () => {
+  const { client } = await connect();
   const result = await client.callTool({ name: "get_party", arguments: { partyId: "party" } });
   expect(result.structuredContent).toEqual(view);
   expect(result._meta).toMatchObject({ locale: "en", openLabel: "Open" });
-  expect(
-    await client.callTool({
-      name: "add_expense",
-      arguments: { partyId: "party", amount: "1.234" },
-    }),
-  ).toMatchObject({ isError: true });
-  expect(service.addExpense).not.toHaveBeenCalled();
 });
 
 it("accepts original expense currencies and optional user-supplied rates", async () => {
@@ -175,7 +168,12 @@ it("accepts original expense currencies and optional user-supplied rates", async
   await client.callTool({ name: "add_expense", arguments: { ...input, exchangeRate: undefined } });
   expect(service.addExpense).toHaveBeenCalledTimes(2);
 
-  for (const invalid of [{ currency: "usd" }, { exchangeRate: 0 }, { exchangeRate: -1 }]) {
+  for (const invalid of [
+    { amount: "1.234" },
+    { currency: "usd" },
+    { exchangeRate: 0 },
+    { exchangeRate: -1 },
+  ]) {
     expect(
       await client.callTool({ name: "add_expense", arguments: { ...input, ...invalid } }),
     ).toMatchObject({ isError: true });

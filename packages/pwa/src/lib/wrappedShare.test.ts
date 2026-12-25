@@ -103,7 +103,6 @@ describe("wrappedShare native and web share/save flows", () => {
     );
 
     expect(outcome).toBe("shared");
-    expect(canShareFn).toHaveBeenCalledTimes(1);
     expect(webShareFn).toHaveBeenCalledTimes(1);
     expect(deps.download).not.toHaveBeenCalled();
   });

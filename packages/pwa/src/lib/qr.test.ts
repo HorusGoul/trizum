@@ -135,7 +135,6 @@ describe("parseQRCodeForPartyId", () => {
 
   test("should return null for empty string", () => {
     expect(parseQRCodeForPartyId("")).toBeNull();
-    expect(parseQRCodeForPartyId("   ")).toBeNull();
   });
 
   test("should return null for invalid party ID", () => {

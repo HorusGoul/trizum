@@ -138,7 +138,7 @@ jobs:
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
   e2e:
-    name: E2E (shard ${{ matrix.shard }}/4)
+    name: E2E (shard ${{ matrix.shard }}/6)
     runs-on: ubuntu-24.04
     needs: [playwright-image]
     container:
@@ -151,7 +151,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: voidzero-dev/setup-vp@v1
@@ -183,16 +183,17 @@ jobs:
             vp run --filter @trizum/pwa build
 
       - name: Run Playwright E2E
-        # Shards 1 and 3 include the slow expense journeys. Recheck the
-        # distribution with --list and merged report timings on Playwright upgrades.
+        # Each weight is the number of consecutive tests a shard runs: Chromium
+        # first, then WebKit. They even out measured test time, so WebKit shards
+        # run fewer tests. Rebalance from the merged report's timings.
         env:
           PORTLESS_HTTPS: "0"
-          PWTEST_SHARD_WEIGHTS: "3:6:2:5"
+          PWTEST_SHARD_WEIGHTS: "75:121:42:25:51:72"
         run: |
           # GitHub's shared container home is writable by other users.
           export PORTLESS_STATE_DIR
           PORTLESS_STATE_DIR=$(mktemp -d /tmp/portless.XXXXXXXX)
-          vp run --filter @trizum/pwa test:e2e:prebuilt --shard=${{ matrix.shard }}/4
+          vp run --filter @trizum/pwa test:e2e:prebuilt --shard=${{ matrix.shard }}/6
 
       - name: Upload Playwright Blob Report
         if: ${{ !cancelled() }}
@@ -245,10 +246,10 @@ jobs:
           if-no-files-found: error
 
       # Publish partial diagnostics before failing on a missing shard report.
-      - name: Require all four Playwright blob reports
+      - name: Require all six Playwright blob reports
         working-directory: packages/pwa/all-blob-reports
         run: |
-          for shard in 1 2 3 4; do
+          for shard in 1 2 3 4 5 6; do
             if [[ ! -s "report-$shard.zip" ]]; then
               echo "::error::Missing Playwright blob report for shard $shard"
               exit 1

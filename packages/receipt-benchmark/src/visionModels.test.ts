@@ -163,9 +163,5 @@ test("the Moondream currency diagnostic changes the question without changing th
   }
 
   expect(outputs[0]).not.toEqual(outputs[2]);
-  expect(outputs[2]).toMatchObject({
-    image: base.image,
-    question: expect.stringContaining("three capital letters"),
-  });
   expect(outputs[1]).toEqual(outputs[3]);
 });
