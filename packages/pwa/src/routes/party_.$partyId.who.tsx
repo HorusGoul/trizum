@@ -6,7 +6,7 @@ import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
-import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
+import { optionalAppPathSchema } from "#src/lib/routerSearch.ts";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BackButton } from "#src/components/BackButton.js";
 import { useParty } from "#src/hooks/useParty.js";
@@ -61,9 +61,9 @@ export const Route = createFileRoute("/party_/$partyId/who")({
   component: Who,
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): WhoSearchParams => {
-    // Save redirectTo path search param if it exists
+    // Where to go after joining, when it is a path in this app
     return {
-      redirectTo: optionalSearchTextSchema.parse(search.redirectTo),
+      redirectTo: optionalAppPathSchema.parse(search.redirectTo),
     };
   },
   async loader({ context, params }) {
