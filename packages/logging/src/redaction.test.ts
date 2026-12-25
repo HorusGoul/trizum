@@ -330,6 +330,7 @@ describe("document ID redaction at every sink", () => {
     `/who?redirectTo=%2Fparty%2F${documentId}%2Fexpense%2F${otherDocumentId}%3A${documentId}`,
     `/who?redirectTo=%252Fparty%252F${documentId}`,
     `/share?text=automerge%3a${documentId}%0A${otherDocumentId}`,
+    `/share?text=%250A${documentId}%2509${otherDocumentId}%25250A${otherDocumentId}`,
     `/share?text=%25${otherDocumentId}%2525${otherDocumentId}`,
     `/share?text=%2F${otherDocumentId}I%2F${otherDocumentId}O%2F${otherDocumentId}l`,
   ])("redacts document IDs in percent-encoded URLs: %s", (url) => {

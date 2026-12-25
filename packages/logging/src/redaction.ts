@@ -119,7 +119,7 @@ function redactString(value: string): string {
   // join the ID after them ("%2F<id>") and spoil its checksum.
   return value
     .replace(/[1-9A-HJ-NP-Za-km-z]{20,}/g, redactDocumentId)
-    .replace(/%([\da-fA-F]{2}[1-9A-HJ-NP-Za-km-z]{20,})/g, (_match, run: string) => {
+    .replace(/%((?:25)*[\da-fA-F]{2}[1-9A-HJ-NP-Za-km-z]{20,})/g, (_match, run: string) => {
       return `%${redactEscapedDocumentId(run)}`;
     });
 }
