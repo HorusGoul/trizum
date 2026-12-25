@@ -273,7 +273,7 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     if (isIncome) {
       for (const repayment of incomeRepayments) {
         expenses.push({
-          name: `${transaction.description} (income)`,
+          name: nameWithSuffix(transaction.description, " (income)"),
           paidAt: paidAt.toISOString(),
           photos: expensePhotos,
           isTransfer: false,
@@ -311,14 +311,18 @@ export function parseTricountData(data: TricountResponse): MigrationData {
     participants,
   };
 
+  // Skipped entries must not make the import download photos nobody will see.
+  const usedPhotoIds = new Set(expenses.flatMap((expense) => expense.photos));
+
   return {
     party,
     expenses,
-    photos,
+    photos: photos.filter((photo) => usedPhotoIds.has(photo.id)),
   };
 }
 
-function participantNameWithSuffix(name: string, suffix = "") {
+/** Participant names and expense titles share the same 50-character limit. */
+function nameWithSuffix(name: string, suffix = "") {
   // Leave room for the suffix without cutting a UTF-16 surrogate pair.
   const prefix = name
     .trim()
@@ -332,14 +336,14 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
   // Reserve original names first so a later "Alex (2)" never has to be renamed.
   const reserved = new Set(
     memberships.map(({ RegistryMembershipNonUser: member }) =>
-      normalizeParticipantName(participantNameWithSuffix(member.alias.display_name)),
+      normalizeParticipantName(nameWithSuffix(member.alias.display_name)),
     ),
   );
 
   const nextNumber = new Map<string, number>();
 
   return (name: string) => {
-    const original = participantNameWithSuffix(name);
+    const original = nameWithSuffix(name);
     const key = normalizeParticipantName(original);
     let number = nextNumber.get(key);
 
@@ -349,11 +353,11 @@ function createParticipantNameAssigner(memberships: TricountRegistryMembership[]
       return { name: original };
     }
 
-    let candidate = participantNameWithSuffix(original, ` (${number})`);
+    let candidate = nameWithSuffix(original, ` (${number})`);
 
     while (reserved.has(normalizeParticipantName(candidate))) {
       number++;
-      candidate = participantNameWithSuffix(original, ` (${number})`);
+      candidate = nameWithSuffix(original, ` (${number})`);
     }
 
     reserved.add(normalizeParticipantName(candidate));

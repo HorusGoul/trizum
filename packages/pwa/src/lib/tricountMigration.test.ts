@@ -428,6 +428,61 @@ describe("parseTricountData", () => {
     ]);
   });
 
+  test("lists only photos used by an imported entry", () => {
+    const sharedUrl = "https://img.example.test/shared.jpg";
+    const skippedUrl = "https://img.example.test/skipped.jpg";
+
+    const data = createTricountResponse({
+      memberships: [createMembership(1, "Alice"), createMembership(2, "Bob")],
+      entries: [
+        createEntry({
+          id: 1,
+          amount: "10.00",
+          description: "Skipped income",
+          paidBy: "Alice",
+          typeTransaction: "INCOME",
+          allocations: [createRatioAllocation("Alice", "10.00")],
+          attachment: [createAttachment([skippedUrl]), createAttachment([sharedUrl])],
+        }),
+        createEntry({
+          id: 2,
+          amount: "-10.00",
+          description: "Dinner",
+          paidBy: "Alice",
+          allocations: [createRatioAllocation("Bob", "-10.00")],
+          attachment: [createAttachment([sharedUrl])],
+        }),
+      ],
+    });
+
+    const { expenses, photos } = parseTricountData(data);
+
+    expect(expenses).toHaveLength(1);
+    expect(photos.map((photo) => photo.url)).toStrictEqual([sharedUrl]);
+    expect(expenses[0]!.photos).toStrictEqual([photos[0]!.id]);
+  });
+
+  test.each([
+    [41, 41],
+    [42, 41],
+  ])("fits the income suffix in the title limit for %d characters", (length, kept) => {
+    const data = createTricountResponse({
+      memberships: [createMembership(1, "Alice"), createMembership(2, "Bob")],
+      entries: [
+        createEntry({
+          id: 1,
+          amount: "10.00",
+          description: "A".repeat(length),
+          paidBy: "Alice",
+          typeTransaction: "INCOME",
+          allocations: [createRatioAllocation("Bob", "10.00")],
+        }),
+      ],
+    });
+
+    expect(parseTricountData(data).expenses[0]!.name).toBe(`${"A".repeat(kept)} (income)`);
+  });
+
   test("deduplicates attachment URLs and maps photo IDs back to each expense", () => {
     const sharedUrl = "https://img.example.test/shared.jpg";
     const secondUrl = "https://img.example.test/second.jpg";
