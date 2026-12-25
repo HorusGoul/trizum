@@ -74,15 +74,27 @@ export function Avatar({ alt, url, name, className, style }: AvatarProps) {
 }
 
 function getInitials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join("");
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(getFirstCharacter).join("");
+}
+
+/** The first character a reader sees, so flags and emoji with a skin tone stay whole. */
+function getFirstCharacter(word: string) {
+  // Not every supported browser has `Intl.Segmenter`.
+  const Segmenter: typeof Intl.Segmenter | undefined = Intl.Segmenter;
+
+  const [first] = Segmenter
+    ? Array.from(
+        new Segmenter(undefined, { granularity: "grapheme" }).segment(word),
+        (part) => part.segment,
+      )
+    : Array.from(word);
+
+  return first;
 }
 
 function getColorScheme(name: string) {
-  const initials = getInitials(name);
+  // A blank name has no initials to pick a color from.
+  const initials = getInitials(name) || "default";
 
   return colorSchemes[initials.charCodeAt(0) % colorSchemes.length];
 }

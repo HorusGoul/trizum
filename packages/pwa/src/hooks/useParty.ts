@@ -279,7 +279,7 @@ export function createPartyHelperFactory(
           // Someone with this ID is already there, for example from an earlier save.
           if (doc.participants[participant.id]) continue;
 
-          const inserted: PartyParticipant = { id: participant.id, name: participant.name };
+          const inserted: PartyParticipant = { id: participant.id, name: participant.name.trim() };
 
           if (participant.isArchived) inserted.isArchived = true;
 
@@ -295,7 +295,7 @@ export function createPartyHelperFactory(
           events.push({
             type: "participant.added",
             participantId: participant.id,
-            name: participant.name,
+            name: inserted.name,
           });
         }
 
@@ -304,14 +304,16 @@ export function createPartyHelperFactory(
 
           if (!current) continue;
 
-          if (change.name !== undefined && current.name !== change.name) {
+          const name = change.name?.trim();
+
+          if (name !== undefined && current.name !== name) {
             events.push({
               type: "participant.renamed",
               participantId: id,
-              name: change.name,
+              name,
               previousName: current.name,
             });
-            current.name = change.name;
+            current.name = name;
             delete current.importedAlias;
           }
 

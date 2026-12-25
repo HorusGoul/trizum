@@ -17,8 +17,6 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 
-const transferDateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-
 export function PartyBoostCard({
   partyDocumentId,
   boost,
@@ -187,6 +185,8 @@ function PartyBoostDescription({
   status: PartyBoostViewStatus | null;
   userId: string | null;
 }) {
+  const { i18n } = useLingui();
+
   const assignment = status?.currentUser?.assignment ?? null;
 
   if (!status && isRefreshing && userId) {
@@ -238,7 +238,9 @@ function PartyBoostDescription({
   }
 
   if (assignment && assignment.partyDocumentId !== partyDocumentId) {
-    const transferableDate = formatTransferDate(assignment.transferableAt);
+    const transferableDate = i18n.date(new Date(assignment.transferableAt), {
+      dateStyle: "medium",
+    });
 
     return (
       <p className="text-sm leading-snug text-neutral-600 dark:text-neutral-400">
@@ -329,8 +331,4 @@ function PartyBoostAction({
       <Trans>Boost this party</Trans>
     </Button>
   );
-}
-
-function formatTransferDate(value: number) {
-  return transferDateFormatter.format(value);
 }
