@@ -359,7 +359,13 @@ export default defineConfig(({ mode }) => {
     },
     worker: {
       format: "es",
-      plugins: () => [wasm() as Plugin, topLevelAwaitPlugin(), polyfillBuiltInsPlugin()],
+      plugins: () => [
+        wasm() as Plugin,
+        topLevelAwaitPlugin(),
+        // The main build receives the finished worker as an asset, too late to add its comment.
+        appendSourceMappingURLPlugin(),
+        polyfillBuiltInsPlugin(),
+      ],
     },
     resolve: {
       alias: [
