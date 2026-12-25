@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-import { usePartyTimeline } from "#src/hooks/useTimeline.ts";
+import { usePartyTimeline, useTimeline } from "#src/hooks/useTimeline.ts";
+import { createDeferred } from "#src/lib/testing/createDeferred.ts";
+import { createMemoryHistory, createRootRoute, createRouter } from "@trizum/router";
+import { createStack, StackProvider } from "@trizum/router/stack";
 import { filterTimeline } from "#src/lib/timelineFilter.ts";
 import { I18nProvider } from "@lingui/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -278,4 +281,88 @@ test("the party timeline advances one page per intersection through pages withou
   await act(async () => intersect?.());
   expect(container.textContent).toBe("1");
   expect(intersect).toBeUndefined();
+});
+
+test("an animated expense push renders before the pending Timeline page arrives", async ({
+  onTestFinished,
+}) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("scrollTo", vi.fn());
+  const repo = new Repo({ network: [] });
+  const id = repo.create({}).documentId;
+
+  const current = repo.create<Party>({
+    ...party,
+    id,
+    timelineChunkRefs: [{ paidBy }, { shares }].map((changes) => ({
+      chunkId: repo.create(timelineChunk(id, id, [update(changes)])).documentId,
+      createdAt: new Date(),
+    })),
+  });
+
+  const history = createMemoryHistory();
+  const routeTree = createRootRoute();
+
+  const stack = createStack({
+    history,
+    createRouter: (entryHistory) => createRouter({ routeTree, history: entryHistory }),
+  });
+
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const page = createDeferred<void>();
+  onTestFinished(async () => {
+    await act(async () => {
+      page.resolve();
+      root.unmount();
+    });
+    stack.destroy();
+    await repo.shutdown();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function History() {
+    const { loadMore, isLoadingMore } = useTimeline(current.doc());
+
+    return (
+      <button type="button" onClick={loadMore}>
+        {isLoadingMore ? "Loading" : "Older"}
+      </button>
+    );
+  }
+
+  await act(async () =>
+    root.render(
+      <RepoContext value={repo}>
+        <StackProvider
+          stack={stack}
+          driver={{
+            sync() {},
+            register() {},
+            markRevealed() {},
+            subscribe: () => () => {},
+            isMoving: () => false,
+            revealsBelow: () => false,
+            keepsBelowWarm: () => false,
+          }}
+          renderScreen={({ location }) =>
+            location.pathname === "/expense" ? "Expense details" : <History />
+          }
+        />
+      </RepoContext>,
+    ),
+  );
+  const find = repo.find.bind(repo);
+  vi.spyOn(repo, "find").mockImplementationOnce(async (...args) => {
+    await page.promise;
+
+    return find(...args);
+  });
+  await act(async () => container.querySelector("button")!.click());
+  expect(repo.find).toHaveBeenCalledOnce();
+  expect(container.textContent).toContain("Loading");
+  await act(async () => history.push("/expense"));
+  await act(async () => stack.finishTransition());
+  expect(container.textContent).toContain("Expense details");
 });

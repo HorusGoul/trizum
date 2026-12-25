@@ -10,22 +10,34 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 export function useTimeline(party: Party, expenseId?: string) {
   const repo = useRepo();
   const [pages, setPages] = useState(1);
-  const [isLoadingMore, startTransition] = useTransition();
+  const [isReading, setIsReading] = useState(false);
+  const [isSwitching, startTransition] = useTransition();
+  const isLoadingMore = isReading || isSwitching;
   const refs = timelineRefs(party);
   const visible = refs.slice(0, pages);
   const chunks = useMultipleSuspenseDocument<PartyTimelineChunk>(visible.map((ref) => ref.chunkId));
 
-  const loadMore = useCallback(() => {
-    startTransition(async () => {
-      const ids = timelineRefs(party)
-        .slice(0, pages + 1)
-        .map((ref) => ref.chunkId);
+  const loadMore = useCallback(async () => {
+    if (isLoadingMore) return;
 
-      // Warm the next document set before switching the live subscription.
+    const ids = timelineRefs(party)
+      .slice(0, pages + 1)
+      .map((ref) => ref.chunkId);
+
+    // An async transition here would also hold up the stack's next screen.
+    setIsReading(true);
+
+    try {
       await multipleDocumentCache.readAsync(repo, ids);
       startTransition(() => setPages(pages + 1));
-    });
-  }, [pages, party, repo]);
+    } catch (error) {
+      startTransition(() => {
+        throw error;
+      });
+    } finally {
+      setIsReading(false);
+    }
+  }, [isLoadingMore, pages, party, repo]);
 
   const entries = chunks
     .flatMap(({ doc }) =>
@@ -60,7 +72,7 @@ export function usePartyTimeline(party: Party) {
         if (!entry.isIntersecting) return;
 
         observer.disconnect();
-        loadMore();
+        void loadMore();
       },
       { root: scroller.current, rootMargin: "0px 0px 240px" },
     );
