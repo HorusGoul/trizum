@@ -22,11 +22,15 @@ test("replays a fixed settlement example without changing the party", async ({ p
   await harness.navigate(`/party/${partyId}?tab=balances`);
   const screen = activeScreen(page);
   const summary = screen.getByRole("button", { name: /You owe 30,00/ });
+  const breakdown = screen.getByRole("button", { name: "Why this amount?" });
+  await expect(breakdown).toBeVisible();
   await summary.click();
+  await expect(breakdown).toBeHidden();
   await expect(screen.getByTestId("balance-action-card")).toHaveCount(0);
   await harness.goto(`/party/${partyId}?tab=balances`);
   await expect(summary).toHaveAttribute("aria-expanded", "false");
   await summary.click();
+  await expect(breakdown).toBeVisible();
   await screen.getByRole("button", { name: /Why Alex/ }).click();
   const dialog = activeDialog(page);
   await dialog.getByRole("button", { name: "How settling works" }).click();

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { Icon } from "@trizum/ui/Icon";
-import { IconButton } from "@trizum/ui/IconButton";
 import { RowButton } from "@trizum/ui/RowButton";
 import { Button } from "@trizum/ui/Button";
 import { PullToRefresh } from "@trizum/ui/PullToRefresh";
@@ -100,6 +99,19 @@ export function Balances({
             onExplain={() => setTopic(tx)}
           />
         ))}
+        {items === personal && (
+          <RowButton
+            className="flex min-h-12 items-center gap-4 px-4 py-3 text-left text-sm font-medium"
+            aria-haspopup="dialog"
+            onPress={() => setTopic("amount")}
+          >
+            <Icon icon="lucide.calculator" className="size-5 text-neutral-500" />
+            <span className="flex-1">
+              <Trans>Why this amount?</Trans>
+            </span>
+            <Icon icon="lucide.chevron-right" className="size-5 text-neutral-500" />
+          </RowButton>
+        )}
         {canTransfer && items === transferList && debts.length > 0 && (
           <TransferDebtAction debts={debts} />
         )}
@@ -112,27 +124,19 @@ export function Balances({
       <div className="container flex flex-col gap-5 px-4 pt-3 pb-[calc(var(--navigation-bottom)+1.5rem)]">
         {personal.length ? (
           <section>
-            <div className="flex items-center gap-1">
-              <h2 className="min-w-0 flex-1">
-                <RowButton
-                  aria-expanded={!collapsed}
-                  className="flex min-h-14 items-center justify-between gap-2 px-1 text-left text-xl font-semibold tracking-tight wrap-anywhere"
-                  onPress={toggle}
-                >
-                  {heading}
-                  <Icon
-                    icon="lucide.chevron-down"
-                    className={collapsed ? "size-5 shrink-0" : "size-5 shrink-0 rotate-180"}
-                  />
-                </RowButton>
-              </h2>
-              <IconButton
-                icon="lucide.info"
-                className="size-12"
-                aria-label={t`Why this amount?`}
-                onPress={() => setTopic("amount")}
-              />
-            </div>
+            <h2>
+              <RowButton
+                aria-expanded={!collapsed}
+                className="flex min-h-14 items-center justify-between gap-2 px-1 text-left text-xl font-semibold tracking-tight wrap-anywhere"
+                onPress={toggle}
+              >
+                {heading}
+                <Icon
+                  icon="lucide.chevron-down"
+                  className={collapsed ? "size-5 shrink-0" : "size-5 shrink-0 rotate-180"}
+                />
+              </RowButton>
+            </h2>
             {!collapsed && payments(personal)}
           </section>
         ) : (
