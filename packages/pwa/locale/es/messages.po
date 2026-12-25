@@ -897,6 +897,10 @@ msgstr "Equilibrado ⏱️"
 msgid "Balances"
 msgstr "Balance"
 
+msgctxt "Balance list heading"
+msgid "Balances"
+msgstr "Balances"
+
 msgid "Balances changed. Check the latest suggestions."
 msgstr "Los balances han cambiado. Revisa las nuevas sugerencias."
 
@@ -2097,9 +2101,6 @@ msgstr "Entendido"
 
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "El acceso a los grupos se comparte mediante enlaces. Cualquier persona que tenga un enlace válido de un grupo podría acceder a él y modificarlo, por lo que solo debes compartir enlaces con personas de confianza."
-
-msgid "Group balances"
-msgstr "Balances del Grupo"
 
 msgid "Group banker"
 msgstr "Banquero del Grupo"

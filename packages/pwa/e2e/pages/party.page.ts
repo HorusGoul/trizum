@@ -36,7 +36,7 @@ export class PartyPage {
     this.balancesTab = screen.getByRole("tab", { name: "Balances" });
     this.expenseLogList = screen.locator('[data-testid="expense-log-list"]');
     this.balanceGuidanceHeading = screen.getByRole("heading", {
-      name: "Group balances",
+      name: "Balances",
     });
     this.transferDebtButton = screen.getByRole("button", { name: "Transfer to another party" });
     this.debtFreeMessage = screen.getByText("Everyone’s settled");

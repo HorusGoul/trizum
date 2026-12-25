@@ -150,7 +150,7 @@ export function Balances({
           <div className="flex flex-wrap items-center justify-between gap-x-1 px-1">
             {rows.length > 0 && (
               <h2 className="text-xl font-semibold tracking-tight">
-                <Trans>Group balances</Trans>
+                <Trans context="Balance list heading">Balances</Trans>
               </h2>
             )}
             <Button

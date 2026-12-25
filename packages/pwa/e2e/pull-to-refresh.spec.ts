@@ -17,7 +17,7 @@ test("keeps moving with resistance beyond the refresh threshold and cancels clea
   await expect(panel).toBeVisible();
   const indicator = panel.locator('div[aria-hidden="true"]').first();
   await expect(indicator).toHaveCount(1);
-  const heading = panel.getByRole("heading", { name: "Group balances" });
+  const heading = panel.getByRole("heading", { name: "Balances" });
   await expect(heading).toBeVisible();
 
   const headerBottom = await page

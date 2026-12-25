@@ -1069,7 +1069,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
   expect(content("expenses")).toContain("-40,00");
   expect(content("expenses")).toContain("Taxi");
-  expect(content("balances")).toContain("Group balances");
+  expect(content("balances")).toContain("Balances");
   expect(content("balances")).toContain("Bob owes ");
   expect(content("balances")).toContain("Alice");
   expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
@@ -1633,7 +1633,7 @@ it("updates a kept-alive Balances screen when returning from /who and resetting"
   await press("View as Bob (read-only)");
 
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Bob"));
-  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain("Group balances");
+  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain("Balances");
 
   await press("Reset view");
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));

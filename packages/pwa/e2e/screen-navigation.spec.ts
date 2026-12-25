@@ -99,7 +99,7 @@ test.describe("Compact navigation", () => {
     }
 
     await harness.navigate(partyPath);
-    await expect(balances.getByRole("heading", { name: "Group balances" })).toBeVisible();
+    await expect(balances.getByRole("heading", { name: "Balances" })).toBeVisible();
     await balances.evaluate((panel) => {
       panel.scrollTop = panel.scrollHeight;
     });

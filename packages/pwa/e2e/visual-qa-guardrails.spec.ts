@@ -68,7 +68,7 @@ for (const viewport of [
     await check("party-expenses", back);
 
     await harness.gotoParty(party.partyId, "balances");
-    await expect(screen.getByRole("heading", { name: "Group balances" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Balances" })).toBeVisible();
     await check("party-balances", back);
 
     await harness.goto(`/party/${party.partyId}/add`);

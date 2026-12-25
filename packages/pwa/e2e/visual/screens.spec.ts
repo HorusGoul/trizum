@@ -194,7 +194,7 @@ async function prepare(
     );
     await expect(
       activeScreen(page).getByRole("heading", {
-        name: locale === "es" ? "Balances del Grupo" : "Group balances",
+        name: "Balances",
       }),
     ).toBeVisible();
   }
