@@ -1,6 +1,12 @@
 import { watchRestores } from "#src/lib/restoreConflicts.ts";
 import type { PartyExpenseChunk } from "#src/models/party.ts";
-import type { AnyDocumentId, Doc, DocHandle, Repo } from "@automerge/automerge-repo/slim";
+import {
+  interpretAsDocumentId,
+  type AnyDocumentId,
+  type Doc,
+  type DocHandle,
+  type Repo,
+} from "@automerge/automerge-repo/slim";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { use, useSyncExternalStore } from "react";
 import { createCache, STATUS_RESOLVED, type Cache } from "@trizum/react-suspense-cache";
@@ -147,16 +153,27 @@ function openHandle(handle: DocHandle<{ type?: string }>) {
 
 /** Replaces the cached "not found" with the handle when a missing document finally arrives. */
 function watchForDocument(repo: Repo, id: AnyDocumentId) {
-  // Deleted documents and malformed IDs have no handle, so they stay not found.
-  const handle: DocHandle<{ type?: string }> | undefined = Object.values(repo.handles).find(
-    ({ documentId, url }) => documentId === id || url === id,
-  );
+  let handle: DocHandle<{ type?: string }> | undefined;
 
-  if (handle?.isReady()) return openHandle(handle);
+  try {
+    handle = repo.handles[interpretAsDocumentId(id)];
+  } catch {
+    // A malformed ID never becomes a document.
+  }
 
-  handle?.once("heads-changed", () => {
+  // Deleted documents have no handle, so they stay not found.
+  if (!handle) return undefined;
+
+  if (handle.isReady()) return openHandle(handle);
+
+  handle.once("heads-changed", () => {
     // The event fires just before the handle becomes ready.
-    void handle.whenReady().then(() => handleCache.cache(openHandle(handle), repo, id));
+    void handle.whenReady().then(() => {
+      // An entry evicted since then is loaded again by its next reader.
+      if (handleCache.getStatus(repo, id) !== STATUS_RESOLVED) return;
+
+      handleCache.cache(openHandle(handle), repo, id);
+    });
   });
 
   return undefined;
@@ -188,7 +205,7 @@ export const documentCache = withLiveSubscription<[Repo, AnyDocumentId], Doc<unk
   getKey: getDocumentCacheKey,
   getCache: ({ onEviction, getKey, onUpdate }) =>
     createCache({
-      async load(params) {
+      async load(params, { signal }) {
         const [repo, id] = params;
 
         // Attaches the live updates and returns the current document.
@@ -214,6 +231,9 @@ export const documentCache = withLiveSubscription<[Repo, AnyDocumentId], Doc<unk
 
         const handle =
           (await handleCache.readAsync(repo, id)) ?? handleCache.getValueIfCached(repo, id);
+
+        // Evicted while loading, so nothing would remove the listeners added below.
+        if (signal.aborted) return undefined;
 
         if (handle) return follow(handle);
 
@@ -320,8 +340,17 @@ export const multipleDocumentCache = withLiveSubscription<
 export function useSuspenseHandle<T>(id: AnyDocumentId): DocHandle<T> | undefined {
   const repo = useRepo();
 
+  // Suspense cache read to ensure the handle is loaded.
+  use(handleCache.readAsync(repo, id));
+
+  // A missing document can still sync later, which replaces the cached handle.
+  const handle = useSyncExternalStore(
+    (change) => handleCache.subscribe(change, repo, id),
+    () => handleCache.getValueIfCached(repo, id),
+  );
+
   // SAFETY: The caller chooses T for the document ID it owns; these shared caches erase document types while preserving the matching handle/document pair.
-  return use(handleCache.readAsync(repo, id)) as DocHandle<T> | undefined;
+  return handle as DocHandle<T> | undefined;
 }
 
 interface UseSuspenseDocumentOptions<IsRequired extends boolean = false> {
