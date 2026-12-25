@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { activeToast } from "./harness/activeScreen";
+import {
+  activeDialog,
+  activeMenu,
+  activeScreen,
+  activeToast,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
 import { enterCalculatorValue } from "./harness/calculator";
 import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
@@ -365,4 +371,46 @@ test("history covers upward overdrag and dismisses by visible height", async ({ 
   await drag(375);
   await releaseSlowly();
   await expect(sheet).toHaveCount(0);
+});
+
+test("Timeline keeps the selected filter when returning from an expense", async ({
+  harness,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const path = new URL(page.url()).pathname.split("/expense/")[0];
+  await harness.navigate(`${path}?tab=balances`);
+  const screen = activeScreen(page);
+  await screen.getByRole("button", { name: "Menu", exact: true }).tap();
+  await activeMenu(page)
+    .getByRole("menuitem", { name: /Timeline/ })
+    .tap();
+
+  const filters = screen.getByRole("group", { name: "Timeline" });
+  const people = filters.getByRole("button", { name: "People" });
+  const all = filters.getByRole("button", { name: "All" });
+  await expect(all).toBeInViewport({ ratio: 1 });
+  await expect(people).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 280, height: 640 });
+  await expect(people).not.toBeInViewport({ ratio: 1 });
+  await people.tap();
+  await expect(people).toBeInViewport({ ratio: 1 });
+  await expect(screen.getByText("No matching events")).toBeVisible();
+
+  const edits = filters.getByRole("button", { name: "Edits" });
+  await edits.tap();
+  const edit = screen.getByRole("button", { name: /Blair edited Cabin groceries/ });
+  await edit.tap();
+  await activeDialog(page, "Cabin groceries").getByRole("button", { name: "Open expense" }).tap();
+  const back = screen.getByRole("button", { name: "Go Back" });
+  await waitForNavigationComplete(page, /\/expense\//);
+  await back.tap();
+  await expect(edits).toHaveAttribute("aria-pressed", "true");
+  await expect(edit).toBeVisible();
+  await back.tap();
+  await expect(screen.getByRole("tab", { name: "Balances" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });

@@ -2454,6 +2454,9 @@ msgstr "Ver eventos anteriores"
 msgid "Loading licenses..."
 msgstr "Cargando licencias..."
 
+msgid "Loading older events…"
+msgstr "Cargando eventos anteriores…"
+
 msgid "Loading Premium options"
 msgstr "Cargando opciones de Premium"
 
