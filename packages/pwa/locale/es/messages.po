@@ -2188,7 +2188,7 @@ msgid "How Google uses information from partner apps"
 msgstr "Cómo utiliza Google la información de aplicaciones asociadas"
 
 msgid "How settling works"
-msgstr "Cómo se calculan los pagos"
+msgstr "Cómo funciona"
 
 msgid "How should {name} balance?"
 msgstr "¿Cómo puede {name} saldar sus cuentas?"
