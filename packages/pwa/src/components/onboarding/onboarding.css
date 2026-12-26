@@ -169,9 +169,6 @@
   padding-inline: 10px;
   margin-bottom: 12px;
 }
-.intro-art header .intro-chip {
-  font-size: 14px;
-}
 .intro-art strong {
   display: inline-block;
   font-size: 17px;
@@ -278,8 +275,7 @@
     margin-bottom: 3px;
     padding-inline: 0;
   }
-  .intro-art header button,
-  .intro-art header .intro-chip {
+  .intro-art header button {
     font-size: 13px;
     padding: 0 8px;
   }

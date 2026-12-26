@@ -221,10 +221,6 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                 <Icon icon="lucide.chevron-left" width={16} height={16} />
                 {t`Back`}
               </button>
-              <button type="button" className="intro-chip" onClick={() => move(-1)}>
-                {story.name}
-                <Icon icon="lucide.chevron-down" width={14} height={14} />
-              </button>
               {skip}
             </header>
           </div>

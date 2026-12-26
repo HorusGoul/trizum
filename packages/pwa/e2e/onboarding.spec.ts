@@ -22,9 +22,12 @@ test("an existing empty profile gets one introduction and can replay it", async 
   await home.expectLoaded();
   await home.profileTab.click();
   await page.getByRole("link", { name: "Replay onboarding" }).click();
-  await page.getByRole("button", { name: "Big groups" }).click();
+  const groups = page.getByRole("button", { name: "Big groups" });
+  await groups.click();
+  await expect(groups).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "A weekend for 24" })).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(groups).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
 });
