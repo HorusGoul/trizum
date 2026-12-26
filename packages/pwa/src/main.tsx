@@ -1,3 +1,4 @@
+import { beginLaunch, consumeLaunch } from "#src/components/onboarding/launch.ts";
 import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
 import type {} from "./lib/testing/browserHarnessApi.ts";
@@ -73,6 +74,9 @@ import {
 } from "./lib/testing/browserHarness.ts";
 
 const initialUrl = new URL(window.location.href);
+
+beginLaunch(initialUrl);
+
 const isProduction = import.meta.env.MODE === "production";
 const shouldInitializeSentry = isProduction && import.meta.env.VITE_APP_DISABLE_SENTRY !== "true";
 
@@ -380,6 +384,8 @@ if (Capacitor.isNativePlatform()) {
   const handledNativeOpenUrls = new Set<string>();
 
   function handleNativeOpenUrl(rawUrl: string) {
+    consumeLaunch();
+
     if (handledNativeOpenUrls.has(rawUrl)) {
       return;
     }

@@ -20,7 +20,7 @@ export class HomePage {
     this.page = page;
     const screen = activeScreen(page);
     this.welcomeHeading = screen.getByRole("heading", {
-      name: "Split expenses, stay even.",
+      name: "Your parties",
     });
     this.createPartyLink = screen.getByRole("link", {
       name: "Create a Party",

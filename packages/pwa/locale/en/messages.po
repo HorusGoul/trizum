@@ -413,6 +413,42 @@ msgstr "★ trizum {year} Wrapped ★"
 msgid "$Cashtag or Cash App link"
 msgstr "$Cashtag or Cash App link"
 
+msgid "€10 per paddler"
+msgstr "€10 per paddler"
+
+msgid "€12"
+msgstr "€12"
+
+msgid "€15"
+msgstr "€15"
+
+msgid "€16"
+msgstr "€16"
+
+msgid "€16 each"
+msgstr "€16 each"
+
+msgid "€20"
+msgstr "€20"
+
+msgid "€20 each"
+msgstr "€20 each"
+
+msgid "€26"
+msgstr "€26"
+
+msgid "€30"
+msgstr "€30"
+
+msgid "€30 each"
+msgstr "€30 each"
+
+msgid "€40"
+msgstr "€40"
+
+msgid "€40 each"
+msgstr "€40 each"
+
 #. Rubber stamp when balances ended even with zero transfers
 msgid "0 transfers ✓"
 msgstr "0 transfers ✓"
@@ -514,6 +550,12 @@ msgstr "A story-sized image, ready for your group chat."
 
 msgid "A template with this name already exists"
 msgstr "A template with this name already exists"
+
+msgid "A trip"
+msgstr "A trip"
+
+msgid "A weekend for 24"
+msgstr "A weekend for 24"
 
 msgid "About"
 msgstr "About"
@@ -683,6 +725,15 @@ msgstr "All expense checks passed"
 msgid "All four balances reached zero. This example didn’t change your party."
 msgstr "All four balances reached zero. This example didn’t change your party."
 
+msgid "All four friends owe you €20 each. Ava stays with you for dessert."
+msgstr "All four friends owe you €20 each. Ava stays with you for dessert."
+
+msgid "All six share €180. You paid €120, Zoe paid €42 and Kai paid €18."
+msgstr "All six share €180. You paid €120, Zoe paid €42 and Kai paid €18."
+
+msgid "All square"
+msgstr "All square"
+
 #. Wrapped poster headline when debts were settled and no balance remains
 msgid "All squared up"
 msgstr "All squared up"
@@ -733,6 +784,9 @@ msgstr "Amounts paid for expenses. Transfers are excluded."
 msgid "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
 msgstr "An attachment couldn’t be downloaded. Try again or turn off attachments to import just the expenses."
 
+msgid "An event"
+msgstr "An event"
+
 msgid "and"
 msgstr "and"
 
@@ -744,6 +798,9 @@ msgstr "Angolan Kwanza"
 
 msgid "Annual"
 msgstr "Annual"
+
+msgid "Another grocery run"
+msgstr "Another grocery run"
 
 #. Wrapped transfer graphic label for another group a debt moved to or from
 msgid "Another group"
@@ -845,6 +902,21 @@ msgstr "Automatically open the calculator when focusing amount fields"
 msgid "Automatically open the last visited party when you open the app"
 msgstr "Automatically open the last visited party when you open the app"
 
+msgid "Ava"
+msgstr "Ava"
+
+msgid "Ava owes you"
+msgstr "Ava owes you"
+
+msgid "Ava owes you €20"
+msgstr "Ava owes you €20"
+
+msgid "Ava owes you €26"
+msgstr "Ava owes you €26"
+
+msgid "Ava spots the cake"
+msgstr "Ava spots the cake"
+
 msgid "Avatar removed"
 msgstr "Avatar removed"
 
@@ -937,6 +1009,9 @@ msgstr "Better Together"
 msgid "Bhutanese Ngultrum"
 msgstr "Bhutanese Ngultrum"
 
+msgid "Big groups"
+msgstr "Big groups"
+
 #. Wrapped transfer slip: the largest single settlement
 msgid "Biggest payback"
 msgstr "Biggest payback"
@@ -1016,6 +1091,12 @@ msgstr "Business Data Responsibility information"
 
 msgid "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
 msgstr "By accessing or using the Service, you agree to these Terms and our <0>Privacy Policy</0>. If you do not agree, do not use the Service."
+
+msgid "Cake · €12"
+msgstr "Cake · €12"
+
+msgid "Cake is on you"
+msgstr "Cake is on you"
 
 msgid "Calculate result"
 msgstr "Calculate result"
@@ -1104,6 +1185,9 @@ msgstr "Check for updates"
 msgid "Check that you copied the full sharing link from tricount. If the link is correct, try again later."
 msgstr "Check that you copied the full sharing link from tricount. If the link is correct, try again later."
 
+msgid "Check the total"
+msgstr "Check the total"
+
 msgid "Check tricount link"
 msgstr "Check tricount link"
 
@@ -1154,6 +1238,9 @@ msgstr "Choose a destination party"
 
 msgid "Choose a payment method"
 msgstr "Choose a payment method"
+
+msgid "Choose for me"
+msgstr "Choose for me"
 
 msgid "Choose how to pay. Hold a method to copy its details."
 msgstr "Choose how to pay. Hold a method to copy its details."
@@ -1465,8 +1552,14 @@ msgstr "Create a Party"
 msgid "Create a party in seconds, track who paid, and settle up without the awkward maths."
 msgstr "Create a party in seconds, track who paid, and settle up without the awkward maths."
 
+msgid "Create a party or join one to see it here."
+msgstr "Create a party or join one to see it here."
+
 msgid "Create account"
 msgstr "Create account"
+
+msgid "Create my own group"
+msgstr "Create my own group"
 
 msgid "Create one to prefill common expense details and splits."
 msgstr "Create one to prefill common expense details and splits."
@@ -1631,6 +1724,9 @@ msgstr "Description"
 msgid "Description must be less than 500 characters"
 msgstr "Description must be less than 500 characters"
 
+msgid "Dessert · €6 each"
+msgstr "Dessert · €6 each"
+
 msgid "Destination party"
 msgstr "Destination party"
 
@@ -1642,6 +1738,9 @@ msgstr "Did you know?"
 
 msgid "Dinner"
 msgstr "Dinner"
+
+msgid "Dinner for five"
+msgstr "Dinner for five"
 
 msgid "Discard"
 msgstr "Discard"
@@ -1708,6 +1807,9 @@ msgstr "East Caribbean Dollar"
 msgid "Easy Settling Up"
 msgstr "Easy Settling Up"
 
+msgid "Eating out"
+msgstr "Eating out"
+
 msgid "Edit"
 msgstr "Edit"
 
@@ -1737,6 +1839,30 @@ msgstr "Edits"
 
 msgid "Egyptian Pound"
 msgstr "Egyptian Pound"
+
+msgid "Eight go kayaking"
+msgstr "Eight go kayaking"
+
+msgid "Eli can pay the difference. You don’t need to send money back and forth."
+msgstr "Eli can pay the difference. You don’t need to send money back and forth."
+
+msgid "Eli finds a lamp"
+msgstr "Eli finds a lamp"
+
+msgid "Eli owed for van"
+msgstr "Eli owed for van"
+
+msgid "Eli owes you €15"
+msgstr "Eli owes you €15"
+
+msgid "Eli owes you €30"
+msgstr "Eli owes you €30"
+
+msgid "Eli owes you now"
+msgstr "Eli owes you now"
+
+msgid "Eli pays for a lamp for the living room. This one you’ll share equally."
+msgstr "Eli pays for a lamp for the living room. This one you’ll share equally."
 
 msgid "Email"
 msgstr "Email"
@@ -1870,6 +1996,9 @@ msgstr "Every day was a quiet day"
 
 msgid "Everyone in {partyName} will see this name."
 msgstr "Everyone in {partyName} will see this name."
+
+msgid "Everyone sees it"
+msgstr "Everyone sees it"
 
 msgid "Everyone stayed perfectly even"
 msgstr "Everyone stayed perfectly even"
@@ -2051,6 +2180,9 @@ msgstr "Found a bug? Let us know on GitHub and we'll fix it."
 msgid "Four bills"
 msgstr "Four bills"
 
+msgid "Four friends, one lodge"
+msgstr "Four friends, one lodge"
+
 msgid "Frequently Asked Questions"
 msgstr "Frequently Asked Questions"
 
@@ -2126,6 +2258,9 @@ msgstr "Google's Privacy Policy"
 msgid "Got it"
 msgstr "Got it"
 
+msgid "Groceries · €48"
+msgstr "Groceries · €48"
+
 msgid "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 msgstr "Group access is shared through links. Anyone with a valid group link may be able to access and change that group, so only share links with people you trust."
 
@@ -2177,6 +2312,9 @@ msgstr "Here is a list of operations you and other party members can do to balan
 msgid "Here's a list of ways you can pay, once done, press the button above to mark the expense as paid in this trizum party."
 msgstr "Here's a list of ways you can pay, once done, press the button above to mark the expense as paid in this trizum party."
 
+msgid "Hey, could you…"
+msgstr "Hey, could you…"
+
 msgid "Hide password sign in"
 msgstr "Hide password sign in"
 
@@ -2204,6 +2342,9 @@ msgstr "Honduran Lempira"
 
 msgid "Hong Kong Dollar"
 msgstr "Hong Kong Dollar"
+
+msgid "Housemates"
+msgstr "Housemates"
 
 msgid "How do I redeem my code?"
 msgstr "How do I redeem my code?"
@@ -2327,8 +2468,14 @@ msgstr "Include all"
 msgid "Include all ({participantCount})"
 msgstr "Include all ({participantCount})"
 
+msgid "Include all three"
+msgstr "Include all three"
+
 msgid "Include at least one person"
 msgstr "Include at least one person"
+
+msgid "Include the eight"
+msgstr "Include the eight"
 
 msgid "Increase shares for {participantName}"
 msgstr "Increase shares for {participantName}"
@@ -2393,6 +2540,21 @@ msgstr "Jamaican Dollar"
 msgid "Japanese Yen"
 msgstr "Japanese Yen"
 
+msgid "Jess"
+msgstr "Jess"
+
+msgid "Jess owes you"
+msgstr "Jess owes you"
+
+msgid "Jo"
+msgstr "Jo"
+
+msgid "Jo owes you"
+msgstr "Jo owes you"
+
+msgid "Jo owes you €40"
+msgstr "Jo owes you €40"
+
 msgid "Join"
 msgstr "Join"
 
@@ -2404,6 +2566,9 @@ msgstr "Join {partyName} on trizum"
 
 msgid "Join {partyName} on trizum!"
 msgstr "Join {partyName} on trizum!"
+
+msgid "Join a group"
+msgstr "Join a group"
 
 msgid "Join a party"
 msgstr "Join a party"
@@ -2438,8 +2603,26 @@ msgstr "Jordanian Dinar"
 msgid "Jump back into the groups you use most"
 msgstr "Jump back into the groups you use most"
 
+msgid "Just you and Ava"
+msgstr "Just you and Ava"
+
 msgid "Just you for now. Invite friends anytime."
 msgstr "Just you for now. Invite friends anytime."
+
+msgid "Kai adds the posters. Everyone can see all three expenses in the group."
+msgstr "Kai adds the posters. Everyone can see all three expenses in the group."
+
+msgid "Kai paid €18"
+msgstr "Kai paid €18"
+
+msgid "Kai pays Zoe"
+msgstr "Kai pays Zoe"
+
+msgid "Kai prints the posters"
+msgstr "Kai prints the posters"
+
+msgid "Kayaks · €80"
+msgstr "Kayaks · €80"
 
 msgid "Kazakhstani Tenge"
 msgstr "Kazakhstani Tenge"
@@ -2461,6 +2644,9 @@ msgstr "Kuwaiti Dinar"
 
 msgid "Kyrgystani Som"
 msgstr "Kyrgystani Som"
+
+msgid "Lamp · €30"
+msgstr "Lamp · €30"
 
 msgid "Language"
 msgstr "Language"
@@ -2531,6 +2717,15 @@ msgstr "Lebanese Pound"
 msgid "Legal"
 msgstr "Legal"
 
+msgid "Leo"
+msgstr "Leo"
+
+msgid "Leo owes her €30 for the lodge and the kayak. You only pay for the lodge."
+msgstr "Leo owes her €30 for the lodge and the kayak. You only pay for the lodge."
+
+msgid "Leo owes Maya"
+msgstr "Leo owes Maya"
+
 msgid "Lesotho Loti"
 msgstr "Lesotho Loti"
 
@@ -2549,6 +2744,18 @@ msgstr "License"
 
 msgid "Lifetime"
 msgstr "Lifetime"
+
+msgid "Lily"
+msgstr "Lily"
+
+msgid "Lily and Max"
+msgstr "Lily and Max"
+
+msgid "Lily gets the passes"
+msgstr "Lily gets the passes"
+
+msgid "Lily joins from her phone and adds the passes for all four of you."
+msgstr "Lily joins from her phone and adds the passes for all four of you."
 
 msgid "Link or code"
 msgstr "Link or code"
@@ -2581,14 +2788,23 @@ msgstr "Loading stats…"
 msgid "Local filter only"
 msgstr "Local filter only"
 
+msgid "Lodge · €20 each"
+msgstr "Lodge · €20 each"
+
 msgid "Lodging"
 msgstr "Lodging"
+
+msgid "Lodging · €80"
+msgstr "Lodging · €80"
 
 msgid "Long press for expense actions"
 msgstr "Long press for expense actions"
 
 msgid "Long press for party actions"
 msgstr "Long press for party actions"
+
+msgid "Lunch · €40"
+msgstr "Lunch · €40"
 
 msgid "Macanese Pataca"
 msgstr "Macanese Pataca"
@@ -2644,6 +2860,9 @@ msgstr "Mauritanian Ouguiya"
 msgid "Mauritian Rupee"
 msgstr "Mauritian Rupee"
 
+msgid "Max"
+msgstr "Max"
+
 #. Wrapped badge showing the largest single cross-group debt transfer
 msgid "Max {biggestTransferMoney}"
 msgstr "Max {biggestTransferMoney}"
@@ -2651,6 +2870,24 @@ msgstr "Max {biggestTransferMoney}"
 #. Compact label on the 12-month calendar showing the busiest single day's bill count
 msgid "Max {maxDayCountStr} / day"
 msgstr "Max {maxDayCountStr} / day"
+
+msgid "Max adds lunch for all four. Jo hasn’t paid for anything yet."
+msgstr "Max adds lunch for all four. Jo hasn’t paid for anything yet."
+
+msgid "Max buys lunch"
+msgstr "Max buys lunch"
+
+msgid "Maya paid €480"
+msgstr "Maya paid €480"
+
+msgid "Maya pays for Leo and seven others to paddle. You stay ashore with Maya."
+msgstr "Maya pays for Leo and seven others to paddle. You stay ashore with Maya."
+
+msgid "Maya pays for the lodge and adds it to your group. All 24 of you share the cost."
+msgstr "Maya pays for the lodge and adds it to your group. All 24 of you share the cost."
+
+msgid "Maya selects just the eight paddlers for the rental. Your share doesn’t change."
+msgstr "Maya selects just the eight paddlers for the rental. Your share doesn’t change."
 
 msgid "Maya still owes $60 and Leo needs $60. This payment brings them both to zero."
 msgstr "Maya still owes $60 and Leo needs $60. This payment brings them both to zero."
@@ -2746,11 +2983,20 @@ msgstr "Moved to"
 msgid "Moved to another tab"
 msgstr "Moved to another tab"
 
+msgid "Moving day"
+msgstr "Moving day"
+
 msgid "Mozambican Metical"
 msgstr "Mozambican Metical"
 
 msgid "Multiply"
 msgstr "Multiply"
+
+msgid "My partner"
+msgstr "My partner"
+
+msgid "My treat"
+msgstr "My treat"
 
 msgid "Myanma Kyat"
 msgstr "Myanma Kyat"
@@ -3011,6 +3257,9 @@ msgstr "On"
 msgid "On a keyboard, press Ctrl+C or Command+C to copy."
 msgstr "On a keyboard, press Ctrl+C or Command+C to copy."
 
+msgid "Once Jo pays you, the whole group is settled."
+msgstr "Once Jo pays you, the whole group is settled."
+
 msgid "Once people split bills this year, everyone takes the stage here."
 msgstr "Once people split bills this year, everyone takes the stage here."
 
@@ -3043,6 +3292,9 @@ msgstr "Only {participantName}'s expenses"
 
 msgid "Only affects you. Skip the template picker when you add an expense."
 msgstr "Only affects you. Skip the template picker when you add an expense."
+
+msgid "Only paddlers pay"
+msgstr "Only paddlers pay"
 
 msgid "Only show your expenses"
 msgstr "Only show your expenses"
@@ -3167,6 +3419,9 @@ msgstr "Original amount ({currency})"
 
 msgid "Other"
 msgstr "Other"
+
+msgid "Other 3 owe you"
+msgstr "Other 3 owe you"
 
 #. Wrapped transfer graphic label for other groups debts moved to or from
 msgid "Other groups"
@@ -3364,6 +3619,9 @@ msgstr "Party title, description and icon"
 msgid "Party unpinned"
 msgstr "Party unpinned"
 
+msgid "Passes · €40"
+msgstr "Passes · €40"
+
 msgid "Password"
 msgstr "Password"
 
@@ -3488,6 +3746,9 @@ msgstr "Photos added"
 
 msgid "Photos removed"
 msgstr "Photos removed"
+
+msgid "Pick a scene to see how to split expenses."
+msgstr "Pick a scene to see how to split expenses."
 
 msgid "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
 msgstr "Pick your name to join <0>{partyName}</0>, so you see the expenses and balances that matter to you."
@@ -3733,6 +3994,9 @@ msgstr "Replay example"
 msgid "Replay in January for the final cut"
 msgstr "Replay in January for the final cut"
 
+msgid "Replay onboarding"
+msgstr "Replay onboarding"
+
 msgid "Replay the group's year"
 msgstr "Replay the group's year"
 
@@ -3836,6 +4100,15 @@ msgstr "Saint Helena Pound"
 msgid "Salvadoran Colón"
 msgstr "Salvadoran Colón"
 
+msgid "Sam"
+msgstr "Sam"
+
+msgid "Sam owes you"
+msgstr "Sam owes you"
+
+msgid "Same price for now"
+msgstr "Same price for now"
+
 msgid "Samoan Tala"
 msgstr "Samoan Tala"
 
@@ -3897,6 +4170,9 @@ msgstr "See changes and restore expenses"
 
 msgid "See spending totals and rankings"
 msgstr "See spending totals and rankings"
+
+msgid "See who owes what"
+msgstr "See who owes what"
 
 msgid "See who should pay whom, then mark each debt as paid"
 msgstr "See who should pay whom, then mark each debt as paid"
@@ -3978,6 +4254,9 @@ msgstr "Share party"
 
 msgid "Share receipt"
 msgstr "Share receipt"
+
+msgid "Share the expense"
+msgstr "Share the expense"
 
 msgid "Share the party link so others can join."
 msgstr "Share the party link so others can join."
@@ -4194,11 +4473,23 @@ msgstr "Split expenses and settle up together on trizum."
 msgid "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily."
 msgstr "Split expenses for trips, groups, and couples. Add costs together, see who owes what, and settle up easily."
 
+msgid "Split expenses with trizum"
+msgstr "Split expenses with trizum"
+
 msgid "Split expenses, stay even."
 msgstr "Split expenses, stay even."
 
+msgid "Split four ways"
+msgstr "Split four ways"
+
+msgid "Split the lamp"
+msgstr "Split the lamp"
+
 msgid "Split total does not match"
 msgstr "Split total does not match"
+
+msgid "Split with Ava"
+msgstr "Split with Ava"
 
 msgid "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
 msgstr "Splitting dinner? Enter the total, choose who paid and select everyone who ate."
@@ -4233,12 +4524,18 @@ msgstr "still on the tab"
 msgid "Still settling up"
 msgstr "Still settling up"
 
+msgid "Still unsent"
+msgstr "Still unsent"
+
 msgid "Stop syncing on this device"
 msgstr "Stop syncing on this device"
 
 #. Accessible role description for the Wrapped story
 msgid "story"
 msgstr "story"
+
+msgid "Story progress"
+msgstr "Story progress"
 
 msgid "Submit a Request"
 msgstr "Submit a Request"
@@ -4418,6 +4715,9 @@ msgstr "Thai Baht"
 msgid "Thank you for using trizum. Your feedback helps us improve!"
 msgstr "Thank you for using trizum. Your feedback helps us improve!"
 
+msgid "That awkward text"
+msgstr "That awkward text"
+
 #. Wrapped summary headline
 msgid "That's a wrap on {year}"
 msgstr "That's a wrap on {year}"
@@ -4524,6 +4824,9 @@ msgstr "The Service relies on or links to third-party services, including Apple,
 
 msgid "The Service, its branding, and its original content are protected by intellectual property laws. Subject to these Terms, we grant you a limited, personal, non-exclusive, non-transferable right to use the Service."
 msgstr "The Service, its branding, and its original content are protected by intellectual property laws. Subject to these Terms, we grant you a limited, personal, non-exclusive, non-transferable right to use the Service."
+
+msgid "The stage is booked"
+msgstr "The stage is booked"
 
 #. Wrapped poster headline when no debts were settled and a running tab remains
 msgid "The tab stays open"
@@ -4634,6 +4937,18 @@ msgstr "This version of trizum is no longer supported."
 
 msgid "This version of trizum is no longer supported. Update to the latest version to keep using the app."
 msgstr "This version of trizum is no longer supported. Update to the latest version to keep using the app."
+
+msgid "Three friends can pay you €30 each. Kai can pay Zoe the remaining €12."
+msgstr "Three friends can pay you €30 each. Kai can pay Zoe the remaining €12."
+
+msgid "Three head home"
+msgstr "Three head home"
+
+msgid "Three pay you"
+msgstr "Three pay you"
+
+msgid "Time for soundcheck"
+msgstr "Time for soundcheck"
 
 #. Label for the timeframe filter on the party stats screen
 msgid "Timeframe"
@@ -4788,6 +5103,9 @@ msgstr "Turkish Lira"
 msgid "Turkmenistani Manat"
 msgstr "Turkmenistani Manat"
 
+msgid "Two are already even"
+msgstr "Two are already even"
+
 msgid "Type \"delete account\" to confirm."
 msgstr "Type \"delete account\" to confirm."
 
@@ -4933,6 +5251,9 @@ msgstr "Using a custom Google Play code?"
 msgid "Uzbekistan Som"
 msgstr "Uzbekistan Som"
 
+msgid "Van · €90"
+msgstr "Van · €90"
+
 msgid "Vanuatu Vatu"
 msgstr "Vanuatu Vatu"
 
@@ -5064,6 +5385,9 @@ msgstr "Welcome to the party, {participantName}!"
 msgid "Welcome to trizum"
 msgstr "Welcome to trizum"
 
+msgid "What brings you to trizum?"
+msgstr "What brings you to trizum?"
+
 msgid "What did Alex share?"
 msgstr "What did Alex share?"
 
@@ -5172,6 +5496,15 @@ msgstr "Yesterday"
 msgid "You"
 msgstr "You"
 
+msgid "You add the groceries to your shared group. Select yourself, Jess and Sam."
+msgstr "You add the groceries to your shared group. Select yourself, Jess and Sam."
+
+msgid "You and Leo"
+msgstr "You and Leo"
+
+msgid "You and Leo each owe Maya €20 for the lodge. Then Leo spots the kayaks."
+msgstr "You and Leo each owe Maya €20 for the lodge. Then Leo spots the kayaks."
+
 msgid "You are {myName} · Tap to switch"
 msgstr "You are {myName} · Tap to switch"
 
@@ -5186,6 +5519,9 @@ msgstr "You are responsible for User Content you add or share. You must have the
 
 msgid "You can add photos to your expenses for better tracking."
 msgstr "You can add photos to your expenses for better tracking."
+
+msgid "You can all check the same balance. Nobody needs to scroll back through the chat."
+msgstr "You can all check the same balance. Nobody needs to scroll back through the chat."
 
 msgid "You can create and use shared expense groups through connected agents without signing in. The group and expense details you provide are synchronized through the same service as the app. Anyone with a group link can access and edit that group. The agent provider processes your conversation under its own privacy policy."
 msgstr "You can create and use shared expense groups through connected agents without signing in. The group and expense details you provide are synchronized through the same service as the app. Anyone with a group link can access and edit that group. The agent provider processes your conversation under its own privacy policy."
@@ -5205,12 +5541,21 @@ msgstr "You can only transfer debt from actions where you are the one who owes t
 msgid "You can restore this expense from Timeline."
 msgstr "You can restore this expense from Timeline."
 
+msgid "You choose the split"
+msgstr "You choose the split"
+
+msgid "You cover the whole slice. Ava only owes you for dinner."
+msgstr "You cover the whole slice. Ava only owes you for dinner."
+
 msgid "You covered every bill you joined this year — nothing owed."
 msgstr "You covered every bill you joined this year — nothing owed."
 
 #. Wrapped podium ticket when the viewer finished outside the top 3 spenders
 msgid "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
 msgstr "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
+
+msgid "You get €86 back in all. Your own €26 covers dinner and cake."
+msgstr "You get €86 back in all. Your own €26 covers dinner and cake."
 
 msgid "You get back {total}"
 msgstr "You get back {total}"
@@ -5246,6 +5591,15 @@ msgstr "You need another active party with the same currency to transfer this de
 msgid "You owe {total}"
 msgstr "You owe {total}"
 
+msgid "You owe Eli half the lamp. Trizum takes that off what Eli owes you for the van."
+msgstr "You owe Eli half the lamp. Trizum takes that off what Eli owes you for the van."
+
+msgid "You owe Maya"
+msgstr "You owe Maya"
+
+msgid "You owe Maya €20"
+msgstr "You owe Maya €20"
+
 msgid "You owe money to people"
 msgstr "You owe money to people"
 
@@ -5253,9 +5607,39 @@ msgstr "You owe money to people"
 msgid "You owed most in {peakOwedMonth}"
 msgstr "You owed most in {peakOwedMonth}"
 
+msgid "You paid €100"
+msgstr "You paid €100"
+
+msgid "You paid €120"
+msgstr "You paid €120"
+
+msgid "You paid €48"
+msgstr "You paid €48"
+
+msgid "You paid €80. Lily and Max paid €40 each. That covers their shares in full."
+msgstr "You paid €80. Lily and Max paid €40 each. That covers their shares in full."
+
+msgid "You paid for groceries for three flatmates, including yourself."
+msgstr "You paid for groceries for three flatmates, including yourself."
+
 #. Wrapped poster headline: the month the user paid the most
 msgid "You paid most in {peakPaidMonth}"
 msgstr "You paid most in {peakPaidMonth}"
+
+msgid "You pay for a slice to share. How do you want to split it?"
+msgstr "You pay for a slice to share. How do you want to split it?"
+
+msgid "You pay for all five of you and add the bill to your group."
+msgstr "You pay for all five of you and add the bill to your group."
+
+msgid "You pay for lodging and share a trizum link with Lily, Max and Jo."
+msgstr "You pay for lodging and share a trizum link with Lily, Max and Jo."
+
+msgid "You pay for the van. You’re bringing more furniture, so you agree to pay more."
+msgstr "You pay for the van. You’re bringing more furniture, so you agree to pay more."
+
+msgid "You pay the deposit for a six-person gig and send the crew a group link."
+msgstr "You pay the deposit for a six-person gig and send the crew a group link."
 
 msgid "You retain ownership of information and files you add to the Service, including group details, participant information, expenses, descriptions, receipts, and images (\"User Content\"). You grant us a limited, worldwide, non-exclusive license to host, process, reproduce, and transmit User Content only as needed to operate, secure, support, and improve the Service."
 msgstr "You retain ownership of information and files you add to the Service, including group details, participant information, expenses, descriptions, receipts, and images (\"User Content\"). You grant us a limited, worldwide, non-exclusive license to host, process, reproduce, and transmit User Content only as needed to operate, secure, support, and improve the Service."
@@ -5267,6 +5651,9 @@ msgstr "You sat this one out · {zeroAmount}"
 msgid "You seem to be offline."
 msgstr "You seem to be offline."
 
+msgid "You select only the two of you for dessert. The others still owe €20 each."
+msgstr "You select only the two of you for dessert. The others still owe €20 each."
+
 #. Wrapped ticket on Balances slide: share of the year the viewer owed money
 msgid "You spent {negStr} of the year owing"
 msgstr "You spent {negStr} of the year owing"
@@ -5275,12 +5662,18 @@ msgstr "You spent {negStr} of the year owing"
 msgid "You spent {posStr} of the year in the green"
 msgstr "You spent {posStr} of the year in the green"
 
+msgid "You start asking Jess and Sam for money. Then you delete the draft."
+msgstr "You start asking Jess and Sam for money. Then you delete the draft."
+
 #. Wrapped ticket on Balances slide when the viewer stayed at zero all year
 msgid "You stayed even all year"
 msgstr "You stayed even all year"
 
 msgid "You still owe {amount}."
 msgstr "You still owe {amount}."
+
+msgid "You take €60 of the rental and assign the rest to Eli."
+msgstr "You take €60 of the rental and assign the rest to Eli."
 
 msgid "You're {myName} in {partyName}. Pick someone to view their balances and expenses."
 msgstr "You're {myName} in {partyName}. Pick someone to view their balances and expenses."
@@ -5300,6 +5693,12 @@ msgstr "You're now seeing the party as {0}"
 msgid "You're now seeing the party as {participantName}"
 msgstr "You're now seeing the party as {participantName}"
 
+msgid "You’re owed €32"
+msgstr "You’re owed €32"
+
+msgid "You’re owed €90"
+msgstr "You’re owed €90"
+
 msgid "You’re settled"
 msgstr "You’re settled"
 
@@ -5308,6 +5707,9 @@ msgstr "You’re still owed {amount}."
 
 msgid "You’re the only participant"
 msgstr "You’re the only participant"
+
+msgid "You’ve already covered your €16. Jess and Sam can see what they each owe you."
+msgstr "You’ve already covered your €16. Jess and Sam can see what they each owe you."
 
 msgid "Your {year} story starts with one expense"
 msgstr "Your {year} story starts with one expense"
@@ -5361,6 +5763,15 @@ msgstr "Your Bizum phone number."
 msgid "Your data is stored locally on your device and synced to trizum servers for collaboration. Data is encrypted during transmission. Groups are shared via links - anyone with the link can access the group. See our Privacy Policy for details."
 msgstr "Your data is stored locally on your device and synced to trizum servers for collaboration. Data is encrypted during transmission. Groups are shared via links - anyone with the link can access the group. See our Privacy Policy for details."
 
+msgid "Your dessert · €12"
+msgstr "Your dessert · €12"
+
+msgid "Your four friends only pay for dinner. You get €80 back in all."
+msgstr "Your four friends only pay for dinner. You get €80 back in all."
+
+msgid "Your group’s balances"
+msgstr "Your group’s balances"
+
 msgid "Your internet connection might be too slow."
 msgstr "Your internet connection might be too slow."
 
@@ -5405,9 +5816,15 @@ msgstr "Your ride or die"
 msgid "Your share"
 msgstr "Your share"
 
+msgid "Your share · €15"
+msgstr "Your share · €15"
+
 #. Wrapped receipt line: the user's part of the split
 msgid "Your share {highestShare}"
 msgstr "Your share {highestShare}"
+
+msgid "Your share counts too"
+msgstr "Your share counts too"
 
 msgid "Your total"
 msgstr "Your total"
@@ -5435,3 +5852,12 @@ msgstr "Zimbabwe Gold"
 
 msgid "Zimbabwean Dollar"
 msgstr "Zimbabwean Dollar"
+
+msgid "Zoe joins the group"
+msgstr "Zoe joins the group"
+
+msgid "Zoe opens your link and adds the lighting rental from her phone."
+msgstr "Zoe opens your link and adds the lighting rental from her phone."
+
+msgid "Zoe paid €42"
+msgstr "Zoe paid €42"

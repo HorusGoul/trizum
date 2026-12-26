@@ -150,7 +150,7 @@ async function prepare(
           referenceBalancesHeading: "¿Cómo debería equilibrar?",
         }
       : {
-          home: "Split expenses, stay even.",
+          home: "Your parties",
           create: "New trizum",
           settings: "Settings",
           partySettings: "Party Settings",

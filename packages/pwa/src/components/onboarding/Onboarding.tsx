@@ -1,0 +1,238 @@
+import { useLingui } from "@lingui/react/macro";
+import { useNavigate } from "@trizum/router";
+import { useBackTarget } from "@trizum/router/stack";
+import { Icon } from "@trizum/ui/Icon";
+import { useMediaQuery } from "@trizum/ui/useMediaQuery";
+import { useRef, useState } from "react";
+import { useAppSession } from "#src/lib/auth-client.ts";
+import { useStories } from "./stories.ts";
+import { illustration } from "./illustration.ts";
+import neighborhood from "./neighborhood.svg?url";
+import "./onboarding.css";
+
+export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; replay?: boolean }) {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const session = useAppSession();
+  const compact = useMediaQuery("(max-height:730px)");
+  const [selection, select] = useState<number | null>(null);
+  const [step, setStep] = useState(0);
+  const [treat, setTreat] = useState(false);
+  const stories = useStories(treat);
+  const story = selection === null ? null : stories[selection];
+  const page = story?.steps[step];
+  const panel = useRef<HTMLDivElement>(null);
+  const start = useRef<number | null>(null);
+
+  function move(n: number) {
+    if (n < 0) {
+      select(null);
+      n = 0;
+    }
+
+    if (n <= 2) setTreat(false);
+    setStep(Math.min(4, n));
+  }
+
+  function back() {
+    move(step - 1);
+  }
+
+  function drag(x: number) {
+    panel.current?.style.setProperty("--pan", x + "px");
+  }
+
+  useBackTarget(Boolean(story), {
+    update: (p) => drag(70 * p),
+    cancel: () => drag(0),
+    commit: () => {
+      drag(0);
+      back();
+    },
+  });
+
+  function enter(to: "/new" | "/join" | "/settings/cloud-sync") {
+    if (!replay) onSkip();
+    void navigate({ to, replace: replay });
+  }
+
+  const links = (
+    <div className="intro-links">
+      <button type="button" onClick={() => enter("/join")}>{t`Join a group`}</button>
+      {!session.data?.user && (
+        <button type="button" onClick={() => enter("/settings/cloud-sync")}>{t`Sign in`}</button>
+      )}
+    </div>
+  );
+
+  const skip = <button type="button" onClick={onSkip}>{t`Skip`}</button>;
+
+  if (!story || !page)
+    return (
+      <main className="intro-screen">
+        <div className="intro-map">
+          <img src={neighborhood} alt="" />
+          <header>
+            <strong>trizum</strong>
+            {skip}
+          </header>
+          <div className="intro-question">
+            <h1>{t`What brings you to trizum?`}</h1>
+            <p>{t`Pick a scene to see how to split expenses.`}</p>
+          </div>
+          <div className="intro-places">
+            {stories.map((item, index) => (
+              <button type="button" key={item.scene} onClick={() => select(index)}>
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+          <footer>
+            <button
+              type="button"
+              className="intro-surprise"
+              onClick={() => select(stories.findIndex((item) => item.scene === "dinner"))}
+            >{t`Choose for me`}</button>
+            {links}
+          </footer>
+        </div>
+      </main>
+    );
+
+  const dessert = story.scene === "dinner" && step === 2;
+
+  const labels = {
+    You: t`You`,
+    Lily: t`Lily`,
+    Max: t`Max`,
+    Jo: t`Jo`,
+    Jess: t`Jess`,
+    Sam: t`Sam`,
+    Leo: t`Leo`,
+    Ava: t`Ava`,
+    "Hey, could you…": t`Hey, could you…`,
+    "€16": t`€16`,
+  };
+
+  return (
+    <main className="intro-screen intro-story">
+      <div
+        className="intro-page"
+        style={{
+          transformOrigin:
+            ((selection ?? 0) % 2 ? 75 : 25) +
+            "% " +
+            (34 + Math.floor((selection ?? 0) / 2) * 17) +
+            "%",
+        }}
+      >
+        <div
+          className="intro-panel"
+          ref={panel}
+          onPointerDown={(event) => {
+            if (
+              !event.isPrimary ||
+              event.button !== 0 ||
+              event.clientX < 22 ||
+              (event.target instanceof Element && Boolean(event.target.closest("button")))
+            )
+              return;
+            start.current = event.clientX;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (start.current !== null) drag((event.clientX - start.current) * 0.31);
+          }}
+          onPointerCancel={() => {
+            drag(0);
+            start.current = null;
+          }}
+          onPointerUp={(event) => {
+            if (start.current === null) return;
+            const dx = event.clientX - start.current;
+            drag(0);
+            start.current = null;
+
+            if (Math.abs(dx) > 50) move(step + (dx > 0 ? -1 : 1));
+          }}
+        >
+          <div className="intro-art">
+            <img
+              key={step}
+              draggable={false}
+              alt=""
+              src={illustration(story.scene, step, treat, compact, labels)}
+            />
+            <header>
+              <button type="button" onClick={back}>
+                <Icon icon="lucide.chevron-left" width={16} height={16} />
+                {t`Back`}
+              </button>
+              <button type="button" className="intro-chip" onClick={() => move(-1)}>
+                {story.name}
+                <Icon icon="lucide.chevron-down" width={14} height={14} />
+              </button>
+              {skip}
+            </header>
+            {page.balances ? (
+              <div className="intro-result">
+                {[0, 2].map((n) => (
+                  <div key={n}>
+                    {page.balances[n]}
+                    <b>{page.balances[n + 1]}</b>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <strong className="intro-chip">{page.amount}</strong>
+            )}
+          </div>
+          <nav aria-label={t`Story progress`}>
+            {story.steps.map((item, n) => (
+              <button
+                type="button"
+                key={item.title}
+                aria-label={item.title}
+                aria-current={step === n ? "step" : undefined}
+                onClick={() => move(n)}
+              >
+                <span />
+              </button>
+            ))}
+          </nav>
+          <div className="intro-copy" aria-live="polite">
+            {step === 0 && <small>{t`Split expenses with trizum`}</small>}
+            {step === 4 && (
+              <small>{story.scene === "group" ? t`You and Leo` : t`Your group’s balances`}</small>
+            )}
+            <h1>{page.title}</h1>
+            <p>{page.body}</p>
+          </div>
+        </div>
+        <footer>
+          <div className="intro-actions">
+            <button type="button" onClick={() => (step === 4 ? enter("/new") : move(step + 1))}>
+              {step === 4
+                ? t`Create my own group`
+                : step === 3
+                  ? t`See who owes what`
+                  : step === 2
+                    ? story.action
+                    : t`Continue`}
+            </button>
+            {dessert && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTreat(true);
+                  move(3);
+                }}
+              >{t`My treat`}</button>
+            )}
+          </div>
+          {links}
+        </footer>
+      </div>
+    </main>
+  );
+}

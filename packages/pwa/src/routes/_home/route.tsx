@@ -1,3 +1,4 @@
+import { consumeLaunch, usePendingLaunch, markSeen } from "#src/components/onboarding/launch.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
@@ -20,7 +21,7 @@ import { MenuTrigger, type Key } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
-import { use, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, use, useRef, useState } from "react";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { CardLink } from "@trizum/ui/CardLink";
@@ -47,6 +48,10 @@ export const Route = createFileRoute("/_home")({
   component: Home,
 });
 
+const Introduction = lazy(async () => ({
+  default: (await import("#src/components/onboarding/Onboarding.tsx")).Onboarding,
+}));
+
 function Home() {
   const hasCloudSyncChild = useLocation({
     select: (location) => location.pathname === "/settings/cloud-sync",
@@ -54,6 +59,29 @@ function Home() {
 
   const stackPresentation = useStackPresentation();
   const session = useAppSession();
+
+  const { partyList } = usePartyList();
+
+  const hasParties =
+    Object.values(partyList.parties).some(Boolean) ||
+    Object.values(partyList.archivedParties ?? {}).some(Boolean);
+
+  const bypass = hasCloudSyncChild || stackPresentation === "modal" || hasParties;
+  const welcome = usePendingLaunch();
+
+  // A sync or account switch can populate Home while the examples are open.
+  // Removing the final Party later in this session must not reopen them.
+  useEffect(() => {
+    if (bypass) consumeLaunch();
+  }, [bypass]);
+
+  if (welcome && !bypass) {
+    return (
+      <Suspense fallback={null}>
+        <Introduction onSkip={markSeen} />
+      </Suspense>
+    );
+  }
 
   // Modal stack entries already have a Home screen underneath. A direct
   // sign-in link still needs its own inert backdrop until the dialog closes.

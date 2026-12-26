@@ -26,7 +26,7 @@ test.describe("Browser harness", () => {
 
     await page.setViewportSize({ width: 390, height: 700 });
     await harness.gotoHome();
-    const homeHeading = page.getByRole("heading", { name: "Split expenses, stay even." });
+    const homeHeading = page.getByRole("heading", { name: "Your parties" });
     await expect(homeHeading).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({
