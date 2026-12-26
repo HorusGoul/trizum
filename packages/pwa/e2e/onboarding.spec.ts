@@ -52,3 +52,35 @@ test("an archived-only profile keeps its archive and ignores the open-last short
   await page.goto("/");
   await expect(new HomePage(page).archivedPartiesLink).toBeVisible();
 });
+
+test("dragging back can reverse, commit one step, then reveal the chooser", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Eating out" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const slides = page.getByRole("navigation", { name: "Story progress" }).getByRole("button");
+  const art = page.getByRole("main");
+  const bounds = await art.boundingBox();
+
+  if (!bounds) throw new Error("Missing story illustration");
+  const x = bounds.x + bounds.width * 0.3;
+  const y = bounds.y + bounds.height * 0.3;
+
+  const drag = async () => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + bounds.width * 0.4, y, { steps: 6 });
+  };
+
+  await expect(slides.nth(1)).toHaveAttribute("aria-current", "step");
+  await drag();
+  await page.mouse.move(x + 4, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(slides.nth(1)).toHaveAttribute("aria-current", "step");
+  await drag();
+  await page.mouse.up();
+  await expect(slides.first()).toHaveAttribute("aria-current", "step");
+  await drag();
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Eating out" })).toBeVisible();
+});

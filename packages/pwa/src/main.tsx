@@ -18,7 +18,7 @@ import {
   type RouterHistory,
   type AnyRouter,
 } from "@trizum/router";
-import { createStack } from "@trizum/router/stack";
+import { createStack, onBackTargetsChange, topBackTarget } from "@trizum/router/stack";
 import { AppStack, type AppStackMotion } from "./stack/AppStack.tsx";
 import { StackAppShell } from "./stack/StackAppShell.tsx";
 import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
@@ -360,12 +360,15 @@ const stackMotion: AppStackMotion | undefined = hasStackMotion
               connectAndroidBackGesture({
                 backGesture,
                 // When Back would leave the app, the system takes it and previews the home screen.
-                canHandleBack: () => sheetNavigation.hasOpenSheets() || stack.canGoBack(),
+                canHandleBack: () =>
+                  Boolean(topBackTarget()) || sheetNavigation.hasOpenSheets() || stack.canGoBack(),
                 onChange: (listener) => {
+                  const unsubscribeTargets = onBackTargetsChange(listener);
                   const unsubscribeStack = stack.subscribe(listener);
                   const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
 
                   return () => {
+                    unsubscribeTargets();
                     unsubscribeStack();
                     unsubscribeSheets();
                   };
