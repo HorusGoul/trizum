@@ -25,7 +25,7 @@ export class PartyPage {
   readonly expenseLogList: Locator;
   readonly balanceGuidanceHeading: Locator;
   readonly debtFreeMessage: Locator;
-  readonly nobodyOwesYouMessage: Locator;
+  readonly transferDebtButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -36,10 +36,10 @@ export class PartyPage {
     this.balancesTab = screen.getByRole("tab", { name: "Balances" });
     this.expenseLogList = screen.locator('[data-testid="expense-log-list"]');
     this.balanceGuidanceHeading = screen.getByRole("heading", {
-      name: "How should I balance?",
+      name: "Balances",
     });
-    this.debtFreeMessage = screen.getByText("You're debt free!");
-    this.nobodyOwesYouMessage = screen.getByText("Nobody owes you money!");
+    this.transferDebtButton = screen.getByRole("button", { name: "Transfer to another party" });
+    this.debtFreeMessage = screen.getByText("Everyone’s settled");
   }
 
   heading(name: string | RegExp) {
@@ -137,39 +137,19 @@ export class PartyPage {
     await expect(actionCard).toBeVisible({
       timeout: balanceCalculationTimeout,
     });
-    await expect(actionCard.getByRole("button", { name: action.actionLabel })).toBeVisible({
-      timeout: balanceCalculationTimeout,
-    });
-  }
-
-  async expectSettlementActionButtonVisible(action: SettlementAction, buttonName: string) {
     await expect(
-      this.settlementActionCard(action).getByRole("button", {
-        name: buttonName,
+      actionCard.getByRole("button", {
+        name: action.actionLabel === "Pay" ? /^Pay / : /^Received /,
       }),
     ).toBeVisible({
       timeout: balanceCalculationTimeout,
     });
   }
 
-  async expectSettlementActionButtonHidden(action: SettlementAction, buttonName: string) {
-    await expect(
-      this.settlementActionCard(action).getByRole("button", {
-        name: buttonName,
-      }),
-    ).toHaveCount(0, {
-      timeout: balanceCalculationTimeout,
-    });
-  }
-
   async openSettlementAction(action: SettlementAction) {
     await this.settlementActionCard(action)
-      .getByRole("button", { name: action.actionLabel })
+      .getByRole("button", { name: action.actionLabel === "Pay" ? /^Pay / : /^Received / })
       .click();
-  }
-
-  async openSettlementActionButton(action: SettlementAction, buttonName: string) {
-    await this.settlementActionCard(action).getByRole("button", { name: buttonName }).click();
   }
 
   async expectSettlementActionRemoved(action: SettlementAction) {
@@ -185,12 +165,9 @@ export class PartyPage {
     await expect(this.debtFreeMessage).toBeVisible({
       timeout: balanceCalculationTimeout,
     });
-    await expect(this.nobodyOwesYouMessage).toBeVisible({
-      timeout: balanceCalculationTimeout,
-    });
     await expect(
       activeScreen(this.page).getByRole("button", {
-        name: /^(Pay|Mark as paid|Transfer to another party)$/,
+        name: /^(Pay |Received |Transfer to another party)/,
       }),
     ).toHaveCount(0, {
       timeout: balanceCalculationTimeout,
@@ -202,11 +179,12 @@ export class PartyPage {
 
     return screen
       .getByTestId("balance-action-card")
-      .filter({ hasText: action.fromLabel })
-      .filter({ hasText: action.toLabel })
+      .filter({ hasText: action.actionLabel === "Pay" ? action.toLabel : action.fromLabel })
       .filter({
         // oxlint-disable-next-line trizum-e2e/screen-readiness -- Playwright evaluates has relative to each active card.
-        has: this.page.getByRole("button", { name: action.actionLabel }),
+        has: this.page.getByRole("button", {
+          name: action.actionLabel === "Pay" ? /^Pay / : /^Received /,
+        }),
       });
   }
 }

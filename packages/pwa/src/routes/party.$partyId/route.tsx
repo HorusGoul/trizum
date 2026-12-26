@@ -462,7 +462,7 @@ function PartyById() {
               ),
               panelRef: balancesTabPanelRef,
               panelClassName:
-                "navigation-scroll px-safe pt-(--navigation-top) pb-(--navigation-bottom) motion-safe:transition-[padding-top] motion-safe:duration-250 motion-safe:ease-out-strong",
+                "navigation-scroll px-safe pt-(--navigation-top) motion-safe:transition-[padding-top] motion-safe:duration-250 motion-safe:ease-out-strong",
               icon: "lucide.scale",
             },
           ]}

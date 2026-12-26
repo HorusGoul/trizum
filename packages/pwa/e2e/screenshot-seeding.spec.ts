@@ -22,5 +22,5 @@ test("persists seeded screenshot balances before reloading into the party", asyn
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("tab", { name: "Balances", exact: true }).click();
 
-  await expect(page.getByRole("heading", { name: "How should I balance?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Balances" })).toBeVisible();
 });

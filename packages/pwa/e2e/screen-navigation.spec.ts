@@ -73,6 +73,8 @@ test.describe("Compact navigation", () => {
     harness,
     page,
   }) => {
+    await page.setViewportSize({ width: 390, height: 400 });
+
     const { partyId } = await harness.seedJoinedParty({
       fixture: createExpenseLogFixture(32),
       memberParticipantId: defaultParticipants.blair.id,
@@ -97,7 +99,19 @@ test.describe("Compact navigation", () => {
     }
 
     await harness.navigate(partyPath);
-    await expect(balances.getByRole("heading", { name: "How should I balance?" })).toBeVisible();
+    await expect(balances.getByRole("heading", { name: "Balances" })).toBeVisible();
+    await balances.evaluate((panel) => {
+      panel.scrollTop = panel.scrollHeight;
+    });
+    const lastPayment = balances.getByTestId("balance-action-card").last();
+    const tabs = screen.getByRole("tab", { name: "Balances" });
+    await expect
+      .poll(async () => {
+        const bottom = await lastPayment.evaluate((row) => row.getBoundingClientRect().bottom);
+
+        return (await tabs.evaluate((tab) => tab.getBoundingClientRect().top)) - bottom;
+      })
+      .toBeGreaterThanOrEqual(16);
     await openSettingsAt(40);
     await back.tap();
     await waitForNavigationComplete(page, partyPath, { heading: /Weekend trip/ });

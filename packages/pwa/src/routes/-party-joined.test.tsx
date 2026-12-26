@@ -945,7 +945,9 @@ it("rejects Pay links with invalid amounts in minor units", async () => {
 
 it("keeps another pair’s debt read-only when viewing as the debtor or opening Pay directly", async () => {
   function Debt() {
-    return <BalanceActionItem fromId="bob" toId="carol" amount={3000} canTransferDebt />;
+    return (
+      <BalanceActionItem fromId="bob" toId="carol" amount={-3000} onExplain={vi.fn<() => void>()} />
+    );
   }
 
   const { party, profile, router } = await setup(true, undefined, Debt);
@@ -960,7 +962,8 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
   expect(card?.textContent).toContain("Bob");
   expect(card?.textContent).toContain("Carol");
   expect(card?.textContent).toContain("30,00");
-  expect(card?.querySelector("button")).toBeNull();
+  expect(card?.querySelectorAll("button")).toHaveLength(1);
+  expect(card?.querySelector("button")?.textContent).toContain("Why Carol?");
 
   await act(async () =>
     router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
@@ -1066,10 +1069,10 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
   expect(content("expenses")).toContain("-40,00");
   expect(content("expenses")).toContain("Taxi");
-  expect(content("balances")).toContain("How should Bob balance?");
-  expect(content("balances")).toContain("Bob owes money to people");
-  expect(content("balances")).toContain("Alice (me)");
-  expect(content("balances")).toContain("Mark as paid");
+  expect(content("balances")).toContain("Balances");
+  expect(content("balances")).toContain("Bob owes ");
+  expect(content("balances")).toContain("Alice");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("balances")).not.toContain("Transfer to another party");
 
   expect(content("balances")).not.toContain("Viewing");
@@ -1087,8 +1090,8 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await press("Reset");
   expect(content("expenses")).toContain("Impact on my balance:");
   expect(content("expenses")).toContain("Taxi");
-  expect(content("balances")).toContain("People that owe you money");
-  expect(content("balances")).toContain("Mark as paid");
+  expect(content("balances")).toContain("You get back ");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("stats")).not.toContain("Viewing");
   expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(before);
 });
@@ -1630,9 +1633,7 @@ it("updates a kept-alive Balances screen when returning from /who and resetting"
   await press("View as Bob (read-only)");
 
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Bob"));
-  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain(
-    "How should Bob balance?",
-  );
+  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain("Balances");
 
   await press("Reset view");
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));

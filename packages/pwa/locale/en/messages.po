@@ -202,14 +202,23 @@ msgstr "{methodName} details must be 1000 characters or fewer."
 msgid "{name}"
 msgstr "{name}"
 
+msgid "{name} gets back {total}"
+msgstr "{name} gets back {total}"
+
 msgid "{name} is debt free!"
 msgstr "{name} is debt free!"
+
+msgid "{name} is settled"
+msgstr "{name} is settled"
 
 msgid "{name} is still owed {amount}."
 msgstr "{name} is still owed {amount}."
 
 msgid "{name} joined the party"
 msgstr "{name} joined the party"
+
+msgid "{name} owes {total}"
+msgstr "{name} owes {total}"
 
 msgid "{name} owes money to people"
 msgstr "{name} owes money to people"
@@ -629,6 +638,9 @@ msgstr "Advanced"
 msgid "Afghan Afghani"
 msgstr "Afghan Afghani"
 
+msgid "After each payment we match the updated balances again. The next person can change."
+msgstr "After each payment we match the updated balances again. The next person can change."
+
 msgid "After installing, reopen this invite to join your group. No account is needed."
 msgstr "After installing, reopen this invite to join your group. No account is needed."
 
@@ -637,6 +649,18 @@ msgstr "After the free trial, {price} is charged automatically until canceled."
 
 msgid "Albanian Lek"
 msgstr "Albanian Lek"
+
+msgid "Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount."
+msgstr "Alex can cover $80 of Sofia’s $90, even though Alex skipped lodging. We use the smaller amount."
+
+msgid "Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo."
+msgstr "Alex is settled. We keep the original order, so Maya covers Sofia’s last $10 before moving on to Leo."
+
+msgid "Alex paid nothing up front. Dinner, the taxi and the concert add up to $30 + $20 + $30 = $80."
+msgstr "Alex paid nothing up front. Dinner, the taxi and the concert add up to $30 + $20 + $30 = $80."
+
+msgid "Alex skipped lodging, split dinner four ways and shared the taxi and concert with one other person each."
+msgstr "Alex skipped lodging, split dinner four ways and shared the taxi and concert with one other person each."
 
 msgid "Algerian Dinar"
 msgstr "Algerian Dinar"
@@ -655,6 +679,9 @@ msgstr "All currencies"
 
 msgid "All expense checks passed"
 msgstr "All expense checks passed"
+
+msgid "All four balances reached zero. This example didn’t change your party."
+msgstr "All four balances reached zero. This example didn’t change your party."
 
 #. Wrapped poster headline when debts were settled and no balance remains
 msgid "All squared up"
@@ -788,6 +815,9 @@ msgstr "Aruban Florin"
 msgid "At least one participant is required"
 msgstr "At least one participant is required"
 
+msgid "At this step, {from} owes {owes} and {to} is due {receives}. The smaller amount is {value}."
+msgstr "At this step, {from} owes {owes} and {to} is due {receives}. The smaller amount is {value}."
+
 msgid "Attach photos of receipts to your expenses"
 msgstr "Attach photos of receipts to your expenses"
 
@@ -824,6 +854,9 @@ msgstr "Avatar updated successfully"
 msgid "Azerbaijani Manat"
 msgstr "Azerbaijani Manat"
 
+msgid "Back"
+msgstr "Back"
+
 msgid "Back in balances"
 msgstr "Back in balances"
 
@@ -854,6 +887,9 @@ msgstr "Bahamian Dollar"
 msgid "Bahraini Dinar"
 msgstr "Bahraini Dinar"
 
+msgid "Balance"
+msgstr "Balance"
+
 #. Wrapped slide eyebrow for time spent owed or owing
 msgid "Balance check"
 msgstr "Balance check"
@@ -869,6 +905,13 @@ msgstr "Balanced ⏱️"
 
 msgid "Balances"
 msgstr "Balances"
+
+msgctxt "Balance list heading"
+msgid "Balances"
+msgstr "Balances"
+
+msgid "Balances changed. Check the latest suggestions."
+msgstr "Balances changed. Check the latest suggestions."
 
 msgid "Bangladeshi Taka"
 msgstr "Bangladeshi Taka"
@@ -1103,6 +1146,9 @@ msgstr "Chilean Unit of Account (UF)"
 msgid "Chinese Yuan"
 msgstr "Chinese Yuan"
 
+msgid "Choose a debt"
+msgstr "Choose a debt"
+
 msgid "Choose a destination party"
 msgstr "Choose a destination party"
 
@@ -1193,6 +1239,9 @@ msgstr "Complete the required details"
 msgid "Complete your profile"
 msgstr "Complete your profile"
 
+msgid "Concert"
+msgstr "Concert"
+
 msgid "Configure Profile"
 msgstr "Configure Profile"
 
@@ -1250,8 +1299,14 @@ msgstr "Connections"
 msgid "Contact Us"
 msgstr "Contact Us"
 
+msgid "Continue"
+msgstr "Continue"
+
 msgid "Continue on the web"
 msgstr "Continue on the web"
+
+msgid "Continue with {selectedAmount}"
+msgstr "Continue with {selectedAmount}"
 
 msgid "Continue with Apple"
 msgstr "Continue with Apple"
@@ -1792,6 +1847,9 @@ msgstr "European Unit of Account 17"
 msgid "European Unit of Account 9"
 msgstr "European Unit of Account 9"
 
+msgid "Even without a shared bill, Alex can cover $80 of Sofia’s $90. We use the smaller amount."
+msgstr "Even without a shared bill, Alex can cover $80 of Sofia’s $90. We use the smaller amount."
+
 msgid "Event"
 msgstr "Event"
 
@@ -1816,11 +1874,17 @@ msgstr "Everyone in {partyName} will see this name."
 msgid "Everyone stayed perfectly even"
 msgstr "Everyone stayed perfectly even"
 
+msgid "Everyone’s settled"
+msgstr "Everyone’s settled"
+
 msgid "Everything is archived for now. You can reopen any party from the archived screen whenever you need it."
 msgstr "Everything is archived for now. You can reopen any party from the archived screen whenever you need it."
 
 msgid "Exact"
 msgstr "Exact"
+
+msgid "Example · Step {number} of 7"
+msgstr "Example · Step {number} of 7"
 
 msgid "Exchange rate"
 msgstr "Exchange rate"
@@ -1984,11 +2048,17 @@ msgstr "Forgot password?"
 msgid "Found a bug? Let us know on GitHub and we'll fix it."
 msgstr "Found a bug? Let us know on GitHub and we'll fix it."
 
+msgid "Four bills"
+msgstr "Four bills"
+
 msgid "Frequently Asked Questions"
 msgstr "Frequently Asked Questions"
 
 msgid "Friend name"
 msgstr "Friend name"
+
+msgid "From {from}"
+msgstr "From {from}"
 
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Future changes to your payment details and avatar will sync to {name}."
@@ -2150,6 +2220,9 @@ msgstr "How do you want to call this party?"
 msgid "How Google uses information from partner apps"
 msgstr "How Google uses information from partner apps"
 
+msgid "How settling works"
+msgstr "How settling works"
+
 msgid "How should {name} balance?"
 msgstr "How should {name} balance?"
 
@@ -2245,6 +2318,9 @@ msgstr "Importing from Tricount"
 msgid "Importing Tricount data..."
 msgstr "Importing Tricount data..."
 
+msgid "In this example, four friends share expenses on a trip. See how trizum works out who pays whom and how much."
+msgstr "In this example, four friends share expenses on a trip. See how trizum works out who pays whom and how much."
+
 msgid "Include all"
 msgstr "Include all"
 
@@ -2298,6 +2374,9 @@ msgstr "Iranian Rial"
 
 msgid "Iraqi Dinar"
 msgstr "Iraqi Dinar"
+
+msgid "Is everyone settled?"
+msgstr "Is everyone settled?"
 
 msgid "Is my data secure?"
 msgstr "Is my data secure?"
@@ -2502,6 +2581,9 @@ msgstr "Loading stats…"
 msgid "Local filter only"
 msgstr "Local filter only"
 
+msgid "Lodging"
+msgstr "Lodging"
+
 msgid "Long press for expense actions"
 msgstr "Long press for expense actions"
 
@@ -2553,6 +2635,9 @@ msgstr "Mark as paid"
 msgid "Marking expense as paid..."
 msgstr "Marking expense as paid..."
 
+msgid "Match {matchAmount}"
+msgstr "Match {matchAmount}"
+
 msgid "Mauritanian Ouguiya"
 msgstr "Mauritanian Ouguiya"
 
@@ -2566,6 +2651,9 @@ msgstr "Max {biggestTransferMoney}"
 #. Compact label on the 12-month calendar showing the busiest single day's bill count
 msgid "Max {maxDayCountStr} / day"
 msgstr "Max {maxDayCountStr} / day"
+
+msgid "Maya still owes $60 and Leo needs $60. This payment brings them both to zero."
+msgstr "Maya still owes $60 and Leo needs $60. This payment brings them both to zero."
 
 msgid "Me"
 msgstr "Me"
@@ -2884,6 +2972,9 @@ msgstr "Not set up"
 msgid "Not signed in"
 msgstr "Not signed in"
 
+msgid "Nothing changes in your party."
+msgstr "Nothing changes in your party."
+
 msgid "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 msgstr "Nothing has been logged in {partyName} this year yet. Add expenses and come back to replay the highlights."
 
@@ -3083,6 +3174,9 @@ msgstr "Other groups"
 
 msgid "Other operations"
 msgstr "Other operations"
+
+msgid "Other payments"
+msgstr "Other payments"
 
 msgid "Others will see you as {name} when you edit an expense."
 msgstr "Others will see you as {name} when you edit an expense."
@@ -3314,6 +3408,9 @@ msgstr "Pause"
 
 msgid "Pay"
 msgstr "Pay"
+
+msgid "Pay {value}"
+msgstr "Pay {value}"
 
 msgid "Payment details copied"
 msgstr "Payment details copied"
@@ -3566,6 +3663,9 @@ msgstr "Receipt Attachments"
 msgid "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 msgstr "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 
+msgid "Received {value}?"
+msgstr "Received {value}?"
+
 msgid "Recent expenses"
 msgstr "Recent expenses"
 
@@ -3577,6 +3677,9 @@ msgstr "Recommended match"
 
 msgid "Record partial payment"
 msgstr "Record partial payment"
+
+msgid "Recording a payment doesn’t send money."
+msgstr "Recording a payment doesn’t send money."
 
 msgid "Recording payment..."
 msgstr "Recording payment..."
@@ -3622,6 +3725,9 @@ msgstr "Remove photo"
 
 msgid "Replay"
 msgstr "Replay"
+
+msgid "Replay example"
+msgstr "Replay example"
 
 #. Wrapped countdown ticket subline inviting users back after the year ends
 msgid "Replay in January for the final cut"
@@ -4000,6 +4106,9 @@ msgstr "Simple"
 msgid "Singapore Dollar"
 msgstr "Singapore Dollar"
 
+msgid "Skip"
+msgstr "Skip"
+
 msgid "Skip the template picker when adding an expense"
 msgstr "Skip the template picker when adding an expense"
 
@@ -4100,6 +4209,9 @@ msgstr "Sri Lankan Rupee"
 #. Label for the start date field in the custom range filter on the party stats screen
 msgid "Start date"
 msgstr "Start date"
+
+msgid "Start example"
+msgstr "Start example"
 
 msgid "Start free trial"
 msgstr "Start free trial"
@@ -4262,6 +4374,9 @@ msgstr "Tap to start"
 msgid "Tap to view"
 msgstr "Tap to view"
 
+msgid "Taxi"
+msgstr "Taxi"
+
 msgid "Template"
 msgstr "Template"
 
@@ -4346,6 +4461,9 @@ msgstr "The group banker"
 msgid "The group peaked in {peakGroupMonthName}"
 msgstr "The group peaked in {peakGroupMonthName}"
 
+msgid "The group totals decide who pays whom. The names can be different."
+msgstr "The group totals decide who pays whom. The names can be different."
+
 #. Wrapped poster label for the participant owed money for longest
 msgid "The group's bank"
 msgstr "The group's bank"
@@ -4417,6 +4535,9 @@ msgstr "The tiny one"
 
 msgid "The tiny one: {lowestName} · {lowestAmount}"
 msgstr "The tiny one: {lowestName} · {lowestAmount}"
+
+msgid "These amounts include expenses and recorded payments with each person, before the group is matched."
+msgstr "These amounts include expenses and recorded payments with each person, before the group is matched."
 
 msgid "These payments settle {name}’s balance."
 msgstr "These payments settle {name}’s balance."
@@ -4533,6 +4654,9 @@ msgstr "Title is too long"
 msgid "Title must be less than 50 characters"
 msgstr "Title must be less than 50 characters"
 
+msgid "To {to}"
+msgstr "To {to}"
+
 msgid "To connect Google or Apple, choose an account with the same email address as your trizum account."
 msgstr "To connect Google or Apple, choose an account with the same email address as your trizum account."
 
@@ -4572,6 +4696,9 @@ msgstr "Total"
 
 msgid "Total / {name}’s impact"
 msgstr "Total / {name}’s impact"
+
+msgid "Total / Alex’s impact"
+msgstr "Total / Alex’s impact"
 
 msgid "Total / My impact"
 msgstr "Total / My impact"
@@ -4898,6 +5025,9 @@ msgstr "We do not intentionally provide Google AdMob with group names, participa
 msgid "We do not intentionally provide Google AdMob with group names, participant names, expense descriptions or amounts, currencies, receipts or other attached media, phone numbers, payment receiving details, email addresses, trizum account IDs, authentication data, or synced document contents for advertising, targeting, or content mapping."
 msgstr "We do not intentionally provide Google AdMob with group names, participant names, expense descriptions or amounts, currencies, receipts or other attached media, phone numbers, payment receiving details, email addresses, trizum account IDs, authentication data, or synced document contents for advertising, targeting, or content mapping."
 
+msgid "We match people who owe money with people who should get money back, even if they never shared a bill."
+msgstr "We match people who owe money with people who should get money back, even if they never shared a bill."
+
 msgid "We may change subscription prices for valid reasons such as changes to features, operating costs, taxes, exchange rates, inflation, or legal requirements. Price changes apply to future billing periods and will be communicated in advance through the applicable store or in the Service when required. You may cancel before the new price takes effect."
 msgstr "We may change subscription prices for valid reasons such as changes to features, operating costs, taxes, exchange rates, inflation, or legal requirements. Price changes apply to future billing periods and will be communicated in advance through the applicable store or in the Service when required. You may cancel before the new price takes effect."
 
@@ -4910,6 +5040,9 @@ msgstr "We may update these Terms to reflect changes to the Service, law, securi
 msgid "We sent a sign-in link to {email}. Open it to finish signing in."
 msgstr "We sent a sign-in link to {email}. Open it to finish signing in."
 
+msgid "We sort each side once. Alex owes the most and Sofia has the most to get back. We keep this order for the whole plan."
+msgstr "We sort each side once. Alex owes the most and Sofia has the most to get back. We keep this order for the whole plan."
+
 msgid "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we respect browser privacy signals."
 msgstr "We use self-hosted, cookie-free analytics on our Cloudflare infrastructure to understand page visits and feature usage. We exclude names, amounts, expense details, and sharing identifiers. Analytics can be disabled in Profile → Privacy, and we respect browser privacy signals."
 
@@ -4918,6 +5051,9 @@ msgstr "We will email a password link to {email}. Your current password keeps wo
 
 msgid "We will email a password setup link to {email}. Password sign-in starts working after you add one."
 msgstr "We will email a password setup link to {email}. Password sign-in starts working after you add one."
+
+msgid "We’ll update the group balances. Your next payment may be with someone else."
+msgstr "We’ll update the group balances. Your next payment may be with someone else."
 
 msgid "Welcome to the party, {0}!"
 msgstr "Welcome to the party, {0}!"
@@ -4928,8 +5064,14 @@ msgstr "Welcome to the party, {participantName}!"
 msgid "Welcome to trizum"
 msgstr "Welcome to trizum"
 
+msgid "What did Alex share?"
+msgstr "What did Alex share?"
+
 msgid "What is this party about?"
 msgstr "What is this party about?"
+
+msgid "What’s left for Leo?"
+msgstr "What’s left for Leo?"
 
 msgid "What's your preferred way to be addressed?"
 msgstr "What's your preferred way to be addressed?"
@@ -4961,8 +5103,14 @@ msgstr "Where applicable law requires consent, we use Google's User Messaging Pl
 msgid "Where do I find the link?"
 msgstr "Where do I find the link?"
 
+msgid "Which payment do you want to move to another party?"
+msgstr "Which payment do you want to move to another party?"
+
 msgid "Who are you?"
 msgstr "Who are you?"
+
+msgid "Who goes first?"
+msgstr "Who goes first?"
 
 msgid "Who is invited to this party? You can add more participants later."
 msgstr "Who is invited to this party? You can add more participants later."
@@ -4977,8 +5125,26 @@ msgstr "Who you split the most bills with"
 msgid "Who's in?"
 msgstr "Who's in?"
 
+msgid "Why {name}?"
+msgstr "Why {name}?"
+
+msgid "Why does Alex owe $80?"
+msgstr "Why does Alex owe $80?"
+
+msgid "Why is Sofia still first?"
+msgstr "Why is Sofia still first?"
+
 msgid "Why is this taking so long?"
 msgstr "Why is this taking so long?"
+
+msgid "Why pay Sofia?"
+msgstr "Why pay Sofia?"
+
+msgid "Why this amount?"
+msgstr "Why this amount?"
+
+msgid "Why this payment?"
+msgstr "Why this payment?"
 
 msgid "WIR Euro"
 msgstr "WIR Euro"
@@ -5046,6 +5212,9 @@ msgstr "You covered every bill you joined this year — nothing owed."
 msgid "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
 msgstr "You finished #{rankStr} of {totalStr} · {yourPaidAmount}"
 
+msgid "You get back {total}"
+msgstr "You get back {total}"
+
 msgid "You left the party!"
 msgstr "You left the party!"
 
@@ -5073,6 +5242,9 @@ msgstr "You must provide accurate account information and promptly update it whe
 
 msgid "You need another active party with the same currency to transfer this debt."
 msgstr "You need another active party with the same currency to transfer this debt."
+
+msgid "You owe {total}"
+msgstr "You owe {total}"
 
 msgid "You owe money to people"
 msgstr "You owe money to people"
@@ -5127,6 +5299,9 @@ msgstr "You're now seeing the party as {0}"
 
 msgid "You're now seeing the party as {participantName}"
 msgstr "You're now seeing the party as {participantName}"
+
+msgid "You’re settled"
+msgstr "You’re settled"
 
 msgid "You’re still owed {amount}."
 msgstr "You’re still owed {amount}."
