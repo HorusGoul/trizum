@@ -147,6 +147,7 @@ async function prepare(
           partySettings: "Configuración del Grupo",
           expense: "Nuevo gasto",
           balances: "Balance",
+          referenceBalancesHeading: "¿Cómo debería equilibrar?",
         }
       : {
           home: "Split expenses, stay even.",
@@ -155,6 +156,7 @@ async function prepare(
           partySettings: "Party Settings",
           expense: "New expense",
           balances: "Balances",
+          referenceBalancesHeading: "How should I balance?",
         };
 
   if (screen === "party-menu") await expect(activeDialog(page)).toContainText(labels.settings);
@@ -194,7 +196,8 @@ async function prepare(
     );
     await expect(
       activeScreen(page).getByRole("heading", {
-        name: "Balances",
+        name: reference ? labels.referenceBalancesHeading : "Balances",
+        exact: true,
       }),
     ).toBeVisible();
   }
