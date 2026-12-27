@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
 import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { useBackTarget, useStackCovered, useStackIsAnimated } from "@trizum/router/stack";
+import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
 import {
@@ -156,7 +157,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     void navigate({ to, search: { preset }, replace: replay });
   }
 
-  const join = <button type="button" onClick={() => enter("/join")}>{t`Join a party`}</button>;
+  const join = () => enter("/join");
 
   const signIn = !session.data?.user && (
     <button type="button" onClick={() => enter("/settings/cloud-sync")}>{t`Sign in`}</button>
@@ -164,7 +165,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
 
   const links = (
     <div className="intro-links">
-      {join}
+      <button type="button" onClick={join}>{t`Join a party`}</button>
       {signIn}
     </div>
   );
@@ -339,7 +340,11 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                     ? story.action
                     : t`Continue`}
             </button>
-            {step === 4 && join}
+            {step === 4 && (
+              <Button color="transparent" size="lg" className="intro-join" onPress={join}>
+                {t`Join a party`}
+              </Button>
+            )}
             {dessert && (
               <button
                 type="button"
