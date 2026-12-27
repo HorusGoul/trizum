@@ -4126,6 +4126,9 @@ msgstr "Ver cambios y restaurar gastos"
 msgid "See spending totals and rankings"
 msgstr "Ver totales y clasificación de gasto"
 
+msgid "See the split"
+msgstr "Ver el reparto"
+
 msgid "See who owes what"
 msgstr "Ver los balances"
 
@@ -5027,6 +5030,9 @@ msgstr "trizum abrirá Google para que puedas añadirlo como método de inicio d
 
 msgid "Try again"
 msgstr "Reintentar"
+
+msgid "Try an example or start without an account."
+msgstr "Prueba un ejemplo o empieza sin cuenta."
 
 msgid "Try another email"
 msgstr "Probar con otro email"

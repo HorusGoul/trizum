@@ -38,7 +38,7 @@ export function useStories(treat: boolean) {
     },
     {
       scene: "group" as const,
-      action: t`Include the eight`,
+      action: t`See the split`,
       name: t`Big groups`,
       steps: [
         {

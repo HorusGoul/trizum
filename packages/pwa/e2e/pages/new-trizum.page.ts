@@ -27,7 +27,7 @@ export class NewTrizumPage {
   constructor(page: Page) {
     this.page = page;
     const screen = activeScreen(page);
-    this.heading = screen.getByRole("heading", { name: "New trizum" });
+    this.heading = screen.getByRole("heading", { name: "Create a Party" });
     this.nameField = screen.getByRole("textbox", { name: /^Party name$/ });
     this.addDescriptionButton = screen.getByRole("button", { name: /^Description/ });
     this.currencyButton = screen.getByRole("button", { name: /^Currency/ });

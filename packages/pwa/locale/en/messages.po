@@ -4171,6 +4171,9 @@ msgstr "See changes and restore expenses"
 msgid "See spending totals and rankings"
 msgstr "See spending totals and rankings"
 
+msgid "See the split"
+msgstr "See the split"
+
 msgid "See who owes what"
 msgstr "See who owes what"
 
@@ -5084,6 +5087,9 @@ msgstr "trizum will open Google so you can add it as a sign-in method for this a
 
 msgid "Try again"
 msgstr "Try again"
+
+msgid "Try an example or start without an account."
+msgstr "Try an example or start without an account."
 
 msgid "Try another email"
 msgstr "Try another email"

@@ -4,7 +4,7 @@ export type { EntryPresentation, Stack, StackEntry, StackOptions, StackSnapshot 
 
 export { StackProvider } from "./stack-host";
 
-export { useStackIsAnimated, useStackPresentation } from "./stack-context";
+export { useStackCovered, useStackIsAnimated, useStackPresentation } from "./stack-context";
 
 export type { StackProviderProps } from "./stack-host";
 

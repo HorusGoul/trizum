@@ -8,6 +8,12 @@ export function useStackPresentation() {
   return useContext(StackPresentationContext);
 }
 
+export const StackCoveredContext = createContext(false);
+
+export function useStackCovered() {
+  return useContext(StackCoveredContext);
+}
+
 export const StackAnimatedContext = createContext(false);
 
 /**

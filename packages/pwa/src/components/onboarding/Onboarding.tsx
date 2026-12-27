@@ -1,9 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
-import { useBackTarget } from "@trizum/router/stack";
+import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
+import { useBackTarget, useStackCovered, useStackIsAnimated } from "@trizum/router/stack";
 import { Icon } from "@trizum/ui/Icon";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
-import { useRef, useState, type CSSProperties } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { useStories } from "./stories.ts";
 import { illustration } from "./illustration.ts";
@@ -25,6 +26,10 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
   const stories = useStories(treat);
   const story = selection === null ? null : stories[selection];
   const open = step >= 0;
+  const active = !useStackCovered() && open;
+  const animated = useStackIsAnimated();
+  const navigation = use(ModalSheetNavigationContext);
+  const needsChoice = story?.scene === "dinner" && step <= 2;
   const panel = useRef<HTMLDivElement>(null);
   const start = useRef<number | null>(null);
 
@@ -33,7 +38,9 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     setStep(0);
   }
 
-  function move(n: number) {
+  function move(n: number, answered = false) {
+    if (needsChoice && !answered && n > 2) n = 2;
+
     if (n <= 2) setTreat(false);
     setStep(Math.max(-1, Math.min(4, n)));
   }
@@ -49,7 +56,12 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
 
     if (!node) return;
     node.dataset.dragging = "true";
-    const distance = Math.max(step === 4 ? 0 : -1, Math.min(1, progress));
+
+    const distance = Math.max(
+      step === 4 || (needsChoice && step === 2) ? 0 : -1,
+      Math.min(1, progress),
+    );
+
     node.style.setProperty("--drag", String(step === 0 ? Math.min(0, distance) : distance));
     node.style.setProperty("--reveal", String(step === 0 ? Math.max(0, distance) : 0));
   }
@@ -64,7 +76,19 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     start.current = null;
   }
 
-  useBackTarget(open, {
+  // Reuse the browser guard so Back works even at history index zero.
+  // Keep the guard until we reach the picker, without adding one URL per slide.
+  const browserBack = useEffectEvent(() => {
+    back();
+
+    return step === 0;
+  });
+
+  useEffect(() => {
+    if (active && !animated) return navigation?.register(() => browserBack());
+  }, [active, animated, navigation]);
+
+  useBackTarget(active && animated, {
     begin: () => {
       start.current = null;
     },
@@ -77,13 +101,22 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
   });
 
   function enter(to: "/new" | "/join" | "/settings/cloud-sync") {
+    if (to !== "/new") {
+      void navigate({ to });
+
+      return;
+    }
+
+    const scene = open ? story?.scene : undefined;
+    const preset = scene === "home" ? "flatmates" : scene === "group" ? "trip" : scene;
+
     if (!replay) onSkip();
-    void navigate({ to, replace: replay });
+    void navigate({ to, search: { preset }, replace: replay });
   }
 
   const links = (
     <div className="intro-links">
-      <button type="button" onClick={() => enter("/join")}>{t`Join a group`}</button>
+      <button type="button" onClick={() => enter("/join")}>{t`Join a party`}</button>
       {!session.data?.user && (
         <button type="button" onClick={() => enter("/settings/cloud-sync")}>{t`Sign in`}</button>
       )}
@@ -92,8 +125,11 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
 
   const skip = <button type="button" onClick={onSkip}>{t`Skip`}</button>;
 
+  const wide = useMediaQuery("(min-width:511px)");
+
   const map = (
     <div className="intro-map" inert={open} aria-hidden={open}>
+      {wide && <img className="intro-ambience" src={neighborhood} alt="" />}
       <img src={neighborhood} alt="" />
       <header>
         <strong>trizum</strong>
@@ -101,7 +137,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
       </header>
       <div className="intro-question">
         <h1>{t`What brings you to trizum?`}</h1>
-        <p>{t`Pick a scene to see how to split expenses.`}</p>
+        <p>{t`Try an example or start without an account.`}</p>
       </div>
       <div className="intro-places">
         {stories.map((item, index) => (
@@ -113,9 +149,9 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
       <footer>
         <button
           type="button"
-          className="intro-surprise"
-          onClick={() => choose(stories.findIndex((item) => item.scene === "dinner"))}
-        >{t`Choose for me`}</button>
+          className="intro-create"
+          onClick={() => enter("/new")}
+        >{t`Create a Party`}</button>
         {links}
       </footer>
     </div>
@@ -180,6 +216,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
         >
           <div className="intro-art">
             {story.steps.map((page, index) => {
+              const art = illustration(story.scene, index, treat, compact, labels);
               const total = page.title.match(/€[0-9]+|[0-9]+\s*€/u)?.[0];
 
               return (
@@ -191,11 +228,8 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                   data-current={index === step}
                   style={slideStyle("--index", index)}
                 >
-                  <img
-                    draggable={false}
-                    alt=""
-                    src={illustration(story.scene, index, treat, compact, labels)}
-                  />
+                  {wide && <img className="intro-ambience" draggable={false} src={art} alt="" />}
+                  <img draggable={false} alt="" src={art} />
                   {page.balances ? (
                     <div className="intro-finale">
                       <h1 aria-label={page.title}>
@@ -231,6 +265,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                 key={item.title}
                 aria-label={item.title}
                 aria-current={step === n ? "step" : undefined}
+                disabled={needsChoice && n > 2}
                 onClick={() => move(n)}
               >
                 <span />
@@ -266,9 +301,12 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
         </div>
         <footer>
           <div className="intro-actions">
-            <button type="button" onClick={() => (step === 4 ? enter("/new") : move(step + 1))}>
+            <button
+              type="button"
+              onClick={() => (step === 4 ? enter("/new") : move(step + 1, dessert))}
+            >
               {step === 4
-                ? t`Create my own group`
+                ? t`Create a Party`
                 : step === 3
                   ? t`See who owes what`
                   : step === 2
@@ -280,7 +318,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                 type="button"
                 onClick={() => {
                   setTreat(true);
-                  move(3);
+                  move(3, true);
                 }}
               >{t`My treat`}</button>
             )}

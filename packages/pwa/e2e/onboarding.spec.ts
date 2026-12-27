@@ -32,12 +32,46 @@ test("an existing empty profile gets one introduction and can replay it", async 
   await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
 });
 
-test("first launch hands off to Join without showing the tour on return", async ({ page }) => {
+test("Join and Sign in preserve the story behind the dialog", async ({ page }) => {
+  await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
   await page.goto("/");
-  await page.getByRole("button", { name: "Join a group" }).click();
-  await expect(page.getByRole("dialog", { name: "Join a party" })).toBeVisible();
+  await page.getByRole("button", { name: "Eating out" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const heading = page.getByRole("heading", { name: "Three head home" });
+
+  for (const name of ["Join a party", "Sign in"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByText("Three head home", { exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(heading).toBeVisible();
+  }
+
   await page.goBack();
-  await new HomePage(page).expectLoaded();
+  await expect(page.getByRole("heading", { name: "Dinner for five" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Eating out" })).toBeVisible();
+});
+
+test("dinner requires an answer and carries an editable preset into creation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Eating out" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.mouse.move(320, 300);
+  await page.mouse.down();
+  await page.mouse.move(60, 300, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "My treat" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Just you and Ava" })).toBeDisabled();
+  await page.getByRole("button", { name: "Split with Ava" }).click();
+  await page.getByRole("button", { name: "See who owes what" }).click();
+  await page.getByRole("button", { name: "Create a Party" }).click();
+  const name = page.getByRole("textbox", { name: "Party name", exact: true });
+  await expect(name).toHaveValue("Dinner");
+  await name.fill("Sunday");
+  await expect(name).toHaveValue("Sunday");
 });
 
 test("an archived-only profile keeps its archive and ignores the open-last shortcut", async ({

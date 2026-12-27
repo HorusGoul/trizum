@@ -72,8 +72,8 @@ function Home() {
   // A sync or account switch can populate Home while the examples are open.
   // Removing the final Party later in this session must not reopen them.
   useEffect(() => {
-    if (bypass) consumeLaunch();
-  }, [bypass]);
+    if (hasParties) consumeLaunch();
+  }, [hasParties]);
 
   if (welcome && !bypass) {
     return (

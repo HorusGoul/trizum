@@ -120,7 +120,7 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
     await activeScreen(page).getByRole("button", { name: "Add or create" }).click();
     await expect(activeMenu(page)).toBeVisible();
   },
-  "new-party": (context) => openRoute(context, "/new", "New trizum"),
+  "new-party": (context) => openRoute(context, "/new", "Create a Party"),
   join: (context) => openEntrySheet(context, "/join", "Join a party"),
   settings: (context) => openRoute(context, "/settings", "Profile"),
   "settings-saved-toast": async ({ page, harness }) => {

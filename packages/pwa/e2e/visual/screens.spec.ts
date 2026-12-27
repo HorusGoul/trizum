@@ -141,8 +141,8 @@ async function prepare(
   const labels =
     locale === "es"
       ? {
-          home: "Reparte gastos, mantén las cuentas claras.",
-          create: "Nuevo trizum",
+          home: reference ? "Reparte gastos, mantén las cuentas claras." : "Tus grupos",
+          create: reference ? "Nuevo trizum" : "Crear un Grupo",
           settings: "Configuración",
           partySettings: "Configuración del Grupo",
           expense: "Nuevo gasto",
@@ -150,8 +150,8 @@ async function prepare(
           referenceBalancesHeading: "¿Cómo debería equilibrar?",
         }
       : {
-          home: "Your parties",
-          create: "New trizum",
+          home: reference ? "Split expenses, stay even." : "Your parties",
+          create: reference ? "New trizum" : "Create a Party",
           settings: "Settings",
           partySettings: "Party Settings",
           expense: "New expense",
