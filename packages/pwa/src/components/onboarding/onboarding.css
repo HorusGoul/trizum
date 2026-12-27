@@ -269,11 +269,12 @@
   background: #dcecff;
   color: #105792;
 }
+.intro-actions[data-result="true"] button + button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
 @media (prefers-color-scheme: dark) {
-  .intro-actions[data-result="true"] button + button {
-    background: #193551;
-    color: #aad7ff;
-  }
   .intro-story {
     background: #171717;
     color: white;
