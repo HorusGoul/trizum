@@ -99,14 +99,84 @@ const scenes = {
 
 export type Scene = keyof typeof scenes;
 
-// The SVG is an isolated image, so its paint servers and avatar ids
-// never collide with other stack screens. Only localized text varies.
-export function illustration(
+// Every beat draws the same cast in the same order. Collect its transforms
+// once so the browser can scrub a single vector scene without swapping images.
+type Pose = { x: number; y: number; scale: number; rotation: number };
+
+function axis(values: number[], unit = "") {
+  let result = String(values[0]) + unit;
+
+  for (let i = 1; i < values.length; i++) {
+    const change = values[i] - values[i - 1];
+
+    if (change) result += " + " + change + unit + " * var(--beat" + i + ")";
+  }
+
+  return "calc(" + result + ")";
+}
+
+export function illustration(scene: Scene, compact: boolean, labels: Record<string, string>) {
+  const frames: Pose[][] = [];
+  let svg = "";
+
+  for (let pos = 0; pos < 5; pos++) {
+    const frame: Pose[] = [];
+    frames.push(frame);
+    svg = draw(scene, pos, compact, labels, frame);
+  }
+
+  return svg.replace(/data-pose="(\d+)"/g, (_, id: string) => {
+    const poses = frames.map((frame) => frame[Number(id)]);
+    const first = poses[0];
+
+    if (
+      poses.every(
+        (p) =>
+          p.x === first.x &&
+          p.y === first.y &&
+          p.scale === first.scale &&
+          p.rotation === first.rotation,
+      )
+    ) {
+      return (
+        'transform="translate(' +
+        first.x +
+        " " +
+        first.y +
+        ") rotate(" +
+        first.rotation +
+        ") scale(" +
+        first.scale +
+        ')"'
+      );
+    }
+
+    const value = (key: keyof Pose, unit = "") =>
+      axis(
+        poses.map((p) => p[key]),
+        unit,
+      );
+
+    return (
+      'style="transform:translate(' +
+      value("x", "px") +
+      "," +
+      value("y", "px") +
+      ") rotate(" +
+      value("rotation", "deg") +
+      ") scale(" +
+      value("scale") +
+      ')"'
+    );
+  });
+}
+
+function draw(
   scene: Scene,
   pos: number,
-  treating: boolean,
   compact: boolean,
   labels: Record<string, string>,
+  frame: Pose[],
 ) {
   const { sky, poses } = scenes[scene];
   const v = poses[pos];
@@ -149,18 +219,11 @@ export function illustration(
       '" stroke-width="' +
       k +
       '" stroke-linecap="round" stroke-linejoin="round"/>',
-    group = (x: number, y: number, z: number, body: string, rot = 0) =>
-      '<g transform="translate(' +
-      x +
-      " " +
-      y +
-      ") rotate(" +
-      rot +
-      ") scale(" +
-      z +
-      ')">' +
-      body +
-      "</g>",
+    group = (x: number, y: number, scale: number, body: string, rotation = 0) => {
+      const id = frame.push({ x, y, scale, rotation }) - 1;
+
+      return '<g data-pose="' + id + '">' + body + "</g>";
+    },
     copies = repeat,
     star = (x: number, y: number, z: number, c = cream) =>
       group(x, y, z, path("0 -16Q1 0 12 0Q0 1 0 16Q-1 0 -12 0Q0 -1 0 -16", c)),
@@ -170,7 +233,7 @@ export function illustration(
         -34.83 * z,
         0.81 * z,
         '<g transform="translate(50 50) scale(1 ' +
-          (compact ? (pos === 4 ? 1.32 : 1.15) : 1) +
+          (compact ? 1.22 : 1) +
           ') translate(-50 -50)"><g class="blob" style="--delay:-' +
           j * 831 +
           'ms"><use href="#avatar' +
@@ -187,9 +250,9 @@ export function illustration(
       -v * 33,
       0,
       1,
-      copies(4, (j) =>
+      copies(16, (j) =>
         group(
-          40 + 143 * j,
+          40 + 143 * (j - 6),
           166 + 27 * (j % 2),
           1,
           path("-135 197Q-43 2-3 0Q41-7 138 197Z", j % 2 ? "#586bc6" : "#708fe0") +
@@ -216,8 +279,8 @@ export function illustration(
           rect(-32, -12, 64, 10, cream, 3),
       ),
     table = (c: string) =>
-      path("-20 343Q185 293 417 345V475H-20Z", c) +
-      path("-20 355Q185 308 417 355V475H-20Z", "#fff4ba42") +
+      path("-780 352Q-304 420-20 343Q185 293 417 345Q679 415 1170 347V475H-780Z", c) +
+      path("-780 366Q-304 434-20 355Q185 308 417 355Q679 426 1170 357V475H-780Z", "#fff4ba42") +
       ellipse(195, 422, 132, "#83244c44", 39);
 
   const wheel = (x: number, y: number, r: number) =>
@@ -227,7 +290,10 @@ export function illustration(
 
   if (scene === "home") {
     s +=
-      rect(0, 279, 390, 191, "#e47857") +
+      rect(-780, 279, 1950, 191, "#e47857") +
+      plant(-84, 343, 1.35) +
+      plant(461, 357, 1.56) +
+      plant(544, 323, 0.7) +
       rect(50, 144, 290, 159, "#e78a72", 63) +
       rect(54, 151, 284, 150, cream, 59) +
       rect(63, 161, 266, 128, "#4850a3", 53) +
@@ -281,10 +347,15 @@ export function illustration(
     s +=
       sun(310 - 53 * v, 195 + 21 * v) +
       mount +
-      path("0 356Q176 267 390 324V470H0Z", "#e7fbff") +
-      copies(9, (j) => tree(j * 65 - 60 - v * 55, 375 + 35 * Math.sin(j), 0.7 + (j % 3) * 0.38)) +
-      path("0 430L390 350V470H0Z", "#b4d9fd");
-    s += stroke("-10 253L405 135", navy, 4);
+      path(
+        "-780 308Q-431 274-183 339T0 356Q176 267 390 324Q617 390 849 306T1170 323V470H-780Z",
+        "#e7fbff",
+      ) +
+      copies(33, (j) =>
+        tree((j - 12) * 65 - 60 - v * 55, 375 + 35 * Math.sin(j - 12), 0.7 + (j % 3) * 0.38),
+      ) +
+      path("-780 398Q-273 489 0 430L390 350Q620 308 1170 402V470H-780Z", "#b4d9fd");
+    s += stroke("-780 472L1170-82", navy, 4);
     s += group(
       153 + 51 * v,
       206 - 14.5 * v,
@@ -306,8 +377,10 @@ export function illustration(
 
   if (scene === "dinner") {
     s +=
-      copies(5, (j) => rect(-6 + 80 * j, 162 + 10 * (j - 2) ** 2, 85, 246, "#cb3e59", 43)) +
-      rect(-5, 299, 400, 106, "#b13248", 40) +
+      copies(25, (j) =>
+        rect(-6 + 80 * (j - 10), 162 + 10 * Math.min(5, (j - 12) ** 2), 85, 246, "#cb3e59", 43),
+      ) +
+      rect(-805, 299, 2000, 106, "#b13248", 40) +
       copies(5, (j) =>
         group(
           40 + j * 78,
@@ -319,29 +392,29 @@ export function illustration(
       ) +
       table("#ff9b72");
 
-    let plate =
+    const plate =
       ellipse(0, 6, 115, "#9b668c", 39) +
       ellipse(0, 2, 115, "#ffd9b1", 39) +
       ellipse(0, -6, 115, cream, 39) +
       ellipse(0, -6, 96, blue, 31) +
       ellipse(0, -6, 91, "#fffae7", 27);
 
+    s += group(195, 403, 1, plate);
     s += group(
-      195 - 390 * clamp(2 * a - 1),
+      195 - 70 * clamp(2 * a - 1),
       403,
-      1,
-      plate +
-        copies(9, (j) =>
-          group(
-            -65 + j * 16,
-            -12,
-            1,
-            ellipse(0, 0, 21, lemon, 14) +
-              ellipse(0, -6, 9, red, 6) +
-              path("0-9q-22 -23 -24-3Z", green),
-            j * 72,
-          ),
+      1 - clamp(2 * a - 1),
+      copies(9, (j) =>
+        group(
+          -65 + j * 16,
+          -12,
+          1,
+          ellipse(0, 0, 21, lemon, 14) +
+            ellipse(0, -6, 9, red, 6) +
+            path("0-9q-22 -23 -24-3Z", green),
+          j * 72,
         ),
+      ),
     );
 
     let cake =
@@ -357,11 +430,10 @@ export function illustration(
       );
 
     s += group(
-      585 - 390 * clamp(2 * a - 1),
-      413,
-      1,
-      plate +
-        group(-22 - 6 * b, 4, 1, cake) +
+      265 - 70 * clamp(2 * a - 1),
+      403,
+      clamp(2 * a - 1),
+      group(-22 - 6 * b, 4, 1, cake) +
         group(
           95 + 54 * (1 - b),
           -65 - 22 * b,
@@ -375,17 +447,17 @@ export function illustration(
   if (scene === "couple") {
     s +=
       sun(272, 200) +
-      copies(7, (j) =>
+      copies(27, (j) =>
         group(
-          j * 90 - 140 * v,
+          (j - 9) * 90 - 140 * v,
           280,
           1,
           rect(0, -(j % 3) * 36, 93, 170, ["#fa8966", "#8076bf", "#ffc147"][j % 3], 30) +
             copies(3, (k) => rect(11 + k * 27, 15 - (j % 3) * 36, 14, 39, cream, 6)),
         ),
       ) +
-      rect(0, 378, 390, 92, navy) +
-      rect(0, 364, 390, 14, cream);
+      rect(-780, 378, 1950, 92, navy) +
+      rect(-780, 364, 1950, 14, cream);
 
     let box = (x: number, y: number, z: number) =>
       group(
@@ -436,10 +508,10 @@ export function illustration(
 
   if (scene === "event") {
     s +=
-      path("0 240Q145 116 390 216V470H0Z", "#492172") +
-      copies(7, (j) => rect(-7 + j * 57, 258, 64, 200, navy, 32)) +
+      path("-780 218Q-214 376 0 240Q145 116 390 216Q685 345 1170 205V470H-780Z", "#492172") +
+      copies(37, (j) => rect(-7 + (j - 15) * 57, 258, 64, 200, navy, 32)) +
       ellipse(195, 412, 230, "#6341a7", 43) +
-      stroke("-10 151Q203 322 406 133", ink, 4) +
+      stroke("-780 134Q-512 260-315 145T-10 151Q203 322 406 133Q573 264 746 153T1170 128", ink, 4) +
       copies(
         11,
         (j) =>
@@ -478,8 +550,8 @@ export function illustration(
       ) +
       stroke("76 429V304l46 5", cream, 4) +
       ellipse(122, 309, 8, ink) +
-      rect(0, 426, 390, 44, "#4b3595") +
-      copies(13, (j) => ellipse(32 * j, 465 + Math.sin(j) * 9 - 10 * b, 20, navy)) +
+      rect(-780, 426, 1950, 44, "#4b3595") +
+      copies(63, (j) => ellipse(32 * (j - 25), 465 + Math.sin(j) * 9 - 10 * b, 20, navy)) +
       copies(22, (j) =>
         group(
           17 * j,
@@ -495,10 +567,10 @@ export function illustration(
     s +=
       sun(84, 202) +
       mount +
-      rect(0, 305, 390, 165, "#048fb0") +
-      copies(35, (j) =>
+      rect(-780, 305, 1950, 165, "#048fb0") +
+      copies(155, (j) =>
         stroke(
-          ((j * 91) % 420) - 20 + " " + (311 + ((j * 13) % 154)) + "h" + ((j % 3) * 13 + 7),
+          ((j * 91) % 1950) - 780 + " " + (311 + ((j * 13) % 154)) + "h" + ((j % 3) * 13 + 7),
           "#76e4d7",
           3,
         ),
@@ -519,7 +591,7 @@ export function illustration(
       0,
       -22 * a,
       1,
-      path("0 313Q194 282 390 303V351H0Z", "#ffc276") +
+      path("-70 334Q-23 307 0 313Q194 282 390 303Q469 313 484 343Q130 371-70 334Z", "#ffc276") +
         copies(16, (j) =>
           group(
             25 + 48 * (j % 8),
@@ -565,7 +637,7 @@ export function illustration(
         y,
         f,
         '<g transform="scale(1 ' +
-          (compact ? 1.32 + 0.34 * ease(pos - 3) : 1) +
+          (compact ? 1.4 : 1) +
           ')">' +
           path(
             "-15-25H15A12.5 12.5 0 0 1 15 0H7C4 0 3 6 0 6S-4 0-7 0H-15A12.5 12.5 0 0 1-15-25Z",
@@ -593,12 +665,16 @@ export function illustration(
       let f = ease((v - 0.02) / 0.45);
       s += tag(118, 244, labels["You"], blue, f) + tag(274, 235, labels["Ava"], navy, f);
       let g = ease((v - 1) * 2);
-      s += copies(treating ? 1 : 2, (j) =>
+      s += copies(2, (j) =>
         group(
           159 + j * 156,
           263,
           g,
-          ellipse(0, 0, 13, cream) + ellipse(0, 0, 11, green) + stroke("-5 0l4 4 7-8", cream, 2.7),
+          (j === 1 ? '<g style="opacity:var(--split)">' : "<g>") +
+            ellipse(0, 0, 13, cream) +
+            ellipse(0, 0, 11, green) +
+            stroke("-5 0l4 4 7-8", cream, 2.7) +
+            "</g>",
         ),
       );
     }
@@ -626,27 +702,25 @@ export function illustration(
         );
   }
 
-  const bg = rect(0, 0, 390, 470, sky);
+  const bg = rect(-780, 0, 1950, 470, sky);
 
   const art = finish(
     s + copies(5, (j) => star((43 + j * 87) % 380, 133 + (j % 3) * 33, 0.35 + 0.42 * b)),
   );
 
-  const shift = pos === 4 ? (compact ? 90 : 42) : 0;
+  const inset = compact ? 90 : 42;
 
-  const image = cast
+  return cast
     .replace(
       "</svg>",
       bg +
-        '<g transform="translate(0 ' +
-        shift +
-        ") scale(1 " +
-        (1 - shift / 470) +
-        ')">' +
+        '<g style="transform:translateY(calc(' +
+        inset +
+        "px * var(--beat4))) scaleY(calc(1 - " +
+        inset / 470 +
+        ' * var(--beat4)))">' +
         art +
         "</g></svg>",
     )
-    .replace("0 0 100 100", "0 0 390 470");
-
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(image);
+    .replace("0 0 100 100", "-780 0 1950 470");
 }

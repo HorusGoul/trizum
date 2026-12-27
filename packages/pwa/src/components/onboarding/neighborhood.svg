@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -130 390 740" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-780 -130 1950 740" preserveAspectRatio="none">
 <style>
 @media (prefers-reduced-motion:no-preference) {
 .blob{transform-origin:50px 84px;animation:breathe 4s var(--delay) ease-in-out infinite}
@@ -38,6 +38,14 @@
 <ellipse cx="208" cy="36" rx="40.5" ry="40.5" fill="#fff6b42a"/>
 <ellipse cx="208" cy="36" rx="32.94" ry="32.94" fill="#fff6b440"/>
 <ellipse cx="208" cy="36" rx="27" ry="27" fill="url(#env4-3)"/>
+<defs>
+<g id="ridge"><path d="M-145 148Q-38 -5 0 0T147 148Z" fill="url(#env4-5)"/><path d="M-65 36Q-24 -2 0 0T63 39Q27 29 14 42T-17 38Q-44 27-65 36" fill="url(#env4-1)"/></g>
+<g id="pine"><path d="M0 0v-30" stroke="#39365c" stroke-width="7"/><path d="M-24-25Q1-132 24-25Q25-5 0-5T-24-25" fill="url(#env4-10)"/><path d="M-15-51Q0-105 15-51Q4-62-15-51" fill="url(#env4-1)"/></g>
+<g id="frond"><path d="M0 0Q-70-4-89-71Q-24-68 0 0M0 0Q-53-89-8-112Q17-51 0 0M0 0Q14-84 64-78Q57-29 0 0" fill="url(#env4-35)"/></g>
+</defs>
+<use href="#ridge" x="-306" y="-15"/><use href="#ridge" x="-145" y="12"/>
+<use href="#ridge" x="496" y="25"/><use href="#ridge" x="624" y="-33"/>
+<path d="M-780 23Q-590-89-352 60T-74 76H455Q780-54 1170 33V141H-780Z" fill="#7287c3"/>
 <g transform="translate(34 -9) rotate(0) scale(1.32)">
 <path d="M-109 99C-63 81-59 2-10 0C43-4 38 81 108 99Z" fill="url(#env4-4)"/>
 <path d="M-60 45Q-37 0-10 0Q15-2 34 39Q16 22 5 31T-15 32Q-30 20-60 45" fill="url(#env4-1)"/>
@@ -50,8 +58,8 @@
 <path d="M-109 99C-63 81-59 2-10 0C43-4 38 81 108 99Z" fill="url(#env4-6)"/>
 <path d="M-60 45Q-37 0-10 0Q15-2 34 39Q16 22 5 31T-15 32Q-30 20-60 45" fill="url(#env4-1)"/>
 </g>
-<path d="M0 69C83 118 105 27 230 96L390 54V156H0Z" fill="url(#env4-7)"/>
-<path d="M147 83Q274 63 390 64V152H156Z" fill="url(#env4-8)"/>
+<path d="M-780 57Q-495 17-286 69T-75 64Q-28 47 0 69C83 118 105 27 230 96L390 54Q486 29 616 72T1170 36V156H-780Z" fill="url(#env4-7)"/>
+<path d="M147 83Q274 63 390 64Q536 66 665 85T1170 72V152H156Z" fill="url(#env4-8)"/>
 <g transform="translate(0 112) rotate(0) scale(0.6)">
 <rect x="-4" y="-34" width="8" height="36" fill="url(#env4-9)" rx="4"/>
 <path d="M-31-22Q-27-48-15-76Q-2-112 14-79Q29-42 31-23Q35-7 0-7Q-34-7-31-22" fill="url(#env4-10)"/>
@@ -77,9 +85,11 @@
 <path d="M-31-22Q-27-48-15-76Q-2-112 14-79Q29-42 31-23Q35-7 0-7Q-34-7-31-22" fill="url(#env4-10)"/>
 <path d="M-24-47Q-9-112 6-91Q16-80 22-53Q4-63-4-52Q-16-41-24-47" fill="url(#env4-1)"/>
 </g>
+<use href="#pine" x="-208" y="129"/><use href="#pine" x="-170" y="114"/><use href="#pine" x="-57" y="129"/>
+<use href="#pine" x="464" y="128"/><use href="#pine" x="506" y="141"/><use href="#pine" x="625" y="110"/>
 <path d="M177 3v57" fill="none" stroke="#434471" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="168" y="2" width="18" height="6" fill="url(#env4-11)" rx="3"/>
-<path d="M-5 51L177 3" fill="none" stroke="#373967" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-780 255L177 3" fill="none" stroke="#373967" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <g id="lift">
 <g transform="translate(89 28) rotate(0) scale(0.62)">
 <path d="M0 0v19" fill="none" stroke="#182649" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -632,15 +642,15 @@
 </g>
 </g>
 <defs>
-<linearGradient id="wall4" x1="0%" y1="10%" x2="95%" y2="35%">
+<linearGradient id="wall4" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 100) scale(0.20 0.30)" x1="0%" y1="10%" x2="95%" y2="35%">
 <stop offset="0" stop-color="#ffc267"/>
 <stop offset="0.333" stop-color="#ffd495"/>
 <stop offset="0.666" stop-color="#ffaba3"/>
 <stop offset="1" stop-color="#ed82b3"/>
 </linearGradient>
 </defs>
-<path d="M0 129Q59 100 149 130T304 130Q360 115 390 125V310H0Z" fill="url(#wall4)"/>
-<path d="M0 212Q132 234 224 220T390 210V289H0Z" fill="#bd446333"/>
+<path d="M-780 129 Q-565 80 -378 129T-147 120Q-68 151 0 129Q59 100 149 130T304 130Q360 115 390 125Q483 106 580 133T856 119T1170 125V310H-780Z" fill="url(#wall4)"/>
+<path d="M-780 212 Q-565 163 -378 212T-147 203Q-68 234 0 212Q132 234 224 220T390 210Q483 191 580 218T856 204T1170 210V289H-780Z" fill="#bd446333"/>
 <path d="M2 145Q42 121 58 146M354 139Q382 126 404 143" fill="none" stroke="#fff5c45c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(2 138) rotate(0) scale(1)">
 <rect x="49" y="12" width="91" height="66" fill="url(#env4-1)" rx="26"/>
@@ -846,7 +856,7 @@
 <rect x="-32" y="-12" width="64" height="10" fill="url(#env4-1)" rx="3"/>
 </g>
 <defs>
-<linearGradient id="dusk4" x1="0%" y1="10%" x2="95%" y2="35%">
+<linearGradient id="dusk4" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 250) scale(0.20 0.30)" x1="0%" y1="10%" x2="95%" y2="35%">
 <stop offset="0" stop-color="#ff8666"/>
 <stop offset="0.25" stop-color="#ed686f"/>
 <stop offset="0.5" stop-color="#783785"/>
@@ -854,8 +864,9 @@
 <stop offset="1" stop-color="#281858"/>
 </linearGradient>
 </defs>
-<path d="M0 268Q80 239 174 258Q252 273 335 253Q379 243 390 257V455H0Z" fill="url(#dusk4)"/>
-<path d="M0 358Q142 368 229 356T390 368V440H0Z" fill="#3610544a"/>
+<use href="#frond" x="-65" y="287"/><use href="#frond" x="504" y="272"/>
+<path d="M-780 268 Q-565 219 -378 268T-147 259Q-68 290 0 268Q80 239 174 258Q252 273 335 253Q379 243 390 257Q483 238 580 265T856 251T1170 257V455H-780Z" fill="url(#dusk4)"/>
+<path d="M-780 358 Q-565 309 -378 358T-147 349Q-68 380 0 358Q142 368 229 356T390 368Q483 349 580 376T856 362T1170 368V440H-780Z" fill="#3610544a"/>
 <g transform="translate(2 275) rotate(0) scale(1)">
 <rect x="13" y="49" width="164" height="52" fill="url(#env4-23)" rx="28"/>
 <g transform="translate(43 53) rotate(0) scale(1)">
@@ -1188,11 +1199,12 @@
 <ellipse cx="178" cy="2.968" rx="3.7" ry="3.7" fill="url(#env4-3)"/>
 </g>
 </g>
-<path d="M0 393Q42 376 104 398T232 398T390 389V451H0Z" fill="url(#env4-26)"/>
-<path d="M0 405Q52 391 108 410T238 408T390 400V621H0Z" fill="url(#env4-27)"/>
-<path d="M0 446Q105 424 184 471T390 440V630H0Z" fill="url(#env4-28)"/>
-<path d="M0 538Q108 489 211 527T390 508V630H0Z" fill="url(#env4-29)"/>
-<path d="M0 410Q52 396 108 415T238 413T390 405" fill="none" stroke="#ffc995" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-780 393 Q-565 344 -378 393T-147 384Q-68 415 0 393Q42 376 104 398T232 398T390 389Q483 370 580 397T856 383T1170 389V451H-780Z" fill="url(#env4-26)"/>
+<path d="M-780 405 Q-565 356 -378 405T-147 396Q-68 427 0 405Q52 391 108 410T238 408T390 400Q483 381 580 408T856 394T1170 400V621H-780Z" fill="url(#env4-27)"/>
+<path d="M-780 446 Q-565 397 -378 446T-147 437Q-68 468 0 446Q105 424 184 471T390 440Q483 421 580 448T856 434T1170 440V630H-780Z" fill="url(#env4-28)"/>
+<path d="M-780 538 Q-565 489 -378 538T-147 529Q-68 560 0 538Q108 489 211 527T390 508Q483 489 580 516T856 502T1170 508V630H-780Z" fill="url(#env4-29)"/>
+<path d="M-780 410 Q-565 361 -378 410T-147 401Q-68 432 0 410Q52 396 108 415T238 413T390 405Q483 386 580 413T856 399T1170 405" fill="none" stroke="#ffc995" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="none" stroke="#fff5ce" stroke-width="3" stroke-linecap="round" opacity=".65" d="M-285 465h40m43 50h26m31-52h37m39 60h49M443 488h26m48-44h51m12 60h27m-149 53h66M-339 572h45"/>
 <g id="tide0">
 <rect x="-18" y="435" width="9" height="2" fill="url(#env4-30)" rx="3"/>
 <rect x="219" y="576" width="9" height="3" fill="url(#env4-31)" rx="3"/>
@@ -1263,6 +1275,7 @@
 <rect x="-17" y="15" width="37" height="2" fill="url(#env4-34)" rx="3"/>
 </g>
 </g>
+<use href="#frond" x="-148" y="653"/><use href="#frond" x="537" y="646"/>
 <g transform="translate(5 585) rotate(-14) scale(1.22)">
 <g transform="translate(0 0) rotate(-84) scale(1)">
 <path d="M0 0Q-24-48 5-80Q29-42 0 0" fill="url(#env4-35)"/>

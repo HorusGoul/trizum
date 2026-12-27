@@ -4,15 +4,57 @@ import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { useBackTarget, useStackCovered, useStackIsAnimated } from "@trizum/router/stack";
 import { Icon } from "@trizum/ui/Icon";
 import { useMediaQuery } from "@trizum/ui/useMediaQuery";
-import { use, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
+import {
+  use,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { useStories } from "./stories.ts";
-import { illustration } from "./illustration.ts";
+import { illustration, type Scene } from "./illustration.ts";
 import neighborhood from "./neighborhood.svg?url";
 import "./onboarding.css";
 
-function slideStyle(name: "--step" | "--index", value: number): CSSProperties {
-  return { [name]: value };
+function slideStyle(step: number): CSSProperties & { "--step": number } {
+  return { "--step": step };
+}
+
+// Isolate the SVG paint servers and animation styles from other stack entries.
+// All artwork is local. The scene generator escapes the translated text nodes.
+function StoryArt({ scene, compact }: { scene: Scene; compact: boolean }) {
+  const { t } = useLingui();
+  const host = useRef<HTMLDivElement>(null);
+
+  const labels = {
+    You: t`You`,
+    Lily: t`Lily`,
+    Max: t`Max`,
+    Jo: t`Jo`,
+    Jess: t`Jess`,
+    Sam: t`Sam`,
+    Leo: t`Leo`,
+    Ava: t`Ava`,
+    "Hey, could you…": t`Hey, could you…`,
+    "€16": t`€16`,
+  };
+
+  const markup = illustration(scene, compact, labels);
+  useLayoutEffect(() => {
+    const node = host.current;
+
+    if (!node) return;
+    const root = node.shadowRoot ?? node.attachShadow({ mode: "open" });
+    const svg = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    root.replaceChildren(svg);
+  }, [markup]);
+
+  return <div ref={host} aria-hidden="true" className="intro-landscape" />;
 }
 
 export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; replay?: boolean }) {
@@ -125,11 +167,8 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
 
   const skip = <button type="button" onClick={onSkip}>{t`Skip`}</button>;
 
-  const wide = useMediaQuery("(min-width:511px)");
-
   const map = (
     <div className="intro-map" inert={open} aria-hidden={open}>
-      {wide && <img className="intro-ambience" src={neighborhood} alt="" />}
       <img src={neighborhood} alt="" />
       <header>
         <strong>trizum</strong>
@@ -161,19 +200,6 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
 
   const dessert = story.scene === "dinner" && step === 2;
 
-  const labels = {
-    You: t`You`,
-    Lily: t`Lily`,
-    Max: t`Max`,
-    Jo: t`Jo`,
-    Jess: t`Jess`,
-    Sam: t`Sam`,
-    Leo: t`Leo`,
-    Ava: t`Ava`,
-    "Hey, could you…": t`Hey, could you…`,
-    "€16": t`€16`,
-  };
-
   return (
     <main className="intro-screen intro-deck">
       {map}
@@ -183,7 +209,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
         aria-hidden={!open}
         ref={panel}
         data-open={open}
-        style={slideStyle("--step", Math.max(0, step))}
+        style={slideStyle(Math.max(0, step))}
       >
         <div
           className="intro-panel"
@@ -214,9 +240,9 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
             if (Math.abs(dx) > 50) move(step + (dx > 0 ? -1 : 1));
           }}
         >
-          <div className="intro-art">
+          <div className="intro-art" data-treat={treat}>
+            <StoryArt scene={story.scene} compact={compact} />
             {story.steps.map((page, index) => {
-              const art = illustration(story.scene, index, treat, compact, labels);
               const total = page.title.match(/€[0-9]+|[0-9]+\s*€/u)?.[0];
 
               return (
@@ -226,10 +252,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                   inert={index !== step}
                   aria-hidden={index !== step}
                   data-current={index === step}
-                  style={slideStyle("--index", index)}
                 >
-                  {wide && <img className="intro-ambience" draggable={false} src={art} alt="" />}
-                  <img draggable={false} alt="" src={art} />
                   {page.balances ? (
                     <div className="intro-finale">
                       <h1 aria-label={page.title}>
@@ -279,7 +302,6 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                 className="intro-copy"
                 inert={index !== step}
                 aria-hidden={index !== step}
-                style={slideStyle("--index", index)}
               >
                 {index === 0 && <small>{t`Split expenses with trizum`}</small>}
                 {page.balances ? (

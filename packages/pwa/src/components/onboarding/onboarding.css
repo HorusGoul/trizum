@@ -158,12 +158,40 @@
   color: #152548;
   isolation: isolate;
 }
-.intro-art img {
+/* One continuous panorama. The middle fifth lines up with the scene picker. */
+.intro-map img,
+.intro-landscape {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(100%, 2550px, 500%);
+  max-width: none;
+  pointer-events: none;
+}
+.intro-landscape {
+  inset-block: 0;
   z-index: -1;
+}
+@property --story-position {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.intro-art {
+  --split: 1;
+  --story-position: calc(var(--step) - var(--drag));
+  --beat1: clamp(0, var(--story-position), 1);
+  --beat2: clamp(0, var(--story-position) - 1, 1);
+  --beat3: clamp(0, var(--story-position) - 2, 1);
+  --beat4: clamp(0, var(--story-position) - 3, 1);
+}
+.intro-art[data-treat="true"] {
+  --split: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-page:not([data-dragging]) .intro-art {
+    transition: --story-position var(--settle);
+  }
 }
 .intro-art header {
   padding-inline: 10px;
@@ -340,38 +368,35 @@
 }
 .intro-frame,
 .intro-copy {
-  --offset: calc(var(--index) - var(--step) + var(--drag));
-  --distance: max(var(--offset), calc(-1 * var(--offset)));
   transition:
-    transform var(--settle),
-    opacity var(--settle);
+    opacity 190ms ease-out 105ms,
+    transform 255ms ease-out 85ms;
+}
+.intro-frame[inert],
+.intro-copy[inert] {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 105ms ease-in,
+    transform 145ms ease-in;
 }
 .intro-frame {
   position: absolute;
   inset: 0;
-  isolation: isolate;
-  transform: translateX(clamp(-24%, calc(var(--offset) * 100%), 100%));
   padding-top: calc(var(--top) + 56px);
-}
-.intro-frame .intro-chip {
-  transition: transform var(--settle);
-  transform: translateY(calc(-65% * var(--distance)));
 }
 .intro-captions {
   display: grid;
 }
 .intro-copy {
   grid-area: 1/1;
-  opacity: clamp(0, calc(1 - var(--distance)), 1);
-  transform: translateX(clamp(-100%, calc(var(--offset) * 100%), 100%));
 }
 .intro-story nav span {
   transition:
     width var(--settle),
     background 0.25s;
 }
-.intro-page[data-dragging],
-.intro-page[data-dragging] :is(.intro-copy, .intro-frame, .intro-chip) {
+.intro-page[data-dragging] {
   transition: none;
 }
 .intro-finale {
@@ -532,14 +557,15 @@
   .intro-screen button,
   .intro-page,
   .intro-frame,
-  .intro-frame .intro-chip,
+  .intro-frame[inert],
+  .intro-copy[inert],
   .intro-story nav span,
   .intro-copy {
     transition: none;
     transform: none;
   }
-  .intro-frame[inert] {
-    visibility: hidden;
+  .intro-art {
+    --story-position: var(--step);
   }
 }
 @media (min-width: 511px) {
@@ -547,9 +573,7 @@
   .intro-page {
     max-width: none;
   }
-  .intro-map img,
   .intro-places,
-  .intro-art img,
   .intro-screen header,
   .intro-screen footer,
   .intro-copy,
@@ -561,18 +585,5 @@
   }
   .intro-frame {
     overflow: hidden;
-  }
-  .intro-screen img.intro-ambience {
-    max-width: none;
-    filter: blur(24px);
-    transform: scaleX(1.12);
-    pointer-events: none;
-  }
-  .intro-map img:not(.intro-ambience),
-  .intro-art img:not(.intro-ambience) {
-    mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
-  }
-  .intro-art img.intro-ambience {
-    transform: scale(1.12);
   }
 }
