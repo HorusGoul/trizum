@@ -244,6 +244,19 @@
 .intro-actions {
   gap: 9px;
 }
+/* Let the scene yield space to the second action and optional Sign in link. */
+.intro-page:has(.intro-actions[data-result="true"]) .intro-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.intro-page:has(.intro-actions[data-result="true"]) .intro-art {
+  min-height: 215px;
+}
+.intro-actions[data-result="true"] {
+  display: grid;
+  grid-template-columns: 1fr;
+}
 .intro-actions button {
   background: var(--blue);
   color: white;
@@ -257,6 +270,10 @@
   color: #105792;
 }
 @media (prefers-color-scheme: dark) {
+  .intro-actions[data-result="true"] button + button {
+    background: #193551;
+    color: #aad7ff;
+  }
   .intro-story {
     background: #171717;
     color: white;

@@ -156,12 +156,16 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     void navigate({ to, search: { preset }, replace: replay });
   }
 
+  const join = <button type="button" onClick={() => enter("/join")}>{t`Join a party`}</button>;
+
+  const signIn = !session.data?.user && (
+    <button type="button" onClick={() => enter("/settings/cloud-sync")}>{t`Sign in`}</button>
+  );
+
   const links = (
     <div className="intro-links">
-      <button type="button" onClick={() => enter("/join")}>{t`Join a party`}</button>
-      {!session.data?.user && (
-        <button type="button" onClick={() => enter("/settings/cloud-sync")}>{t`Sign in`}</button>
-      )}
+      {join}
+      {signIn}
     </div>
   );
 
@@ -322,7 +326,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
           </div>
         </div>
         <footer>
-          <div className="intro-actions">
+          <div className="intro-actions" data-result={step === 4}>
             <button
               type="button"
               onClick={() => (step === 4 ? enter("/new") : move(step + 1, dessert))}
@@ -335,6 +339,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
                     ? story.action
                     : t`Continue`}
             </button>
+            {step === 4 && join}
             {dessert && (
               <button
                 type="button"
@@ -345,7 +350,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
               >{t`My treat`}</button>
             )}
           </div>
-          {links}
+          {step === 4 ? signIn && <div className="intro-links">{signIn}</div> : links}
         </footer>
       </div>
     </main>
