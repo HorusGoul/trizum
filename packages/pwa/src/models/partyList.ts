@@ -1,3 +1,4 @@
+import { PARTY_LIST_ID_STORAGE_KEY, preferences } from "#src/lib/storage.ts";
 import type { PaymentMethods } from "./paymentMethod.ts";
 import {
   isValidDocumentId,
@@ -8,8 +9,6 @@ import {
 import { isTelemetryId } from "@trizum/analytics";
 import type { SupportedLocale } from "#src/lib/locales.js";
 import type { Party, PartyParticipant } from "./party";
-
-const PARTY_LIST_ID_STORAGE_KEY = "partyListId";
 
 /** The party list this tab is using, once it is known. */
 let activePartyListId: DocumentId | undefined;
@@ -72,13 +71,13 @@ function createPartyListHandle(repo: Repo) {
   handle.change((doc) => (doc.id = handle.documentId));
 
   activePartyListId = handle.documentId;
-  localStorage.setItem(PARTY_LIST_ID_STORAGE_KEY, handle.documentId);
+  preferences.setItem(PARTY_LIST_ID_STORAGE_KEY, handle.documentId);
 
   return handle;
 }
 
 export async function getPartyListHandle(repo: Repo) {
-  const id = localStorage.getItem(PARTY_LIST_ID_STORAGE_KEY);
+  const id = preferences.getItem(PARTY_LIST_ID_STORAGE_KEY);
 
   if (id && isValidDocumentId(id)) {
     try {
@@ -93,7 +92,7 @@ export async function getPartyListHandle(repo: Repo) {
 }
 
 export function getPartyListId(repo: Repo) {
-  const id = localStorage.getItem(PARTY_LIST_ID_STORAGE_KEY);
+  const id = preferences.getItem(PARTY_LIST_ID_STORAGE_KEY);
 
   if (id && isValidDocumentId(id)) {
     return id;
@@ -108,7 +107,7 @@ export function getPartyListId(repo: Repo) {
  */
 export function getActivePartyListId(repo: Repo) {
   // With the stored id gone, as after local data was cleared, there is no list to stay on.
-  if (!activePartyListId || localStorage.getItem(PARTY_LIST_ID_STORAGE_KEY) === null) {
+  if (!activePartyListId || preferences.getItem(PARTY_LIST_ID_STORAGE_KEY) === null) {
     activePartyListId = getPartyListId(repo);
   }
 
@@ -117,7 +116,7 @@ export function getActivePartyListId(repo: Repo) {
 
 export function setPartyListId(id: DocumentId) {
   activePartyListId = id;
-  localStorage.setItem(PARTY_LIST_ID_STORAGE_KEY, id);
+  preferences.setItem(PARTY_LIST_ID_STORAGE_KEY, id);
   window.dispatchEvent(new CustomEvent<DocumentId>(PARTY_LIST_ID_CHANGED_EVENT, { detail: id }));
 }
 

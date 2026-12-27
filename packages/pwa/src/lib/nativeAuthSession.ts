@@ -1,6 +1,6 @@
+import { NATIVE_AUTH_TOKEN_STORAGE_KEY, preferences } from "#src/lib/storage.ts";
 import { Capacitor } from "@capacitor/core";
 
-const NATIVE_AUTH_TOKEN_STORAGE_KEY = "trizumNativeAuthToken";
 const AUTH_TOKEN_RESPONSE_HEADER = "set-auth-token";
 const tokenClearListeners = new Set<() => void>();
 let tokenRevision = 0;
@@ -17,7 +17,7 @@ export function getNativeAuthToken() {
   }
 
   try {
-    return localStorage.getItem(NATIVE_AUTH_TOKEN_STORAGE_KEY) ?? undefined;
+    return preferences.getItem(NATIVE_AUTH_TOKEN_STORAGE_KEY) ?? undefined;
   } catch {
     return undefined;
   }
@@ -36,10 +36,9 @@ export function setNativeAuthToken(token: string | undefined) {
 
   try {
     if (token) {
-      // eslint-disable-next-line react-doctor/auth-token-in-web-storage -- Capacitor's native bridge cannot rely on browser HttpOnly cookies; native requests must persist and forward this bearer token.
-      localStorage.setItem(NATIVE_AUTH_TOKEN_STORAGE_KEY, token);
+      preferences.setItem(NATIVE_AUTH_TOKEN_STORAGE_KEY, token);
     } else {
-      localStorage.removeItem(NATIVE_AUTH_TOKEN_STORAGE_KEY);
+      preferences.removeItem(NATIVE_AUTH_TOKEN_STORAGE_KEY);
     }
   } catch {
     // localStorage can be unavailable in restricted browser contexts.

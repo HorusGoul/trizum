@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { z } from "zod";
 import { optionalSearchTextSchema } from "#src/lib/routerSearch.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
@@ -32,7 +33,7 @@ export function getStoreRedemptionUrl(platform: RevenueCatPlatform, code: string
 
 // Keep only account + expiry, never the code. This survives a process restart while in the store.
 export function rememberPremiumRedemption(userId: string) {
-  localStorage.setItem(
+  preferences.setItem(
     PENDING_REDEMPTION_KEY,
     JSON.stringify({ userId, expiresAt: Date.now() + REDEMPTION_SYNC_WINDOW_MS }),
   );
@@ -41,7 +42,7 @@ export function rememberPremiumRedemption(userId: string) {
 export function hasPendingPremiumRedemption(userId: string) {
   try {
     const value = pendingRedemptionSchema.safeParse(
-      JSON.parse(localStorage.getItem(PENDING_REDEMPTION_KEY) ?? "null"),
+      JSON.parse(preferences.getItem(PENDING_REDEMPTION_KEY) ?? "null"),
     );
 
     return value.success && value.data.userId === userId && value.data.expiresAt > Date.now();
@@ -52,7 +53,7 @@ export function hasPendingPremiumRedemption(userId: string) {
 
 export function finishPremiumRedemption(userId: string) {
   if (hasPendingPremiumRedemption(userId)) {
-    localStorage.removeItem(PENDING_REDEMPTION_KEY);
+    preferences.removeItem(PENDING_REDEMPTION_KEY);
   }
 }
 

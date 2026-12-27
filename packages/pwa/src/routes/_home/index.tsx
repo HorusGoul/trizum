@@ -1,3 +1,4 @@
+import { PARTY_LIST_ID_STORAGE_KEY, preferences } from "#src/lib/storage.ts";
 import type { PartyList } from "#src/models/partyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { isValidDocumentId } from "@automerge/automerge-repo/slim";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/_home/")({
     // An explicit Premium return takes priority over the launch shortcut.
     if (search.premium) return;
 
-    const partyListId = localStorage.getItem("partyListId");
+    const partyListId = preferences.getItem(PARTY_LIST_ID_STORAGE_KEY);
 
     if (!partyListId || !isValidDocumentId(partyListId)) {
       return;

@@ -158,5 +158,6 @@ public class BridgeViewController: CAPBridgeViewController {
     public override func capacitorDidLoad() {
         bridge?.registerPluginInstance(NativeAppOpenAdPlugin())
         bridge?.registerPluginInstance(NativeMediaSharePlugin())
+        bridge?.registerPluginInstance(TrizumStoragePlugin())
     }
 }

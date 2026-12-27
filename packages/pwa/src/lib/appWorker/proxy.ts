@@ -1,11 +1,12 @@
 import "../../polyfills/promiseWithResolvers.ts";
-import type { PeerId } from "@automerge/automerge-repo/slim";
+import type { PeerId, StorageAdapterInterface } from "@automerge/automerge-repo/slim";
 import { defineProxy } from "comctx";
 import type { DocumentHeads, RecalculateBalancesRequest } from "./balanceSync.ts";
 
 export interface AppWorkerInitializeOptions {
   mainPeerId: PeerId;
   repoPort: MessagePort;
+  useSharedStorage?: boolean;
   wssUrl: string;
   isOfflineOnly: boolean;
 }
@@ -31,3 +32,10 @@ export function defineAppWorkerProvider(factory: () => AppWorkerApi) {
 
   return provideAppWorker;
 }
+
+// The worker has no Capacitor bridge. The main thread installs this provider
+// before initialization. Keep buffers cloneable for subsequent Automerge saves.
+export const [provideStorage, injectStorage] = defineProxy(
+  (storage: StorageAdapterInterface) => storage,
+  { namespace: "__trizum_storage__", heartbeatCheck: false, transfer: false },
+);

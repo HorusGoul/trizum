@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { exchangeRatesSchema, type ExchangeRates } from "./api/exchangeRatesContract";
 import { getBundledExchangeRates, mergeExchangeRates } from "./exchangeRateTables";
 import { trizumApiClient } from "./trizumApiClient";
@@ -9,7 +10,7 @@ export function createExchangeRatesStore(
   base: CurrencyCode,
   {
     load = () => trizumApiClient.exchangeRates.get(base),
-    storage = () => localStorage,
+    storage = () => preferences,
     now = Date.now,
   }: {
     load?: () => Promise<ExchangeRates>;

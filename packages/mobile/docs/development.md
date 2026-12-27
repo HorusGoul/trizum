@@ -5,12 +5,13 @@
 ## Prerequisites
 
 - **Vite+ (`vp`)** for the repo-managed Node.js and package manager versions
+- **Rust** with the [storage build targets](../../storage/README.md#building-and-testing) for your platform
 - **For iOS:**
   - macOS with Xcode 15+
   - CocoaPods from the iOS bundle
   - Apple Developer account (for device testing/distribution)
 - **For Android:**
-  - Android Studio with SDK 35
+  - Android Studio with SDK 35 and the Android NDK
   - Java 17+
 - **Fastlane** (for automated builds), installed through the native bundles
 

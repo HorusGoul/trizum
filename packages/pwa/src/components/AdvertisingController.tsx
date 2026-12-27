@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { listenForAppState, type ListenForAppState } from "#src/lib/nativeAppLifecycle.ts";
 import { Capacitor } from "@capacitor/core";
 import { useEffect, useState } from "react";
@@ -20,14 +21,14 @@ const logger = getLogger("components", "AdvertisingController");
 const historyStore: AdHistoryStore = {
   read() {
     try {
-      return parseAdHistory(localStorage.getItem(AD_HISTORY_STORAGE_KEY));
+      return parseAdHistory(preferences.getItem(AD_HISTORY_STORAGE_KEY));
     } catch {
       return undefined;
     }
   },
   write(history: AdHistory) {
     try {
-      localStorage.setItem(AD_HISTORY_STORAGE_KEY, JSON.stringify(history));
+      preferences.setItem(AD_HISTORY_STORAGE_KEY, JSON.stringify(history));
     } catch {
       // Storage can be unavailable in restricted native web views. Staying ad-free is safe.
     }

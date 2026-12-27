@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import {
   OpenFeatureEventEmitter,
   ProviderEvents,
@@ -196,7 +197,7 @@ export class TrizumFeatureFlagsProvider implements Provider {
   constructor({
     evaluate,
     registry = clientFeatureFlags,
-    storage = getLocalStorage(),
+    storage = preferences,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     hasPrivacySignal: privacySignal = () =>
       typeof navigator !== "undefined" && hasPrivacySignal(navigator),
@@ -866,12 +867,4 @@ function isFailedEvaluation(evaluation: FeatureFlagEvaluation) {
 
 function getCacheKey(bucket: string) {
   return `${CACHE_KEY_PREFIX}${encodeURIComponent(bucket)}`;
-}
-
-function getLocalStorage(): FeatureFlagsStorage | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
 }

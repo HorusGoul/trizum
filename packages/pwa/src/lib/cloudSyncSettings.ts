@@ -1,3 +1,4 @@
+import { preferences } from "#src/lib/storage.ts";
 import { z } from "zod";
 import { cloudUserSettingsSchema } from "./api/cloudSyncContract.ts";
 import type { PartyList } from "#src/models/partyList.js";
@@ -46,7 +47,7 @@ export async function saveCloudUserSettings(settings: CloudUserSettingsInput) {
 
 export function readCachedCloudUserSettings(userId: string) {
   try {
-    const value = localStorage.getItem(getCloudUserSettingsCacheKey(userId));
+    const value = preferences.getItem(getCloudUserSettingsCacheKey(userId));
 
     if (!value) {
       return null;
@@ -66,7 +67,7 @@ export function readCachedCloudUserSettings(userId: string) {
 
 export function readLastCachedCloudUserSettings() {
   try {
-    const value = localStorage.getItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY);
+    const value = preferences.getItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY);
 
     if (!value) {
       return null;
@@ -91,8 +92,8 @@ export function writeCachedCloudUserSettings(userId: string, settings: CloudUser
   } satisfies CachedCloudUserSettings;
 
   try {
-    localStorage.setItem(getCloudUserSettingsCacheKey(userId), JSON.stringify(cachedSettings));
-    localStorage.setItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY, JSON.stringify(cachedSettings));
+    preferences.setItem(getCloudUserSettingsCacheKey(userId), JSON.stringify(cachedSettings));
+    preferences.setItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY, JSON.stringify(cachedSettings));
   } catch {
     // localStorage can be unavailable in restricted browser contexts.
   }
@@ -100,8 +101,8 @@ export function writeCachedCloudUserSettings(userId: string, settings: CloudUser
 
 export function clearCachedCloudUserSettings(userId: string) {
   try {
-    localStorage.removeItem(getCloudUserSettingsCacheKey(userId));
-    localStorage.removeItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY);
+    preferences.removeItem(getCloudUserSettingsCacheKey(userId));
+    preferences.removeItem(LAST_CLOUD_USER_SETTINGS_CACHE_KEY);
   } catch {
     // localStorage can be unavailable in restricted browser contexts.
   }

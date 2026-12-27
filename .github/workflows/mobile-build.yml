@@ -83,6 +83,11 @@ jobs:
           node-version-file: ".node-version"
           cache: true
 
+      - name: Set up Android storage targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
@@ -170,6 +175,11 @@ jobs:
         with:
           node-version-file: ".node-version"
           cache: true
+
+      - name: Set up iOS storage targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
 
       - name: Setup Ruby
         uses: ./.github/actions/setup-mobile-ruby

@@ -18,6 +18,8 @@
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		B10000000000000000000001 /* NativeAppOpenAdPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* NativeAppOpenAdPlugin.swift */; };
 		B30000000000000000000001 /* NativeMediaSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000000000000000000002 /* NativeMediaSharePlugin.swift */; };
+		B60000000000000000000001 /* TrizumStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60000000000000000000002 /* TrizumStore.swift */; };
+		B40000000000000000000001 /* TrizumStoragePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B40000000000000000000002 /* TrizumStoragePlugin.swift */; };
 		B10000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
@@ -39,6 +41,8 @@
 		AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.release.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig"; sourceTree = "<group>"; };
 		B10000000000000000000002 /* NativeAppOpenAdPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAppOpenAdPlugin.swift; sourceTree = "<group>"; };
 		B30000000000000000000002 /* NativeMediaSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMediaSharePlugin.swift; sourceTree = "<group>"; };
+		B60000000000000000000002 /* TrizumStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrizumStore.swift; sourceTree = "<group>"; };
+		B40000000000000000000002 /* TrizumStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrizumStoragePlugin.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B10000000000000000000006 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
@@ -88,6 +92,8 @@
 				A9B184A82EDE18ED000F5E76 /* App.entitlements */,
 				B10000000000000000000002 /* NativeAppOpenAdPlugin.swift */,
 				B30000000000000000000002 /* NativeMediaSharePlugin.swift */,
+				B60000000000000000000002 /* TrizumStore.swift */,
+				B40000000000000000000002 /* TrizumStoragePlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				B20000000000000000000002 /* SceneDelegate.swift */,
@@ -119,6 +125,7 @@
 			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
 			buildPhases = (
 				6634F4EFEBD30273BCE97C65 /* [CP] Check Pods Manifest.lock */,
+				B50000000000000000000001 /* Build Rust storage */,
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
@@ -192,6 +199,17 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		B50000000000000000000001 /* Build Rust storage */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			name = "Build Rust storage";
+			outputPaths = ("$(BUILT_PRODUCTS_DIR)/libtrizum_storage.a",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/../../../storage/rust/build-ios.sh\"";
+		};
 		6634F4EFEBD30273BCE97C65 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -251,6 +269,8 @@
 				B20000000000000000000001 /* SceneDelegate.swift in Sources */,
 				B10000000000000000000001 /* NativeAppOpenAdPlugin.swift in Sources */,
 				B30000000000000000000001 /* NativeMediaSharePlugin.swift in Sources */,
+				B60000000000000000000001 /* TrizumStore.swift in Sources */,
+				B40000000000000000000001 /* TrizumStoragePlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -405,6 +425,10 @@
 				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/TrizumStore.h";
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(BUILT_PRODUCTS_DIR)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-ltrizum_storage", "-lsqlite3",);
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10180000;
@@ -430,6 +454,10 @@
 				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/TrizumStore.h";
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(BUILT_PRODUCTS_DIR)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-ltrizum_storage", "-lsqlite3",);
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 10180000;

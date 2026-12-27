@@ -89,6 +89,9 @@ function checksFor(path: string): readonly Check[] {
   if (path === "packages/pwa/public/maskable.svg") return android;
 
   if (
+    path.startsWith("packages/storage/") ||
+    path === "packages/pwa/src/bootstrap.tsx" ||
+    path === "packages/pwa/src/lib/storage.ts" ||
     path === "packages/pwa/src/main.tsx" ||
     path === "packages/pwa/src/routes/party.$partyId/-components/SharePartySheet.tsx" ||
     path === "packages/pwa/src/lib/premium/premiumCommerce.ts" ||

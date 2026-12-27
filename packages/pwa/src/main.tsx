@@ -5,7 +5,7 @@ import * as ReactDOM from "react-dom/client";
 import { Repo } from "@automerge/automerge-repo"; // inits automerge
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import { BrowserWebSocketClientAdapter } from "@automerge/automerge-repo-network-websocket";
-import { createRecoveringStorage } from "./lib/recoveringStorage.ts";
+import { appStorage } from "./lib/storage.ts";
 import {
   RouterProvider,
   createBrowserHistory,
@@ -28,7 +28,6 @@ import {
   trackPage,
   captureAnalyticsCampaign,
 } from "./lib/analytics.ts";
-import { getTelemetryId, sentryTelemetryIntegration } from "./lib/telemetry.ts";
 import "./index.css";
 import { I18nProvider } from "@lingui/react";
 import { PwaUIProvider } from "./components/PwaUIProvider.js";
@@ -50,11 +49,8 @@ import { PremiumProvider } from "./components/PremiumProvider.tsx";
 import { FeatureFlagsProvider } from "./components/FeatureFlagsProvider.tsx";
 import { useEffect } from "react";
 import { SplashScreen } from "@capacitor/splash-screen";
-import * as Sentry from "@sentry/react";
-import { getSentrySink } from "@logtape/sentry";
-import { sentryDocumentIdRedaction, sentryLoggerConfig } from "@trizum/logging/sentry";
 import { isNonNull } from "./lib/isNonNull.ts";
-import { configurePwaLogging, getLogger } from "./lib/log.ts";
+import { getLogger } from "./lib/log.ts";
 import { appWorker, initializeAppWorker } from "./lib/appWorker/client.ts";
 import { getAutomergeWssUrl, getIsAutomergeOfflineOnly } from "./lib/automergeSyncConfig.ts";
 import { resolveNativeDeepLink } from "./lib/nativeDeepLinks.ts";
@@ -72,43 +68,6 @@ import {
 } from "./lib/testing/browserHarness.ts";
 
 const initialUrl = new URL(window.location.href);
-const isProduction = import.meta.env.MODE === "production";
-const shouldInitializeSentry = isProduction && import.meta.env.VITE_APP_DISABLE_SENTRY !== "true";
-
-if (shouldInitializeSentry) {
-  Sentry.init({
-    ...sentryDocumentIdRedaction,
-    dsn: "https://379ed68929ca4667e3466293189544a6@o524893.ingest.us.sentry.io/4510504067268608",
-    integrations: [
-      // eslint-disable-next-line import/namespace
-      Sentry.browserTracingIntegration(),
-      // eslint-disable-next-line import/namespace
-      Sentry.browserProfilingIntegration(),
-      ...sentryDocumentIdRedaction.integrations,
-      sentryTelemetryIntegration,
-    ],
-    tracesSampleRate: 1,
-    profileSessionSampleRate: 1,
-    profileLifecycle: "trace",
-    tracePropagationTargets: ["localhost", /trizum\.app/],
-    environment: import.meta.env.MODE,
-    enableLogs: true,
-  });
-
-  configurePwaLogging({
-    getContext: () => ({ telemetryId: getTelemetryId() }),
-    lowestLevel: "info",
-    extraSinks: {
-      sentry: getSentrySink(),
-    },
-    extraLoggers: [sentryLoggerConfig],
-  });
-} else {
-  configurePwaLogging({
-    getContext: () => ({ telemetryId: getTelemetryId() }),
-    lowestLevel: isProduction ? "info" : "debug",
-  });
-}
 
 // Initialize i18n
 const i18n = initializeI18n();
@@ -165,13 +124,14 @@ function shouldPreserveCalculatorSearchScroll({
 
 // Create automerge repository
 const repo = new Repo({
-  storage: createRecoveringStorage(),
+  storage: appStorage.documents,
   network: [isOfflineOnly ? null : new BrowserWebSocketClientAdapter(WSS_URL)].filter(isNonNull),
 });
 
 const deferredPartyListImports = new Map<DocumentId, Uint8Array>();
 
 const workerInitialization = initializeAppWorker({
+  sharedStorage: appStorage.usesNativeStorage ? appStorage.documents : undefined,
   repo,
   wssUrl: WSS_URL,
   isOfflineOnly,

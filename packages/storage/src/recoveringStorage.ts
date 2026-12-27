@@ -1,19 +1,23 @@
 import type { StorageAdapterInterface } from "@automerge/automerge-repo/slim";
-import { IndexedDBStorageAdapter } from "@automerge/automerge-repo-storage-indexeddb";
+import { createIndexedDBAdapter } from "./indexedDB.js";
 
 /** Reopen a browser-closed connection once, without hiding persistent storage failures. */
 export function createRecoveringStorage(
-  createAdapter: () => StorageAdapterInterface = () => new IndexedDBStorageAdapter("trizum"),
+  createAdapter: () => StorageAdapterInterface = createIndexedDBAdapter,
 ): StorageAdapterInterface {
-  let adapter = createAdapter();
+  let adapter: StorageAdapterInterface | undefined;
 
   async function run<T>(operation: (storage: StorageAdapterInterface) => Promise<T>): Promise<T> {
-    const current = adapter;
+    const current = (adapter ??= createAdapter());
 
     try {
       return await operation(current);
     } catch (error) {
-      if (!(error instanceof DOMException) || error.name !== "InvalidStateError") throw error;
+      if (!(error instanceof DOMException) || error.name !== "InvalidStateError") {
+        // A rejected database-open promise would poison every later operation.
+        if (adapter === current) adapter = undefined;
+        throw error;
+      }
 
       // Concurrent operations failing on the same connection share its replacement.
       if (adapter === current) adapter = createAdapter();
