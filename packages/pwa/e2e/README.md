@@ -284,3 +284,34 @@ Cloudflare bindings are disabled by default so no credentials are needed.
 [`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach
 each one. Adding an entry to the list without its steps is a type error. The app
 boots with a fixed dark class, so light mode is captured by removing it.
+
+### Compare three revisions and collect feedback
+
+Keep a private directory outside the checkout. Capture each built revision
+into a fresh subdirectory named `main`, `base` or `candidate` by setting
+`VISUAL_REVIEW_DIR` to its absolute path for `review:capture`. Keep the same
+viewport, clock, theme and fixtures. For older routes, point the current
+suite at the original E2E build with `PLAYWRIGHT_BASE_URL` and set
+`REVIEW_ORIGINAL=true` to use the alternate steps in
+[`original.ts`](./review/original.ts). Use the matching revision's own suite
+for legacy screens that it can already reach. Inspect failures and leave
+unsupported states absent. A missing image is a gap and a changed PNG
+can reflect a generated QR code or text wrapping.
+
+From the workspace root, supply three full Git commit IDs in capture order.
+
+```sh
+node packages/pwa/e2e/review/compare.ts "$directory" "$main" "$base" "$candidate"
+node packages/pwa/e2e/review/feedback.ts "$directory"
+```
+
+Open the printed private URL. Keep the key and URL private. The server
+listens on loopback by default. Only set `REVIEW_HOST` to a trusted private
+interface on a trusted network, since the connection uses plain HTTP.
+Keep the same directory, host and port across restarts. Rerun the first
+command after replacing captures, then reload the tab. Browser storage
+keeps local drafts and position. Notes and review decisions sync automatically
+to `feedback.json`. **Send feedback** flushes pending edits immediately.
+Follow `feedback.jsonl` with `tail -F` for the history by theme and screen.
+Review changed images again before marking them reviewed. Keep both files
+and `.review-key` outside version control.

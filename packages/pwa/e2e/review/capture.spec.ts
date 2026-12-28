@@ -14,10 +14,13 @@ import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import {
   createPaymentPartyFixture,
+  createPartyFixture,
   createSettlementPartyFixture,
   defaultParticipants,
 } from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
+import { captureStates } from "./states";
+import { original } from "./original";
 import { openLicenses } from "./licenses";
 import { HomePage } from "../pages/home.page";
 import { PartyPage } from "../pages/party.page";
@@ -37,7 +40,7 @@ const outputDir = path.resolve(process.env.VISUAL_REVIEW_DIR ?? "visual-review")
 const { alex, blair, casey } = defaultParticipants;
 const settlementSearch = `fromId=${blair.id}&toId=${alex.id}&amount=3000`;
 
-interface CaptureContext {
+export interface CaptureContext {
   page: Page;
   harness: BrowserHarness;
   /** Base path of the seeded party, such as `/party/<id>`. */
@@ -111,6 +114,7 @@ async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
 }
 
 const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void>> = {
+  ...captureStates,
   "home-empty": async ({ page, harness }) => {
     await harness.gotoHome();
     await expect(new HomePage(page).welcomeHeading).toBeVisible();
@@ -308,11 +312,19 @@ for (const mode of reviewModes) {
         let partyPath = "";
         let openParty: CaptureContext["openParty"] = async () => {};
 
-        if (screen.id !== "home-empty") {
+        if (
+          screen.id !== "home-empty" &&
+          !screen.id.startsWith("onboarding") &&
+          (!screen.id.startsWith("transfer-") || screen.id === "transfer-debt")
+        ) {
           const fixture =
-            screen.id === "transfer-debt"
-              ? createSettlementPartyFixture()
-              : createReviewPartyFixture();
+            screen.id === "party-empty" ||
+            screen.id === "balances-empty" ||
+            screen.id === "stats-empty"
+              ? createPartyFixture()
+              : screen.id === "transfer-debt"
+                ? createSettlementPartyFixture()
+                : createReviewPartyFixture();
 
           const party =
             screen.id === "who"
@@ -323,7 +335,9 @@ for (const mode of reviewModes) {
           openParty = (tab) => harness.gotoParty(party.partyId, tab);
         }
 
-        await captures[screen.id]({ page, harness, partyPath, openParty });
+        const legacy = process.env.REVIEW_ORIGINAL === "true" ? original[screen.id] : undefined;
+        const capture = legacy ?? captures[screen.id];
+        await capture({ page, harness, partyPath, openParty });
 
         const shots = "scroll" in screen ? maxScrollShots : 1;
 

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'"
+  />
+  <title>trizum · Visual review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      font:
+        14px/1.45 Inter,
+        ui-sans-serif,
+        system-ui,
+        sans-serif;
+      color: #242939;
+      background: #f5f6fa;
+      --ink: #252939;
+      --muted: #697183;
+      --brand: #5144c9;
+      --line: #e4e6ed;
+      accent-color: var(--brand);
+    }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      height: 100dvh;
+    }
+    aside,
+    main,
+    section,
+    nav,
+    figure {
+      min-width: 0;
+      min-height: 0;
+    }
+    aside,
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    aside {
+      background: white;
+      border-right: 1px solid var(--line);
+      padding: 22px 18px 16px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1,
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+      line-height: 1.25;
+    }
+    h1,
+    .row,
+    header,
+    footer,
+    .sync,
+    button,
+    label,
+    nav a,
+    nav a span,
+    figcaption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 .sub {
+      font-weight: 450;
+      color: var(--muted);
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+    svg {
+      display: block;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke-width: 1.8;
+    }
+    .brand {
+      padding: 8px;
+      color: white;
+      background: linear-gradient(135deg, #8274ed, #483ac1);
+      border-radius: 11px;
+      box-shadow: 0 3px 6px #5241c929;
+    }
+    .brand svg {
+      width: 20px;
+      height: 20px;
+    }
+    #progress,
+    #key,
+    details,
+    .sync {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #progress {
+      font-variant-numeric: tabular-nums;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      appearance: none;
+      border: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #eeeff6;
+    }
+    progress::-webkit-progress-bar {
+      background: #eeeff6;
+    }
+    progress::-webkit-progress-value {
+      background: var(--brand);
+      border-radius: 20px;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+    button,
+    select,
+    input[type="search"] {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: white;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 1px 2px #22294405;
+    }
+    .search {
+      position: relative;
+    }
+    .search span {
+      position: absolute;
+      left: 11px;
+      top: 11px;
+      color: #83899a;
+    }
+    input[type="search"] {
+      width: 100%;
+      background: #f6f7fa;
+      padding-left: 36px;
+      font-weight: 400;
+    }
+    button,
+    select,
+    summary,
+    label {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button:hover:enabled,
+    nav a:hover,
+    select:hover {
+      background: #f3f3fb;
+    }
+    :focus-visible {
+      outline: 3px solid #8679eb;
+      outline-offset: 2px;
+    }
+    .grow {
+      flex: 1;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    nav {
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d6d9e3 transparent;
+      margin: 0 -6px;
+      padding: 0 6px;
+    }
+    nav strong {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #7a8093;
+      margin: 17px 10px 6px;
+    }
+    nav strong:first-child {
+      margin-top: 5px;
+    }
+    nav a {
+      font-size: 13px;
+      text-decoration: none;
+      color: #414657;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 9px;
+      margin: 1px 0;
+    }
+    nav a span {
+      gap: 4px;
+      color: #8a91a1;
+    }
+    nav svg {
+      width: 14px;
+      height: 14px;
+    }
+    nav a[aria-current="true"] {
+      background: #eeecff;
+      color: #4b3cc2;
+      font-weight: 650;
+    }
+    nav a[aria-current="true"] span {
+      color: inherit;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: #8176df;
+      border-radius: 100%;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding: 14px 3px 0;
+      max-height: 160px;
+      overflow: auto;
+    }
+    details p {
+      margin: 7px 0;
+    }
+    .sync {
+      font-weight: 500;
+      color: #23705e;
+      padding: 0 3px;
+    }
+    .sync:has([data-icon="cloud-off"]) {
+      color: #985b18;
+    }
+    main {
+      padding: 0 22px 18px;
+      gap: 12px;
+    }
+    header {
+      margin: 0 -22px;
+      padding: 16px 24px;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+      row-gap: 12px;
+    }
+    #key {
+      margin-top: 4px;
+    }
+    header .row {
+      flex-wrap: wrap;
+    }
+    section {
+      display: flex;
+      flex: 1;
+      justify-content: safe center;
+      gap: clamp(16px, 4vw, 70px);
+      overflow: auto;
+      padding: 3px 4px 12px;
+    }
+    figure {
+      margin: 0;
+      flex: 1;
+      max-width: 45%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    figcaption {
+      font-size: 12px;
+      font-weight: 650;
+      color: #484d60;
+    }
+    figcaption code {
+      font:
+        11px ui-monospace,
+        monospace;
+      color: #6b7282;
+      background: #e8eaf0;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+    figure:last-child figcaption code {
+      background: #e8e5ff;
+      color: var(--brand);
+    }
+    figure img {
+      display: block;
+      max-height: calc(100% - 36px);
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 390/844;
+      border-radius: 22px;
+      box-shadow:
+        0 1px 4px #1721391a,
+        0 6px 16px #22273a12;
+      cursor: zoom-in;
+    }
+    figure p {
+      margin: auto;
+      max-width: 230px;
+      text-align: center;
+      color: var(--muted);
+    }
+    section.zoom figure {
+      flex: none;
+      min-width: 390px;
+      max-width: none;
+    }
+    section.zoom img {
+      width: 390px;
+      min-height: 844px;
+      max-height: none;
+      cursor: zoom-out;
+    }
+    footer {
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 14px #262b4610;
+      border-radius: 18px;
+      padding: 14px 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .composer {
+      flex: 1;
+      min-width: 200px;
+    }
+    .composer label {
+      font-weight: 650;
+    }
+    .composer svg {
+      color: var(--brand);
+    }
+    textarea {
+      resize: vertical;
+      width: 100%;
+      border: 0;
+      display: block;
+      padding: 6px 0 0;
+      background: transparent;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+    textarea:focus-visible {
+      outline: none;
+    }
+    .composer:focus-within label {
+      color: var(--brand);
+    }
+    .primary {
+      background: var(--brand);
+      color: white;
+      border-color: transparent;
+      padding-inline: 16px;
+    }
+    .primary:hover:enabled {
+      background: #4536af;
+    }
+    #prev,
+    #next,
+    #zoom {
+      padding: 10px;
+    }
+    #prev {
+      margin-left: 5px;
+    }
+    #next {
+      margin-left: -7px;
+    }
+    @media (max-width: 950px) {
+      body {
+        grid-template-columns: 225px minmax(0, 1fr);
+      }
+      aside {
+        padding: 15px 12px;
+      }
+      main {
+        padding-inline: 12px;
+      }
+      header {
+        margin-inline: -12px;
+        padding: 14px;
+      }
+      .composer {
+        flex-basis: 100%;
+      }
+    }
+    @media (max-width: 700px) {
+      body {
+        display: block;
+        height: auto;
+      }
+      aside {
+        max-height: 345px;
+        gap: 10px;
+      }
+      nav {
+        min-height: 86px;
+      }
+      section {
+        flex: none;
+        max-height: 78dvh;
+        gap: 10px;
+      }
+      figure:only-child {
+        max-width: 100%;
+      }
+      figcaption {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      figure img {
+        border-radius: 10px;
+      }
+      footer {
+        gap: 10px;
+      }
+      .primary {
+        padding-inline: 10px;
+      }
+    }
+  </style>
+  <aside>
+    <h1><span class="brand" data-icon="layers"></span> trizum <span class="sub">Review</span></h1>
+    <div>
+      <div id="progress"></div>
+      <progress id="meter"></progress>
+    </div>
+    <div class="search">
+      <span data-icon="search"></span
+      ><input
+        id="search"
+        type="search"
+        placeholder="Find a screen or ID"
+        aria-label="Find a screen or ID"
+      />
+    </div>
+    <div class="row">
+      <select id="theme" aria-label="Theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+      <select id="filter" class="grow" aria-label="Review filter">
+        <option value="all">All states</option>
+        <option value="open">Unreviewed</option>
+        <option value="done">Reviewed</option>
+        <option value="notes">With feedback</option>
+        <option value="again">Re-review</option>
+        <option value="gap">Gaps</option>
+      </select>
+    </div>
+    <label><input id="changed" type="checkbox" /> Changed only</label>
+    <nav aria-label="Screens"></nav>
+    <details>
+      <summary id="coverage">Coverage</summary>
+      <p id="counts"></p>
+      <p>
+        390 × 844 · English · UTC · 15 Feb 2026. A dot marks different PNGs. Generated invite codes
+        and QR patterns can vary. Scroll positions follow each layout.
+      </p>
+      <p>
+        Gaps include native permission and store UI, live accounts, paid receipt analysis, device
+        keyboards and additional story branches. Missing images stay blank. Notes sync to the
+        private review file. Offline edits stay in this browser until they sync.
+      </p>
+    </details>
+    <div class="sync">
+      <span id="sync-icon" data-icon="cloud-upload"></span
+      ><span id="save" role="status">Connecting…</span>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <div>
+        <h2 id="title"></h2>
+        <div id="key"></div>
+      </div>
+      <div class="row">
+        <select aria-label="Before revision" id="before">
+          <option value="main">Original · main</option>
+          <option value="base">Pre-polish · redesign</option>
+        </select>
+        <select id="view" aria-label="View">
+          <option value="pair">Side by side</option>
+          <option value="before">Before</option>
+          <option value="after">After</option>
+        </select>
+        <button id="zoom" aria-label="Zoom" data-icon="zoom-in"></button>
+      </div>
+    </header>
+    <section aria-label="Screenshots"></section>
+    <footer>
+      <div class="composer">
+        <label for="note"><span data-icon="message-square"></span> Feedback</label
+        ><textarea
+          maxlength="12000"
+          rows="2"
+          id="note"
+          aria-label="Feedback"
+          placeholder="Feedback for this screen and theme…"
+        ></textarea>
+      </div>
+      <button class="primary" id="send"><span data-icon="send"></span>Send feedback</button>
+      <div>
+        <label><input id="done" type="checkbox" /> Reviewed</label>
+      </div>
+      <button id="prev" aria-label="Previous" data-icon="chevron-left"></button
+      ><button id="next" aria-label="Next" data-icon="chevron-right"></button>
+    </footer>
+  </main>
+  <script type="application/json" id="data">/*DATA*/</script>
+  <script type="module">
+    /*CLIENT*/
+  </script>
+</html>
