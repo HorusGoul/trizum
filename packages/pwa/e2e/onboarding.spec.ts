@@ -91,9 +91,15 @@ for (const { story, result, detail } of [
     const create = page.getByRole("button", { name: "Create a Party", exact: true });
     const caption = page.getByText(detail);
     await expect(caption).toBeVisible();
-    expect(
-      await caption.evaluate((node) => node.getBoundingClientRect().bottom),
-    ).toBeLessThanOrEqual(await create.evaluate((node) => node.getBoundingClientRect().top));
+    // WebKit can reflow the compact caption between the two measurements.
+    await expect
+      .poll(async () => {
+        const bottom = await caption.evaluate((node) => node.getBoundingClientRect().bottom);
+        const top = await create.evaluate((node) => node.getBoundingClientRect().top);
+
+        return top - bottom;
+      })
+      .toBeGreaterThanOrEqual(0);
     await page.getByRole("button", { name: "Join a party" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });
