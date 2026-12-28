@@ -708,7 +708,9 @@ function draw(
     s + copies(5, (j) => star((43 + j * 87) % 380, 133 + (j % 3) * 33, 0.35 + 0.42 * b)),
   );
 
-  const inset = compact ? 90 : 42;
+  // Keep the skyline (around y=150 in the 470-unit scene) below the
+  // midpoint on the final beat. The total uses the upper half.
+  const inset = 140;
 
   return cast
     .replace(

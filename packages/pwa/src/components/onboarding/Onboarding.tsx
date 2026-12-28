@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { useNavigate } from "@trizum/router";
+import { useCanGoBack, useNavigate } from "@trizum/router";
 import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { useBackTarget, useStackCovered, useStackIsAnimated } from "@trizum/router/stack";
 import { Button } from "@trizum/ui/Button";
@@ -61,6 +61,7 @@ function StoryArt({ scene, compact }: { scene: Scene; compact: boolean }) {
 export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; replay?: boolean }) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
   const session = useAppSession();
   const compact = useMediaQuery("(max-height:730px)");
   const [selection, select] = useState<number | null>(null);
@@ -127,9 +128,27 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     return step === 0;
   });
 
+  const releaseBrowserBack = useRef<(() => void) | undefined>(undefined);
+
+  function unregisterBrowserBack() {
+    releaseBrowserBack.current?.();
+    releaseBrowserBack.current = undefined;
+  }
+
   useEffect(() => {
-    if (active && !animated) return navigation?.register(() => browserBack());
+    if (!active || animated || !navigation) return;
+
+    releaseBrowserBack.current = navigation.register(() => browserBack());
+
+    return unregisterBrowserBack;
   }, [active, animated, navigation]);
+
+  function skipStory() {
+    // Let a history Back leave replay. At a direct entry the router replaces
+    // the URL instead, and the blocker must release its guard before that.
+    if (replay && canGoBack) unregisterBrowserBack();
+    onSkip();
+  }
 
   useBackTarget(active && animated, {
     begin: () => {
@@ -170,7 +189,7 @@ export function Onboarding({ onSkip, replay = false }: { onSkip: () => void; rep
     </div>
   );
 
-  const skip = <button type="button" onClick={onSkip}>{t`Skip`}</button>;
+  const skip = <button type="button" onClick={skipStory}>{t`Skip`}</button>;
 
   const map = (
     <div className="intro-map" inert={open} aria-hidden={open}>

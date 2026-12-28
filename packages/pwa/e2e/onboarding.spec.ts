@@ -26,11 +26,62 @@ test("an existing empty profile gets one introduction and can replay it", async 
   await groups.click();
   await expect(groups).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "A weekend for 24" })).toBeVisible();
+  await next.click();
+  await expect(page.getByRole("heading", { name: "Same price for now" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "A weekend for 24" })).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(groups).toBeVisible();
+  await groups.click();
+  await next.click();
+  await expect(page.getByRole("heading", { name: "Same price for now" })).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
 });
+
+test("Skip from a direct replay link falls back to standalone Profile", async ({ page }) => {
+  await page.goto("/onboarding");
+  await page.getByRole("button", { name: "Big groups" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole("link", { name: "Replay onboarding" })).toBeVisible();
+});
+
+for (const { story, result, detail } of [
+  { story: "Big groups", result: "You owe Maya €20", detail: "You only pay for the lodge." },
+  { story: "An event", result: "You’re owed €90", detail: "Kai can pay Zoe the remaining €12." },
+]) {
+  test(`${story} result clears the artwork below the safe area`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    await page.getByRole("button", { name: story, exact: true }).click();
+    await page.getByRole("button", { name: result }).click();
+    const heading = page.getByRole("heading", { name: result });
+    await expect(heading).toBeVisible();
+    // The final scene reserves the upper half of the panorama for the total.
+    const progress = page.getByRole("navigation", { name: "Story progress" });
+    const midpoint = (await progress.evaluate((node) => node.getBoundingClientRect().top)) / 2;
+    expect(
+      await heading.evaluate((node) => node.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(midpoint);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    const create = page.getByRole("button", { name: "Create a Party", exact: true });
+    const caption = page.getByText(detail);
+    await expect(caption).toBeVisible();
+    expect(
+      await caption.evaluate((node) => node.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(await create.evaluate((node) => node.getBoundingClientRect().top));
+    await page.getByRole("button", { name: "Join a party" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+}
 
 test("Join and Sign in preserve the story behind the dialog", async ({ page }) => {
   await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));

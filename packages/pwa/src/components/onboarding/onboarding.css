@@ -151,6 +151,8 @@
   user-select: none;
 }
 .intro-art {
+  --heading-top: calc(var(--top) + 56px);
+  container-type: size;
   position: relative;
   height: 55vh;
   height: 55dvh;
@@ -244,14 +246,21 @@
 .intro-actions {
   gap: 9px;
 }
-/* Let the scene yield space to the second action and optional Sign in link. */
+/* Give the scene the space left by the caption and actions. On short
+   screens, let the page scroll once the scene reaches its minimum. */
+.intro-page:has(.intro-actions[data-result="true"]) {
+  overflow-y: auto;
+}
 .intro-page:has(.intro-actions[data-result="true"]) .intro-panel {
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  flex: 1 0 auto;
 }
 .intro-page:has(.intro-actions[data-result="true"]) .intro-art {
-  min-height: 215px;
+  flex: 1;
+  height: auto;
+  max-height: 55dvh;
+  min-height: calc(2 * (var(--heading-top) + 64px));
 }
 .intro-actions[data-result="true"] {
   display: grid;
@@ -312,6 +321,7 @@
     font-size: 15px;
   }
   .intro-art {
+    --heading-top: calc(var(--top) + 47px);
     height: 48dvh;
     min-height: 252px;
   }
@@ -399,7 +409,7 @@
 .intro-frame {
   position: absolute;
   inset: 0;
-  padding-top: calc(var(--top) + 56px);
+  padding-top: var(--heading-top);
 }
 .intro-captions {
   display: grid;
@@ -427,8 +437,9 @@
 }
 .intro-finale strong {
   display: block;
-  font-size: clamp(58px, 9dvh, 88px);
-  line-height: 1.04;
+  /* The second action and the safe areas can shrink the art independently of the viewport. */
+  font-size: clamp(36px, 50cqh - var(--heading-top) - 1.1em, min(9dvh, 88px));
+  line-height: 1;
   letter-spacing: -0.065em;
   font-variant-numeric: tabular-nums;
 }
@@ -548,14 +559,8 @@
   }
 }
 @media (max-height: 730px) {
-  .intro-frame {
-    padding-top: calc(var(--top) + 47px);
-  }
   .intro-finale h1 {
     font-size: 18px;
-  }
-  .intro-finale strong {
-    font-size: 46px;
   }
   .intro-result {
     gap: 4px;
