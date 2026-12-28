@@ -141,19 +141,31 @@ export function Balances({
             </h2>
             {!collapsed && payments(personal)}
           </section>
+        ) : !rows.length ? (
+          <div className="surface mt-4 flex flex-col items-center rounded-3xl px-6 py-8 text-center">
+            <span className="mb-4 grid size-14 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Icon icon="lucide.circle-check" className="size-8" />
+            </span>
+            <h2 className="text-xl font-semibold tracking-tight">
+              <Trans>Everyone’s settled</Trans>
+            </h2>
+            <p className="mt-2 max-w-64 text-sm text-neutral-600 dark:text-neutral-400">
+              <Trans>When someone owes money, you’ll see who to pay and how much here.</Trans>
+            </p>
+          </div>
         ) : (
           <h2 className="px-1 pt-3 text-xl font-semibold">
-            {!rows.length ? (
-              <Trans>Everyone’s settled</Trans>
-            ) : isViewingAsOther ? (
-              <Trans>{name} is settled</Trans>
-            ) : (
-              <Trans>You’re settled</Trans>
-            )}
+            {isViewingAsOther ? <Trans>{name} is settled</Trans> : <Trans>You’re settled</Trans>}
           </h2>
         )}
         <section>
-          <div className="flex flex-wrap items-center justify-between gap-x-1 px-1">
+          <div
+            className={
+              rows.length
+                ? "flex flex-wrap items-center justify-between gap-x-1 px-1"
+                : "flex justify-center"
+            }
+          >
             {rows.length > 0 && (
               <h2 className="text-xl font-semibold tracking-tight">
                 <Trans context="Balance list heading">Balances</Trans>

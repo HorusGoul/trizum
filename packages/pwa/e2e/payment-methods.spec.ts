@@ -333,7 +333,7 @@ test("desktop settings retain edits through preview, copy, removal, and repeated
   await activeScreen(page)
     .getByRole("link", { name: /Get paid/ })
     .click();
-  const addMethod = page.getByRole("button", { name: /Add payment method/ });
+  const addMethod = page.getByRole("button", { name: /Add a way to get paid/ });
   await addMethod.click();
   await page.getByRole("menuitem", { name: "Venmo", exact: true }).click();
   const field = page.getByRole("textbox", { name: "Venmo", exact: true });
@@ -390,10 +390,10 @@ test("blank payment methods are removed on save without restoring legacy Bizum",
   await activeScreen(page)
     .getByRole("link", { name: /Get paid/ })
     .click();
-  await page.getByRole("button", { name: "Add payment method", exact: true }).click();
+  await page.getByRole("button", { name: "Add a way to get paid", exact: true }).click();
   await page.getByRole("menuitem", { name: "Venmo", exact: true }).click();
   await page.getByRole("textbox", { name: "Venmo", exact: true }).fill("@alex");
-  await page.getByRole("button", { name: "Add payment method", exact: true }).click();
+  await page.getByRole("button", { name: "Add a way to get paid", exact: true }).click();
   await page.getByRole("menuitem", { name: "Other", exact: true }).click();
   await page.getByRole("textbox", { name: "Other", exact: true }).fill(" ");
   await page.getByRole("button", { name: "Bizum actions", exact: true }).click();
@@ -426,7 +426,7 @@ test("blank payment methods are removed on save without restoring legacy Bizum",
   await expect(
     page.getByRole("button", { name: /^(?:Edit Bizum|Bizum actions|Edit Other|Other actions)$/ }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Add payment method", exact: true }).click();
+  await page.getByRole("button", { name: "Add a way to get paid", exact: true }).click();
   await expect(page.getByRole("menuitem", { name: "Bizum", exact: true })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Other", exact: true })).toBeVisible();
 });
@@ -497,13 +497,15 @@ test.describe("mobile payment settings", () => {
     await activeScreen(page)
       .getByRole("link", { name: /Get paid/ })
       .click();
-    await page.getByRole("button", { name: "Add payment method", exact: true }).tap();
-    const picker = page.getByRole("dialog", { name: "Add payment method", exact: true });
-    await expect(picker).toBeVisible();
-    await picker.getByRole("button", { name: "Venmo", exact: true }).tap();
-    await expect(picker).not.toBeVisible();
+    await page.getByRole("button", { name: "Venmo", exact: true }).tap();
     const field = page.getByRole("textbox", { name: "Venmo", exact: true });
     await expect(field).toBeFocused();
+    const picker = page.getByRole("dialog", { name: "Add a way to get paid", exact: true });
+    await page.getByRole("button", { name: "Add a way to get paid", exact: true }).tap();
+    await expect(picker).toBeVisible();
+    await page.goBack();
+    await expect(picker).toBeHidden();
+    await page.getByRole("button", { name: "Edit Venmo", exact: true }).tap();
     await field.fill(" ");
     await page.getByRole("heading", { name: "Get paid", exact: true }).tap();
     await page.getByRole("button", { name: "Edit Venmo", exact: true }).tap();
@@ -569,9 +571,8 @@ test.describe("mobile payment settings", () => {
     await sheet.getByRole("button", { name: "Remove payment method" }).tap();
     await expect(actions).toHaveCount(0);
     await expect(field).toHaveCount(0);
-    await page.getByRole("button", { name: "Add payment method", exact: true }).tap();
-    await expect(picker.getByRole("button", { name: "Venmo", exact: true })).toBeVisible();
-    await picker.getByRole("button", { name: "Other", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Venmo", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Other", exact: true }).tap();
     const instructions = "Wise transfer\nContact Alex for the account details";
     const otherField = page.getByRole("textbox", { name: "Other", exact: true });
     await expect(otherField).toBeFocused();

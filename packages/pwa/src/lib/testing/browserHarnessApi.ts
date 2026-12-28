@@ -1,5 +1,6 @@
 import type { DocumentId } from "@automerge/automerge-repo/slim";
 import type { Party } from "../../models/party.ts";
+import type { createSheetNavigation } from "../sheetNavigation.ts";
 import type { MigrationData } from "../../models/migrationData.ts";
 import type {
   InternalPartyListSeed,
@@ -23,7 +24,9 @@ export interface BrowserHarnessApi {
   __internal_seedPartyListState(seed: InternalPartyListSeed): Promise<InternalPartyListSeedResult>;
   __internal_readPartyListState(): Promise<InternalPartyListSnapshot>;
   __internal_recalculatePartyBalances(partyId: Party["id"]): Promise<boolean>;
+  __internal_beginSheetBackGesture?: ReturnType<typeof createSheetNavigation>["beginBackGesture"];
   __internal_getStackState?: () => {
+    openSheetCount: number;
     topId: number;
     topPathname: string;
     isLoading: boolean;

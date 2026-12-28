@@ -2,8 +2,6 @@ import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
 test("select menus keep their size throughout opening", async ({ harness, page }) => {
-  await page.setViewportSize({ width: 375, height: 667 });
-
   const { partyId } = await harness.seedJoinedParty({
     fixture: createPartyFixture(),
     memberParticipantId: defaultParticipants.blair.id,
@@ -11,7 +9,12 @@ test("select menus keep their size throughout opening", async ({ harness, page }
 
   await harness.navigate(`/party/${partyId}/add`);
 
-  for (const label of ["Currency", "Paid by"]) {
+  // On phones Currency opens a searchable sheet, covered in menu-sheets.spec.ts.
+  for (const [label, width] of [
+    ["Currency", 1280],
+    ["Paid by", 375],
+  ] as const) {
+    await page.setViewportSize({ width, height: 667 });
     const trigger = page.getByRole("button", { name: new RegExp(`${label}$`) });
     const triggerBox = await trigger.boundingBox();
 

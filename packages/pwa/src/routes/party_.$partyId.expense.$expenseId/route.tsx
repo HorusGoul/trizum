@@ -15,8 +15,8 @@ import { ButtonLink } from "@trizum/ui/ButtonLink";
 import { BackButton } from "#src/components/BackButton.js";
 import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
+import { Popover } from "@trizum/ui/Popover";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { documentCache, useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
@@ -109,17 +109,32 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
             <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
             <Popover placement="bottom end" offset={8}>
               <Menu>
+                {canEditExpense(expense) && (
+                  <MenuItem
+                    href={{
+                      to: "/party/$partyId/expense/$expenseId/edit",
+                      params: { expenseId, partyId },
+                      state: markExpenseEditOpenedFromDetailState,
+                    }}
+                  >
+                    <Icon icon="lucide.pencil" className="mr-3 size-5" />
+                    <Trans>Edit</Trans>
+                  </MenuItem>
+                )}
                 {duplicateLink ? (
                   <MenuItem href={duplicateLink}>
                     <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />
-                    <span className="h-3.5 leading-none">
+                    <span className="leading-tight">
                       <Trans>Duplicate</Trans>
                     </span>
                   </MenuItem>
                 ) : null}
-                <MenuItem onAction={() => setIsDeleteDialogOpen(true)}>
+                <MenuItem
+                  className="text-danger-600 dark:text-danger-400"
+                  onAction={() => setIsDeleteDialogOpen(true)}
+                >
                   <Icon icon="lucide.trash" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
+                  <span className="leading-tight">
                     <Trans>Delete</Trans>
                   </span>
                 </MenuItem>

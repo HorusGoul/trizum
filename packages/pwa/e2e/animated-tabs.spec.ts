@@ -1,4 +1,4 @@
-import { activeScreen } from "./harness/activeScreen";
+import { activeDialog, activeScreen } from "./harness/activeScreen";
 import { PartyPage } from "./pages/party.page";
 import {
   createExpenseLogFixture,
@@ -127,7 +127,9 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   expect(await tab.boundingBox()).toEqual(target);
   await page.mouse.up();
   await sort.tap();
-  await expect(page.getByRole("menuitem", { name: /Highest First/ })).toBeVisible();
+  await expect(
+    activeDialog(page, "Sort balances").getByRole("option", { name: /Highest First/ }),
+  ).toBeVisible();
 });
 
 test("a truncated party title opens settings and Back restores the selected tab", async ({

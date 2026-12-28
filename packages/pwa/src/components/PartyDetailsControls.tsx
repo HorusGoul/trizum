@@ -11,6 +11,7 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { RowButton } from "@trizum/ui/RowButton";
+import { labelVariants } from "@trizum/ui/fields/Field.styles";
 import { Input } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useState } from "react";
@@ -72,10 +73,14 @@ function matchesCurrencyQuery(option: CurrencyOption, query: string) {
  * common currencies as pills and a searchable list of all of them.
  */
 export function CurrencyPickerRow({
+  fieldClassName,
+  onBlur,
   value,
   onChange,
   isDisabled,
 }: {
+  fieldClassName?: string;
+  onBlur?: () => void;
   value: CurrencyCode;
   onChange: (currency: CurrencyCode) => void;
   isDisabled?: boolean;
@@ -90,32 +95,53 @@ export function CurrencyPickerRow({
   function close() {
     setIsOpen(false);
     setQuery("");
+    onBlur?.();
   }
 
   function select(currency: CurrencyCode) {
-    onChange(currency);
+    if (currency !== value) onChange(currency);
     close();
   }
 
   return (
     <>
-      <RowButton
-        aria-haspopup="dialog"
-        className="flex min-h-14 items-center gap-3 px-4 py-3"
-        isDisabled={isDisabled}
-        onPress={() => setIsOpen(true)}
-      >
-        <span className="flex-1 text-base text-neutral-950 dark:text-neutral-50">
-          <Trans>Currency</Trans>
-        </span>
-        <span className="text-base text-neutral-500 tabular-nums dark:text-neutral-400">
-          {formatCurrencyShortLabel(value, options)}
-        </span>
-        <Icon
-          icon="lucide.chevron-right"
-          className="size-5 shrink-0 text-neutral-400 dark:text-neutral-500"
-        />
-      </RowButton>
+      {fieldClassName !== undefined ? (
+        <div className={cn("flex min-w-0 flex-col gap-2", fieldClassName)}>
+          <span className={labelVariants}>
+            <Trans>Currency</Trans>
+          </span>
+          <RowButton
+            aria-label={t`${value} Currency`}
+            aria-haspopup="dialog"
+            className="flex h-10 w-full items-center justify-between gap-2 rounded-2xl bg-neutral-950/5 px-3.5 text-sm dark:bg-white/10"
+            isDisabled={isDisabled}
+            onPress={() => setIsOpen(true)}
+          >
+            <span className="truncate">
+              {value} · {options.find((option) => option.id === value)?.name}
+            </span>
+            <Icon icon="lucide.chevron-down" className="size-4 shrink-0 text-neutral-500" />
+          </RowButton>
+        </div>
+      ) : (
+        <RowButton
+          aria-haspopup="dialog"
+          className="flex min-h-14 items-center gap-3 px-4 py-3"
+          isDisabled={isDisabled}
+          onPress={() => setIsOpen(true)}
+        >
+          <span className="flex-1 text-base text-neutral-950 dark:text-neutral-50">
+            <Trans>Currency</Trans>
+          </span>
+          <span className="text-base text-neutral-500 tabular-nums dark:text-neutral-400">
+            {formatCurrencyShortLabel(value, options)}
+          </span>
+          <Icon
+            icon="lucide.chevron-right"
+            className="size-5 shrink-0 text-neutral-400 dark:text-neutral-500"
+          />
+        </RowButton>
+      )}
 
       <ModalSheet
         isOpen={isOpen}

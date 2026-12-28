@@ -64,6 +64,22 @@ for (const { story, result, detail } of [
     await page.getByRole("button", { name: result }).click();
     const heading = page.getByRole("heading", { name: result });
     await expect(heading).toBeVisible();
+    // Check the SVG's own transform, independent of how the viewport fits the panorama.
+    const scene = page.locator('svg[viewBox="-780 0 1950 470"] > g:last-child');
+
+    const matrix = await scene.evaluate((node) => {
+      if (!(node instanceof SVGGElement)) throw new Error("Missing panorama");
+      const frame = node.ownerSVGElement?.getScreenCTM();
+      const art = node.getScreenCTM();
+
+      if (!frame || !art) throw new Error("Missing artwork coordinates");
+      const transform = frame.inverse().multiply(art);
+
+      return { x: transform.a, y: transform.d, center: 195 * transform.a + transform.e };
+    });
+
+    expect(matrix.x).toBeCloseTo(matrix.y);
+    expect(matrix.center).toBeCloseTo(195);
     // The final scene reserves the upper half of the panorama for the total.
     const progress = page.getByRole("navigation", { name: "Story progress" });
     const midpoint = (await progress.evaluate((node) => node.getBoundingClientRect().top)) / 2;
@@ -75,9 +91,15 @@ for (const { story, result, detail } of [
     const create = page.getByRole("button", { name: "Create a Party", exact: true });
     const caption = page.getByText(detail);
     await expect(caption).toBeVisible();
-    expect(
-      await caption.evaluate((node) => node.getBoundingClientRect().bottom),
-    ).toBeLessThanOrEqual(await create.evaluate((node) => node.getBoundingClientRect().top));
+    // WebKit can reflow the compact caption between the two measurements.
+    await expect
+      .poll(async () => {
+        const bottom = await caption.evaluate((node) => node.getBoundingClientRect().bottom);
+        const top = await create.evaluate((node) => node.getBoundingClientRect().top);
+
+        return top - bottom;
+      })
+      .toBeGreaterThanOrEqual(0);
     await page.getByRole("button", { name: "Join a party" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
   });

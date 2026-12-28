@@ -20,8 +20,9 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
+import { Popover } from "@trizum/ui/Popover";
+import { Select, SelectItem, SelectListBox, SelectSurface } from "@trizum/ui/Select";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
@@ -216,59 +217,52 @@ function PartyById() {
         }
       >
         <FloatingHeaderAction active={selectedTab === "balances"}>
-          <MenuTrigger>
+          <Select
+            aria-label={t`Sort balances`}
+            value={balancesSortedBy}
+            onChange={(value) => {
+              if (
+                value === "name" ||
+                value === "balance-ascending" ||
+                value === "balance-descending"
+              )
+                changeBalancesSort(value);
+            }}
+          >
             <IconButton
               icon="lucide.arrow-up-down"
               aria-label={t`Sort balances`}
               className="size-12 shrink-0 data-[focus-visible]:-outline-offset-2"
             />
-            <Popover placement="bottom end" offset={8}>
-              <Menu className="min-w-60">
-                <MenuItem onAction={() => changeBalancesSort("name")}>
-                  <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Name</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "name" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-ascending")}>
+            <SelectSurface label={t`Sort balances`} placement="bottom end" className="min-w-60">
+              <SelectListBox>
+                <SelectItem id="name" textValue={t`Name`}>
+                  <Icon
+                    icon="lucide.arrow-down-a-z"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
+                  />
+                  {t`Name`}
+                </SelectItem>
+                <SelectItem id="balance-ascending" textValue={t`Balance, Lowest First`}>
                   <Icon
                     icon="lucide.arrow-down-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
                   />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Balance, Lowest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-ascending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-descending")}>
+                  {t`Balance, Lowest First`}
+                </SelectItem>
+                <SelectItem id="balance-descending" textValue={t`Balance, Highest First`}>
                   <Icon
                     icon="lucide.arrow-up-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
                   />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Balance, Highest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-descending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
+                  {t`Balance, Highest First`}
+                </SelectItem>
+              </SelectListBox>
+            </SelectSurface>
+          </Select>
         </FloatingHeaderAction>
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
@@ -391,7 +385,7 @@ function PartyById() {
 
               <MenuItem onAction={openShareSheet}>
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Share party</Trans>
                 </span>
               </MenuItem>
@@ -403,14 +397,17 @@ function PartyById() {
                 }}
               >
                 <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Settings</Trans>
                 </span>
               </MenuItem>
 
-              <MenuItem onAction={() => setIsLeaveDialogOpen(true)}>
+              <MenuItem
+                className="text-danger-600 dark:text-danger-400"
+                onAction={() => setIsLeaveDialogOpen(true)}
+              >
                 <Icon icon="lucide.log-out" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Leave party</Trans>
                 </span>
               </MenuItem>

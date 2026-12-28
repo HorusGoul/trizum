@@ -145,13 +145,9 @@ function PartyTimeline() {
                     setFilter(key);
                     scroller.current?.scrollTo({ top: 0 });
                   }}
-                  className="h-11 w-auto min-w-11 shrink-0 grow px-0 text-[0.8125rem] font-medium text-neutral-600 aria-pressed:text-neutral-950 dark:text-neutral-400 dark:aria-pressed:text-neutral-50"
+                  className={`h-11 w-auto min-w-11 shrink-0 grow px-3 text-[0.8125rem] font-medium text-neutral-600 aria-pressed:text-neutral-950 max-[360px]:px-1.5 dark:text-neutral-400 dark:aria-pressed:text-neutral-50 ${key === filter ? "bg-neutral-950/10 dark:bg-white/15" : ""}`}
                 >
-                  <span
-                    className={`flex h-8 w-full items-center justify-center rounded-full px-3 max-[360px]:px-1.5 ${key === filter ? "bg-neutral-950/10 dark:bg-white/15" : ""}`}
-                  >
-                    {label}
-                  </span>
+                  {label}
                 </Button>
               ))}
             </fieldset>

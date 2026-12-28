@@ -64,7 +64,14 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
     if (editor === "identity") {
       setTouched(true);
 
-      if (!identityChanged || nameError || uploading) return;
+      if (nameError || uploading) return;
+
+      if (!identityChanged) {
+        setOpen(false);
+
+        return;
+      }
+
       updateSettings({
         ...(nameChanged && { username: username.trim() }),
         ...(avatarChanged && { avatarId }),
@@ -139,7 +146,6 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
               {editor === "accent" && (
                 <ColorSlider
                   aria-label={titles.accent}
-                  className="px-2 py-4"
                   channel="hue"
                   value={`hsl(${hue}, 100%, 50%)`}
                   onChange={(color) => {
@@ -148,42 +154,19 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
                     setThemeHue(value);
                   }}
                 >
-                  <SliderTrack className="w-full">
-                    <ColorThumb className="top-1/2" />
+                  <SliderTrack className="h-24 w-full rounded-2xl">
+                    <ColorThumb className="top-1/2 size-7" />
                   </SliderTrack>
                 </ColorSlider>
               )}
-              {editor === "accent" ? (
-                <div className="flex flex-col gap-3">
-                  <Button type="submit" size="lg" color="accent">
-                    <Trans>Save</Trans>
-                  </Button>
-                  <Button type="button" size="lg" color="neutral" onPress={cancel}>
-                    <Trans>Cancel</Trans>
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex gap-3">
-                  <Button
-                    size="lg"
-                    type="button"
-                    className="flex-1"
-                    color="neutral"
-                    onPress={cancel}
-                  >
-                    <Trans>Cancel</Trans>
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="flex-1"
-                    color="accent"
-                    isDisabled={!identityChanged || uploading || !!nameError}
-                  >
-                    <Trans>Save</Trans>
-                  </Button>
-                </div>
-              )}
+              <div className="flex flex-col gap-3">
+                <Button type="submit" size="lg" color="accent" isPending={uploading}>
+                  <Trans>Save</Trans>
+                </Button>
+                <Button type="button" size="lg" color="neutral" onPress={cancel}>
+                  <Trans>Cancel</Trans>
+                </Button>
+              </div>
             </form>
           )}
         </ModalSheetSection>

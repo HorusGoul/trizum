@@ -349,7 +349,7 @@ test.describe("Settings forms", () => {
     await expect(dialog.getByText("M", { exact: true })).toBeVisible();
     await harness.seedPartyList({ username: "Ada", avatarId });
     const save = dialog.getByRole("button", { name: "Save" });
-    await expect(save).toBeDisabled();
+    await expect(save).toBeEnabled();
     await dialog
       .locator('input[aria-label="Upload photo"]')
       .setInputFiles("public/pwa-192x192.png");
@@ -357,6 +357,23 @@ test.describe("Settings forms", () => {
     await expect(dialog).toBeHidden();
     await expect(edit).toContainText("Ada");
     await expect(edit.locator("img")).toBeVisible();
+    expect((await harness.readPartyList()).username).toBe("Ada");
+  });
+
+  test("saving an unchanged profile closes it without overwriting a newer name", async ({
+    harness,
+    page,
+  }) => {
+    await harness.seedPartyList({ username: "Maya" });
+    await harness.goto("/settings");
+    const edit = activeScreen(page).getByRole("button", { name: /Edit profile/ });
+    await edit.click();
+    const dialog = activeDialog(page, "Edit profile");
+    await expect(dialog.getByLabel("Username")).toHaveValue("Maya");
+    await harness.seedPartyList({ username: "Ada" });
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(edit).toContainText("Ada");
     expect((await harness.readPartyList()).username).toBe("Ada");
   });
 
@@ -395,7 +412,9 @@ test.describe("Settings forms", () => {
     const username = dialog.getByLabel("Username");
     const save = dialog.getByRole("button", { name: "Save" });
     await username.fill("  ");
-    await expect(save).toBeDisabled();
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(dialog).toBeVisible();
     await expect(dialog.getByText("Name is required")).toBeVisible();
     await username.fill("Maya Torres");
     await save.click();
@@ -478,7 +497,7 @@ test.describe("Settings forms", () => {
     await page.keyboard.press("Escape");
     await expect(options).toBeHidden();
     await screen.getByRole("link", { name: /Recibir pagos/ }).click();
-    await expect(screen.getByRole("heading")).toHaveText(["Recibir pagos"]);
+    await expect(screen.getByRole("heading", { name: "Recibir pagos", exact: true })).toBeVisible();
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   });
 });
