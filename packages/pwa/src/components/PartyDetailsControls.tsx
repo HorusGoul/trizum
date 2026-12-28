@@ -11,6 +11,7 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { RowButton } from "@trizum/ui/RowButton";
+import { labelVariants } from "@trizum/ui/fields/Field.styles";
 import { Input } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useState } from "react";
@@ -106,7 +107,7 @@ export function CurrencyPickerRow({
     <>
       {fieldClassName !== undefined ? (
         <div className={cn("flex min-w-0 flex-col gap-2", fieldClassName)}>
-          <span className="text-sm font-medium">
+          <span className={labelVariants}>
             <Trans>Currency</Trans>
           </span>
           <RowButton
