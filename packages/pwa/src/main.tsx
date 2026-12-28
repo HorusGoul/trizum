@@ -1,3 +1,4 @@
+import { beginLaunch, consumeLaunch } from "#src/components/onboarding/launch.ts";
 import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
 import type {} from "./lib/testing/browserHarnessApi.ts";
@@ -17,7 +18,7 @@ import {
   type RouterHistory,
   type AnyRouter,
 } from "@trizum/router";
-import { createStack } from "@trizum/router/stack";
+import { createStack, onBackTargetsChange, topBackTarget } from "@trizum/router/stack";
 import { AppStack, type AppStackMotion } from "./stack/AppStack.tsx";
 import { StackAppShell } from "./stack/StackAppShell.tsx";
 import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
@@ -73,6 +74,9 @@ import {
 } from "./lib/testing/browserHarness.ts";
 
 const initialUrl = new URL(window.location.href);
+
+beginLaunch(initialUrl);
+
 const isProduction = import.meta.env.MODE === "production";
 const shouldInitializeSentry = isProduction && import.meta.env.VITE_APP_DISABLE_SENTRY !== "true";
 
@@ -356,12 +360,15 @@ const stackMotion: AppStackMotion | undefined = hasStackMotion
               connectAndroidBackGesture({
                 backGesture,
                 // When Back would leave the app, the system takes it and previews the home screen.
-                canHandleBack: () => sheetNavigation.hasOpenSheets() || stack.canGoBack(),
+                canHandleBack: () =>
+                  Boolean(topBackTarget()) || sheetNavigation.hasOpenSheets() || stack.canGoBack(),
                 onChange: (listener) => {
+                  const unsubscribeTargets = onBackTargetsChange(listener);
                   const unsubscribeStack = stack.subscribe(listener);
                   const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
 
                   return () => {
+                    unsubscribeTargets();
                     unsubscribeStack();
                     unsubscribeSheets();
                   };
@@ -380,6 +387,8 @@ if (Capacitor.isNativePlatform()) {
   const handledNativeOpenUrls = new Set<string>();
 
   function handleNativeOpenUrl(rawUrl: string) {
+    consumeLaunch();
+
     if (handledNativeOpenUrls.has(rawUrl)) {
       return;
     }

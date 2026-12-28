@@ -546,6 +546,20 @@ test.describe("Profile on a small phone", () => {
     const check = activeScreen(page).getByRole("button", { name: "Check for updates" });
     await expect(check).toBeVisible();
     await page.context().setOffline(true);
+    // The offline notice moves the Support rows on compact screens.
+    await expect(
+      activeScreen(page).getByRole("status").filter({ hasText: "Working offline" }),
+    ).toBeVisible();
+    await activeScreen(page).evaluate(async (screen) => {
+      await Promise.allSettled(
+        screen
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((animation) => animation.finished),
+      );
+    });
+    await check.scrollIntoViewIfNeeded();
+    await expect(check).toBeInViewport({ ratio: 0.95 });
     await check.tap();
     await expect(activeToast(page, "Failed to check for updates")).toBeVisible();
     await expect(check).toBeEnabled();

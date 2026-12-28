@@ -135,6 +135,11 @@ export function ProfileContent() {
         <ProfileRow icon="lucide.shield" title={t`Privacy`} onPress={() => openEditor("privacy")} />
       </ProfileGroup>
       <ProfileGroup title={t`Support`}>
+        <ProfileRow
+          icon="lucide.history"
+          title={t`Replay onboarding`}
+          href={{ to: "/onboarding" }}
+        />
         <ProfileRow icon="lucide.info" title={t`About trizum`} href={{ to: "/about" }} />
         <UpdateRow />
       </ProfileGroup>

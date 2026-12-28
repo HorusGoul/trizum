@@ -12,7 +12,11 @@ import type { AnyRouter } from "@trizum/router-core";
 import { RouterProvider } from "../router-provider";
 import type { StackDriver } from "./driver";
 import type { Stack, StackEntry } from "./stack";
-import { StackAnimatedContext, StackPresentationContext } from "./stack-context";
+import {
+  StackCoveredContext,
+  StackAnimatedContext,
+  StackPresentationContext,
+} from "./stack-context";
 
 const never = () => false;
 const noSubscription = () => () => {};
@@ -273,7 +277,7 @@ function Screen<Router extends AnyRouter>({
             >
               {hasContent ? (
                 <WrappedScreen wrap={wrapScreen} getOverlayLayer={getOverlayLayer} entry={entry}>
-                  {children}
+                  <StackCoveredContext value={covered}>{children}</StackCoveredContext>
                 </WrappedScreen>
               ) : null}
             </div>

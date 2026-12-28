@@ -1,3 +1,5 @@
+import { getPartyPresets } from "#src/lib/currencies.ts";
+import { useLingui as useLinguiContext } from "@lingui/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@trizum/ui/Button";
 import {
@@ -53,6 +55,7 @@ import { DEFAULT_PARTY_SYMBOL } from "#src/models/party.ts";
 export type { CreatedPartyResult } from "#src/lib/createParty.ts";
 
 export interface PartyCreationComposerProps {
+  presetId?: string;
   /**
    * Called once the party and the creator's membership are stored on this device, usually to
    * navigate into it. The form stays locked until it settles; when it rejects, submitting
@@ -68,7 +71,7 @@ const rowDivider = "divide-y divide-neutral-950/5 dark:divide-white/10";
  * required: everyone in the party sees the creator's name. Anyone else can be added now
  * or invited later.
  */
-export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps) {
+export function PartyCreationComposer({ onCreated, presetId }: PartyCreationComposerProps) {
   const { t } = useLingui();
   const repo = useRepo();
   const { partyList, partyListHandle } = usePartyList();
@@ -77,11 +80,18 @@ export function PartyCreationComposer({ onCreated }: PartyCreationComposerProps)
   const creatorNameInputId = useId();
   const whoHeadingId = useId();
 
-  const [name, setName] = useState("");
+  const { _ } = useLinguiContext();
+
+  const initialPreset =
+    presetId === "couple"
+      ? { symbol: "💕", name: t`My partner` }
+      : getPartyPresets(_).find((item) => item.id === presetId);
+
+  const [name, setName] = useState(initialPreset?.name ?? "");
   // Whether the name was filled by a preset, so another preset may replace it.
-  const [isNameFromPreset, setIsNameFromPreset] = useState(false);
+  const [isNameFromPreset, setIsNameFromPreset] = useState(Boolean(initialPreset));
   const [nameTouched, setNameTouched] = useState(false);
-  const [symbol, setSymbol] = useState(DEFAULT_PARTY_SYMBOL);
+  const [symbol, setSymbol] = useState(initialPreset?.symbol ?? DEFAULT_PARTY_SYMBOL);
   const [currency, setCurrency] = useState<CurrencyCode>(getDefaultCurrencyCode);
   const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
   const [description, setDescription] = useState("");

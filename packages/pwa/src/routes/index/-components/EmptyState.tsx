@@ -12,21 +12,17 @@ export function EmptyState() {
   return (
     <main className="px-safe-or-4 container flex flex-1 flex-col items-center">
       <div className="flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 [@media(max-height:720px)]:gap-2">
-        <Icon
-          icon="illustration.shared-expenses"
-          className="h-auto w-full max-w-48 text-neutral-500 [--shared-expenses-surface:var(--color-white)] dark:text-neutral-400 dark:[--shared-expenses-surface:var(--color-neutral-900)] [@media(max-height:600px)]:max-w-20! [@media(max-height:720px)]:max-w-32"
-          width={620}
-          height={560}
-        />
+        <div className="flex items-end justify-center -space-x-3 py-3" aria-hidden="true">
+          <span className="size-14 rounded-full bg-linear-to-br from-blue-400 to-blue-700" />
+          <span className="size-16 rotate-12 rounded-[45%_55%_48%_52%] bg-linear-to-br from-orange-300 to-rose-500" />
+        </div>
 
         <div className="flex flex-col items-center gap-3 text-center [@media(max-height:720px)]:gap-2">
           <h2 className="text-3xl font-bold tracking-tight [@media(max-height:720px)]:text-2xl">
-            <Trans>Split expenses, stay even.</Trans>
+            <Trans>Your parties</Trans>
           </h2>
           <p className="max-w-sm text-base leading-relaxed text-neutral-600 dark:text-neutral-400 [@media(max-height:720px)]:hidden">
-            <Trans>
-              Create a party in seconds, track who paid, and settle up without the awkward maths.
-            </Trans>
+            <Trans>Create a party or join one to see it here.</Trans>
           </p>
         </div>
 
