@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
 import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { Button } from "@trizum/ui/Button";
 import { ProfileGroup, ProfileRow } from "#src/components/profile/ProfileLayout.tsx";
 import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
@@ -20,7 +19,7 @@ import {
 } from "#src/models/expenseTemplate.ts";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
 import {
   ModalSheet,
   ModalSheetActions,
@@ -286,7 +285,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
                 icon="lucide.ellipsis-vertical"
                 aria-label={t`Expense template options`}
               />
-              <Popover placement="top end" offset={8}>
+              <MenuSurface label={t`Expense template options`} placement="top end">
                 <Menu className="min-w-72">
                   <MenuItem onAction={toggleAlwaysUseDefaultTemplate}>
                     <Icon icon="lucide.fast-forward" width={20} height={20} className="mr-3" />
@@ -342,7 +341,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
                     </MenuItem>
                   ) : null}
                 </Menu>
-              </Popover>
+              </MenuSurface>
             </MenuTrigger>
           </ModalSheetSection>
         </ModalSheetHeader>

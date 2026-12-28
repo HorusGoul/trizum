@@ -15,10 +15,9 @@ import { getOrderedPartySections, isPartyPinned } from "#src/lib/partyListOrderi
 import { cn } from "@trizum/ui/utils";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import { MenuTrigger, type Key } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
 import { lazy, Suspense, useEffect, use, useRef, useState } from "react";
@@ -284,7 +283,7 @@ function PartiesHeader({ showAdd, centered }: { showAdd: boolean; centered: bool
           {showAdd && (
             <MenuTrigger>
               <IconButton aria-label={t`Add or create`} icon="lucide.plus" className="size-12" />
-              <Popover placement="bottom end" offset={8}>
+              <MenuSurface label={t`Add or create`}>
                 <Menu className="min-w-60">
                   <MenuItem href={{ to: "/new" }}>
                     <Icon icon="lucide.list-plus" width={20} height={20} className="mr-3" />
@@ -299,7 +298,7 @@ function PartiesHeader({ showAdd, centered }: { showAdd: boolean; centered: bool
                     <Trans>Import from Tricount</Trans>
                   </MenuItem>
                 </Menu>
-              </Popover>
+              </MenuSurface>
             </MenuTrigger>
           )}
         </div>

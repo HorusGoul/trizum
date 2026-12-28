@@ -20,9 +20,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { BackButton } from "#src/components/BackButton.js";
@@ -222,11 +221,11 @@ function PartyById() {
               aria-label={t`Sort balances`}
               className="size-12 shrink-0 data-[focus-visible]:-outline-offset-2"
             />
-            <Popover placement="bottom end" offset={8}>
+            <MenuSurface label={t`Sort balances`}>
               <Menu className="min-w-60">
                 <MenuItem onAction={() => changeBalancesSort("name")}>
                   <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
+                  <span className="leading-tight">
                     <Trans>Name</Trans>
                   </span>
                   <div className="flex-1" />
@@ -242,7 +241,7 @@ function PartyById() {
                     height={20}
                     className="mr-3"
                   />
-                  <span className="h-3.5 leading-none">
+                  <span className="leading-tight">
                     <Trans>Balance, Lowest First</Trans>
                   </span>
                   <div className="flex-1" />
@@ -258,7 +257,7 @@ function PartyById() {
                     height={20}
                     className="mr-3"
                   />
-                  <span className="h-3.5 leading-none">
+                  <span className="leading-tight">
                     <Trans>Balance, Highest First</Trans>
                   </span>
                   <div className="flex-1" />
@@ -267,12 +266,12 @@ function PartyById() {
                   ) : null}
                 </MenuItem>
               </Menu>
-            </Popover>
+            </MenuSurface>
           </MenuTrigger>
         </FloatingHeaderAction>
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
-          <Popover placement="bottom end" offset={8}>
+          <MenuSurface label={t`Menu`}>
             <Menu className="min-w-60">
               <MenuItem
                 href={{
@@ -391,7 +390,7 @@ function PartyById() {
 
               <MenuItem onAction={openShareSheet}>
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Share party</Trans>
                 </span>
               </MenuItem>
@@ -403,19 +402,22 @@ function PartyById() {
                 }}
               >
                 <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Settings</Trans>
                 </span>
               </MenuItem>
 
-              <MenuItem onAction={() => setIsLeaveDialogOpen(true)}>
+              <MenuItem
+                className="text-danger-600 dark:text-danger-400"
+                onAction={() => setIsLeaveDialogOpen(true)}
+              >
                 <Icon icon="lucide.log-out" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Leave party</Trans>
                 </span>
               </MenuItem>
             </Menu>
-          </Popover>
+          </MenuSurface>
         </MenuTrigger>
       </FloatingHeader>
 

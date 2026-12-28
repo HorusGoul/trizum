@@ -87,7 +87,10 @@ export function PartyPendingComponent() {
       </div>
 
       {/* Main title */}
-      <h2 className="text-center text-xl font-semibold text-neutral-950 dark:text-neutral-50">
+      <h2
+        aria-live="polite"
+        className="text-center text-xl font-semibold text-neutral-950 dark:text-neutral-50"
+      >
         <Trans>Syncing party information...</Trans>
       </h2>
 
@@ -106,7 +109,7 @@ export function PartyPendingComponent() {
             <Trans>Did you know?</Trans>
           </span>
           <p
-            className="h-10 pr-6 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
+            className="min-h-10 pr-6 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
             key={currentTipIndex}
             style={{
               animation: "fade-in-up 0.4s ease-out",
@@ -129,13 +132,13 @@ export function PartyPendingComponent() {
       >
         <div className="flex flex-col gap-4">
           {/* Action buttons - now above insights */}
-          <div className="flex gap-3">
-            <Button color="neutral" className="flex-1 font-medium" onPress={handleGoHome}>
+          <div className="flex flex-wrap gap-3">
+            <Button color="neutral" className="min-w-32 flex-1 font-medium" onPress={handleGoHome}>
               <Icon icon="lucide.arrow-left" width={18} height={18} className="mr-2" />
               <Trans>Go back</Trans>
             </Button>
 
-            <Button color="accent" className="flex-1 font-medium" onPress={handleReload}>
+            <Button color="accent" className="min-w-32 flex-1 font-medium" onPress={handleReload}>
               <Icon icon="lucide.refresh-cw" width={18} height={18} className="mr-2" />
               <Trans>Retry</Trans>
             </Button>
