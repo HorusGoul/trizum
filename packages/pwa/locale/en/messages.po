@@ -180,6 +180,9 @@ msgstr "{crossGroupCount, plural, one {# group transfer ⇄} other {# group tran
 msgid "{crossGroupCount, plural, one {# group transfer} other {# group transfers}}"
 msgstr "{crossGroupCount, plural, one {# group transfer} other {# group transfers}}"
 
+msgid "{debtorName} will owe {creditorName}."
+msgstr "{debtorName} will owe {creditorName}."
+
 #. Wrapped subtitle when a group had both outgoing and incoming cross-group debt transfers
 msgid "{inCountStr} brought in · {outCountStr} moved out"
 msgstr "{inCountStr} brought in · {outCountStr} moved out"
@@ -201,6 +204,9 @@ msgstr "{methodName} details must be 1000 characters or fewer."
 
 msgid "{name}"
 msgstr "{name}"
+
+msgid "{name} (Option {option})"
+msgstr "{name} (Option {option})"
 
 msgid "{name} gets back {total}"
 msgstr "{name} gets back {total}"
@@ -399,6 +405,9 @@ msgstr "© 2024 trizum. Open source software."
 
 msgid "+34 612 345 678"
 msgstr "+34 612 345 678"
+
+msgid "<0>{debtor}</0> owes <1>{creditor}</1>"
+msgstr "<0>{debtor}</0> owes <1>{creditor}</1>"
 
 msgid "<0>{destinationCreditorName}</0> is owed by <1>{destinationDebtorName}</1>"
 msgstr "<0>{destinationCreditorName}</0> is owed by <1>{destinationDebtorName}</1>"
@@ -1179,6 +1188,9 @@ msgstr "Changes will appear here as your group updates this party."
 msgid "ChatGPT and other agents"
 msgstr "ChatGPT and other agents"
 
+msgid "Check both parties before trying again."
+msgstr "Check both parties before trying again."
+
 msgid "Check for updates"
 msgstr "Check for updates"
 
@@ -1238,6 +1250,9 @@ msgstr "Choose a destination party"
 
 msgid "Choose a payment method"
 msgstr "Choose a payment method"
+
+msgid "Choose another active party with the same currency and at least one other participant."
+msgstr "Choose another active party with the same currency and at least one other participant."
 
 msgid "Choose for me"
 msgstr "Choose for me"
@@ -1789,6 +1804,9 @@ msgstr "e.g. paypal.me/yourname"
 
 msgid "e.g. Wise · your payment details"
 msgstr "e.g. Wise · your payment details"
+
+msgid "Each party gets a transfer record. No money moves."
+msgstr "Each party gets a transfer record. No money moves."
 
 #. Wrapped ticket: the earliest time of day the user logged an expense
 msgid "Earliest log · {highlightTime}"
@@ -3393,6 +3411,9 @@ msgstr "Open your group's menu, choose Share party, and send the link or show th
 msgid "Open your groups on another device"
 msgstr "Open your groups on another device"
 
+msgid "Opening the recorded expense…"
+msgstr "Opening the recorded expense…"
+
 msgid "Option {option}"
 msgstr "Option {option}"
 
@@ -3429,6 +3450,12 @@ msgstr "Other groups"
 
 msgid "Other operations"
 msgstr "Other operations"
+
+msgid "Other participants"
+msgstr "Other participants"
+
+msgid "Other parties"
+msgstr "Other parties"
 
 msgid "Other payments"
 msgstr "Other payments"
@@ -4555,6 +4582,9 @@ msgstr "Sucre"
 msgid "Sudanese Pound"
 msgstr "Sudanese Pound"
 
+msgid "Suggested"
+msgstr "Suggested"
+
 msgid "Suggestions can contain mistakes. Check them against your receipt."
 msgstr "Suggestions can contain mistakes. Check them against your receipt."
 
@@ -4874,6 +4904,9 @@ msgstr "This creates a separate copy in trizum. Changes won’t sync with Tricou
 
 msgid "This debt is no longer available"
 msgstr "This debt is no longer available"
+
+msgid "This debt will be settled."
+msgstr "This debt will be settled."
 
 msgid "This device"
 msgstr "This device"
@@ -5447,6 +5480,9 @@ msgstr "Who is invited to this party? You can add more participants later."
 
 msgid "Who paid"
 msgstr "Who paid"
+
+msgid "Who will you owe in {destinationPartyName}?"
+msgstr "Who will you owe in {destinationPartyName}?"
 
 #. Subtitle under 'Your ride or die' clarifying it counts shared bills
 msgid "Who you split the most bills with"

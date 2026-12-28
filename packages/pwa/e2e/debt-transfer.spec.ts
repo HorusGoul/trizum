@@ -112,15 +112,24 @@ test.describe("Debt transfer", () => {
     });
   });
 
-  test("skips member selection when the destination party has one creditor", async ({
+  test("transfers an archived creditor’s debt to the only eligible destination creditor", async ({
     harness,
     page,
   }) => {
     const originPartyPage = new PartyPage(page);
     const transferDebtPage = new TransferDebtPage(page);
 
+    const origin = createSettlementPartyFixture();
+    const { alex } = defaultParticipants;
+
     const [originParty, destinationParty] = await harness.seedParties([
-      createSettlementPartyFixture(),
+      {
+        ...origin,
+        party: {
+          ...origin.party,
+          participants: { ...origin.party.participants, [alex.id]: { ...alex, isArchived: true } },
+        },
+      },
       createDebtTransferDestinationFixture({
         includeExtraParticipant: false,
       }),
@@ -143,7 +152,8 @@ test.describe("Debt transfer", () => {
     await originPartyPage.transferDebtButton.click();
 
     await transferDebtPage.expectLoaded();
-    await transferDebtPage.expectConfirmationStep();
+    await transferDebtPage.completeTransfer();
+    await new ExpensePage(page).expectLoaded("Debt transfer to another party");
   });
 
   test("hides the transfer action when no destination can receive the debt", async ({
@@ -184,4 +194,94 @@ test.describe("Debt transfer", () => {
     await originPartyPage.expectSettlementActionVisible(originAction);
     await expect(originPartyPage.transferDebtButton).toHaveCount(0);
   });
+});
+
+test("rejects stale amounts and returns from a direct link to Balances", async ({
+  page,
+  harness,
+}) => {
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createSettlementPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  const link = `/party/${partyId}/transfer-debt?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=`;
+  const screen = activeScreen(page);
+  await harness.goto(link + "2999");
+  await expect(screen.getByText("This debt is no longer available")).toBeVisible();
+  await expect(new TransferDebtPage(page).confirmTransferButton).toHaveCount(0);
+  await screen.getByRole("button", { name: "Go Back" }).click();
+  await expect(page).toHaveURL(/tab=balances/);
+  await harness.goto(link + "3000");
+  await expect(screen.getByText("No destination party available")).toBeVisible();
+});
+
+test("chooses a party, distinguishes namesakes and backs out without transferring", async ({
+  page,
+  harness,
+}) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  const duplicate = createDebtTransferDestinationFixture();
+  duplicate.party.participants[defaultParticipants.casey.id].name = "Alex";
+  duplicate.party.participants[debtTransferJourney.destinationCreditorParticipant.id].name = "Alex";
+  const other = createDebtTransferDestinationFixture({ includeExtraParticipant: false });
+  other.party.participants[debtTransferJourney.destinationCreditorParticipant.id].name = "Álex";
+  const foreign = createDebtTransferDestinationFixture();
+
+  const [origin, city, lake, abroad] = await harness.seedParties([
+    createSettlementPartyFixture(),
+    duplicate,
+    { ...other, party: { ...other.party, name: "Lake house" } },
+    { ...foreign, party: { ...foreign.party, name: "London", currency: "GBP" } },
+  ]);
+
+  const ids = [origin, city, lake, abroad].map((p) => p.partyId);
+  await harness.seedPartyList({
+    username: "Blair",
+    phone: "",
+    parties: Object.fromEntries(ids.map((id) => [id, true])),
+    participantInParties: Object.fromEntries(
+      ids.map((id) => [
+        id,
+        id === origin.partyId
+          ? defaultParticipants.blair.id
+          : debtTransferJourney.destinationMemberParticipant.id,
+      ]),
+    ),
+  });
+  await harness.navigate(`/party/${origin.partyId}?tab=balances`);
+  const party = new PartyPage(page);
+  const transfer = new TransferDebtPage(page);
+  const screen = activeScreen(page);
+  const balances = screen.getByRole("tabpanel", { name: "Balances" });
+  await expect(party.transferDebtButton).toBeVisible();
+  await balances.evaluate((panel) => {
+    panel.scrollTop = 40;
+  });
+  await expect(balances).toHaveJSProperty("scrollTop", 40);
+  await party.transferDebtButton.click();
+  await expect(transfer.partyStep).toBeVisible();
+  await expect(transfer.partyStep.getByText("London")).toHaveCount(0);
+  const suggested = transfer.partyStep.getByRole("region", { name: "Suggested" });
+  const others = transfer.partyStep.getByRole("region", { name: "Other parties" });
+  await expect(suggested.getByRole("button")).toHaveCount(1);
+  await expect(others.getByRole("button")).toHaveCount(1);
+  await expect(others.getByRole("button", { name: /City break/ })).toBeVisible();
+  await suggested.getByRole("button", { name: /Lake house/ }).click();
+  await transfer.expectConfirmationStep();
+  await screen.getByRole("button", { name: "Go Back" }).click();
+  await transfer.partyStep.getByRole("button", { name: /City break/ }).click();
+  await transfer.expectParticipantStep();
+  await expect(transfer.participantStep.getByRole("heading", { name: "Suggested" })).toHaveCount(0);
+  await transfer.participantStep.getByRole("button", { name: /Option 2/ }).press("Enter");
+  await expect(transfer.confirmationStep).toContainText("Alex (Option 2)");
+  await expect(transfer.confirmationStep).toBeFocused();
+  await page.goBack();
+  await transfer.expectParticipantStep();
+  await screen.getByRole("button", { name: "Go Back" }).click();
+  await expect(transfer.partyStep).toBeVisible();
+  await screen.getByRole("button", { name: "Go Back" }).click();
+  await expect(party.transferDebtButton).toBeVisible();
+  await expect(balances).toHaveJSProperty("scrollTop", 40);
+  await expect(page).toHaveURL(/tab=balances/);
 });
