@@ -64,7 +64,14 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
     if (editor === "identity") {
       setTouched(true);
 
-      if (!identityChanged || nameError || uploading) return;
+      if (nameError || uploading) return;
+
+      if (!identityChanged) {
+        setOpen(false);
+
+        return;
+      }
+
       updateSettings({
         ...(nameChanged && { username: username.trim() }),
         ...(avatarChanged && { avatarId }),
@@ -153,14 +160,7 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
                 </ColorSlider>
               )}
               <div className="flex flex-col gap-3">
-                <Button
-                  type="submit"
-                  size="lg"
-                  color="accent"
-                  isDisabled={
-                    editor === "identity" && (!identityChanged || uploading || !!nameError)
-                  }
-                >
+                <Button type="submit" size="lg" color="accent" isPending={uploading}>
                   <Trans>Save</Trans>
                 </Button>
                 <Button type="button" size="lg" color="neutral" onPress={cancel}>

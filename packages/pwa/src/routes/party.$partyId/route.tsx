@@ -236,9 +236,30 @@ function PartyById() {
             />
             <SelectSurface label={t`Sort balances`} placement="bottom end" className="min-w-60">
               <SelectListBox>
-                <SelectItem id="name">{t`Name`}</SelectItem>
-                <SelectItem id="balance-ascending">{t`Balance, Lowest First`}</SelectItem>
-                <SelectItem id="balance-descending">{t`Balance, Highest First`}</SelectItem>
+                <SelectItem id="name" textValue={t`Name`}>
+                  <Icon
+                    icon="lucide.arrow-down-a-z"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
+                  />
+                  {t`Name`}
+                </SelectItem>
+                <SelectItem id="balance-ascending" textValue={t`Balance, Lowest First`}>
+                  <Icon
+                    icon="lucide.arrow-down-narrow-wide"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
+                  />
+                  {t`Balance, Lowest First`}
+                </SelectItem>
+                <SelectItem id="balance-descending" textValue={t`Balance, Highest First`}>
+                  <Icon
+                    icon="lucide.arrow-up-narrow-wide"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
+                  />
+                  {t`Balance, Highest First`}
+                </SelectItem>
               </SelectListBox>
             </SelectSurface>
           </Select>
