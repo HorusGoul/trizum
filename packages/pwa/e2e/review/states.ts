@@ -297,7 +297,9 @@ export const captureStates = {
   "balances-sort": async ({ page, openParty }: CaptureContext) => {
     await openParty("balances");
     await button(page, "Sort balances").click();
-    await expect(activeMenu(page)).toBeVisible();
+    await expect(
+      activeDialog(page, "Sort balances").getByRole("option").first().or(activeMenu(page)),
+    ).toBeVisible();
   },
   "party-personal": partyAction(/Personal mode/),
   "party-leave": async (context: CaptureContext) => {
