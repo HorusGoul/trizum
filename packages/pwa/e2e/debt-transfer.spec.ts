@@ -112,15 +112,24 @@ test.describe("Debt transfer", () => {
     });
   });
 
-  test("skips member selection when the destination party has one creditor", async ({
+  test("transfers an archived creditor’s debt to the only eligible destination creditor", async ({
     harness,
     page,
   }) => {
     const originPartyPage = new PartyPage(page);
     const transferDebtPage = new TransferDebtPage(page);
 
+    const origin = createSettlementPartyFixture();
+    const { alex } = defaultParticipants;
+
     const [originParty, destinationParty] = await harness.seedParties([
-      createSettlementPartyFixture(),
+      {
+        ...origin,
+        party: {
+          ...origin.party,
+          participants: { ...origin.party.participants, [alex.id]: { ...alex, isArchived: true } },
+        },
+      },
       createDebtTransferDestinationFixture({
         includeExtraParticipant: false,
       }),
@@ -143,7 +152,8 @@ test.describe("Debt transfer", () => {
     await originPartyPage.transferDebtButton.click();
 
     await transferDebtPage.expectLoaded();
-    await transferDebtPage.expectConfirmationStep();
+    await transferDebtPage.completeTransfer();
+    await new ExpensePage(page).expectLoaded("Debt transfer to another party");
   });
 
   test("hides the transfer action when no destination can receive the debt", async ({

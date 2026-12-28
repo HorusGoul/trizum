@@ -330,7 +330,6 @@ function RouteComponent() {
     !from ||
     !to ||
     from.isArchived ||
-    to.isArchived ||
     (isSupportedTransfer && !currentDebt && !state.isSubmitting)
   ) {
     return (
