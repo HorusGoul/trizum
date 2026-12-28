@@ -1,71 +1,95 @@
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { CurrencyCode } from "#src/lib/money.ts";
+import { t } from "@lingui/core/macro";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
 import type { Party, PartyParticipant } from "#src/models/party.ts";
-import { ReviewParticipantInline, ReviewPartyRow } from "./ReviewPartyRow.js";
+import { PartySymbolBadge } from "./PartySymbolBadge.js";
 
-export function TransferReviewCard({
+function displayName(party: Party, person: PartyParticipant) {
+  const option = getDuplicateParticipantNumbers(Object.values(party.participants)).get(person.id);
+  const name = person.name;
+
+  return option ? t`${name} (Option ${option})` : name;
+}
+
+export function TransferSummary({
   amount,
-  currency,
-  originParty,
-  destinationParty,
+  party,
   from,
   to,
-  destinationDebtor,
-  destinationCreditor,
+  reviewing,
 }: {
   amount: number;
-  currency: CurrencyCode;
-  originParty: Party;
-  destinationParty?: Party;
+  party: Party;
   from: PartyParticipant;
   to: PartyParticipant;
-  destinationDebtor: PartyParticipant | null;
-  destinationCreditor: PartyParticipant | null;
+  reviewing: boolean;
 }) {
-  const fromName = from.name;
-  const toName = to.name;
-  const destinationDebtorName = destinationDebtor?.name ?? "";
-  const destinationCreditorName = destinationCreditor?.name ?? "";
+  const debtor = displayName(party, from);
+  const creditor = displayName(party, to);
 
   return (
-    <div className="surface grid gap-7 rounded-3xl p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <Trans>Debt being moved</Trans>
-          </div>
-          <div className="mt-1 text-xl font-semibold tracking-tight">
-            {fromName} <span className="text-neutral-400 dark:text-neutral-500">→</span> {toName}
-          </div>
-        </div>
+    <div className="text-center">
+      <CurrencyText
+        amount={amount}
+        currency={party.currency}
+        className="block text-4xl font-semibold tracking-tight tabular-nums"
+      />
+      <p className="mt-2 text-lg">
+        <Trans>
+          <strong>{debtor}</strong> owes <strong>{creditor}</strong>
+        </Trans>
+      </p>
+      {!reviewing && (
+        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          {party.symbol} {party.name}
+        </p>
+      )}
+    </div>
+  );
+}
 
-        <CurrencyText currency={currency} amount={amount} className="text-2xl font-semibold" />
+function PartyRow({ party, children }: { party: Party; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 p-4">
+      <PartySymbolBadge party={party} className="size-11 shrink-0" />
+      <div className="min-w-0">
+        <h2 className="font-semibold">{party.name}</h2>
+        <p className="mt-1 text-neutral-600 dark:text-neutral-400">{children}</p>
       </div>
+    </div>
+  );
+}
 
-      <div className="grid gap-6">
-        <ReviewPartyRow caption={t`Settled in`} party={originParty}>
+export function TransferReviewCard({
+  origin,
+  destination,
+  debtor,
+  creditor,
+}: {
+  origin: Party;
+  destination: Party;
+  debtor: PartyParticipant;
+  creditor: PartyParticipant;
+}) {
+  const debtorName = displayName(destination, debtor);
+  const creditorName = displayName(destination, creditor);
+
+  return (
+    <div>
+      <div className="surface divide-y divide-neutral-950/5 rounded-3xl dark:divide-white/10">
+        <PartyRow party={origin}>
+          <Trans>This debt will be settled.</Trans>
+        </PartyRow>
+        <PartyRow party={destination}>
           <Trans>
-            <ReviewParticipantInline participant={from}>{fromName}</ReviewParticipantInline> stops
-            owing <ReviewParticipantInline participant={to}>{toName}</ReviewParticipantInline>
+            {debtorName} will owe {creditorName}.
           </Trans>
-        </ReviewPartyRow>
-
-        {destinationParty && destinationDebtor && destinationCreditor ? (
-          <ReviewPartyRow caption={t`Moved to`} party={destinationParty}>
-            <Trans>
-              <ReviewParticipantInline participant={destinationCreditor}>
-                {destinationCreditorName}
-              </ReviewParticipantInline>{" "}
-              is owed by{" "}
-              <ReviewParticipantInline participant={destinationDebtor}>
-                {destinationDebtorName}
-              </ReviewParticipantInline>
-            </Trans>
-          </ReviewPartyRow>
-        ) : null}
+        </PartyRow>
       </div>
+      <p className="mt-3 px-1 text-sm leading-5 text-neutral-600 dark:text-neutral-400">
+        <Trans>Each party gets a transfer record. No money moves.</Trans>
+      </p>
     </div>
   );
 }

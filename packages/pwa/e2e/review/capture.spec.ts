@@ -12,7 +12,11 @@ import {
 import { stableScreenshot } from "../harness/stableScreenshot";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
+import {
+  createPaymentPartyFixture,
+  createSettlementPartyFixture,
+  defaultParticipants,
+} from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
 import { openLicenses } from "./licenses";
 import { HomePage } from "../pages/home.page";
@@ -304,7 +308,10 @@ for (const mode of reviewModes) {
         let openParty: CaptureContext["openParty"] = async () => {};
 
         if (screen.id !== "home-empty") {
-          const fixture = createReviewPartyFixture();
+          const fixture =
+            screen.id === "transfer-debt"
+              ? createSettlementPartyFixture()
+              : createReviewPartyFixture();
 
           const party =
             screen.id === "who"

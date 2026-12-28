@@ -3,7 +3,7 @@ import { Icon } from "@trizum/ui/Icon";
 
 export function InlineAlert({ title, description }: { title: string; description: string }) {
   return (
-    <div className="container px-4 pt-4">
+    <div role="alert">
       <Alert variant="default">
         <Icon icon="lucide.badge-info" />
         <AlertTitle>{title}</AlertTitle>
