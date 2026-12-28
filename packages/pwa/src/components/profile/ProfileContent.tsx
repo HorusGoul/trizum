@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar } from "@trizum/ui/Avatar";
 import { Icon } from "@trizum/ui/Icon";
 import { RowButton } from "@trizum/ui/RowButton";
-import { Select, SelectItem, SelectListBox, SelectPopover, SelectValue } from "@trizum/ui/Select";
+import { Select, SelectItem, SelectListBox, SelectSurface, SelectValue } from "@trizum/ui/Select";
 import { SwitchField } from "@trizum/ui/SwitchField";
 import { Suspense, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -79,7 +79,7 @@ export function ProfileContent() {
         <ProfileRow
           icon="lucide.wallet"
           title={t`Get paid`}
-          description={t`Manage payment methods`}
+          description={t`Choose how to get paid`}
           href={{ to: "/settings/payment-methods" }}
         />
       </ProfileGroup>
@@ -104,7 +104,7 @@ export function ProfileContent() {
               className="text-neutral-400 dark:text-neutral-500"
             />
           </RowButton>
-          <SelectPopover placement="bottom end" className="w-48">
+          <SelectSurface label={t`Language`} placement="bottom end" className="w-48">
             <SelectListBox>
               {(["system", ...SUPPORTED_LOCALES] as const).map((locale) => (
                 <SelectItem key={locale} id={locale}>
@@ -112,7 +112,7 @@ export function ProfileContent() {
                 </SelectItem>
               ))}
             </SelectListBox>
-          </SelectPopover>
+          </SelectSurface>
         </Select>
         <ProfileRow
           icon="lucide.palette"

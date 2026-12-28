@@ -1,4 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import { useMediaQuery } from "@trizum/ui/useMediaQuery";
+import { CurrencyPickerRow } from "./PartyDetailsControls";
 import { AppSelect, SelectItem } from "@trizum/ui/Select";
 import { isCurrencyCode, type CurrencyCode } from "#src/lib/money.ts";
 
@@ -18,6 +20,18 @@ export function CurrencySelect({
   isDisabled?: boolean;
 }) {
   const { t, i18n } = useLingui();
+  const compact = useMediaQuery("(max-width: 767px)");
+
+  if (compact)
+    return (
+      <CurrencyPickerRow
+        fieldClassName={className ?? ""}
+        value={currency}
+        onChange={onChange}
+        onBlur={onBlur}
+        isDisabled={isDisabled}
+      />
+    );
   const names = new Intl.DisplayNames([i18n.locale], { type: "currency" });
 
   const currencies = Array.from(

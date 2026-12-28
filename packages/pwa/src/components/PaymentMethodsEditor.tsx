@@ -97,17 +97,34 @@ export function PaymentMethodsEditor({
             );
           })}
         </div>
-      ) : null}
-      {available.length > 0 ? (
+      ) : (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">
+            <Trans>How would you like to get paid?</Trans>
+          </h2>
+          <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
+            {available.map((type) => (
+              <ModalSheetAction
+                key={type}
+                icon={paymentMethodIcons[type]}
+                onPress={() => onChange({ ...value, [type]: "" })}
+              >
+                {t(paymentMethodLabels[type])}
+              </ModalSheetAction>
+            ))}
+          </div>
+        </div>
+      )}
+      {hasMethods && available.length > 0 ? (
         isDesktop ? (
           <MenuTrigger isOpen={isPickerOpen} onOpenChange={setIsPickerOpen}>
             <Button color="neutral" className={addButtonClassName}>
               <Icon icon="lucide.plus" width={18} height={18} />
-              <Trans>Add payment method</Trans>
+              <Trans>Add a way to get paid</Trans>
             </Button>
             <Popover placement="bottom start">
               <PaymentMethodPopoverContent onClose={finishAddingMethod}>
-                <Menu aria-label={t`Payment methods`}>{options}</Menu>
+                <Menu aria-label={t`Ways to get paid`}>{options}</Menu>
               </PaymentMethodPopoverContent>
             </Popover>
           </MenuTrigger>
@@ -119,7 +136,7 @@ export function PaymentMethodsEditor({
               onPress={() => setIsPickerOpen(true)}
             >
               <Icon icon="lucide.plus" width={18} height={18} />
-              <Trans>Add payment method</Trans>
+              <Trans>Add a way to get paid</Trans>
             </Button>
             <ModalSheet
               isOpen={isPickerOpen}
@@ -129,7 +146,7 @@ export function PaymentMethodsEditor({
               <ModalSheetHeader>
                 <ModalSheetSection>
                   <ModalSheetTitle>
-                    <Trans>Add payment method</Trans>
+                    <Trans>Add a way to get paid</Trans>
                   </ModalSheetTitle>
                 </ModalSheetSection>
               </ModalSheetHeader>

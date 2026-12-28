@@ -361,6 +361,9 @@ msgstr "{topPayerTotal} fronted"
 msgid "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
 msgstr "{totalCrew, plural, one {# person in the mix} other {# people in the mix}}"
 
+msgid "{value} Currency"
+msgstr "{value} Currency"
+
 #. Header inside the 12-month calendar card showing the year
 msgid "{year} activity"
 msgstr "{year} activity"
@@ -628,6 +631,9 @@ msgstr "Add a note or description…"
 
 msgid "Add a sign-in method"
 msgstr "Add a sign-in method"
+
+msgid "Add a way to get paid"
+msgstr "Add a way to get paid"
 
 msgid "Add an expense"
 msgstr "Add an expense"
@@ -1262,6 +1268,9 @@ msgstr "Choose another active party with the same currency and at least one othe
 
 msgid "Choose for me"
 msgstr "Choose for me"
+
+msgid "Choose how to get paid"
+msgstr "Choose how to get paid"
 
 msgid "Choose how to pay. Hold a method to copy its details."
 msgstr "Choose how to pay. Hold a method to copy its details."
@@ -2405,6 +2414,9 @@ msgstr "How should I balance?"
 
 msgid "How to pay?"
 msgstr "How to pay?"
+
+msgid "How would you like to get paid?"
+msgstr "How would you like to get paid?"
 
 #. Short uppercase countdown unit label for hours
 msgid "Hrs"
@@ -5406,6 +5418,9 @@ msgstr "Waiting on the first bill"
 msgid "Warning: Split amounts don't match total expense"
 msgstr "Warning: Split amounts don't match total expense"
 
+msgid "Ways to get paid"
+msgstr "Ways to get paid"
+
 msgid "We couldn’t check your account."
 msgstr "We couldn’t check your account."
 
@@ -5480,6 +5495,9 @@ msgstr "When analytics are enabled, a random identifier links usage across your 
 
 msgid "When required, the mobile app displays Privacy and cookie settings so you can review or withdraw consent and exercise applicable opt-out rights. Under some US state laws, personalized advertising may be considered a sale or sharing of personal information; covered users can opt out through that control. On iOS, Apple's tracking permission is separate and can be changed in iOS Settings. Declining personalized advertising or tracking does not prevent you from using trizum, and ads may still be shown without the declined signals."
 msgstr "When required, the mobile app displays Privacy and cookie settings so you can review or withdraw consent and exercise applicable opt-out rights. Under some US state laws, personalized advertising may be considered a sale or sharing of personal information; covered users can opt out through that control. On iOS, Apple's tracking permission is separate and can be changed in iOS Settings. Declining personalized advertising or tracking does not prevent you from using trizum, and ads may still be shown without the declined signals."
+
+msgid "When someone owes money, you’ll see who to pay and how much here."
+msgstr "When someone owes money, you’ll see who to pay and how much here."
 
 msgid "When you attach a receipt while signed in to a Boosted party, we send the prepared image to Cloudflare Workers AI to extract the business name, total, currency, and item lines. Suggestions are returned to your editor and only update the expense when you accept and save them. This analysis runs separately from your attachment's normal storage and sync. We do not include receipt contents in analytics events or application logs."
 msgstr "When you attach a receipt while signed in to a Boosted party, we send the prepared image to Cloudflare Workers AI to extract the business name, total, currency, and item lines. Suggestions are returned to your editor and only update the expense when you accept and save them. This analysis runs separately from your attachment's normal storage and sync. We do not include receipt contents in analytics events or application logs."

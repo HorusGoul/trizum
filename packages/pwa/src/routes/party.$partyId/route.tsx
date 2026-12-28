@@ -21,6 +21,7 @@ import {
 } from "motion/react";
 import { MenuTrigger } from "react-aria-components";
 import { IconButton } from "@trizum/ui/IconButton";
+import { Popover } from "@trizum/ui/Popover";
 import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
@@ -271,7 +272,7 @@ function PartyById() {
         </FloatingHeaderAction>
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
-          <MenuSurface label={t`Menu`}>
+          <Popover placement="bottom end" offset={8}>
             <Menu className="min-w-60">
               <MenuItem
                 href={{
@@ -417,7 +418,7 @@ function PartyById() {
                 </span>
               </MenuItem>
             </Menu>
-          </MenuSurface>
+          </Popover>
         </MenuTrigger>
       </FloatingHeader>
 

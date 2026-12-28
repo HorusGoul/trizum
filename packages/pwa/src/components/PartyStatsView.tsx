@@ -45,7 +45,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  SelectPopover,
+  SelectSurface,
   SelectListBox,
 } from "@trizum/ui/Select";
 import { cn } from "@trizum/ui/utils";
@@ -229,7 +229,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
             <SelectTrigger className="text-accent-600 dark:text-accent-400 h-11 gap-1 rounded-full bg-transparent px-1 font-semibold dark:bg-transparent [&>svg]:text-current">
               <SelectValue />
             </SelectTrigger>
-            <SelectPopover className="min-w-56" placement="bottom">
+            <SelectSurface label={t`Timeframe`} className="min-w-56" placement="bottom">
               <SelectListBox items={timeframeOptions}>
                 {(option) => (
                   <SelectItem key={option.id} value={option} textValue={option.label}>
@@ -237,7 +237,7 @@ function PartyStatsContent({ scrollElementRef }: PartyStatsViewProps) {
                   </SelectItem>
                 )}
               </SelectListBox>
-            </SelectPopover>
+            </SelectSurface>
           </Select>
         </div>
 

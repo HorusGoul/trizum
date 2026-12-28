@@ -478,7 +478,7 @@ test.describe("Settings forms", () => {
     await page.keyboard.press("Escape");
     await expect(options).toBeHidden();
     await screen.getByRole("link", { name: /Recibir pagos/ }).click();
-    await expect(screen.getByRole("heading")).toHaveText(["Recibir pagos"]);
+    await expect(screen.getByRole("heading", { name: "Recibir pagos", exact: true })).toBeVisible();
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   });
 });

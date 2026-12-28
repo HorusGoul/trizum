@@ -281,15 +281,21 @@
   background: #dcecff;
   color: #105792;
 }
-@media (prefers-color-scheme: dark) {
-  .intro-story {
-    background: #171717;
-    color: white;
-  }
-  .intro-story .intro-links,
-  .intro-copy small {
-    color: #8fcbff;
-  }
+.dark .intro-story {
+  background: #151518;
+  color: white;
+}
+.dark .intro-story .intro-links,
+.dark .intro-copy small {
+  color: #8fcbff;
+}
+.dark .intro-actions[data-result="false"] button + button {
+  background: #193550;
+  color: #b7ddff;
+}
+.dark .intro-result > div:first-child {
+  background: #153658;
+  color: #98d2ff;
 }
 @media (max-height: 730px) {
   .intro-map img {

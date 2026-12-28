@@ -1,7 +1,14 @@
+import { focusSheetRow } from "./focusSheetRow.js";
 import { Overlay } from "react-aria";
 import { use, type ReactNode } from "react";
 import { RootMenuTriggerStateContext } from "react-aria-components";
-import { ModalSheet, ModalSheetHeader, ModalSheetContent } from "./ModalSheet.js";
+import {
+  ModalSheet,
+  ModalSheetHeader,
+  ModalSheetContent,
+  ModalSheetSection,
+  ModalSheetTitle,
+} from "./ModalSheet.js";
 import { Popover } from "./Popover.js";
 import { useMediaQuery } from "./useMediaQuery.js";
 import type { MenuProps, MenuItemProps } from "react-aria-components";
@@ -13,54 +20,21 @@ import { cn } from "./utils.js";
 export function MenuSurface({
   children,
   label,
-  placement = "bottom end",
+  title,
 }: {
   children: ReactNode;
   label: string;
-  placement?: "top end" | "bottom end";
+  title?: string;
 }) {
   const state = use(RootMenuTriggerStateContext);
   const compact = useMediaQuery("(max-width: 767px)");
 
   if (!compact || !state)
     return (
-      <Popover placement={placement} offset={8}>
+      <Popover placement="bottom end" offset={8}>
         {children}
       </Popover>
     );
-
-  const focusStrategy = state.focusStrategy;
-
-  function focusMenu(menu: HTMLDivElement | null) {
-    if (!menu) return;
-
-    // Reduced motion can finish before the sheet has painted its visible frame.
-    // Wait for that frame, and stop if the user has already focused a row.
-    const deadline = performance.now() + 1500;
-    let frame: number;
-
-    function focusVisibleRow(container: HTMLDivElement) {
-      if (container.contains(document.activeElement)) return;
-
-      const rows = container.querySelectorAll<HTMLElement>(
-        '[role="menuitem"]:not([aria-disabled="true"])',
-      );
-
-      const target = rows[focusStrategy === "last" ? rows.length - 1 : 0];
-
-      if (target && getComputedStyle(target).visibility === "visible") {
-        target.focus({ preventScroll: true });
-      }
-
-      if (!container.contains(document.activeElement) && performance.now() < deadline) {
-        frame = requestAnimationFrame(() => focusVisibleRow(container));
-      }
-    }
-
-    frame = requestAnimationFrame(() => focusVisibleRow(menu));
-
-    return () => cancelAnimationFrame(frame);
-  }
 
   return (
     // Overlay clears the trigger press context before it can reach every row.
@@ -70,9 +44,23 @@ export function MenuSurface({
         isOpen={state.isOpen}
         onOpenChange={(open) => state.setOpen(open)}
       >
-        <ModalSheetHeader />
-        <ModalSheetContent className="px-safe-offset-2 [&_[role=menu]]:min-w-0 [&_[role=menuitem]]:min-h-12">
-          <div ref={state.isOpen ? focusMenu : undefined}>{children}</div>
+        <ModalSheetHeader>
+          {title && (
+            <ModalSheetSection>
+              <ModalSheetTitle>{title}</ModalSheetTitle>
+            </ModalSheetSection>
+          )}
+        </ModalSheetHeader>
+        <ModalSheetContent className="[&_[role=menuitem]]:px-safe-or-4 [&_[role=menuitem]]:sm:px-safe-or-5 [&_[role=menu]]:min-w-0 [&_[role=menu]]:p-0 [&_[role=menuitem]]:min-h-14 [&_[role=menuitem]>svg:first-child]:mr-4">
+          <div
+            ref={
+              state.isOpen
+                ? (node) => focusSheetRow(node, state.focusStrategy === "last")
+                : undefined
+            }
+          >
+            {children}
+          </div>
         </ModalSheetContent>
       </ModalSheet>
     </Overlay>

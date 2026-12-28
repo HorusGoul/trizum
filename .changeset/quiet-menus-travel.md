@@ -3,4 +3,4 @@
 "@trizum/ui": patch
 ---
 
-Open action menus in draggable sheets on small screens. Keep longer menu labels and loading tips readable and distinguish destructive actions.
+Use draggable sheets for common phone actions, language, stats periods and expense checks. Search currencies in the expense editor, choose an accent with a color wheel and set up how to get paid directly from an empty profile. Improve dark onboarding, empty balances and missing expenses.

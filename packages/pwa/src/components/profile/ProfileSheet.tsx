@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Icon } from "@trizum/ui/Icon";
 import { Button } from "@trizum/ui/Button";
-import { ColorSlider, ColorThumb, SliderTrack } from "@trizum/ui/Color";
+import { ColorWheel, ColorThumb, ColorWheelTrack } from "@trizum/ui/Color";
 import { AppTextField } from "@trizum/ui/fields/TextField";
 import {
   ModalSheet,
@@ -39,6 +40,7 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
   const [username, setUsername] = useState(initial.username);
   const [uploading, setUploading] = useState(false);
   const [avatarId, setAvatarId] = useState(initial.avatarId);
+  const [radius, setRadius] = useState(110);
   const [hue, setHue] = useState(initial.hue);
 
   const [touched, setTouched] = useState(false);
@@ -137,21 +139,46 @@ export function ProfileSheet({ editor, onDismiss }: { editor: Editor; onDismiss:
                 </>
               )}
               {editor === "accent" && (
-                <ColorSlider
-                  aria-label={titles.accent}
-                  className="px-2 py-4"
-                  channel="hue"
-                  value={`hsl(${hue}, 100%, 50%)`}
-                  onChange={(color) => {
-                    const value = color.getChannelValue("hue");
-                    setHue(value);
-                    setThemeHue(value);
+                <div
+                  className="grid place-items-center"
+                  ref={(node) => {
+                    if (!node) return;
+
+                    const observer = new ResizeObserver(([entry]) =>
+                      setRadius(
+                        Math.floor(
+                          Math.min(entry.contentRect.width / 2, window.innerHeight * 0.22, 184),
+                        ),
+                      ),
+                    );
+
+                    observer.observe(node);
+
+                    return () => observer.disconnect();
                   }}
                 >
-                  <SliderTrack className="w-full">
-                    <ColorThumb className="top-1/2" />
-                  </SliderTrack>
-                </ColorSlider>
+                  <ColorWheel
+                    aria-label={titles.accent}
+                    className="relative touch-none"
+                    outerRadius={radius}
+                    innerRadius={Math.round(radius * 0.69)}
+                    value={`hsl(${hue}, 100%, 50%)`}
+                    onChange={(color) => {
+                      const value = color.getChannelValue("hue");
+                      setHue(value);
+                      setThemeHue(value);
+                    }}
+                  >
+                    <ColorWheelTrack />
+                    <ColorThumb className="size-7" />
+                    <span
+                      aria-hidden="true"
+                      className="bg-accent-500 absolute inset-[23%] flex items-center justify-center rounded-full shadow-inner"
+                    >
+                      <Icon icon="lucide.check" className="size-10 text-white" />
+                    </span>
+                  </ColorWheel>
+                </div>
               )}
               {editor === "accent" ? (
                 <div className="flex flex-col gap-3">

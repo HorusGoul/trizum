@@ -283,18 +283,24 @@ function PartiesHeader({ showAdd, centered }: { showAdd: boolean; centered: bool
           {showAdd && (
             <MenuTrigger>
               <IconButton aria-label={t`Add or create`} icon="lucide.plus" className="size-12" />
-              <MenuSurface label={t`Add or create`}>
+              <MenuSurface label={t`Add or create`} title={t`Add or create`}>
                 <Menu className="min-w-60">
                   <MenuItem href={{ to: "/new" }}>
-                    <Icon icon="lucide.list-plus" width={20} height={20} className="mr-3" />
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.list-plus" width={20} height={20} />
+                    </span>
                     <Trans>Create a new Party</Trans>
                   </MenuItem>
                   <MenuItem href={{ to: "/join" }}>
-                    <Icon icon="lucide.ampersand" width={20} height={20} className="mr-3" />
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.ampersand" width={20} height={20} />
+                    </span>
                     <Trans>Join a party</Trans>
                   </MenuItem>
                   <MenuItem href={{ to: "/migrate/tricount" }}>
-                    <Icon icon="lucide.import" width={20} height={20} className="mr-3" />
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.import" width={20} height={20} />
+                    </span>
                     <Trans>Import from Tricount</Trans>
                   </MenuItem>
                 </Menu>

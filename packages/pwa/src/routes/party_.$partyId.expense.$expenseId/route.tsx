@@ -108,6 +108,18 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
             <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
             <MenuSurface label={t`Menu`}>
               <Menu>
+                {canEditExpense(expense) && (
+                  <MenuItem
+                    href={{
+                      to: "/party/$partyId/expense/$expenseId/edit",
+                      params: { expenseId, partyId },
+                      state: markExpenseEditOpenedFromDetailState,
+                    }}
+                  >
+                    <Icon icon="lucide.pencil" className="mr-3 size-5" />
+                    <Trans>Edit</Trans>
+                  </MenuItem>
+                )}
                 {duplicateLink ? (
                   <MenuItem href={duplicateLink}>
                     <Icon icon="lucide.copy" width={20} height={20} className="mr-3" />
