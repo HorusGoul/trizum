@@ -271,11 +271,13 @@ export const captureStates = {
   },
   "payment-methods": async ({ page, harness }: CaptureContext) => {
     await harness.goto("/settings/payment-methods");
-    await expect(button(page, "Add payment method")).toBeVisible();
+    await expect(button(page, "Venmo")).toBeVisible();
   },
   "payment-picker": async ({ page, harness }: CaptureContext) => {
     await harness.goto("/settings/payment-methods");
-    await button(page, "Add payment method").click();
+    await button(page, "Venmo").click();
+    await page.getByRole("textbox", { name: "Venmo", exact: true }).fill("@alex");
+    await button(page, "Add a way to get paid").click();
     await expect(activeDialog(page)).toBeVisible();
   },
   premium: async ({ page, harness }: CaptureContext) => {

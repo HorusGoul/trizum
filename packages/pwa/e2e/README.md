@@ -305,6 +305,11 @@ node packages/pwa/e2e/review/compare.ts "$directory" "$main" "$base" "$candidate
 node packages/pwa/e2e/review/feedback.ts "$directory"
 ```
 
+For a second review, keep the first candidate captures in a sibling
+`previous` directory and pass that candidate's full commit ID as the last
+argument to `compare.ts`. Choose **Previous review** to isolate the edits.
+The progress bar counts the selected theme independently.
+
 Open the printed private URL. Keep the key and URL private. The server
 listens on loopback by default. Only set `REVIEW_HOST` to a trusted private
 interface on a trusted network, since the connection uses plain HTTP.

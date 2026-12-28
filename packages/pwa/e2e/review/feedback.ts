@@ -42,7 +42,7 @@ const update = z.strictObject({
   id: z.string().refine((id) => ids.has(id)),
   text: z.string().max(12000),
   done: z.boolean(),
-  before: z.enum(["main", "base"]),
+  before: z.enum(["main", "base", "previous"]),
   original: revision,
   candidate: revision,
   image,

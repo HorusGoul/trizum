@@ -1,4 +1,4 @@
-type Source = "main" | "base";
+type Source = "main" | "base" | "previous";
 
 interface Item {
   id: string;
@@ -7,6 +7,7 @@ interface Item {
   mode: string;
   main: string | null;
   base: string | null;
+  previous: string | null;
   candidate: string | null;
 }
 
@@ -258,20 +259,28 @@ function list() {
 
   if (!visible.length) nav.textContent = "No matches. Clear filters to see more.";
   nav.scrollTop = previous;
-  const count = items.filter(reviewed).length;
+  const themeItems = items.filter((item) => item.mode === state.theme);
+  const count = themeItems.filter(reviewed).length;
   element("#progress").textContent =
-    count + " / " + items.length + " reviewed · " + visible.length + " shown";
+    count +
+    " / " +
+    themeItems.length +
+    " " +
+    state.theme +
+    " reviewed · " +
+    visible.length +
+    " shown";
   const meter = element<HTMLProgressElement>("#meter");
-  meter.max = items.length;
+  meter.max = themeItems.length;
   meter.value = count;
-  const paired = items.filter((item) => !gap(item)).length;
-  element("#coverage").textContent = paired + " pairs · " + (items.length - paired) + " gaps";
+  const paired = themeItems.filter((item) => !gap(item)).length;
+  element("#coverage").textContent = paired + " pairs · " + (themeItems.length - paired) + " gaps";
   element("#counts").textContent =
-    items.filter(differs).length +
+    themeItems.filter(differs).length +
     " different · " +
-    items.filter(stale).length +
+    themeItems.filter(stale).length +
     " to re-review · " +
-    items.filter((item) => item.candidate).length +
+    themeItems.filter((item) => item.candidate).length +
     " candidate images";
   // Editing can remove the active item from a filter while the note still has focus.
   const index = items.findIndex((item) => item.id === state.id);
@@ -290,7 +299,13 @@ function draw(item: Item, source: Source | "candidate") {
     caption = document.createElement("figcaption");
 
   caption.textContent =
-    source === "candidate" ? "After" : source === "main" ? "Original" : "Pre-polish";
+    source === "candidate"
+      ? "After"
+      : source === "main"
+        ? "Original"
+        : source === "previous"
+          ? "Previous"
+          : "Pre-polish";
   const revision = document.createElement("code");
   revision.textContent = revisions[source].slice(0, 9);
   caption.append(revision);
@@ -431,7 +446,9 @@ function deepLink() {
     const input = element<HTMLSelectElement>("#" + key);
     input.value = state[key];
     input.onchange = () => {
-      if (key === "before") state.before = input.value === "main" ? "main" : "base";
+      if (key === "before")
+        state.before =
+          input.value === "previous" ? "previous" : input.value === "main" ? "main" : "base";
       else state[key] = input.value;
 
       if (key === "theme") state.id = state.id.replace(/^[^/]+/, state.theme);
@@ -562,6 +579,10 @@ async function submit() {
 }
 
 async function start() {
+  if (revisions.previous)
+    element<HTMLSelectElement>("#before").add(new Option("Previous review", "previous"));
+  else if (state.before === "previous") state.before = "main";
+
   try {
     const response = await fetch("feedback", { signal: AbortSignal.timeout(6000) });
 

@@ -10,9 +10,14 @@ import {
   maxScrollShots,
 } from "./screens.ts";
 
-const [root, main, base, candidate] = process.argv.slice(2);
+const [root, main, base, candidate, previous] = process.argv.slice(2);
 
-if (!root || ![main, base, candidate].every((value) => /^[a-f0-9]{40}$/.test(value)))
+if (
+  !root ||
+  ![main, base, candidate, ...(previous ? [previous] : [])].every((value) =>
+    /^[a-f0-9]{40}$/.test(value),
+  )
+)
   throw new Error("Provide the capture root and full main, redesign and candidate commit IDs.");
 
 const images = new Map<string, string>();
@@ -42,6 +47,7 @@ for (const group of reviewGroups) {
         const captures = {
           main: image("main", mode, file),
           base: image("base", mode, file),
+          previous: previous ? image("previous", mode, file) : null,
           candidate: image("candidate", mode, file),
         };
 
@@ -81,7 +87,7 @@ const icons = Object.fromEntries(
 
 const manifest = JSON.stringify({
   items,
-  revisions: { main, base, candidate },
+  revisions: { main, base, candidate, previous },
   icons,
   images: Object.fromEntries(images),
 }).replaceAll("<", "\\u003c");
