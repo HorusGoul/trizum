@@ -146,8 +146,9 @@ test("a partial payment counts even when the new plan changes the recipient", as
   const personal = screen.getByTestId("balance-action-card").filter({ hasText: "To Sofia" });
   await personal.getByRole("button", { name: /Pay 80,00/ }).click();
   await enterCalculatorValue(screen.getByRole("textbox", { name: /Amount to pay/ }), "20");
+  await screen.getByRole("button", { name: "60,00 € left of 80,00 €" }).click();
   await expect(screen.getByText(/next payment may be with someone else/)).toBeVisible();
-  await screen.getByRole("button", { name: "Record partial payment" }).click();
+  await screen.getByRole("button", { name: "Record 20,00 €" }).click();
   await new ExpensePage(page).expectLoaded("Partial payment to Sofia");
   await page.goBack();
   await harness.recalculatePartyBalances(partyId);

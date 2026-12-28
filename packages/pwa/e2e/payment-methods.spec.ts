@@ -47,18 +47,13 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   );
   const venmo = page.getByRole("link", { name: "Open Venmo", exact: true });
 
-  // Only the method name makes room for the actions button; the description runs the row's full width.
   const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
-  const rowBox = await bizum.boundingBox();
-  const descriptionBox = await bizum.getByText(/^Tap to copy the phone number/).boundingBox();
-
-  expect(
-    rowBox!.x + rowBox!.width - (descriptionBox!.x + descriptionBox!.width),
-  ).toBeLessThanOrEqual(16);
-
-  await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
-    0,
-  );
+  await page.getByRole("button", { name: "Copy Venmo details", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
+    .toBe("@alex");
+  expect(context.pages()).toHaveLength(1);
+  await page.evaluate(() => localStorage.removeItem("e2e-payment-copy"));
   await expect(venmo).toHaveAttribute("href", venmoPayLink);
   await expect(venmo).toContainText("@alex");
   await expect(venmo).not.toContainText("https://");
@@ -102,7 +97,7 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   const popup = await popupPromise;
   await expect(popup).toHaveURL(venmoPayLink);
   await popup.close();
-  const bankDetails = page.getByRole("button", { name: "Copy Bank transfer details", exact: true });
+  const bankDetails = page.getByRole("button", { name: "Bank transfer", exact: true });
   await bankDetails.click();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
@@ -201,7 +196,7 @@ test("copies a selected account number through native browser copying", async ({
   });
 
   const button = activeScreen(page).getByRole("button", {
-    name: "Copy Bank transfer details",
+    name: "Bank transfer",
     exact: true,
   });
 
@@ -377,9 +372,9 @@ test.describe("mobile payment settings", () => {
     await harness.navigate(
       `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
     );
-    await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByRole("button", { name: "Copy Venmo details", exact: true }),
+    ).toBeVisible();
     const link = page.getByRole("link", { name: "Open Venmo", exact: true });
     await link.dispatchEvent("pointerdown", {
       pointerType: "touch",
