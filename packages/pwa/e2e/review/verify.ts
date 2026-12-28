@@ -79,6 +79,37 @@ try {
     const second = await browser.newPage();
     await second.goto(url + "#dark/home-menu");
     await expect(second.locator("#note")).toHaveValue("Please shorten the label");
+    // Both reviewers start at the same revision. The second saves first.
+    await page.locator("#filter").selectOption("all");
+    await note.fill("Independent party note");
+    await page.locator('nav a[href="#dark/home-menu"]').click();
+    await note.fill("Stale home note");
+    await second.locator("#note").fill("Newer home note");
+    await second.locator("#send").click();
+    await expect(second.locator("#save")).toContainText("Feedback sent");
+    await send.click();
+    const conflict = page.getByRole("dialog", { name: "Feedback conflict" });
+    await expect(conflict).toContainText("Newer home note");
+    await expect(conflict).toContainText("Stale home note");
+    await page.keyboard.press("Escape");
+    await expect(note).toHaveValue("Stale home note");
+    await expect(page.locator("#unsent")).toHaveText("(2)");
+    await send.click();
+    await conflict.getByRole("button", { name: "Use saved feedback" }).click();
+    await expect(note).toHaveValue("Newer home note");
+    await expect(page.locator("#unsent")).toHaveText("(1)");
+    await page.reload();
+    await expect(note).toHaveValue("Newer home note");
+    await send.click();
+    await expect(page.locator("#save")).toContainText("Feedback sent");
+    const retried = await page.request.get(endpoint);
+    expect(await retried.json()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "dark/party-menu", text: "Independent party note" }),
+        expect.objectContaining({ id: "dark/home-menu", text: "Newer home note" }),
+      ]),
+    );
+    await note.fill("Local revision");
     await second.locator("#note").clear();
     await expect(second.locator("#decision")).toHaveText("Unreviewed");
     await second.locator("#send").click();
@@ -87,6 +118,14 @@ try {
     expect(await after.json()).toContainEqual(
       expect.objectContaining({ id: "dark/home-menu", decision: "unreviewed" }),
     );
+    await send.click();
+    await conflict.getByRole("button", { name: "Keep my draft" }).click();
+    await expect(note).toHaveValue("Local revision");
+    await expect(page.locator("#save")).toContainText("Resolved");
+    await send.click();
+    await expect(page.locator("#save")).toContainText("Feedback sent");
+    await second.reload();
+    await expect(second.locator("#note")).toHaveValue("Local revision");
   } finally {
     await browser.close();
   }

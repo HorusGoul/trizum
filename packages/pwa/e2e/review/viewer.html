@@ -467,6 +467,36 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    #conflict {
+      width: min(94vw, 480px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      color: var(--ink);
+    }
+    #conflict::backdrop {
+      background: #10152a66;
+    }
+    #conflict p {
+      color: var(--muted);
+      margin: 8px 0 16px;
+    }
+    #conflict blockquote {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 20vh;
+      overflow: auto;
+      margin: 6px 0 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f5f6fa;
+    }
+    #conflict form {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
     #decision {
       margin-left: auto;
       font-size: 12px;
@@ -585,6 +615,22 @@
       ><button id="next" aria-label="Next" data-icon="chevron-right"></button>
     </footer>
   </main>
+  <dialog id="conflict" aria-labelledby="conflict-title">
+    <h2 id="conflict-title">Feedback conflict</h2>
+    <p>
+      Feedback for <strong id="conflict-id"></strong> changed elsewhere. Choose which version to
+      keep, then send any remaining drafts.
+    </p>
+    <strong>Saved feedback</strong>
+    <blockquote id="saved-note"></blockquote>
+    <strong>Your draft</strong>
+    <blockquote id="draft-note"></blockquote>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="saved">Use saved feedback</button>
+      <button value="draft" class="primary">Keep my draft</button>
+    </form>
+  </dialog>
   <script type="application/json" id="data">/*DATA*/</script>
   <script type="module">
     /*CLIENT*/

@@ -313,12 +313,14 @@ function createAppRouter(history: RouterHistory) {
 const stack = createStack({ history, createRouter: createAppRouter });
 
 if (import.meta.env.VITE_E2E_HARNESS === "true") {
+  window.__internal_beginSheetBackGesture = sheetNavigation.beginBackGesture;
   window.__internal_getStackState = () => {
     const { top, transition, leaving } = stack.getSnapshot();
 
     return {
       topId: top.id,
       topPathname: top.location.pathname,
+      openSheetCount: sheetNavigation.openSheetCount,
       isLoading: top.router.state.isLoading,
       isTransitioning: transition !== undefined || leaving !== undefined,
     };

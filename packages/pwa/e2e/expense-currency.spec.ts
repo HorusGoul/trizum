@@ -118,6 +118,14 @@ for (const width of [390, 1280]) {
     await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.75");
     await expect(converted).toHaveValue("18.75");
 
+    if (width === 390) {
+      await currency.click();
+      await page.getByRole("button", { name: "USD", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Currency" })).toBeHidden();
+      await expect(page.getByLabel("Exchange rate (EUR/USD)", { exact: true })).toHaveValue("0.75");
+      await expect(converted).toHaveValue("18.75");
+    }
+
     if (width === 390) await page.setViewportSize({ width, height: 520 });
     await original.click();
     const calculator = page.getByRole("application", { name: "Calculator" });

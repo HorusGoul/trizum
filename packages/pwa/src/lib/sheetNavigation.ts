@@ -213,6 +213,9 @@ export function createSheetNavigation(createHistory: () => RouterHistory) {
     register,
     handleBack,
     beginBackGesture,
+    get openSheetCount() {
+      return sheets.length;
+    },
     hasOpenSheets,
     onSheetsChange,
     destroy,

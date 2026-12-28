@@ -517,6 +517,42 @@ function updateDrafts() {
     );
 }
 
+async function resolveConflict(remote: Note & { id: string }) {
+  const local = entries.get(remote.id);
+
+  if (!local?.pending) return;
+  const dialog = element<HTMLDialogElement>("#conflict");
+
+  const summary = (entry: Note) =>
+    [entry.done ? "Approved" : "", entry.text].filter(Boolean).join("\n") || "Unreviewed";
+
+  element("#conflict-id").textContent = remote.id;
+  element("#saved-note").textContent = summary(remote);
+  element("#draft-note").textContent = summary(local);
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise<void>((resolve) =>
+    dialog.addEventListener("close", () => resolve(), { once: true }),
+  );
+
+  if (dialog.returnValue === "draft") {
+    local.parent = remote.version;
+    store("note/" + remote.id, local);
+  } else if (dialog.returnValue === "saved") {
+    const saved = { ...remote, pending: false };
+    entries.set(remote.id, saved);
+    store("note/" + remote.id, saved);
+    apply();
+  } else {
+    syncStatus("cloud-off", "Conflict unresolved · nothing sent");
+
+    return;
+  }
+
+  updateDrafts();
+  syncStatus("cloud-check", drafts().length ? "Resolved · send remaining drafts" : "Up to date");
+}
+
 async function submit() {
   const batch = drafts();
 
@@ -533,23 +569,7 @@ async function submit() {
     });
 
     if (response.status === 409) {
-      const remote = await response.json();
-      const local = entries.get(remote.id);
-
-      if (
-        local &&
-        confirm(
-          "Newer feedback for " +
-            remote.id +
-            " was sent from another tab. Keep your draft in its place? The previous version stays in the history.\n\n" +
-            remote.text,
-        )
-      ) {
-        local.parent = remote.version;
-        store("note/" + remote.id, local);
-      }
-
-      syncStatus("cloud-off", "Review conflict · nothing sent");
+      await resolveConflict(await response.json());
 
       return;
     }

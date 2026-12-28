@@ -5,7 +5,6 @@ import { t } from "@lingui/core/macro";
 import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
 import { FloatingHeader } from "@trizum/ui/FloatingHeader";
-import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { BackButton } from "./BackButton";
 import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { useFilter } from "react-aria";
@@ -125,17 +124,6 @@ export function ExpenseEditor({
   const savedValuesRef = useRef(defaultValues);
   const [invalidCalculatorId, setInvalidCalculatorId] = useState<string>();
   const [isValidationDialogOpen, setIsValidationDialogOpen] = useState(false);
-  const navigation = use(ModalSheetNavigationContext);
-
-  useEffect(() => {
-    if (!isValidationDialogOpen) return;
-
-    return navigation?.register(() => {
-      setIsValidationDialogOpen(false);
-
-      return true;
-    });
-  }, [isValidationDialogOpen, navigation]);
 
   const unsortedParticipants = useExpenseParticipants({
     paidBy: {

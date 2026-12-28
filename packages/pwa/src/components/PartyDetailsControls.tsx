@@ -99,7 +99,7 @@ export function CurrencyPickerRow({
   }
 
   function select(currency: CurrencyCode) {
-    onChange(currency);
+    if (currency !== value) onChange(currency);
     close();
   }
 

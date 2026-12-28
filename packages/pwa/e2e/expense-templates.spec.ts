@@ -824,6 +824,11 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
       await page.getByRole("option", { name: "Latest rate", exact: true }).click();
     } else {
       await enterCalculatorValue(rate, "0.75");
+      await page.getByRole("button", { name: /Currency$/ }).click();
+      await page.getByRole("button", { name: "USD", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Currency" })).toBeHidden();
+      await expect(policy).toContainText("Fixed rate");
+      await expect(rate).toHaveValue("0.75");
     }
 
     await page.getByRole("button", { name: "Save", exact: true }).click();
