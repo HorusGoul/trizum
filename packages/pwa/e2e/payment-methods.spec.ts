@@ -30,6 +30,83 @@ test.beforeEach(async ({ page, context }) => {
   );
 });
 
+test.describe("payment footer", () => {
+  test.beforeEach(async ({ harness }) => {
+    const { alex, blair } = defaultParticipants;
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPaymentPartyFixture(),
+      memberParticipantId: blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/pay?fromId=${blair.id}&toId=${alex.id}&amount=3000`);
+  });
+
+  for (const copyFails of [false, true]) {
+    const feedback = copyFails ? "Could not copy payment details" : "Payment details copied";
+    test(`“${feedback}” leaves Record visible and tappable`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      if (copyFails) {
+        await page.evaluate(() => {
+          document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+          navigator.clipboard.writeText = () => Promise.reject(new Error("Clipboard unavailable"));
+        });
+      }
+
+      await page.getByRole("button", { name: "Copy Venmo details" }).click();
+      const toast = page.locator("[data-sonner-toast]").filter({ hasText: feedback });
+      const record = activeScreen(page).getByRole("button", { name: /^Record / });
+      await expect(toast).toBeVisible();
+      await expect
+        .poll(async () => {
+          const notice = await toast.boundingBox();
+          const button = await record.boundingBox();
+
+          return !!notice && !!button && notice.y + notice.height <= button.y;
+        })
+        .toBe(true);
+      expect(
+        await record.evaluate((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect();
+
+          return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      ).toBe(true);
+      await expect(toast).toBeVisible();
+    });
+  }
+
+  test("tabbing through payment methods keeps focus above the footer", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 });
+    const screen = activeScreen(page);
+    await screen.getByRole("button", { name: "Full payment" }).focus();
+    const footer = screen.locator("[data-payment-footer]");
+    const footerTop = await footer.evaluate((element) => element.getBoundingClientRect().top);
+
+    for (const name of [
+      "Copy Bizum details",
+      "Bank transfer",
+      "Copy Bank transfer details",
+      "Open Venmo",
+      "Copy Venmo details",
+      "Other",
+      "Copy Other details",
+    ]) {
+      await page.keyboard.press("Tab");
+
+      const control = screen.getByRole(name === "Open Venmo" ? "link" : "button", {
+        name,
+        exact: true,
+      });
+
+      await expect(control).toBeFocused();
+      const bottom = await control.evaluate((element) => element.getBoundingClientRect().bottom);
+      expect(bottom, name).toBeLessThanOrEqual(footerTop);
+    }
+  });
+});
+
 test("payment cards open links, copy handles, and cancel opening after a hold", async ({
   page,
   context,

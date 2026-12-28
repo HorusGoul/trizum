@@ -283,7 +283,10 @@ function RouteComponent() {
         )}
       </div>
 
-      <div className="navigation-footer px-safe-or-4 pb-safe-offset-4 sticky bottom-0 z-10 container mt-auto flex flex-col gap-3 pt-5">
+      <div
+        data-payment-footer
+        className="navigation-footer px-safe-or-4 pb-safe-offset-4 sticky bottom-0 z-10 container mt-auto flex flex-col gap-3 pt-5"
+      >
         <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">
           <Trans>No money is sent.</Trans>
         </p>

@@ -74,6 +74,19 @@ body,
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 9rem);
 }
 
+/* The payment reminder, Record button and spacing occupy 7.75rem above the safe area. */
+#root:has([data-stack-screen]:not([inert]) [data-payment-footer]) {
+  --payment-footer-clearance: calc(8rem + var(--safe-area-inset-bottom));
+
+  [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: var(--payment-footer-clearance);
+  }
+
+  :has(+ [data-payment-footer]) :focus {
+    scroll-margin-bottom: var(--payment-footer-clearance);
+  }
+}
+
 .screen-header ~ * :focus {
   scroll-margin-top: calc(var(--safe-area-inset-top) + 4.5rem);
 }
