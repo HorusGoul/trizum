@@ -123,21 +123,32 @@ export function ExpenseEditorValidationStatus({
       </LazyMotion>
       <ModalSheet aria-label={t`Expense checks`} isOpen={isOpen} onOpenChange={onOpenChange}>
         <ModalSheetHeader>
-          <ModalSheetSection className="flex items-center gap-3">
-            <Icon icon={appearance.icon} className="text-danger-500 size-6" />
+          <ModalSheetSection>
             <ModalSheetTitle>
               <Trans>Expense checks</Trans>
             </ModalSheetTitle>
           </ModalSheetSection>
         </ModalSheetHeader>
         <ModalSheetContent>
-          <ModalSheetSection className="flex flex-col gap-5">
-            <ul className="surface divide-y divide-neutral-950/5 rounded-2xl px-4 dark:divide-white/10">
+          <ModalSheetSection className="flex flex-col gap-5 pt-2">
+            <ul className="divide-y divide-neutral-950/5 rounded-2xl bg-neutral-950/5 px-4 dark:divide-white/10 dark:bg-white/5">
               {validation.issues.map((issue) => (
-                <ExpenseEditorValidationIssueItem
-                  issue={issue}
+                <li
+                  className="flex items-start gap-3 py-4"
                   key={issue.code === "field-error" ? issue.message : issue.code}
-                />
+                >
+                  <Icon
+                    icon={appearance.icon}
+                    className={
+                      validation.status === "warning"
+                        ? "mt-0.5 size-5 shrink-0 text-amber-500"
+                        : "text-danger-500 mt-0.5 size-5 shrink-0"
+                    }
+                  />
+                  <div>
+                    <ExpenseEditorValidationIssueItem issue={issue} />
+                  </div>
+                </li>
               ))}
             </ul>
             <Button size="lg" color="accent" type="button" onPress={() => onOpenChange(false)}>
@@ -184,19 +195,17 @@ function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValid
     case "missing-participants":
     case "field-error":
       return (
-        <li className="py-4">
-          <h3 className="font-medium">
-            {issue.code === "field-error" ? (
-              issue.message
-            ) : (
-              <Trans>Include at least one person</Trans>
-            )}
-          </h3>
-        </li>
+        <h3 className="font-medium">
+          {issue.code === "field-error" ? (
+            issue.message
+          ) : (
+            <Trans>Include at least one person</Trans>
+          )}
+        </h3>
       );
     case "shares-total-mismatch":
       return (
-        <li className="py-4">
+        <>
           <h3 className="font-medium">
             <Trans>Split total does not match</Trans>
           </h3>
@@ -219,7 +228,7 @@ function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValid
               .
             </Trans>
           </p>
-        </li>
+        </>
       );
   }
 }

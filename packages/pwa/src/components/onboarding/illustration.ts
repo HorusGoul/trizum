@@ -708,19 +708,13 @@ function draw(
     s + copies(5, (j) => star((43 + j * 87) % 380, 133 + (j % 3) * 33, 0.35 + 0.42 * b)),
   );
 
-  // Keep the skyline (around y=150 in the 470-unit scene) below the
-  // midpoint on the final beat. The total uses the upper half.
-  const inset = 140;
-
+  // Make room for the total without flattening the characters. Anchor the
+  // panorama at the bottom centre of the 390 × 470 scene as it recedes.
   return cast
     .replace(
       "</svg>",
       bg +
-        '<g style="transform:translateY(calc(' +
-        inset +
-        "px * var(--beat4))) scaleY(calc(1 - " +
-        inset / 470 +
-        ' * var(--beat4)))">' +
+        '<g style="transform-origin:195px 470px;transform:scale(calc(1 - 0.25 * var(--beat4)))">' +
         art +
         "</g></svg>",
     )

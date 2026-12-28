@@ -16,7 +16,8 @@ import { BackButton } from "#src/components/BackButton.js";
 import { ExpenseDeleteConfirmationDialog } from "#src/components/ExpenseDeleteConfirmationDialog.tsx";
 import { MenuTrigger } from "react-aria-components";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
+import { Popover } from "@trizum/ui/Popover";
+import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { documentCache, useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import type { PartyExpenseChunk } from "#src/models/party.js";
@@ -106,7 +107,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
         <FloatingHeader title={expense.name} leading={<BackButton />}>
           <MenuTrigger>
             <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
-            <MenuSurface label={t`Menu`}>
+            <Popover placement="bottom end" offset={8}>
               <Menu>
                 {canEditExpense(expense) && (
                   <MenuItem
@@ -138,7 +139,7 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
                   </span>
                 </MenuItem>
               </Menu>
-            </MenuSurface>
+            </Popover>
           </MenuTrigger>
         </FloatingHeader>
 

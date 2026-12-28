@@ -22,7 +22,8 @@ import {
 import { MenuTrigger } from "react-aria-components";
 import { IconButton } from "@trizum/ui/IconButton";
 import { Popover } from "@trizum/ui/Popover";
-import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
+import { Select, SelectItem, SelectListBox, SelectSurface } from "@trizum/ui/Select";
+import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { BackButton } from "#src/components/BackButton.js";
@@ -216,59 +217,31 @@ function PartyById() {
         }
       >
         <FloatingHeaderAction active={selectedTab === "balances"}>
-          <MenuTrigger>
+          <Select
+            aria-label={t`Sort balances`}
+            value={balancesSortedBy}
+            onChange={(value) => {
+              if (
+                value === "name" ||
+                value === "balance-ascending" ||
+                value === "balance-descending"
+              )
+                changeBalancesSort(value);
+            }}
+          >
             <IconButton
               icon="lucide.arrow-up-down"
               aria-label={t`Sort balances`}
               className="size-12 shrink-0 data-[focus-visible]:-outline-offset-2"
             />
-            <MenuSurface label={t`Sort balances`}>
-              <Menu className="min-w-60">
-                <MenuItem onAction={() => changeBalancesSort("name")}>
-                  <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
-                  <span className="leading-tight">
-                    <Trans>Name</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "name" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-ascending")}>
-                  <Icon
-                    icon="lucide.arrow-down-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
-                  />
-                  <span className="leading-tight">
-                    <Trans>Balance, Lowest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-ascending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-descending")}>
-                  <Icon
-                    icon="lucide.arrow-up-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
-                  />
-                  <span className="leading-tight">
-                    <Trans>Balance, Highest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-descending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-              </Menu>
-            </MenuSurface>
-          </MenuTrigger>
+            <SelectSurface label={t`Sort balances`} placement="bottom end" className="min-w-60">
+              <SelectListBox>
+                <SelectItem id="name">{t`Name`}</SelectItem>
+                <SelectItem id="balance-ascending">{t`Balance, Lowest First`}</SelectItem>
+                <SelectItem id="balance-descending">{t`Balance, Highest First`}</SelectItem>
+              </SelectListBox>
+            </SelectSurface>
+          </Select>
         </FloatingHeaderAction>
         <MenuTrigger>
           <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
