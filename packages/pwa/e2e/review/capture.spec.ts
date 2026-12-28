@@ -171,8 +171,9 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
     await expect(new PartyPage(page).balanceGuidanceHeading).toBeVisible();
   },
   stats: (context) => openRoute(context, `${context.partyPath}/stats`, "Party stats"),
-  pay: async ({ page, harness, partyPath }) => {
-    await harness.goto(`${partyPath}/pay?${settlementSearch}`);
+  pay: async ({ page, openParty }) => {
+    await openParty("balances");
+    await activeScreen(page).getByRole("button", { name: /^Pay / }).click();
     await new PayPage(page).expectLoaded("Pay");
   },
   "transfer-debt": async ({ page, harness, partyPath }) => {

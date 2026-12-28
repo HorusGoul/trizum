@@ -30,6 +30,83 @@ test.beforeEach(async ({ page, context }) => {
   );
 });
 
+test.describe("payment footer", () => {
+  test.beforeEach(async ({ harness }) => {
+    const { alex, blair } = defaultParticipants;
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPaymentPartyFixture(),
+      memberParticipantId: blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/pay?fromId=${blair.id}&toId=${alex.id}&amount=3000`);
+  });
+
+  for (const copyFails of [false, true]) {
+    const feedback = copyFails ? "Could not copy payment details" : "Payment details copied";
+    test(`“${feedback}” leaves Record visible and tappable`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      if (copyFails) {
+        await page.evaluate(() => {
+          document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+          navigator.clipboard.writeText = () => Promise.reject(new Error("Clipboard unavailable"));
+        });
+      }
+
+      await page.getByRole("button", { name: "Copy Venmo details" }).click();
+      const toast = page.locator("[data-sonner-toast]").filter({ hasText: feedback });
+      const record = activeScreen(page).getByRole("button", { name: /^Record / });
+      await expect(toast).toBeVisible();
+      await expect
+        .poll(async () => {
+          const notice = await toast.boundingBox();
+          const button = await record.boundingBox();
+
+          return !!notice && !!button && notice.y + notice.height <= button.y;
+        })
+        .toBe(true);
+      expect(
+        await record.evaluate((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect();
+
+          return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      ).toBe(true);
+      await expect(toast).toBeVisible();
+    });
+  }
+
+  test("tabbing through payment methods keeps focus above the footer", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 });
+    const screen = activeScreen(page);
+    await screen.getByRole("button", { name: "Full payment" }).focus();
+    const footer = screen.locator("[data-payment-footer]");
+    const footerTop = await footer.evaluate((element) => element.getBoundingClientRect().top);
+
+    for (const name of [
+      "Copy Bizum details",
+      "Bank transfer",
+      "Copy Bank transfer details",
+      "Open Venmo",
+      "Copy Venmo details",
+      "Other",
+      "Copy Other details",
+    ]) {
+      await page.keyboard.press("Tab");
+
+      const control = screen.getByRole(name === "Open Venmo" ? "link" : "button", {
+        name,
+        exact: true,
+      });
+
+      await expect(control).toBeFocused();
+      const bottom = await control.evaluate((element) => element.getBoundingClientRect().bottom);
+      expect(bottom, name).toBeLessThanOrEqual(footerTop);
+    }
+  });
+});
+
 test("payment cards open links, copy handles, and cancel opening after a hold", async ({
   page,
   context,
@@ -47,18 +124,13 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   );
   const venmo = page.getByRole("link", { name: "Open Venmo", exact: true });
 
-  // Only the method name makes room for the actions button; the description runs the row's full width.
   const bizum = page.getByRole("button", { name: "Copy Bizum details", exact: true });
-  const rowBox = await bizum.boundingBox();
-  const descriptionBox = await bizum.getByText(/^Tap to copy the phone number/).boundingBox();
-
-  expect(
-    rowBox!.x + rowBox!.width - (descriptionBox!.x + descriptionBox!.width),
-  ).toBeLessThanOrEqual(16);
-
-  await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
-    0,
-  );
+  await page.getByRole("button", { name: "Copy Venmo details", exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
+    .toBe("@alex");
+  expect(context.pages()).toHaveLength(1);
+  await page.evaluate(() => localStorage.removeItem("e2e-payment-copy"));
   await expect(venmo).toHaveAttribute("href", venmoPayLink);
   await expect(venmo).toContainText("@alex");
   await expect(venmo).not.toContainText("https://");
@@ -102,7 +174,7 @@ test("payment cards open links, copy handles, and cancel opening after a hold", 
   const popup = await popupPromise;
   await expect(popup).toHaveURL(venmoPayLink);
   await popup.close();
-  const bankDetails = page.getByRole("button", { name: "Copy Bank transfer details", exact: true });
+  const bankDetails = page.getByRole("button", { name: "Bank transfer", exact: true });
   await bankDetails.click();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("e2e-payment-copy")))
@@ -201,7 +273,7 @@ test("copies a selected account number through native browser copying", async ({
   });
 
   const button = activeScreen(page).getByRole("button", {
-    name: "Copy Bank transfer details",
+    name: "Bank transfer",
     exact: true,
   });
 
@@ -377,9 +449,9 @@ test.describe("mobile payment settings", () => {
     await harness.navigate(
       `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
     );
-    await expect(page.getByRole("button", { name: "Copy Venmo details", exact: true })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByRole("button", { name: "Copy Venmo details", exact: true }),
+    ).toBeVisible();
     const link = page.getByRole("link", { name: "Open Venmo", exact: true });
     await link.dispatchEvent("pointerdown", {
       pointerType: "touch",

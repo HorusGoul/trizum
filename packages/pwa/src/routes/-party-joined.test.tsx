@@ -956,6 +956,35 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
       doc.participants.carol = { id: "carol", name: "Carol" };
     });
   });
+  const partyId = party.documentId;
+
+  const dinner: Expense = {
+    id: "dinner:chunk",
+    name: "Dinner",
+    paidAt: new Date(),
+    paidBy: { carol: 3000 },
+    shares: { bob: { type: "divide", value: 1 } },
+    photos: [],
+    __hash: "dinner",
+  };
+
+  const balances = repo.create<PartyExpenseChunkBalances>({
+    id: partyId,
+    partyId,
+    type: "expenseChunkBalances",
+    balances: calculateBalancesByParticipant([dinner], party.doc().participants),
+  });
+
+  await documentCache.readAsync(repo, balances.documentId);
+  await act(async () => {
+    party.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: partyId,
+        balancesId: balances.documentId,
+        createdAt: new Date(),
+      });
+    });
+  });
   await select("Bob");
   await press("View as Bob (read-only)");
   const card = container.querySelector('[data-testid="balance-action-card"]');
@@ -968,8 +997,9 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
   await act(async () =>
     router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
   );
+  const recordButton = "Record 30,00\u00a0€";
   expect(container.textContent).toContain("Only the payer or recipient");
-  expect(findButton("Mark as paid")).toBeUndefined();
+  expect(findButton(recordButton)).toBeUndefined();
 
   for (const id of ["bob", "carol", "alice"]) {
     await act(async () => {
@@ -977,8 +1007,32 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
         doc.participantInParties[party.documentId] = id;
       });
     });
-    expect(!!findButton("Mark as paid")).toBe(id !== "alice");
+    expect(!!findButton(recordButton)).toBe(id !== "alice");
   }
+
+  await act(async () => {
+    profile.change((doc) => {
+      doc.participantInParties[partyId] = "bob";
+    });
+  });
+  // A failed chunk lookup must release the submission lock for the next press.
+  const lookup = vi.spyOn(repo, "find");
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    lookup.mockRejectedValueOnce(new Error("Chunk unavailable"));
+    await press(recordButton);
+    expect(lookup).toHaveBeenCalledTimes(attempt);
+    expect(findButton(recordButton)?.disabled).toBe(false);
+  }
+
+  lookup.mockRestore();
+  await act(async () => {
+    balances.change((doc) => {
+      doc.balances = calculateBalancesByParticipant([], party.doc().participants);
+    });
+  });
+  expect(container.textContent).toContain("This payment has changed");
+  expect(findButton(recordButton)).toBeUndefined();
 });
 
 it("shows the viewed impact, debts and badges while keeping payment actions on the real identity", async () => {

@@ -318,6 +318,9 @@ msgstr "Se cobrarán {price} automáticamente hasta que canceles."
 msgid "{pricePerMonth} per month"
 msgstr "{pricePerMonth} al mes"
 
+msgid "{remaining} left of {maximum}"
+msgstr "Quedan {remaining} de {maximum}"
+
 msgid "{remaining} remaining after this payment"
 msgstr "Tras este pago quedan {remaining} por pagar"
 
@@ -1145,6 +1148,9 @@ msgstr "Traspasadas"
 msgid "Carried over to another group"
 msgstr "Llevadas a otro grupo"
 
+msgid "Cash"
+msgstr "Efectivo"
+
 msgid "Cash App"
 msgstr "Cash App"
 
@@ -1916,6 +1922,9 @@ msgstr "Disfruta de trizum sin anuncios"
 msgid "Enter a party link or code to join"
 msgstr "Introduce un enlace o código de grupo para unirte"
 
+msgid "Enter a smaller amount for a partial payment."
+msgstr "Introduce un importe menor para registrar un pago parcial."
+
 msgid "Enter a valid $Cashtag or Cash App profile link."
 msgstr "Introduce un $Cashtag válido o un enlace de perfil de Cash App."
 
@@ -2182,6 +2191,12 @@ msgstr "Nombre de la persona"
 
 msgid "From {from}"
 msgstr "De {from}"
+
+msgid "From {fromName}"
+msgstr "De {fromName}"
+
+msgid "Full payment"
+msgstr "Pago completo"
 
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Los cambios que hagas en tus datos de pago y tu avatar se sincronizarán con {name}."
@@ -3127,6 +3142,9 @@ msgstr "No hay eventos con este filtro"
 msgid "No matching participants"
 msgstr "No se han encontrado participantes"
 
+msgid "No money is sent."
+msgstr "No se envía dinero."
+
 msgid "No net changes"
 msgstr "Sin cambios netos"
 
@@ -3906,6 +3924,9 @@ msgstr "Listo en otro dispositivo"
 msgid "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 msgstr "El recibo muestra {evidence}. Moneda del Grupo: {partyCurrency}. Cambia solo este gasto y revisa el tipo de cambio en el editor."
 
+msgid "Received"
+msgstr "Recibido"
+
 msgid "Received {value}?"
 msgstr "¿Has recibido {value}?"
 
@@ -3918,8 +3939,14 @@ msgstr "Grupos recientes"
 msgid "Recommended match"
 msgstr "Coincidencia recomendada"
 
+msgid "Record {paymentAmount}"
+msgstr "Registrar {paymentAmount}"
+
 msgid "Record partial payment"
 msgstr "Registrar pago parcial"
+
+msgid "Record payment"
+msgstr "Registrar pago"
 
 msgid "Recording a payment doesn’t send money."
 msgstr "Registrar un pago no envía dinero."
@@ -4902,6 +4929,9 @@ msgstr "Este Grupo desaparecerá de tu lista. Tus gastos y tu balance se mantend
 msgid "This party will receive your Party Boost. You will not be able to move it again for seven days."
 msgstr "Este grupo recibirá tu Party Boost. No podrás volver a moverlo durante siete días."
 
+msgid "This payment has changed. Go back to Balances to see the latest suggestions."
+msgstr "Este pago ha cambiado. Vuelve a Balances para ver las sugerencias actualizadas."
+
 msgid "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "Esto elimina de forma permanente tu cuenta, los métodos de inicio de sesión y los ajustes de sincronización. Tus datos locales permanecerán en este dispositivo. Eliminar tu cuenta no cancela una suscripción de la tienda y las compras de Premium no se pueden mover a una nueva cuenta de trizum. Gestiona cualquier suscripción activa antes de continuar."
 
@@ -4959,6 +4989,9 @@ msgstr "El título debe tener menos de 50 caracteres"
 
 msgid "To {to}"
 msgstr "A {to}"
+
+msgid "To {toName}"
+msgstr "Para {toName}"
 
 msgid "To connect Google or Apple, choose an account with the same email address as your trizum account."
 msgstr "Para conectar Google o Apple, elige una cuenta con el mismo correo que tu cuenta de trizum."

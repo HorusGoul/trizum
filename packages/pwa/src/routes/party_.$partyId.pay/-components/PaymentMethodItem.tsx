@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ItemActions, ItemActionsSpace, type ItemAction } from "@trizum/ui/ItemActions";
+import { IconButton } from "@trizum/ui/IconButton";
+import { Icon } from "@trizum/ui/Icon";
 import { RowButton } from "@trizum/ui/RowButton";
 import { RowLink } from "@trizum/ui/RowLink";
 import { useId, type KeyboardEvent } from "react";
@@ -54,113 +55,85 @@ export function PaymentMethodItem({
 
   const content = (
     <>
-      <span className="mt-1 w-5 shrink-0 text-neutral-600 dark:text-neutral-400">
+      <span className="shrink-0 text-neutral-600 dark:text-neutral-400">
         <PaymentMethodIcon type={type} size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        {/* Only the name sits beside the actions button; the lines below use the full width. */}
-        <ItemActionsSpace as="span" className="block text-lg font-semibold">
-          {methodName}
-        </ItemActionsSpace>
+        <span className="block font-semibold">{methodName}</span>
         <span
           id={valueId}
-          className={`mt-1 block text-base text-neutral-950 dark:text-neutral-50 ${showInstructions ? "wrap-anywhere whitespace-pre-wrap select-text" : "truncate"}`}
+          className={`mt-0.5 block text-sm wrap-anywhere text-neutral-600 dark:text-neutral-400 ${showInstructions ? "whitespace-pre-wrap select-text" : ""}`}
         >
           {displayDetails}
         </span>
-        <span
-          id={descriptionId}
-          className="mt-1 block text-sm text-neutral-600 dark:text-neutral-400"
-        >
+        <span id={descriptionId} className="sr-only">
           {description}
         </span>
         <span id={keyboardHintId} className="sr-only">
           <Trans>On a keyboard, press Ctrl+C or Command+C to copy.</Trans>
         </span>
       </span>
+      {href && <Icon icon="lucide.arrow-up-right" width={18} height={18} />}
+      {type === "bizum" && <Icon icon="lucide.copy" width={20} height={20} />}
     </>
   );
 
   const rowClassName =
-    "flex min-w-0 touch-pan-y items-start gap-3 rounded-[inherit] px-4 py-3 select-none [-webkit-touch-callout:none]";
+    "flex min-w-0 flex-1 touch-pan-y items-center gap-3 rounded-[inherit] ps-4 pe-2 py-3 text-left select-none [-webkit-touch-callout:none]";
 
   const longPressDescription = t`Hold to copy payment details`;
-
-  // Holding copies on touch; these give mouse and keyboard users the same reach.
-  const actions: ItemAction[] = [
-    {
-      key: "copy",
-      icon: "lucide.copy",
-      label: t`Copy details`,
-      onAction: () => void copyDetails(),
-    },
-    ...(href
-      ? [
-          {
-            key: "open",
-            icon: "lucide.arrow-up-right" as const,
-            label: t({ message: `Open ${methodName}` }),
-            onAction: () => {
-              trackEvent("payment_link_requested");
-              window.open(href, "_blank", "noopener,noreferrer");
-            },
-          },
-        ]
-      : []),
-  ];
 
   return (
     <section
       aria-label={methodName}
-      // The row draws its own focus ring, and only for keyboard focus.
-      className="first:rounded-t-3xl last:rounded-b-3xl"
+      className="flex items-center pe-2 first:rounded-t-3xl last:rounded-b-3xl"
     >
-      <ItemActions
-        actions={actions}
-        label={t({ message: `${methodName} actions` })}
-        title={methodName}
-        longPressDescription={longPressDescription}
-        placement="row-start"
-        clearance="marked"
-      >
-        {href && isExternalHref(href) ? (
-          // Copying on release keeps clipboard access inside the gesture on touch browsers.
-          <RowLink
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            onPress={() => trackEvent("payment_link_requested")}
-            onLongPressRelease={() => void copyDetails()}
-            longPressDescription={longPressDescription}
-            onKeyDown={copyWithKeyboard}
-            aria-label={t({ message: `Open ${methodName}` })}
-            aria-describedby={describedBy}
-            className={rowClassName}
-          >
-            {content}
-          </RowLink>
-        ) : (
-          <RowButton
-            onPress={(event) => {
-              if (
-                type === "bizum" ||
-                event.pointerType === "keyboard" ||
-                event.pointerType === "virtual"
-              ) {
-                void copyDetails();
-              }
-            }}
-            onLongPressRelease={() => void copyDetails()}
-            longPressDescription={longPressDescription}
-            onKeyDown={copyWithKeyboard}
-            aria-label={t({ message: `Copy ${methodName} details` })}
-            aria-describedby={describedBy}
-            className={rowClassName}
-          >
-            {content}
-          </RowButton>
-        )}
-      </ItemActions>
+      {href && isExternalHref(href) ? (
+        // Copying on release keeps clipboard access inside the gesture on touch browsers.
+        <RowLink
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onPress={() => trackEvent("payment_link_requested")}
+          onLongPressRelease={() => void copyDetails()}
+          longPressDescription={longPressDescription}
+          onKeyDown={copyWithKeyboard}
+          aria-label={t({ message: `Open ${methodName}` })}
+          aria-describedby={describedBy}
+          className={rowClassName}
+        >
+          {content}
+        </RowLink>
+      ) : (
+        <RowButton
+          onPress={(event) => {
+            if (
+              type === "bizum" ||
+              event.pointerType === "keyboard" ||
+              event.pointerType === "virtual"
+            ) {
+              void copyDetails();
+            }
+          }}
+          onLongPressRelease={() => void copyDetails()}
+          longPressDescription={longPressDescription}
+          onKeyDown={copyWithKeyboard}
+          aria-label={type === "bizum" ? t`Copy ${methodName} details` : methodName}
+          aria-describedby={describedBy}
+          className={rowClassName}
+        >
+          {content}
+        </RowButton>
+      )}
+      {type !== "bizum" && (
+        <IconButton
+          className="size-11 shrink-0"
+          icon="lucide.copy"
+          iconClassName="size-5"
+          aria-label={t`Copy ${methodName} details`}
+          onPress={() => void copyDetails()}
+        />
+      )}
     </section>
   );
 }

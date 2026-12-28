@@ -318,6 +318,9 @@ msgstr "{price} is charged automatically until canceled."
 msgid "{pricePerMonth} per month"
 msgstr "{pricePerMonth} per month"
 
+msgid "{remaining} left of {maximum}"
+msgstr "{remaining} left of {maximum}"
+
 msgid "{remaining} remaining after this payment"
 msgstr "{remaining} remaining after this payment"
 
@@ -1160,6 +1163,9 @@ msgstr "Carried over"
 msgid "Carried over to another group"
 msgstr "Carried over to another group"
 
+msgid "Cash"
+msgstr "Cash"
+
 msgid "Cash App"
 msgstr "Cash App"
 
@@ -1934,6 +1940,9 @@ msgstr "Enjoy trizum ad-free"
 msgid "Enter a party link or code to join"
 msgstr "Enter a party link or code to join"
 
+msgid "Enter a smaller amount for a partial payment."
+msgstr "Enter a smaller amount for a partial payment."
+
 msgid "Enter a valid $Cashtag or Cash App profile link."
 msgstr "Enter a valid $Cashtag or Cash App profile link."
 
@@ -2209,6 +2218,12 @@ msgstr "Friend name"
 
 msgid "From {from}"
 msgstr "From {from}"
+
+msgid "From {fromName}"
+msgstr "From {fromName}"
+
+msgid "Full payment"
+msgstr "Full payment"
 
 msgid "Future changes to your payment details and avatar will sync to {name}."
 msgstr "Future changes to your payment details and avatar will sync to {name}."
@@ -3160,6 +3175,9 @@ msgstr "No matching events"
 msgid "No matching participants"
 msgstr "No matching participants"
 
+msgid "No money is sent."
+msgstr "No money is sent."
+
 msgid "No net changes"
 msgstr "No net changes"
 
@@ -3951,6 +3969,9 @@ msgstr "Receipt Attachments"
 msgid "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 msgstr "Receipt shows {evidence}. Party currency: {partyCurrency}. Change this expense only and review the exchange rate in the editor."
 
+msgid "Received"
+msgstr "Received"
+
 msgid "Received {value}?"
 msgstr "Received {value}?"
 
@@ -3963,8 +3984,14 @@ msgstr "Recent parties"
 msgid "Recommended match"
 msgstr "Recommended match"
 
+msgid "Record {paymentAmount}"
+msgstr "Record {paymentAmount}"
+
 msgid "Record partial payment"
 msgstr "Record partial payment"
+
+msgid "Record payment"
+msgstr "Record payment"
 
 msgid "Recording a payment doesn’t send money."
 msgstr "Recording a payment doesn’t send money."
@@ -4950,6 +4977,9 @@ msgstr "This party will disappear from your list. Your expenses and balance will
 msgid "This party will receive your Party Boost. You will not be able to move it again for seven days."
 msgstr "This party will receive your Party Boost. You will not be able to move it again for seven days."
 
+msgid "This payment has changed. Go back to Balances to see the latest suggestions."
+msgstr "This payment has changed. Go back to Balances to see the latest suggestions."
+
 msgid "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 msgstr "This permanently deletes your account, sign-in methods, and sync settings. Your local data on this device will remain. Deleting your account does not cancel a store subscription, and Premium purchases cannot be moved to a new trizum account. Manage any active subscription before continuing."
 
@@ -5007,6 +5037,9 @@ msgstr "Title must be less than 50 characters"
 
 msgid "To {to}"
 msgstr "To {to}"
+
+msgid "To {toName}"
+msgstr "To {toName}"
 
 msgid "To connect Google or Apple, choose an account with the same email address as your trizum account."
 msgstr "To connect Google or Apple, choose an account with the same email address as your trizum account."
