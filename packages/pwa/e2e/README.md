@@ -310,8 +310,14 @@ listens on loopback by default. Only set `REVIEW_HOST` to a trusted private
 interface on a trusted network, since the connection uses plain HTTP.
 Keep the same directory, host and port across restarts. Rerun the first
 command after replacing captures, then reload the tab. Browser storage
-keeps local drafts and position. Notes and review decisions sync automatically
-to `feedback.json`. **Send feedback** flushes pending edits immediately.
+keeps local drafts and position. Use **Send feedback** in the sidebar
+to submit all unsent decisions across themes and filters to `feedback.json`.
+Approval with a note requests minor changes. A note alone requests changes
+and counts as reviewed. Empty items without approval remain unreviewed.
 Follow `feedback.jsonl` with `tail -F` for the history by theme and screen.
 Review changed images again before marking them reviewed. Keep both files
 and `.review-key` outside version control.
+
+Run `node packages/pwa/e2e/review/verify.ts "$directory"` on a comparison
+that includes the dark Party and Home menus to check the review workflow.
+It starts a disposable loopback server and keeps test decisions separate.

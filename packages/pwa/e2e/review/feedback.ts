@@ -51,22 +51,22 @@ const update = z.strictObject({
   parent: z.string().max(80),
 });
 
-const record = update.extend({ savedAt: z.string() });
+const record = update.extend({ savedAt: z.string(), decision: z.string().optional() });
 
 const entries = z
   .array(record)
   .parse(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : []);
 
 const current = new Map(entries.map((entry) => [entry.id, entry]));
-const origin = "http://" + host + ":" + port;
+let origin = "";
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
 
-  if (req.headers.host !== host + ":" + port || !req.url?.startsWith(path)) {
+  if ("http://" + req.headers.host !== origin || !req.url?.startsWith(path)) {
     res.writeHead(404).end();
 
     return;
@@ -114,38 +114,71 @@ createServer(async (req, res) => {
     for await (const chunk of req) {
       body += chunk;
 
-      if (body.length > 80000) {
+      if (body.length > 16000000) {
         res.writeHead(413).end();
 
         return;
       }
     }
 
-    const entry = update.parse(JSON.parse(body));
-    const previous = current.get(entry.id);
+    const batch = z.array(update).min(1).max(ids.size).parse(JSON.parse(body));
 
-    if (previous?.version === entry.version) {
-      res.end(JSON.stringify(previous));
-
-      return;
-    }
-
-    if ((previous?.version ?? "") !== entry.parent) {
-      res.writeHead(409).end(JSON.stringify(previous));
+    if (new Set(batch.map((entry) => entry.id)).size !== batch.length) {
+      res.writeHead(400).end();
 
       return;
     }
 
-    const next = { ...entry, savedAt: new Date().toISOString() };
-    const snapshot = new Map(current).set(entry.id, next);
+    const snapshot = new Map(current);
+    const savedAt = new Date().toISOString();
+    const changes = [];
+
+    for (const entry of batch) {
+      const previous = current.get(entry.id);
+
+      if (previous?.version === entry.version) continue;
+
+      if ((previous?.version ?? "") !== entry.parent) {
+        res.writeHead(409).end(JSON.stringify(previous ?? { id: entry.id, version: "", text: "" }));
+
+        return;
+      }
+
+      const decision = entry.done
+        ? entry.text.trim()
+          ? "approved-minor-changes"
+          : "approved"
+        : entry.text.trim()
+          ? "needs-changes"
+          : "unreviewed";
+
+      const next = { ...entry, savedAt, decision };
+      snapshot.set(entry.id, next);
+      changes.push(next);
+    }
+
     writeFileSync(file + ".tmp", JSON.stringify([...snapshot.values()], null, 2) + "\n", {
       mode: 0o600,
     });
-    appendFileSync(join(directory, "feedback.jsonl"), JSON.stringify(next) + "\n", { mode: 0o600 });
+
+    if (changes.length)
+      appendFileSync(
+        join(directory, "feedback.jsonl"),
+        JSON.stringify({ savedAt, changes }) + "\n",
+        { mode: 0o600 },
+      );
     renameSync(file + ".tmp", file);
-    current.set(entry.id, next);
-    res.end(JSON.stringify(next));
+
+    for (const entry of changes) current.set(entry.id, entry);
+    res.end(JSON.stringify({ savedAt }));
   } catch {
     res.writeHead(400).end();
   }
-}).listen(port, host, () => process.stdout.write(origin + path + "\n"));
+});
+
+server.listen(port, host, () => {
+  const address = z.object({ port: z.number() }).parse(server.address());
+
+  origin = "http://" + host + ":" + address.port;
+  process.stdout.write(origin + path + "\n");
+});

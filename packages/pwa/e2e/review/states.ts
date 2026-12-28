@@ -143,7 +143,7 @@ function transfer(step: "participant" | "confirm" | "success" | "expired") {
 
     if (step === "expired") {
       await harness.goto(
-        `/party/${origin.partyId}/transfer-debt?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=2999`,
+        `/party/${origin.partyId}/transfer-debt?fromId=${defaultParticipants.blair.id}&toId=removed-participant&amount=2999`,
       );
       await expect(page.getByText("This debt is no longer available")).toBeVisible();
 

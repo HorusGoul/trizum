@@ -77,7 +77,7 @@ for (const node of document.querySelectorAll<HTMLElement>("[data-icon]"))
 const nav = element("nav"),
   stage = element("section"),
   note = element<HTMLTextAreaElement>("#note"),
-  done = element<HTMLInputElement>("#done"),
+  approve = element<HTMLButtonElement>("#approve"),
   save = element("#save");
 
 const search = element<HTMLInputElement>("#search"),
@@ -125,14 +125,42 @@ function store(key: string, value: Settings | Note) {
   }
 }
 
+function hasNote(item: Item) {
+  return Boolean(entries.get(item.id)?.text.trim());
+}
+
 function stale(item: Item) {
   const entry = entries.get(item.id);
 
-  return entry && (entry.image !== item.candidate || entry.reference !== item[entry.before]);
+  return (
+    entry &&
+    (entry.done || hasNote(item)) &&
+    (entry.image !== item.candidate || entry.reference !== item[entry.before])
+  );
+}
+
+function approved(item: Item) {
+  return Boolean(entries.get(item.id)?.done && !stale(item));
 }
 
 function reviewed(item: Item) {
-  return entries.get(item.id)?.done && !stale(item);
+  return approved(item) || (hasNote(item) && !stale(item));
+}
+
+function decision(item: Item) {
+  if (stale(item)) return "Re-review";
+
+  if (approved(item)) return hasNote(item) ? "Approved · minor changes" : "Approved";
+
+  return hasNote(item) ? "Needs changes" : "Unreviewed";
+}
+
+function showDecision(item?: Item) {
+  const active = Boolean(item && approved(item));
+  approve.setAttribute("aria-pressed", String(active));
+  approve.title = active ? "Undo approval" : "Approve this item";
+  element("#approval").textContent = active ? "Approved" : "Approve";
+  element("#decision").textContent = item ? decision(item) : "";
 }
 
 function differs(item: Item) {
@@ -158,6 +186,12 @@ function matches(item: Item) {
       return !reviewed(item);
     case "done":
       return reviewed(item);
+    case "approved":
+      return approved(item);
+    case "minor":
+      return approved(item) && hasNote(item);
+    case "changes":
+      return reviewed(item) && !approved(item);
     case "notes":
       return Boolean(entries.get(item.id)?.text.trim());
     case "again":
@@ -192,9 +226,9 @@ function list() {
     const status = document.createElement("span");
 
     if (stale(item)) status.append(icon("refresh-cw"));
-    else if (reviewed(item)) status.append(icon("circle-check"));
+    else if (approved(item)) status.append(icon("circle-check"));
 
-    if (entries.get(item.id)?.text) status.append(icon("message-square"));
+    if (hasNote(item)) status.append(icon("message-square"));
 
     if (gap(item)) status.append(icon("circle-dashed"));
     else if (differs(item)) {
@@ -206,7 +240,7 @@ function list() {
     status.setAttribute(
       "aria-label",
       [
-        stale(item) ? "Re-review" : reviewed(item) ? "Reviewed" : "",
+        decision(item),
         entries.get(item.id)?.text ? "Feedback" : "",
         gap(item) ? "Unpaired" : differs(item) ? "Changed" : "",
       ]
@@ -239,9 +273,16 @@ function list() {
     " to re-review · " +
     items.filter((item) => item.candidate).length +
     " candidate images";
-  const index = visible.findIndex((item) => item.id === state.id);
-  element<HTMLButtonElement>("#prev").disabled = index <= 0;
-  element<HTMLButtonElement>("#next").disabled = index >= visible.length - 1;
+  // Editing can remove the active item from a filter while the note still has focus.
+  const index = items.findIndex((item) => item.id === state.id);
+  const previousItem = items.slice(0, index).reverse().find(matches);
+  const nextItem = items.slice(index + 1).find(matches);
+  const prev = element<HTMLButtonElement>("#prev");
+  const next = element<HTMLButtonElement>("#next");
+  prev.disabled = !previousItem;
+  next.disabled = !nextItem;
+  prev.onclick = () => previousItem && select(previousItem.id);
+  next.onclick = () => nextItem && select(nextItem.id);
 }
 
 function draw(item: Item, source: Source | "candidate") {
@@ -279,9 +320,9 @@ function render() {
   list();
   const item = items.find((row) => row.id === state.id);
   stage.replaceChildren();
-  note.disabled = done.disabled = !item;
+  note.disabled = approve.disabled = !item;
   note.value = item ? (entries.get(item.id)?.text ?? "") : "";
-  done.checked = Boolean(item && reviewed(item));
+  showDecision(item);
   element("#title").textContent = item?.title ?? "No matching states";
   element("#key").textContent = item
     ? item.id +
@@ -324,7 +365,7 @@ function apply() {
   else render();
 }
 
-function edit() {
+function edit(toggle = false) {
   const item = items.find((row) => row.id === state.id);
 
   if (!item) return;
@@ -335,7 +376,7 @@ function edit() {
     parent: old?.pending ? old.parent : (old?.version ?? ""),
     pending: true,
     text: note.value,
-    done: done.checked,
+    done: toggle ? !approved(item) : approved(item),
     before: state.before,
     original: revisions[state.before],
     candidate: revisions.candidate,
@@ -343,20 +384,23 @@ function edit() {
     reference: item[state.before],
   };
 
-  if (old && stale(item) && !done.checked)
-    Object.assign(entry, {
-      image: old.image,
-      reference: old.reference,
-      original: old.original,
-      candidate: old.candidate,
-      before: old.before,
-    });
-  entries.set(item.id, entry);
-  store("note/" + item.id, entry);
-  queue();
-  list();
+  if (!entry.parent && !entry.done && !entry.text.trim() && !sending) {
+    entries.delete(item.id);
 
-  if (done.checked) element("#key").textContent = item.id + " · Reviewed";
+    try {
+      localStorage.removeItem(prefix + "note/" + item.id);
+    } catch {
+      persistent = false;
+    }
+  } else {
+    entries.set(item.id, entry);
+    store("note/" + item.id, entry);
+  }
+
+  updateDrafts();
+  list();
+  showDecision(item);
+  element("#key").textContent = item.id + " · " + decision(item);
 }
 
 function zoom() {
@@ -409,17 +453,11 @@ changed.onchange = () => {
   apply();
 };
 
-note.oninput = edit;
+note.oninput = () => edit();
 
-done.onchange = edit;
+approve.onclick = () => edit(true);
 
 element("#zoom").onclick = zoom;
-
-element("#prev").onclick = () =>
-  select(visible[visible.findIndex((i) => i.id === state.id) - 1].id);
-
-element("#next").onclick = () =>
-  select(visible[visible.findIndex((i) => i.id === state.id) + 1].id);
 
 stage.onscroll = () => {
   state.top = stage.scrollTop;
@@ -437,7 +475,6 @@ function newVersion() {
 }
 
 const send = element<HTMLButtonElement>("#send");
-let timer = 0;
 let sending = false;
 
 function syncStatus(name: string, message: string) {
@@ -445,82 +482,82 @@ function syncStatus(name: string, message: string) {
   save.textContent = message;
 }
 
-function queue() {
-  syncStatus("cloud-upload", persistent ? "Draft saved · syncing…" : "Saving…");
-  clearTimeout(timer);
-  timer = window.setTimeout(sync, 750);
+function drafts() {
+  return [...entries].filter(([, entry]) => entry.pending);
 }
 
-async function sync() {
-  if (location.protocol === "file:") {
-    syncStatus("cloud-off", "Draft saved · open the review server to send");
+function updateDrafts() {
+  const count = drafts().length;
+  send.disabled = sending || !count;
+  element("#unsent").textContent = count ? "(" + count + ")" : "";
 
-    return;
-  }
+  if (!count && !sending) syncStatus("cloud-check", "No unsent feedback");
 
-  if (sending) return;
+  if (count)
+    syncStatus(
+      "cloud-upload",
+      persistent ? "Drafts saved in this browser" : "Keep this tab open to send",
+    );
+}
+
+async function submit() {
+  const batch = drafts();
+
+  if (sending || !batch.length) return;
   sending = true;
   send.disabled = true;
-  clearTimeout(timer);
 
   try {
-    if (!Array.from(entries.values()).some((entry) => entry.pending)) {
-      const response = await fetch("feedback", { signal: AbortSignal.timeout(6000) });
+    const response = await fetch("feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(batch.map(([id, { pending, ...entry }]) => ({ id, ...entry }))),
+      signal: AbortSignal.timeout(10000),
+    });
 
-      if (!response.ok) throw new Error("Unavailable");
-    }
+    if (response.status === 409) {
+      const remote = await response.json();
+      const local = entries.get(remote.id);
 
-    for (const [id, entry] of entries) {
-      if (!entry.pending) continue;
-      const { pending, ...payload } = entry;
-
-      const response = await fetch("feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, ...payload }),
-        signal: AbortSignal.timeout(8000),
-      });
-
-      if (response.status === 409) {
-        const remote = await response.json();
-
-        if (
-          !confirm(
-            "This screen has newer feedback in the review file. Replace it with this draft? The earlier note stays in the file history.\n\n" +
-              remote.text,
-          )
-        ) {
-          syncStatus("cloud-off", "Conflict · draft kept locally");
-
-          return;
-        }
-
-        entry.parent = remote.version;
-        store("note/" + id, entry);
-        queue();
-
-        return;
+      if (
+        local &&
+        confirm(
+          "Newer feedback for " +
+            remote.id +
+            " was sent from another tab. Keep your draft in its place? The previous version stays in the history.\n\n" +
+            remote.text,
+        )
+      ) {
+        local.parent = remote.version;
+        store("note/" + remote.id, local);
       }
 
-      if (!response.ok) throw new Error("Save failed");
-      const latest = entries.get(id)!;
+      syncStatus("cloud-off", "Review conflict · nothing sent");
 
-      if (latest.version === entry.version) latest.pending = false;
-      else latest.parent = entry.version;
-      store("note/" + id, latest);
+      return;
     }
 
-    if (Array.from(entries.values()).some((entry) => entry.pending)) queue();
-    else syncStatus("cloud-check", "Synced to feedback file");
+    if (!response.ok) throw new Error("Send failed");
+
+    for (const [id, entry] of batch) {
+      const current = entries.get(id)!;
+
+      if (current.version === entry.version) current.pending = false;
+      else current.parent = entry.version;
+      store("note/" + id, current);
+    }
+
+    syncStatus("cloud-check", "Feedback sent · " + batch.length + " saved");
   } catch {
     syncStatus(
       "cloud-off",
-      persistent ? "Offline · drafts saved here" : "Offline · keep this tab open",
+      persistent ? "Not sent · drafts saved, retry" : "Not sent · keep this tab open",
     );
-    timer = window.setTimeout(sync, 5000);
   } finally {
     sending = false;
-    send.disabled = false;
+    send.disabled = !drafts().length;
+
+    if (send.disabled) element("#unsent").textContent = "";
   }
 }
 
@@ -529,29 +566,27 @@ async function start() {
     const response = await fetch("feedback", { signal: AbortSignal.timeout(6000) });
 
     if (!response.ok) throw new Error("Unavailable");
-    const saved: Array<Note & { id: string; savedAt: string }> = await response.json();
+    const saved: Array<Note & { id: string }> = await response.json();
 
     for (const entry of saved) {
       if (entries.get(entry.id)?.pending) continue;
-      const { id, savedAt, ...fields } = entry;
-      const local = { ...fields, pending: false };
+      const local = { ...entry, pending: false };
       entries.set(entry.id, local);
       store("note/" + entry.id, local);
     }
 
-    syncStatus("cloud-check", "Synced to feedback file");
+    syncStatus("cloud-check", "All feedback up to date");
   } catch {
     syncStatus("cloud-off", "Offline · using local drafts");
   }
 
   deepLink();
 
-  if (Array.from(entries.values()).some((entry) => entry.pending)) void sync();
+  if (drafts().length) updateDrafts();
+  else send.disabled = true;
 }
 
-send.onclick = () => void sync();
-
-window.ononline = () => void sync();
+send.onclick = () => void submit();
 
 window.onhashchange = deepLink;
 

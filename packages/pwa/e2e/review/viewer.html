@@ -449,6 +449,45 @@
         padding-inline: 10px;
       }
     }
+    #approve {
+      font-weight: 600;
+      color: #097157;
+      background: #ebfaf4;
+      border-color: #94d8bf;
+    }
+    #approve:hover {
+      background: #d4f7e9;
+    }
+    #approve[aria-pressed="true"] {
+      background: #08775d;
+      color: white;
+      border-color: #08775d;
+    }
+    #send {
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #decision {
+      margin-left: auto;
+      font-size: 12px;
+      color: #66708c;
+      font-weight: 500;
+    }
+    .composer label {
+      width: 100%;
+    }
+    nav svg:first-child.lucide-circle-check {
+      color: #08775d;
+    }
+    @media (max-width: 700px) {
+      aside {
+        max-height: none;
+      }
+      nav {
+        height: 110px;
+        flex: none;
+      }
+    }
   </style>
   <aside>
     <h1><span class="brand" data-icon="layers"></span> trizum <span class="sub">Review</span></h1>
@@ -474,6 +513,9 @@
         <option value="all">All states</option>
         <option value="open">Unreviewed</option>
         <option value="done">Reviewed</option>
+        <option value="approved">Approved</option>
+        <option value="minor">Minor changes</option>
+        <option value="changes">Needs changes</option>
         <option value="notes">With feedback</option>
         <option value="again">Re-review</option>
         <option value="gap">Gaps</option>
@@ -490,10 +532,15 @@
       </p>
       <p>
         Gaps include native permission and store UI, live accounts, paid receipt analysis, device
-        keyboards and additional story branches. Missing images stay blank. Notes sync to the
-        private review file. Offline edits stay in this browser until they sync.
+        keyboards, the delayed party retry prompt and additional story branches. Missing images stay
+        blank. Drafts save in this browser. Send feedback submits all pending decisions across
+        filters and themes. Approve with feedback for minor changes, or leave feedback alone to
+        request changes.
       </p>
     </details>
+    <button class="primary" id="send">
+      <span data-icon="send"></span>Send feedback <span id="unsent"></span>
+    </button>
     <div class="sync">
       <span id="sync-icon" data-icon="cloud-upload"></span
       ><span id="save" role="status">Connecting…</span>
@@ -521,7 +568,8 @@
     <section aria-label="Screenshots"></section>
     <footer>
       <div class="composer">
-        <label for="note"><span data-icon="message-square"></span> Feedback</label
+        <label for="note"
+          ><span data-icon="message-square"></span> Feedback <span id="decision"></span></label
         ><textarea
           maxlength="12000"
           rows="2"
@@ -530,10 +578,9 @@
           placeholder="Feedback for this screen and theme…"
         ></textarea>
       </div>
-      <button class="primary" id="send"><span data-icon="send"></span>Send feedback</button>
-      <div>
-        <label><input id="done" type="checkbox" /> Reviewed</label>
-      </div>
+      <button id="approve" aria-pressed="false">
+        <span data-icon="circle-check"></span><span id="approval">Approve</span>
+      </button>
       <button id="prev" aria-label="Previous" data-icon="chevron-left"></button
       ><button id="next" aria-label="Next" data-icon="chevron-right"></button>
     </footer>
