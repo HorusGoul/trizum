@@ -7,21 +7,14 @@ authenticated uploads, submissions, or publishing were performed during this wor
 
 ## Approved header and next-release behavior
 
-The reviewed, dark-only animation lives in
-[`creative_assets`](../ios/App/fastlane/creative_assets/README.txt). Its
-[`manifest.json`](../ios/App/fastlane/creative_assets/manifest.json) pins the exact
-English and Spanish MP4s by SHA-256. Both are 3840 × 1646, 20 seconds, 60 fps,
-silent H.264. The video poster timecode is `00:00:10:48` (10.8 seconds at 60 fps),
-showing the combined trip total before the repayments.
+The [manifest](../ios/App/fastlane/creative_assets/manifest.json) pins the same
+text-free ski gondola header and search artwork for English and Spanish by
+SHA-256. The silent H.264 header is 3840 × 1646 at 60 fps for 20 seconds.
+At `00:00:10:48` the poster shows the four friends riding the gondola.
+The search image is a 1920 × 1280 RGB PNG.
 
-Editable animation, preview, and original search concept source now lives in
-[`packages/screenshots/src/creative-assets`](../../screenshots/src/creative-assets/).
-The [generation guide](../../screenshots/docs/creative-assets.md) covers local
-previews, exports, validation, and explicit selection. Generation writes ignored
-drafts. Only `creative:prepare` copies reviewed files into this selected manifest.
-The manifest selects the approved header videos and concept A (Shared adventures)
-search images in English and Spanish. The header and search images follow the
-app's monochrome design language; the search images are 1920 × 1280 RGB PNGs. Other search concepts remain drafts.
+The [creative asset guide](../../screenshots/docs/creative-assets.md) covers
+drafts, validation and explicit selection with `creative:prepare`.
 
 `deploy_appstore_full` first calls `stage_creative_assets`, which uploads any
 selected file missing from the asset library and returns without waiting. Apple

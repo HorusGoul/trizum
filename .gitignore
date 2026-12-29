@@ -141,6 +141,7 @@ dist
 **/fastlane/report.xml
 **/fastlane/Preview.html
 **/fastlane/screenshots
+!packages/mobile/ios/App/fastlane/screenshots/
 **/fastlane/test_output
 **/fastlane/README.md
 

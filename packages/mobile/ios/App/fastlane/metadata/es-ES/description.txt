@@ -1,37 +1,18 @@
-trizum hace que compartir gastos sea fácil, ya sea un viaje con amigos, una casa compartida o los gastos del día a día en pareja. Añade gastos con tu gente, mira quién debe qué y salda cuentas sin hacer números a mano.
+Reparte los gastos del viaje y descubre quién debe a quién. Crea un grupo gratis y comparte el enlace o el código QR. Tus amigos pueden entrar y apuntar gastos sin registrarse.
 
-MEJOR EN GRUPO
+Cuatro amigos en la nieve
+Pagaste 80 € por la cabaña, Lucía puso 40 € para los forfaits y Pablo pagó 40 € por la comida. En total, 160 €. Salís a 40 € por persona. Adelantaste 40 € de más. Cuando Marta te los devuelva, estaréis en paz.
 
-• Crea un Grupo en segundos e invita a tus amigos con un enlace o un código QR. No necesitas una cuenta para empezar.
+Elige quién participa
+¿Alguien se saltó la comida? Déjalo fuera de ese gasto. Podéis dividir a partes iguales, asignar varias partes a una persona o indicar cuánto le toca a cada uno. Guarda una plantilla para gastos habituales como el alquiler.
 
-• Elige quién eres y verás los avatares de tus amigos que estén editando el mismo gasto.
+Apunta gastos sin cobertura
+Los cambios se sincronizan cuando recuperas la conexión. Adjunta una foto del ticket o suma la propina con la calculadora. Aunque paguéis en distintas monedas, veréis los saldos en la moneda del grupo.
 
-• El modo personal te muestra solo los gastos en los que participas.
+Comprueba las cuentas
+En Balance, toca «¿Por qué este importe?» para ver de dónde sale tu saldo. Paga fuera de trizum y registra el pago total o parcial.
 
-HERRAMIENTAS PARA VIAJES, GRUPOS Y PAREJAS
+Inicia sesión para sincronizar los grupos entre dispositivos. Con Premium puedes impulsar un grupo para que quienes hayan iniciado sesión reciban sugerencias de título, importe y moneda a partir de la foto de un ticket.
 
-• Calculadora integrada: suma la cena y la propina mientras añades un gasto.
-
-• Divide a partes iguales, por partes ponderadas o por importes exactos, y corrige cualquier reparto en segundos.
-
-• ¿Pagas en el extranjero? Añade gastos en distintas monedas con tipos de cambio automáticos o personalizados, y el balance se mantiene en la moneda del Grupo.
-
-• Guarda plantillas de gastos con emoji, pagador por defecto, moneda y reparto para los gastos que se repiten.
-
-• Cualquiera puede adjuntar una foto del recibo. Un miembro Premium puede impulsar un Grupo para que quienes hayan iniciado sesión reciban sugerencias de título, total y moneda a partir de sus recibos.
-
-• Sigue funcionando cuando no hay señal, para que apuntes ese café en lo alto de la montaña al momento.
-
-SALDA CUENTAS SIN DRAMAS
-
-• Mira quién debe pagar a quién y marca cada deuda como pagada.
-
-• Añade tus datos de pago para que tus amigos abran PayPal, Revolut, Venmo o Cash App y te paguen, o copien tu número de Bizum o tus datos bancarios. Los enlaces compatibles rellenan el importe por ti.
-
-• Pasa una deuda tuya a otro Grupo que use la misma moneda.
-
-• ¿Vienes de Tricount? Importa tus Grupos.
-
-trizum es gratis. Crea y comparte un Grupo sin cuenta. Inicia sesión solo cuando quieras tener tus Grupos en varios dispositivos, Premium o Party Boost.
-
-Condiciones de uso (EULA estándar de Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Términos de uso (Apple)
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

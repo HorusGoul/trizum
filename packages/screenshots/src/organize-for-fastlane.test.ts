@@ -60,12 +60,50 @@ describe("organizeScreenshots", { timeout: 30_000 }, () => {
     const outputFilenames = await readdir(path.join(outputDirectory, "en-US"));
 
     expect(outputFilenames.sort()).toEqual([
-      'iPhone 6.9" Display-1_expense-log.png',
-      'iPhone 6.9" Display-2_balances.png',
-      'iPhone 6.9" Display-3_expense-editor.png',
-      'iPhone 6.9" Display-4_expense-details.png',
-      'iPhone 6.9" Display-5_stats.png',
-      'iPhone 6.9" Display-6_group-members.png',
+      "iPhone-1_expense-log.png",
+      "iPhone-2_balances.png",
+      "iPhone-3_expense-editor.png",
+      "iPhone-4_expense-details.png",
+      "iPhone-5_stats.png",
+      "iPhone-6_group-members.png",
+    ]);
+  });
+
+  test("numbers each campaign image once across both stores", async () => {
+    const root = await createTemporaryDirectory();
+    const screenshotsDirectory = path.join(root, "input");
+    const featureGraphicsDirectory = path.join(root, "graphics");
+    const output = path.join(root, "output");
+
+    await mkdir(path.join(featureGraphicsDirectory, "en"), { recursive: true });
+    await writeFile(path.join(featureGraphicsDirectory, "en", "featureGraphic.png"), "graphic");
+
+    for (const device of ["iphone-6.9", "android"]) {
+      const dir = path.join(screenshotsDirectory, "en", device);
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "02-balances.png"), "balances");
+      await writeFile(path.join(dir, "01-expenses.png"), "expenses");
+    }
+
+    for (const platform of ["ios", "android"] as const) {
+      await organizeScreenshots({
+        platform,
+        clean: true,
+        output,
+        screenshotsDirectory,
+        featureGraphicsDirectory,
+      });
+    }
+
+    const locale = path.join(output, "en-US");
+    expect((await readdir(locale)).sort()).toEqual([
+      "iPhone-1_expenses.png",
+      "iPhone-2_balances.png",
+      "images",
+    ]);
+    expect((await readdir(path.join(locale, "images/phoneScreenshots"))).sort()).toEqual([
+      "1_expenses.png",
+      "2_balances.png",
     ]);
   });
 

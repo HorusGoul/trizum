@@ -2,7 +2,7 @@
  * Organizes screenshots from the screenshots package into fastlane's expected format.
  *
  * Input structure (from screenshots package):
- *   screenshots/{locale}/{device}/{name}.{suffix}.png
+ *   screenshots/{locale}/{device}/{NN}-{name}.png or {name}.{suffix}.png
  *
  * Output structure for iOS (for fastlane deliver):
  *   {output_dir}/{app_store_locale}/{device_frame}-{index}_{name}.png
@@ -11,8 +11,8 @@
  *   {output_dir}/{play_store_locale}/images/phoneScreenshots/{index}_{name}.png
  *
  * Usage:
- *   npx tsx scripts/organize-for-fastlane.ts --platform ios --output ../mobile/ios/App/fastlane/screenshots
- *   npx tsx scripts/organize-for-fastlane.ts --platform android --output ../mobile/android/fastlane/metadata/android
+ *   vp run organize:fastlane --platform ios --output ../mobile/ios/App/fastlane/screenshots
+ *   vp run organize:fastlane --platform android --output ../mobile/android/fastlane/metadata/android
  */
 
 import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
@@ -48,10 +48,10 @@ const ANDROID_LOCALE_MAPPING = {
 // Based on: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
 // Fastlane uses human-readable names in screenshot filenames
 const IOS_DEVICE_FRAME_MAPPING = {
-  // iPhone 6.9" Display (1320×2868)
-  "iphone-6.9": 'iPhone 6.9" Display',
-  // iPad 13" Display (2064×2752) - Required if app runs on iPad
-  "ipad-13": 'iPad 13" Display',
+  // iPhone (1320×2868)
+  "iphone-6.9": "iPhone",
+  // iPad (2064×2752) - Required if app runs on iPad
+  "ipad-13": "iPad",
   // Skip android and desktop for iOS fastlane
   android: null,
   "android-tablet": null,
@@ -135,7 +135,16 @@ async function getScreenshotFiles(
   }
 }
 
+function screenshotName(filename: string): string {
+  // Fastlane assigns its own index to both numbered releases and unnumbered drafts.
+  return filename.split(".")[0].replace(/^\d+-/, "");
+}
+
 function getScreenshotIndex(filename: string): number {
+  const prefix = /^(\d+)-/.exec(filename);
+
+  if (prefix) return Number(prefix[1]) - 1;
+
   // Extract the name from filename (e.g., "expense-log.portrait.png" -> "expense-log")
   const name = filename.split(".")[0];
   const index = STORE_SCREENSHOT_ORDER.findIndex((entry) => entry === name);
@@ -206,10 +215,10 @@ async function organizeForIOS(
 
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
-          const name = file.split(".")[0]; // "expense-log.portrait.png" -> "expense-log"
+          const name = screenshotName(file);
           const index = i + 1; // 1-based index
 
-          // Format: "iPhone 6.9" Display-1_expense-log.png"
+          // Format: "iPhone-1_expense-log.png"
           const outputFilename = `${deviceFrame}-${index}_${name}.png`;
           const inputPath = path.join(screenshotsDirectory, locale, device, file);
           const outputPath = path.join(localeOutputDir, outputFilename);
@@ -304,7 +313,7 @@ async function organizeForAndroid(
 
           for (let i = 0; i < files.length; i++) {
             const file = files[i];
-            const name = file.split(".")[0]; // "expense-log.portrait.png" -> "expense-log"
+            const name = screenshotName(file);
             const index = i + 1; // 1-based index
 
             // Android format: "1_expense-log.png" (simple numbering)

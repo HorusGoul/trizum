@@ -1,2 +1,1 @@
-• Bug fixes and performance improvements
-
+See each group’s balance on Home. Tap “Why this amount?” in Balances to check the math. Choose Light, Dark or Automatic in Profile.

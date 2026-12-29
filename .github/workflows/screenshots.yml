@@ -1,14 +1,7 @@
-name: Make app screenshots
+name: Preview store artwork
 
 on:
   workflow_dispatch:
-    inputs:
-      artifact_name:
-        description: "Name for the screenshots artifact"
-        required: false
-        default: "screenshots"
-        type: string
-  workflow_call:
     inputs:
       artifact_name:
         description: "Name for the screenshots artifact"
@@ -37,9 +30,9 @@ jobs:
         run: vp run setup
         working-directory: packages/screenshots
 
-      - name: Take screenshots
+      - name: Capture the winter trip and render store artwork
         timeout-minutes: 8
-        run: vp run start
+        run: vp run winter
         working-directory: packages/screenshots
 
       - name: Make store-order previews
