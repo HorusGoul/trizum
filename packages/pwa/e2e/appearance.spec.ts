@@ -2,6 +2,10 @@ import type { Page } from "@playwright/test";
 import { activeDialog, activeScreen } from "./harness/activeScreen";
 import { expect, test } from "./harness/trizum.fixture";
 
+// Keep reloads on the preview origin regardless of which spec imports the
+// shared fixture first. The offline PWA journey exercises the real worker.
+test.use({ serviceWorkers: "block" });
+
 function appearance(page: Page) {
   return activeScreen(page).getByRole("button", { name: /Appearance/ });
 }
