@@ -71,7 +71,7 @@
 
   /* Fill of fields and field-like controls. The `surface` utility overrides it for everything nested inside. */
   --field-fill: var(--color-white);
-  --navigation-canvas: var(--color-neutral-100);
+  --canvas-fill: var(--color-neutral-50);
   --surface-fill: var(--color-white);
   --surface-overlay-fill: var(--color-white);
 
@@ -85,7 +85,7 @@
    * shade alone. Floating layers keep a deep shadow and a faint top highlight
    * so they separate from the surfaces they overlap.
    */
-  --navigation-canvas: var(--color-black);
+  --canvas-fill: var(--color-black);
   --surface-fill: var(--color-neutral-900);
   --surface-overlay-fill: var(--color-neutral-800);
   --elevation-raised: inset 0 0.5px 0 rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5);
@@ -156,7 +156,8 @@ body {
   margin: 0;
   padding: 0;
 
-  @apply bg-neutral-100 font-sans text-neutral-950 dark:bg-black dark:text-neutral-50;
+  background-color: var(--canvas-fill);
+  @apply font-sans text-neutral-950 dark:text-neutral-50;
 }
 
 html {
@@ -269,7 +270,7 @@ a {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: var(--navigation-canvas);
+    background: var(--canvas-fill);
     mask-image: linear-gradient(
       var(--navigation-direction, to bottom),
       black calc(100% - 1.75rem),
@@ -277,13 +278,13 @@ a {
     );
 
     @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-      background: color-mix(in srgb, var(--navigation-canvas) 88%, transparent);
+      background: color-mix(in srgb, var(--canvas-fill) 88%, transparent);
       -webkit-backdrop-filter: blur(6px);
       backdrop-filter: blur(6px);
     }
 
     @media (prefers-reduced-transparency: reduce) {
-      background: var(--navigation-canvas);
+      background: var(--canvas-fill);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       mask-image: none;

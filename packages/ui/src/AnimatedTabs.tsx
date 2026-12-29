@@ -292,7 +292,7 @@ export function AnimatedTabs({
               className={cn(
                 "pointer-events-none absolute left-0 rounded-full",
                 floating
-                  ? "inset-y-1 -z-10 bg-neutral-950/10 dark:bg-white/15"
+                  ? "inset-y-1 -z-10 bg-neutral-950/5 dark:bg-white/15"
                   : "-bottom-2 z-10 h-0.5 bg-accent-500 dark:bg-accent-400",
                 isSelectionPending && "animate-pulse",
               )}
