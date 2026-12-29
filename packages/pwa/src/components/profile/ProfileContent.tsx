@@ -22,7 +22,7 @@ import { ProfileSheet, type Editor } from "./ProfileSheet.tsx";
 export function ProfileContent() {
   const { t } = useLingui();
   const { partyList, savePreference } = usePartyList();
-  const [editor, setEditor] = useState<Editor | null>(null);
+  const [editor, setEditor] = useState<{ type: Editor; key: number } | null>(null);
   const name = partyList.username?.trim();
   const languageNames = { system: t`System`, en: t`English`, es: t`Español` };
 
@@ -35,7 +35,8 @@ export function ProfileContent() {
 
   function openEditor(next: Editor) {
     dismissSettingsFeedback();
-    setEditor(next);
+    // The row can be tapped again before the previous sheet finishes closing.
+    setEditor((previous) => ({ type: next, key: (previous?.key ?? 0) + 1 }));
   }
 
   const initials = name ? (
@@ -145,9 +146,9 @@ export function ProfileContent() {
       </ProfileGroup>
       {editor && (
         <ProfileSheet
-          key={`${partyList.id}-${editor}`}
-          editor={editor}
-          onDismiss={() => setEditor(null)}
+          key={`${partyList.id}-${editor.key}`}
+          editor={editor.type}
+          onDismiss={() => setEditor((current) => (current === editor ? null : current))}
         />
       )}
     </>

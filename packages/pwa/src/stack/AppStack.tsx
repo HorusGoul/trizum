@@ -37,7 +37,7 @@ interface AppStackProps<Router extends AnyRouter> {
   renderScreen: (entry: StackEntry<Router>) => ReactNode;
 }
 
-const backgroundClassName = "bg-neutral-100 dark:bg-black";
+const backgroundClassName = "bg-(--canvas-fill)";
 
 /**
  * The app's stack of screens. With `motion`, the motion package animates it and one back

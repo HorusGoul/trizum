@@ -22,14 +22,15 @@ export function ProfileScreen({
   useScrollRestoration({ cacheKey: `profile-screen-${entry}`, scrollElementRef: panel });
 
   return (
-    <div className="flex h-full flex-col">
-      <FloatingHeader title={title} leading={<BackButton />}>
+    <div
+      ref={panel}
+      className="no-scrollbar flex h-full scroll-pt-[calc(var(--safe-area-inset-top)+5rem)] flex-col overflow-y-auto"
+    >
+      <FloatingHeader title={title} leading={<BackButton />} className="dark:bg-black">
         {action}
       </FloatingHeader>
-      <div ref={panel} className="no-scrollbar flex-1 overflow-y-auto">
-        <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
-          {children}
-        </div>
+      <div className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col gap-5 pt-1">
+        {children}
       </div>
     </div>
   );

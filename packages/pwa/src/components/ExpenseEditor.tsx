@@ -1,3 +1,4 @@
+import { PayerLabel } from "#src/components/PayerLabel.tsx";
 import { useSubmitAfterCalculator } from "./useSubmitAfterCalculator.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
@@ -475,6 +476,7 @@ function ExpenseDetailsFields({
         {(field) => (
           <AppSelect<PartyParticipant>
             label={t`Paid by`}
+            mobilePresentation="sheet"
             items={participants}
             onSelectionChange={(value) => {
               if (value) {
@@ -489,7 +491,7 @@ function ExpenseDetailsFields({
           >
             {(participant) => (
               <SelectItem key={participant.id} value={participant} textValue={participant.name}>
-                {participant.name}
+                <PayerLabel participant={participant} label={participant.name} />
               </SelectItem>
             )}
           </AppSelect>

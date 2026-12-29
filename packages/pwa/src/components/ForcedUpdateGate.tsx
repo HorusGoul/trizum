@@ -77,7 +77,7 @@ function ForcedUpdateScreen({ onUpdateRequested }: { onUpdateRequested: () => vo
   return (
     <main
       aria-labelledby="forced-update-title"
-      className="fixed inset-0 flex flex-col overflow-y-auto bg-neutral-100 dark:bg-black"
+      className="fixed inset-0 flex flex-col overflow-y-auto bg-(--canvas-fill)"
     >
       <div className="pt-safe-offset-8 pb-safe-offset-8 container flex flex-1 flex-col items-center justify-center gap-8 px-6">
         <div className="flex max-w-sm flex-col items-center gap-4 text-center">

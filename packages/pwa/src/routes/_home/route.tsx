@@ -189,7 +189,7 @@ function Parties() {
 
   return (
     <>
-      <PartiesHeader showAdd={showPartyHub} centered={activeCount > 0} />
+      <PartiesHeader showAdd={showPartyHub} hasActiveParties={activeCount > 0} />
       <HomeBanner isVisible={showPartyHub} />
       {!showPartyHub ? (
         <EmptyState />
@@ -244,15 +244,23 @@ function Parties() {
   );
 }
 
-function PartiesHeader({ showAdd, centered }: { showAdd: boolean; centered: boolean }) {
+function PartiesHeader({
+  showAdd,
+  hasActiveParties,
+}: {
+  showAdd: boolean;
+  hasActiveParties: boolean;
+}) {
   const { t } = useLingui();
   const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
 
   return (
     <header className="pt-safe navigation-edge sticky top-0 z-10 mb-4 shrink-0">
       <div className="px-safe-or-3.5 container flex h-16 items-center">
-        {centered && <div className="flex-1" />}
-        <h1 className={cn("text-2xl font-bold tracking-tight", !centered && "pl-1")}>trizum</h1>
+        <div className={cn("flex-1", !hasActiveParties && "dark:hidden")} />
+        <h1 className={cn("text-2xl font-bold tracking-tight", !hasActiveParties && "dark:pl-1")}>
+          trizum
+        </h1>
 
         <span
           aria-label="Beta"

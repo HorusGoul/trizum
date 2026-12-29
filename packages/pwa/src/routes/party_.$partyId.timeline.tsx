@@ -122,7 +122,7 @@ function PartyTimeline() {
   return (
     <div
       ref={scroller}
-      className="flex h-dvh flex-col overflow-y-auto overscroll-y-contain bg-neutral-100 dark:bg-black"
+      className="flex h-dvh flex-col overflow-y-auto overscroll-y-contain bg-(--canvas-fill)"
     >
       <div className="navigation-edge sticky top-0 z-10 shrink-0 before:-bottom-4">
         <ScreenHeader title={t`Timeline`} />

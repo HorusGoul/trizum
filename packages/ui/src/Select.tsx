@@ -155,6 +155,7 @@ const SelectListBox = <T extends object>({ className, ...props }: AriaListBoxPro
 
 interface AppSelectProps<T extends object> extends Omit<AriaSelectProps<T>, "children"> {
   label?: string;
+  mobilePresentation?: "popover" | "sheet";
   description?: string;
   errorMessage?: string | ((validation: AriaValidationResult) => string);
   items?: Iterable<T>;
@@ -163,6 +164,7 @@ interface AppSelectProps<T extends object> extends Omit<AriaSelectProps<T>, "chi
 
 function AppSelect<T extends object>({
   label,
+  mobilePresentation = "popover",
   description,
   errorMessage,
   children,
@@ -170,6 +172,8 @@ function AppSelect<T extends object>({
   items,
   ...props
 }: AppSelectProps<T>) {
+  const options = <SelectListBox items={items}>{children}</SelectListBox>;
+
   return (
     <Select
       className={composeRenderProps(className, (className) =>
@@ -187,9 +191,11 @@ function AppSelect<T extends object>({
         </Text>
       )}
       <FieldError>{errorMessage}</FieldError>
-      <SelectPopover>
-        <SelectListBox items={items}>{children}</SelectListBox>
-      </SelectPopover>
+      {mobilePresentation === "sheet" && label ? (
+        <SelectSurface label={label}>{options}</SelectSurface>
+      ) : (
+        <SelectPopover>{options}</SelectPopover>
+      )}
     </Select>
   );
 }

@@ -93,7 +93,7 @@ function RouteComponent() {
 
   if (state.type === "importing" || state.type === "success") {
     return (
-      <div className="h-full overflow-y-auto overscroll-contain bg-neutral-100 dark:bg-black">
+      <div className="h-full overflow-y-auto overscroll-contain bg-(--canvas-fill)">
         <ImportStatus state={state} participantId={participantId} onSelect={setParticipantId} />
       </div>
     );

@@ -12,7 +12,7 @@ scale follows the user's chosen hue at runtime.
 
 | Role                                                   | Light                     | Dark                      |
 | ------------------------------------------------------ | ------------------------- | ------------------------- |
-| Canvas (page background)                               | `bg-neutral-100`          | `dark:bg-black`           |
+| Canvas (page background)                               | `bg-neutral-50`           | `dark:bg-black`           |
 | Surface (cards, grouped lists) — use `surface`         | white                     | `neutral-900`             |
 | Fill inside a surface (chips, wells, nested rows)      | `bg-neutral-100`          | `dark:bg-neutral-800`     |
 | Overlay (menus, popovers, dialogs) — `surface-overlay` | white                     | `neutral-800`             |
@@ -21,6 +21,9 @@ scale follows the user's chosen hue at runtime.
 | Primary text                                           | `text-neutral-950`        | `dark:text-neutral-50`    |
 | Secondary text                                         | `text-neutral-600`        | `dark:text-neutral-400`   |
 | Tertiary text, placeholders, disabled                  | `text-neutral-400`        | `dark:text-neutral-500`   |
+
+Use `bg-(--canvas-fill)` for page backgrounds so the stack and fading headers
+share the same canvas color.
 
 Surfaces separate by shade, not by shadow, the way iOS system backgrounds do: a
 white card on the grey canvas, a grey fill on a white card. Sheets and overlays
