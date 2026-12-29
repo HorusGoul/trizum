@@ -76,8 +76,11 @@ test("the phone payer sheet selects a payer and dismisses before the expense", a
   const trigger = screen.getByRole("button", { name: /Paid by$/ });
   await trigger.click();
   const sheet = activeDialog(page, "Paid by");
-  await sheet.getByRole("option", { name: "Alex" }).click();
+  const alex = sheet.getByRole("option", { name: "Alex", exact: true });
+  await expect(alex.getByText("A", { exact: true })).toBeVisible();
+  await alex.click();
   await expect(sheet).toBeHidden();
+  await expect(trigger.getByText("A", { exact: true })).toBeVisible();
   await expect(trigger).toContainText("Alex");
   await trigger.press("Enter");
   await expect(sheet.getByRole("option", { name: "Alex", selected: true })).toBeFocused();

@@ -1,3 +1,4 @@
+import { PayerLabel } from "#src/components/PayerLabel.tsx";
 import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { useSubmitAfterCalculator } from "#src/components/useSubmitAfterCalculator.ts";
 import { CalculatorValidationContext } from "#src/components/CalculatorValidationContext.ts";
@@ -466,7 +467,10 @@ function ExpenseTemplateEditor() {
                   >
                     {(option) => (
                       <SelectItem key={option.id} value={option} textValue={option.label}>
-                        {option.label}
+                        <PayerLabel
+                          participant={party.participants[option.id]}
+                          label={option.label}
+                        />
                       </SelectItem>
                     )}
                   </AppSelect>
