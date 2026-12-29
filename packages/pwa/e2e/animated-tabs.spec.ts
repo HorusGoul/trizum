@@ -172,6 +172,8 @@ test("keeps the tabs in reach and reveals the last expense above the add action"
   harness,
   page,
 }) => {
+  // Motion captures requestAnimationFrame when the app loads.
+  await page.clock.install();
   const fixture = createExpenseLogFixture(24);
 
   const { partyId } = await harness.seedJoinedParty({
@@ -203,21 +205,29 @@ test("keeps the tabs in reach and reveals the last expense above the add action"
   expect(targets[0]).toBeGreaterThanOrEqual(48);
   expect(targets[1]).toBeCloseTo(targets[0]!, 0);
 
-  // Sample an uninterrupted scroll, including a reversal halfway through.
-  const sampleHeights = (positions: number[]) =>
-    add.evaluate(async (button, positions) => {
-      const list = document.querySelector('[data-testid="expense-log-list"]')!;
-      const samples = [];
+  // Keep the gaps below the release delay even on a busy runner. Wait for
+  // native scroll delivery, then advance two frames for Motion to paint.
+  async function sampleHeights(positions: number[]) {
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+    const samples = [];
 
-      for (const top of positions) {
-        list.scrollTop = top;
-        await new Promise(requestAnimationFrame);
-        await new Promise(requestAnimationFrame);
-        samples.push(button.getBoundingClientRect().height);
-      }
+    for (const top of positions) {
+      await list.evaluate(
+        (element, top) =>
+          new Promise<void>((resolve) => {
+            element.addEventListener("scroll", () => resolve(), { once: true });
+            element.scrollTop = top;
+          }),
+        top,
+      );
+      await page.clock.runFor(32);
+      samples.push((await add.boundingBox())!.height);
+    }
 
-      return samples;
-    }, positions);
+    await page.clock.resume();
+
+    return samples;
+  }
 
   const heights = await sampleHeights([12, 28, 12, 0]);
 

@@ -9,6 +9,7 @@ import { AppRecoveryDialog } from "#src/components/AppRecoveryDialog.tsx";
 import { ViewingAsProvider } from "#src/components/ViewingAsProvider.tsx";
 import { useOnlineStatus } from "#src/hooks/useOnlineStatus.ts";
 import { isProtectedAdRoute } from "#src/lib/advertising/advertisingPolicy.ts";
+import { useDarkStatusBarBackground } from "#src/lib/appearance.ts";
 import { trackPage } from "#src/lib/analytics.ts";
 import type { Stack } from "@trizum/router/stack";
 
@@ -59,6 +60,7 @@ function reserveOfflineInset(status: HTMLOutputElement | null) {
 
 function OfflineIndicator() {
   const isOnline = useOnlineStatus();
+  useDarkStatusBarBackground(!isOnline);
 
   return (
     <output

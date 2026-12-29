@@ -1,3 +1,4 @@
+import { useDarkStatusBarBackground } from "#src/lib/appearance.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { Modal, ModalOverlay } from "react-aria-components";
@@ -28,6 +29,7 @@ export interface RouteQRScannerProps {
  */
 export function RouteQRScanner({ isOpen, onScan, onClose, validate }: RouteQRScannerProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  useDarkStatusBarBackground(isOpen);
 
   // A back gesture fades the scanner before it commits to closing it.
   useFadeOutBackGesture(isOpen, overlayRef, onClose);

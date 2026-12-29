@@ -66,6 +66,25 @@ test("standalone Appearance follows the system only in Automatic and persists of
   await expect(trigger).toContainText("Automatic");
 });
 
+test("open Settings tabs follow the latest choice in either tab", async ({ page, harness }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await harness.goto("/settings");
+  const other = await page.context().newPage();
+  await other.emulateMedia({ colorScheme: "light" });
+  await other.goto(page.url());
+  await expect(appearance(other)).toContainText("Automatic");
+
+  await choose(page, "Dark");
+  await expect(appearance(other)).toContainText("Dark");
+  await expectScheme(other, "dark");
+
+  await choose(other, "Automatic");
+  await expect(appearance(page)).toContainText("Automatic");
+  await expectScheme(page, "light");
+  await other.reload();
+  await expect(appearance(other)).toContainText("Automatic");
+});
+
 test.describe("phone", () => {
   test.use({
     isMobile: true,
