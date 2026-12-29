@@ -3,7 +3,7 @@ import { Plural, Trans } from "@lingui/react/macro";
 import type { AnyDocumentId } from "@automerge/automerge-repo/slim";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import type { Party, PartyParticipant } from "#src/models/party.js";
-import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
+import { CurrencyText } from "./CurrencyText.tsx";
 import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.js";
 import { usePartyListBalance } from "#src/hooks/usePartyListBalance.ts";
 import { RowLink } from "@trizum/ui/RowLink";
@@ -196,7 +196,7 @@ function PersonalBalance({
         }
       >
         {balance > 0 ? "+" : ""}
-        {formatCurrencyAmount(balance, party.currency, "$0.00")}
+        <CurrencyText amount={balance} currency={party.currency} variant="inherit" />
       </span>
     </span>
   );

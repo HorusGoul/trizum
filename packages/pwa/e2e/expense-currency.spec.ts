@@ -1,7 +1,30 @@
-import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import {
+  createExpenseLogFixture,
+  createExpenseLogTitle,
+  createPartyFixture,
+  defaultParticipants,
+} from "./harness/scenarios";
 import { enterCalculatorValue } from "./harness/calculator";
 import { expect, test } from "./harness/trizum.fixture";
+import { PartyPage } from "./pages/party.page";
 import { ExpenseDetailPage } from "./pages/expense-detail.page";
+
+test.describe("Currency display", () => {
+  test.use({ locale: "en-US" });
+
+  test("honors the saved Spanish app language in an English browser", async ({ harness, page }) => {
+    const [{ partyId }] = await harness.seedParties([createExpenseLogFixture(1)]);
+    await harness.seedPartyList({
+      username: "Alex",
+      locale: "es",
+      parties: { [partyId]: true },
+      participantInParties: { [partyId]: defaultParticipants.alex.id },
+    });
+    await harness.gotoParty(partyId);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await new PartyPage(page).expectExpenseInLog(createExpenseLogTitle(0), "12,34 €");
+  });
+});
 
 test("defaults to the party currency when adding and reopening an expense", async ({
   harness,
@@ -28,6 +51,7 @@ test("defaults to the party currency when adding and reopening an expense", asyn
 
   const detail = new ExpenseDetailPage(page);
   await expect(detail.heading("Dinner in dollars")).toBeVisible();
+  await expect(page.getByText("$25.00", { exact: true }).first()).toBeVisible();
   await detail.openEdit();
   await expect(currency).toHaveText(/^USD/);
   await expect(amount).toHaveValue("25");
@@ -229,7 +253,7 @@ test("edits participant amounts in the expense currency and preserves their orig
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const detail = new ExpenseDetailPage(page);
   await expect(detail.heading("Foreign participant amounts")).toBeVisible();
-  await expect(page.getByText(/18,00\s*€/, { exact: true })).toBeVisible();
+  await expect(page.getByText(/€18\.00/, { exact: true })).toBeVisible();
   await detail.openEdit();
   await expect(alex).toHaveValue("24");
   await expect(blair).toHaveValue("64");
@@ -239,5 +263,5 @@ test("edits participant amounts in the expense currency and preserves their orig
   await expect(page.getByLabel("Converted amount (EUR)", { exact: true })).toHaveValue("60");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(detail.heading("Foreign participant amounts")).toBeVisible();
-  await expect(page.getByText(/12,00\s*€/, { exact: true })).toBeVisible();
+  await expect(page.getByText(/€12\.00/, { exact: true })).toBeVisible();
 });
