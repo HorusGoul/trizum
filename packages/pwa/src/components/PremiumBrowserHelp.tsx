@@ -27,28 +27,35 @@ export function PremiumBrowserHelp({ onClose }: { onClose: () => void }) {
           <h2 className="pr-8 text-lg font-bold">
             <Trans>Premium in the mobile app</Trans>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-            <Trans>
-              Purchases and restores are available in the trizum app installed from the App Store or
-              Google Play.
-            </Trans>
-          </p>
-          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            <li>
-              <Trans>
-                Open the installed trizum app and sign in to the account you want to use for
-                Premium.
-              </Trans>
-            </li>
-            <li>
-              <Trans>
-                Go to Settings → Premium to choose a plan, or use Restore purchases if you already
-                redeemed your code.
-              </Trans>
-            </li>
-          </ol>
+          <PremiumBrowserInstructions />
         </Dialog>
       </Modal>
     </ModalOverlay>
+  );
+}
+
+export function PremiumBrowserInstructions() {
+  return (
+    <>
+      <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+        <Trans>
+          Purchases and restores are available in the trizum app installed from the App Store or
+          Google Play.
+        </Trans>
+      </p>
+      <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+        <li>
+          <Trans>
+            Open the installed trizum app and sign in to the account you want to use for Premium.
+          </Trans>
+        </li>
+        <li>
+          <Trans>
+            Go to Profile → Premium to choose a plan, or use Restore purchases if you already
+            redeemed your code.
+          </Trans>
+        </li>
+      </ol>
+    </>
   );
 }

@@ -69,9 +69,10 @@ for (const transferKind of [
     );
     const detailPath = new URL(page.url()).pathname;
 
+    await expect(detail.editLink).toHaveCount(0);
     await detail.menuButton.click();
     await expect(detail.deleteMenuItem).toBeVisible();
-    await expect(detail.editMenuItem).toHaveCount(0);
+    await expect(menu.getByRole("menuitem", { name: "Edit" })).toHaveCount(0);
 
     await harness.goto(`${detailPath}/edit`);
     await waitForNavigationComplete(page, detailPath, { ready: detail.heading(name) });

@@ -39,14 +39,18 @@ for (const viewport of [
 
     await harness.gotoHome();
     await expect(screen.getByText("Weekend trip")).toBeVisible();
-    await check("home", screen.getByRole("button", { name: "Profile and app menu" }));
+    await page.keyboard.press("Tab");
+    await expect(screen.getByRole("tab", { name: "Parties" })).toBeFocused();
+    await check("home", screen.getByRole("button", { name: "Add or create" }));
 
     await harness.goto("/settings");
-    await expect(screen.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
     const back = screen.getByRole("button", { name: "Go Back" });
     await check("settings", back);
 
     await back.evaluate((button) => {
+      // The glass header contains fixed descendants. Displace the probe relative to the viewport.
+      button.closest("[data-stack-screen]")!.append(button);
       Object.assign(button.style, { position: "fixed", bottom: "-14px" });
     });
     const displaced = await inspectActiveScreenQa(page, "fixed-back");
@@ -64,7 +68,7 @@ for (const viewport of [
     await check("party-expenses", back);
 
     await harness.gotoParty(party.partyId, "balances");
-    await expect(screen.getByRole("heading", { name: "How should I balance?" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Balances" })).toBeVisible();
     await check("party-balances", back);
 
     await harness.goto(`/party/${party.partyId}/add`);

@@ -1,31 +1,21 @@
-import { isExternalHref } from "#src/lib/externalHref.ts";
-import { AboutLink } from "./AboutLink.js";
+import { ExternalLinkRow } from "#src/components/ExternalLinkRow.tsx";
+import type { ExternalHref } from "#src/lib/externalHref.ts";
+import horusGoul from "../-assets/horusgoul.jpg";
+import marionauta from "../-assets/marionauta.jpg";
+
+const avatars = { HorusGoul: horusGoul, marionauta };
 
 interface ContributorProps {
-  username: string;
-  website?: string;
+  username: keyof typeof avatars;
+  website?: ExternalHref;
 }
 
 export function Contributor({ username, website }: ContributorProps) {
-  const href =
-    website && isExternalHref(website) ? website : (`https://github.com/${username}` as const);
-
-  const avatarUrl = `https://github.com/${username}.png`;
-
   return (
-    <AboutLink
-      href={href}
-      label={
-        <div className="flex items-center gap-3">
-          <img
-            src={avatarUrl}
-            alt={`@${username}`}
-            className="h-8 w-8 rounded-full"
-            loading="lazy"
-          />
-          <span>@{username}</span>
-        </div>
-      }
+    <ExternalLinkRow
+      href={website ?? `https://github.com/${username}`}
+      avatar={avatars[username]}
+      label={`@${username}`}
     />
   );
 }

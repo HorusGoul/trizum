@@ -22,6 +22,7 @@ import type { UpdateAction } from "#src/components/UpdateContext.tsx";
 const logger = getLogger("lib", "nativeAppUpdate");
 
 export interface NativeAppUpdateState {
+  checkFailed?: true;
   updateAction: UpdateAction | null;
 }
 
@@ -51,6 +52,7 @@ let pendingAndroidImmediateUpdate: Promise<NativeAppUpdateResult> | null = null;
 /** Where an update for this install comes from, if one is available. */
 type NativeUpdateRoute =
   | { kind: "none" }
+  | { kind: "failed" }
   | { kind: "app-store" }
   | { kind: "ios-too-old" }
   | { kind: "play-immediate" }
@@ -73,11 +75,16 @@ interface NativeAppUpdateOptions {
 export async function getNativeAppUpdateState(
   options: NativeAppUpdateOptions = {},
 ): Promise<NativeAppUpdateState> {
-  return { updateAction: getUpdateAction(await getNativeUpdateRoute(options)) };
+  const route = await getNativeUpdateRoute(options);
+
+  return route.kind === "failed"
+    ? { updateAction: null, checkFailed: true }
+    : { updateAction: getUpdateAction(route) };
 }
 
 function getUpdateAction(route: NativeUpdateRoute): UpdateAction | null {
   switch (route.kind) {
+    case "failed":
     case "none":
       return null;
     case "ios-too-old":
@@ -120,7 +127,7 @@ export async function performNativeAppUpdate({
       return await performAndroidImmediateUpdate(nativeUpdateEnvironment);
     }
 
-    if (route.kind === "none") {
+    if (route.kind === "none" || route.kind === "failed") {
       return { status: "unavailable" };
     }
   } catch (error) {
@@ -163,8 +170,7 @@ export async function resumeNativeAppUpdate({
 }
 
 /**
- * Decides how this install can update. Failed store checks resolve to "none"
- * so callers fail open.
+ * Decides how this install can update. A failed check never blocks launch.
  */
 async function getNativeUpdateRoute({
   platform = Capacitor.getPlatform(),
@@ -179,15 +185,23 @@ async function getNativeUpdateRoute({
     const support = await getAndroidUpdateSupport(nativeUpdateEnvironment);
 
     if (!support) {
-      return { kind: "none" };
+      return { kind: "failed" };
     }
+
+    if (!support.supportsGooglePlayInAppUpdates && !latestVersion) return { kind: "failed" };
 
     const hasNewerRelease = isOlderAppVersion(appVersion, latestVersion);
 
     // Direct APKs, Obtainium, Aurora and other installers: only offer a
     // version whose GitHub release already carries an APK.
     if (!support.wasInstalledByGooglePlayStore) {
-      return hasNewerRelease && latestVersion !== null && (await hasReleaseApk(latestVersion))
+      if (!hasNewerRelease || latestVersion === null) return { kind: "none" };
+
+      const hasApk = await hasReleaseApk(latestVersion);
+
+      if (hasApk === null) return { kind: "failed" };
+
+      return hasApk
         ? { kind: "github-release", href: getMobileReleaseUrl(latestVersion) }
         : { kind: "none" };
     }
@@ -206,12 +220,14 @@ async function getNativeUpdateRoute({
     } catch (error) {
       logger.warning("Native Android app update check failed", { error });
 
-      return { kind: "none" };
+      return { kind: "failed" };
     }
   }
 
   try {
     const result = await appUpdate.getAppUpdateInfo();
+
+    if (result.updateAvailability === AppUpdateAvailability.UNKNOWN) return { kind: "failed" };
 
     if (result.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) {
       return { kind: "none" };
@@ -225,11 +241,13 @@ async function getNativeUpdateRoute({
   } catch (error) {
     logger.warning("Native app update check failed", { error });
 
-    return { kind: "none" };
+    return { kind: "failed" };
   }
 }
 
 function getGooglePlayUpdateRoute(result: AppUpdateInfo): NativeUpdateRoute {
+  if (result.updateAvailability === AppUpdateAvailability.UNKNOWN) return { kind: "failed" };
+
   if (result.updateAvailability === AppUpdateAvailability.UPDATE_IN_PROGRESS) {
     return { kind: "play-immediate" };
   }

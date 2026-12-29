@@ -1,3 +1,4 @@
+import { activeScreen, clickAndWaitForNavigation } from "./harness/activeScreen";
 import { expect, test } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
 
@@ -33,16 +34,22 @@ test("keeps a remembered account after an offline reload and clears a revoked se
   await page.route("**/api/auth/list-accounts", (route) => route.fulfill({ json: [] }));
   await harness.gotoHome();
   const home = new HomePage(page);
-  await home.menuButton.click();
-  await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
+  const screen = activeScreen(page);
+
+  const account = screen
+    .getByRole("tabpanel", { name: "Profile" })
+    .getByRole("link", { name: /^Account/ });
+
+  await home.profileTab.click();
+  await expect(account).toBeVisible();
 
   sessionState = "offline";
   await page.reload();
-  await home.menuButton.click();
-  await expect(page.getByRole("menuitem", { name: "Manage trizum cloud" })).toBeVisible();
-  await page.getByRole("menuitem", { name: "Manage trizum cloud" }).click();
-  await expect(page.getByText(user.email, { exact: true })).toBeVisible();
-  const accountNotice = page.getByRole("status").filter({ hasText: "Working offline" });
+  await home.profileTab.click();
+  await expect(account).toBeVisible();
+  await clickAndWaitForNavigation(account, "/settings/cloud-sync");
+  await expect(screen.getByText(user.email, { exact: true })).toBeVisible();
+  const accountNotice = screen.getByRole("status").filter({ hasText: "Working offline" });
   await expect(accountNotice).toHaveText(
     "Working offline. Your account will refresh when you reconnect.",
   );
@@ -53,6 +60,6 @@ test("keeps a remembered account after an offline reload and clears a revoked se
   sessionState = "signed-out";
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(page.getByText(user.email, { exact: true })).toBeHidden();
+  await expect(screen.getByText(user.email, { exact: true })).toBeHidden();
   await expect(accountNotice).toBeHidden();
 });

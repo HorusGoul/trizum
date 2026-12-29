@@ -15,7 +15,7 @@ export class TransferDebtPage {
       name: "Choose a destination party",
     });
     this.participantStep = screen.getByRole("region", {
-      name: "Choose who receives it",
+      name: /Who will you owe in/,
     });
     this.confirmationStep = screen.getByRole("region", {
       name: "Confirm transfer",
@@ -48,21 +48,22 @@ export class TransferDebtPage {
   async expectParticipantStep() {
     await expect(this.participantStep).toBeVisible();
     await expect(this.partyStep).toBeHidden();
-    await expect(activeScreen(this.page).getByText("Choose who receives it")).toBeVisible();
+    await expect(activeScreen(this.page).getByText(/Who will you owe in/)).toBeVisible();
   }
 
   async expectConfirmationStep() {
     await expect(this.confirmationStep).toBeVisible();
     await expect(this.partyStep).toBeHidden();
     await expect(this.participantStep).toBeHidden();
-    await expect(activeScreen(this.page).getByText("Moved to")).toBeVisible();
+    await expect(activeScreen(this.page).getByText(/No money moves/)).toBeVisible();
   }
 
   async expectRecommendedParticipant(participantName: string) {
-    const participantRow = this.participantStep.locator("button").first();
-
-    await expect(participantRow).toContainText(participantName);
-    await expect(participantRow.getByLabel("Recommended match")).toBeVisible();
+    const suggested = this.participantStep.getByRole("region", { name: "Suggested" });
+    const others = this.participantStep.getByRole("region", { name: "Other participants" });
+    await expect(suggested.getByRole("button", { name: participantName })).toBeVisible();
+    await expect(others.getByRole("button", { name: participantName })).toHaveCount(0);
+    await expect(others.getByRole("button").first()).toBeVisible();
   }
 
   async chooseParticipant(participantName: string) {

@@ -1,0 +1,86 @@
+diff --git a/android/src/main/java/com/masterpedidos/highrefreshrate/HighRefreshRatePlugin.kt b/android/src/main/java/com/masterpedidos/highrefreshrate/HighRefreshRatePlugin.kt
+index d56383792af5f070d1a0970b1efee11ab0c046dd..1a1fe8cf930a00eebbbba99cbcfbb378f63c07bb 100644
+--- a/android/src/main/java/com/masterpedidos/highrefreshrate/HighRefreshRatePlugin.kt
++++ b/android/src/main/java/com/masterpedidos/highrefreshrate/HighRefreshRatePlugin.kt
+@@ -98,6 +98,11 @@ class HighRefreshRatePlugin : Plugin() {
+         Choreographer.getInstance().removeFrameCallback(pacingFrameCb)
+     }
+ 
++    override fun handleOnDestroy() {
++        idleRunnable?.let { handler.removeCallbacks(it) }
++        stopPacingCounter()
++    }
++
+     @PluginMethod
+     fun enable(call: PluginCall) {
+         val preferredHz = call.getDouble("preferredHz")
+@@ -202,12 +207,7 @@ class HighRefreshRatePlugin : Plugin() {
+             return currentInfo()
+         }
+ 
+-        val currentMode = display.mode
+-        val modes = display.supportedModes.toList()
+-        val sameResolution = modes.filter {
+-            it.physicalWidth == currentMode.physicalWidth &&
+-                it.physicalHeight == currentMode.physicalHeight
+-        }
++        val sameResolution = modesAtCurrentResolution(display)
+ 
+         val chosen = if (preferredHz != null) {
+             sameResolution.minByOrNull { kotlin.math.abs(it.refreshRate - preferredHz) }
+@@ -267,6 +267,13 @@ class HighRefreshRatePlugin : Plugin() {
+         }
+     }
+ 
++    private fun modesAtCurrentResolution(display: Display): List<Display.Mode> {
++        val current = display.mode
++        return display.supportedModes.filter {
++            it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight
++        }
++    }
++
+     private fun currentInfo(): JSObject {
+         val activity = bridge.activity
+         val display: Display? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+@@ -277,7 +284,7 @@ class HighRefreshRatePlugin : Plugin() {
+         }
+ 
+         val currentHz: Double = display?.refreshRate?.toDouble() ?: 60.0
+-        val modes = display?.supportedModes?.toList() ?: emptyList()
++        val modes = display?.let { modesAtCurrentResolution(it) } ?: emptyList()
+         val maxHz: Double = modes.maxByOrNull { it.refreshRate }?.refreshRate?.toDouble() ?: currentHz
+ 
+         val supportedArray = JSArray()
+diff --git a/ios/Sources/HighRefreshRatePlugin/HighRefreshRatePlugin.swift b/ios/Sources/HighRefreshRatePlugin/HighRefreshRatePlugin.swift
+index fbb77b0031899d31c430a4acfcf1b830a6d8903d..47cce9abc96c1c7a4ceb90374fa573d6ee6d1461 100644
+--- a/ios/Sources/HighRefreshRatePlugin/HighRefreshRatePlugin.swift
++++ b/ios/Sources/HighRefreshRatePlugin/HighRefreshRatePlugin.swift
+@@ -286,12 +286,14 @@ public class HighRefreshRatePlugin: CAPPlugin, CAPBridgedPlugin {
+     }
+ 
+     @objc func disable(_ call: CAPPluginCall) {
+-        // iOS no expone un toggle público para bajar el refresh rate; las
+-        // animaciones nativas vuelven a 60Hz solas si dejás de pedir frames.
+-        // El flag privado de WebKit se resetea en el próximo cold start.
+-        // Acá solo retornamos el state actual sin tocar nada.
++        // Release the display link and its strong reference to this plugin.
++        // The WebKit preferences stay in place when pacing resumes.
+         DispatchQueue.main.async { [weak self] in
+             guard let self else { return }
++            self.pacingDisplayLink?.invalidate()
++            self.pacingDisplayLink = nil
++            self.lastPacingTimestamp = 0
++            self.pacingFrameDeltas.removeAll()
+             call.resolve(self.makeInfoPayload())
+         }
+     }
+diff --git a/AjuarezsoCapacitorHighRefreshRate.podspec b/AjuarezsoCapacitorHighRefreshRate.podspec
+new file mode 100644
+index 000000000..20581869b
+--- /dev/null
++++ b/AjuarezsoCapacitorHighRefreshRate.podspec
+@@ -0,0 +1,4 @@
++# Capacitor derives the pod name from the full scoped npm package name.
++Pod::Specification.from_file(File.join(__dir__, 'CapacitorHighRefreshRate.podspec')).tap do |spec|
++  spec.name = 'AjuarezsoCapacitorHighRefreshRate'
++end

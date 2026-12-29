@@ -136,7 +136,7 @@ it.each(["missing", "rejected"])(
       expect(setPartyListId).not.toHaveBeenCalled();
       expect(onCloudDataActivated).not.toHaveBeenCalled();
       expect(setAnalyticsEnabled).not.toHaveBeenCalled();
-      expect(toast.error).toHaveBeenCalledWith("Could not load trizum cloud state");
+      expect(toast.error).toHaveBeenCalledWith("Could not check sync status");
     } finally {
       await act(async () => root.unmount());
     }

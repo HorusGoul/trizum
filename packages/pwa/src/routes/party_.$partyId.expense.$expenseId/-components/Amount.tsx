@@ -9,17 +9,17 @@ export function Amount({
   const { party } = useCurrentParty();
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex max-w-full flex-col gap-1 [overflow-wrap:anywhere] tabular-nums">
       <CurrencyText
         amount={originalAmount?.amount ?? amount}
         currency={originalAmount?.currency ?? party.currency}
-        className="text-4xl font-bold"
+        className="text-[clamp(2rem,11vw,3rem)] leading-tight font-bold tracking-tight"
       />
       {originalAmount && (
         <CurrencyText
           amount={amount}
           currency={party.currency}
-          className="text-2xl font-medium text-neutral-600 dark:text-neutral-400"
+          className="text-xl font-medium text-neutral-600 dark:text-neutral-400"
           variant="inherit"
         />
       )}

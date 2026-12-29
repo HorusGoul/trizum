@@ -10,9 +10,19 @@ import { createFileRoute, redirect, useNavigate } from "@trizum/router";
 import { Capacitor } from "@capacitor/core";
 import { parseAiInviteSearch, type AiInviteSearch } from "#src/lib/aiInvite.ts";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useIsPresent,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
 import { IconButton } from "@trizum/ui/IconButton";
+import { Popover } from "@trizum/ui/Popover";
+import { Select, SelectItem, SelectListBox, SelectSurface } from "@trizum/ui/Select";
 import { Menu, MenuItem } from "@trizum/ui/Menu";
 import { Icon } from "@trizum/ui/Icon";
 import { usePartyList } from "#src/hooks/usePartyList.js";
@@ -22,6 +32,7 @@ import { toast } from "sonner";
 import { useParty } from "#src/hooks/useParty.js";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.js";
+import { FloatingHeader, FloatingHeaderAction } from "@trizum/ui/FloatingHeader";
 import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
 import { Suspense, useEffect, useRef, useState, type Key } from "react";
 import { Switch } from "@trizum/ui/Switch";
@@ -72,6 +83,7 @@ export const Route = createFileRoute("/party/$partyId")({
 function PartyById() {
   const params = Route.useParams();
   const { tab: selectedTab } = Route.useSearch();
+  const tabProgress = useMotionValue(selectedTab === "balances" ? 1 : 0);
 
   const { party, partyId, isLoading, setParticipantDetails, recalculateBalances } = useParty(
     params.partyId,
@@ -86,6 +98,7 @@ function PartyById() {
     currentParticipant: participant,
     viewingParticipant,
     isViewingAsOther,
+    clearViewingParticipant,
     personalMode,
     setViewingPersonalMode,
   } = useViewingParticipant();
@@ -154,6 +167,11 @@ function PartyById() {
   const participantName = viewingParticipant.name;
   const myName = participant.name;
 
+  function openShareSheet() {
+    dismissPartyEntryToast();
+    setIsShareSheetOpen(true);
+  }
+
   function onTogglePersonalMode() {
     if (isViewingAsOther) {
       setViewingPersonalMode(!personalMode);
@@ -168,68 +186,86 @@ function PartyById() {
   }
 
   return (
-    <div className="flex h-full max-h-full flex-col">
-      <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton />
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">{partyTitle}</h1>
-        <div className="flex-1" />
-        {selectedTab === "balances" ? (
-          <MenuTrigger>
+    <div
+      className={cn(
+        "floating-navigation h-full",
+        isViewingAsOther && "[--navigation-extra:3.5rem]",
+      )}
+    >
+      <FloatingHeader
+        progress={tabProgress}
+        leading={<BackButton />}
+        title={partyTitle}
+        titleLink={{
+          href: { to: "/party/$partyId/settings", params: { partyId } },
+          description: t`Party Settings`,
+        }}
+        banner={
+          <LazyMotion features={domAnimation}>
+            <AnimatePresence initial={false}>
+              {isViewingAsOther && (
+                <ViewingAsBanner
+                  key={partyId}
+                  partyId={partyId}
+                  participantName={participantName}
+                  myName={myName}
+                  onReturn={clearViewingParticipant}
+                />
+              )}
+            </AnimatePresence>
+          </LazyMotion>
+        }
+      >
+        <FloatingHeaderAction active={selectedTab === "balances"}>
+          <Select
+            aria-label={t`Sort balances`}
+            value={balancesSortedBy}
+            onChange={(value) => {
+              if (
+                value === "name" ||
+                value === "balance-ascending" ||
+                value === "balance-descending"
+              )
+                changeBalancesSort(value);
+            }}
+          >
             <IconButton
               icon="lucide.arrow-up-down"
               aria-label={t`Sort balances`}
-              className="shrink-0"
+              className="size-12 shrink-0 data-[focus-visible]:-outline-offset-2"
             />
-            <Popover placement="bottom end" offset={8}>
-              <Menu className="min-w-60">
-                <MenuItem onAction={() => changeBalancesSort("name")}>
-                  <Icon icon="lucide.arrow-down-a-z" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Name</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "name" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-ascending")}>
+            <SelectSurface label={t`Sort balances`} placement="bottom end" className="min-w-60">
+              <SelectListBox>
+                <SelectItem id="name" textValue={t`Name`}>
+                  <Icon
+                    icon="lucide.arrow-down-a-z"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
+                  />
+                  {t`Name`}
+                </SelectItem>
+                <SelectItem id="balance-ascending" textValue={t`Balance, Lowest First`}>
                   <Icon
                     icon="lucide.arrow-down-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
                   />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Balance, Lowest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-ascending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-
-                <MenuItem onAction={() => changeBalancesSort("balance-descending")}>
+                  {t`Balance, Lowest First`}
+                </SelectItem>
+                <SelectItem id="balance-descending" textValue={t`Balance, Highest First`}>
                   <Icon
                     icon="lucide.arrow-up-narrow-wide"
-                    width={20}
-                    height={20}
-                    className="mr-3"
+                    aria-hidden="true"
+                    className="mr-3 size-5 shrink-0"
                   />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Balance, Highest First</Trans>
-                  </span>
-                  <div className="flex-1" />
-                  {balancesSortedBy === "balance-descending" ? (
-                    <Icon icon="lucide.check" className="ml-3" />
-                  ) : null}
-                </MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
-        ) : null}
+                  {t`Balance, Highest First`}
+                </SelectItem>
+              </SelectListBox>
+            </SelectSurface>
+          </Select>
+        </FloatingHeaderAction>
         <MenuTrigger>
-          <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Menu`} className="shrink-0" />
+          <IconButton icon="lucide.ellipsis" aria-label={t`Menu`} className="size-12 shrink-0" />
           <Popover placement="bottom end" offset={8}>
             <Menu className="min-w-60">
               <MenuItem
@@ -347,14 +383,9 @@ function PartyById() {
                 </div>
               </MenuItem>
 
-              <MenuItem
-                onAction={() => {
-                  dismissPartyEntryToast();
-                  setIsShareSheetOpen(true);
-                }}
-              >
+              <MenuItem onAction={openShareSheet}>
                 <Icon icon="lucide.share" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Share party</Trans>
                 </span>
               </MenuItem>
@@ -366,21 +397,24 @@ function PartyById() {
                 }}
               >
                 <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Settings</Trans>
                 </span>
               </MenuItem>
 
-              <MenuItem onAction={() => setIsLeaveDialogOpen(true)}>
+              <MenuItem
+                className="text-danger-600 dark:text-danger-400"
+                onAction={() => setIsLeaveDialogOpen(true)}
+              >
                 <Icon icon="lucide.log-out" width={20} height={20} className="mr-3" />
-                <span className="h-3.5 leading-none">
+                <span className="leading-tight">
                   <Trans>Leave party</Trans>
                 </span>
               </MenuItem>
             </Menu>
           </Popover>
         </MenuTrigger>
-      </div>
+      </FloatingHeader>
 
       <SharePartySheet
         partyId={partyId}
@@ -397,17 +431,18 @@ function PartyById() {
         onConfirmAction={onLeaveParty}
       />
 
-      {isViewingAsOther ? <ViewingAsBanner partyId={partyId} /> : null}
-      <div className="flex-1 overflow-y-hidden">
+      <div className="h-full overflow-hidden">
         <AnimatedTabs
-          tabListClassName="px-4 container"
+          variant="floating"
+          progress={tabProgress}
+          label={partyTitle}
           selectedTab={selectedTab}
           selectionChangeAction={selectedTabChangeAction}
           tabs={[
             {
               id: "expenses",
               label: t`Expenses`,
-              node: <ExpenseLog />,
+              node: <ExpenseLog onInvite={openShareSheet} />,
               icon: "lucide.scroll-text",
             },
             {
@@ -423,6 +458,8 @@ function PartyById() {
                 </Suspense>
               ),
               panelRef: balancesTabPanelRef,
+              panelClassName:
+                "navigation-scroll px-safe pt-(--navigation-top) motion-safe:transition-[padding-top] motion-safe:duration-250 motion-safe:ease-out-strong",
               icon: "lucide.scale",
             },
           ]}
@@ -432,16 +469,30 @@ function PartyById() {
   );
 }
 
-function ViewingAsBanner({ partyId }: { partyId: string }) {
-  const { currentParticipant, viewingParticipant, clearViewingParticipant } =
-    useViewingParticipant();
-
-  const participantName = viewingParticipant.name;
-  const myName = currentParticipant.name;
+// Keep the outgoing names stable while the live perspective changes underneath.
+function ViewingAsBanner({
+  partyId,
+  participantName,
+  myName,
+  onReturn,
+}: {
+  partyId: string;
+  participantName: string;
+  myName: string;
+  onReturn: () => void;
+}) {
+  const present = useIsPresent();
+  const reducedMotion = useReducedMotion();
 
   return (
-    <div className="container mb-2.5 shrink-0 px-4">
-      <div className="surface flex items-center gap-2 rounded-full p-1.5">
+    <m.div
+      className="pointer-events-auto mt-2"
+      inert={!present}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
+      transition={{ duration: reducedMotion ? 0.1 : 0.2, ease: [0.23, 1, 0.32, 1] }}
+    >
+      <div className="navigation-glass flex h-12 items-center gap-2 p-1.5">
         <RowLink
           href={{ to: "/party/$partyId/who", params: { partyId } }}
           className="flex min-w-0 flex-1 items-center gap-2 rounded-full py-1.5 pr-2 pl-2.5"
@@ -464,13 +515,13 @@ function ViewingAsBanner({ partyId }: { partyId: string }) {
           color="neutral"
           size="xs"
           className="w-auto max-w-[46%] shrink-0 font-semibold"
-          onPress={clearViewingParticipant}
+          onPress={onReturn}
         >
           <span className="truncate">
             <Trans>Back to {myName}</Trans>
           </span>
         </Button>
       </div>
-    </div>
+    </m.div>
   );
 }

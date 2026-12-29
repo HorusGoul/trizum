@@ -14,6 +14,7 @@ import { Route as AboutRouteRouteImport } from './routes/about/route'
 import { Route as ArchivedRouteImport } from './routes/archived'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as NewRouteRouteImport } from './routes/new/route'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RedeemRouteImport } from './routes/redeem'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -24,6 +25,7 @@ import { Route as HomeIndexRouteImport } from './routes/_home/index'
 import { Route as AboutThirdPartyLicensesRouteImport } from './routes/about_.third-party-licenses'
 import { Route as MigrateTricountRouteRouteImport } from './routes/migrate_.tricount/route'
 import { Route as PartyPartyIdRouteRouteImport } from './routes/party.$partyId/route'
+import { Route as SettingsPaymentMethodsRouteImport } from './routes/settings_.payment-methods'
 import { Route as HomeSettingsCloudSyncRouteImport } from './routes/_home/settings_.cloud-sync'
 import { Route as PartyPartyIdAddRouteImport } from './routes/party_.$partyId.add'
 import { Route as PartyPartyIdContinueRouteImport } from './routes/party_.$partyId.continue'
@@ -64,6 +66,11 @@ const JoinRoute = JoinRouteImport.update({
 const NewRouteRoute = NewRouteRouteImport.update({
   id: '/new',
   path: '/new',
+  getParentRoute: () => rootRouteImport
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -114,6 +121,11 @@ const MigrateTricountRouteRoute = MigrateTricountRouteRouteImport.update({
 const PartyPartyIdRouteRoute = PartyPartyIdRouteRouteImport.update({
   id: '/party/$partyId',
   path: '/party/$partyId',
+  getParentRoute: () => rootRouteImport
+} as any)
+const SettingsPaymentMethodsRoute = SettingsPaymentMethodsRouteImport.update({
+  id: '/settings_/payment-methods',
+  path: '/settings/payment-methods',
   getParentRoute: () => rootRouteImport
 } as any)
 const HomeSettingsCloudSyncRoute = HomeSettingsCloudSyncRouteImport.update({
@@ -208,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -217,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
+  '/settings/payment-methods': typeof SettingsPaymentMethodsRoute
   '/settings/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party/$partyId/add': typeof PartyPartyIdAddRoute
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
@@ -240,6 +254,7 @@ export interface FileRoutesByTo {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -250,6 +265,7 @@ export interface FileRoutesByTo {
   '/about/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
+  '/settings/payment-methods': typeof SettingsPaymentMethodsRoute
   '/settings/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party/$partyId/add': typeof PartyPartyIdAddRoute
   '/party/$partyId/continue': typeof PartyPartyIdContinueRoute
@@ -274,6 +290,7 @@ export interface FileRoutesById {
   '/archived': typeof ArchivedRoute
   '/join': typeof JoinRoute
   '/new': typeof NewRouteRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/redeem': typeof RedeemRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -284,6 +301,7 @@ export interface FileRoutesById {
   '/about_/third-party-licenses': typeof AboutThirdPartyLicensesRoute
   '/migrate_/tricount': typeof MigrateTricountRouteRoute
   '/party/$partyId': typeof PartyPartyIdRouteRoute
+  '/settings_/payment-methods': typeof SettingsPaymentMethodsRoute
   '/_home/settings_/cloud-sync': typeof HomeSettingsCloudSyncRoute
   '/party_/$partyId/add': typeof PartyPartyIdAddRoute
   '/party_/$partyId/continue': typeof PartyPartyIdContinueRoute
@@ -310,6 +328,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -319,6 +338,7 @@ export interface FileRouteTypes {
     | '/about/third-party-licenses'
     | '/migrate/tricount'
     | '/party/$partyId'
+    | '/settings/payment-methods'
     | '/settings/cloud-sync'
     | '/party/$partyId/add'
     | '/party/$partyId/continue'
@@ -342,6 +362,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -352,6 +373,7 @@ export interface FileRouteTypes {
     | '/about/third-party-licenses'
     | '/migrate/tricount'
     | '/party/$partyId'
+    | '/settings/payment-methods'
     | '/settings/cloud-sync'
     | '/party/$partyId/add'
     | '/party/$partyId/continue'
@@ -375,6 +397,7 @@ export interface FileRouteTypes {
     | '/archived'
     | '/join'
     | '/new'
+    | '/onboarding'
     | '/privacy-policy'
     | '/redeem'
     | '/reset-password'
@@ -385,6 +408,7 @@ export interface FileRouteTypes {
     | '/about_/third-party-licenses'
     | '/migrate_/tricount'
     | '/party/$partyId'
+    | '/settings_/payment-methods'
     | '/_home/settings_/cloud-sync'
     | '/party_/$partyId/add'
     | '/party_/$partyId/continue'
@@ -410,6 +434,7 @@ export interface RootRouteChildren {
   ArchivedRoute: typeof ArchivedRoute
   JoinRoute: typeof JoinRoute
   NewRouteRoute: typeof NewRouteRoute
+  OnboardingRoute: typeof OnboardingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RedeemRoute: typeof RedeemRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -419,6 +444,7 @@ export interface RootRouteChildren {
   AboutThirdPartyLicensesRoute: typeof AboutThirdPartyLicensesRoute
   MigrateTricountRouteRoute: typeof MigrateTricountRouteRoute
   PartyPartyIdRouteRoute: typeof PartyPartyIdRouteRoute
+  SettingsPaymentMethodsRoute: typeof SettingsPaymentMethodsRoute
   PartyPartyIdAddRoute: typeof PartyPartyIdAddRoute
   PartyPartyIdContinueRoute: typeof PartyPartyIdContinueRoute
   PartyPartyIdPayRouteRoute: typeof PartyPartyIdPayRouteRoute
@@ -468,6 +494,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArchivedRoute: ArchivedRoute,
   JoinRoute: JoinRoute,
   NewRouteRoute: NewRouteRoute,
+  OnboardingRoute: OnboardingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RedeemRoute: RedeemRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -477,6 +504,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutThirdPartyLicensesRoute: AboutThirdPartyLicensesRoute,
   MigrateTricountRouteRoute: MigrateTricountRouteRoute,
   PartyPartyIdRouteRoute: PartyPartyIdRouteRoute,
+  SettingsPaymentMethodsRoute: SettingsPaymentMethodsRoute,
   PartyPartyIdAddRoute: PartyPartyIdAddRoute,
   PartyPartyIdContinueRoute: PartyPartyIdContinueRoute,
   PartyPartyIdPayRouteRoute: PartyPartyIdPayRouteRoute,
@@ -528,6 +556,13 @@ declare module '@trizum/router' {
           path: '/new'
           fullPath: '/new'
           preLoaderRoute: typeof NewRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/onboarding': {
+          id: '/onboarding'
+          path: '/onboarding'
+          fullPath: '/onboarding'
+          preLoaderRoute: typeof OnboardingRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/privacy-policy': {
@@ -598,6 +633,13 @@ declare module '@trizum/router' {
           path: '/party/$partyId'
           fullPath: '/party/$partyId'
           preLoaderRoute: typeof PartyPartyIdRouteRouteImport
+          parentRoute: typeof rootRouteImport
+        }
+    '/settings_/payment-methods': {
+          id: '/settings_/payment-methods'
+          path: '/settings/payment-methods'
+          fullPath: '/settings/payment-methods'
+          preLoaderRoute: typeof SettingsPaymentMethodsRouteImport
           parentRoute: typeof rootRouteImport
         }
     '/_home/settings_/cloud-sync': {

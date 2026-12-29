@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { activeScreen, waitForNavigationComplete } from "../harness/activeScreen";
+import { activeDialog, waitForNavigationComplete } from "../harness/activeScreen";
 
 export class JoinTrizumPage {
   readonly page: Page;
@@ -9,7 +9,7 @@ export class JoinTrizumPage {
 
   constructor(page: Page) {
     this.page = page;
-    const screen = activeScreen(page);
+    const screen = activeDialog(page, "Join a party");
     this.heading = screen.getByRole("heading", { name: "Join a party" });
     this.codeField = screen.getByLabel("Link or code");
     this.joinButton = screen.getByRole("button", { name: "Join" });
@@ -18,7 +18,7 @@ export class JoinTrizumPage {
   async expectLoaded() {
     await waitForNavigationComplete(this.page, /\/join(?:\?.*)?$/, { ready: this.heading });
     await expect(
-      activeScreen(this.page).getByRole("button", { name: /Scan QR code/ }),
+      activeDialog(this.page).getByRole("button", { name: /Scan QR code/ }),
     ).toBeVisible();
     await expect(this.codeField).toBeVisible();
   }

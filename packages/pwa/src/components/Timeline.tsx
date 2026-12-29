@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans, Plural } from "@lingui/react/macro";
@@ -403,6 +404,8 @@ export function ExpenseHistory({ expense, party }: { expense: Expense; party: Pa
       <CardButton
         className="flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 py-2 text-left text-sm"
         onPress={() => {
+          toast.dismiss("add-expense");
+          toast.dismiss("update-expense");
           setOpen(true);
           trackEvent("expense_timeline_opened");
         }}

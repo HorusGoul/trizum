@@ -70,18 +70,13 @@ export function PaymentMethodsEditor({
   });
 
   return (
-    <section className="flex flex-col gap-3 py-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">
-          <Trans>Get paid</Trans>
-        </h2>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          <Trans>
-            Your payment details are shared with people in your groups to help them settle debts
-            with you.
-          </Trans>
-        </p>
-      </div>
+    <section className="flex flex-col gap-4">
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <Trans>
+          Your payment details are shared with people in your groups to help them settle debts with
+          you.
+        </Trans>
+      </p>
       {hasMethods ? (
         <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
           {paymentMethodTypes.map((type) => {
@@ -102,17 +97,35 @@ export function PaymentMethodsEditor({
             );
           })}
         </div>
-      ) : null}
-      {available.length > 0 ? (
+      ) : (
+        <div>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">
+            <Trans>How would you like to get paid?</Trans>
+          </h2>
+          <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
+            {available.map((type) => (
+              <ModalSheetAction
+                key={type}
+                className="not-dark:rounded-none"
+                icon={paymentMethodIcons[type]}
+                onPress={() => onChange({ ...value, [type]: "" })}
+              >
+                {t(paymentMethodLabels[type])}
+              </ModalSheetAction>
+            ))}
+          </div>
+        </div>
+      )}
+      {hasMethods && available.length > 0 ? (
         isDesktop ? (
           <MenuTrigger isOpen={isPickerOpen} onOpenChange={setIsPickerOpen}>
             <Button color="neutral" className={addButtonClassName}>
               <Icon icon="lucide.plus" width={18} height={18} />
-              <Trans>Add payment method</Trans>
+              <Trans>Add a way to get paid</Trans>
             </Button>
             <Popover placement="bottom start">
               <PaymentMethodPopoverContent onClose={finishAddingMethod}>
-                <Menu aria-label={t`Payment methods`}>{options}</Menu>
+                <Menu aria-label={t`Ways to get paid`}>{options}</Menu>
               </PaymentMethodPopoverContent>
             </Popover>
           </MenuTrigger>
@@ -124,7 +137,7 @@ export function PaymentMethodsEditor({
               onPress={() => setIsPickerOpen(true)}
             >
               <Icon icon="lucide.plus" width={18} height={18} />
-              <Trans>Add payment method</Trans>
+              <Trans>Add a way to get paid</Trans>
             </Button>
             <ModalSheet
               isOpen={isPickerOpen}
@@ -134,7 +147,7 @@ export function PaymentMethodsEditor({
               <ModalSheetHeader>
                 <ModalSheetSection>
                   <ModalSheetTitle>
-                    <Trans>Add payment method</Trans>
+                    <Trans>Add a way to get paid</Trans>
                   </ModalSheetTitle>
                 </ModalSheetSection>
               </ModalSheetHeader>

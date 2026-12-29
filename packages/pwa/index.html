@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="dark">
+<html>
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -10,7 +10,30 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/maskable.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" />
+    <script>
+      // Resolve before styles or the app bundle load, including on offline launches.
+      (() => {
+        let preference;
+        try {
+          preference = localStorage.getItem("trizum.appearance");
+        } catch {
+          // Storage may be disabled.
+        }
+        const root = document.documentElement;
+        const scheme =
+          preference === "light" || preference === "dark"
+            ? preference
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        root.classList.toggle("dark", scheme === "dark");
+        root.style.colorScheme = scheme;
+        const color = scheme === "dark" ? "#000000" : "#fafafa";
+        root.style.backgroundColor = color;
+        document.querySelector('meta[name="theme-color"]').content = color;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

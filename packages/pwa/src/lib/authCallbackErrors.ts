@@ -10,7 +10,7 @@ export function getAuthCallbackErrorContent(error: string): AuthCallbackErrorCon
     case "email_doesnt_match":
       return {
         title: t`Email addresses don't match`,
-        description: t`To connect Google or Apple, choose an account with the same email address as your trizum cloud account.`,
+        description: t`To connect Google or Apple, choose an account with the same email address as your trizum account.`,
       };
     case "invalid_token":
       return {

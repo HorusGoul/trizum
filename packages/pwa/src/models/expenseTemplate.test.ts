@@ -132,6 +132,21 @@ function createParty(template?: ExpenseTemplate): Party {
 }
 
 describe("resolveExpenseTemplateValues", () => {
+  test("preselects the sole active participant only for their own blank expense", () => {
+    const party = createParty();
+    party.participants.blair.isArchived = true;
+    const options = { party, now: new Date() };
+
+    expect(
+      resolveExpenseTemplateValues({ ...options, currentParticipantId: "alex" }).shares,
+    ).toEqual({
+      alex: { type: "divide", value: 1 },
+    });
+    expect(
+      resolveExpenseTemplateValues({ ...options, currentParticipantId: "blair" }).shares,
+    ).toEqual({});
+  });
+
   test("keeps the existing blank expense defaults without a template", () => {
     const now = new Date("2026-07-18T12:00:00Z");
 

@@ -65,7 +65,7 @@ const Switch = ({
           >
             <div
               className={cn(
-                "pointer-events-none block size-5 rounded-full bg-white shadow-raised ring-0 transition-transform",
+                "pointer-events-none block size-5 rounded-full bg-white shadow-compact ring-0 transition-transform",
                 /* Selected */
                 "translate-x-0 group-data-[selected]:translate-x-5",
                 isPending && "animate-pulse",

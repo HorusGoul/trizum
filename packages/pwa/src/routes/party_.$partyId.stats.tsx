@@ -1,8 +1,8 @@
+import { t } from "@lingui/core/macro";
 import { partyParent } from "#src/lib/routeParents.ts";
-import { Trans } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
 import { useRef } from "react";
-import { BackButton } from "#src/components/BackButton.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { PartyStatsView } from "#src/components/PartyStatsView.tsx";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
@@ -32,13 +32,7 @@ function PartyStatsRoute() {
       ref={scrollElementRef}
       className="flex h-[100dvh] max-h-[100dvh] min-h-0 touch-pan-y flex-col overflow-y-auto overscroll-y-contain"
     >
-      <div className="mt-safe container flex h-16 shrink-0 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Party stats</Trans>
-        </h1>
-      </div>
+      <ScreenHeader title={t`Party stats`} />
 
       <PartyStatsView scrollElementRef={scrollElementRef} />
     </div>

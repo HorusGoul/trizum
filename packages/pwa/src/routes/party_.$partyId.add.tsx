@@ -1,3 +1,4 @@
+import { requestExpenseReveal } from "#src/lib/expenseLogReturn.ts";
 import { partyParent } from "#src/lib/routeParents.ts";
 import { loadDuplicateExpense } from "#src/lib/duplicateExpense.ts";
 import { createExpenseFromEditorValues } from "#src/lib/expenseEditor.ts";
@@ -141,6 +142,8 @@ function AddExpense() {
     try {
       toast.loading(t`Adding expense...`, {
         id: "add-expense",
+        // Sonner merges live notifications. Drop any previous Open expense action.
+        action: null,
       });
 
       const expense = await addExpenseToParty(createExpenseFromEditorValues(values));
@@ -148,14 +151,20 @@ function AddExpense() {
       trackEvent("expense_created");
 
       if (initialExpense.source === "template") trackEvent("expense_template_used");
-      await navigate({
-        to: "/party/$partyId/expense/$expenseId",
-        replace: true,
-        params: {
-          partyId,
-          expenseId: expense.id,
-        },
-      });
+
+      if (requestExpenseReveal(currentLocation.state, partyId, expense.id)) {
+        router.back();
+      } else {
+        await navigate({
+          to: "/party/$partyId/expense/$expenseId",
+          replace: true,
+          params: {
+            partyId,
+            expenseId: expense.id,
+          },
+        });
+      }
+
       requestAnimationFrame(() => presentInterstitialOpportunity());
 
       toast.success(t`Expense added`, {

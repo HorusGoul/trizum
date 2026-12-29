@@ -47,7 +47,10 @@ export function getParticipantChanges(
 
     const change: PartyParticipantChange = {};
 
-    if (participant.name !== original.name) change.name = participant.name;
+    // Names are saved trimmed, so an edit that only adds spaces isn't a rename.
+    const name = participant.name.trim();
+
+    if (participant.name !== original.name && name !== original.name) change.name = name;
 
     if (Boolean(participant.isArchived) !== Boolean(original.isArchived)) {
       change.isArchived = Boolean(participant.isArchived);
@@ -57,41 +60,4 @@ export function getParticipantChanges(
   }
 
   return { added, updated };
-}
-
-/** Anything with form state, such as a TanStack `FormApi`, for `trackUntouchedParticipants`. */
-interface ParticipantsFormState {
-  readonly state: { isTouched: boolean; values: PartyParticipantsFormValues };
-  readonly store: { subscribe(listener: () => void): { unsubscribe(): void } };
-}
-
-/**
- * Calls `onBaseline` with the participants the form shows, now and whenever they change
- * while the user has not touched the form. Until then the form refreshes itself from synced
- * data, so the latest untouched values are what the user's edits start from.
- *
- * Returns a function that stops tracking.
- */
-export function trackUntouchedParticipants(
-  form: ParticipantsFormState,
-  onBaseline: (participants: PartyParticipantsFormValues["participants"]) => void,
-): () => void {
-  let last: PartyParticipantsFormValues["participants"] | undefined;
-
-  function update() {
-    if (form.state.isTouched) return;
-
-    const { participants } = form.state.values;
-
-    if (participants === last) return;
-
-    last = participants;
-    onBaseline(participants);
-  }
-
-  update();
-
-  const subscription = form.store.subscribe(update);
-
-  return () => subscription.unsubscribe();
 }

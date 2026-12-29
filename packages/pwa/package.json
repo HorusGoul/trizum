@@ -15,6 +15,7 @@
     "generate:assets": "vp exec pwa-assets-generator"
   },
   "dependencies": {
+    "@ajuarezso/capacitor-high-refresh-rate": "catalog:",
     "@automerge/automerge": "catalog:",
     "@automerge/automerge-repo": "catalog:",
     "@automerge/automerge-repo-network-messagechannel": "catalog:",

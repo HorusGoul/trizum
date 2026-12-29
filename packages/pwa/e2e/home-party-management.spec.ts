@@ -1,7 +1,13 @@
+import {
+  activeMenu,
+  activeScreen,
+  clickAndWaitForNavigation,
+  waitForNavigationComplete,
+} from "./harness/activeScreen";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
 import { HomePage } from "./pages/home.page";
-import { defaultParticipants } from "./harness/scenarios";
+import { createImbalancedPartyFixture, defaultParticipants } from "./harness/scenarios";
 
 test.describe("Home party management", () => {
   test("orders active parties by pinned and recent use, and moves archived parties to their own screen", async ({
@@ -133,6 +139,19 @@ test.describe("Home party management", () => {
       await expect(page.getByRole("menu")).toBeHidden();
     });
 
+    await test.step("pin and unpin a recent party from its context menu", async () => {
+      const skiTrip = homePage.partyLink("Recent ski trip");
+      await skiTrip.click({ button: "right" });
+      await activeMenu(page).getByRole("menuitem", { name: "Pin party", exact: true }).click();
+      await expect(homePage.partyCards.first()).toContainText("Recent ski trip");
+      await expect(page.getByRole("heading", { name: "Recent parties" })).toHaveCount(0);
+
+      await skiTrip.click({ button: "right" });
+      await activeMenu(page).getByRole("menuitem", { name: "Unpin party" }).click();
+      await expect(homePage.partyCards.first()).toContainText("Pinned dinner club");
+      await expect(page.getByRole("heading", { name: "Recent parties" })).toBeVisible();
+    });
+
     await test.step("list archived parties on the archived screen", async () => {
       await homePage.openArchivedParties();
 
@@ -168,6 +187,98 @@ test.describe("Home party management", () => {
       await expect(partyCards).toHaveCount(3);
       await expect(partyCards.nth(0)).toContainText("Pinned dinner club");
     });
+  });
+
+  test("loads personal balances on a fresh visit without opening expense histories", async ({
+    harness,
+    page,
+  }) => {
+    const home = new HomePage(page);
+
+    const dinner = createImbalancedPartyFixture();
+    dinner.party.name = "Dinner club";
+
+    const [active, archived, even] = await harness.seedParties([
+      createImbalancedPartyFixture(),
+      createImbalancedPartyFixture(),
+      {
+        ...dinner,
+        expenses: [
+          ...dinner.expenses,
+          {
+            name: "Blair pays Alex back",
+            paidAt: "2026-02-15T12:00:00.000Z",
+            paidBy: { [defaultParticipants.blair.id]: 3000 },
+            shares: { [defaultParticipants.alex.id]: { type: "exact", value: 3000 } },
+            photos: [],
+          },
+        ],
+      },
+    ]);
+
+    await harness.seedPartyList({
+      parties: { [active.partyId]: true, [archived.partyId]: true, [even.partyId]: true },
+      archivedParties: { [archived.partyId]: true },
+      participantInParties: {
+        [active.partyId]: defaultParticipants.blair.id,
+        [archived.partyId]: defaultParticipants.alex.id,
+        [even.partyId]: defaultParticipants.blair.id,
+      },
+    });
+
+    await harness.goto("/");
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*-30,00\s*€/);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (id) => window.__internal_getBalanceDocumentStates?.(id).chunks,
+          even.partyId,
+        ),
+      )
+      .toEqual([{ balances: "ready", expenses: "missing" }]);
+    await expect(home.partyCard("Dinner club")).not.toContainText("Your balance");
+
+    const chunks = await page.evaluate(
+      (id) => window.__internal_getBalanceDocumentStates?.(id).chunks,
+      active.partyId,
+    );
+
+    expect(chunks).toEqual([{ balances: "ready", expenses: "missing" }]);
+
+    await home.openArchivedParties();
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*\+60,00\s*€/);
+  });
+
+  test("keeps an archived participant's debt visible before and after archiving the party", async ({
+    harness,
+    page,
+  }) => {
+    const home = new HomePage(page);
+    const trip = createImbalancedPartyFixture();
+    const blair = defaultParticipants.blair;
+
+    const [active] = await harness.seedParties([
+      {
+        ...trip,
+        party: {
+          ...trip.party,
+          participants: { ...trip.party.participants, [blair.id]: { ...blair, isArchived: true } },
+        },
+      },
+    ]);
+
+    await harness.seedPartyList({
+      parties: { [active.partyId]: true },
+      participantInParties: { [active.partyId]: blair.id },
+    });
+
+    await harness.goto("/");
+    const tripRow = home.partyCard("Weekend trip");
+    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
+    await home.partyLink("Weekend trip").click({ button: "right" });
+    await activeMenu(page).getByRole("menuitem", { name: "Archive party" }).click();
+    await home.openArchivedParties();
+    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
   });
 
   test("opens home party actions from a touch long press", async ({ harness, page }) => {
@@ -337,4 +448,192 @@ test("Premium returns take priority over opening the last party on launch", asyn
   await expect(page).toHaveURL((url) => url.pathname === "/" && !url.searchParams.has("premium"));
   await harness.goto("/");
   await expect(page).toHaveURL((url) => url.pathname === `/party/${partyId}`);
+});
+
+test.describe("Home navigation", () => {
+  test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
+  test("keeps first-visit actions above the bar in Spanish and respects reduced motion", async ({
+    harness,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+    await harness.seedPartyList({ username: "", locale: "es" });
+    const screen = activeScreen(page);
+    const parties = screen.getByRole("tabpanel", { name: "Grupos" });
+    const profile = screen.getByRole("tab", { name: "Perfil" });
+    const actions = parties.getByRole("link");
+    await expect(actions).toHaveText([
+      "Crear un Grupo",
+      "Unirse a un Grupo",
+      "Importar desde Tricount",
+      "Iniciar sesión",
+    ]);
+    await page.evaluate(() => document.fonts.ready);
+    const last = (await actions.last().boundingBox())!;
+    const bar = (await profile.boundingBox())!;
+    expect(last.y + last.height).toBeLessThan(bar.y);
+
+    await profile.tap();
+    const panel = screen.getByRole("tabpanel", { name: "Perfil" });
+    expect(await panel.evaluate((node) => node.getBoundingClientRect().left)).toBe(0);
+  });
+
+  test("keeps both scroll positions and shows only the current screen's navigation", async ({
+    harness,
+    page,
+  }) => {
+    // The two headers share a mask in dark mode. Light Profile uses a softer gradient.
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
+
+    const parties = await harness.seedParties(
+      Array.from({ length: 8 }, (_, i) => createNamedPartyFixture(`Trip ${i + 1}`, "")),
+    );
+
+    await harness.seedPartyList({
+      username: "Maya",
+      parties: Object.fromEntries(parties.map(({ partyId }) => [partyId, true])),
+      participantInParties: Object.fromEntries(
+        parties.map(({ partyId }) => [partyId, defaultParticipants.blair.id]),
+      ),
+      archivedParties: { [parties[7].partyId]: true },
+      pinnedParties: { [parties[0].partyId]: true },
+      lastUsedAt: Object.fromEntries(parties.map(({ partyId }, i) => [partyId, 10 - i])),
+    });
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
+    });
+    const home = new HomePage(page);
+    const screen = activeScreen(page);
+    const bar = screen.getByRole("tablist");
+    const panel = screen.getByRole("tabpanel");
+    const scrollPosition = () => panel.evaluate((node) => node.scrollTop);
+    await expect(screen.getByRole("heading", { name: "Pinned" })).toBeVisible();
+    await expect(screen.getByRole("heading", { name: "Recent parties" })).toBeVisible();
+
+    const headerBackdrop = () =>
+      panel.locator("header").evaluate((header) => {
+        const backdrop = getComputedStyle(header, "::before");
+
+        return {
+          top: header.getBoundingClientRect().top,
+          mask: backdrop.maskImage,
+          filter: backdrop.backdropFilter,
+          background: backdrop.backgroundColor,
+        };
+      });
+
+    const initialBackdrop = await headerBackdrop();
+    expect(initialBackdrop.mask).toContain("linear-gradient");
+    expect(initialBackdrop.filter).toContain("blur(");
+
+    const left = (await home.partiesTab.boundingBox())!;
+    const right = (await home.profileTab.boundingBox())!;
+    expect(left.width).toEqual(right.width);
+    expect(left.height).toBeGreaterThanOrEqual(44);
+    expect(left.x).toBeGreaterThan(30);
+    expect(left.y + left.height).toBeLessThanOrEqual(568 - 34);
+
+    await panel.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
+    const listTop = await scrollPosition();
+    expect(listTop).toBeGreaterThan(0);
+    const archive = (await home.archivedPartiesLink.boundingBox())!;
+    expect(archive.y + archive.height).toBeLessThan(left.y);
+    // Locator.tap scrolls the sticky header's original position into view.
+    // Tap its current hit target to verify it stays usable at the end of the list.
+    const add = (await screen.getByRole("button", { name: "Add or create" }).boundingBox())!;
+    await page.touchscreen.tap(add.x + add.width / 2, add.y + add.height / 2);
+    const items = activeMenu(page).getByRole("menuitem");
+    await expect(items).toHaveText(["Create a new Party", "Join a party", "Import from Tricount"]);
+    await page.keyboard.press("Escape");
+    await expect(activeMenu(page)).toBeHidden();
+    expect(await scrollPosition()).toBe(listTop);
+
+    await home.profileTab.tap();
+    const profileTitle = screen.getByRole("heading", { name: "Profile" });
+    await expect(profileTitle).toBeInViewport({ ratio: 1 });
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
+    await expect(profileTitle.getByRole("link")).toHaveCount(0);
+    await panel.evaluate((node) => {
+      node.scrollTop = 90;
+    });
+    await home.partiesTab.tap();
+    await expect.poll(scrollPosition).toBe(listTop);
+    expect(await headerBackdrop()).toEqual(initialBackdrop);
+    await home.partiesTab.press("ArrowRight");
+    await expect(home.profileTab).toBeFocused();
+    await expect.poll(scrollPosition).toBe(90);
+    await clickAndWaitForNavigation(
+      screen.getByRole("link", { name: /Get paid/ }),
+      "/settings/payment-methods",
+      { heading: /^Get paid$/ },
+    );
+    await expect(bar).toHaveCount(0);
+    await expect(
+      screen.getByRole("heading", { name: "Get paid", exact: true }).getByRole("link"),
+    ).toHaveCount(0);
+    await screen.getByRole("button", { name: "Go Back" }).tap();
+    await waitForNavigationComplete(page, "/", { heading: "Profile" });
+    await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(90);
+    await home.partiesTab.tap();
+    await expect.poll(scrollPosition).toBe(listTop);
+    await clickAndWaitForNavigation(home.partyLink("Trip 7"), `/party/${parties[6].partyId}`);
+    await expect(bar).toHaveCount(1);
+    await expect(bar.getByRole("tab")).toHaveText(["Expenses", "Balances"]);
+    await expect(
+      screen.getByRole("heading", { name: /Trip 7/ }).getByRole("link"),
+    ).toHaveAccessibleDescription("Party Settings");
+    await page.goBack();
+    await waitForNavigationComplete(page, "/", { ready: home.partiesTab });
+    await expect(bar.getByRole("tab")).toHaveText(["Parties", "Profile"]);
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(listTop);
+
+    await home.openArchivedParties();
+    await expect(home.partyLink("Trip 8")).toBeVisible();
+    await screen.getByRole("button", { name: "Go Back" }).tap();
+    await waitForNavigationComplete(page, "/", { ready: home.partiesTab });
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect.poll(scrollPosition).toBe(listTop);
+  });
+
+  test("reverses a touch swipe across the midpoint without opening a party", async ({
+    harness,
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Continuous touch input uses the Chrome DevTools Protocol.",
+    );
+    await seedCampingWeekend({ harness, page });
+    const home = new HomePage(page);
+    await expect(home.partyLink("Camping weekend")).toBeVisible();
+    const session = await page.context().newCDPSession(page);
+
+    const move = (x: number) =>
+      session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: 145 }],
+      });
+
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 290, y: 145 }],
+    });
+
+    for (const x of [240, 190, 130, 75]) await move(x);
+    await expect(home.profileTab).toHaveAttribute("aria-selected", "true");
+
+    for (const x of [130, 200, 260, 290]) await move(x);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(home.partiesTab).toHaveAttribute("aria-selected", "true");
+    await expect(home.partyLink("Camping weekend")).toBeInViewport({ ratio: 1 });
+  });
 });

@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { use, type FormEvent, type ReactNode } from "react";
 import { useStackIsAnimated, useStackPresentation } from "@trizum/router/stack";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
-import { LazyMotion, domAnimation, m as motion } from "motion/react";
+import { MotionConfig, LazyMotion, domAnimation, m as motion } from "motion/react";
 import { getAuthCallbackErrorContent } from "#src/lib/authCallbackErrors.ts";
 import { Alert, AlertDescription } from "@trizum/ui/Alert";
 import { Button } from "@trizum/ui/Button";
@@ -35,8 +35,8 @@ export function CloudSyncSwitchDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
+          isEntering && "duration-200 ease-out motion-safe:animate-in fade-in",
+          isExiting && "duration-150 ease-in motion-safe:animate-out fade-out",
         )
       }
     >
@@ -44,13 +44,13 @@ export function CloudSyncSwitchDialog({
         className={({ isEntering, isExiting }) =>
           cn(
             "w-full max-w-[420px] outline-hidden",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
+            isEntering && "duration-200 ease-out motion-safe:animate-in fade-in zoom-in-95",
+            isExiting && "duration-150 ease-in motion-safe:animate-out fade-out zoom-out-95",
           )
         }
       >
         <Dialog
-          aria-label={t`Use trizum cloud on this device?`}
+          aria-label={t`Use your account data on this device?`}
           className="surface-overlay shadow-overlay rounded-3xl outline-hidden"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
@@ -60,12 +60,12 @@ export function CloudSyncSwitchDialog({
               </span>
               <div className="flex flex-col gap-2">
                 <h2 className="text-lg font-medium">
-                  <Trans>Use trizum cloud on this device?</Trans>
+                  <Trans>Use your account data on this device?</Trans>
                 </h2>
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
                   <Trans>
-                    This device already has local data. Using trizum cloud here will switch this
-                    device to your cloud data. Your local data on this device will stop being used.
+                    This device already has local data. If you switch to your account, this device
+                    will use your synced data instead. Your local data won’t be merged.
                   </Trans>
                 </p>
               </div>
@@ -75,7 +75,7 @@ export function CloudSyncSwitchDialog({
               <Button className="font-semibold" color="accent" onPress={onUseCloudData}>
                 <span className="flex items-center gap-2">
                   <Icon icon="lucide.cloud-download" width={18} height={18} />
-                  <Trans>Use cloud data</Trans>
+                  <Trans>Use account data</Trans>
                 </span>
               </Button>
               <Button
@@ -115,8 +115,8 @@ export function AuthCallbackErrorDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
+          isEntering && "duration-200 ease-out motion-safe:animate-in fade-in",
+          isExiting && "duration-150 ease-in motion-safe:animate-out fade-out",
         )
       }
     >
@@ -124,8 +124,8 @@ export function AuthCallbackErrorDialog({
         className={({ isEntering, isExiting }) =>
           cn(
             "w-full max-w-[420px] outline-hidden",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
+            isEntering && "duration-200 ease-out motion-safe:animate-in fade-in zoom-in-95",
+            isExiting && "duration-150 ease-in motion-safe:animate-out fade-out zoom-out-95",
           )
         }
       >
@@ -193,8 +193,8 @@ export function CloudSyncSignInDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-stretch justify-center bg-black/40 dark:bg-black/60 p-0 backdrop-blur-md sm:items-center sm:px-safe-or-4 sm:py-safe-offset-6",
-          !stackOwnsMotion && isEntering && "duration-200 ease-out animate-in fade-in",
-          !stackOwnsMotion && isExiting && "duration-150 ease-in animate-out fade-out",
+          !stackOwnsMotion && isEntering && "duration-200 ease-out motion-safe:animate-in fade-in",
+          !stackOwnsMotion && isExiting && "duration-150 ease-in motion-safe:animate-out fade-out",
         )
       }
     >
@@ -203,10 +203,12 @@ export function CloudSyncSignInDialog({
         className={({ isEntering, isExiting }) =>
           cn(
             "h-full w-full outline-hidden sm:h-auto sm:max-w-[420px]",
-            !stackOwnsMotion && isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
+            !stackOwnsMotion &&
+              isEntering &&
+              "duration-200 ease-out motion-safe:animate-in fade-in zoom-in-95",
             !stackOwnsMotion &&
               isExiting &&
-              "duration-150 ease-in animate-out fade-out zoom-out-95",
+              "duration-150 ease-in motion-safe:animate-out fade-out zoom-out-95",
           )
         }
       >
@@ -231,7 +233,7 @@ export function CloudSyncSignInDialog({
                   width={48}
                 />
                 <h2 className="text-lg font-medium">
-                  <Trans>Sign in to trizum cloud</Trans>
+                  <Trans>Sign in</Trans>
                 </h2>
               </div>
             ) : null}
@@ -262,7 +264,7 @@ export function AuthButtonIcon({
 }) {
   return (
     <Icon
-      className={cn(isPending && "animate-spin")}
+      className={cn(isPending && "motion-safe:animate-spin")}
       icon={isPending ? "lucide.loader-circle" : icon}
       width={18}
       height={18}
@@ -272,23 +274,25 @@ export function AuthButtonIcon({
 
 export function CloudAuthLoadingState() {
   return (
-    <LazyMotion features={domAnimation}>
-      <output
-        aria-label={t`Finishing sign in`}
-        className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center"
-      >
-        <motion.span
-          animate={{ rotate: 360 }}
-          className="flex size-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-50"
-          transition={{ duration: 0.9, ease: "linear", repeat: Infinity }}
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <output
+          aria-label={t`Finishing sign in`}
+          className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center"
         >
-          <Icon icon="lucide.loader-circle" width={24} height={24} />
-        </motion.span>
-        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
-          <Trans>Finishing sign in</Trans>
-        </p>
-      </output>
-    </LazyMotion>
+          <motion.span
+            animate={{ rotate: 360 }}
+            className="flex size-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-50"
+            transition={{ duration: 0.9, ease: "linear", repeat: Infinity }}
+          >
+            <Icon icon="lucide.loader-circle" width={24} height={24} />
+          </motion.span>
+          <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            <Trans>Finishing sign in</Trans>
+          </p>
+        </output>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 
@@ -302,59 +306,63 @@ export function MagicLinkSentState({
   onTryAgain: () => void;
 }) {
   return (
-    <LazyMotion features={domAnimation}>
-      <motion.div
-        className="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center"
-        initial={{ opacity: 0, y: 12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-      >
-        <motion.span
-          className="bg-success-100 text-success-700 dark:bg-success-950/60 dark:text-success-200 flex size-16 items-center justify-center rounded-full"
-          initial={{ scale: 0.72 }}
-          animate={{ scale: [0.72, 1.08, 1] }}
-          transition={{ delay: 0.04, duration: 0.38, ease: "easeOut" }}
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <motion.div
+          className="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center"
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
         >
-          <Icon icon="lucide.mail-check" width={28} height={28} />
-        </motion.span>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-base font-medium">{message}</h3>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            <Trans>We sent a sign-in link to {email}. Open it to finish signing in.</Trans>
-          </p>
-        </div>
-        <Button color="neutral" onPress={onTryAgain} type="button">
-          <span className="flex items-center gap-2">
-            <Icon icon="lucide.refresh-cw" width={18} height={18} />
-            <Trans>Try another email</Trans>
-          </span>
-        </Button>
-      </motion.div>
-    </LazyMotion>
+          <motion.span
+            className="bg-success-100 text-success-700 dark:bg-success-950/60 dark:text-success-200 flex size-16 items-center justify-center rounded-full"
+            initial={{ scale: 0.72 }}
+            animate={{ scale: [0.72, 1.08, 1] }}
+            transition={{ delay: 0.04, duration: 0.38, ease: "easeOut" }}
+          >
+            <Icon icon="lucide.mail-check" width={28} height={28} />
+          </motion.span>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-base font-medium">{message}</h3>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              <Trans>We sent a sign-in link to {email}. Open it to finish signing in.</Trans>
+            </p>
+          </div>
+          <Button color="neutral" onPress={onTryAgain} type="button">
+            <span className="flex items-center gap-2">
+              <Icon icon="lucide.refresh-cw" width={18} height={18} />
+              <Trans>Try another email</Trans>
+            </span>
+          </Button>
+        </motion.div>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 
 export function SignInSuccessOverlay({ exitAnimationMs }: { exitAnimationMs: number }) {
   return (
-    <LazyMotion features={domAnimation}>
-      <motion.div
-        className="py-safe-offset-6 px-safe-or-4 fixed inset-0 z-[60] flex items-center justify-center bg-white/90 backdrop-blur-md dark:bg-black/90"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: exitAnimationMs / 1000, ease: "easeOut" }}
-      >
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
         <motion.div
-          className="w-full max-w-[420px]"
-          initial={{ opacity: 0, y: 12, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.98 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="py-safe-offset-6 px-safe-or-4 fixed inset-0 z-[60] flex items-center justify-center bg-white/90 backdrop-blur-md dark:bg-black/90"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: exitAnimationMs / 1000, ease: "easeOut" }}
         >
-          <SignInSuccessAnimation />
+          <motion.div
+            className="w-full max-w-[420px]"
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <SignInSuccessAnimation />
+          </motion.div>
         </motion.div>
-      </motion.div>
-    </LazyMotion>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 
@@ -412,8 +420,8 @@ export function CloudActionConfirmationDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
+          isEntering && "duration-200 ease-out motion-safe:animate-in fade-in",
+          isExiting && "duration-150 ease-in motion-safe:animate-out fade-out",
         )
       }
     >
@@ -421,8 +429,8 @@ export function CloudActionConfirmationDialog({
         className={({ isEntering, isExiting }) =>
           cn(
             "w-full max-w-[420px] outline-hidden",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
+            isEntering && "duration-200 ease-out motion-safe:animate-in fade-in zoom-in-95",
+            isExiting && "duration-150 ease-in motion-safe:animate-out fade-out zoom-out-95",
           )
         }
       >
@@ -544,11 +552,7 @@ function getCloudActionDialogConfig({
     case "sign-out":
       return {
         actionLabel: t`Sign out`,
-        description: (
-          <Trans>
-            This stops trizum cloud on this device. Your local data stays on this device.
-          </Trans>
-        ),
+        description: <Trans>Sync will stop on this device. Your local data will stay here.</Trans>,
         icon: "lucide.log-out",
         title: t`Sign out?`,
       };
@@ -582,8 +586,8 @@ export function DeleteAccountDialog({
       className={({ isEntering, isExiting }) =>
         cn(
           "fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
+          isEntering && "duration-200 ease-out motion-safe:animate-in fade-in",
+          isExiting && "duration-150 ease-in motion-safe:animate-out fade-out",
         )
       }
     >
@@ -591,8 +595,8 @@ export function DeleteAccountDialog({
         className={({ isEntering, isExiting }) =>
           cn(
             "w-full max-w-[420px] outline-hidden",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
+            isEntering && "duration-200 ease-out motion-safe:animate-in fade-in zoom-in-95",
+            isExiting && "duration-150 ease-in motion-safe:animate-out fade-out zoom-out-95",
           )
         }
       >
@@ -607,10 +611,10 @@ export function DeleteAccountDialog({
               </h2>
               <p className="text-sm text-neutral-600 dark:text-neutral-400">
                 <Trans>
-                  This permanently deletes your trizum cloud account, sign-in methods, and cloud
-                  settings. Your local data on this device will remain. Deleting your account does
-                  not cancel a store subscription, and Premium purchases cannot be moved to a new
-                  trizum account. Manage any active subscription before continuing.
+                  This permanently deletes your account, sign-in methods, and sync settings. Your
+                  local data on this device will remain. Deleting your account does not cancel a
+                  store subscription, and Premium purchases cannot be moved to a new trizum account.
+                  Manage any active subscription before continuing.
                 </Trans>
               </p>
             </div>

@@ -12,7 +12,7 @@ describe("getAuthCallbackErrorContent", () => {
     expect(getAuthCallbackErrorContent("email_doesn't_match")).toEqual({
       title: "Email addresses don't match",
       description:
-        "To connect Google or Apple, choose an account with the same email address as your trizum cloud account.",
+        "To connect Google or Apple, choose an account with the same email address as your trizum account.",
     });
 
     expect(getAuthCallbackErrorContent("email_doesn%27t_match").title).toBe(

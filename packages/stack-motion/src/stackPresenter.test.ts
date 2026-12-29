@@ -163,6 +163,26 @@ function setUp(style: TransitionStyle) {
 }
 
 describe("gesture frames", () => {
+  test("casts one iOS edge shadow on the fixed layer and clears it on cancel", async () => {
+    const app = setUp("ios");
+    await app.openParty();
+    const { id } = app.stack.getSnapshot().top;
+    const layer = document.createElement("div");
+    layer.dataset.stackLayer = String(id);
+    app.presenter.register(id, "layer", layer);
+
+    app.presenter.begin();
+    app.presenter.update(0.45);
+    await new Promise(requestAnimationFrame);
+
+    expect(layer.style.boxShadow).not.toBe("");
+    expect(app.screenOf(id)?.style.boxShadow).toBe("");
+
+    app.presenter.end(false);
+    await finishAnimations();
+    expect(layer.style.boxShadow).toBe("");
+  });
+
   test("draws the latest iOS position once and releases from a move before the next paint", async () => {
     const app = setUp("ios");
     await app.openParty();

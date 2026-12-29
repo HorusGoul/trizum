@@ -19,14 +19,14 @@ export function Photos({ photos = EMPTY_PHOTOS, onOpenGallery }: PhotosProps) {
   }
 
   return (
-    <dl className="flex flex-col gap-4">
-      <dt className="flex items-center gap-2">
+    <dl className="flex flex-col gap-2">
+      <dt className="flex items-center gap-2 px-1 text-sm text-neutral-600 dark:text-neutral-400">
         <Icon icon={hasMultiple ? "lucide.images" : "lucide.image"} aria-hidden="true" />
 
         <span className="font-medium">{t`Attachments`}</span>
       </dt>
 
-      <dd className="-mx-4 -my-4 flex gap-4 overflow-x-auto px-4 py-4">
+      <dd className="no-scrollbar -my-2 flex gap-3 overflow-x-auto px-1 py-2">
         {photos.map((photoId, index) => (
           <Suspense key={photoId} fallback={<Skeleton className="h-32 w-32 rounded-2xl" />}>
             <PhotoItemById photoId={photoId} onPress={() => onOpenGallery(index)} />

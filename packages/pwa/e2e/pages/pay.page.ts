@@ -7,12 +7,15 @@ export class PayPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.markAsPaidButton = activeScreen(page).getByRole("button", { name: "Mark as paid" });
+    this.markAsPaidButton = activeScreen(page).getByRole("button", { name: /^Record / });
   }
 
   async expectLoaded(title: "Pay" | "Mark as paid") {
     await waitForNavigationComplete(this.page, /\/party\/[^/]+\/pay\?.+/, {
-      ready: activeScreen(this.page).getByRole("heading", { exact: true, name: title }),
+      ready: activeScreen(this.page).getByRole("heading", {
+        exact: true,
+        name: title === "Pay" ? title : "Received",
+      }),
     });
     await expect(this.markAsPaidButton).toBeVisible();
   }

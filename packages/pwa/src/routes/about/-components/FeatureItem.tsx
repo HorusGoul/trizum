@@ -21,7 +21,7 @@ export function FeatureItem({ icon, title, description }: FeatureItemProps) {
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <h4 className="font-semibold text-neutral-950 dark:text-neutral-50">{title}</h4>
+        <h3 className="font-semibold text-neutral-950 dark:text-neutral-50">{title}</h3>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">{description}</p>
       </div>
     </li>

@@ -1,9 +1,10 @@
+import { t } from "@lingui/core/macro";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute } from "@trizum/router";
 import { lazy, Suspense, useState } from "react";
 import { PremiumCodeRedemption } from "#src/components/PremiumCodeRedemption.tsx";
-import { BackButton } from "#src/components/BackButton.tsx";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { usePremium } from "#src/lib/premium/PremiumContext.ts";
 import { parseRedemptionSearch } from "#src/lib/premium/premiumRedemption.ts";
@@ -46,12 +47,7 @@ function RedemptionPage({ initialCode }: { initialCode: string }) {
   return (
     <div className="pb-safe flex min-h-full flex-col">
       <meta name="robots" content="noindex, nofollow" />
-      <header className="mt-safe mx-auto flex h-16 w-full max-w-[480px] items-center gap-2 px-2">
-        <BackButton />
-        <h1 className="text-lg font-bold tracking-tight">
-          <Trans>Redeem code</Trans>
-        </h1>
-      </header>
+      <ScreenHeader title={t`Redeem code`} />
       <main className="mx-auto w-full max-w-[480px] px-4 pt-2 pb-8">
         {user ? (
           <output className="mb-4 flex min-h-10 min-w-0 items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">

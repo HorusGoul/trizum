@@ -1,7 +1,7 @@
 import { Plural } from "@lingui/react/macro";
 import type { PartyParticipant } from "#src/models/party.ts";
 import { Icon } from "@trizum/ui/Icon";
-import { CardButton } from "@trizum/ui/CardButton";
+import { RowButton } from "@trizum/ui/RowButton";
 import { cn } from "@trizum/ui/utils";
 import { PartySymbolBadge } from "./PartySymbolBadge.js";
 import type { DestinationPartyOption } from "./types.js";
@@ -13,18 +13,25 @@ export function DestinationPartyCard({
   option: DestinationPartyOption;
   onPress: () => void;
 }) {
-  const participantPreview = getParticipantPreview(option.otherParticipants);
+  const { exactMatchParticipant: match, otherParticipants } = option;
+
+  const participantPreview = getParticipantPreview(
+    match
+      ? [match, ...otherParticipants.filter((person) => person.id !== match.id)]
+      : otherParticipants,
+  );
+
   const description = option.entry.party.description.trim();
   const hasDescription = description.length > 0;
   const hasSupportingCopy = hasDescription || participantPreview !== null;
 
   return (
-    <CardButton className="block p-5" onPress={onPress}>
+    <RowButton className="block p-4" onPress={onPress}>
       <div className={cn("flex gap-4", hasSupportingCopy ? "items-start" : "items-center")}>
-        <PartySymbolBadge party={option.entry.party} className="mt-1 h-12 w-12 text-xl" />
+        <PartySymbolBadge party={option.entry.party} className="size-11 shrink-0 text-xl" />
 
         <div className="min-w-0 flex-1">
-          <div className="text-lg font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
+          <div className="font-semibold tracking-tight wrap-anywhere text-neutral-950 dark:text-neutral-50">
             {option.entry.party.name}
           </div>
           {participantPreview ? (
@@ -52,8 +59,12 @@ export function DestinationPartyCard({
             </p>
           ) : null}
         </div>
+        <Icon
+          icon="lucide.chevron-right"
+          className="size-5 shrink-0 self-center text-neutral-500"
+        />
       </div>
-    </CardButton>
+    </RowButton>
   );
 }
 

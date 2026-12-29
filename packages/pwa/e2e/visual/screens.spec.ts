@@ -52,7 +52,13 @@ async function signedOutSession(route: Route) {
   });
 }
 
-async function prepare(page: Page, harness: BrowserHarness, screen: Screen, locale: "en" | "es") {
+async function prepare(
+  page: Page,
+  harness: BrowserHarness,
+  screen: Screen,
+  locale: "en" | "es",
+  reference = false,
+) {
   await page.bringToFront();
 
   const spriteResponse = page.waitForResponse(
@@ -135,20 +141,22 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
   const labels =
     locale === "es"
       ? {
-          home: "Reparte gastos, mantén las cuentas claras.",
-          create: "Nuevo trizum",
+          home: reference ? "Reparte gastos, mantén las cuentas claras." : "Tus grupos",
+          create: reference ? "Nuevo trizum" : "Crear un Grupo",
           settings: "Configuración",
           partySettings: "Configuración del Grupo",
           expense: "Nuevo gasto",
           balances: "Balance",
+          referenceBalancesHeading: "¿Cómo debería equilibrar?",
         }
       : {
-          home: "Split expenses, stay even.",
-          create: "New trizum",
+          home: reference ? "Split expenses, stay even." : "Your parties",
+          create: reference ? "New trizum" : "Create a Party",
           settings: "Settings",
           partySettings: "Party Settings",
           expense: "New expense",
           balances: "Balances",
+          referenceBalancesHeading: "How should I balance?",
         };
 
   if (screen === "party-menu") await expect(activeDialog(page)).toContainText(labels.settings);
@@ -163,7 +171,11 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
           : screen === "create-party"
             ? labels.create
             : screen === "user-settings"
-              ? labels.settings
+              ? reference
+                ? labels.settings
+                : locale === "es"
+                  ? "Perfil"
+                  : "Profile"
               : screen === "party-settings"
                 ? labels.partySettings
                 : screen === "expense-form"
@@ -184,7 +196,8 @@ async function prepare(page: Page, harness: BrowserHarness, screen: Screen, loca
     );
     await expect(
       activeScreen(page).getByRole("heading", {
-        name: locale === "es" ? "¿Cómo debería equilibrar?" : "How should I balance?",
+        name: reference ? labels.referenceBalancesHeading : "Balances",
+        exact: true,
       }),
     ).toBeVisible();
   }
@@ -274,6 +287,7 @@ for (const locale of ["en", "es"] as const) {
             createBrowserHarness(referencePage, "reference"),
             screen,
             locale,
+            true,
           );
           // Stabilize the reference itself before using it as the live baseline.
           const referenceImage = await stableScreenshot(referencePage);

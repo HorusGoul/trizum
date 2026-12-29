@@ -7,6 +7,9 @@ settings:
 
 catalogs:
   default:
+    '@ajuarezso/capacitor-high-refresh-rate':
+      specifier: 0.7.1
+      version: 0.7.1
     '@automerge/automerge':
       specifier: 3.5.0
       version: 3.5.0
@@ -479,6 +482,7 @@ overrides:
   vitest@*: 5.1.2
 
 patchedDependencies:
+  '@ajuarezso/capacitor-high-refresh-rate@0.7.1': a715a8f35c9e4ee1cdeae36d73b6ba95b52c8f649205de667ca907f1736279ed
   '@automerge/automerge-repo@2.5.6': a429e3298e1f3fec34f5cb9db576d8f79414c418d4677b0afe84c8b17a748019
   '@capacitor-community/admob@8.2.1': 15953e1082871e5c959242e397a132e2d2a806c5145380e2a872b5fb98f4d93d
   react-modal-sheet@5.6.0: 7ae15007fbe19f50887fefef774650357ea8e06df36290055526fd60ebce9245
@@ -704,6 +708,9 @@ importers:
 
   packages/mobile:
     dependencies:
+      '@ajuarezso/capacitor-high-refresh-rate':
+        specifier: 'catalog:'
+        version: 0.7.1(patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba95b52c8f649205de667ca907f1736279ed)(@capacitor/core@8.5.3)
       '@capacitor-community/admob':
         specifier: 'catalog:'
         version: 8.2.1(patch_hash=15953e1082871e5c959242e397a132e2d2a806c5145380e2a872b5fb98f4d93d)
@@ -783,6 +790,9 @@ importers:
 
   packages/pwa:
     dependencies:
+      '@ajuarezso/capacitor-high-refresh-rate':
+        specifier: 'catalog:'
+        version: 0.7.1(patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba95b52c8f649205de667ca907f1736279ed)(@capacitor/core@8.5.3)
       '@automerge/automerge':
         specifier: 'catalog:'
         version: 3.5.0
@@ -1694,6 +1704,11 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@ajuarezso/capacitor-high-refresh-rate@0.7.1':
+    resolution: {integrity: sha512-YvfcS5NARas3RkMiRWjEB88oAvVsbpc8vKBb/7JkMcgwxUjmsbk5hY9tKihaokeTnyP8d7RQKNzq9FK0icjYZw==}
+    peerDependencies:
+      '@capacitor/core': ^7.0.0 || ^8.0.0
 
   '@apideck/better-ajv-errors@0.3.6':
     resolution: {integrity: sha512-P+ZygBLZtkp0qqOAJJVX4oX/sFo5JR3eBWwwuqHHhK0GIgQOKWrAfiAaWX0aArHkRWHMuggFEgAZNxVPwPZYaA==}
@@ -11395,6 +11410,10 @@ packages:
 snapshots:
 
   '@adobe/css-tools@4.5.0': {}
+
+  '@ajuarezso/capacitor-high-refresh-rate@0.7.1(patch_hash=a715a8f35c9e4ee1cdeae36d73b6ba95b52c8f649205de667ca907f1736279ed)(@capacitor/core@8.5.3)':
+    dependencies:
+      '@capacitor/core': 8.5.3
 
   '@apideck/better-ajv-errors@0.3.6(ajv@8.17.1)':
     dependencies:

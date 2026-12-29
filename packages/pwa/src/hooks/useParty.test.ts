@@ -1,3 +1,4 @@
+import { trackUntouchedValues } from "#src/routes/party_.$partyId.settings/-components/trackUntouchedValues.ts";
 import { save, getObjectId } from "@automerge/automerge";
 import {
   editSessionDuration,
@@ -231,6 +232,87 @@ describe("getPartyHelpers", () => {
     });
   });
 
+  test("saving details preserves sync after editing and compares against the last untouched form", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+
+    function readDetails() {
+      const { name, description, symbol } = partyHandle.doc();
+
+      return { name, description, symbol: symbol ?? "🎉" };
+    }
+
+    const original = readDetails();
+    const form = new FormApi({ defaultValues: original });
+    const unmount = form.mount();
+    let baseline = original;
+
+    const stop = trackUntouchedValues(form, (values) => {
+      baseline = values;
+    });
+
+    partyHandle.change((doc) => {
+      doc.name = "Synced trip";
+    });
+    form.update({ defaultValues: readDetails() });
+    form.setFieldValue("name", original.name);
+    form.setFieldValue("description", "Temporary draft");
+    form.setFieldValue("description", original.description);
+    partyHandle.change((doc) => {
+      doc.symbol = "🌊";
+      doc.description = "From another device";
+    });
+    form.update({ defaultValues: readDetails() });
+    await helpers.updateDetails(form.state.values, baseline);
+    expect(readDetails()).toEqual({
+      name: original.name,
+      symbol: "🌊",
+      description: "From another device",
+    });
+    stop();
+    unmount();
+  });
+
+  test("retrying a reverted name preserves a symbol synced before the failed save", async ({
+    onTestFinished,
+  }) => {
+    const storage = createMemoryStorage();
+    const { helpers, partyHandle, repo } = createPartyHelpers(storage);
+    onTestFinished(() => repo.shutdown());
+    await repo.flush([partyHandle.documentId]);
+
+    const { name, description, symbol } = partyHandle.doc();
+    const original = { name, description, symbol };
+    const draft = { ...original, name: "First attempt" };
+    let baseline = original;
+
+    partyHandle.change((doc) => {
+      doc.symbol = "🌊";
+    });
+
+    const failure = vi.spyOn(storage, "save").mockRejectedValue(new Error("Storage full"));
+
+    try {
+      await expect(
+        helpers.updateDetails(draft, baseline, () => {
+          baseline = draft;
+        }),
+      ).rejects.toThrow("Storage full");
+    } finally {
+      failure.mockRestore();
+    }
+
+    expect(partyHandle.doc().name).toBe(draft.name);
+    await helpers.updateDetails({ ...original, description: "Second attempt" }, baseline);
+
+    const reopened = openSnapshot(storage, onTestFinished);
+    const persisted = await reopened.find<Party>(partyHandle.documentId);
+
+    expect(persisted.doc()).toMatchObject({ name, description: "Second attempt", symbol: "🌊" });
+  });
+
   test("acknowledges updated details only after storage can reopen them", async ({
     onTestFinished,
   }) => {
@@ -309,6 +391,31 @@ describe("getPartyHelpers", () => {
 
     expect(partyHandle.doc().participants.alice?.isArchived).toBeUndefined();
     expect(Object.keys(partyHandle.doc().participants).sort()).toEqual(["alice", "bob"]);
+  });
+
+  test("saves names without surrounding spaces and ignores a change that only adds them", async ({
+    onTestFinished,
+  }) => {
+    const { helpers, partyHandle, repo } = createPartyHelpers();
+    onTestFinished(() => repo.shutdown());
+
+    await helpers.updateParticipants({
+      added: [createParticipant("carol", " Carol ")],
+      updated: { alice: { name: " Alicia\t" }, bob: { name: "Bob " } },
+    });
+
+    const names = Object.values(partyHandle.doc().participants).map(({ name }) => name);
+    expect(names).toEqual(["Alicia", "Bob", "Carol"]);
+
+    const chunks = await Promise.all(
+      timelineRefs(partyHandle.doc()).map(({ chunkId }) => repo.find<PartyTimelineChunk>(chunkId)),
+    );
+
+    const events = chunks.flatMap((chunk) => chunk.doc().entries);
+    expect(events).toMatchObject([
+      { type: "participant.renamed", name: "Alicia", previousName: "Alice" },
+      { type: "participant.added", name: "Carol" },
+    ]);
   });
 
   test("rejects pasted names that collide with each other or an existing participant", async ({

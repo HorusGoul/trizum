@@ -100,7 +100,7 @@ describe("Cloud Sync contract", () => {
       const response = await request("PUT", JSON.stringify({ partyListDocumentId: documentId() }));
       expect(response.status).toBe(409);
       await expect(response.json()).resolves.toEqual({
-        error: "trizum cloud is already set up for this account.",
+        error: "Sync is already set up for this account.",
       });
     },
   );
@@ -109,7 +109,7 @@ describe("Cloud Sync contract", () => {
     const response = await request("PUT", JSON.stringify({ partyListDocumentId: documentId() }));
     expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({
-      error: "Could not save trizum cloud settings.",
+      error: "Could not save sync settings.",
     });
   });
 
@@ -118,10 +118,7 @@ describe("Cloud Sync contract", () => {
     const response = await request(method, JSON.stringify({ partyListDocumentId: documentId() }));
     expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({
-      error:
-        method === "GET"
-          ? "Failed to load trizum cloud settings."
-          : "Could not save trizum cloud settings.",
+      error: method === "GET" ? "Failed to load sync settings." : "Could not save sync settings.",
     });
   });
 

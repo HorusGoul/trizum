@@ -30,7 +30,13 @@ export function AppEmojiField({
 }: AppEmojiFieldProps) {
   return (
     <TextField className={cn("group flex flex-col gap-2", className)} {...props}>
-      {label ? <Label className={cn(visuallyHideLabel && "w-0 opacity-0")}>{label}</Label> : null}
+      {label ? (
+        <Label
+          className={cn(visuallyHideLabel && "w-0 overflow-hidden whitespace-nowrap opacity-0")}
+        >
+          {label}
+        </Label>
+      ) : null}
       <EmojiPicker
         aria-label={label}
         value={value}

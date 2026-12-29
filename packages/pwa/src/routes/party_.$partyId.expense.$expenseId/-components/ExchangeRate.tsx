@@ -17,9 +17,9 @@ export function ExchangeRate({
   const rate = i18n.number(exchangeRate, { maximumSignificantDigits: 12 });
 
   return (
-    <dl className="flex items-center gap-2">
+    <dl className="flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-400">
       <dt>
-        <Icon icon="lucide.arrow-right-left" aria-label={t`Exchange rate`} />
+        <Icon icon="lucide.arrow-right-left" className="size-4" aria-label={t`Exchange rate`} />
       </dt>
       <dd className="font-medium">
         <Trans>

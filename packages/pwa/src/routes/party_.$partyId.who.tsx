@@ -1,14 +1,15 @@
+import { useParticipantSearch } from "#src/hooks/useParticipantSearch.ts";
+import { ConfirmNamesake, NamesakeDetails } from "#src/components/ConfirmNamesake.tsx";
 import { showPartyEntryToast } from "#src/lib/partyEntryToast.ts";
-import { normalizeParticipantName } from "#src/lib/normalizeParticipantName.ts";
+import { ParticipantRadio, ParticipantSearch } from "#src/components/ParticipantPicker.tsx";
 import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
-import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
 import { parentAt } from "#src/lib/routeParents.ts";
 import { optionalAppPathSchema } from "#src/lib/routerSearch.ts";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { useParty } from "#src/hooks/useParty.js";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { usePartyParticipants } from "#src/hooks/usePartyParticipants.js";
@@ -25,14 +26,10 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { AppTextField } from "@trizum/ui/fields/TextField";
-import { cn } from "@trizum/ui/utils";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate, useRouter } from "@trizum/router";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
-import {
-  useMultipleSuspenseDocument,
-  useSuspenseDocument,
-} from "#src/lib/automerge/suspense-hooks.ts";
+import { useSuspenseDocument } from "#src/lib/automerge/suspense-hooks.ts";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
 import {
   abandonPendingJoin,
@@ -46,9 +43,9 @@ import {
 } from "#src/lib/joinParty.ts";
 import { createSubmissionState, submitThenNavigate } from "#src/lib/submitThenNavigate.ts";
 import { validatePartyParticipantName } from "#src/lib/validation.ts";
-import type { Party, PartyExpenseChunkBalances, PartyParticipant } from "#src/models/party.ts";
-import { Suspense, useEffect, useId, useRef, type ReactNode, useState } from "react";
-import { Radio, RadioGroup } from "react-aria-components";
+import type { Party, PartyParticipant } from "#src/models/party.ts";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { RadioGroup } from "react-aria-components";
 import { toast } from "sonner";
 
 interface WhoSearchParams {
@@ -84,43 +81,6 @@ function getSuggestedName(username: string | undefined): string {
   return validatePartyParticipantName(name) === null ? name : "";
 }
 
-function useParticipantSearch(participants: PartyParticipant[]) {
-  const [query, setQuery] = useState("");
-  const showSearch = participants.length > 6;
-  const term = showSearch ? normalizeParticipantName(query) : "";
-
-  const visible = term
-    ? participants.filter((person) => normalizeParticipantName(person.name).includes(term))
-    : participants;
-
-  return { query, setQuery, showSearch, visible };
-}
-
-function ParticipantSearch({
-  value,
-  onChange,
-  isDisabled,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  isDisabled?: boolean;
-}) {
-  const { t } = useLingui();
-  const label = t`Search participants`;
-
-  return (
-    <AppTextField
-      type="search"
-      aria-label={label}
-      placeholder={label}
-      value={value}
-      onChange={onChange}
-      isDisabled={isDisabled}
-      className="[&_input]:text-base [&_input::-webkit-search-cancel-button]:hidden"
-    />
-  );
-}
-
 function Who() {
   const { t } = useLingui();
   const params = Route.useParams();
@@ -140,7 +100,7 @@ function Who() {
   const partyName = party.name;
   const headingId = useId();
   const newNameInputId = useId();
-  const joinHeader = useRef<HTMLDivElement>(null);
+  const joinHeader = useRef<HTMLElement>(null);
   const joinFooter = useRef<HTMLDivElement>(null);
   const [isAddSelfOpen, setIsAddSelfOpen] = useState(false);
   const [newName, setNewName] = useState(() => getSuggestedName(partyList.username));
@@ -434,7 +394,6 @@ function Who() {
   const { query, setQuery, showSearch, visible } = useParticipantSearch(participants);
   const duplicateNumbers = getDuplicateParticipantNumbers(participants);
   const confirming = participants.find((participant) => participant.id === confirmingId);
-  const name = confirming?.name;
 
   if (!needsToJoin && !isAddSelfOpen) {
     return (
@@ -453,33 +412,29 @@ function Who() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div
+      <ScreenHeader
         ref={joinHeader}
-        className={cn(
-          "container flex items-center justify-between gap-3 px-2",
-          showSearch
-            ? "pt-safe-offset-3 sticky top-0 z-10 bg-neutral-100 pb-3 dark:bg-black"
-            : "mt-safe h-16",
-        )}
+        titleId={headingId}
+        title={t`Who are you?`}
+        subtitle={
+          showSearch ? (
+            <form.Subscribe selector={(state) => state.values.participantId}>
+              {(id) => (
+                <output className="block truncate text-sm font-medium text-neutral-600 empty:hidden dark:text-neutral-400">
+                  {participants.find((person) => person.id === id)?.name}
+                </output>
+              )}
+            </form.Subscribe>
+          ) : null
+        }
       >
-        <BackButton />
-
-        {showSearch ? (
-          <form.Subscribe selector={(state) => state.values.participantId}>
-            {(id) => (
-              <output className="flex-1 truncate text-center font-medium text-neutral-950 dark:text-neutral-50">
-                {participants.find((person) => person.id === id)?.name}
-              </output>
-            )}
-          </form.Subscribe>
-        ) : null}
-
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting, state.isDirty]}>
           {([canSubmit, isSubmitting, isDirty]) =>
             canSubmit && isDirty ? (
               <Suspense fallback={null}>
                 <IconButton
                   icon="lucide.check"
+                  className="size-12 shrink-0"
                   aria-label={isSubmitting ? t`Submitting...` : t`Save`}
                   color="accent"
                   type="submit"
@@ -490,16 +445,10 @@ function Who() {
             ) : null
           }
         </form.Subscribe>
-      </div>
+      </ScreenHeader>
 
       <div className="container flex flex-1 flex-col gap-2 px-4">
         <div className="mb-4 flex flex-col gap-2 px-1 pt-2">
-          <h1
-            id={headingId}
-            className="text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50"
-          >
-            <Trans>Who are you?</Trans>
-          </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
             <Trans>
               Pick your name to join{" "}
@@ -580,7 +529,7 @@ function Who() {
 
         <div
           ref={joinFooter}
-          className="pb-safe-offset-6 sticky bottom-0 mt-auto flex flex-col gap-3 bg-neutral-100 pt-4 dark:bg-black"
+          className="pb-safe-offset-6 navigation-footer sticky bottom-0 -mx-4 mt-auto flex flex-col gap-3 px-4 pt-4"
         >
           <div className="flex items-center gap-3">
             <span aria-hidden className="h-px flex-1 bg-neutral-950/10 dark:bg-white/10" />
@@ -611,48 +560,21 @@ function Who() {
       </div>
 
       {confirming && (
-        <ModalSheet
-          isOpen
-          onOpenChange={(open) => {
-            if (!open) setConfirmingId(null);
+        <ConfirmNamesake
+          name={confirming.name}
+          details={
+            <NamesakeDetails
+              party={party}
+              participantId={confirming.id}
+              option={duplicateNumbers.get(confirming.id)}
+            />
+          }
+          onDismiss={() => setConfirmingId(null)}
+          onConfirm={() => {
+            setConfirmingId(null);
+            void selectExistingParticipant(confirming.id, confirming.name);
           }}
-        >
-          <ModalSheetHeader>
-            <ModalSheetSection className="flex flex-col gap-1">
-              <ModalSheetTitle className="text-2xl font-bold wrap-anywhere">
-                <Trans>Join as {name}?</Trans>
-              </ModalSheetTitle>
-              <NamesakeDetails
-                party={party}
-                participantId={confirming.id}
-                option={duplicateNumbers.get(confirming.id)}
-              />
-              <ModalSheetDescription>
-                <Trans>
-                  More than one person has this name. Joining adds your profile and payment details
-                  to this entry. If you're unsure, check with the person who invited you.
-                </Trans>
-              </ModalSheetDescription>
-            </ModalSheetSection>
-          </ModalSheetHeader>
-          <ModalSheetContent>
-            <ModalSheetSection className="flex flex-col gap-3 pt-3">
-              <Button
-                color="accent"
-                size="lg"
-                onPress={() => {
-                  setConfirmingId(null);
-                  void selectExistingParticipant(confirming.id, confirming.name);
-                }}
-              >
-                <Trans>This is me</Trans>
-              </Button>
-              <Button color="neutral" size="lg" onPress={() => setConfirmingId(null)}>
-                <Trans>Cancel</Trans>
-              </Button>
-            </ModalSheetSection>
-          </ModalSheetContent>
-        </ModalSheet>
+        />
       )}
 
       <ModalSheet
@@ -721,113 +643,6 @@ function Who() {
   );
 }
 
-function NamesakeDetails({
-  party,
-  participantId,
-  option,
-}: {
-  party: Party;
-  participantId: string;
-  option?: number;
-}) {
-  if (option === undefined) return null;
-
-  return (
-    <span className="block text-sm text-neutral-600 dark:text-neutral-400">
-      <Trans>Option {option}</Trans>
-      <Suspense fallback={null}>
-        <NamesakeBalance party={party} participantId={participantId} />
-      </Suspense>
-    </span>
-  );
-}
-
-function NamesakeBalance({ party, participantId }: { party: Party; participantId: string }) {
-  // A missing chunk would show a misleading partial balance. Keep the numbered option usable.
-  const chunks = useMultipleSuspenseDocument<PartyExpenseChunkBalances>(
-    party.chunkRefs.map((ref) => ref.balancesId),
-  );
-
-  let balance = 0;
-
-  for (const { doc } of chunks) {
-    if (!doc?.balances) return null;
-    const entry = doc.balances[participantId];
-
-    if (!entry) continue;
-
-    if (!Number.isSafeInteger(entry.stats?.balance)) return null;
-    balance += entry.stats.balance;
-  }
-
-  const amount = formatCurrencyAmount(Math.abs(balance), party.currency, "$0.00");
-
-  return (
-    <>
-      {" · "}
-      {balance < 0 ? (
-        <Trans>Owes {amount}</Trans>
-      ) : balance > 0 ? (
-        <Trans>Is owed {amount}</Trans>
-      ) : (
-        <Trans>Settled up</Trans>
-      )}
-    </>
-  );
-}
-
-function ParticipantRadio({
-  value,
-  name,
-  description,
-  children,
-}: {
-  value: string;
-  name: string;
-  description?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <Radio
-      value={value}
-      className={({ isFocusVisible, isPressed, isDisabled }) =>
-        cn(
-          "group relative flex min-h-14 cursor-pointer items-center px-4 py-3.5 outline-hidden transition-colors",
-          isPressed && "bg-neutral-950/5 dark:bg-white/10",
-          isFocusVisible && "ring-2 ring-accent-500 ring-inset dark:ring-accent-400",
-          isDisabled && "cursor-not-allowed opacity-60",
-        )
-      }
-    >
-      {({ isSelected, isPressed }) => (
-        <div
-          className={cn(
-            "flex w-full items-center justify-between gap-3 transition-transform duration-160 ease-out-strong",
-            isPressed && "motion-safe:scale-[0.98]",
-          )}
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-medium wrap-anywhere text-neutral-950 dark:text-neutral-50">
-              {name}
-            </span>
-            {description}
-          </span>
-          {children}
-          <Icon
-            icon={isSelected ? "lucide.circle-check" : "lucide.circle"}
-            className={cn(
-              "size-6 shrink-0 transition-colors",
-              isSelected
-                ? "text-accent-500 dark:text-accent-400"
-                : "text-neutral-300 dark:text-neutral-600",
-            )}
-          />
-        </div>
-      )}
-    </Radio>
-  );
-}
-
 function PerspectiveSwitcher({
   party,
   duplicateNumbers,
@@ -874,14 +689,9 @@ function PerspectiveSwitcher({
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-      </div>
+      <ScreenHeader titleId={headingId} title={t`Switch perspective`} />
       <div className="container flex flex-1 flex-col gap-2 px-4">
         <div className="mb-3 flex flex-col gap-2 px-1 pt-2">
-          <h1 id={headingId} className="text-3xl font-bold tracking-tight">
-            <Trans>Switch perspective</Trans>
-          </h1>
           <p className="text-neutral-600 dark:text-neutral-400">
             <Trans>
               You're {myName} in {partyName}. Pick someone to view their balances and expenses.
@@ -919,7 +729,7 @@ function PerspectiveSwitcher({
           </output>
         ) : null}
       </div>
-      <div className="pb-safe-offset-4 sticky bottom-0 container mt-4 flex flex-col gap-2 bg-neutral-100 px-4 pt-3 text-center dark:bg-black">
+      <div className="pb-safe-offset-4 navigation-footer sticky bottom-0 container mt-4 flex flex-col gap-2 px-4 pt-3 text-center">
         {isStored ? (
           <Button
             color="accent"

@@ -25,7 +25,7 @@ function createEmptyFriendRow(): DraftFriend {
 
 /** Keeps one empty row at the end of the list, where the next friend is typed. */
 function withTrailingEmptyRow(rows: DraftFriend[]): DraftFriend[] {
-  return rows.at(-1)?.name === "" ? rows : [...rows, createEmptyFriendRow()];
+  return rows.at(-1)?.name.trim() === "" ? rows : [...rows, createEmptyFriendRow()];
 }
 
 /** The first name keeps the row's participant ID. */
@@ -67,6 +67,8 @@ interface FriendRowsProps {
   onChange: (rows: DraftFriend[]) => void;
   isDisabled?: boolean;
   showErrors?: boolean;
+  /** Keep controls below the list in place when a cleared field loses focus. */
+  reuseClearedRow?: boolean;
   /** Creation validates only names present when the user tried to continue. */
   submittedIds?: ReadonlySet<string>;
   onInputFocus?: (input: HTMLInputElement) => void;
@@ -77,6 +79,7 @@ export function FriendRows({
   onChange,
   isDisabled = false,
   showErrors = false,
+  reuseClearedRow = false,
   submittedIds,
   onInputFocus,
 }: FriendRowsProps) {
@@ -107,7 +110,13 @@ export function FriendRows({
     const edited = { ...row, name: value };
 
     if (isComposingRef.current || !/[,\n]/.test(value)) {
-      onChange(withTrailingEmptyRow(rows.map((friend, i) => (i === index ? edited : friend))));
+      const updated = rows.map((friend, i) => (i === index ? edited : friend));
+
+      onChange(
+        reuseClearedRow && !value.trim()
+          ? updated.filter((friend, i) => i === index || friend.name.trim())
+          : withTrailingEmptyRow(updated),
+      );
 
       return;
     }
@@ -144,7 +153,7 @@ export function FriendRows({
     >
       {rows.map((row, index) => {
         const friendName = row.name.trim();
-        const isTrailingEmpty = index === rows.length - 1 && row.name === "";
+        const isTrailingEmpty = index === rows.length - 1 && friendName === "";
         const friendError = getFriendError(row);
 
         const showFriendError =

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 
 const scrollCache = new Map<string, number>();
 
@@ -9,36 +9,28 @@ interface UseScrollRestorationOptions {
 
 export function useScrollRestoration({ cacheKey, scrollElementRef }: UseScrollRestorationOptions) {
   useEffect(() => {
-    const scrollElement = scrollElementRef.current;
+    const element = scrollElementRef.current;
 
-    if (!scrollElement) {
-      return;
-    }
+    if (!element) return;
 
-    const cachedScrollTop = scrollCache.get(cacheKey);
+    // A retained screen can lose its parent panel ref before layout cleanup.
+    // Remember each scroll while the panel is live, including repeat visits.
+    const save = () => scrollCache.set(cacheKey, element.scrollTop);
+    element.addEventListener("scroll", save, { passive: true });
 
-    if (cachedScrollTop === undefined) {
-      return;
-    }
+    const top = scrollCache.get(cacheKey);
 
-    const rAF = window.requestAnimationFrame(() => {
-      scrollElement.scrollTop = cachedScrollTop;
-    });
-
-    return () => {
-      cancelAnimationFrame(rAF);
-    };
-  }, [cacheKey, scrollElementRef]);
-
-  useLayoutEffect(() => {
-    const scrollElement = scrollElementRef.current;
-
-    if (!scrollElement) {
-      return;
-    }
+    const frame =
+      top === undefined
+        ? undefined
+        : requestAnimationFrame(() => {
+            element.scrollTop = top;
+          });
 
     return () => {
-      scrollCache.set(cacheKey, scrollElement.scrollTop);
+      element.removeEventListener("scroll", save);
+
+      if (frame !== undefined) cancelAnimationFrame(frame);
     };
   }, [cacheKey, scrollElementRef]);
 }

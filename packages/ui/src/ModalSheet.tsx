@@ -401,12 +401,18 @@ export function ModalSheetDescription({ className, ...props }: ComponentPropsWit
 export function ModalSheetContent({
   className,
   disableScroll,
+  disableDrag,
+  footer,
   ...props
 }: ComponentPropsWithoutRef<"div"> & {
   /**
    * Turns off the sheet's own scroll area when a child (such as a `ListBox`) scrolls itself.
    */
   disableScroll?: boolean;
+  /** Keep gestures in the body with its controls, leaving the header draggable. */
+  disableDrag?: boolean;
+  /** Keep actions below the scroll area and above the software keyboard. */
+  footer?: ReactNode;
 }) {
   const { expandOnScroll } = useModalSheetContext();
 
@@ -421,20 +427,38 @@ export function ModalSheetContent({
     />
   );
 
-  if (expandOnScroll) return body;
+  if (expandOnScroll)
+    return (
+      <>
+        {body}
+        {footer}
+      </>
+    );
 
   return (
-    <Sheet.Content
-      className="min-h-0"
-      // Unstyled sheets share a mutable base style. A previous non-scrolling
-      // sheet (e.g. the calculator) may have left its overflow set to clip.
-      scrollStyle={{ overflowY: disableScroll ? "clip" : "auto" }}
-      disableScroll={disableScroll}
-      disableDrag={disableScroll}
-      scrollClassName={disableScroll ? "flex min-h-0 flex-col" : "min-h-0"}
-    >
-      {body}
-    </Sheet.Content>
+    <>
+      <Sheet.Content
+        className="min-h-0"
+        // Unstyled sheets share a mutable base style. A previous non-scrolling
+        // sheet (e.g. the calculator) may have left its overflow set to clip.
+        scrollStyle={{
+          overflowY: disableScroll ? "clip" : "auto",
+          // The library normally puts the keyboard inset inside the scroll area.
+          // With a fixed footer, reserve it below the actions instead.
+          ...(footer != null && { paddingBottom: 0 }),
+        }}
+        disableScroll={disableScroll}
+        disableDrag={disableDrag || disableScroll}
+        scrollClassName={disableScroll ? "flex min-h-0 flex-col" : "min-h-0"}
+      >
+        {body}
+      </Sheet.Content>
+      {footer != null && (
+        <div className="shrink-0" style={{ paddingBottom: "var(--keyboard-inset-height, 0px)" }}>
+          {footer}
+        </div>
+      )}
+    </>
   );
 }
 

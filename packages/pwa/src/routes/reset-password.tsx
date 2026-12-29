@@ -8,7 +8,7 @@ import { createFileRoute, useNavigate } from "@trizum/router";
 import { useForm } from "@tanstack/react-form";
 import { Suspense, useId, useState } from "react";
 import { toast } from "sonner";
-import { BackButton } from "#src/components/BackButton.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import { Button } from "@trizum/ui/Button";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
@@ -75,19 +75,13 @@ function ResetPasswordPage({ token }: { token: string | undefined }) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="mt-safe container flex h-16 items-center px-2">
-        <BackButton />
-
-        <h1 className="max-h-12 truncate px-4 text-xl font-medium">
-          <Trans>Reset password</Trans>
-        </h1>
-
-        <div className="flex-1" />
-
+      <ScreenHeader title={t`Reset password`}>
         {token ? (
           <Suspense fallback={null}>
             <IconButton
               icon="lucide.check"
+              color="accent"
+              className="size-12 shrink-0"
               aria-label={isSubmitting ? t`Submitting...` : t`Save`}
               type="submit"
               form={formId}
@@ -95,9 +89,9 @@ function ResetPasswordPage({ token }: { token: string | undefined }) {
             />
           </Suspense>
         ) : null}
-      </div>
+      </ScreenHeader>
 
-      <div className="pb-safe container mt-4 flex flex-col gap-6 px-4 pb-8">
+      <div className="pb-safe-offset-8 container mt-4 flex flex-col gap-6 px-4">
         {!token ? (
           <RequestResetLink />
         ) : (

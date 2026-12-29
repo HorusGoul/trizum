@@ -36,7 +36,6 @@ export function PartySettingsDetailsFields({
           {(field) => (
             <AppTextField
               label={t`Name`}
-              description={t`How do you want to call this party?`}
               minLength={1}
               maxLength={50}
               name={field.name}
@@ -45,7 +44,7 @@ export function PartySettingsDetailsFields({
               onBlur={field.handleBlur}
               errorMessage={field.state.meta.errors?.join(", ")}
               isInvalid={field.state.meta.isTouched && field.state.meta.errors?.length > 0}
-              className="flex-1"
+              className="min-w-0 flex-1"
             />
           )}
         </form.Field>
@@ -81,7 +80,6 @@ export function PartySettingsDetailsFields({
         {(field) => (
           <AppTextField
             label={t`Description`}
-            description={t`What is this party about?`}
             maxLength={500}
             textArea={true}
             name={field.name}
@@ -98,7 +96,7 @@ export function PartySettingsDetailsFields({
         <dt className="text-sm leading-none font-medium text-neutral-950 dark:text-neutral-50">
           <Trans>Currency</Trans>
         </dt>
-        <dd className="surface flex flex-wrap items-baseline gap-x-2 rounded-2xl px-3.5 py-2">
+        <dd className="surface flex flex-wrap items-baseline gap-x-2 rounded-2xl px-3.5 py-3">
           <span className="font-semibold text-neutral-950 dark:text-neutral-50">{currency}</span>
           {currencyName && currencyName !== currency ? (
             <span className="text-neutral-600 dark:text-neutral-400">{currencyName}</span>

@@ -1,7 +1,15 @@
-import { Repo, type DocHandle } from "@automerge/automerge-repo";
+import {
+  generateAutomergeUrl,
+  parseAutomergeUrl,
+  Repo,
+  type DocHandle,
+} from "@automerge/automerge-repo";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import type { PartyExpenseChunk } from "./party";
 import type { Party } from "./party";
+import type { PartyList } from "./partyList";
+import { createMemoryStorage } from "#src/lib/testing/memoryStorage.ts";
+import { appWorker } from "#src/lib/appWorker/client.ts";
 import { i18n } from "@lingui/core";
 import { getPartyHelpers } from "#src/hooks/useParty.ts";
 import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
@@ -51,6 +59,28 @@ function createMigrationData(
     expenses: dataOverrides.expenses ?? [],
     photos: dataOverrides.photos ?? [],
   };
+}
+
+function createLunch(): MigrationData["expenses"][number] {
+  return {
+    name: "Lunch",
+    paidAt: "2026-01-01T00:00:00.000Z",
+    paidBy: { alice: 1000 },
+    shares: { alice: { type: "divide", value: 1 }, bob: { type: "divide", value: 1 } },
+    photos: [],
+  };
+}
+
+function createPartyList(repo: Repo) {
+  // SAFETY: These tests never read the placeholder ID.
+  return repo.create<PartyList>({
+    id: "" as PartyList["id"],
+    type: "partyList",
+    username: "",
+    phone: "",
+    parties: {},
+    participantInParties: {},
+  });
 }
 
 describe("createPartyFromMigrationData", () => {
@@ -143,6 +173,112 @@ describe("createPartyFromMigrationData", () => {
     const chunk = (await repo.find<PartyExpenseChunk>(party.chunkRefs[0]!.chunkId)).doc();
     expect(chunk.expenses).toHaveLength(1);
     expect(chunk.expenses[0]).toMatchObject({ name: "Lunch", paidBy: { alice: 1000 } });
+  });
+
+  test("stores the finished party in the profile, waiting for the user to pick who they are", async () => {
+    const storage = createMemoryStorage();
+    const repo = new Repo({ storage, network: [] });
+    testRepos.push(repo);
+
+    const partyListHandle = createPartyList(repo);
+
+    const partyId = await createPartyFromMigrationData({
+      repo,
+      data: createMigrationData({ participants: { alice: { id: "alice", name: "Alice" } } }),
+      partyListHandle,
+    });
+
+    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
+    testRepos.push(reopened);
+    const partyList = (await reopened.find<PartyList>(partyListHandle.documentId)).doc();
+    expect(partyList.parties).toEqual({ [partyId]: true });
+    expect(partyList.participantInParties).toEqual({});
+    expect((await reopened.find<Party>(partyId)).doc().name).toBe("Andalusian Point");
+  });
+
+  test("imports while the repo has an unavailable document open", async () => {
+    const storage = createMemoryStorage();
+    const repo = new Repo({ storage, network: [] });
+    testRepos.push(repo);
+    const partyListHandle = createPartyList(repo);
+    const { documentId } = parseAutomergeUrl(generateAutomergeUrl());
+    await expect(repo.find(documentId)).rejects.toThrow("unavailable");
+
+    const partyId = await createPartyFromMigrationData({
+      repo,
+      data: createMigrationData({}, { expenses: [createLunch()] }),
+      partyListHandle,
+    });
+
+    const reopened = new Repo({ storage: storage.snapshot(), network: [] });
+    testRepos.push(reopened);
+    const [ref] = (await reopened.find<Party>(partyId)).doc().chunkRefs;
+    const chunk = await reopened.find<PartyExpenseChunk>(ref!.chunkId);
+    expect(chunk.doc().expenses).toMatchObject([{ name: "Lunch" }]);
+    expect((await reopened.find(ref!.balancesId)).isReady()).toBe(true);
+
+    // Shutting the repo down flushes every document it has open.
+    repo.delete(documentId);
+  });
+
+  test("lists one party when saving the profile fails and the import is retried", async () => {
+    const { repo } = createMockRepo();
+    const partyListHandle = createPartyList(repo);
+    const data = createMigrationData();
+
+    vi.spyOn(repo, "flush").mockImplementation(async (ids) => {
+      if (ids?.includes(partyListHandle.documentId)) throw new Error("storage full");
+    });
+    await expect(createPartyFromMigrationData({ repo, data, partyListHandle })).rejects.toThrow(
+      "storage full",
+    );
+    expect(partyListHandle.doc().parties).toEqual({});
+
+    vi.mocked(repo.flush).mockRestore();
+    const partyId = await createPartyFromMigrationData({ repo, data, partyListHandle });
+    expect(partyListHandle.doc().parties).toEqual({ [partyId]: true });
+  });
+
+  test("finishes once the balances are calculated", async () => {
+    const { repo } = createMockRepo();
+    let finishBalances!: (isReady: boolean) => void;
+
+    const balances = new Promise<boolean>((resolve) => {
+      finishBalances = resolve;
+    });
+
+    const recalculate = vi.spyOn(appWorker, "recalculateBalances").mockReturnValue(balances);
+    const onFinish = vi.fn<(partyId: Party["id"]) => void>();
+
+    const finished = createPartyFromMigrationData({
+      repo,
+      data: createMigrationData({}, { expenses: [createLunch()] }),
+      partyListHandle: createPartyList(repo),
+    }).then(onFinish);
+
+    await vi.waitFor(() => expect(recalculate).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onFinish).not.toHaveBeenCalled();
+
+    finishBalances(true);
+    await finished;
+    expect(onFinish).toHaveBeenCalledOnce();
+  });
+
+  test("leaves the profile alone when the import fails", async () => {
+    const { repo } = createMockRepo();
+    const partyListHandle = createPartyList(repo);
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("offline")));
+
+    await expect(
+      createPartyFromMigrationData({
+        repo,
+        data: createMigrationData({}, { photos: [{ id: "a", url: "https://example.com/a.jpg" }] }),
+        importAttachments: true,
+        partyListHandle,
+      }),
+    ).rejects.toThrow("offline");
+    expect(partyListHandle.doc().parties).toEqual({});
   });
 
   test("rejects an expense write failure instead of leaving the import pending", async () => {

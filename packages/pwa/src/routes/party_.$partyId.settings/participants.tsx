@@ -1,7 +1,8 @@
+import { trackUntouchedValues } from "./-components/trackUntouchedValues.ts";
 import { partySettingsParent } from "#src/lib/routeParents.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute } from "@trizum/router";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -16,11 +17,10 @@ import {
   splitFriendRows,
 } from "#src/components/FriendRows.tsx";
 import { PartyParticipantsField } from "./-components/PartyParticipantsField.js";
-import { PartySettingsHeader } from "./-components/PartySettingsHeader.js";
+import { ScreenHeader } from "#src/components/ScreenHeader.tsx";
 import {
   getParticipantChanges,
   toPartyParticipantRecord,
-  trackUntouchedParticipants,
 } from "./-components/toPartyParticipantRecord.js";
 import type { PartyParticipantsFormValues } from "./-components/types.js";
 
@@ -97,7 +97,7 @@ function PartyParticipantSettings() {
   // user, is a change.
   useEffect(
     () =>
-      trackUntouchedParticipants(form, (participants) => {
+      trackUntouchedValues(form, ({ participants }) => {
         baselineRef.current = participants;
       }),
     [form],
@@ -113,36 +113,34 @@ function PartyParticipantSettings() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PartySettingsHeader
-        title={<Trans>Participants</Trans>}
-        submitButton={
-          <form.Subscribe
-            selector={(state) => [
-              state.canSubmit,
-              state.isSubmitting,
-              state.values.friends.some(({ name }) => name.trim()) ||
-                Object.entries(state.fieldMeta).some(
-                  ([key, meta]) => key !== "friends" && meta?.isDirty,
-                ),
-            ]}
-          >
-            {([canSubmit, isSubmitting, isDirty]) =>
-              isSubmitting || (canSubmit && isDirty) ? (
-                <Suspense fallback={null}>
-                  <IconButton
-                    icon="lucide.check"
-                    aria-label={isSubmitting ? t`Submitting...` : t`Save`}
-                    color="accent"
-                    type="submit"
-                    form={formId}
-                    isPending={isSubmitting}
-                  />
-                </Suspense>
-              ) : null
-            }
-          </form.Subscribe>
-        }
-      />
+      <ScreenHeader title={t`Participants`}>
+        <form.Subscribe
+          selector={(state) => [
+            state.canSubmit,
+            state.isSubmitting,
+            state.values.friends.some(({ name }) => name.trim()) ||
+              Object.entries(state.fieldMeta).some(
+                ([key, meta]) => key !== "friends" && meta?.isDirty,
+              ),
+          ]}
+        >
+          {([canSubmit, isSubmitting, isDirty]) =>
+            isSubmitting || (canSubmit && isDirty) ? (
+              <Suspense fallback={null}>
+                <IconButton
+                  icon="lucide.check"
+                  className="size-12 shrink-0"
+                  aria-label={isSubmitting ? t`Submitting...` : t`Save`}
+                  color="accent"
+                  type="submit"
+                  form={formId}
+                  isPending={isSubmitting}
+                />
+              </Suspense>
+            ) : null
+          }
+        </form.Subscribe>
+      </ScreenHeader>
 
       <form
         id={formId}
@@ -150,7 +148,7 @@ function PartyParticipantSettings() {
           event.preventDefault();
           submitParticipants();
         }}
-        className="container mt-4 flex flex-col px-4"
+        className="px-safe-or-3.5 pb-safe-offset-8 container flex flex-col pt-1"
       >
         {saveError && (
           <p

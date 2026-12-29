@@ -1,5 +1,7 @@
+import { activeScreen } from "./harness/activeScreen";
 import type { Page } from "@playwright/test";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
+import { PartyPage } from "./pages/party.page";
 import { enterCalculatorValue } from "./harness/calculator";
 import { visibleSheetBounds } from "./harness/sheet-surface";
 import { expect, test, type BrowserHarness } from "./harness/trizum.fixture";
@@ -55,6 +57,73 @@ async function openExpenseTemplatePicker(page: Page, partyId: string) {
 
   return dialog;
 }
+
+test.describe("Compact template settings", () => {
+  test.use({ viewport: { width: 320, height: 480 }, hasTouch: true, locale: "es-ES" });
+
+  test("keeps the template icon aligned and discards a scrolled draft on Back", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+    const screen = activeScreen(page);
+    const add = screen.getByRole("link", { name: "Sumar" });
+    await add.tap();
+
+    const name = screen.getByRole("textbox", { name: "Nombre", exact: true });
+    const icon = screen.getByRole("button", { name: "Icono de la plantilla" });
+
+    await expect(name).toHaveValue("Plantilla 1");
+    await expect(icon).toBeVisible();
+    const [nameBox, iconBox] = await Promise.all([name.boundingBox(), icon.boundingBox()]);
+    expect(Math.abs(nameBox!.y - iconBox!.y)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await name.fill("Desayuno");
+    await screen.getByText("Incluir siempre a todos", { exact: true }).tap();
+    await expect(screen.getByRole("switch", { name: "Incluir siempre a todos" })).toBeChecked();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const back = screen.getByRole("button", { name: "Volver" });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await expect(screen.getByRole("button", { name: "Guardar" })).toBeInViewport({ ratio: 1 });
+    await back.tap();
+    await add.tap();
+    await expect(name).toHaveValue("Plantilla 1");
+    await expect(screen.getByRole("switch", { name: "Incluir siempre a todos" })).not.toBeChecked();
+  });
+
+  test("keeps Add within reach while scrolling Spanish preferences", async ({ harness, page }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/settings/expense-templates`);
+    const screen = activeScreen(page);
+    const heading = screen.getByRole("heading", { name: "Plantillas de gasto" });
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await screen.getByRole("switch").last().scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const add = screen.getByRole("link", { name: "Sumar" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await add.tap();
+    await expect(screen.getByRole("heading", { name: "Nueva plantilla" })).toBeVisible();
+  });
+});
 
 test.describe("Expense templates", () => {
   test("animates initial and settled sheet reopenings without backdrop flashes", async ({
@@ -283,11 +352,6 @@ test.describe("Expense templates", () => {
       });
       await harness.navigate(`/party/${seededParty.partyId}`);
       await openExpenseTemplatePicker(page, seededParty.partyId);
-      // The app currently boots with a fixed dark class; exercise both surface palettes.
-      await page.evaluate(
-        (dark) => document.documentElement.classList.toggle("dark", dark),
-        colorScheme === "dark",
-      );
       const container = page.locator(".react-modal-sheet-container");
       const surface = page.locator("[data-sheet-surface]");
       const handle = page.locator("[data-modal-sheet-drag-handle]");
@@ -342,10 +406,9 @@ test.describe("Expense templates", () => {
     });
 
     await harness.navigate(`/party/${seededParty.partyId}/settings`);
-    await expect(page.getByRole("heading", { name: "Expenses", level: 2 })).toBeVisible();
 
     const expenseTemplatesLink = page.getByRole("link", {
-      name: /Expense templates Configure reusable defaults for new expenses/,
+      name: /^Expense templates$/,
     });
 
     await expenseTemplatesLink.click();
@@ -353,12 +416,14 @@ test.describe("Expense templates", () => {
     await expect(page.getByRole("heading", { name: "Expense templates" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Personal", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Party", level: 2 })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Custom templates", level: 3 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Custom templates 0 / 4", level: 2 }),
+    ).toBeVisible();
     await expect(page.getByText("No custom templates yet")).toBeVisible();
     await expect(page.getByRole("button", { name: /Blank Default template/ })).toContainText("📄");
 
     await page.getByRole("link", { name: "Add" }).click();
-    await expect(page.getByRole("heading", { name: "Template", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Participants", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Expense defaults", level: 2 })).toBeVisible();
     await expect(page.getByLabel("Template icon")).toHaveText("🧾");
 
@@ -408,6 +473,32 @@ test.describe("Expense templates", () => {
 
     await expect(page.getByText("Expense template saved").last()).toBeVisible();
     await expect(page.getByRole("link", { name: /Team dinner/ })).toBeVisible();
+  });
+
+  test("keeps the edited template after cancelling deletion and removes it on confirmation", async ({
+    harness,
+    page,
+  }) => {
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: createPartyFixture(),
+      memberParticipantId: defaultParticipants.blair.id,
+    });
+
+    await createExpenseTemplate(harness, page, partyId, { name: "Shared dinner" });
+    await expect(page.getByText("Expense template created")).toBeHidden();
+    const screen = activeScreen(page);
+    await screen.getByRole("link", { name: "Shared dinner" }).click();
+    const name = screen.getByRole("textbox", { name: "Name", exact: true });
+    await name.fill("Team dinner");
+    const remove = screen.getByRole("button", { name: "Delete template" });
+    const dialog = page.getByRole("dialog", { name: "Delete expense template?" });
+    await remove.click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(name).toHaveValue("Team dinner");
+    await remove.click();
+    await dialog.getByRole("button", { name: "Delete template" }).click();
+    await expect(screen.getByText("No custom templates yet")).toBeVisible();
   });
 
   test("keeps explicit participants distinct from always including everyone", async ({
@@ -728,6 +819,11 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
       await page.getByRole("option", { name: "Latest rate", exact: true }).click();
     } else {
       await enterCalculatorValue(rate, "0.75");
+      await page.getByRole("button", { name: /Currency$/ }).click();
+      await page.getByRole("button", { name: "USD", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Currency" })).toBeHidden();
+      await expect(policy).toContainText("Fixed rate");
+      await expect(rate).toHaveValue("0.75");
     }
 
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -785,11 +881,12 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
       mode === "fixed" ? "30" : mode === "latest-offline" ? "20" : "10",
     );
     await page.getByRole("button", { name: "Save", exact: true }).click();
+    await new PartyPage(page).openExpenseInLog("Foreign breakfast");
     await expect(
       page.getByRole("heading", { name: "Foreign breakfast", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(
+      activeScreen(page).getByText(
         mode === "fixed" ? /7,50\s*€/ : mode === "latest-offline" ? /5,00\s*€/ : /2,50\s*€/,
         { exact: true },
       ),

@@ -21,6 +21,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { RepoContext } from "#src/lib/automerge/RepoContext.ts";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.ts";
 import { parseTricountData } from "#src/lib/tricountMigration.ts";
+import { appWorker } from "#src/lib/appWorker/client.ts";
+import { recalculatePartyBalances } from "#src/lib/recalculatePartyBalances.ts";
+import { getPartyHelpers } from "#src/hooks/useParty.ts";
+import { OpenImportedParty } from "./migrate_.tricount/-components/OpenImportedParty.tsx";
 import { initializeI18n } from "#src/lib/i18n.ts";
 import { trackDomTimers } from "#src/lib/testing/trackDomTimers.ts";
 import { bindAnalytics, initializeAnalytics } from "#src/lib/analytics.ts";
@@ -556,6 +560,46 @@ it.each(["legacy", "Tricount"])(
   },
 );
 
+it("keeps the namesake number without claiming a balance until import balances are ready", async () => {
+  const second = { id: "bob", name: "Alex (2)", importedAlias: "Alex" };
+  const worker = vi.spyOn(appWorker, "recalculateBalances").mockResolvedValue(false);
+
+  const { party, router } = await setup(false, undefined, () => (
+    <OpenImportedParty
+      partyId={party.documentId}
+      participant={second}
+      option={2}
+      onLockChange={() => {}}
+    />
+  ));
+
+  await act(async () => {
+    party.change((doc) => {
+      doc.participants.alice.name = "Alex";
+      doc.participants.bob = second;
+    });
+    await getPartyHelpers(repo, party, { skipTimeline: true }).addExpenseToParty({
+      name: "Dinner",
+      paidAt: new Date(),
+      paidBy: { alice: 2000 },
+      shares: { bob: { type: "divide", value: 1 } },
+      photos: [],
+    });
+    await router.navigate({ href: `/party/${party.documentId}` });
+  });
+
+  const dialog = () => document.querySelector('[role="dialog"]')?.textContent;
+
+  await press("Join as Alex (2)");
+  expect(dialog()).toContain("Option 2");
+  expect(dialog()).not.toMatch(/Settled up|Owes|Is owed/);
+  await press("Cancel");
+
+  worker.mockImplementation((id) => recalculatePartyBalances(repo, id));
+  await press("Join as Alex (2)");
+  await vi.waitFor(() => expect(dialog()).toContain("Option 2 · Owes 20,00"));
+});
+
 it("numbers similar names even with equal balances and allows joining separately", async () => {
   const { profile, party } = await setup();
   await act(async () => {
@@ -901,7 +945,9 @@ it("rejects Pay links with invalid amounts in minor units", async () => {
 
 it("keeps another pair’s debt read-only when viewing as the debtor or opening Pay directly", async () => {
   function Debt() {
-    return <BalanceActionItem fromId="bob" toId="carol" amount={3000} canTransferDebt />;
+    return (
+      <BalanceActionItem fromId="bob" toId="carol" amount={-3000} onExplain={vi.fn<() => void>()} />
+    );
   }
 
   const { party, profile, router } = await setup(true, undefined, Debt);
@@ -910,19 +956,50 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
       doc.participants.carol = { id: "carol", name: "Carol" };
     });
   });
+  const partyId = party.documentId;
+
+  const dinner: Expense = {
+    id: "dinner:chunk",
+    name: "Dinner",
+    paidAt: new Date(),
+    paidBy: { carol: 3000 },
+    shares: { bob: { type: "divide", value: 1 } },
+    photos: [],
+    __hash: "dinner",
+  };
+
+  const balances = repo.create<PartyExpenseChunkBalances>({
+    id: partyId,
+    partyId,
+    type: "expenseChunkBalances",
+    balances: calculateBalancesByParticipant([dinner], party.doc().participants),
+  });
+
+  await documentCache.readAsync(repo, balances.documentId);
+  await act(async () => {
+    party.change((doc) => {
+      doc.chunkRefs.push({
+        chunkId: partyId,
+        balancesId: balances.documentId,
+        createdAt: new Date(),
+      });
+    });
+  });
   await select("Bob");
   await press("View as Bob (read-only)");
   const card = container.querySelector('[data-testid="balance-action-card"]');
   expect(card?.textContent).toContain("Bob");
   expect(card?.textContent).toContain("Carol");
   expect(card?.textContent).toContain("30,00");
-  expect(card?.querySelector("button")).toBeNull();
+  expect(card?.querySelectorAll("button")).toHaveLength(1);
+  expect(card?.querySelector("button")?.textContent).toContain("Why Carol?");
 
   await act(async () =>
     router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
   );
+  const recordButton = "Record 30,00\u00a0€";
   expect(container.textContent).toContain("Only the payer or recipient");
-  expect(findButton("Mark as paid")).toBeUndefined();
+  expect(findButton(recordButton)).toBeUndefined();
 
   for (const id of ["bob", "carol", "alice"]) {
     await act(async () => {
@@ -930,8 +1007,32 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
         doc.participantInParties[party.documentId] = id;
       });
     });
-    expect(!!findButton("Mark as paid")).toBe(id !== "alice");
+    expect(!!findButton(recordButton)).toBe(id !== "alice");
   }
+
+  await act(async () => {
+    profile.change((doc) => {
+      doc.participantInParties[partyId] = "bob";
+    });
+  });
+  // A failed chunk lookup must release the submission lock for the next press.
+  const lookup = vi.spyOn(repo, "find");
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    lookup.mockRejectedValueOnce(new Error("Chunk unavailable"));
+    await press(recordButton);
+    expect(lookup).toHaveBeenCalledTimes(attempt);
+    expect(findButton(recordButton)?.disabled).toBe(false);
+  }
+
+  lookup.mockRestore();
+  await act(async () => {
+    balances.change((doc) => {
+      doc.balances = calculateBalancesByParticipant([], party.doc().participants);
+    });
+  });
+  expect(container.textContent).toContain("This payment has changed");
+  expect(findButton(recordButton)).toBeUndefined();
 });
 
 it("shows the viewed impact, debts and badges while keeping payment actions on the real identity", async () => {
@@ -964,7 +1065,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
       <>
         <PerspectiveProbe />
         <section id="expenses">
-          <ExpenseLog />
+          <ExpenseLog onInvite={() => {}} />
         </section>
         <section id="balances">
           <Balances panelRef={ref} sortedBy="name" onRefresh={() => Promise.resolve()} />
@@ -1022,21 +1123,20 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
   expect(content("expenses")).toContain("-40,00");
   expect(content("expenses")).toContain("Taxi");
-  expect(content("balances")).toContain("How should Bob balance?");
-  expect(content("balances")).toContain("Bob owes money to people");
-  expect(content("balances")).toContain("Alice (me)");
-  expect(content("balances")).toContain("Mark as paid");
+  expect(content("balances")).toContain("Balances");
+  expect(content("balances")).toContain("Bob owes ");
+  expect(content("balances")).toContain("Alice");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("balances")).not.toContain("Transfer to another party");
 
   expect(content("balances")).not.toContain("Viewing");
   expect(content("balances")).not.toContain("Me");
 
-  for (const id of ["detail", "stats"]) {
-    expect(content(id)).toContain("Me");
-    expect(content(id)).toContain("Viewing");
-  }
-
-  expect(content("stats")).toContain("BobViewing");
+  expect(content("stats")).toContain("Alice");
+  expect(content("stats")).toContain("Bob");
+  expect(content("stats")).not.toContain("Me");
+  expect(content("stats")).not.toContain("Viewing");
+  expect(content("detail")).toContain("Me");
   expect(content("detail")?.match(/BobViewing/g)).toHaveLength(2);
   await press("Filter");
   expect(content("expenses")).not.toContain("Taxi");
@@ -1044,8 +1144,8 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await press("Reset");
   expect(content("expenses")).toContain("Impact on my balance:");
   expect(content("expenses")).toContain("Taxi");
-  expect(content("balances")).toContain("People that owe you money");
-  expect(content("balances")).toContain("Mark as paid");
+  expect(content("balances")).toContain("You get back ");
+  expect(container.querySelector('button[aria-label^="Received "]')).not.toBeNull();
   expect(content("stats")).not.toContain("Viewing");
   expect([getHeads(profile.doc()), getHeads(party.doc())]).toEqual(before);
 });
@@ -1100,9 +1200,7 @@ it("keeps the membership until leaving the party is confirmed", async () => {
   expect(getHeads(party.doc())).toEqual(before[1]);
 });
 
-it("shows the real participant’s balance before leaving the party while viewing as someone else", async () => {
-  const PartyScreen = PartyRoute.options.component!;
-  const { party } = await setup(true, undefined, () => <PartyScreen />);
+async function receiveDinner(party: Awaited<ReturnType<typeof setup>>["party"]) {
   const partyId = party.documentId;
   const createdAt = new Date();
 
@@ -1139,6 +1237,44 @@ it("shows the real participant’s balance before leaving the party while viewin
       doc.chunkRefs.push({ chunkId: chunk.documentId, balancesId: balances.documentId, createdAt });
     });
   });
+
+  return { chunk, balances, dinner };
+}
+
+it("keeps sharing available when the first expense arrives and restores shortcuts after deletion", async () => {
+  const PartyScreen = PartyRoute.options.component!;
+
+  const { party } = await setup(
+    true,
+    undefined,
+    () => <PartyScreen />,
+    (id) => `/party/${id}?tab=expenses`,
+  );
+
+  const invite = () =>
+    [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Invite friends"),
+    );
+
+  await vi.waitFor(() => expect(invite()).toBeDefined());
+  await act(async () => invite()!.click());
+  const copy = () => findButton("Copy party link");
+  await vi.waitFor(() => expect(copy()).toBeDefined());
+  const { chunk } = await receiveDinner(party);
+  await vi.waitFor(() => expect(invite()).toBeUndefined());
+  expect(copy()?.disabled).toBe(false);
+  await act(async () => {
+    chunk.change((doc) => {
+      doc.expenses.splice(0, 1);
+    });
+  });
+  await vi.waitFor(() => expect(invite()).toBeDefined());
+});
+
+it("shows the real participant’s balance before leaving the party while viewing as someone else", async () => {
+  const PartyScreen = PartyRoute.options.component!;
+  const { party } = await setup(true, undefined, () => <PartyScreen />);
+  const { balances, dinner } = await receiveDinner(party);
   await select("Bob");
   await press("View as Bob (read-only)");
   const dialog = await openLeaveDialog();
@@ -1551,9 +1687,7 @@ it("updates a kept-alive Balances screen when returning from /who and resetting"
   await press("View as Bob (read-only)");
 
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Bob"));
-  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain(
-    "How should Bob balance?",
-  );
+  expect(container.querySelector("#kept-alive-balances")?.textContent).toContain("Balances");
 
   await press("Reset view");
   await vi.waitFor(() => expect(activeBalanceRow()).toContain("Alice"));

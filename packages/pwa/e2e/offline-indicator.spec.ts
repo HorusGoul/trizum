@@ -2,6 +2,7 @@ import type { Locator } from "@playwright/test";
 import { createSettlementPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 import { NewTrizumPage } from "./pages/new-trizum.page";
+import { PartyPage } from "./pages/party.page";
 import { PayPage } from "./pages/pay.page";
 
 test.use({ colorScheme: "dark", viewport: { width: 390, height: 844 } });
@@ -37,8 +38,15 @@ test("keeps one offline status through payment, expense history and Back", async
   });
 
   await harness.gotoParty(partyId, "balances");
-  const pay = page.getByRole("button", { name: "Pay", exact: true });
-  await expect(pay).toBeVisible();
+  const party = new PartyPage(page);
+
+  const action = {
+    actionLabel: "Pay" as const,
+    fromLabel: `${defaultParticipants.blair.name} (me)`,
+    toLabel: defaultParticipants.alex.name,
+  };
+
+  await party.expectSettlementActionVisible(action);
   const indicator = page.getByRole("status").filter({ hasText: /^Offline\./ });
   await expect(indicator).toBeHidden();
 
@@ -48,7 +56,7 @@ test("keeps one offline status through payment, expense history and Back", async
   // Screens and portals stay siblings of the status, with no new layout parent.
   await expect(page.locator("[data-offline] ~ [data-stack-screen]:not([inert])")).toBeVisible();
   await expect(page.locator("[data-offline] ~ [data-stack-layer]:not([inert])")).toBeAttached();
-  await pay.click();
+  await party.openSettlementAction(action);
   const payment = new PayPage(page);
   await payment.expectLoaded("Pay");
   await expect(indicator).toBeVisible();
@@ -84,8 +92,11 @@ test("shows the Spanish status above account controls with a native top inset", 
   await page.evaluate(() =>
     document.documentElement.style.setProperty("--safe-area-inset-top", "44px"),
   );
-  await page.getByRole("link", { name: /Abre tus Grupos en otro dispositivo/ }).click();
-  await expect(page.getByRole("heading", { name: "Iniciar sesión en trizum cloud" })).toBeVisible();
+  await page
+    .getByRole("tabpanel", { name: "Grupos" })
+    .getByRole("link", { name: "Iniciar sesión", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
   const close = page.getByRole("button", { name: "Cerrar inicio de sesión" });
   await close.click({ trial: true });
   const closeTop = () => close.evaluate((element) => element.getBoundingClientRect().top);

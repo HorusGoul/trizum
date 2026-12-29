@@ -5,7 +5,7 @@ import { getExchangeRate, getBundledExchangeRates } from "#src/lib/exchangeRateT
 import { convertExpenseAmount, type ExpenseConversionValues } from "#src/lib/currencyConversion.ts";
 import { getExpenseEditorStoredValues } from "#src/lib/expenseEditorCurrency.ts";
 import type { Expense } from "#src/models/expense.ts";
-import type { Party } from "#src/models/party.ts";
+import { isOnlyActiveParticipant, type Party } from "#src/models/party.ts";
 
 export const MAX_EXPENSE_TEMPLATES = 4;
 export const BLANK_EXPENSE_TEMPLATE_SYMBOL = "📄";
@@ -183,7 +183,9 @@ export function resolveExpenseTemplateValues({
       name: "",
       amount: 0,
       paidBy: currentParticipantId,
-      shares: {},
+      shares: isOnlyActiveParticipant(party, currentParticipantId)
+        ? { [currentParticipantId]: { type: "divide", value: 1 } }
+        : {},
       paidAt: now,
       photos: [],
     };

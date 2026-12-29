@@ -225,15 +225,32 @@ export function createPartyHelperFactory(
       void recalculateBalances();
     }
 
-    async function updateDetails(values: Pick<Party, "name" | "symbol" | "description">) {
-      const changes = partyChanges(handle.doc(), values);
-      handle.change((doc) => {
-        doc.name = values.name;
+    async function updateDetails(
+      values: Pick<Party, "name" | "symbol" | "description">,
+      baseline?: Pick<Party, "name" | "symbol" | "description">,
+      onApplied?: () => void,
+    ) {
+      const current = handle.doc();
 
-        if (values.symbol === undefined) delete doc.symbol;
-        else doc.symbol = values.symbol;
-        doc.description = values.description;
+      const changes = partyChanges(current, {
+        name: baseline?.name === values.name ? current.name : values.name,
+        symbol: baseline && baseline.symbol === values.symbol ? current.symbol : values.symbol,
+        description:
+          baseline?.description === values.description ? current.description : values.description,
       });
+
+      handle.change((doc) => {
+        if (changes.name) doc.name = values.name;
+
+        if (changes.symbol) {
+          if (values.symbol === undefined) delete doc.symbol;
+          else doc.symbol = values.symbol;
+        }
+
+        if (changes.description) doc.description = values.description;
+      });
+
+      onApplied?.();
 
       if (Object.keys(changes).length) await record({ type: "party.updated", changes });
       await repo.flush([handle.documentId]);
@@ -262,7 +279,7 @@ export function createPartyHelperFactory(
           // Someone with this ID is already there, for example from an earlier save.
           if (doc.participants[participant.id]) continue;
 
-          const inserted: PartyParticipant = { id: participant.id, name: participant.name };
+          const inserted: PartyParticipant = { id: participant.id, name: participant.name.trim() };
 
           if (participant.isArchived) inserted.isArchived = true;
 
@@ -278,7 +295,7 @@ export function createPartyHelperFactory(
           events.push({
             type: "participant.added",
             participantId: participant.id,
-            name: participant.name,
+            name: inserted.name,
           });
         }
 
@@ -287,14 +304,16 @@ export function createPartyHelperFactory(
 
           if (!current) continue;
 
-          if (change.name !== undefined && current.name !== change.name) {
+          const name = change.name?.trim();
+
+          if (name !== undefined && current.name !== name) {
             events.push({
               type: "participant.renamed",
               participantId: id,
-              name: change.name,
+              name,
               previousName: current.name,
             });
-            current.name = change.name;
+            current.name = name;
             delete current.importedAlias;
           }
 

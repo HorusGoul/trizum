@@ -28,7 +28,7 @@ export async function fetchCloudUserSettings() {
       return { settings: null, status: "unauthenticated" as const };
     }
 
-    throw new Error("Failed to load trizum cloud settings.", { cause: error });
+    throw new Error("Failed to load sync settings.", { cause: error });
   }
 }
 
@@ -40,7 +40,7 @@ export async function saveCloudUserSettings(settings: CloudUserSettingsInput) {
       throw new Error("Sign in before syncing settings.", { cause: error });
     }
 
-    throw new Error("Failed to save trizum cloud settings.", { cause: error });
+    throw new Error("Failed to save sync settings.", { cause: error });
   }
 }
 

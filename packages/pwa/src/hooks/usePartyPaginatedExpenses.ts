@@ -67,6 +67,7 @@ export function usePartyPaginatedExpenses(partyId: Party["id"]) {
 
   return {
     expenses: snapshot.expenses,
+    isEmpty: snapshot.isEmpty,
     loadNext,
     isLoadingNext: snapshot.isLoadingNext,
     hasNext: snapshot.hasNext,
@@ -77,7 +78,11 @@ function areSnapshotsEqual(
   previous: PartyPaginatedExpensesSnapshot,
   next: PartyPaginatedExpensesSnapshot,
 ): boolean {
-  if (previous.hasNext !== next.hasNext || previous.isLoadingNext !== next.isLoadingNext) {
+  if (
+    previous.isEmpty !== next.isEmpty ||
+    previous.hasNext !== next.hasNext ||
+    previous.isLoadingNext !== next.isLoadingNext
+  ) {
     return false;
   }
 

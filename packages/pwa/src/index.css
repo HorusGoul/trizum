@@ -60,3 +60,33 @@ body,
 [data-offline] ~ [data-stack-layer] .react-modal-sheet-container {
   max-height: calc(100% - var(--safe-area-inset-top) - 0.875rem) !important;
 }
+
+/* A retained party screen must not move notifications on the screen above it. */
+#root:has([data-stack-screen]:not([inert]) .expense-actions)
+  [data-sonner-toaster][data-y-position="bottom"],
+#root:has([data-stack-screen]:not([inert]) .floating-navigation [role="tablist"])
+  [data-sonner-toaster][data-y-position="bottom"] {
+  bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4.75rem);
+}
+
+#root:has([data-stack-screen]:not([inert]) [role="tabpanel"] .expense-add-action)
+  [data-sonner-toaster][data-y-position="bottom"] {
+  bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 9rem);
+}
+
+/* The payment reminder, Record button and spacing occupy 7.75rem above the safe area. */
+#root:has([data-stack-screen]:not([inert]) [data-payment-footer]) {
+  --payment-footer-clearance: calc(8rem + var(--safe-area-inset-bottom));
+
+  [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: var(--payment-footer-clearance);
+  }
+
+  :has(+ [data-payment-footer]) :focus {
+    scroll-margin-bottom: var(--payment-footer-clearance);
+  }
+}
+
+.screen-header ~ * :focus {
+  scroll-margin-top: calc(var(--safe-area-inset-top) + 4.5rem);
+}

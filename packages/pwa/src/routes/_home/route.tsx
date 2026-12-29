@@ -1,21 +1,30 @@
+import { consumeLaunch, usePendingLaunch, markSeen } from "#src/components/onboarding/launch.ts";
 import type { AppSearch } from "#src/lib/routerSearch.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { createFileRoute, Outlet, useLocation } from "@trizum/router";
 import type { Party } from "#src/models/party.js";
 import type { PartyList } from "#src/models/partyList.js";
-import { PartyListCard, type PartyListCardAction } from "#src/components/PartyListCard.tsx";
+import {
+  PartyListCard,
+  PartyListGroup,
+  type PartyListCardAction,
+} from "#src/components/PartyListCard.tsx";
 import { getOrderedPartySections, isPartyPinned } from "#src/lib/partyListOrdering.ts";
+import { cn } from "@trizum/ui/utils";
 import { Icon } from "@trizum/ui/Icon";
 import { IconButton } from "@trizum/ui/IconButton";
-import { Menu, MenuItem } from "@trizum/ui/Menu";
+import { Menu, MenuItem, MenuSurface } from "@trizum/ui/Menu";
 import { useRepo } from "#src/lib/automerge/useRepo.ts";
-import { MenuTrigger } from "react-aria-components";
-import { Popover } from "@trizum/ui/Popover";
+import { MenuTrigger, type Key } from "react-aria-components";
 import { usePartyList } from "#src/hooks/usePartyList.js";
 import { documentCache } from "#src/lib/automerge/suspense-hooks.js";
-import { use } from "react";
+import { lazy, Suspense, useEffect, use, useRef, useState } from "react";
+import { AnimatedTabs } from "@trizum/ui/AnimatedTabs";
+import { FloatingHeader } from "@trizum/ui/FloatingHeader";
+import { CardLink } from "@trizum/ui/CardLink";
+import { ProfileContent } from "#src/components/profile/ProfileContent.tsx";
 import { toast } from "sonner";
 import { UpdateContext } from "#src/components/UpdateContext.tsx";
 import { showUpdateResultFeedback } from "#src/lib/updateResultFeedback.ts";
@@ -24,6 +33,7 @@ import { NoActivePartiesCard } from "#src/routes/index/-components/NoActiveParti
 import { HomeBanner } from "#src/routes/index/-components/HomeBanner.tsx";
 import { useAppSession } from "#src/lib/auth-client.ts";
 import { getAuthSessionStatus } from "#src/lib/authSessionStatus.ts";
+import { useScrollRestoration } from "#src/hooks/useScrollRestoration.ts";
 import { useStackPresentation } from "@trizum/router/stack";
 
 interface HomeSearch {
@@ -37,44 +47,229 @@ export const Route = createFileRoute("/_home")({
   component: Home,
 });
 
+const Introduction = lazy(async () => ({
+  default: (await import("#src/components/onboarding/Onboarding.tsx")).Onboarding,
+}));
+
 function Home() {
-  const { partyList, setPartyArchived, setPartyPinned } = usePartyList();
-  const { activePartyIds, activeCount, archivedCount } = usePartySections(partyList);
+  const hasCloudSyncChild = useLocation({
+    select: (location) => location.pathname === "/settings/cloud-sync",
+  });
 
-  const { update, isUpdateAvailable, updateAction, isUpdating, checkForUpdate } =
-    use(UpdateContext);
-
-  const session = useAppSession();
-  const location = useLocation();
   const stackPresentation = useStackPresentation();
+  const session = useAppSession();
 
-  const showPartyHub = activeCount > 0 || archivedCount > 0;
-  const hasCloudSyncChild = location.pathname === "/settings/cloud-sync";
-  const sessionStatus = getAuthSessionStatus(session);
+  const { partyList } = usePartyList();
 
-  // As a modal stack entry, the home screen is the entry underneath,
-  // so this layout must not render it a second time.
+  const hasParties =
+    Object.values(partyList.parties).some(Boolean) ||
+    Object.values(partyList.archivedParties ?? {}).some(Boolean);
+
+  const bypass = hasCloudSyncChild || stackPresentation === "modal" || hasParties;
+  const welcome = usePendingLaunch();
+
+  // A sync or account switch can populate Home while the examples are open.
+  // Removing the final Party later in this session must not reopen them.
+  useEffect(() => {
+    if (hasParties) consumeLaunch();
+  }, [hasParties]);
+
+  if (welcome && !bypass) {
+    return (
+      <Suspense fallback={null}>
+        <Introduction onSkip={markSeen} />
+      </Suspense>
+    );
+  }
+
+  // Modal stack entries already have a Home screen underneath. A direct
+  // sign-in link still needs its own inert backdrop until the dialog closes.
   if (stackPresentation === "modal") return <Outlet />;
 
   return (
     <>
-      <div
-        aria-hidden={hasCloudSyncChild || undefined}
-        inert={hasCloudSyncChild || undefined}
-        className="flex min-h-full flex-col"
-      >
-        <div className="mt-safe container flex h-16 items-center pr-2">
-          <h1 className="pl-4 text-2xl font-bold">trizum</h1>
+      {(!hasCloudSyncChild || getAuthSessionStatus(session) === "signed-out") && (
+        <div
+          // Clip the pager like the party screen to keep Android's viewport scrollbar hidden.
+          // WebKit can keep the parked screen's inherited visibility after Back.
+          className="floating-navigation h-full overflow-hidden [[data-stack-screen$=':flow']_&]:visible"
+          inert={hasCloudSyncChild}
+          aria-hidden={hasCloudSyncChild || undefined}
+        >
+          <HomeTabs />
+        </div>
+      )}
+      <Outlet />
+    </>
+  );
+}
 
-          <span
-            aria-label="Beta"
-            className="text-accent-600 dark:text-accent-400 mb-4 ml-0.5 font-mono text-xs leading-none font-semibold"
-          >
-            βeta
-          </span>
+const homePanel =
+  "rounded-none scroll-pt-[calc(var(--navigation-top)+1rem)] scroll-pb-[calc(var(--navigation-bottom)+1rem)] pb-[calc(var(--navigation-bottom)+1rem)]";
 
-          <div className="flex-1" />
+// Opening a second screen from About evicts Home from the mounted stack.
+// Only restore Profile for the history entry the user actually left.
+let profileEntry: string | undefined;
 
+function HomeTabs() {
+  const { t } = useLingui();
+  const entry = useLocation({ select: (location) => location.state.__TSR_key });
+
+  const [selectedTab, setSelectedTab] = useState<Key>(() =>
+    entry && entry === profileEntry ? "profile" : "parties",
+  );
+
+  const profilePanel = useRef<HTMLDivElement>(null);
+  useScrollRestoration({ cacheKey: `profile-tab-${entry}`, scrollElementRef: profilePanel });
+
+  function selectTab(tab: Key) {
+    profileEntry = tab === "profile" ? entry : undefined;
+    setSelectedTab(tab);
+  }
+
+  return (
+    <AnimatedTabs
+      variant="floating"
+      label={t`Home`}
+      selectedTab={selectedTab}
+      onSelectedTabChange={selectTab}
+      tabs={[
+        {
+          id: "parties",
+          label: t`Parties`,
+          icon: "lucide.users",
+          // Keep the offset on Back when opening a party moves its row up the list.
+          panelClassName: `${homePanel} [overflow-anchor:none]`,
+          node: <Parties />,
+        },
+        {
+          id: "profile",
+          panelRef: profilePanel,
+          label: t`Profile`,
+          icon: "lucide.user-round",
+          panelClassName: homePanel,
+          node: (
+            <>
+              <FloatingHeader title={t`Profile`} />
+              <div className="px-safe-or-3.5 container flex flex-col gap-5 pt-1">
+                <ProfileContent />
+              </div>
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+function Parties() {
+  const { partyList, setPartyArchived, setPartyPinned } = usePartyList();
+
+  const { activePartyIds, activeCount, archivedCount, pinnedActiveCount } =
+    usePartySections(partyList);
+
+  const showPartyHub = activeCount > 0 || archivedCount > 0;
+
+  function partyCard(partyId: Party["id"]) {
+    const actions = createPartyActions({
+      isPinned: isPartyPinned(partyList, partyId),
+      onTogglePinned: () => togglePartyPinned(partyList, partyId, setPartyPinned),
+      onArchive: () => archiveParty(partyId, setPartyArchived),
+    });
+
+    return (
+      <PartyListCard
+        key={partyId}
+        actions={actions}
+        partyId={partyId}
+        currentParticipantId={partyList.participantInParties[partyId] ?? null}
+      />
+    );
+  }
+
+  return (
+    <>
+      <PartiesHeader showAdd={showPartyHub} hasActiveParties={activeCount > 0} />
+      <HomeBanner isVisible={showPartyHub} />
+      {!showPartyHub ? (
+        <EmptyState />
+      ) : activeCount === 0 ? (
+        <NoActivePartiesCard />
+      ) : (
+        <main className="px-safe-or-3.5 container flex flex-col gap-6">
+          {pinnedActiveCount > 0 && (
+            <section className="flex flex-col gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                <Icon icon="lucide.pin" width={16} height={16} aria-hidden="true" />
+                <Trans context="Party list section">Pinned</Trans>
+              </h2>
+              <PartyListGroup>
+                {activePartyIds.slice(0, pinnedActiveCount).map(partyCard)}
+              </PartyListGroup>
+            </section>
+          )}
+          {activeCount > pinnedActiveCount && (
+            <section className="flex flex-col gap-2">
+              {pinnedActiveCount > 0 && (
+                <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                  <Icon icon="lucide.history" width={16} height={16} aria-hidden="true" />
+                  <Trans>Recent parties</Trans>
+                </h2>
+              )}
+              <PartyListGroup>
+                {activePartyIds.slice(pinnedActiveCount).map(partyCard)}
+              </PartyListGroup>
+            </section>
+          )}
+          {archivedCount > 0 && (
+            <CardLink href={{ to: "/archived" }} className="items-center gap-3 py-3">
+              <Icon
+                icon="lucide.folder-archive"
+                width={20}
+                height={20}
+                className="mx-3.5 shrink-0 text-neutral-600 dark:text-neutral-400"
+              />
+              <span className="flex-1 font-medium">
+                <Trans>Archived parties</Trans>
+              </span>
+              <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                {archivedCount}
+              </span>
+              <Icon icon="lucide.chevron-right" className="size-4 text-neutral-400" />
+            </CardLink>
+          )}
+        </main>
+      )}
+    </>
+  );
+}
+
+function PartiesHeader({
+  showAdd,
+  hasActiveParties,
+}: {
+  showAdd: boolean;
+  hasActiveParties: boolean;
+}) {
+  const { t } = useLingui();
+  const { update, isUpdateAvailable, updateAction, isUpdating } = use(UpdateContext);
+
+  return (
+    <header className="pt-safe navigation-edge sticky top-0 z-10 mb-4 shrink-0">
+      <div className="px-safe-or-3.5 container flex h-16 items-center">
+        <div className={cn("flex-1", !hasActiveParties && "dark:hidden")} />
+        <h1 className={cn("text-2xl font-bold tracking-tight", !hasActiveParties && "dark:pl-1")}>
+          trizum
+        </h1>
+
+        <span
+          aria-label="Beta"
+          className="text-accent-600 dark:text-accent-400 mb-4 ml-0.5 font-mono text-xs leading-none font-semibold"
+        >
+          βeta
+        </span>
+
+        <div className="flex flex-1 items-center justify-end">
           {isUpdateAvailable ? (
             <IconButton
               icon={updateAction === "download" ? "lucide.download" : "lucide.circle-arrow-down"}
@@ -88,151 +283,41 @@ function Home() {
                 showUpdateResultFeedback(result);
               }}
               isPending={isUpdating}
-              className="mr-2"
-              iconClassName="animate-pulse duration-1000 ease-in-out"
+              className="size-12"
+              iconClassName="motion-safe:animate-pulse duration-1000 ease-in-out"
             />
           ) : null}
 
-          <MenuTrigger>
-            <IconButton icon="lucide.ellipsis-vertical" aria-label={t`Profile and app menu`} />
-
-            <Popover placement="bottom end" offset={8}>
-              <Menu>
-                <MenuItem href={{ to: "/settings" }}>
-                  <Icon icon="lucide.settings" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Settings</Trans>
-                  </span>
-                </MenuItem>
-
-                <MenuItem
-                  href={{ to: "/settings/cloud-sync" }}
-                  routerOptions={{ resetScroll: false }}
-                >
-                  <Icon
-                    icon={sessionStatus === "signed-out" ? "lucide.log-in" : "lucide.cloud-cog"}
-                    width={20}
-                    height={20}
-                    className="mr-3"
-                  />
-                  <span className="h-3.5 leading-none">
-                    {sessionStatus === "signed-in" ? (
-                      <Trans>Manage trizum cloud</Trans>
-                    ) : sessionStatus === "signed-out" ? (
-                      <Trans>Sign in to trizum cloud</Trans>
-                    ) : (
-                      <Trans>trizum cloud</Trans>
-                    )}
-                  </span>
-                </MenuItem>
-
-                <MenuItem href={{ to: "/archived" }}>
-                  <Icon icon="lucide.folder-archive" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Archived parties</Trans>
-                  </span>
-                </MenuItem>
-
-                <MenuItem
-                  onAction={() => {
-                    checkForUpdate();
-                  }}
-                >
-                  <Icon icon="lucide.refresh-cw" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>Check for updates</Trans>
-                  </span>
-                </MenuItem>
-
-                <MenuItem href={{ to: "/about" }}>
-                  <Icon icon="lucide.info" width={20} height={20} className="mr-3" />
-                  <span className="h-3.5 leading-none">
-                    <Trans>About</Trans>
-                  </span>
-                </MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
+          {showAdd && (
+            <MenuTrigger>
+              <IconButton aria-label={t`Add or create`} icon="lucide.plus" className="size-12" />
+              <MenuSurface label={t`Add or create`} title={t`Add or create`}>
+                <Menu className="min-w-60">
+                  <MenuItem href={{ to: "/new" }}>
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.list-plus" width={20} height={20} />
+                    </span>
+                    <Trans>Create a new Party</Trans>
+                  </MenuItem>
+                  <MenuItem href={{ to: "/join" }}>
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.ampersand" width={20} height={20} />
+                    </span>
+                    <Trans>Join a party</Trans>
+                  </MenuItem>
+                  <MenuItem href={{ to: "/migrate/tricount" }}>
+                    <span className="bg-accent-500/10 text-accent-600 dark:text-accent-400 mr-3 grid size-9 place-items-center rounded-xl md:size-5 md:bg-transparent md:text-inherit dark:md:text-inherit">
+                      <Icon icon="lucide.import" width={20} height={20} />
+                    </span>
+                    <Trans>Import from Tricount</Trans>
+                  </MenuItem>
+                </Menu>
+              </MenuSurface>
+            </MenuTrigger>
+          )}
         </div>
-
-        <div className="h-2" />
-
-        <HomeBanner isVisible={showPartyHub} />
-
-        {showPartyHub ? (
-          <div className="container flex flex-1 flex-col gap-4 px-2">
-            {activeCount > 0 ? (
-              <section className="flex flex-col gap-3">
-                {activePartyIds.map((partyId) => {
-                  const pinned = isPartyPinned(partyList, partyId);
-
-                  const actions = createPartyActions({
-                    isPinned: pinned,
-                    onTogglePinned: () => {
-                      togglePartyPinned(partyList, partyId, setPartyPinned);
-                    },
-                    onArchive: () => {
-                      archiveParty(partyId, setPartyArchived);
-                    },
-                  });
-
-                  return (
-                    <PartyListCard
-                      key={partyId}
-                      actions={actions}
-                      partyId={partyId}
-                      isPinned={pinned}
-                      currentParticipantId={partyList.participantInParties[partyId] ?? null}
-                    />
-                  );
-                })}
-              </section>
-            ) : (
-              <NoActivePartiesCard />
-            )}
-
-            <div className="pb-safe-offset-12 flex-1" />
-
-            <div className="bottom-safe-offset-6 sticky flex justify-end">
-              <MenuTrigger>
-                <IconButton
-                  aria-label={t`Add or create`}
-                  icon="lucide.plus"
-                  color="accent"
-                  className="shadow-raised h-14 w-14"
-                />
-
-                <Popover placement="top end" offset={16}>
-                  <Menu className="min-w-60">
-                    <MenuItem href={{ to: "/join" }}>
-                      <Icon icon="lucide.ampersand" width={20} height={20} className="mr-3" />
-                      <span className="h-3.5 leading-none">
-                        <Trans>Join a party</Trans>
-                      </span>
-                    </MenuItem>
-                    <MenuItem href={{ to: "/new" }}>
-                      <Icon icon="lucide.list-plus" width={20} height={20} className="mr-3" />
-                      <span className="h-3.5 leading-none">
-                        <Trans>Create a new Party</Trans>
-                      </span>
-                    </MenuItem>
-                    <MenuItem href={{ to: "/migrate/tricount" }}>
-                      <Icon icon="lucide.import" width={20} height={20} className="mr-3" />
-                      <span className="h-3.5 leading-none">
-                        <Trans>Migrate from Tricount</Trans>
-                      </span>
-                    </MenuItem>
-                  </Menu>
-                </Popover>
-              </MenuTrigger>
-            </div>
-          </div>
-        ) : (
-          <EmptyState />
-        )}
       </div>
-      <Outlet />
-    </>
+    </header>
   );
 }
 

@@ -57,7 +57,7 @@ export function HomeBanner({ isVisible }: { isVisible: boolean }) {
   return (
     <>
       {isVisible && (needsProfileSetup || showPremium) ? (
-        <div className="container mb-4 px-2">
+        <div className="px-safe-or-3.5 container mb-4">
           {needsProfileSetup ? (
             <ProfileSetupCard />
           ) : (

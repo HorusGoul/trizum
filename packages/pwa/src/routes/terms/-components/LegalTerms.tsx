@@ -3,11 +3,11 @@ import { Trans } from "@lingui/react/macro";
 export function LegalTerms() {
   return (
     <>
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl leading-tight font-semibold tracking-tight text-balance text-neutral-950 dark:text-neutral-50">
           <Trans>13. Disclaimers and Liability</Trans>
         </h2>
-        <p className="text-neutral-600 dark:text-neutral-400">
+        <p>
           <Trans>
             To the extent permitted by law, the Service is provided &quot;as is&quot; and &quot;as
             available&quot; without warranties that are not expressly stated in these Terms. You
@@ -15,7 +15,7 @@ export function LegalTerms() {
             information before acting on it.
           </Trans>
         </p>
-        <p className="text-neutral-600 dark:text-neutral-400">
+        <p>
           <Trans>
             To the extent permitted by law, we are not liable for indirect, incidental, special,
             consequential, or punitive losses, or for losses caused by inaccurate User Content,
@@ -26,11 +26,11 @@ export function LegalTerms() {
         </p>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl leading-tight font-semibold tracking-tight text-balance text-neutral-950 dark:text-neutral-50">
           <Trans>14. Governing Law and Consumer Rights</Trans>
         </h2>
-        <p className="text-neutral-600 dark:text-neutral-400">
+        <p>
           <Trans>
             These Terms are governed by the laws of Spain. If you are a consumer, you also keep the
             protections of mandatory consumer law in the country where you live, and you may bring a
@@ -40,11 +40,11 @@ export function LegalTerms() {
         </p>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl leading-tight font-semibold tracking-tight text-balance text-neutral-950 dark:text-neutral-50">
           <Trans>15. Changes to These Terms</Trans>
         </h2>
-        <p className="text-neutral-600 dark:text-neutral-400">
+        <p>
           <Trans>
             We may update these Terms to reflect changes to the Service, law, security, or our
             business. We will post the updated Terms and change the &quot;Last updated&quot; date.
@@ -55,15 +55,15 @@ export function LegalTerms() {
         </p>
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold text-neutral-950 dark:text-neutral-50">
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl leading-tight font-semibold tracking-tight text-balance text-neutral-950 dark:text-neutral-50">
           <Trans>16. Contact Us</Trans>
         </h2>
         <div className="surface rounded-3xl p-5">
           <p className="mb-2 text-neutral-600 dark:text-neutral-400">
             <Trans>If you have questions about these Terms, please contact us:</Trans>
           </p>
-          <p className="text-neutral-600 dark:text-neutral-400">
+          <p>
             <strong className="font-semibold text-neutral-950 dark:text-neutral-50">
               Horus Lugo López
             </strong>
@@ -75,7 +75,7 @@ export function LegalTerms() {
             <Trans>Email:</Trans>{" "}
             <a
               href="mailto:hola@horus.dev"
-              className="text-accent-600 hover:text-accent-700 dark:text-accent-400 dark:hover:text-accent-300 underline"
+              className="text-accent-600 hover:text-accent-700 dark:text-accent-400 dark:hover:text-accent-300 underline underline-offset-2"
             >
               hola@horus.dev
             </a>

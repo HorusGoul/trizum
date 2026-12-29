@@ -1,4 +1,5 @@
 import type { Locator } from "@playwright/test";
+import { activeScreen } from "./harness/activeScreen";
 import { createSettlementPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
@@ -10,8 +11,11 @@ async function expectToastIconVisible(toast: Locator) {
 }
 
 test.describe("Toast icons", () => {
-  test("show on plain success toasts", async ({ page }) => {
-    await page.goto("/settings");
+  test("show on plain success toasts", async ({ harness, page }) => {
+    await harness.goto("/settings");
+    await activeScreen(page)
+      .getByRole("button", { name: /Edit profile/ })
+      .click();
     await page.getByLabel("Username", { exact: true }).fill("Toast tester");
     await page.getByRole("button", { name: "Save" }).click();
 
@@ -29,7 +33,7 @@ test.describe("Toast icons", () => {
     await harness.navigate(
       `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
     );
-    await page.getByRole("button", { name: "Mark as paid" }).click();
+    await page.getByRole("button", { name: "Record 30,00 €" }).click();
 
     const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Debt settled" });
     await expect(toast).toHaveAttribute("data-type", "success");

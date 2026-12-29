@@ -11,6 +11,7 @@ import type {
   InternalPartyListSnapshot,
 } from "../../src/lib/testing/browserHarness.ts";
 import {
+  activeDialog,
   activeScreen,
   waitForAppWorkerReady,
   waitForNavigationComplete,
@@ -233,7 +234,7 @@ export function createBrowserHarness(
 
   async function joinSeededParty({ fixture, participantName }: JoinedPartyThroughUiSeed) {
     const seededParty = await seedJoinableParty(fixture);
-    const screen = activeScreen(page);
+    const screen = activeDialog(page, "Join a party");
 
     await navigate("/join");
     await screen.getByLabel("Link or code").fill(seededParty.joinCode);

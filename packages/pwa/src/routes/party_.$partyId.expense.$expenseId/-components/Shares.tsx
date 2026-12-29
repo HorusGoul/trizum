@@ -1,10 +1,9 @@
-import { ParticipantBadge } from "#src/components/ParticipantBadge.tsx";
+import { ExpenseParticipant } from "./ExpenseParticipant.tsx";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { getExpenseUnitShares, type Expense } from "#src/models/expense.js";
-import { Icon } from "@trizum/ui/Icon";
 
 export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmount">) {
   const { i18n } = useLingui();
@@ -12,12 +11,8 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
   const { party } = useCurrentParty();
 
   return (
-    <dl className="flex flex-col gap-4">
-      <dt className="flex items-center gap-2">
-        <Icon icon="lucide.split" aria-hidden="true" />
-        <span className="font-medium">{t`Shares`}</span>
-      </dt>
-
+    <dl className="flex flex-col gap-2">
+      <dt className="px-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">{t`Shares`}</dt>
       <dd className="surface overflow-hidden rounded-3xl">
         <ul className="divide-y divide-neutral-950/5 dark:divide-white/10">
           {Object.entries(unitAmounts)
@@ -34,28 +29,20 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
                   : undefined;
 
               return (
-                <li key={userId} className="flex justify-between px-4 py-3">
-                  <span className="flex items-center gap-1 font-medium">
-                    {party.participants[userId].name}
-
-                    <ParticipantBadge participantId={userId} />
-                  </span>
-                  <span className="flex flex-col items-end">
+                <ExpenseParticipant key={userId} participant={party.participants[userId]}>
+                  <CurrencyText
+                    amount={original?.amount ?? amount}
+                    currency={original?.currency ?? party.currency}
+                  />
+                  {original ? (
                     <CurrencyText
-                      amount={original?.amount ?? amount}
-                      currency={original?.currency ?? party.currency}
-                      className="font-semibold"
+                      amount={amount}
+                      currency={party.currency}
+                      className="text-sm font-normal text-neutral-600 dark:text-neutral-400"
+                      variant="inherit"
                     />
-                    {original ? (
-                      <CurrencyText
-                        amount={amount}
-                        currency={party.currency}
-                        className="text-xs text-neutral-600 dark:text-neutral-400"
-                        variant="inherit"
-                      />
-                    ) : null}
-                  </span>
-                </li>
+                  ) : null}
+                </ExpenseParticipant>
               );
             })}
         </ul>

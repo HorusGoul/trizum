@@ -49,17 +49,17 @@ describe("Cloud Sync settings compatibility", () => {
   test("retains cached settings when the network fails", async () => {
     writeCachedCloudUserSettings("alice", settings);
     vi.spyOn(trizumApiClient.cloudSync, "getSettings").mockRejectedValue(new TypeError("Offline"));
-    await expect(fetchCloudUserSettings()).rejects.toThrow("Failed to load trizum cloud settings.");
+    await expect(fetchCloudUserSettings()).rejects.toThrow("Failed to load sync settings.");
     expect(readCachedCloudUserSettings("alice")?.settings).toEqual(settings);
     expect(readLastCachedCloudUserSettings()?.settings).toEqual(settings);
     expect(readCachedCloudUserSettings("bob")).toBeNull();
   });
 
   test("preserves the existing save error message with the typed conflict as its cause", async () => {
-    const conflict = new CloudSyncApiError(409, "trizum cloud is already set up for this account.");
+    const conflict = new CloudSyncApiError(409, "Sync is already set up for this account.");
     vi.spyOn(trizumApiClient.cloudSync, "saveSettings").mockRejectedValue(conflict);
     await expect(saveCloudUserSettings(settings)).rejects.toMatchObject({
-      message: "Failed to save trizum cloud settings.",
+      message: "Failed to save sync settings.",
       cause: conflict,
     });
   });

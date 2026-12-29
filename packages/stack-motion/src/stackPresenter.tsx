@@ -279,7 +279,7 @@ export function createStackPresenter<Router extends AnyRouter>(
         transform: `translate3d(${progress * 100}%,0,0)`,
       },
       under: { transform: `translate3d(${(1 - revealed) * -28}%,0,0)` },
-      dim: { opacity: String((1 - revealed) * 0.3) },
+      dim: { opacity: String((1 - revealed) * 0.09) },
     };
   }
 
@@ -419,8 +419,13 @@ export function createStackPresenter<Router extends AnyRouter>(
         const centre = scales ? scrollOffset + window.innerHeight / 2 : 0;
 
         for (const element of moving) {
-          if (scales && isInFlow(element)) element.style.transformOrigin = `50% ${centre}px`;
-          element.style.boxShadow = "0 0 32px rgb(0 0 0 / 0.35)";
+          if (scales) {
+            if (isInFlow(element)) element.style.transformOrigin = `50% ${centre}px`;
+            element.style.boxShadow = "0 0 32px rgb(0 0 0 / 0.35)";
+          } else if (element.hasAttribute("data-stack-layer")) {
+            // Draw the iOS edge once on the fixed layer so it spans the viewport even after scrolling.
+            element.style.boxShadow = "0 0 20px rgb(0 0 0 / 0.045)";
+          }
         }
       }
 

@@ -1,3 +1,14 @@
+import { focusSheetRow } from "./focusSheetRow.js";
+import { use, type ReactNode } from "react";
+import { Overlay } from "react-aria";
+import { useMediaQuery } from "./useMediaQuery.js";
+import {
+  ModalSheet,
+  ModalSheetHeader,
+  ModalSheetTitle,
+  ModalSheetContent,
+  ModalSheetSection,
+} from "./ModalSheet.js";
 import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
@@ -5,6 +16,7 @@ import {
   type ListBoxProps as AriaListBoxProps,
   type PopoverProps as AriaPopoverProps,
   Select as AriaSelect,
+  SelectStateContext,
   type SelectProps as AriaSelectProps,
   SelectValue as AriaSelectValue,
   type SelectValueProps as AriaSelectValueProps,
@@ -91,6 +103,47 @@ const SelectPopover = ({ className, ...props }: AriaPopoverProps) => (
   />
 );
 
+function SelectSurface({
+  label,
+  children,
+  ...props
+}: Omit<AriaPopoverProps, "children"> & { label: string; children: ReactNode }) {
+  const state = use(SelectStateContext);
+  const compact = useMediaQuery("(max-width: 767px)");
+
+  if (!compact || !state) return <SelectPopover {...props}>{children}</SelectPopover>;
+
+  return (
+    <Overlay disableFocusManagement>
+      <ModalSheet
+        aria-label={label}
+        isOpen={state.isOpen}
+        onOpenChange={(open) => state.setOpen(open)}
+      >
+        <ModalSheetHeader>
+          <ModalSheetSection>
+            <ModalSheetTitle>{label}</ModalSheetTitle>
+          </ModalSheetSection>
+        </ModalSheetHeader>
+        <ModalSheetContent className="[&_[role=listbox]]:py-0 [&_[role=option]]:min-h-14 [&_[role=option]]:pl-2 [&_[role=option]]:text-base">
+          <div
+            ref={state.isOpen ? (node) => focusSheetRow(node) : undefined}
+            onKeyDownCapture={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                state.close();
+              }
+            }}
+          >
+            {children}
+          </div>
+        </ModalSheetContent>
+      </ModalSheet>
+    </Overlay>
+  );
+}
+
 const SelectListBox = <T extends object>({ className, ...props }: AriaListBoxProps<T>) => (
   <AriaListBox
     className={composeRenderProps(className, (className) =>
@@ -102,6 +155,7 @@ const SelectListBox = <T extends object>({ className, ...props }: AriaListBoxPro
 
 interface AppSelectProps<T extends object> extends Omit<AriaSelectProps<T>, "children"> {
   label?: string;
+  mobilePresentation?: "popover" | "sheet";
   description?: string;
   errorMessage?: string | ((validation: AriaValidationResult) => string);
   items?: Iterable<T>;
@@ -110,6 +164,7 @@ interface AppSelectProps<T extends object> extends Omit<AriaSelectProps<T>, "chi
 
 function AppSelect<T extends object>({
   label,
+  mobilePresentation = "popover",
   description,
   errorMessage,
   children,
@@ -117,6 +172,8 @@ function AppSelect<T extends object>({
   items,
   ...props
 }: AppSelectProps<T>) {
+  const options = <SelectListBox items={items}>{children}</SelectListBox>;
+
   return (
     <Select
       className={composeRenderProps(className, (className) =>
@@ -134,9 +191,11 @@ function AppSelect<T extends object>({
         </Text>
       )}
       <FieldError>{errorMessage}</FieldError>
-      <SelectPopover>
-        <SelectListBox items={items}>{children}</SelectListBox>
-      </SelectPopover>
+      {mobilePresentation === "sheet" && label ? (
+        <SelectSurface label={label}>{options}</SelectSurface>
+      ) : (
+        <SelectPopover>{options}</SelectPopover>
+      )}
     </Select>
   );
 }
@@ -147,6 +206,7 @@ export {
   SelectTrigger,
   SelectItem,
   SelectPopover,
+  SelectSurface,
   SelectHeader,
   SelectListBox,
   SelectSection,

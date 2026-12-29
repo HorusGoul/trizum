@@ -1,3 +1,5 @@
+import { initializeAppearance } from "./lib/appearance.ts";
+import { beginLaunch, consumeLaunch } from "#src/components/onboarding/launch.ts";
 import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
 import type {} from "./lib/testing/browserHarnessApi.ts";
@@ -17,7 +19,7 @@ import {
   type RouterHistory,
   type AnyRouter,
 } from "@trizum/router";
-import { createStack } from "@trizum/router/stack";
+import { createStack, onBackTargetsChange, topBackTarget } from "@trizum/router/stack";
 import { AppStack, type AppStackMotion } from "./stack/AppStack.tsx";
 import { StackAppShell } from "./stack/StackAppShell.tsx";
 import { connectAndroidBackGesture } from "./stack/nativeBackGesture.ts";
@@ -58,6 +60,7 @@ import { configurePwaLogging, getLogger } from "./lib/log.ts";
 import { appWorker, initializeAppWorker } from "./lib/appWorker/client.ts";
 import { getAutomergeWssUrl, getIsAutomergeOfflineOnly } from "./lib/automergeSyncConfig.ts";
 import { resolveNativeDeepLink } from "./lib/nativeDeepLinks.ts";
+import { connectNativeRefreshRate } from "./lib/nativeRefreshRate.ts";
 import {
   preventDuplicateHistoryEntries,
   pushHistoryWithoutDuplicateEntry,
@@ -72,6 +75,11 @@ import {
 } from "./lib/testing/browserHarness.ts";
 
 const initialUrl = new URL(window.location.href);
+
+initializeAppearance();
+
+beginLaunch(initialUrl);
+
 const isProduction = import.meta.env.MODE === "production";
 const shouldInitializeSentry = isProduction && import.meta.env.VITE_APP_DISABLE_SENTRY !== "true";
 
@@ -308,12 +316,14 @@ function createAppRouter(history: RouterHistory) {
 const stack = createStack({ history, createRouter: createAppRouter });
 
 if (import.meta.env.VITE_E2E_HARNESS === "true") {
+  window.__internal_beginSheetBackGesture = sheetNavigation.beginBackGesture;
   window.__internal_getStackState = () => {
     const { top, transition, leaving } = stack.getSnapshot();
 
     return {
       topId: top.id,
       topPathname: top.location.pathname,
+      openSheetCount: sheetNavigation.openSheetCount,
       isLoading: top.router.state.isLoading,
       isTransitioning: transition !== undefined || leaving !== undefined,
     };
@@ -355,12 +365,15 @@ const stackMotion: AppStackMotion | undefined = hasStackMotion
               connectAndroidBackGesture({
                 backGesture,
                 // When Back would leave the app, the system takes it and previews the home screen.
-                canHandleBack: () => sheetNavigation.hasOpenSheets() || stack.canGoBack(),
+                canHandleBack: () =>
+                  Boolean(topBackTarget()) || sheetNavigation.hasOpenSheets() || stack.canGoBack(),
                 onChange: (listener) => {
+                  const unsubscribeTargets = onBackTargetsChange(listener);
                   const unsubscribeStack = stack.subscribe(listener);
                   const unsubscribeSheets = sheetNavigation.onSheetsChange(listener);
 
                   return () => {
+                    unsubscribeTargets();
                     unsubscribeStack();
                     unsubscribeSheets();
                   };
@@ -379,6 +392,8 @@ if (Capacitor.isNativePlatform()) {
   const handledNativeOpenUrls = new Set<string>();
 
   function handleNativeOpenUrl(rawUrl: string) {
+    consumeLaunch();
+
     if (handledNativeOpenUrls.has(rawUrl)) {
       return;
     }
@@ -457,6 +472,8 @@ function InnerWrap({ children }: { children: React.ReactNode }) {
   // Initialize the party list to set the locale and other
   // settings on bootstrap.
   const { partyListHandle } = usePartyList();
+
+  useEffect(() => connectNativeRefreshRate(), []);
 
   useEffect(() => {
     return bindAnalytics(partyListHandle, () => getActiveRouter().state.location.pathname);

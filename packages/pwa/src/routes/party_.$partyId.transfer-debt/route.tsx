@@ -4,9 +4,10 @@ import { trackEvent } from "#src/lib/analytics.ts";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, useNavigate } from "@trizum/router";
-import { AnimatePresence, LazyMotion, domAnimation, m } from "motion/react";
-import { useReducer } from "react";
-import { toast } from "sonner";
+import { useStackCovered } from "@trizum/router/stack";
+import { usePartyBalances } from "#src/hooks/usePartyBalances.ts";
+import { simplifyBalanceTransactions } from "#src/models/expense.ts";
+import { useReducer, useRef, useEffect } from "react";
 import { PartyPendingComponent } from "#src/components/PartyPendingComponent.tsx";
 import { useCurrentParticipant } from "#src/hooks/useCurrentParticipant.ts";
 import {
@@ -18,13 +19,13 @@ import { getDebtTransferParticipantMatch } from "#src/lib/debtTransfer.ts";
 import { guardParticipatingInParty } from "#src/lib/guards.ts";
 import type { PartyParticipant } from "#src/models/party.ts";
 import { Button } from "@trizum/ui/Button";
-import { Icon } from "@trizum/ui/Icon";
-import { DestinationParticipantCard } from "./-components/DestinationParticipantCard.js";
+import { getDuplicateParticipantNumbers } from "#src/lib/participantNames.ts";
+import { DestinationList } from "./-components/DestinationList.js";
+import { DestinationParticipants } from "./-components/DestinationParticipants.js";
 import { DestinationPartyCard } from "./-components/DestinationPartyCard.js";
 import { InlineAlert } from "./-components/InlineAlert.js";
-import { SectionIntro } from "./-components/SectionIntro.js";
 import { TransferDebtLayout } from "./-components/TransferDebtLayout.js";
-import { TransferReviewCard } from "./-components/TransferReviewCard.js";
+import { TransferReviewCard, TransferSummary } from "./-components/TransferReviewCard.js";
 import { TransferSuccessState } from "./-components/TransferSuccessState.js";
 import type { DestinationPartyOption } from "./-components/types.js";
 
@@ -43,6 +44,8 @@ interface TransferDebtState {
   partySelectionPrefilled: boolean;
   participantSelectionPrefilled: boolean;
   isSubmitting: boolean;
+  expenseId?: string;
+  failed?: boolean;
 }
 
 type TransferDebtAction =
@@ -54,7 +57,7 @@ type TransferDebtAction =
   | { type: "destinationParticipantSelected"; participantId: string }
   | { type: "stepRequested"; step: TransferStep }
   | { type: "submitStarted" }
-  | { type: "submitSucceeded" }
+  | { type: "submitSucceeded"; expenseId: string }
   | { type: "submitFailed" };
 
 function getPrefilledParticipantId(option: DestinationPartyOption): string {
@@ -97,6 +100,7 @@ function transferDebtReducer(
       return {
         ...state,
         destinationPartyId: action.partyId,
+        failed: false,
         destinationParticipantId: action.prefilledParticipantId,
         step: action.prefilledParticipantId ? "confirm" : "participant",
         partySelectionPrefilled: false,
@@ -107,6 +111,7 @@ function transferDebtReducer(
       return {
         ...state,
         destinationParticipantId: action.participantId,
+        failed: false,
         step: "confirm",
         participantSelectionPrefilled: false,
       };
@@ -115,26 +120,26 @@ function transferDebtReducer(
       return {
         ...state,
         step: action.step,
+        failed: false,
       };
 
     case "submitStarted":
       return {
         ...state,
         isSubmitting: true,
+        failed: false,
       };
 
     case "submitSucceeded":
       return {
         ...state,
         step: "success",
+        expenseId: action.expenseId,
         isSubmitting: false,
       };
 
     case "submitFailed":
-      return {
-        ...state,
-        isSubmitting: false,
-      };
+      return { ...state, failed: true, isSubmitting: false };
   }
 }
 
@@ -199,8 +204,13 @@ function getDestinationPartyOptions(
       participants: otherParticipants,
     });
 
+    const matchId = participantMatch.exactMatchParticipantId;
+
     const exactMatchParticipant =
-      participantById.get(participantMatch.exactMatchParticipantId ?? "") ?? null;
+      matchId &&
+      !getDuplicateParticipantNumbers(Object.values(entry.party.participants)).has(matchId)
+        ? (participantById.get(matchId) ?? null)
+        : null;
 
     const recommendedParticipants: PartyParticipant[] = [];
 
@@ -226,10 +236,22 @@ function getDestinationPartyOptions(
 export const Route = createFileRoute("/party_/$partyId/transfer-debt")({
   parent: partyBalancesParent,
   component: RouteComponent,
+  errorComponent: () => (
+    <TransferDebtLayout title={t`Transfer debt`}>
+      <InlineAlert
+        title={t`Something went wrong`}
+        description={t`Go back and try again from the balances list.`}
+      />
+    </TransferDebtLayout>
+  ),
   pendingComponent: PartyPendingComponent,
   validateSearch: (search): TransferDebtSearchParams => {
     const result = z
-      .object({ fromId: z.string(), toId: z.string(), amount: z.number().positive() })
+      .object({
+        fromId: z.string().min(1),
+        toId: z.string().min(1),
+        amount: z.number().int().positive(),
+      })
       .safeParse(search);
 
     if (!result.success) throw new Error(t`Missing search params`);
@@ -242,10 +264,6 @@ export const Route = createFileRoute("/party_/$partyId/transfer-debt")({
 });
 
 function RouteComponent() {
-  return useTransferDebtRouteView();
-}
-
-function useTransferDebtRouteView() {
   const { fromId, toId, amount } = Route.useSearch();
   const { party, transferDebtToParty } = useCurrentParty();
   const currentParticipant = useCurrentParticipant();
@@ -273,40 +291,47 @@ function useTransferDebtRouteView() {
 
   const destinationParticipants = selectedDestinationParty?.otherParticipants ?? [];
 
-  const priorityDestinationParticipants = selectedDestinationParty
-    ? [
-        selectedDestinationParty.exactMatchParticipant,
-        ...selectedDestinationParty.recommendedParticipants,
-      ].filter((participant): participant is PartyParticipant => !!participant)
-    : [];
-
-  const priorityDestinationParticipantIds = new Set(
-    priorityDestinationParticipants.map(({ id }) => id),
-  );
-
-  const orderedDestinationParticipants = [
-    ...priorityDestinationParticipants,
-    ...destinationParticipants.filter(({ id }) => !priorityDestinationParticipantIds.has(id)),
-  ];
-
-  const hasSelectedDestinationParticipant = destinationParticipants.some(
-    ({ id }) => id === state.destinationParticipantId,
-  );
-
-  const selectedDestinationParticipantId = hasSelectedDestinationParticipant
-    ? state.destinationParticipantId
-    : "";
-
   const selectedDestinationCounterparty = destinationParticipants.find(
-    (participant) => participant.id === selectedDestinationParticipantId,
+    (participant) => participant.id === state.destinationParticipantId,
   );
 
-  const canTransfer =
-    !!selectedDestinationParty &&
-    !!selectedDestinationCounterparty &&
-    selectedDestinationParticipantId !== "";
+  const balances = usePartyBalances(party.id);
 
-  if (!from || !to) {
+  const currentDebt = simplifyBalanceTransactions(balances).some(
+    (tx) => tx.fromId === fromId && tx.toId === toId && Math.abs(tx.amount) === amount,
+  );
+
+  const covered = useStackCovered();
+  const submitting = useRef(false);
+  const expenseId = state.expenseId;
+  useEffect(() => {
+    if (!expenseId || covered) return;
+
+    const timer = window.setTimeout(() => {
+      void navigate({
+        to: "/party/$partyId/expense/$expenseId",
+        params: { partyId: party.id, expenseId },
+        replace: true,
+      });
+    }, 1250);
+
+    return () => window.clearTimeout(timer);
+  }, [covered, expenseId, navigate, party.id]);
+
+  if (state.step === "success") {
+    return (
+      <TransferDebtLayout step="success">
+        <TransferSuccessState />
+      </TransferDebtLayout>
+    );
+  }
+
+  if (
+    !from ||
+    !to ||
+    from.isArchived ||
+    (isSupportedTransfer && !currentDebt && !state.isSubmitting)
+  ) {
     return (
       <TransferDebtLayout title={t`Transfer debt`}>
         <InlineAlert
@@ -329,8 +354,6 @@ function useTransferDebtRouteView() {
   }
 
   const destinationPartyName = selectedDestinationParty?.entry.party.name ?? "";
-  const destinationCurrentParticipantName = selectedDestinationParty?.currentParticipant.name ?? "";
-  const selectedDestinationCounterpartyName = selectedDestinationCounterparty?.name ?? "";
 
   const activeStep = getVisibleTransferStep({
     step: state.step,
@@ -338,12 +361,7 @@ function useTransferDebtRouteView() {
     hasSelectedDestinationParticipant: !!selectedDestinationCounterparty,
   });
 
-  const pageTitle =
-    activeStep === "confirm"
-      ? t`Confirm transfer`
-      : activeStep === "success"
-        ? t`Debt transferred`
-        : t`Transfer debt`;
+  const pageTitle = activeStep === "confirm" ? t`Confirm transfer` : t`Transfer debt`;
 
   const previousStep = getPreviousTransferStep({
     activeStep,
@@ -357,23 +375,16 @@ function useTransferDebtRouteView() {
       }
     : undefined;
 
-  function scheduleSuccessRedirect(expenseId: string) {
-    window.setTimeout(() => {
-      void navigate({
-        to: "/party/$partyId/expense/$expenseId",
-        params: {
-          partyId: party.id,
-          expenseId,
-        },
-        replace: true,
-      });
-    }, 1250);
-  }
-
   async function onConfirmTransfer() {
-    if (!selectedDestinationParty || !selectedDestinationCounterparty) {
+    if (
+      submitting.current ||
+      covered ||
+      !currentDebt ||
+      !selectedDestinationParty ||
+      !selectedDestinationCounterparty
+    )
       return;
-    }
+    submitting.current = true;
 
     try {
       dispatch({ type: "submitStarted" });
@@ -390,182 +401,106 @@ function useTransferDebtRouteView() {
         destinationExpenseName: t`Debt transfer from another party`,
       });
 
-      trackEvent("debt_transferred");
-      dispatch({ type: "submitSucceeded" });
-      scheduleSuccessRedirect(originExpense.id);
+      dispatch({ type: "submitSucceeded", expenseId: originExpense.id });
     } catch {
+      submitting.current = false;
       dispatch({ type: "submitFailed" });
-      toast.error(t`Failed to transfer debt`);
+
+      return;
     }
+
+    trackEvent("debt_transferred");
   }
+
+  const footer = activeStep === "confirm" && (
+    <Button
+      color="accent"
+      size="lg"
+      isPending={state.isSubmitting}
+      onPress={() => void onConfirmTransfer()}
+    >
+      {state.failed ? <Trans>Try again</Trans> : <Trans>Confirm transfer</Trans>}
+    </Button>
+  );
 
   return (
     <TransferDebtLayout
       title={pageTitle}
-      showBackButton={activeStep !== "success"}
-      onBackPress={onBackPress}
+      step={activeStep}
+      onBackPress={state.isSubmitting ? () => {} : onBackPress}
+      footer={footer}
     >
-      <LazyMotion features={domAnimation}>
-        <AnimatePresence initial={false} mode="wait">
-          {activeStep === "success" ? (
-            <m.div
-              key="success"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.22 }}
-            >
-              <TransferSuccessState
-                destinationPartyName={destinationPartyName}
-                destinationCounterpartyName={selectedDestinationCounterpartyName}
-                destinationDebtorName={destinationCurrentParticipantName}
-              />
-            </m.div>
-          ) : activeStep === "confirm" ? (
-            <m.div
-              key="confirm"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.22 }}
-            >
-              <section
-                aria-label={t`Confirm transfer`}
-                className="container flex flex-col gap-4 px-4 pt-4"
-              >
-                <TransferReviewCard
-                  amount={amount}
-                  currency={party.currency}
-                  originParty={party}
-                  destinationParty={selectedDestinationParty?.entry.party}
-                  from={from}
-                  to={to}
-                  destinationDebtor={selectedDestinationParty?.currentParticipant ?? null}
-                  destinationCreditor={selectedDestinationCounterparty ?? null}
-                />
-
-                <Button
-                  color="accent"
-                  className="mt-2 font-semibold"
-                  isDisabled={!canTransfer || state.isSubmitting}
-                  onPress={() => {
-                    void onConfirmTransfer();
-                  }}
-                >
-                  {state.isSubmitting ? (
-                    <>
-                      <Icon
-                        icon="lucide.loader-circle"
-                        width={18}
-                        height={18}
-                        className="animate-spin"
-                      />
-                      <span className="ml-2">
-                        <Trans>Confirming...</Trans>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Icon icon="lucide.check-check" width={18} height={18} />
-                      <span className="ml-2">
-                        <Trans>Confirm transfer</Trans>
-                      </span>
-                    </>
-                  )}
-                </Button>
-              </section>
-            </m.div>
-          ) : activeStep === "participant" ? (
-            <m.div
-              key="participant"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.22 }}
-            >
-              <section
-                aria-labelledby="transfer-debt-participant-title"
-                className="container flex flex-col gap-4 px-4 pt-4 pb-24"
-              >
-                <SectionIntro
-                  eyebrow={t`Creditor`}
-                  titleId="transfer-debt-participant-title"
-                  title={t`Choose who receives it`}
-                />
-
-                {destinationParticipants.length === 0 ? (
-                  <InlineAlert
-                    title={t`Nobody else is available in this party`}
-                    description={t`This party needs another active participant besides you to receive the transferred debt.`}
-                  />
-                ) : (
-                  <div className="surface divide-y divide-neutral-950/5 overflow-hidden rounded-3xl dark:divide-white/10">
-                    {orderedDestinationParticipants.map((participant) => (
-                      <DestinationParticipantCard
-                        key={participant.id}
-                        isRecommended={priorityDestinationParticipantIds.has(participant.id)}
-                        participant={participant}
-                        onPress={() => {
-                          dispatch({
-                            type: "destinationParticipantSelected",
-                            participantId: participant.id,
-                          });
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            </m.div>
-          ) : (
-            <m.div
-              key="party"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.22 }}
-            >
-              <section
-                aria-labelledby="transfer-debt-party-title"
-                className="container flex flex-col gap-4 px-4 pt-4"
-              >
-                {destinationPartyOptions.length === 0 ? (
-                  <InlineAlert
-                    title={t`No destination party available`}
-                    description={t`You need another active party with the same currency to transfer this debt.`}
-                  />
-                ) : (
-                  <>
-                    <SectionIntro
-                      eyebrow={t`Destination party`}
-                      titleId="transfer-debt-party-title"
-                      title={t`Choose a destination party`}
-                    />
-
-                    <div className="grid gap-3">
-                      {destinationPartyOptions.map((option) => (
-                        <DestinationPartyCard
-                          key={option.id}
-                          option={option}
-                          onPress={() => {
-                            dispatch({
-                              type: "destinationPartySelected",
-                              partyId: option.id,
-                              prefilledParticipantId: getPrefilledParticipantId(option),
-                            });
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </section>
-            </m.div>
+      <TransferSummary
+        amount={amount}
+        party={party}
+        from={from}
+        to={to}
+        reviewing={activeStep === "confirm"}
+      />
+      {activeStep === "confirm" && selectedDestinationParty && selectedDestinationCounterparty ? (
+        <>
+          <TransferReviewCard
+            origin={party}
+            destination={selectedDestinationParty.entry.party}
+            debtor={selectedDestinationParty.currentParticipant}
+            creditor={selectedDestinationCounterparty}
+          />
+          {state.failed && (
+            <InlineAlert
+              title={t`Failed to transfer debt`}
+              description={t`Check both parties before trying again.`}
+            />
           )}
-        </AnimatePresence>
-      </LazyMotion>
-
-      {activeStep === "success" ? null : <div className="h-8 shrink-0" />}
+        </>
+      ) : activeStep === "participant" && selectedDestinationParty ? (
+        <section aria-labelledby="transfer-debt-participant-title">
+          <h2
+            id="transfer-debt-participant-title"
+            className="mb-3 px-1 text-lg font-semibold tracking-tight"
+          >
+            <Trans>Who will you owe in {destinationPartyName}?</Trans>
+          </h2>
+          <DestinationParticipants
+            option={selectedDestinationParty}
+            onSelect={(participantId) =>
+              dispatch({ type: "destinationParticipantSelected", participantId })
+            }
+          />
+        </section>
+      ) : destinationPartyOptions.length === 0 ? (
+        <InlineAlert
+          title={t`No destination party available`}
+          description={t`Choose another active party with the same currency and at least one other participant.`}
+        />
+      ) : (
+        <section aria-labelledby="transfer-debt-party-title">
+          <h2
+            id="transfer-debt-party-title"
+            className="mb-3 px-1 text-lg font-semibold tracking-tight"
+          >
+            <Trans>Choose a destination party</Trans>
+          </h2>
+          <DestinationList
+            items={destinationPartyOptions}
+            suggested={destinationPartyOptions.filter((option) => option.exactMatchParticipant)}
+            otherHeading={t`Other parties`}
+          >
+            {(option) => (
+              <DestinationPartyCard
+                key={option.id}
+                option={option}
+                onPress={() =>
+                  dispatch({
+                    type: "destinationPartySelected",
+                    partyId: option.id,
+                    prefilledParticipantId: getPrefilledParticipantId(option),
+                  })
+                }
+              />
+            )}
+          </DestinationList>
+        </section>
+      )}
     </TransferDebtLayout>
   );
 }

@@ -12,8 +12,15 @@ import {
 import { stableScreenshot } from "../harness/stableScreenshot";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
-import { createPaymentPartyFixture, defaultParticipants } from "../harness/scenarios";
+import {
+  createPaymentPartyFixture,
+  createPartyFixture,
+  createSettlementPartyFixture,
+  defaultParticipants,
+} from "../harness/scenarios";
 import { test, type BrowserHarness } from "../harness/trizum.fixture";
+import { captureStates } from "./states";
+import { original } from "./original";
 import { openLicenses } from "./licenses";
 import { HomePage } from "../pages/home.page";
 import { PartyPage } from "../pages/party.page";
@@ -33,7 +40,7 @@ const outputDir = path.resolve(process.env.VISUAL_REVIEW_DIR ?? "visual-review")
 const { alex, blair, casey } = defaultParticipants;
 const settlementSearch = `fromId=${blair.id}&toId=${alex.id}&amount=3000`;
 
-interface CaptureContext {
+export interface CaptureContext {
   page: Page;
   harness: BrowserHarness;
   /** Base path of the seeded party, such as `/party/<id>`. */
@@ -71,6 +78,11 @@ function createReviewPartyFixture() {
   };
 }
 
+async function openEntrySheet({ page, harness }: CaptureContext, path: string, title: string) {
+  await harness.goto(path);
+  await waitForNavigationComplete(page, path, { ready: activeDialog(page, title) });
+}
+
 async function openRoute({ page, harness }: CaptureContext, path: string, heading: string) {
   await harness.goto(path);
   await waitForNavigationComplete(page, path, {
@@ -102,6 +114,7 @@ async function openExpenseForm({ page, harness, partyPath }: CaptureContext) {
 }
 
 const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void>> = {
+  ...captureStates,
   "home-empty": async ({ page, harness }) => {
     await harness.gotoHome();
     await expect(new HomePage(page).welcomeHeading).toBeVisible();
@@ -112,17 +125,20 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   },
   "home-menu": async ({ page, harness }) => {
     await harness.gotoHome();
-    await activeScreen(page).getByRole("button", { name: "Profile and app menu" }).click();
+    await activeScreen(page).getByRole("button", { name: "Add or create" }).click();
     await expect(activeMenu(page)).toBeVisible();
   },
-  "new-party": (context) => openRoute(context, "/new", "New trizum"),
-  join: (context) => openRoute(context, "/join", "Join a party"),
-  settings: (context) => openRoute(context, "/settings", "Settings"),
+  "new-party": (context) => openRoute(context, "/new", "Create a Party"),
+  join: (context) => openEntrySheet(context, "/join", "Join a party"),
+  settings: (context) => openRoute(context, "/settings", "Profile"),
   "settings-saved-toast": async ({ page, harness }) => {
     await harness.goto("/settings");
-    await activeScreen(page).getByLabel("Username").fill("Alex R.");
-    await activeScreen(page).getByRole("button", { name: "Save" }).click();
-    await waitForNavigationComplete(page, "/", { ready: new HomePage(page).menuButton });
+    await activeScreen(page)
+      .getByRole("button", { name: /Edit profile/ })
+      .click();
+    await activeDialog(page).getByLabel("Username").fill("Alex R.");
+    await activeDialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(activeDialog(page)).toBeHidden();
     await expect(activeToast(page, "Settings saved")).toBeVisible();
   },
   "cloud-sync": async ({ page, harness }) => {
@@ -135,7 +151,8 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
   support: (context) => openRoute(context, "/support", "Support"),
   "privacy-policy": (context) => openRoute(context, "/privacy-policy", "Privacy Policy"),
   terms: (context) => openRoute(context, "/terms", "Terms of Service"),
-  "migrate-tricount": (context) => openRoute(context, "/migrate/tricount", "Migrate from Tricount"),
+  "migrate-tricount": (context) =>
+    openEntrySheet(context, "/migrate/tricount", "Import from Tricount"),
   redeem: (context) => openPromoCode(context),
   "redeem-code": (context) => openPromoCode(context, "TRIZUM-TEST"),
   "reset-password": async ({ page, harness }) => {
@@ -158,8 +175,9 @@ const captures: Record<ReviewScreenId, (context: CaptureContext) => Promise<void
     await expect(new PartyPage(page).balanceGuidanceHeading).toBeVisible();
   },
   stats: (context) => openRoute(context, `${context.partyPath}/stats`, "Party stats"),
-  pay: async ({ page, harness, partyPath }) => {
-    await harness.goto(`${partyPath}/pay?${settlementSearch}`);
+  pay: async ({ page, openParty }) => {
+    await openParty("balances");
+    await activeScreen(page).getByRole("button", { name: /^Pay / }).click();
     await new PayPage(page).expectLoaded("Pay");
   },
   "transfer-debt": async ({ page, harness, partyPath }) => {
@@ -266,24 +284,17 @@ async function scrollMainScroller(page: Page) {
 for (const mode of reviewModes) {
   test.describe(mode, () => {
     test.beforeEach(async ({ page }) => {
-      if (mode === "light") {
-        // The app boots with a fixed dark class; drop it to exercise the light palette.
-        await page.addInitScript(() => {
-          const useLightPalette = () => document.documentElement?.classList.remove("dark");
-          new MutationObserver(useLightPalette).observe(document, {
-            childList: true,
-            subtree: true,
-          });
-          document.addEventListener("DOMContentLoaded", useLightPalette);
-        });
-      }
-
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
       await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
       await page.clock.setFixedTime(new Date("2026-02-15T12:00:00Z"));
     });
 
     for (const screen of reviewScreens) {
       test(screen.id, async ({ page, harness }) => {
+        test.skip(
+          process.env.REVIEW_ORIGINAL === "true" && screen.id === "profile-appearance",
+          "The original app had no Appearance picker.",
+        );
         await harness.seedPartyList({
           username: "Alex Rivera",
           phone: "",
@@ -294,8 +305,19 @@ for (const mode of reviewModes) {
         let partyPath = "";
         let openParty: CaptureContext["openParty"] = async () => {};
 
-        if (screen.id !== "home-empty") {
-          const fixture = createReviewPartyFixture();
+        if (
+          screen.id !== "home-empty" &&
+          !screen.id.startsWith("onboarding") &&
+          (!screen.id.startsWith("transfer-") || screen.id === "transfer-debt")
+        ) {
+          const fixture =
+            screen.id === "party-empty" ||
+            screen.id === "balances-empty" ||
+            screen.id === "stats-empty"
+              ? createPartyFixture()
+              : screen.id === "transfer-debt"
+                ? createSettlementPartyFixture()
+                : createReviewPartyFixture();
 
           const party =
             screen.id === "who"
@@ -306,7 +328,14 @@ for (const mode of reviewModes) {
           openParty = (tab) => harness.gotoParty(party.partyId, tab);
         }
 
-        await captures[screen.id]({ page, harness, partyPath, openParty });
+        const legacy = process.env.REVIEW_ORIGINAL === "true" ? original[screen.id] : undefined;
+        const capture = legacy ?? captures[screen.id];
+        await capture({ page, harness, partyPath, openParty });
+
+        // Older reference builds always start dark and have no Appearance setting.
+        if (process.env.REVIEW_ORIGINAL === "true" && mode === "light") {
+          await page.evaluate(() => document.documentElement.classList.remove("dark"));
+        }
 
         const shots = "scroll" in screen ? maxScrollShots : 1;
 

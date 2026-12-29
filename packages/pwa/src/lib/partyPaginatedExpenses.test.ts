@@ -130,9 +130,24 @@ describe("partyPaginatedExpenses", () => {
 
     expect(getPartyPaginatedExpensesSnapshot(repo, allChunkIds)).toEqual({
       expenses: availableChunks.get(chunk1)?.expenses,
+      isEmpty: false,
       hasNext: true,
       isLoadingNext: true,
     });
+  });
+
+  test("only reports an empty log once all referenced chunks are present", () => {
+    const snapshot = () => getPartyPaginatedExpensesSnapshot(repo, allChunkIds);
+    expect(getPartyPaginatedExpensesSnapshot(repo, []).isEmpty).toBe(true);
+
+    for (const id of allChunkIds) registerChunk(id, []);
+    expect(snapshot().isEmpty).toBe(false);
+    cacheChunk(chunk2);
+    expect(snapshot().isEmpty).toBe(false);
+    cacheChunk(chunk3);
+    expect(snapshot()).toMatchObject({ hasNext: false, isEmpty: false });
+    cacheChunk(chunk1);
+    expect(snapshot().isEmpty).toBe(true);
   });
 
   test("sorts loaded expenses from newest to oldest by paidAt", () => {
@@ -166,6 +181,7 @@ describe("partyPaginatedExpenses", () => {
         ...(availableChunks.get(chunk2)?.expenses ?? []),
         ...(availableChunks.get(chunk3)?.expenses ?? []),
       ],
+      isEmpty: false,
       hasNext: false,
       isLoadingNext: false,
     });

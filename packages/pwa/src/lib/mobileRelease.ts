@@ -22,13 +22,13 @@ export function getMobileReleaseUrl(version: string): ExternalHref {
   return `https://github.com/HorusGoul/trizum/releases/tag/${getMobileReleaseTag(version)}`;
 }
 
-export type HasMobileReleaseApk = (version: string) => Promise<boolean>;
+export type HasMobileReleaseApk = (version: string) => Promise<boolean | null>;
 
 /**
  * Checks the public GitHub API for an `.apk` attached to the mobile release.
  * A release tag can exist before or without its APK, so a tag alone does not
  * mean an install outside Google Play can update. Failures, rate limits and
- * malformed answers resolve to `false`.
+ * malformed answers resolve to `null` so users can retry immediately.
  */
 export function createMobileReleaseApkCheck({
   fetch = (input, init) => globalThis.fetch(input, init),
@@ -41,7 +41,7 @@ export function createMobileReleaseApkCheck({
 } = {}): HasMobileReleaseApk {
   const results = new Map<string, { hasApk: boolean; checkedAt: number }>();
 
-  async function check(version: string): Promise<boolean> {
+  async function check(version: string): Promise<boolean | null> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -60,15 +60,14 @@ export function createMobileReleaseApkCheck({
       if (response.status !== 200) {
         await response.body?.cancel();
 
-        return false;
+        return response.status === 404 ? false : null;
       }
 
-      const release = githubReleaseSchema.safeParse(await response.json());
+      const release = githubReleaseSchema.parse(await response.json());
 
       return (
-        release.success &&
         // An upload that failed or is still running leaves an asset nobody can install.
-        release.data.assets.some(
+        release.assets.some(
           (asset) =>
             asset.name.toLowerCase().endsWith(".apk") &&
             asset.state === "uploaded" &&
@@ -78,7 +77,7 @@ export function createMobileReleaseApkCheck({
     } catch (error) {
       logger.debug("Mobile release check failed", { error });
 
-      return false;
+      return null;
     } finally {
       clearTimeout(timeout);
     }
@@ -92,7 +91,8 @@ export function createMobileReleaseApkCheck({
     }
 
     const hasApk = await check(version);
-    results.set(version, { hasApk, checkedAt: now() });
+
+    if (hasApk !== null) results.set(version, { hasApk, checkedAt: now() });
 
     return hasApk;
   };

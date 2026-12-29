@@ -1,8 +1,11 @@
+import { PayerLabel } from "#src/components/PayerLabel.tsx";
+import { useSubmitAfterCalculator } from "./useSubmitAfterCalculator.ts";
 import { trackEvent } from "#src/lib/analytics.ts";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import type { ExpenseUser } from "#src/lib/expenses.js";
 import { useForm, useStore, type Updater } from "@tanstack/react-form";
+import { FloatingHeader } from "@trizum/ui/FloatingHeader";
 import { BackButton } from "./BackButton";
 import { Suspense, use, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { useFilter } from "react-aria";
@@ -185,6 +188,7 @@ export function ExpenseEditor({
   });
 
   const formId = useId();
+  const submit = useSubmitAfterCalculator(form, activeCalculatorId, onCloseCalculator);
 
   const handleIncludeAllChange = (include: boolean) => {
     const newShares = { ...form.state.values.shares };
@@ -322,28 +326,29 @@ export function ExpenseEditor({
 
   return (
     <div className="flex min-h-full flex-col">
-      <ExpenseEditorHeader
-        submitButton={
-          <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
-            {([canSubmit, isSubmitting]) =>
-              canSubmit ? (
-                <Suspense fallback={null}>
-                  <IconButton
-                    icon="lucide.check"
-                    aria-label={isSubmitting ? t`Submitting...` : t`Save`}
-                    color="accent"
-                    type="submit"
-                    form={formId}
-                    isDisabled={isSubmitting}
-                    className="shrink-0"
-                  />
-                </Suspense>
-              ) : null
-            }
-          </form.Subscribe>
-        }
-        title={title}
-      />
+      <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
+        {([canSubmit, isSubmitting]) => (
+          <FloatingHeader
+            title={title}
+            leading={<BackButton />}
+            scrollOnMobile={!!activeCalculatorId}
+          >
+            {canSubmit && (
+              <Suspense fallback={null}>
+                <IconButton
+                  icon="lucide.check"
+                  aria-label={isSubmitting ? t`Submitting...` : t`Save`}
+                  color="accent"
+                  type="submit"
+                  form={formId}
+                  isDisabled={isSubmitting}
+                  className="size-12 shrink-0"
+                />
+              </Suspense>
+            )}
+          </FloatingHeader>
+        )}
+      </form.Subscribe>
 
       <CurrencyContext value={currency}>
         <ExpenseEditorValidationStatus
@@ -359,11 +364,8 @@ export function ExpenseEditor({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) {
-            return;
-          }
-
-          void form.handleSubmit();
+          if (invalidCalculatorId || form.state.isSubmitting || saveInFlightRef.current) return;
+          submit();
         }}
         className="container mt-4 flex flex-col px-4"
       >
@@ -398,23 +400,6 @@ export function ExpenseEditor({
         <div className="h-[calc(4rem+var(--calculator-mobile-scroll-allowance,0px))] shrink-0 transition-[height] duration-200 ease-out md:h-16" />
       </form>
       {/* oxlint-enable react-doctor/tanstack-form-on-submit-requires-prevent-default */}
-    </div>
-  );
-}
-
-function ExpenseEditorHeader({
-  submitButton,
-  title,
-}: {
-  submitButton: React.ReactNode;
-  title: string;
-}) {
-  return (
-    <div className="mt-safe container flex h-16 items-center px-2">
-      <BackButton />
-      <h1 className="max-h-12 truncate px-4 text-xl font-medium">{title}</h1>
-      <div className="flex-1" />
-      {submitButton}
     </div>
   );
 }
@@ -491,6 +476,7 @@ function ExpenseDetailsFields({
         {(field) => (
           <AppSelect<PartyParticipant>
             label={t`Paid by`}
+            mobilePresentation="sheet"
             items={participants}
             onSelectionChange={(value) => {
               if (value) {
@@ -505,7 +491,7 @@ function ExpenseDetailsFields({
           >
             {(participant) => (
               <SelectItem key={participant.id} value={participant} textValue={participant.name}>
-                {participant.name}
+                <PayerLabel participant={participant} label={participant.name} />
               </SelectItem>
             )}
           </AppSelect>

@@ -7,7 +7,13 @@ import {
   m as motion,
   useReducedMotion,
 } from "motion/react";
-import { Dialog, DialogTrigger, Modal, ModalOverlay } from "react-aria-components";
+import {
+  ModalSheet,
+  ModalSheetHeader,
+  ModalSheetContent,
+  ModalSheetSection,
+  ModalSheetTitle,
+} from "@trizum/ui/ModalSheet";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
 import { use } from "react";
 import { CurrencyContext } from "./CurrencyContext";
@@ -20,7 +26,6 @@ import { Alert, AlertTitle } from "@trizum/ui/Alert";
 import { AlertButton } from "@trizum/ui/AlertButton";
 import { Button } from "@trizum/ui/Button";
 import { Icon, type IconProps } from "@trizum/ui/Icon";
-import { cn } from "@trizum/ui/utils";
 
 interface ExpenseEditorValidationStatusProps {
   isOpen: boolean;
@@ -104,15 +109,54 @@ export function ExpenseEditorValidationStatus({
                   {content}
                 </Alert>
               ) : (
-                <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-                  <AlertButton variant={appearance.variant}>{content}</AlertButton>
-                  <ExpenseEditorValidationDialog issues={validation.issues} />
-                </DialogTrigger>
+                <AlertButton
+                  aria-haspopup="dialog"
+                  onPress={() => onOpenChange(true)}
+                  variant={appearance.variant}
+                >
+                  {content}
+                </AlertButton>
               )}
             </motion.div>
           </AnimatePresence>
         </div>
       </LazyMotion>
+      <ModalSheet aria-label={t`Expense checks`} isOpen={isOpen} onOpenChange={onOpenChange}>
+        <ModalSheetHeader>
+          <ModalSheetSection>
+            <ModalSheetTitle>
+              <Trans>Expense checks</Trans>
+            </ModalSheetTitle>
+          </ModalSheetSection>
+        </ModalSheetHeader>
+        <ModalSheetContent>
+          <ModalSheetSection className="flex flex-col gap-5 pt-2">
+            <ul className="divide-y divide-neutral-950/5 rounded-2xl bg-neutral-950/5 px-4 dark:divide-white/10 dark:bg-white/5">
+              {validation.issues.map((issue) => (
+                <li
+                  className="flex items-start gap-3 py-4"
+                  key={issue.code === "field-error" ? issue.message : issue.code}
+                >
+                  <Icon
+                    icon={appearance.icon}
+                    className={
+                      validation.status === "warning"
+                        ? "mt-0.5 size-5 shrink-0 text-amber-500"
+                        : "text-danger-500 mt-0.5 size-5 shrink-0"
+                    }
+                  />
+                  <div>
+                    <ExpenseEditorValidationIssueItem issue={issue} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Button size="lg" color="accent" type="button" onPress={() => onOpenChange(false)}>
+              <Trans>Review expense</Trans>
+            </Button>
+          </ModalSheetSection>
+        </ModalSheetContent>
+      </ModalSheet>
     </div>
   );
 }
@@ -144,60 +188,6 @@ function ExpenseEditorStatusMessage({
   }
 }
 
-function ExpenseEditorValidationDialog({ issues }: { issues: ExpenseEditorValidationIssue[] }) {
-  return (
-    <ModalOverlay
-      isDismissable
-      className={({ isEntering, isExiting }) =>
-        cn(
-          "fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/45 px-safe-or-4 py-safe-offset-6 backdrop-blur-md",
-          isEntering && "duration-200 ease-out animate-in fade-in",
-          isExiting && "duration-150 ease-in animate-out fade-out",
-        )
-      }
-    >
-      <Modal
-        className={({ isEntering, isExiting }) =>
-          cn(
-            "max-h-[calc(var(--visual-viewport-height)*0.9)] w-full max-w-[420px] outline-hidden",
-            isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
-            isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
-          )
-        }
-      >
-        <Dialog
-          aria-label={t`Expense checks`}
-          className="surface-overlay shadow-overlay max-h-[inherit] overflow-y-auto rounded-3xl outline-hidden"
-        >
-          <div className="flex flex-col gap-5 p-5 sm:p-6">
-            <div className="flex flex-col gap-3">
-              <span className="bg-danger-50 text-danger-600 dark:bg-danger-950/50 dark:text-danger-300 flex size-10 items-center justify-center rounded-full">
-                <Icon icon="lucide.circle-alert" className="size-5" />
-              </span>
-              <h2 className="text-lg font-medium">
-                <Trans>Expense checks</Trans>
-              </h2>
-            </div>
-
-            <ul className="flex flex-col divide-y divide-neutral-950/5 dark:divide-white/10">
-              {issues.map((issue) => (
-                <ExpenseEditorValidationIssueItem
-                  issue={issue}
-                  key={issue.code === "field-error" ? issue.message : issue.code}
-                />
-              ))}
-            </ul>
-
-            <Button className="font-semibold" color="accent" slot="close" type="button">
-              <Trans>Review expense</Trans>
-            </Button>
-          </div>
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
-  );
-}
-
 function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValidationIssue }) {
   const currency = use(CurrencyContext);
 
@@ -205,19 +195,17 @@ function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValid
     case "missing-participants":
     case "field-error":
       return (
-        <li className="py-4">
-          <h3 className="font-medium">
-            {issue.code === "field-error" ? (
-              issue.message
-            ) : (
-              <Trans>Include at least one person</Trans>
-            )}
-          </h3>
-        </li>
+        <h3 className="font-medium">
+          {issue.code === "field-error" ? (
+            issue.message
+          ) : (
+            <Trans>Include at least one person</Trans>
+          )}
+        </h3>
       );
     case "shares-total-mismatch":
       return (
-        <li className="py-4">
+        <>
           <h3 className="font-medium">
             <Trans>Split total does not match</Trans>
           </h3>
@@ -240,7 +228,7 @@ function ExpenseEditorValidationIssueItem({ issue }: { issue: ExpenseEditorValid
               .
             </Trans>
           </p>
-        </li>
+        </>
       );
   }
 }

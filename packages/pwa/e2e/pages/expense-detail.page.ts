@@ -11,7 +11,7 @@ export class ExpenseDetailPage {
   readonly page: Page;
   readonly backButton: Locator;
   readonly menuButton: Locator;
-  readonly editMenuItem: Locator;
+  readonly editLink: Locator;
   readonly deleteMenuItem: Locator;
   readonly deleteDialog: Locator;
 
@@ -21,7 +21,7 @@ export class ExpenseDetailPage {
     const menu = activeMenu(page);
     this.backButton = screen.getByRole("button", { name: "Go Back" });
     this.menuButton = screen.getByRole("button", { name: "Menu" });
-    this.editMenuItem = menu.getByRole("menuitem", { name: "Edit" });
+    this.editLink = screen.getByRole("link", { name: "Edit", exact: true });
     this.deleteMenuItem = menu.getByRole("menuitem", { name: "Delete" });
     this.deleteDialog = activeDialog(page, "Delete expense");
   }
@@ -44,14 +44,9 @@ export class ExpenseDetailPage {
   }
 
   async openEdit() {
-    await this.menuButton.click();
-    await clickAndWaitForNavigation(
-      this.editMenuItem,
-      `${new URL(this.page.url()).pathname}/edit`,
-      {
-        ready: activeScreen(this.page).getByLabel("Title"),
-      },
-    );
+    await clickAndWaitForNavigation(this.editLink, `${new URL(this.page.url()).pathname}/edit`, {
+      ready: activeScreen(this.page).getByLabel("Title"),
+    });
   }
 
   async openDeleteConfirmation() {

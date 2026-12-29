@@ -122,7 +122,7 @@ export function createImbalancedPartyFixture() {
 }
 
 export function createPaymentPartyFixture() {
-  const fixture = createPartyFixture();
+  const fixture = createSettlementPartyFixture();
 
   return {
     ...fixture,
