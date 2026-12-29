@@ -33,7 +33,7 @@ test.describe("Toast icons", () => {
     await harness.navigate(
       `/party/${seeded.partyId}/pay?fromId=${defaultParticipants.blair.id}&toId=${defaultParticipants.alex.id}&amount=3000`,
     );
-    await page.getByRole("button", { name: "Record 30,00 €" }).click();
+    await page.getByRole("button", { name: "Record €30.00" }).click();
 
     const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Debt settled" });
     await expect(toast).toHaveAttribute("data-type", "success");

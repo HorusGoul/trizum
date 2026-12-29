@@ -887,7 +887,7 @@ for (const mode of ["latest", "fixed", "latest-offline"] as const) {
     ).toBeVisible();
     await expect(
       activeScreen(page).getByText(
-        mode === "fixed" ? /7,50\s*€/ : mode === "latest-offline" ? /5,00\s*€/ : /2,50\s*€/,
+        mode === "fixed" ? /€7\.50/ : mode === "latest-offline" ? /€5\.00/ : /€2\.50/,
         { exact: true },
       ),
     ).toBeVisible();

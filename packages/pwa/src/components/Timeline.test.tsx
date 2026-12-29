@@ -89,7 +89,7 @@ test.each(["en", "es"] as const)(
       locale === "en" ? "Priya joined the party" : "Priya se unió al Grupo",
     );
     expect(root.textContent).toContain("2×");
-    expect(root.textContent).toContain("164,50");
+    expect(root.textContent).toContain(locale === "en" ? "€164.50" : "164,50");
   },
 );
 

@@ -128,7 +128,7 @@ test.describe("Expense log", () => {
       await editor.fillTitle(title);
       await editor.fillAmount(12);
       await editor.save();
-      await party.expectExpenseInLog(title, "12,00");
+      await party.expectExpenseInLog(title, "12.00");
       await expect(solo).toHaveCount(0);
     }
 
@@ -182,7 +182,7 @@ test.describe("Expense log", () => {
     await editor.setParticipantIncluded("Casey", true);
     await saveFromCalculator("24");
     await party.expectLoaded(partyId, "Weekend trip");
-    await party.expectExpenseInLog("Museum", "24,00");
+    await party.expectExpenseInLog("Museum", "24.00");
     await expect(party.addExpenseFab).toHaveText("");
     await expect(activeScreen(page).getByText("Invite friends")).toHaveCount(0);
     await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
@@ -190,10 +190,10 @@ test.describe("Expense log", () => {
     await detail.openEdit();
     await editor.expectEditLoaded(partyId, "Museum");
     await saveFromCalculator("31");
-    await detail.expectLoaded(partyId, "Museum", "31,00");
+    await detail.expectLoaded(partyId, "Museum", "31.00");
     await detail.goBack();
     await party.expectLoaded(partyId, "Weekend trip");
-    await party.expectExpenseInLog("Museum", "31,00");
+    await party.expectExpenseInLog("Museum", "31.00");
     await expect(party.expenseLogList.getByRole("link")).toHaveCount(1);
   });
 
@@ -219,7 +219,7 @@ test.describe("Expense log", () => {
     await enterCalculatorValue(page.getByLabel("Exchange rate (EUR/USD)", { exact: true }), "0.75");
     await editor.save();
     await party.expectLoaded(partyId, "Weekend trip");
-    await party.expectExpenseInLog("Lunch abroad", "30,00");
+    await party.expectExpenseInLog("Lunch abroad", "30.00");
   });
 
   test("Personal mode offers a hidden expense without scrolling when the filter changes", async ({
@@ -259,7 +259,7 @@ test.describe("Expense log", () => {
     await party.expectLoaded(partyId, "Weekend trip");
     await expect(party.expenseRow("Alex for Casey")).toHaveCount(0);
     await togglePersonalMode();
-    await party.expectExpenseInLog("Alex for Casey", "32,00");
+    await party.expectExpenseInLog("Alex for Casey", "32.00");
     await expect.poll(scrollTop).toBe(440);
   });
 
@@ -290,7 +290,7 @@ test.describe("Expense log", () => {
     await expect(open).toBeVisible();
     await editor.save();
     await party.expectLoaded(partyId, "Weekend trip");
-    await party.expectExpenseInLog("Blair's breakfast", "12,00");
+    await party.expectExpenseInLog("Blair's breakfast", "12.00");
     await expect(open).toHaveCount(0);
     await expect(activeToast(page, "Expense added")).toBeVisible();
   });
@@ -1176,7 +1176,7 @@ test.describe("Expense flow on a phone", () => {
     const row = party.expenseRow("Riverside lunch");
     await expect(row).toBeInViewport({ ratio: 1 });
     await row.tap();
-    await detail.expectLoaded(partyId, "Riverside lunch", "84,00");
+    await detail.expectLoaded(partyId, "Riverside lunch", "84.00");
     await expect(detail.editLink).toBeInViewport({ ratio: 1 });
     await detail.editLink.tap();
     await editor.expectEditLoaded(partyId, "Riverside lunch");
@@ -1185,12 +1185,12 @@ test.describe("Expense flow on a phone", () => {
       "42",
     );
     await editor.saveButton.tap();
-    await detail.expectLoaded(partyId, "Riverside lunch", "84,00");
+    await detail.expectLoaded(partyId, "Riverside lunch", "84.00");
     await expect(
       activeScreen(page)
         .getByRole("listitem")
         .filter({ hasText: "Blair" })
-        .filter({ hasText: "42,00" }),
+        .filter({ hasText: "42.00" }),
     ).toBeVisible();
     await detail.backButton.tap();
     await party.expectLoaded(partyId, "Weekend trip");

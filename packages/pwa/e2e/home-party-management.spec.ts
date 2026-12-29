@@ -227,7 +227,7 @@ test.describe("Home party management", () => {
     });
 
     await harness.goto("/");
-    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*-30,00\s*€/);
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*-€30\.00/);
     await expect
       .poll(() =>
         page.evaluate(
@@ -246,7 +246,7 @@ test.describe("Home party management", () => {
     expect(chunks).toEqual([{ balances: "ready", expenses: "missing" }]);
 
     await home.openArchivedParties();
-    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*\+60,00\s*€/);
+    await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*\+€60\.00/);
   });
 
   test("keeps an archived participant's debt visible before and after archiving the party", async ({
@@ -274,11 +274,11 @@ test.describe("Home party management", () => {
 
     await harness.goto("/");
     const tripRow = home.partyCard("Weekend trip");
-    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
+    await expect(tripRow).toContainText(/Your balance\s*-€30\.00/);
     await home.partyLink("Weekend trip").click({ button: "right" });
     await activeMenu(page).getByRole("menuitem", { name: "Archive party" }).click();
     await home.openArchivedParties();
-    await expect(tripRow).toContainText(/Your balance\s*-30,00\s*€/);
+    await expect(tripRow).toContainText(/Your balance\s*-€30\.00/);
   });
 
   test("opens home party actions from a touch long press", async ({ harness, page }) => {
