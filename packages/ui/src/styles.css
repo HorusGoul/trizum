@@ -273,7 +273,7 @@ a {
     background: var(--canvas-fill);
     mask-image: linear-gradient(
       var(--navigation-direction, to bottom),
-      black calc(100% - 1.75rem),
+      black calc(100% - var(--navigation-fade, 1.75rem)),
       transparent
     );
 
