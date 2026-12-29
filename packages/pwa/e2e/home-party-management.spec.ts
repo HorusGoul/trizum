@@ -484,6 +484,8 @@ test.describe("Home navigation", () => {
     harness,
     page,
   }) => {
+    // The two headers share a mask in dark mode. Light Profile uses a softer gradient.
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
 
     const parties = await harness.seedParties(

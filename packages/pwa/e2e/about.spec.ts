@@ -68,7 +68,6 @@ test("standalone Profile keeps its scroll position after reading licenses", asyn
   page,
 }) => {
   await harness.goto("/settings");
-  await page.evaluate(() => document.documentElement.classList.remove("dark"));
   const screen = activeScreen(page);
   const about = screen.getByRole("link", { name: "About trizum" });
   await about.evaluate((node) => node.scrollIntoView({ block: "center" }));

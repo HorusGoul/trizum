@@ -1215,7 +1215,6 @@ test.describe("Expense flow on a phone", () => {
     });
     await harness.goto(`/party/${partyId}?tab=expenses`);
     await page.evaluate(() => {
-      document.documentElement.classList.remove("dark");
       document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
       document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
     });
@@ -1256,7 +1255,6 @@ test.describe("Expense flow on a phone", () => {
     });
     await harness.goto(`/party/${partyId}/add`);
     await page.evaluate(() => {
-      document.documentElement.classList.remove("dark");
       document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
       document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
     });

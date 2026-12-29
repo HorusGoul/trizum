@@ -284,24 +284,17 @@ async function scrollMainScroller(page: Page) {
 for (const mode of reviewModes) {
   test.describe(mode, () => {
     test.beforeEach(async ({ page }) => {
-      if (mode === "light") {
-        // The app boots with a fixed dark class; drop it to exercise the light palette.
-        await page.addInitScript(() => {
-          const useLightPalette = () => document.documentElement?.classList.remove("dark");
-          new MutationObserver(useLightPalette).observe(document, {
-            childList: true,
-            subtree: true,
-          });
-          document.addEventListener("DOMContentLoaded", useLightPalette);
-        });
-      }
-
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
       await page.route("**/api/auth/get-session**", (route) => route.fulfill({ json: null }));
       await page.clock.setFixedTime(new Date("2026-02-15T12:00:00Z"));
     });
 
     for (const screen of reviewScreens) {
       test(screen.id, async ({ page, harness }) => {
+        test.skip(
+          process.env.REVIEW_ORIGINAL === "true" && screen.id === "profile-appearance",
+          "The original app had no Appearance picker.",
+        );
         await harness.seedPartyList({
           username: "Alex Rivera",
           phone: "",
@@ -338,6 +331,11 @@ for (const mode of reviewModes) {
         const legacy = process.env.REVIEW_ORIGINAL === "true" ? original[screen.id] : undefined;
         const capture = legacy ?? captures[screen.id];
         await capture({ page, harness, partyPath, openParty });
+
+        // Older reference builds always start dark and have no Appearance setting.
+        if (process.env.REVIEW_ORIGINAL === "true" && mode === "light") {
+          await page.evaluate(() => document.documentElement.classList.remove("dark"));
+        }
 
         const shots = "scroll" in screen ? maxScrollShots : 1;
 

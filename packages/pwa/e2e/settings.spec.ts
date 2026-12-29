@@ -496,6 +496,10 @@ test.describe("Settings forms", () => {
     await expect(options.getByRole("option")).toHaveText(["Sistema", "Inglés", "Español"]);
     await page.keyboard.press("Escape");
     await expect(options).toBeHidden();
+    await screen.getByRole("button", { name: /Apariencia/ }).click();
+    await expect(options.getByRole("option")).toHaveText(["Automático", "Claro", "Oscuro"]);
+    await page.keyboard.press("Escape");
+    await expect(options).toBeHidden();
     await screen.getByRole("link", { name: /Recibir pagos/ }).click();
     await expect(screen.getByRole("heading", { name: "Recibir pagos", exact: true })).toBeVisible();
     expect(await screen.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
@@ -613,7 +617,6 @@ test.describe("Profile on a small phone", () => {
     );
     await harness.gotoHome();
     await page.evaluate(() => {
-      document.documentElement.classList.remove("dark");
       document.documentElement.style.setProperty("--safe-area-inset-top", "44px");
       document.documentElement.style.setProperty("--safe-area-inset-bottom", "34px");
     });

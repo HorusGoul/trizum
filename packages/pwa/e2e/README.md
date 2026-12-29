@@ -282,8 +282,9 @@ Cloudflare bindings are disabled by default so no credentials are needed.
 
 [`review/screens.ts`](./review/screens.ts) lists the screens and their order, and
 [`review/capture.spec.ts`](./review/capture.spec.ts) holds the steps that reach
-each one. Adding an entry to the list without its steps is a type error. The app
-boots with a fixed dark class, so light mode is captured by removing it.
+each one. Adding an entry to the list without its steps is a type error. Each capture
+uses a fresh browser context with the requested system color scheme so the
+app follows it through Automatic. Only legacy builds need a dark class override.
 
 ### Compare three revisions and collect feedback
 

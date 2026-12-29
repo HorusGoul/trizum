@@ -1,3 +1,4 @@
+import { initializeAppearance } from "./lib/appearance.ts";
 import { beginLaunch, consumeLaunch } from "#src/components/onboarding/launch.ts";
 import type { ExternalHref } from "#src/lib/externalHref.ts";
 import { optionalNonemptySearchTextSchema } from "./lib/routerSearch.ts";
@@ -74,6 +75,8 @@ import {
 } from "./lib/testing/browserHarness.ts";
 
 const initialUrl = new URL(window.location.href);
+
+initializeAppearance();
 
 beginLaunch(initialUrl);
 

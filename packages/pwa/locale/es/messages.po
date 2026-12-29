@@ -824,6 +824,9 @@ msgstr "Cualquier persona con el código QR o el enlace puede ver y editar este 
 msgid "App Store"
 msgstr "App Store"
 
+msgid "Appearance"
+msgstr "Apariencia"
+
 msgid "Apple"
 msgstr "Apple"
 
@@ -904,6 +907,9 @@ msgstr "No se pudo autenticar"
 
 msgid "Auto-open calculator"
 msgstr "Abrir calculadora automáticamente"
+
+msgid "Automatic"
+msgstr "Automático"
 
 msgid "Automatically open the calculator when focusing amount fields"
 msgstr "Abrir automáticamente la calculadora al enfocar campos de importe"
@@ -1637,6 +1643,9 @@ msgstr "Corona Checa"
 
 msgid "Danish Krone"
 msgstr "Corona Danesa"
+
+msgid "Dark"
+msgstr "Oscuro"
 
 msgid "Date"
 msgstr "Fecha"
@@ -2756,6 +2765,9 @@ msgstr "Licencia"
 
 msgid "Lifetime"
 msgstr "De por vida"
+
+msgid "Light"
+msgstr "Claro"
 
 msgid "Lily"
 msgstr "Ana"

@@ -85,6 +85,7 @@ export const reviewScreens = [
   { id: "import-complete", title: "Import complete", group: "Home and app" },
   { id: "profile-edit", title: "Profile edit", group: "Account" },
   { id: "profile-language", title: "Profile language", group: "Account" },
+  { id: "profile-appearance", title: "Profile appearance", group: "Account" },
   { id: "profile-accent", title: "Profile accent", group: "Account" },
   { id: "profile-privacy", title: "Profile privacy", group: "Account" },
   { id: "auth-password", title: "Password sign-in", group: "Account" },
