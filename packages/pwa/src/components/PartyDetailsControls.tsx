@@ -11,7 +11,7 @@ import {
   ModalSheetTitle,
 } from "@trizum/ui/ModalSheet";
 import { RowButton } from "@trizum/ui/RowButton";
-import { labelVariants } from "@trizum/ui/fields/Field.styles";
+import { fieldSurface, labelVariants } from "@trizum/ui/fields/Field.styles";
 import { Input } from "@trizum/ui/fields/TextField";
 import { cn } from "@trizum/ui/utils";
 import { useState } from "react";
@@ -113,7 +113,10 @@ export function CurrencyPickerRow({
           <RowButton
             aria-label={t`${value} Currency`}
             aria-haspopup="dialog"
-            className="flex h-10 w-full items-center justify-between gap-2 rounded-2xl bg-neutral-950/5 px-3.5 text-sm dark:bg-white/10"
+            className={cn(
+              "flex h-10 w-full items-center justify-between gap-2 rounded-2xl px-3.5 text-sm",
+              fieldSurface,
+            )}
             isDisabled={isDisabled}
             onPress={() => setIsOpen(true)}
           >

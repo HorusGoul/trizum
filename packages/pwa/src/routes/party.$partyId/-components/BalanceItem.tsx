@@ -25,7 +25,10 @@ export function BalanceItem({
   return (
     <div
       aria-current={active ? "true" : undefined}
-      className="grid min-h-12 grid-cols-2 items-center gap-3 px-1"
+      className={cn(
+        "grid min-h-12 grid-cols-2 items-center gap-3 px-1",
+        me && "not-dark:rounded-2xl not-dark:bg-neutral-950/5",
+      )}
     >
       <div
         className={cn(

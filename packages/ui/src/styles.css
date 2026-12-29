@@ -267,13 +267,13 @@ a {
   &::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 0 0 calc(-1 * var(--navigation-overhang, 0px));
     z-index: -1;
     pointer-events: none;
     background: var(--canvas-fill);
     mask-image: linear-gradient(
       var(--navigation-direction, to bottom),
-      black calc(100% - var(--navigation-fade, 1.75rem)),
+      black calc(100% - 1.75rem),
       transparent
     );
 
@@ -284,6 +284,7 @@ a {
     }
 
     @media (prefers-reduced-transparency: reduce) {
+      bottom: 0;
       background: var(--canvas-fill);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;

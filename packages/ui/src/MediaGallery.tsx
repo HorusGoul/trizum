@@ -396,7 +396,10 @@ interface GalleryButtonProps {
 function GalleryButton({ className, label, onClick, icon }: GalleryButtonProps) {
   return (
     <IconButton
-      className={cn("text-surface-0 absolute drop-shadow-lg", className)}
+      className={cn(
+        "absolute not-dark:text-white drop-shadow-lg not-dark:drop-shadow-[0_1px_3px_rgb(0_0_0/0.8)]",
+        className,
+      )}
       onPress={onClick}
       aria-label={label}
       icon={icon}

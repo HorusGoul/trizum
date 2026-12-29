@@ -106,6 +106,7 @@ export function PaymentMethodsEditor({
             {available.map((type) => (
               <ModalSheetAction
                 key={type}
+                className="not-dark:rounded-none"
                 icon={paymentMethodIcons[type]}
                 onPress={() => onChange({ ...value, [type]: "" })}
               >
