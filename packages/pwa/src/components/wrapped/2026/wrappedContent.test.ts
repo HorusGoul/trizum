@@ -47,6 +47,16 @@ function makeTransfer(id: string, name: string, amount: number, paidAt: Date): E
 }
 
 describe("createWrappedFormatters", () => {
+  it.each([
+    ["en", "€90.75", "€91"],
+    ["es", "90,75\u00A0€", "91\u00A0€"],
+  ])("formats exact and rounded amounts in %s", (locale, amount, rounded) => {
+    const format = createWrappedFormatters(locale, "EUR");
+
+    expect(format.money(9075)).toBe(amount);
+    expect(format.moneyRounded(9075)).toBe(rounded);
+  });
+
   it("keeps 12-hour day periods for 12-hour locales", () => {
     const format = createWrappedFormatters("en-US", "EUR");
 

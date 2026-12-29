@@ -249,6 +249,28 @@ test.describe("Home party management", () => {
     await expect(home.partyCard("Weekend trip")).toContainText(/Your balance\s*\+€60\.00/);
   });
 
+  test("updates the visible balance when switching languages in Profile without reloading", async ({
+    harness,
+    page,
+  }) => {
+    const [{ partyId }] = await harness.seedParties([createImbalancedPartyFixture()]);
+    await harness.seedPartyList({
+      locale: "en",
+      parties: { [partyId]: true },
+      participantInParties: { [partyId]: defaultParticipants.blair.id },
+    });
+    await harness.goto("/");
+    const home = new HomePage(page);
+    const trip = home.partyCard("Weekend trip");
+    await expect(trip).toContainText(/Your balance\s*-€30\.00/);
+    await home.profileTab.click();
+    const screen = activeScreen(page);
+    await screen.getByRole("button", { name: /Language/ }).click();
+    await page.getByRole("option", { name: "Español" }).click();
+    await screen.getByRole("tab", { name: "Grupos" }).click();
+    await expect(trip).toContainText(/Tu balance\s*-30,00\s*€/);
+  });
+
   test("keeps an archived participant's debt visible before and after archiving the party", async ({
     harness,
     page,

@@ -39,8 +39,7 @@ const REFERENCE_MONDAY = new Date(2026, 0, 5, 12);
 export function createWrappedFormatters(locale: string, currency: CurrencyCode): WrappedFormatters {
   function createMoneyFormatter(fractionDigits: number) {
     try {
-      // Amounts match CurrencyText, which formats every currency the Spanish way.
-      return new Intl.NumberFormat("es-ES", {
+      return new Intl.NumberFormat(locale, {
         style: "currency",
         currency,
         minimumFractionDigits: fractionDigits,

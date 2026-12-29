@@ -42,7 +42,7 @@ async function holdExpense(party: PartyPage, title: string) {
 }
 
 function formatAmountText(amount: number) {
-  return amount.toFixed(2).replace(".", ",");
+  return amount.toFixed(2);
 }
 
 async function scrollUpToRevealAdd(list: Locator, target: number) {
