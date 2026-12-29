@@ -1,7 +1,8 @@
+import { activeDialog, activeScreen } from "./harness/activeScreen";
 import { createPartyFixture, defaultParticipants } from "./harness/scenarios";
 import { expect, test } from "./harness/trizum.fixture";
 
-test("select menus keep their size throughout opening", async ({ harness, page }) => {
+test("desktop select menus keep their size throughout opening", async ({ harness, page }) => {
   const { partyId } = await harness.seedJoinedParty({
     fixture: createPartyFixture(),
     memberParticipantId: defaultParticipants.blair.id,
@@ -9,13 +10,10 @@ test("select menus keep their size throughout opening", async ({ harness, page }
 
   await harness.navigate(`/party/${partyId}/add`);
 
-  // On phones Currency opens a searchable sheet, covered in menu-sheets.spec.ts.
-  for (const [label, width] of [
-    ["Currency", 1280],
-    ["Paid by", 375],
-  ] as const) {
-    await page.setViewportSize({ width, height: 667 });
-    const trigger = page.getByRole("button", { name: new RegExp(`${label}$`) });
+  await page.setViewportSize({ width: 1280, height: 667 });
+
+  for (const label of ["Currency", "Paid by"]) {
+    const trigger = activeScreen(page).getByRole("button", { name: new RegExp(`${label}$`) });
     const triggerBox = await trigger.boundingBox();
 
     const capture = await page.evaluateHandle(() => {
@@ -58,4 +56,38 @@ test("select menus keep their size throughout opening", async ({ harness, page }
     await page.keyboard.press("Escape");
     await expect(page.getByRole("listbox")).toBeHidden();
   }
+});
+
+test("the phone payer sheet selects a payer and dismisses before the expense", async ({
+  harness,
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+
+  const { partyId } = await harness.seedJoinedParty({
+    fixture: createPartyFixture(),
+    memberParticipantId: defaultParticipants.blair.id,
+  });
+
+  await harness.navigate(`/party/${partyId}/add`);
+  const screen = activeScreen(page);
+  const title = screen.getByLabel("Title", { exact: true });
+  await title.fill("Pizza night");
+  const trigger = screen.getByRole("button", { name: /Paid by$/ });
+  await trigger.click();
+  const sheet = activeDialog(page, "Paid by");
+  await sheet.getByRole("option", { name: "Alex" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(trigger).toContainText("Alex");
+  await trigger.press("Enter");
+  await expect(sheet.getByRole("option", { name: "Alex", selected: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toBeHidden();
+  await expect(title).toHaveValue("Pizza night");
+  await expect(trigger).toContainText("Alex");
 });

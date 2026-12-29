@@ -475,6 +475,7 @@ function ExpenseDetailsFields({
         {(field) => (
           <AppSelect<PartyParticipant>
             label={t`Paid by`}
+            mobilePresentation="sheet"
             items={participants}
             onSelectionChange={(value) => {
               if (value) {

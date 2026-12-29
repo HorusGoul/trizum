@@ -123,7 +123,10 @@ export function CurrencyPickerRow({
             <span className="truncate">
               {value} · {options.find((option) => option.id === value)?.name}
             </span>
-            <Icon icon="lucide.chevron-down" className="size-4 shrink-0 text-neutral-500" />
+            <Icon
+              icon="lucide.chevron-down"
+              className="size-4 shrink-0 text-neutral-400 dark:text-neutral-500"
+            />
           </RowButton>
         </div>
       ) : (

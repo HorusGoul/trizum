@@ -458,6 +458,7 @@ function ExpenseTemplateEditor() {
                 {(field) => (
                   <AppSelect<PayerOption>
                     label={t`Paid by`}
+                    mobilePresentation="sheet"
                     name={field.name}
                     items={payerOptions}
                     selectedKey={field.state.value}

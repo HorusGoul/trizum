@@ -267,7 +267,7 @@ a {
   &::before {
     content: "";
     position: absolute;
-    inset: 0 0 calc(-1 * var(--navigation-overhang, 0px));
+    inset: 0;
     z-index: -1;
     pointer-events: none;
     background: var(--canvas-fill);
@@ -284,11 +284,48 @@ a {
     }
 
     @media (prefers-reduced-transparency: reduce) {
-      bottom: 0;
       background: var(--canvas-fill);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       mask-image: none;
+    }
+  }
+}
+
+/* Let scrolling text pass through a lighter blur before it reaches the title. */
+@utility navigation-header {
+  @apply navigation-edge;
+
+  @media not (prefers-reduced-transparency: reduce) {
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      &:not(:where(.dark, .dark *))::before {
+        mask-image: linear-gradient(
+          to top,
+          transparent,
+          rgb(0 0 0 / 0.1) 5px,
+          rgb(0 0 0 / 0.55) 15px,
+          rgb(0 0 0 / 0.92) 25px,
+          black 32px
+        );
+      }
+
+      &:not(:where(.dark, .dark *))::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 -18px;
+        z-index: -2;
+        pointer-events: none;
+        background: color-mix(in srgb, var(--canvas-fill) 32%, transparent);
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+        mask-image: linear-gradient(
+          to top,
+          transparent,
+          rgb(0 0 0 / 0.08) 8px,
+          rgb(0 0 0 / 0.55) 21px,
+          black 36px
+        );
+      }
     }
   }
 }
