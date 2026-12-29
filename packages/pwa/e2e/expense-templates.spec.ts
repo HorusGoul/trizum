@@ -352,11 +352,6 @@ test.describe("Expense templates", () => {
       });
       await harness.navigate(`/party/${seededParty.partyId}`);
       await openExpenseTemplatePicker(page, seededParty.partyId);
-      // The app currently boots with a fixed dark class; exercise both surface palettes.
-      await page.evaluate(
-        (dark) => document.documentElement.classList.toggle("dark", dark),
-        colorScheme === "dark",
-      );
       const container = page.locator(".react-modal-sheet-container");
       const surface = page.locator("[data-sheet-surface]");
       const handle = page.locator("[data-modal-sheet-drag-handle]");

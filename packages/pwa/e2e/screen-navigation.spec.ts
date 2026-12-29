@@ -312,7 +312,6 @@ test("direct party settings routes preserve the draft under the symbol picker an
   const screen = activeScreen(page);
   const back = screen.getByRole("button", { name: "Go Back" });
   await harness.goto(`${settings}/details`);
-  await page.evaluate(() => document.documentElement.classList.remove("dark"));
   const name = screen.getByLabel("Name", { exact: true });
   await name.fill("Unfinished trip");
   await screen.getByRole("button", { name: "Symbol", exact: true }).press("Enter");
@@ -325,7 +324,6 @@ test("direct party settings routes preserve the draft under the symbol picker an
   await waitForNavigationComplete(page, settings, { heading: "Party Settings" });
   await expect(screen.getByRole("link", { name: /Weekend trip/ })).toBeVisible();
   await harness.goto(`${settings}/participants`);
-  await page.evaluate(() => document.documentElement.classList.remove("dark"));
   await expect(screen.getByRole("textbox", { name: "Add a friend" })).toBeInViewport();
   await back.press("Enter");
   await waitForNavigationComplete(page, settings, { heading: "Party Settings" });

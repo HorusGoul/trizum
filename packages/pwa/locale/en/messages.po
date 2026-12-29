@@ -830,6 +830,9 @@ msgstr "Anyone with the QR code or link can view and edit this party. Share only
 msgid "App Store"
 msgstr "App Store"
 
+msgid "Appearance"
+msgstr "Appearance"
+
 msgid "Apple"
 msgstr "Apple"
 
@@ -913,6 +916,9 @@ msgstr "Authentication failed"
 
 msgid "Auto-open calculator"
 msgstr "Auto-open calculator"
+
+msgid "Automatic"
+msgstr "Automatic"
 
 msgid "Automatically open the calculator when focusing amount fields"
 msgstr "Automatically open the calculator when focusing amount fields"
@@ -1655,6 +1661,9 @@ msgstr "Czech Koruna"
 
 msgid "Danish Krone"
 msgstr "Danish Krone"
+
+msgid "Dark"
+msgstr "Dark"
 
 msgid "Date"
 msgstr "Date"
@@ -2789,6 +2798,9 @@ msgstr "License"
 
 msgid "Lifetime"
 msgstr "Lifetime"
+
+msgid "Light"
+msgstr "Light"
 
 msgid "Lily"
 msgstr "Lily"

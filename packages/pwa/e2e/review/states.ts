@@ -253,6 +253,7 @@ export const captureStates = {
   "profile-edit": profile(/Edit profile/),
   "profile-accent": profile(/Accent color/),
   "profile-privacy": profile(/^Privacy/),
+  "profile-appearance": profile(/Appearance/),
   "profile-language": async ({ page, harness }: CaptureContext) => {
     await harness.goto("/settings");
     await button(page, /Language/).click();
