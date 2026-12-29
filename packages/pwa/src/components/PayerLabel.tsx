@@ -9,7 +9,7 @@ export function PayerLabel({ participant, label }: { participant?: Payer; label:
   const fallback = <InitialAvatar name={participant?.name ?? ""} className="size-full text-xs" />;
 
   return (
-    <span className="flex min-w-0 items-center gap-2">
+    <span className="inline-flex max-w-full min-w-0 items-center gap-2 align-middle">
       <span aria-hidden="true" className="size-6 shrink-0 in-[[role=option]]:size-8">
         {participant?.avatarId ? (
           <Suspense fallback={fallback}>
@@ -19,7 +19,7 @@ export function PayerLabel({ participant, label }: { participant?: Payer; label:
           fallback
         )}
       </span>
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 wrap-anywhere in-[button]:truncate">{label}</span>
     </span>
   );
 }

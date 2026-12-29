@@ -58,6 +58,52 @@ test("desktop select menus keep their size throughout opening", async ({ harness
   }
 });
 
+for (const width of [375, 900]) {
+  test(`Paid by shows distinguishing surnames at ${width}px`, async ({ harness, page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const first = "Alexandra Maria Fernández de la Cruz López";
+    const second = "Alexandra Maria Fernández de la Cruz Ramos";
+    const fixture = createPartyFixture();
+    const { alex, blair } = defaultParticipants;
+
+    const { partyId } = await harness.seedJoinedParty({
+      fixture: {
+        ...fixture,
+        party: {
+          ...fixture.party,
+          participants: {
+            [alex.id]: { ...alex, name: first },
+            [blair.id]: { ...blair, name: second },
+          },
+        },
+      },
+      memberParticipantId: blair.id,
+    });
+
+    await harness.navigate(`/party/${partyId}/add`);
+    const trigger = activeScreen(page).getByRole("button", { name: /Paid by$/ });
+    await expect(trigger.getByText(second, { exact: true })).toBeVisible();
+    await trigger.click();
+    const list = page.getByRole("listbox");
+
+    for (const name of [first, second]) {
+      const label = list
+        .getByRole("option", { name, exact: true })
+        .getByText(name, { exact: true });
+
+      await expect(label).toBeVisible();
+      expect(
+        await label.evaluate(
+          (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+        ),
+      ).toBe(true);
+    }
+
+    await list.getByRole("option", { name: first, exact: true }).click();
+    await expect(trigger.getByText(first, { exact: true })).toHaveCSS("white-space", "nowrap");
+  });
+}
+
 test("the phone payer sheet selects a payer and dismisses before the expense", async ({
   harness,
   page,
