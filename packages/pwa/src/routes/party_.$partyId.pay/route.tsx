@@ -232,7 +232,7 @@ function RouteComponent() {
                 <span className="min-w-0 text-[2.5rem] leading-tight font-bold tracking-tight wrap-anywhere tabular-nums">
                   {paymentAmount}
                 </span>
-                <span className="surface grid size-10 shrink-0 place-items-center rounded-full shadow-sm">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-950/5 dark:bg-white/10">
                   <Icon icon="lucide.pencil" width={18} height={18} />
                 </span>
               </span>

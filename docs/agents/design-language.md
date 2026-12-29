@@ -57,13 +57,14 @@ Resting surfaces (cards, grouped lists, fields, buttons) carry no shadow in
 either mode; the shade steps above separate them. Shadows are reserved for
 layers that float above the page:
 
-- `shadow-raised`: floating controls such as a floating action button, a
-  sticky bar, a switch thumb, or a dragged item.
+- `shadow-compact`: switch and color thumbs, photo removal buttons and other
+  small controls that sit on a track or image.
+- `shadow-raised`: floating actions, glass navigation, sticky bars and dragged items.
 - `shadow-overlay`: anything that overlaps other UI — menus, popovers, select
   lists, tooltips, toasts, dialogs, and sheets.
 
-The tokens switch in dark mode, where they keep a deep shadow plus a faint top
-highlight so a menu stays distinct from the card it covers. Because of this,
+In dark mode, raised controls and overlays get a faint top highlight so a menu
+stays distinct from the card it covers. Because of this,
 never pair them with `dark:shadow-none`. An overlay must always be a different
 shade from what it can cover.
 

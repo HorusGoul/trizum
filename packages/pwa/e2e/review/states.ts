@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { activeDialog, activeMenu, activeScreen } from "../harness/activeScreen";
 import { enterCalculatorValue } from "../harness/calculator";
+import { stableScreenshot } from "../harness/stableScreenshot";
 import {
   createDebtTransferDestinationFixture,
   createSettlementPartyFixture,
@@ -8,6 +9,7 @@ import {
   debtTransferJourney,
 } from "../harness/scenarios";
 import { ExpenseDetailPage } from "../pages/expense-detail.page";
+import { HomePage } from "../pages/home.page";
 import { PartyPage } from "../pages/party.page";
 import { TransferDebtPage } from "../pages/transfer-debt.page";
 import type { CaptureContext } from "./capture.spec";
@@ -100,6 +102,8 @@ function migration(state: "error" | "validation" | "review" | "loading" | "compl
 }
 
 async function offline(page: Page) {
+  // Going offline before the first paint can strand fonts and the icon sprite.
+  await stableScreenshot(page, "viewport");
   await page.context().setOffline(true);
   await expect(page.getByRole("status").filter({ hasText: /Offline/ })).toBeVisible();
 }
@@ -234,6 +238,7 @@ export const captureStates = {
   },
   "home-offline": async ({ page, harness }: CaptureContext) => {
     await harness.gotoHome();
+    await new HomePage(page).expectPartyVisible("Weekend trip");
     await offline(page);
   },
   "join-filled": async ({ page, harness }: CaptureContext) => {
@@ -241,6 +246,12 @@ export const captureStates = {
     await page.getByLabel("Link or code").fill("weekend");
   },
   "join-scanner": async ({ page, harness }: CaptureContext) => {
+    // Keep the scanner open without requesting a camera or racing the error toast.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: { getUserMedia: () => new Promise<MediaStream>(() => {}) },
+      });
+    });
     await harness.goto("/join");
     await button(page, /^Scan QR code/).click();
     await expect(page.getByRole("heading", { name: "Scan QR code" })).toBeVisible();

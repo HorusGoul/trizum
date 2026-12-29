@@ -309,7 +309,7 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
                     >
                       <span
                         className={cn(
-                          "block size-5 rounded-full bg-white shadow-sm transition-transform",
+                          "block size-5 rounded-full bg-white shadow-compact transition-transform",
                           participant.alwaysUseDefaultExpenseTemplate && "translate-x-5",
                         )}
                       />

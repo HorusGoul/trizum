@@ -76,7 +76,7 @@ function ColorThumb({ className, ...props }: AriaColorThumbProps) {
     <AriaColorThumb
       className={composeRenderProps(className, (className) =>
         cn(
-          "z-10 box-border size-5 rounded-full shadow-raised inset-ring-[3px] inset-ring-white",
+          "z-10 box-border size-5 rounded-full shadow-compact inset-ring-[3px] inset-ring-white",
           /* Focus Visible */
           "data-[focus-visible]:size-6 data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent-500 dark:data-[focus-visible]:outline-accent-400",
           className,

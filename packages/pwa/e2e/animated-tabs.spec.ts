@@ -75,6 +75,7 @@ test("resizes the header with a partial swipe and reverses before a tab change",
   const start = await labelLeft();
   expect(start).toBeCloseTo(fullTitle.x + 16, 0);
   const anchor = (await menu.boundingBox())!;
+  const controls = menu.locator("..");
 
   for (const fraction of [0.4, 0.2, 0]) {
     await pager.evaluate((element, progress) => {
@@ -93,6 +94,13 @@ test("resizes the header with a partial swipe and reverses before a tab change",
       }, rightEdge);
 
     await expect.poll(edge).toEqual([true, false]);
+    // Both panes should resize with their controls so the glass edges remain visible.
+    await expect
+      .poll(async () => (await title.boundingBox())!.width)
+      .toBeCloseTo(rightEdge - fullTitle.x, 0);
+    await expect
+      .poll(async () => (await controls.boundingBox())!.width)
+      .toBeCloseTo(anchor.width * (1 + fraction), 0);
     await expect
       .poll(async () => (await link.boundingBox())!.width)
       .toBeCloseTo(rightEdge - fullTitle.x, 0);

@@ -52,7 +52,7 @@ export const toastClassNames = {
     "!absolute !inset-0 flex !transform-none items-center justify-center text-neutral-500 dark:text-neutral-400",
   closeButton: cn(
     "absolute -top-1 -left-1 flex size-6 items-center justify-center rounded-full",
-    "bg-white text-neutral-600 shadow-raised outline-hidden transition-colors",
+    "bg-white text-neutral-600 shadow-compact outline-hidden transition-colors",
     "hover:bg-neutral-100 hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-accent-500",
     "dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-600 dark:hover:text-neutral-50 dark:focus-visible:ring-accent-400",
   ),

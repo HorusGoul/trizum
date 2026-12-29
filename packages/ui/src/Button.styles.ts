@@ -44,7 +44,7 @@ const colorSchemes: Record<ButtonColorScheme, { base: string; focus: string; pre
     pressed: "bg-neutral-100 dark:bg-white/20",
   },
   raised: {
-    base: "shadow-raised bg-(--surface-overlay-fill) text-neutral-950 dark:text-neutral-50",
+    base: "shadow-compact bg-(--surface-overlay-fill) text-neutral-950 dark:text-neutral-50",
     focus: "bg-neutral-100 dark:bg-neutral-700",
     pressed: "bg-neutral-200 dark:bg-neutral-600",
   },

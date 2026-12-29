@@ -23,6 +23,7 @@
    * Elevation. Surfaces have no borders: separation comes from the shade of
    * the surface and from these shadows. The values switch in dark mode below.
    */
+  --shadow-compact: var(--elevation-compact);
   --shadow-raised: var(--elevation-raised);
   --shadow-overlay: var(--elevation-overlay);
 
@@ -75,8 +76,9 @@
   --surface-fill: var(--color-white);
   --surface-overlay-fill: var(--color-white);
 
-  --elevation-raised: 0 2px 6px rgb(0 0 0 / 0.06), 0 10px 28px rgb(0 0 0 / 0.1);
-  --elevation-overlay: 0 4px 12px rgb(0 0 0 / 0.08), 0 20px 56px rgb(0 0 0 / 0.2);
+  --elevation-compact: 0 1px 2px rgb(0 0 0 / 0.14), 0 2px 4px rgb(0 0 0 / 0.08);
+  --elevation-raised: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.08);
+  --elevation-overlay: 0 2px 6px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.13);
 }
 
 .dark {
@@ -88,8 +90,9 @@
   --canvas-fill: var(--color-black);
   --surface-fill: var(--color-neutral-900);
   --surface-overlay-fill: var(--color-neutral-800);
-  --elevation-raised: inset 0 0.5px 0 rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5);
-  --elevation-overlay: inset 0 0.5px 0 rgb(255 255 255 / 0.1), 0 20px 56px rgb(0 0 0 / 0.7);
+  --elevation-compact: 0 1px 3px rgb(0 0 0 / 0.35);
+  --elevation-raised: inset 0 0.5px 0 rgb(255 255 255 / 0.12), 0 4px 14px rgb(0 0 0 / 0.36);
+  --elevation-overlay: inset 0 0.5px 0 rgb(255 255 255 / 0.1), 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
 /*
@@ -251,9 +254,7 @@ a {
     transparent 60%,
     rgb(255 255 255 / 0.05)
   );
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.22),
-    var(--elevation-raised);
+  box-shadow: var(--elevation-raised);
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background-color: color-mix(in srgb, var(--surface-overlay-fill) 82%, transparent);
@@ -335,8 +336,8 @@ a {
   --navigation-direction: to top;
 }
 
-/* Keep the glass surfaces fixed. Only the title content needs to resize
-   so its ellipsis and focus ring follow the visible edge. */
+/* Clip the sort button inside its pane, never the shadow of the pane itself.
+   The title takes the space released by the button as the user swipes. */
 @media (prefers-reduced-motion: reduce) {
   .navigation-action[inert] {
     display: none;
@@ -344,68 +345,24 @@ a {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .navigation-row:has(.navigation-action) {
-    > h1 {
-      margin-right: -3rem;
-      --header-motion: navigation-title;
+  .navigation-row > :has(> .navigation-action) {
+    overflow: clip;
+  }
+
+  .navigation-action {
+    /* The fallback seeks these paused keyframes in milliseconds. */
+    animation: navigation-action-reveal 1s linear both paused;
+
+    @supports (timeline-scope: --navigation-tabs) and (animation-timeline: --navigation-tabs) {
+      animation: navigation-action-reveal auto linear both;
+      animation-timeline: --navigation-tabs;
     }
-
-    > h1 > * {
-      --header-motion: navigation-label;
-    }
-
-    > :has(> .navigation-action) {
-      --header-motion: navigation-controls;
-    }
-
-    .navigation-action {
-      --header-motion: navigation-action-reveal;
-    }
-
-    > h1,
-    > h1 > *,
-    > :has(> .navigation-action),
-    .navigation-action {
-      /* The fallback seeks these paused keyframes in milliseconds. */
-      animation: var(--header-motion) 1s linear both paused;
-
-      @supports (timeline-scope: --navigation-tabs) and (animation-timeline: --navigation-tabs) {
-        animation: var(--header-motion) auto linear both;
-        animation-timeline: --navigation-tabs;
-      }
-    }
-  }
-}
-
-@keyframes navigation-title {
-  from {
-    clip-path: inset(0 0 0 0 round 1.5rem);
-  }
-  to {
-    clip-path: inset(0 3rem 0 0 round 1.5rem);
-  }
-}
-
-@keyframes navigation-label {
-  from {
-    max-width: 100%;
-  }
-  to {
-    max-width: calc(100% - 3rem);
-  }
-}
-
-@keyframes navigation-controls {
-  from {
-    clip-path: inset(0 0 0 3rem round 1.5rem);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 1.5rem);
   }
 }
 
 @keyframes navigation-action-reveal {
   from {
+    margin-left: -3rem;
     opacity: 0;
     transform: translateX(1.5rem) scale(0.35);
   }
@@ -413,6 +370,7 @@ a {
     opacity: 1;
   }
   to {
+    margin-left: 0;
     opacity: 1;
     transform: translateX(0) scale(1);
   }

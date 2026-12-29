@@ -76,7 +76,7 @@ export function ExpenseDeleteDialog({
       <Modal
         className={({ isEntering, isExiting }) =>
           cn(
-            "shadow-overlay max-h-full w-full max-w-[420px] overflow-y-auto rounded-3xl outline-hidden",
+            "surface-overlay shadow-overlay max-h-full w-full max-w-[420px] overflow-y-auto rounded-3xl outline-hidden",
             isEntering && "duration-200 ease-out animate-in fade-in zoom-in-95",
             isExiting && "duration-150 ease-in animate-out fade-out zoom-out-95",
           )
@@ -85,7 +85,7 @@ export function ExpenseDeleteDialog({
         <Dialog
           aria-label={deleteLabel}
           aria-describedby={descriptionId}
-          className="surface-overlay rounded-3xl outline-hidden"
+          className="outline-hidden"
         >
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-3">
