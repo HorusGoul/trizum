@@ -9,6 +9,7 @@ import {
 } from "@trizum/ui/ModalSheet";
 import { ModalSheetNavigationContext } from "@trizum/ui/modalSheetNavigation";
 import { useBackNavigation } from "#src/hooks/useBackNavigation.ts";
+import { BackButton } from "./BackButton.tsx";
 
 export function PartyEntrySheet({
   title,
@@ -48,14 +49,7 @@ export function PartyEntrySheet({
     >
       <ModalSheetHeader>
         <ModalSheetSection className="flex items-center gap-2">
-          {onBack && (
-            <IconButton
-              icon="lucide.chevron-left"
-              aria-label={t`Go Back`}
-              onPress={onBack}
-              className="size-11 shrink-0"
-            />
-          )}
+          {onBack && <BackButton compact onPress={onBack} />}
           <ModalSheetTitle
             className="flex-1 text-2xl font-bold tracking-tight max-[360px]:text-lg"
             aria-live="polite"
