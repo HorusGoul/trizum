@@ -1,4 +1,4 @@
-import { readCollectToken } from "./insightflare.js";
+import { readCollectConfig } from "./insightflare.js";
 import { isTelemetryId, redactPathname } from "./privacy.js";
 import {
   analyticsEvents,
@@ -17,6 +17,7 @@ export {
 
 export type { AnalyticsCampaign } from "./campaign.js";
 
+const queueLimit = 20;
 const allowedAnalyticsEvents = new Set(Object.keys(analyticsEvents));
 
 const appContextEvents = new Set<string>(analyticsEventsWithAppContext);
@@ -91,7 +92,11 @@ interface AnalyticsVisitPayload extends Visit {
 
 export type AnalyticsPayload = AnalyticsVisitPayload &
   (
-    | { kind: "pageview"; eventId?: never; eventName?: never; eventData?: never }
+    | ((
+        | { kind: "pageview" }
+        | { kind: "leave"; exitReason: "route_change" | "pagehide"; durationMs: number }
+        | { kind: "visibility"; visibilityState: "visible" | "hidden" }
+      ) & { eventId?: never; eventName?: never; eventData?: never })
     | {
         kind: "custom_event";
         eventId: string;
@@ -123,7 +128,8 @@ export function createAnalytics(options: AnalyticsOptions) {
   let visit: Visit | undefined;
   let lastPathname: string | undefined;
   let campaignQuery = "";
-  let token: { value: string; expiresAt: number } | undefined;
+  let hiddenAt: number | undefined;
+  let token: { value?: string; expiresAt: number } | undefined;
   let queue = { pending: 0, tail: Promise.resolve() };
 
   function allowed() {
@@ -144,8 +150,7 @@ export function createAnalytics(options: AnalyticsOptions) {
     controller = new AbortController();
     queue = { pending: 0, tail: Promise.resolve() };
     token = undefined;
-    visit = undefined;
-    lastPathname = undefined;
+    clearVisit();
     campaignQuery = "";
   }
 
@@ -180,10 +185,13 @@ export function createAnalytics(options: AnalyticsOptions) {
         });
 
         if (!response.ok || signal.aborted || !allowed()) return;
-        const value = readCollectToken(await response.text(), options.siteId);
+        const config = readCollectConfig(await response.text(), options.siteId);
 
-        if (!value || signal.aborted || !allowed()) return;
-        token = { value, expiresAt: Date.now() + 5 * 60_000 };
+        if (!config || signal.aborted || !allowed()) return;
+        token = {
+          value: config.collectToken,
+          expiresAt: config.collectToken ? Date.now() + 5 * 60_000 : Infinity,
+        };
       }
 
       if (signal.aborted || !allowed()) return;
@@ -195,6 +203,7 @@ export function createAnalytics(options: AnalyticsOptions) {
         referrerPolicy: "no-referrer",
         headers: { "content-type": "application/json" },
         signal: requestSignal,
+        keepalive: payload.kind === "leave" || payload.kind === "visibility",
         body: JSON.stringify({ ...payload, collectToken: token.value }),
       });
 
@@ -212,13 +221,12 @@ export function createAnalytics(options: AnalyticsOptions) {
 
   function enqueue(payload: AnalyticsPayload) {
     if (state === "pending") {
-      if (startup.length >= 20) return;
+      if (startup.length >= queueLimit) return;
       startup.push(payload);
       startupTimer ??= setTimeout(
         () => {
           discardStartup();
-          visit = undefined;
-          lastPathname = undefined;
+          clearVisit();
         },
         Math.max(0, startupDeadline - Date.now()),
       );
@@ -226,16 +234,31 @@ export function createAnalytics(options: AnalyticsOptions) {
       return;
     }
 
-    if (!allowed() || queue.pending >= 20) return;
+    if (!allowed() || queue.pending >= queueLimit) return;
     const identified = { ...payload, userId: telemetryId };
     const signal = controller.signal;
     const currentQueue = queue;
     currentQueue.pending++;
-    currentQueue.tail = currentQueue.tail
-      .then(() => send(identified, signal))
-      .finally(() => {
-        currentQueue.pending--;
-      });
+
+    // A pagehide handler may be the last chance to start a keepalive fetch.
+    // InsightFlare can reconcile an exit that arrives before its pageview.
+    const urgent =
+      payload.kind === "leave" &&
+      payload.exitReason === "pagehide" &&
+      token &&
+      token.expiresAt > Date.now();
+
+    const delivery = urgent
+      ? send(identified, signal)
+      : currentQueue.tail.then(() => send(identified, signal));
+
+    const completed = delivery.finally(() => {
+      currentQueue.pending--;
+    });
+
+    currentQueue.tail = urgent
+      ? Promise.all([currentQueue.tail, completed]).then(() => {})
+      : completed;
   }
 
   function base(current: Visit) {
@@ -249,6 +272,46 @@ export function createAnalytics(options: AnalyticsOptions) {
       title: "",
       referrerUrl: "",
     };
+  }
+
+  function clearVisit() {
+    visit = undefined;
+    hiddenAt = undefined;
+    lastPathname = undefined;
+  }
+
+  function leave(exitReason: "route_change" | "pagehide") {
+    if (!visit) return;
+    const snapshot = base(visit);
+    enqueue({
+      ...snapshot,
+      kind: "leave",
+      exitReason,
+      durationMs: Math.max(0, snapshot.timestamp - visit.startedAt),
+    });
+  }
+
+  function page(pathname: string) {
+    if (!canRecord() || (pathname === lastPathname && visit?.query === campaignQuery)) return;
+    const pending = state === "pending" ? startup.length : queue.pending;
+
+    if (pending >= queueLimit) {
+      clearVisit();
+
+      return;
+    }
+
+    // Reserve room for the incoming pageview in the bounded queue.
+    if (pending < queueLimit - 1) leave("route_change");
+    lastPathname = pathname;
+    hiddenAt = undefined;
+    visit = {
+      pathname: redactPathname(pathname, options.routes),
+      query: campaignQuery,
+      visitId: crypto.randomUUID(),
+      startedAt: Date.now(),
+    };
+    enqueue({ ...base(visit), kind: "pageview" });
   }
 
   function track<Event extends AnalyticsEvent>(
@@ -286,8 +349,7 @@ export function createAnalytics(options: AnalyticsOptions) {
       const buffered = Date.now() < startupDeadline ? startup : [];
 
       if (state === "pending" && buffered.length === 0) {
-        visit = undefined;
-        lastPathname = undefined;
+        clearVisit();
       }
 
       discardStartup();
@@ -296,18 +358,31 @@ export function createAnalytics(options: AnalyticsOptions) {
 
       for (const payload of buffered) enqueue(payload);
     },
-    page(pathname: string) {
-      if (!canRecord() || (pathname === lastPathname && visit?.query === campaignQuery)) return;
+    page,
+    visibility(hidden: boolean) {
+      if (!canRecord() || !visit || hidden === (hiddenAt !== undefined)) return;
 
-      if (state === "pending" && startup.length >= 20) return;
-      lastPathname = pathname;
-      visit = {
-        pathname: redactPathname(pathname, options.routes),
-        query: campaignQuery,
-        visitId: crypto.randomUUID(),
-        startedAt: Date.now(),
-      };
-      enqueue({ ...base(visit), kind: "pageview" });
+      // InsightFlare finalizes hidden visits after its 30-minute grace period.
+      if (!hidden && hiddenAt !== undefined && Date.now() - hiddenAt > 30 * 60_000) {
+        const pathname = lastPathname;
+        clearVisit();
+
+        if (pathname !== undefined) page(pathname);
+
+        return;
+      }
+
+      hiddenAt = hidden ? Date.now() : undefined;
+      enqueue({
+        ...base(visit),
+        kind: "visibility",
+        visibilityState: hidden ? "hidden" : "visible",
+      });
+    },
+    pagehide() {
+      if (!canRecord() || !visit) return;
+      leave("pagehide");
+      clearVisit();
     },
     track,
     /** Useful for deterministic checks; collection remains fire-and-forget in the UI. */
