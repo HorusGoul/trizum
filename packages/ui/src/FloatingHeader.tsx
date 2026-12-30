@@ -62,7 +62,7 @@ export function FloatingHeader({
     return progress.on("change", update);
   }, [progress, reducedMotion]);
 
-  const label = <span className="truncate">{title}</span>;
+  const label = <span className="truncate py-1">{title}</span>;
 
   const titleStyle =
     "min-w-0 flex-1 text-left text-[1.0625rem] leading-5 font-semibold tracking-tight [contain:layout] max-[365px]:text-base";

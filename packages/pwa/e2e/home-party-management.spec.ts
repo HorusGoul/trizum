@@ -485,6 +485,7 @@ test.describe("Home navigation", () => {
     const screen = activeScreen(page);
     const parties = screen.getByRole("tabpanel", { name: "Grupos" });
     const profile = screen.getByRole("tab", { name: "Perfil" });
+    await expect(parties.getByRole("button", { name: /Añadir o crear/ })).toHaveCount(0);
     const actions = parties.getByRole("link");
     await expect(actions).toHaveText([
       "Crear un Grupo",
@@ -531,7 +532,8 @@ test.describe("Home navigation", () => {
     const screen = activeScreen(page);
     const bar = screen.getByRole("tablist");
     const panel = screen.getByRole("tabpanel");
-    const scrollPosition = () => panel.evaluate((node) => node.scrollTop);
+    const scroller = panel.locator("header").locator("..");
+    const scrollPosition = () => scroller.evaluate((node) => node.scrollTop);
     await expect(screen.getByRole("heading", { name: "Pinned" })).toBeVisible();
     await expect(screen.getByRole("heading", { name: "Recent parties" })).toBeVisible();
 
@@ -558,27 +560,41 @@ test.describe("Home navigation", () => {
     expect(left.x).toBeGreaterThan(30);
     expect(left.y + left.height).toBeLessThanOrEqual(568 - 34);
 
-    await panel.evaluate((node) => {
+    const add = screen.getByRole("button", { name: "Add or create" });
+    const action = (await add.boundingBox())!;
+    expect(action.width).toBe(56);
+    expect(action.x + action.width).toBeCloseTo(320 - 16, 0);
+    expect(left.y - (action.y + action.height)).toBeCloseTo(18, 0);
+
+    await scroller.evaluate((node) => {
       node.scrollTop = node.scrollHeight;
     });
+    await expect.poll(async () => (await add.boundingBox())!.height).toBeLessThan(12);
     expect(await headerBackdrop()).toEqual(initialBackdrop);
-    const listTop = await scrollPosition();
-    expect(listTop).toBeGreaterThan(0);
+    await scroller.evaluate((node) => {
+      node.scrollTop -= 14;
+    });
+    await expect.poll(() => add.boundingBox()).toEqual(action);
+    const menuTop = await scrollPosition();
+    expect(menuTop).toBeGreaterThan(0);
     const archive = (await home.archivedPartiesLink.boundingBox())!;
-    expect(archive.y + archive.height).toBeLessThan(left.y);
-    // Locator.tap scrolls the sticky header's original position into view.
-    // Tap its current hit target to verify it stays usable at the end of the list.
-    const add = (await screen.getByRole("button", { name: "Add or create" }).boundingBox())!;
-    await page.touchscreen.tap(add.x + add.width / 2, add.y + add.height / 2);
+    expect(archive.y + archive.height).toBeLessThan(action.y);
+    await add.tap();
     const items = activeMenu(page).getByRole("menuitem");
     await expect(items).toHaveText(["Create a new Party", "Join a party", "Import from Tricount"]);
     await page.keyboard.press("Escape");
     await expect(activeMenu(page)).toBeHidden();
-    expect(await scrollPosition()).toBe(listTop);
+    expect(await scrollPosition()).toBe(menuTop);
+
+    await scroller.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
+    const listTop = await scrollPosition();
 
     await home.profileTab.tap();
     const profileTitle = screen.getByRole("heading", { name: "Profile" });
     await expect(profileTitle).toBeInViewport({ ratio: 1 });
+    await expect(add).not.toBeInViewport();
     expect(await headerBackdrop()).toEqual(initialBackdrop);
     await expect(profileTitle.getByRole("link")).toHaveCount(0);
     await panel.evaluate((node) => {

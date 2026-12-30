@@ -69,7 +69,7 @@ body,
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 4.75rem);
 }
 
-#root:has([data-stack-screen]:not([inert]) [role="tabpanel"] .expense-add-action)
+#root:has([data-stack-screen]:not([inert]) [role="tabpanel"] .floating-add-action)
   [data-sonner-toaster][data-y-position="bottom"] {
   bottom: calc(max(0.75rem, var(--safe-area-inset-bottom)) + 9rem);
 }
