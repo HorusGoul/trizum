@@ -154,6 +154,8 @@ export function bindAnalytics(handle: DocHandle<PartyList>, getPathname: () => s
 export function trackPage(pathname: string) {
   captureAnalyticsCampaign(window.location.search);
   client?.page(pathname);
+
+  if (window.document?.hidden) client?.visibility(true);
 }
 
 export function captureAnalyticsCampaign(search: string) {

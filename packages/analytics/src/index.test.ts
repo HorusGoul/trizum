@@ -500,14 +500,42 @@ describe("analytics collection", () => {
     expect(payloads()).toHaveLength(0);
   });
 
-  it("bounds queued events", async () => {
+  it("starts a keepalive exit before a pending custom event completes", async () => {
+    const { client, fetch, payloads } = harness();
+    client.setEnabled(true, telemetryId);
+    client.page("/");
+    await client.flush();
+    let finish!: (response: Response) => void;
+    fetch.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    client.track("party_created");
+    await vi.waitFor(() => expect(payloads()).toHaveLength(2));
+    client.pagehide();
+    expect(payloads()[2]).toMatchObject({ kind: "leave", visitId: payloads()[0].visitId });
+    expect(fetch.mock.calls.at(-1)?.[1]?.keepalive).toBe(true);
+    finish(new Response(null, { status: 204 }));
+    await client.flush();
+  });
+
+  it("drops the previous visit when navigation exceeds the queue limit", async () => {
     const { client, payloads } = harness();
     client.setEnabled(true, telemetryId);
     client.page("/");
 
     for (let index = 0; index < 100; index++) client.track("expense_created");
+    client.page("/settings");
+    await client.flush();
+    client.track("settings_saved");
+    client.pagehide();
     await client.flush();
     expect(payloads()).toHaveLength(20);
+    client.page("/settings");
+    await client.flush();
+    expect(payloads()[20]).toMatchObject({ kind: "pageview", pathname: "/settings" });
   });
 });
 

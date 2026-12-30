@@ -418,3 +418,23 @@ it("reports visibility and page exit, then resumes a restored page with a new vi
   expect(restored.kind).toBe("pageview");
   expect(restored.visitId).not.toBe(first.visitId);
 });
+
+it("starts a fresh visit after opening in the background for over 30 minutes", async () => {
+  const page = { hidden: true };
+  vi.stubGlobal("document", page);
+  Object.assign(browser, { document: page });
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+  cleanups.push(bindAnalytics(profile(), () => "/"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(2));
+  expect(payloads()[1]).toMatchObject({ kind: "visibility", visibilityState: "hidden" });
+  now.mockReturnValue(Date.now() + 31 * 60_000);
+  page.hidden = false;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(3));
+  now.mockReturnValue(Date.now() + 1000);
+  browser.dispatchEvent(new Event("pagehide"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(4));
+  const [first, , restored, exit] = payloads();
+  expect(restored.visitId).not.toBe(first.visitId);
+  expect(exit).toMatchObject({ kind: "leave", durationMs: 1000, visitId: restored.visitId });
+});

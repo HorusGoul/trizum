@@ -239,11 +239,26 @@ export function createAnalytics(options: AnalyticsOptions) {
     const signal = controller.signal;
     const currentQueue = queue;
     currentQueue.pending++;
-    currentQueue.tail = currentQueue.tail
-      .then(() => send(identified, signal))
-      .finally(() => {
-        currentQueue.pending--;
-      });
+
+    // A pagehide handler may be the last chance to start a keepalive fetch.
+    // InsightFlare can reconcile an exit that arrives before its pageview.
+    const urgent =
+      payload.kind === "leave" &&
+      payload.exitReason === "pagehide" &&
+      token &&
+      token.expiresAt > Date.now();
+
+    const delivery = urgent
+      ? send(identified, signal)
+      : currentQueue.tail.then(() => send(identified, signal));
+
+    const completed = delivery.finally(() => {
+      currentQueue.pending--;
+    });
+
+    currentQueue.tail = urgent
+      ? Promise.all([currentQueue.tail, completed]).then(() => {})
+      : completed;
   }
 
   function base(current: Visit) {
@@ -280,7 +295,11 @@ export function createAnalytics(options: AnalyticsOptions) {
     if (!canRecord() || (pathname === lastPathname && visit?.query === campaignQuery)) return;
     const pending = state === "pending" ? startup.length : queue.pending;
 
-    if (pending >= queueLimit) return;
+    if (pending >= queueLimit) {
+      clearVisit();
+
+      return;
+    }
 
     // Reserve room for the incoming pageview in the bounded queue.
     if (pending < queueLimit - 1) leave("route_change");
