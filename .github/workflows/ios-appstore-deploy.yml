@@ -3,13 +3,17 @@ name: iOS App Store Deploy
 on:
   workflow_dispatch:
     inputs:
+      submit_existing_build:
+        description: "Submit this ref’s uploaded build for review, keeping the release setting in App Store Connect"
+        type: boolean
+        default: false
       submit_for_review:
         description: "Submit for App Store review"
         required: false
         default: true
         type: boolean
       automatic_release:
-        description: "Automatically release after approval"
+        description: "Automatically release after approval (new uploads only)"
         required: false
         default: false
         type: boolean
@@ -21,7 +25,7 @@ on:
         default: true
         type: boolean
       automatic_release:
-        description: "Automatically release after approval"
+        description: "Automatically release after approval (new uploads only)"
         required: false
         default: false
         type: boolean
@@ -47,7 +51,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Require review for an existing build
+        if: inputs.submit_existing_build && !inputs.submit_for_review
+        run: |
+          echo "::error::Select Submit for App Store review to recover an uploaded build."
+          exit 1
+
       - uses: voidzero-dev/setup-vp@v1
+        if: ${{ !inputs.submit_existing_build }}
         with:
           node-version-file: ".node-version"
           cache: true
@@ -59,12 +70,14 @@ jobs:
           working-directory: packages/mobile/ios/App
 
       - name: Build mobile web assets
+        if: ${{ !inputs.submit_existing_build }}
         timeout-minutes: 8
         run: vp run --filter @trizum/mobile build
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Build and Deploy to App Store
+        if: ${{ !inputs.submit_existing_build }}
         timeout-minutes: 55
         working-directory: packages/mobile/ios/App
         env:
@@ -80,6 +93,16 @@ jobs:
             submit_for_review:${{ inputs.submit_for_review }} \
             automatic_release:${{ inputs.automatic_release }}
 
+      - name: Submit existing build for review
+        if: inputs.submit_existing_build
+        timeout-minutes: 40
+        working-directory: packages/mobile/ios/App
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: bundle exec fastlane submit_review
+
       - name: Upload creative asset report
         if: always()
         uses: actions/upload-artifact@v7
@@ -90,6 +113,7 @@ jobs:
           retention-days: 14
 
       - name: Upload IPA artifact
+        if: ${{ !inputs.submit_existing_build }}
         timeout-minutes: 2
         uses: actions/upload-artifact@v7
         with:
@@ -98,6 +122,7 @@ jobs:
           retention-days: 14
 
       - name: Upload dSYM artifact
+        if: ${{ !inputs.submit_existing_build }}
         timeout-minutes: 2
         uses: actions/upload-artifact@v7
         with:
