@@ -3,45 +3,45 @@
   "assets": [
     {
       "locale": "en-US",
+      "path": "en-US/search.png",
+      "sha256": "e669e6ffd9aca632c7c911cf667125c9962ca31206441dca6e873350b74f283b",
+      "placement_type": "APP_STORE_SEARCH_RESULTS_ASSET",
+      "media_type": "image",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "locale": "es-ES",
+      "path": "es-ES/search.png",
+      "sha256": "e669e6ffd9aca632c7c911cf667125c9962ca31206441dca6e873350b74f283b",
+      "placement_type": "APP_STORE_SEARCH_RESULTS_ASSET",
+      "media_type": "image",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "locale": "en-US",
       "path": "en-US/header.mp4",
-      "sha256": "d3a939b424165d48624e0f7ef8455d2f7106d90f7c6a25aecc879e65e8303594",
       "placement_type": "PRODUCT_PAGE_HEADER_ASSET",
       "media_type": "video",
       "width": 3840,
       "height": 1646,
       "fps": 60,
       "duration": 20,
+      "sha256": "3f844a061dc5b34f4eb88c225285d9829a7381b61696e2bfb13c9d8c16577ecd",
       "preview_frame_time_code": "00:00:10:48"
     },
     {
       "locale": "es-ES",
       "path": "es-ES/header.mp4",
-      "sha256": "d3a939b424165d48624e0f7ef8455d2f7106d90f7c6a25aecc879e65e8303594",
       "placement_type": "PRODUCT_PAGE_HEADER_ASSET",
       "media_type": "video",
       "width": 3840,
       "height": 1646,
       "fps": 60,
       "duration": 20,
+      "sha256": "3f844a061dc5b34f4eb88c225285d9829a7381b61696e2bfb13c9d8c16577ecd",
       "preview_frame_time_code": "00:00:10:48"
-    },
-    {
-      "locale": "en-US",
-      "path": "en-US/search.png",
-      "placement_type": "APP_STORE_SEARCH_RESULTS_ASSET",
-      "media_type": "image",
-      "width": 1920,
-      "height": 1280,
-      "sha256": "e669e6ffd9aca632c7c911cf667125c9962ca31206441dca6e873350b74f283b"
-    },
-    {
-      "locale": "es-ES",
-      "path": "es-ES/search.png",
-      "placement_type": "APP_STORE_SEARCH_RESULTS_ASSET",
-      "media_type": "image",
-      "width": 1920,
-      "height": 1280,
-      "sha256": "e669e6ffd9aca632c7c911cf667125c9962ca31206441dca6e873350b74f283b"
     }
   ]
 }
