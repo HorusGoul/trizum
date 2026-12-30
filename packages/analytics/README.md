@@ -27,10 +27,16 @@ lifecycle.
 InsightFlare's SDK collects raw URLs without a pre-send redaction hook, so we
 parse its bootstrap as text and send sanitized payloads ourselves. This depends
 on an internal protocol: when upgrading the deployment, check the upstream
-[SDK](https://github.com/RavelloH/InsightFlare/blob/main/src/tracker/sdk.ts),
+[SDK](https://github.com/RavelloH/InsightFlare/blob/main/packages/sdk-browser/src/features/lifecycle.ts),
 [bootstrap endpoint](https://github.com/RavelloH/InsightFlare/blob/main/src/lib/edge/collector/script-endpoint.ts),
 and [collector](https://github.com/RavelloH/InsightFlare/blob/main/src/lib/edge/collector/collect.ts).
 Never fall back to executing the remote SDK.
+
+The browser reports elapsed visit time through `leave` on route changes and
+page exits. Visibility updates let InsightFlare finalize a backgrounded visit
+when the browser never delivers `pagehide`. These records reuse the sanitized
+pageview context. Both v6 (token) and v7 (tokenless) use the configured
+`/collect` endpoint, ignoring any endpoint in the script.
 
 Custom events carry no properties, except that the events listed in
 `analyticsEventsWithAppContext` send the app version and platform. The forced
@@ -56,7 +62,7 @@ different IDs before Automerge converges.
 MCP server events use a separate anonymous path through this package. They have
 no human identity or properties, use a fixed synthetic service visitor, and
 never receive tool arguments or request metadata. The package shares a synthetic
-visit and token for five minutes per live server client, including in-flight
+visit and bootstrap configuration for five minutes per live server client, including in-flight
 bootstrap. These `/api/mcp` visits describe service activity and must be excluded
 from human pageview/unique-visitor reports; custom events provide action counts.
 See [the PWA integration guide](../pwa/docs/analytics.md) for collection gates.

@@ -387,7 +387,54 @@ it("preserves initial and validated native campaign labels through join redirect
   captureAnalyticsCampaign(campaign.replace("mcp", "chatgpt"));
   trackPage("/party/group");
   trackEvent("ai_handoff_web_continue_requested");
-  await vi.waitFor(() => expect(payloads()).toHaveLength(3));
-  expect(payloads()[2].query).toBe(campaign.replace("mcp", "chatgpt"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(4));
+  expect(payloads()[3].query).toBe(campaign.replace("mcp", "chatgpt"));
   expect(JSON.stringify(payloads())).not.toMatch(/private|secret|Alice|group/);
+});
+
+it("reports visibility and page exit, then resumes a restored page with a new visit", async () => {
+  const page = { hidden: false };
+  vi.stubGlobal("document", page);
+  cleanups.push(bindAnalytics(profile(), () => "/"));
+  page.hidden = true;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  page.hidden = false;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  browser.dispatchEvent(new Event("pagehide"));
+  browser.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(5));
+  const [first, hidden, visible, leave, restored] = payloads();
+  expect(hidden).toMatchObject({
+    kind: "visibility",
+    visibilityState: "hidden",
+    visitId: first.visitId,
+  });
+  expect(visible).toMatchObject({
+    kind: "visibility",
+    visibilityState: "visible",
+    visitId: first.visitId,
+  });
+  expect(leave).toMatchObject({ kind: "leave", visitId: first.visitId });
+  expect(restored.kind).toBe("pageview");
+  expect(restored.visitId).not.toBe(first.visitId);
+});
+
+it("starts a fresh visit after opening in the background for over 30 minutes", async () => {
+  const page = { hidden: true };
+  vi.stubGlobal("document", page);
+  Object.assign(browser, { document: page });
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+  cleanups.push(bindAnalytics(profile(), () => "/"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(2));
+  expect(payloads()[1]).toMatchObject({ kind: "visibility", visibilityState: "hidden" });
+  now.mockReturnValue(Date.now() + 31 * 60_000);
+  page.hidden = false;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(3));
+  now.mockReturnValue(Date.now() + 1000);
+  browser.dispatchEvent(new Event("pagehide"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(4));
+  const [first, , restored, exit] = payloads();
+  expect(restored.visitId).not.toBe(first.visitId);
+  expect(exit).toMatchObject({ kind: "leave", durationMs: 1000, visitId: restored.visitId });
 });

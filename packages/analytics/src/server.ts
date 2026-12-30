@@ -1,5 +1,5 @@
 import { analyticsEvents, type McpAnalyticsEvent } from "./events.js";
-import { readCollectToken } from "./insightflare.js";
+import { readCollectConfig } from "./insightflare.js";
 
 interface ServerAnalyticsOptions {
   siteId: string;
@@ -26,9 +26,9 @@ export function createAnonymousServerAnalytics(options: ServerAnalyticsOptions) 
       throw new Error("Analytics bootstrap unavailable");
     }
 
-    const collectToken = readCollectToken(await response.text(), options.siteId);
+    const config = readCollectConfig(await response.text(), options.siteId);
 
-    if (!collectToken) throw new Error("Analytics bootstrap unsupported");
+    if (!config) throw new Error("Analytics bootstrap unsupported");
     const timestamp = Date.now();
 
     const base = {
@@ -42,7 +42,7 @@ export function createAnonymousServerAnalytics(options: ServerAnalyticsOptions) 
       hash: "",
       title: "",
       referrerUrl: "",
-      collectToken,
+      ...config,
     };
 
     // A short-lived visit belongs to this service instance, never a person.
