@@ -1,5 +1,11 @@
 # @trizum/stack-motion
 
+## 0.1.2
+
+### Patch Changes
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Soften the screen edge and keep the previous screen brighter when opening a screen or swiping back on iOS.
+
 ## 0.1.1
 
 ### Patch Changes

@@ -1,5 +1,43 @@
 # @trizum/ui
 
+## 0.6.0
+
+### Minor Changes
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Save a new expense from the Expenses tab to see it in the list. Cancel to return to the same scroll position.
+
+  Open an expense to see the total, who paid and each person's share. Use Edit at the bottom of the screen to make changes. Back and Save stay in reach as you scroll through the editor. On phones, the header scrolls out of the way while the calculator is open.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Switch between Expenses and Balances from a floating bar at the bottom of a party. Each tab remembers where you were. The add button moves out of the way as you scroll down and returns when you scroll up.
+
+  Tap the party title to open Party Settings and see the full name when it doesn’t fit in the header.
+
+  Expenses are grouped by day and show who paid, the total, and the impact on your balance.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep Back and Save within reach as you scroll through party settings, participants, payments and other screens. Return to the same spot in Balances after changing party details or checking a payment.
+
+  Save a template from the keyboard while the calculator is open and return directly to the template list.
+
+### Patch Changes
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep Join and Preview party visible above the phone keyboard when entering an invite or Tricount link.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Improve light mode contrast and soften the fade beneath scrolling headers. Show participant avatars in Paid by and open the picker in a bottom sheet on phones.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Switch between Parties and Profile on Home without losing your place in either tab. Use the plus button to create, join or import a party, and find archived parties below the list.
+
+  Edit your local profile, manage payment methods and change preferences from Profile. Account keeps sign-in methods and device access separate from your local identity.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Soften shadows around floating navigation, menus and small controls in light and dark modes. Keep receipt controls readable and party header shadows visible while switching tabs.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Use draggable sheets for common phone actions, language, stats periods and expense checks. Search currencies in the expense editor, choose an accent with a full-width color slider and set up how to get paid directly from an empty profile. Improve dark onboarding, empty balances and missing expenses.
+
+- [#854](https://github.com/HorusGoul/trizum/pull/854) [`a3d046b`](https://github.com/HorusGoul/trizum/commit/a3d046bdd1756fbe6af3f4865a4e73b115e19527) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Move the Add button above the tabs on Home when you have parties. Keep emoji visible in party titles and soften the blur behind the bottom tabs.
+
+  Keep keyboard focus on the selected option when a menu or picker takes longer to open.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix a crash with names that start with or contain only spaces, trim names when they are saved, and show the stats range and Party Boost dates in the app's language
+
 ## 0.5.0
 
 ### Minor Changes

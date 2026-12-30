@@ -1,5 +1,11 @@
 # @trizum/logging
 
+## 1.1.4
+
+### Patch Changes
+
+- [#821](https://github.com/HorusGoul/trizum/pull/821) [`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Redact document IDs in percent-encoded URLs, and keep the name and message of browser errors such as `QuotaExceededError` in logs and error reports
+
 ## 1.1.3
 
 ### Patch Changes

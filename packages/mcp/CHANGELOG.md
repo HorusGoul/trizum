@@ -1,5 +1,12 @@
 # @trizum/mcp
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [[`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`a3d046b`](https://github.com/HorusGoul/trizum/commit/a3d046bdd1756fbe6af3f4865a4e73b115e19527), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573)]:
+  - @trizum/ui@0.6.0
+
 ## 0.4.0
 
 ### Minor Changes

@@ -1,5 +1,107 @@
 # @trizum/pwa
 
+## 1.19.0
+
+### Minor Changes
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Choose Automatic, Light, or Dark in Profile preferences. Automatic follows your device as it switches between light and dark mode.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Save a new expense from the Expenses tab to see it in the list. Cancel to return to the same scroll position.
+
+  Open an expense to see the total, who paid and each person's share. Use Edit at the bottom of the screen to make changes. Back and Save stay in reach as you scroll through the editor. On phones, the header scrolls out of the way while the calculator is open.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - See the active participant count in Party Settings and add people without scrolling through the full list. Expense templates now appear above the separate party and personal preferences, with Add always in reach. The template editor groups expense defaults and participant choices separately. Saving party details now preserves changes other people made to fields you left alone.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Find support, app details and legal information near the top of About. Expand common questions in Support and return to the same place in Profile after reading a policy or license.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Switch between Expenses and Balances from a floating bar at the bottom of a party. Each tab remembers where you were. The add button moves out of the way as you scroll down and returns when you scroll up.
+
+  Tap the party title to open Party Settings and see the full name when it doesn’t fit in the header.
+
+  Expenses are grouped by day and show who paid, the total, and the impact on your balance.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - See how much your party spent and who paid for each period. The top payers share a podium, and you can tap an abbreviated amount to see the exact payment. If a period has no expenses, you can jump back to all time.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Switch between Parties and Profile on Home without losing your place in either tab. Use the plus button to create, join or import a party, and find archived parties below the list.
+
+  Edit your local profile, manage payment methods and change preferences from Profile. Account keeps sign-in methods and device access separate from your local identity.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show outstanding personal balances in the redesigned Home and Archived Parties lists. Grouped rows make parties easier to recognize, and returning from a party keeps your place in the list.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Invite friends, change party settings or add your first expense directly from the empty expense log.
+
+  If you’re the only participant, new blank expenses automatically include you.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep party Timeline filters visible as you scroll and load older events automatically, including when a filter only matches older history.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Join parties and preview Tricount imports in a bottom sheet. Choose your name while expenses import, and retry failed downloads without retyping the link.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Edit the payment amount directly from Balances, see how much remains, and copy details from each payment method. Outdated payment links now direct you back to the latest suggestions.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Explore how to split expenses with six illustrated examples when you have no parties. Replay them anytime from Profile, or skip straight to creating, joining or importing a Party.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - See what you owe or get back first, explore suggested payments, and walk through a four-person settlement example.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep Back and Save within reach as you scroll through party settings, participants, payments and other screens. Return to the same spot in Balances after changing party details or checking a payment.
+
+  Save a template from the keyboard while the calculator is open and return directly to the template list.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Suggest matching parties and participants when transferring a debt. Review who will owe whom in each party before confirming, with a reminder that no money moves.
+
+- [#845](https://github.com/HorusGoul/trizum/pull/845) [`bcad697`](https://github.com/HorusGoul/trizum/commit/bcad697850d94d32df107b8d467639c7c9581fc0) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Everyone can now view their group's 2026 Wrapped year in review.
+
+### Patch Changes
+
+- [#817](https://github.com/HorusGoul/trizum/pull/817) [`13e2a4b`](https://github.com/HorusGoul/trizum/commit/13e2a4b5bda5dc5f29e726dfba4aaec3031ce56d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix the expense editor crashing when a participant's share count is cleared, and stop charging leftover cents to participants with zero shares
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep Join and Preview party visible above the phone keyboard when entering an invite or Tricount link.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Improve light mode contrast and soften the fade beneath scrolling headers. Show participant avatars in Paid by and open the picker in a bottom sheet on phones.
+
+- [#856](https://github.com/HorusGoul/trizum/pull/856) [`5cc2792`](https://github.com/HorusGoul/trizum/commit/5cc2792d66b14a64f410fd817b1a6d6d5f0ef0a2) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show attachments above Paid by in expense details. Use matching headings for Attachments, Paid by and Shares.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Keep imported Tricount parties on the home screen even if the app is closed before opening them
+
+- [#819](https://github.com/HorusGoul/trizum/pull/819) [`bd28653`](https://github.com/HorusGoul/trizum/commit/bd28653b8b8961e871874853a8b235ab754b921e) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix Tricount imports recording income, such as refunds, as expenses and reversing who owes whom
+
+- [#826](https://github.com/HorusGoul/trizum/pull/826) [`5222f47`](https://github.com/HorusGoul/trizum/commit/5222f4797d4a85e2c0b17ab082337f788547c712) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Show parties and expenses that finish syncing after the app gave up loading them, without needing a restart
+
+- [#830](https://github.com/HorusGoul/trizum/pull/830) [`3684a65`](https://github.com/HorusGoul/trizum/commit/3684a65e5cf37563cadfbdec49d9897841529804) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Make the app about 25% smaller to unpack and quicker to download by minifying every part of it
+
+- [#853](https://github.com/HorusGoul/trizum/pull/853) [`7afc3c6`](https://github.com/HorusGoul/trizum/commit/7afc3c63041cacb807ff7bca8b6a13fd4b145238) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Display amounts using the app language. For example, English shows €12.34 and Spanish shows 12,34 €.
+
+- [#825](https://github.com/HorusGoul/trizum/pull/825) [`abd4bcb`](https://github.com/HorusGoul/trizum/commit/abd4bcb232b29a54c8aa5233ad4aae6df04494bf) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix saving an expense after removing several photos, and show recovery options instead of an error when an expense is deleted while someone is editing it
+
+- [#821](https://github.com/HorusGoul/trizum/pull/821) [`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Redact document IDs in percent-encoded URLs, and keep the name and message of browser errors such as `QuotaExceededError` in logs and error reports
+
+- [#859](https://github.com/HorusGoul/trizum/pull/859) [`67a1467`](https://github.com/HorusGoul/trizum/commit/67a14675b9cad88336976546b1c36326ec071036) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Center the Back arrow in circular buttons across screen headers and the import review sheet.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Soften shadows around floating navigation, menus and small controls in light and dark modes. Keep receipt controls readable and party header shadows visible while switching tabs.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Use draggable sheets for common phone actions, language, stats periods and expense checks. Search currencies in the expense editor, choose an accent with a full-width color slider and set up how to get paid directly from an empty profile. Improve dark onboarding, empty balances and missing expenses.
+
+- [#854](https://github.com/HorusGoul/trizum/pull/854) [`a3d046b`](https://github.com/HorusGoul/trizum/commit/a3d046bdd1756fbe6af3f4865a4e73b115e19527) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Move the Add button above the tabs on Home when you have parties. Keep emoji visible in party titles and soften the blur behind the bottom tabs.
+
+  Keep keyboard focus on the selected option when a menu or picker takes longer to open.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Request a higher display refresh rate during interaction on supported iOS and Android devices.
+
+- [#824](https://github.com/HorusGoul/trizum/pull/824) [`2350ea3`](https://github.com/HorusGoul/trizum/commit/2350ea3b7f4b0ef384320f1d943a837deea6253d) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Only follow links within the app after someone picks who they are in a party
+
+- [#822](https://github.com/HorusGoul/trizum/pull/822) [`da5fbc2`](https://github.com/HorusGoul/trizum/commit/da5fbc265634aacd98cfabb26b418481fd40de24) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix WebP photos being stored as oversized PNGs on Safari, and compress images that grow past the size limit while being processed
+
+- [#852](https://github.com/HorusGoul/trizum/pull/852) [`9dcc1d9`](https://github.com/HorusGoul/trizum/commit/9dcc1d98cf7f01efbe3e6dd234d02053b3e7f49e) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Refresh the English and Spanish App Store and Google Play listings with the winter trip story and use the reviewed screenshots for releases.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Soften the screen edge and keep the previous screen brighter when opening a screen or swiping back on iOS.
+
+- [#851](https://github.com/HorusGoul/trizum/pull/851) [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Fix a crash with names that start with or contain only spaces, trim names when they are saved, and show the stats range and Party Boost dates in the app's language
+- Updated dependencies [[`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`a3d046b`](https://github.com/HorusGoul/trizum/commit/a3d046bdd1756fbe6af3f4865a4e73b115e19527), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573), [`2d81bf8`](https://github.com/HorusGoul/trizum/commit/2d81bf8f54f8b12e555c6f61e09f9618f6374573)]:
+  - @trizum/ui@0.6.0
+  - @trizum/logging@1.1.4
+  - @trizum/stack-motion@0.1.2
+  - @trizum/mcp@0.4.1
+  - @trizum/react-suspense-cache@0.1.5
+
 ## 1.18.0
 
 ### Minor Changes
