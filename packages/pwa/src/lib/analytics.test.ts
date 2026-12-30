@@ -387,7 +387,34 @@ it("preserves initial and validated native campaign labels through join redirect
   captureAnalyticsCampaign(campaign.replace("mcp", "chatgpt"));
   trackPage("/party/group");
   trackEvent("ai_handoff_web_continue_requested");
-  await vi.waitFor(() => expect(payloads()).toHaveLength(3));
-  expect(payloads()[2].query).toBe(campaign.replace("mcp", "chatgpt"));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(4));
+  expect(payloads()[3].query).toBe(campaign.replace("mcp", "chatgpt"));
   expect(JSON.stringify(payloads())).not.toMatch(/private|secret|Alice|group/);
+});
+
+it("reports visibility and page exit, then resumes a restored page with a new visit", async () => {
+  const page = { hidden: false };
+  vi.stubGlobal("document", page);
+  cleanups.push(bindAnalytics(profile(), () => "/"));
+  page.hidden = true;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  page.hidden = false;
+  browser.dispatchEvent(new Event("visibilitychange"));
+  browser.dispatchEvent(new Event("pagehide"));
+  browser.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+  await vi.waitFor(() => expect(payloads()).toHaveLength(5));
+  const [first, hidden, visible, leave, restored] = payloads();
+  expect(hidden).toMatchObject({
+    kind: "visibility",
+    visibilityState: "hidden",
+    visitId: first.visitId,
+  });
+  expect(visible).toMatchObject({
+    kind: "visibility",
+    visibilityState: "visible",
+    visitId: first.visitId,
+  });
+  expect(leave).toMatchObject({ kind: "leave", visitId: first.visitId });
+  expect(restored.kind).toBe("pageview");
+  expect(restored.visitId).not.toBe(first.visitId);
 });

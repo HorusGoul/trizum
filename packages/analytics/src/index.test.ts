@@ -9,7 +9,7 @@ import {
   type AnalyticsPayload,
 } from "./index.js";
 import { redactPathname } from "./privacy.js";
-import { readCollectToken } from "./insightflare.js";
+import { readCollectConfig, readCollectToken } from "./insightflare.js";
 
 const telemetryId = "d97261e3-d471-4960-86e6-e205d1d84c7a";
 const siteId = "test-site";
@@ -105,9 +105,9 @@ describe("campaign attribution", () => {
     expect(fetch).not.toHaveBeenCalled();
     client.setEnabled(true, telemetryId);
     await client.flush();
-    expect(payloads()).toHaveLength(3);
+    expect(payloads()).toHaveLength(4);
     expect(payloads().every((payload) => payload.query === campaign)).toBe(true);
-    expect(payloads()[2]).toMatchObject({
+    expect(payloads()[3]).toMatchObject({
       eventName: "ai_handoff_web_continue_requested",
       eventData: {},
     });
@@ -126,6 +126,8 @@ describe("campaign attribution", () => {
     await client.flush();
     expect(payloads().map((payload) => payload.query)).toEqual([
       "",
+      "",
+      campaign,
       campaign,
       campaign.replace("mcp", "chatgpt"),
     ]);
@@ -156,6 +158,80 @@ describe("campaign attribution", () => {
 });
 
 describe("analytics collection", () => {
+  it("uses the v7 site configuration without executing the SDK or forwarding its endpoint", async () => {
+    const script =
+      '(cfg=>{throw Error("never execute");var S={version:"7"};})({"site":"test-site","endpoint":"https://other.example/submit","sdkBuild":"4155ba9e295ffa83"});';
+
+    expect(readCollectConfig(script, "other")).toBeUndefined();
+    expect(readCollectConfig(script.replace("test-site", "{"), siteId)).toBeUndefined();
+    const { client, fetch, payloads } = harness();
+    fetch.mockResolvedValueOnce(new Response(script));
+    client.setEnabled(true, telemetryId);
+    client.page("/");
+    await client.flush();
+    expect(fetch.mock.calls[1][0]).toEqual(new URL("https://analytics.example/collect"));
+    expect(payloads()[0]).not.toHaveProperty("collectToken");
+  });
+
+  it("closes visits once with elapsed milliseconds and the original redacted context", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+
+    try {
+      const { client, fetch, payloads } = harness();
+      client.setEnabled(true, telemetryId);
+      client.page(`/party/${documentId}`);
+      now.mockReturnValue(3500);
+      client.page("/settings");
+      now.mockReturnValue(4500);
+      client.pagehide();
+      client.pagehide();
+      await client.flush();
+      const [first, route, second, exit] = payloads();
+      expect(payloads()).toHaveLength(4);
+      expect(route).toMatchObject({
+        ...first,
+        kind: "leave",
+        timestamp: 3500,
+        durationMs: 2500,
+        exitReason: "route_change",
+      });
+      expect(exit).toMatchObject({
+        ...second,
+        kind: "leave",
+        timestamp: 4500,
+        durationMs: 1000,
+        exitReason: "pagehide",
+      });
+      expect(fetch.mock.calls.at(-1)?.[1]?.keepalive).toBe(true);
+      expect(JSON.stringify(payloads())).not.toContain(documentId);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("starts a fresh visit after the hidden timeout and respects opt-out", async () => {
+    vi.useFakeTimers();
+
+    try {
+      const { client, payloads } = harness();
+      client.setEnabled(true, telemetryId);
+      client.page("/");
+      client.visibility(true);
+      client.visibility(true);
+      vi.advanceTimersByTime(31 * 60_000);
+      client.visibility(false);
+      await client.flush();
+      client.setEnabled(false);
+      client.visibility(true);
+      client.pagehide();
+      await client.flush();
+      expect(payloads().map((p) => p.kind)).toEqual(["pageview", "visibility", "pageview"]);
+      expect(payloads()[0].visitId).not.toBe(payloads()[2].visitId);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each(["https://trizum.app/api/spycat", "https://trizum.app/api/spycat/"])(
     "keeps proxy paths and uses readable CORS responses for %s",
     async (endpoint) => {
@@ -316,9 +392,16 @@ describe("analytics collection", () => {
     client.page("/party/first");
     client.page("/party/second");
     await client.flush();
-    expect(payloads()).toHaveLength(2);
-    expect(payloads()[0].pathname).toBe(payloads()[1].pathname);
-    expect(payloads()[0].visitId).not.toBe(payloads()[1].visitId);
+    const [first, leave, second] = payloads();
+    expect(payloads()).toHaveLength(3);
+    expect(leave).toMatchObject({
+      kind: "leave",
+      exitReason: "route_change",
+      visitId: first.visitId,
+      pathname: first.pathname,
+    });
+    expect(first.pathname).toBe(second.pathname);
+    expect(first.visitId).not.toBe(second.visitId);
   });
 
   it("starts a fresh current-route visit on reconnect without replaying offline activity", async () => {
