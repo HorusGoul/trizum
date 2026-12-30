@@ -1,5 +1,13 @@
 # @trizum/screenshots
 
+## 1.2.2
+
+### Patch Changes
+
+- [#852](https://github.com/HorusGoul/trizum/pull/852) [`9dcc1d9`](https://github.com/HorusGoul/trizum/commit/9dcc1d98cf7f01efbe3e6dd234d02053b3e7f49e) Thanks [@HorusGoul](https://github.com/HorusGoul)! - Refresh the English and Spanish App Store and Google Play listings with the winter trip story and use the reviewed screenshots for releases.
+- Updated dependencies [[`8c1652a`](https://github.com/HorusGoul/trizum/commit/8c1652a6c239a94cb044e90b85b917572f1762a9)]:
+  - @trizum/logging@1.1.4
+
 ## 1.2.1
 
 ### Patch Changes
