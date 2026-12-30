@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react";
 import { CurrencyText } from "#src/components/CurrencyText.tsx";
 import { useCurrentParty } from "#src/hooks/useParty.ts";
 import { getExpenseUnitShares, type Expense } from "#src/models/expense.js";
+import { ExpenseSection } from "./ExpenseSection.tsx";
 
 export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmount">) {
   const { i18n } = useLingui();
@@ -11,8 +12,7 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
   const { party } = useCurrentParty();
 
   return (
-    <dl className="flex flex-col gap-2">
-      <dt className="px-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">{t`Shares`}</dt>
+    <ExpenseSection title={t`Shares`}>
       <dd className="surface overflow-hidden rounded-3xl">
         <ul className="divide-y divide-neutral-950/5 dark:divide-white/10">
           {Object.entries(unitAmounts)
@@ -47,6 +47,6 @@ export function Shares(expense: Pick<Expense, "shares" | "paidBy" | "originalAmo
             })}
         </ul>
       </dd>
-    </dl>
+    </ExpenseSection>
   );
 }

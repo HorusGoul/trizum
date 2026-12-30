@@ -1129,6 +1129,50 @@ test.describe("Expense log", () => {
 test.describe("Expense flow on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 } });
 
+  test("shows saved attachments before payers and returns from the selected photo", async ({
+    page,
+    harness,
+  }) => {
+    const party = new PartyPage(page);
+    const detail = new ExpenseDetailPage(page);
+    const editor = new ExpenseEditorPage(page);
+    const title = "Cabin groceries";
+
+    const { partyId } = await harness.joinSeededParty({
+      fixture: createImbalancedPartyFixture(),
+      participantName: defaultParticipants.blair.name,
+    });
+
+    await party.openExpenseInLog(title);
+    await detail.expectLoaded(partyId, title, "90.00");
+
+    const screen = activeScreen(page);
+    const sections = screen.getByRole("term").filter({ hasText: /^(Attachments|Paid by|Shares)$/ });
+
+    await expect(sections).toHaveText(["Paid by", "Shares"]);
+
+    await detail.openEdit();
+    await editor.expectEditLoaded(partyId, title);
+    await screen
+      .getByLabel("Upload photo", { exact: true })
+      .setInputFiles(["public/pwa-64x64.png", "public/pwa-192x192.png"]);
+
+    const photos = screen.getByRole("button", { name: "View photo" });
+
+    await expect(photos).toHaveCount(2);
+    await editor.save();
+    await detail.expectLoaded(partyId, title, "90.00");
+    await expect(sections).toHaveText(["Attachments", "Paid by", "Shares"]);
+    await photos.nth(1).tap();
+    await expect(page).toHaveURL(/\?media=1$/);
+    await expect(page.locator("[data-media-gallery-image]")).toHaveJSProperty("naturalWidth", 192);
+    await page.goBack();
+    await detail.expectLoaded(partyId, title, "90.00");
+    await expect(photos).toHaveCount(2);
+    await detail.goBack();
+    await party.expectLoaded(partyId, "Weekend trip");
+  });
+
   test("cancels at the original scroll offset, then adds, views and edits a split", async ({
     page,
     harness,
