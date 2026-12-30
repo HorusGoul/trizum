@@ -189,6 +189,64 @@ test.describe("Home party management", () => {
     });
   });
 
+  test("keeps floating Add above desktop party actions until it hides", async ({
+    harness,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    const parties = await harness.seedParties(
+      Array.from({ length: 10 }, () => createImbalancedPartyFixture()),
+    );
+
+    await harness.seedPartyList({
+      parties: Object.fromEntries(parties.map(({ partyId }) => [partyId, true])),
+      participantInParties: Object.fromEntries(
+        parties.map(({ partyId }) => [partyId, defaultParticipants.blair.id]),
+      ),
+    });
+
+    const screen = activeScreen(page);
+    const add = screen.getByRole("button", { name: "Add or create" });
+    const rows = screen.getByRole("button", { name: "Party actions" });
+    // Balance summaries load independently and change the row heights.
+    await expect(screen.getByText("Your balance", { exact: true })).toHaveCount(10);
+    await page.evaluate(() => document.fonts.ready);
+    const box = (await add.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+
+    const scroller = screen.getByRole("tabpanel").locator("header").locator("..");
+
+    const alignRow = async (index: number) => {
+      const row = (await rows.nth(index).boundingBox())!;
+      await scroller.evaluate(
+        (node, delta) => {
+          node.scrollTop += delta;
+        },
+        row.y + row.height / 2 - y,
+      );
+    };
+
+    // The row menu stays clickable when Add scrolls out of the way.
+    await alignRow(7);
+    await expect.poll(async () => (await add.boundingBox())!.height).toBeLessThan(12);
+    await page.mouse.click(x, y);
+    await expect(activeMenu(page).getByRole("menuitem", { name: "Archive party" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(activeMenu(page)).toBeHidden();
+
+    // Reverse by one row so a real mouse click has two competing targets.
+    await alignRow(6);
+    await expect.poll(() => add.boundingBox()).toEqual(box);
+    await page.mouse.click(x, y);
+    await expect(activeMenu(page).getByRole("menuitem")).toHaveText([
+      "Create a new Party",
+      "Join a party",
+      "Import from Tricount",
+    ]);
+  });
+
   test("loads personal balances on a fresh visit without opening expense histories", async ({
     harness,
     page,

@@ -226,7 +226,7 @@ function Parties() {
         // Keep the offset on Back when opening a party moves its row up the list.
         className={cn(
           homePanel,
-          "no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]",
+          "no-scrollbar isolate flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]",
           showPartyHub &&
             "scroll-pb-[calc(var(--navigation-bottom)+5rem)] pb-[calc(var(--navigation-bottom)+5.5rem)]",
         )}
