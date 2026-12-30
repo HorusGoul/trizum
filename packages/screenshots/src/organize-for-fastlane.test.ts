@@ -69,43 +69,68 @@ describe("organizeScreenshots", { timeout: 30_000 }, () => {
     ]);
   });
 
-  test("numbers each campaign image once across both stores", async () => {
+  const scenes = ["expenses", "balances", "editor", "detail", "stats", "home"];
+
+  async function createCampaign() {
     const root = await createTemporaryDirectory();
     const screenshotsDirectory = path.join(root, "input");
     const featureGraphicsDirectory = path.join(root, "graphics");
     const output = path.join(root, "output");
 
-    await mkdir(path.join(featureGraphicsDirectory, "en"), { recursive: true });
-    await writeFile(path.join(featureGraphicsDirectory, "en", "featureGraphic.png"), "graphic");
+    for (const locale of ["en", "es"]) {
+      await mkdir(path.join(featureGraphicsDirectory, locale), { recursive: true });
+      await writeFile(path.join(featureGraphicsDirectory, locale, "featureGraphic.png"), "graphic");
 
-    const scenes = ["expenses", "balances", "editor", "detail", "stats", "home"];
+      for (const device of ["iphone-6.9", "ipad-13", "android", "android-tablet"]) {
+        const dir = path.join(screenshotsDirectory, locale, device);
+        await mkdir(dir, { recursive: true });
 
-    for (const device of ["iphone-6.9", "android"]) {
-      const dir = path.join(screenshotsDirectory, "en", device);
-      await mkdir(dir, { recursive: true });
-
-      for (const [index, scene] of scenes.entries()) {
-        await writeFile(path.join(dir, `0${index + 1}-${scene}.png`), scene);
+        for (const [index, scene] of scenes.entries()) {
+          await writeFile(path.join(dir, `0${index + 1}-${scene}.png`), scene);
+        }
       }
     }
 
+    return { clean: true, output, screenshotsDirectory, featureGraphicsDirectory };
+  }
+
+  test("numbers each campaign image once across both stores", async () => {
+    const options = await createCampaign();
+
     for (const platform of ["ios", "android"] as const) {
-      await organizeScreenshots({
-        platform,
-        clean: true,
-        output,
-        screenshotsDirectory,
-        featureGraphicsDirectory,
-      });
+      await organizeScreenshots({ ...options, platform });
     }
 
-    const locale = path.join(output, "en-US");
+    const locale = path.join(options.output, "en-US");
     const expected = scenes.map((name, index) => `${index + 1}_${name}.png`);
     expect((await readdir(locale)).sort()).toEqual([
+      ...expected.map((file) => `iPad-${file}`),
       ...expected.map((file) => `iPhone-${file}`),
       "images",
     ]);
     expect((await readdir(path.join(locale, "images/phoneScreenshots"))).sort()).toEqual(expected);
+  });
+
+  test.each([
+    ["ios", "es/ipad-13"],
+    ["android", "es/android-tablet"],
+    ["ios", "es"],
+    ["android", "en"],
+    ["android", "es/featureGraphic.png"],
+  ] as const)("preserves the approved %s export when %s is missing", async (platform, missing) => {
+    const options = { ...(await createCampaign()), platform };
+    await organizeScreenshots(options);
+    const approved = await readdir(options.output, { recursive: true });
+
+    const source = missing.endsWith(".png")
+      ? options.featureGraphicsDirectory
+      : options.screenshotsDirectory;
+
+    await rm(path.join(source, missing), { recursive: true });
+    await expect(organizeScreenshots(options)).rejects.toThrow(
+      /Missing campaign screenshots|featureGraphic.png/,
+    );
+    expect((await readdir(options.output, { recursive: true })).sort()).toEqual(approved.sort());
   });
 
   test.each(["ios", "android"] as const)(

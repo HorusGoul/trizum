@@ -15,7 +15,7 @@
  *   vp run organize:fastlane --platform android --output ../mobile/android/fastlane/metadata/android
  */
 
-import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -138,6 +138,7 @@ async function readScreenshots(
   const mapping = platform === "ios" ? IOS_DEVICE_FRAME_MAPPING : ANDROID_DEVICE_MAPPING;
   const locales = platform === "ios" ? IOS_LOCALE_MAPPING : ANDROID_LOCALE_MAPPING;
   const sets: LocaleScreenshots[] = [];
+  const campaignSets = new Set<string>();
 
   for (const locale of await readdir(directory)) {
     if (!hasMappingKey(locales, locale)) continue;
@@ -148,6 +149,8 @@ async function readScreenshots(
       const files = orderedScreenshots(await readdir(path.join(directory, locale, device)));
 
       if (!files.length) throw new Error(`No screenshots for ${locale}/${device}`);
+
+      if (files[0] === frames[0].name) campaignSets.add(`${locale}/${device}`);
       devices.push({ device, files });
     }
 
@@ -155,6 +158,17 @@ async function readScreenshots(
   }
 
   if (!sets.length) throw new Error(`No screenshots for ${platform}`);
+
+  // Draft exports can be partial. A numbered campaign replaces the entire store.
+  if (campaignSets.size > 0) {
+    for (const locale of Object.keys(locales)) {
+      for (const [device, target] of Object.entries(mapping)) {
+        if (target && !campaignSets.has(`${locale}/${device}`)) {
+          throw new Error(`Missing campaign screenshots for ${locale}/${device}`);
+        }
+      }
+    }
+  }
 
   return sets;
 }
@@ -315,6 +329,14 @@ export async function organizeScreenshots(options: OrganizeScreenshotsOptions): 
 
   // Validate every input set before removing the approved screenshots.
   const sets = await readScreenshots(screenshotsDirectory, options.platform);
+
+  if (options.platform === "android") {
+    for (const { locale } of sets) {
+      const graphic = path.join(featureGraphicsDirectory, locale, "featureGraphic.png");
+
+      if (!(await stat(graphic)).isFile()) throw new Error(`Invalid feature graphic: ${graphic}`);
+    }
+  }
 
   if (options.clean) {
     logger.info("Cleaning output directory");
