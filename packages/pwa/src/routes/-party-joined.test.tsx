@@ -520,13 +520,13 @@ it.each(["legacy", "Tricount"])(
 
     const heads = () => [getHeads(profile.doc()), getHeads(party.doc())];
     const before = heads();
-    expect(container.textContent).toContain("Is owed 20,00");
-    expect(container.textContent).toContain("Owes 20,00");
+    expect(container.textContent).toContain("Is owed €20.00");
+    expect(container.textContent).toContain("Owes €20.00");
     expect(container.textContent).not.toContain("private-handle");
     await select("Is owed");
     await submit();
     const dialog = () => document.querySelector('[role="dialog"]')?.textContent;
-    expect(dialog()).toContain("Is owed 20,00");
+    expect(dialog()).toContain("Is owed €20.00");
     expect(dialog()).not.toContain("private-handle");
     await press("Cancel");
     expect(heads()).toEqual(before);
@@ -534,7 +534,7 @@ it.each(["legacy", "Tricount"])(
 
     await select("Owes");
     await submit();
-    expect(dialog()).toContain("Owes 20,00");
+    expect(dialog()).toContain("Owes €20.00");
     expect(heads()).toEqual(before);
     await press("This is me");
     await vi.waitFor(() => expect(events()).toEqual(["party_joined"]));
@@ -550,10 +550,10 @@ it.each(["legacy", "Tricount"])(
       await router.navigate({ href: `/party/${partyId}/who` });
     });
     expect(container.textContent).toContain("Switch perspective");
-    expect(container.textContent).toContain("Owes 20,00");
-    await select("Is owed 20,00");
+    expect(container.textContent).toContain("Owes €20.00");
+    await select("Is owed €20.00");
     await press("Switch my identity to Alex");
-    expect(dialog()).toContain("Is owed 20,00");
+    expect(dialog()).toContain("Is owed €20.00");
     expect(dialog()).not.toContain("private-handle");
     await press("Cancel");
     expect(profile.doc().participantInParties[partyId]).toBe(second);
@@ -597,7 +597,7 @@ it("keeps the namesake number without claiming a balance until import balances a
 
   worker.mockImplementation((id) => recalculatePartyBalances(repo, id));
   await press("Join as Alex (2)");
-  await vi.waitFor(() => expect(dialog()).toContain("Option 2 · Owes 20,00"));
+  await vi.waitFor(() => expect(dialog()).toContain("Option 2 · Owes €20.00"));
 });
 
 it("numbers similar names even with equal balances and allows joining separately", async () => {
@@ -990,14 +990,14 @@ it("keeps another pair’s debt read-only when viewing as the debtor or opening 
   const card = container.querySelector('[data-testid="balance-action-card"]');
   expect(card?.textContent).toContain("Bob");
   expect(card?.textContent).toContain("Carol");
-  expect(card?.textContent).toContain("30,00");
+  expect(card?.textContent).toContain("€30.00");
   expect(card?.querySelectorAll("button")).toHaveLength(1);
   expect(card?.querySelector("button")?.textContent).toContain("Why Carol?");
 
   await act(async () =>
     router.navigate({ href: `/party/${party.documentId}/pay?fromId=bob&toId=carol&amount=3000` }),
   );
-  const recordButton = "Record 30,00\u00a0€";
+  const recordButton = "Record €30.00";
   expect(container.textContent).toContain("Only the payer or recipient");
   expect(findButton(recordButton)).toBeUndefined();
 
@@ -1121,7 +1121,7 @@ it("shows the viewed impact, debts and badges while keeping payment actions on t
   await press("View as Bob (read-only)");
   const content = (id: string) => container.querySelector("#" + id)?.textContent;
   await vi.waitFor(() => expect(content("expenses")).toContain("Impact on Bob's balance:"));
-  expect(content("expenses")).toContain("-40,00");
+  expect(content("expenses")).toContain("-€40.00");
   expect(content("expenses")).toContain("Taxi");
   expect(content("balances")).toContain("Balances");
   expect(content("balances")).toContain("Bob owes ");
@@ -1278,7 +1278,7 @@ it("shows the real participant’s balance before leaving the party while viewin
   await select("Bob");
   await press("View as Bob (read-only)");
   const dialog = await openLeaveDialog();
-  await vi.waitFor(() => expect(dialog.textContent).toContain("You still owe 45,00"));
+  await vi.waitFor(() => expect(dialog.textContent).toContain("You still owe €45.00"));
   await act(async () => {
     balances.change((doc) => {
       doc.balances = calculateBalancesByParticipant(
@@ -1287,7 +1287,7 @@ it("shows the real participant’s balance before leaving the party while viewin
       );
     });
   });
-  await vi.waitFor(() => expect(dialog.textContent).toContain("You’re still owed 25,00"));
+  await vi.waitFor(() => expect(dialog.textContent).toContain("You’re still owed €25.00"));
 });
 
 it("requires identity confirmation when another device joins after a failed new-participant flush", async () => {
@@ -1749,8 +1749,8 @@ it("explains both sides of an archived balance until the debt is settled", async
   }
 
   await addPayment("alice", "bob", 1234);
-  await vi.waitFor(() => expect(container.textContent).toMatch(/Bob still owes 12,34\s*€/));
-  expect(container.textContent).toMatch(/Alice is still owed 12,34\s*€/);
+  await vi.waitFor(() => expect(container.textContent).toMatch(/Bob still owes €12\.34/));
+  expect(container.textContent).toMatch(/Alice is still owed €12\.34/);
   expect(container.textContent).toContain("Archiving keeps past expenses and debts.");
   expect(container.textContent).toContain("Choose Restore");
   expect(container.textContent).toContain("settle up in Balances");
@@ -1762,5 +1762,5 @@ it("explains both sides of an archived balance until the debt is settled", async
     documentCache.cache(undefined, repo, repayment.documentId);
   });
   expect(container.textContent).toContain("Archiving keeps past expenses and debts.");
-  expect(container.textContent).not.toContain("12,34");
+  expect(container.textContent).not.toContain("€12.34");
 });

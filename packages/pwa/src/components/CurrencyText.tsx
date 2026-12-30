@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react";
 import { cn } from "@trizum/ui/utils";
 import { formatCurrencyAmount } from "#src/lib/formatCurrencyAmount.ts";
 import { type CurrencyCode } from "#src/lib/money.ts";
@@ -17,6 +18,7 @@ export function CurrencyText({
   format = "$0.00",
   ...props
 }: CurrencyTextProps) {
+  const { i18n } = useLingui();
   let color = "text-neutral-950 dark:text-white";
 
   if (variant === "diff") {
@@ -35,7 +37,7 @@ export function CurrencyText({
 
   return (
     <span className={cn(color, className)} {...props}>
-      {formatCurrencyAmount(amount, currency, format)}
+      {formatCurrencyAmount(amount, currency, format, i18n.locale)}
     </span>
   );
 }

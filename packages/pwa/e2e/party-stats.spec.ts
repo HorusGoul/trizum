@@ -48,8 +48,8 @@ test("ranks payments, recovers from an empty period and preserves the party scro
   await page.getByRole("menuitem", { name: /Stats/ }).tap();
   const rows = screen.getByRole("listitem");
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText(/Alex.*240,00.*75%/);
-  await expect(rows.last()).toContainText(/Blair.*80,00.*25%/);
+  await expect(rows.first()).toContainText(/Alex.*€240\.00.*75%/);
+  await expect(rows.last()).toContainText(/Blair.*€80\.00.*25%/);
   const filter = screen.getByRole("button", { name: /Timeframe/ });
   await filter.press("Enter");
   await page.getByRole("option", { name: "Current month" }).press("Enter");
@@ -87,12 +87,12 @@ test("namesake labels follow the payer when filtering changes the ranking", asyn
   await harness.navigate(`/party/${partyId}/stats`);
   const screen = activeScreen(page);
   const rows = screen.getByRole("listitem");
-  await expect(rows.first()).toContainText(/Alex · Option 1.*25,00/);
-  await expect(rows.last()).toContainText(/Alex · Option 2.*12,50/);
+  await expect(rows.first()).toContainText(/Alex · Option 1.*€25\.00/);
+  await expect(rows.last()).toContainText(/Alex · Option 2.*€12\.50/);
   await screen.getByRole("button", { name: /Timeframe/ }).tap();
   await page.getByRole("option", { name: "Current month" }).tap();
   await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText(/Alex · Option 2.*12,50/);
+  await expect(rows).toContainText(/Alex · Option 2.*€12\.50/);
 });
 
 test("the Spanish total fits a three-letter currency on one line", async ({ page, harness }) => {
@@ -187,7 +187,7 @@ test("solo history keeps the full amount and name without awarding first place",
   const screen = activeScreen(page);
   const row = screen.getByRole("listitem");
   await expect(row).toContainText(name);
-  await expect(row).toContainText("1.234.567.890,12");
+  await expect(row).toContainText("1,234,567,890.12");
   await expect(row).toContainText("100%");
   await expect(row.getByText("#1", { exact: true })).toHaveCount(0);
   await expect(screen.getByText("1 participant")).toBeVisible();
@@ -233,7 +233,7 @@ test("past years include archived payers and omit transfer-only years", async ({
   await expect(year).toBeVisible();
   await expect(page.getByRole("option", { name: "2025" })).toHaveCount(0);
   await year.tap();
-  await expect(screen.getByRole("listitem")).toContainText(/Alex.*Archived.*60,00.*100%/);
+  await expect(screen.getByRole("listitem")).toContainText(/Alex.*Archived.*€60\.00.*100%/);
 });
 
 test("large payments keep the podium and expose one exact ranking entry per person", async ({
@@ -266,9 +266,9 @@ test("large payments keep the podium and expose one exact ranking entry per pers
   const ranking = screen.getByRole("listitem");
   await expect(ranking).toHaveCount(3);
   await expect(screen.getByText("Alex", { exact: true })).toHaveCount(1);
-  const amount = ranking.first().getByRole("button", { name: /398\.412\.000\.000,75/ });
+  const amount = ranking.first().getByRole("button", { name: /€398,412,000,000\.75/ });
   await amount.tap();
-  await expect(page.getByRole("dialog", { name: "Alex" })).toContainText("398.412.000.000,75");
+  await expect(page.getByRole("dialog", { name: "Alex" })).toContainText("€398,412,000,000.75");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

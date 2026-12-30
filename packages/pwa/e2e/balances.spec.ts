@@ -21,7 +21,7 @@ test("replays a fixed settlement example without changing the party", async ({ p
 
   await harness.navigate(`/party/${partyId}?tab=balances`);
   const screen = activeScreen(page);
-  const summary = screen.getByRole("button", { name: /You owe 30,00/ });
+  const summary = screen.getByRole("button", { name: /You owe €30\.00/ });
   const breakdown = screen.getByRole("button", { name: "Why this amount?" });
   await expect(breakdown).toBeVisible();
   await summary.click();
@@ -47,14 +47,14 @@ test("replays a fixed settlement example without changing the party", async ({ p
   for (let step = 0; step < 3; step++) await next.click();
 
   for (const amount of [80, 10, 60]) {
-    await dialog.getByRole("button", { name: new RegExp(`Match ${amount},00`) }).click();
+    await dialog.getByRole("button", { name: `Match $${amount}.00` }).click();
   }
 
-  await expect(dialog.getByText(/^0,00\sUS\$$/)).toHaveCount(4);
+  await expect(dialog.getByText(/^\$0\.00$/)).toHaveCount(4);
   await dialog.getByRole("button", { name: "Replay example" }).click();
   await dialog.getByRole("button", { name: "Skip" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(screen.getByRole("button", { name: /Pay 30,00/ })).toBeVisible();
+  await expect(screen.getByRole("button", { name: /Pay €30\.00/ })).toBeVisible();
 });
 
 test("selects one of two debts before opening the existing transfer flow", async ({
@@ -96,7 +96,7 @@ test("selects one of two debts before opening the existing transfer flow", async
   const sheet = activeDialog(page);
   await expect(sheet.getByRole("button", { name: "Continue" })).toBeDisabled();
   await sheet.getByText(casey.name, { exact: true }).click();
-  await sheet.getByRole("button", { name: /Continue with 10,00/ }).click();
+  await sheet.getByRole("button", { name: /Continue with €10\.00/ }).click();
   const transfer = new TransferDebtPage(page);
   await transfer.expectLoaded();
   await transfer.expectSearchParams({ fromId: blair.id, toId: casey.id, amount: "1000" });
@@ -142,20 +142,20 @@ test("a partial payment counts even when the new plan changes the recipient", as
   const screen = activeScreen(page);
   const otherPayment = screen.getByRole("button", { name: /Maya → Sofia.*Why this payment/ });
   await expect(otherPayment).toHaveAttribute("aria-haspopup", "dialog");
-  await expect(otherPayment).toContainText("10,00");
+  await expect(otherPayment).toContainText("€10.00");
   const personal = screen.getByTestId("balance-action-card").filter({ hasText: "To Sofia" });
-  await personal.getByRole("button", { name: /Pay 80,00/ }).click();
+  await personal.getByRole("button", { name: /Pay €80\.00/ }).click();
   await enterCalculatorValue(screen.getByRole("textbox", { name: /Amount to pay/ }), "20");
-  await screen.getByRole("button", { name: "60,00 € left of 80,00 €" }).click();
+  await screen.getByRole("button", { name: "€60.00 left of €80.00" }).click();
   await expect(screen.getByText(/next payment may be with someone else/)).toBeVisible();
-  await screen.getByRole("button", { name: "Record 20,00 €" }).click();
+  await screen.getByRole("button", { name: "Record €20.00" }).click();
   await new ExpensePage(page).expectLoaded("Partial payment to Sofia");
   await page.goBack();
   await harness.recalculatePartyBalances(partyId);
-  await expect(screen.getByRole("heading", { name: /You owe 60,00/ })).toBeVisible();
+  await expect(screen.getByRole("heading", { name: /You owe €60\.00/ })).toBeVisible();
   await expect(
     screen.getByTestId("balance-action-card").filter({ hasText: "To Leo" }),
-  ).toContainText("Pay 60,00");
+  ).toContainText("Pay €60.00");
   await screen.getByRole("button", { name: "Why this amount?" }).click();
-  await expect(activeDialog(page)).toContainText("+20,00");
+  await expect(activeDialog(page)).toContainText("+€20.00");
 });
