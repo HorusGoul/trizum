@@ -115,7 +115,22 @@ export function bindAnalytics(handle: DocHandle<PartyList>, getPathname: () => s
     }
   });
 
+  function visibilityChanged() {
+    if (active) client?.visibility(document.hidden);
+  }
+
+  function pageHidden() {
+    if (active) client?.pagehide();
+  }
+
+  function pageShown(event: PageTransitionEvent) {
+    if (event.persisted) update();
+  }
+
   handle.on("change", update);
+  window.addEventListener("visibilitychange", visibilityChanged);
+  window.addEventListener("pagehide", pageHidden);
+  window.addEventListener("pageshow", pageShown);
   window.addEventListener("online", update);
   window.addEventListener("offline", update);
   window.addEventListener("focus", update);
@@ -125,6 +140,9 @@ export function bindAnalytics(handle: DocHandle<PartyList>, getPathname: () => s
     active = false;
     unsubscribe();
     handle.off("change", update);
+    window.removeEventListener("visibilitychange", visibilityChanged);
+    window.removeEventListener("pagehide", pageHidden);
+    window.removeEventListener("pageshow", pageShown);
     window.removeEventListener("online", update);
     window.removeEventListener("offline", update);
     window.removeEventListener("focus", update);
@@ -136,6 +154,8 @@ export function bindAnalytics(handle: DocHandle<PartyList>, getPathname: () => s
 export function trackPage(pathname: string) {
   captureAnalyticsCampaign(window.location.search);
   client?.page(pathname);
+
+  if (window.document?.hidden) client?.visibility(true);
 }
 
 export function captureAnalyticsCampaign(search: string) {
