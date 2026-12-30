@@ -152,9 +152,9 @@ function ExpenseInChunk({ chunkId }: { chunkId: PartyExpenseChunk["id"] }) {
             <ExchangeRate {...expense} />
             <PaidAt {...expense} />
           </div>
+          <Photos photos={expense.photos} onOpenGallery={openGallery} />
           <PaidBy {...expense} />
           <Shares {...expense} />
-          <Photos photos={expense.photos} onOpenGallery={openGallery} />
           <Suspense fallback={null}>
             <ExpenseTimeline expense={expense} />
           </Suspense>
