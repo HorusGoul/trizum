@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       submit_existing_build:
-        description: "Recover an upload by submitting the selected ref’s iOS version and build for review"
+        description: "Submit this ref’s uploaded build for review, keeping the release setting in App Store Connect"
         type: boolean
         default: false
       submit_for_review:
@@ -13,7 +13,7 @@ on:
         default: true
         type: boolean
       automatic_release:
-        description: "Automatically release after approval"
+        description: "Automatically release after approval (new uploads only)"
         required: false
         default: false
         type: boolean
@@ -25,7 +25,7 @@ on:
         default: true
         type: boolean
       automatic_release:
-        description: "Automatically release after approval"
+        description: "Automatically release after approval (new uploads only)"
         required: false
         default: false
         type: boolean
@@ -101,7 +101,7 @@ jobs:
           APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
-        run: bundle exec fastlane submit_review automatic_release:${{ inputs.automatic_release }}
+        run: bundle exec fastlane submit_review
 
       - name: Upload creative asset report
         if: always()
