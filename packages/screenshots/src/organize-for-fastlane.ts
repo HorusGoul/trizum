@@ -21,7 +21,12 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { FEATURE_GRAPHICS_DIR } from "./feature-graphic.ts";
 import { configureScreenshotsLogging, getLogger } from "./log.ts";
-import { STORE_SCREENSHOT_ORDER } from "./store-design.ts";
+import {
+  STORE_SCREENSHOT_ORDER,
+  type StoreLocale,
+  type STORE_DEVICE_OUTPUTS,
+} from "./store-design.ts";
+import { frames } from "./winter/screens.ts";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SCREENSHOTS_DIR = path.resolve(ROOT_DIR, "screenshots");
@@ -32,17 +37,19 @@ const logger = getLogger("organizeForFastlane");
 
 type Platform = "ios" | "android";
 
+type StoreDevice = keyof typeof STORE_DEVICE_OUTPUTS;
+
 // Map from our locale codes to App Store Connect locale codes
 const IOS_LOCALE_MAPPING = {
   en: ["en-US", "en-GB", "en-AU", "en-CA"],
   es: ["es-ES", "es-MX"],
-} satisfies Record<string, string[]>;
+} satisfies Record<StoreLocale, string[]>;
 
 // Map from our locale codes to Google Play Store locale codes
 const ANDROID_LOCALE_MAPPING = {
   en: ["en-US"],
   es: ["es-ES"],
-} satisfies Record<string, string[]>;
+} satisfies Record<StoreLocale, string[]>;
 
 // Map from our device folders to App Store Connect device frame names
 // Based on: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
@@ -55,7 +62,7 @@ const IOS_DEVICE_FRAME_MAPPING = {
   // Skip android and desktop for iOS fastlane
   android: null,
   "android-tablet": null,
-} satisfies Record<string, string | null>;
+} satisfies Record<StoreDevice, string | null>;
 
 // Map from our device folders to Android screenshot types
 // Android uses specific folder names for different device types:
@@ -70,7 +77,7 @@ const ANDROID_DEVICE_MAPPING = {
   // Skip iOS-specific devices
   "iphone-6.9": null,
   "ipad-13": null,
-} satisfies Record<string, string[] | null>;
+} satisfies Record<StoreDevice, string[] | null>;
 
 export interface OrganizeScreenshotsOptions {
   platform: Platform;
@@ -119,20 +126,53 @@ function parseOptions(): OrganizeScreenshotsOptions {
   };
 }
 
-async function getScreenshotFiles(
-  screenshotsDirectory: string,
-  locale: string,
-  device: string,
-): Promise<string[]> {
-  const deviceDir = path.join(screenshotsDirectory, locale, device);
+interface LocaleScreenshots {
+  locale: StoreLocale;
+  devices: { device: StoreDevice; files: string[] }[];
+}
 
-  try {
-    const files = await readdir(deviceDir);
+async function readScreenshots(
+  directory: string,
+  platform: Platform,
+): Promise<LocaleScreenshots[]> {
+  const mapping = platform === "ios" ? IOS_DEVICE_FRAME_MAPPING : ANDROID_DEVICE_MAPPING;
+  const locales = platform === "ios" ? IOS_LOCALE_MAPPING : ANDROID_LOCALE_MAPPING;
+  const sets: LocaleScreenshots[] = [];
 
-    return files.filter((f) => f.endsWith(".png"));
-  } catch {
-    return [];
+  for (const locale of await readdir(directory)) {
+    if (!hasMappingKey(locales, locale)) continue;
+    const devices: LocaleScreenshots["devices"] = [];
+
+    for (const device of await readdir(path.join(directory, locale))) {
+      if (!hasMappingKey(mapping, device) || !mapping[device]) continue;
+      const files = orderedScreenshots(await readdir(path.join(directory, locale, device)));
+
+      if (!files.length) throw new Error(`No screenshots for ${locale}/${device}`);
+      devices.push({ device, files });
+    }
+
+    if (devices.length) sets.push({ locale, devices });
   }
+
+  if (!sets.length) throw new Error(`No screenshots for ${platform}`);
+
+  return sets;
+}
+
+export function orderedScreenshots(files: string[]): string[] {
+  const images = files.filter((file) => file.endsWith(".png"));
+
+  if (images.some((file) => /^\d+-/.test(file))) {
+    const expected = frames.map(({ name }) => name);
+
+    if (images.length !== expected.length || expected.some((name) => !images.includes(name))) {
+      throw new Error(`Expected six screenshots in campaign order: ${expected.join(", ")}`);
+    }
+
+    return expected;
+  }
+
+  return images.sort(compareScreenshotFilenames);
 }
 
 function screenshotName(filename: string): string {
@@ -141,10 +181,6 @@ function screenshotName(filename: string): string {
 }
 
 function getScreenshotIndex(filename: string): number {
-  const prefix = /^(\d+)-/.exec(filename);
-
-  if (prefix) return Number(prefix[1]) - 1;
-
   // Extract the name from filename (e.g., "expense-log.portrait.png" -> "expense-log")
   const name = filename.split(".")[0];
   const index = STORE_SCREENSHOT_ORDER.findIndex((entry) => entry === name);
@@ -152,7 +188,7 @@ function getScreenshotIndex(filename: string): number {
   return index === -1 ? 999 : index;
 }
 
-export function compareScreenshotFilenames(a: string, b: string): number {
+function compareScreenshotFilenames(a: string, b: string): number {
   const orderDifference = getScreenshotIndex(a) - getScreenshotIndex(b);
 
   return orderDifference || (a < b ? -1 : a > b ? 1 : 0);
@@ -161,52 +197,15 @@ export function compareScreenshotFilenames(a: string, b: string): number {
 async function organizeForIOS(
   screenshotsDirectory: string,
   outputDir: string,
-  locales: string[],
+  sets: LocaleScreenshots[],
 ): Promise<void> {
-  for (const locale of locales) {
-    const appStoreLocales = hasMappingKey(IOS_LOCALE_MAPPING, locale)
-      ? IOS_LOCALE_MAPPING[locale]
-      : undefined;
+  for (const { locale, devices } of sets) {
+    const appStoreLocales = IOS_LOCALE_MAPPING[locale];
 
-    if (!appStoreLocales) {
-      logger.warning("Unknown locale {locale}; skipping", { locale });
-      continue;
-    }
+    for (const { device, files } of devices) {
+      const deviceFrame = IOS_DEVICE_FRAME_MAPPING[device];
 
-    // Get all devices for this locale
-    const localeDir = path.join(screenshotsDirectory, locale);
-    const devices = await readdir(localeDir);
-
-    for (const device of devices) {
-      const deviceFrame = hasMappingKey(IOS_DEVICE_FRAME_MAPPING, device)
-        ? IOS_DEVICE_FRAME_MAPPING[device]
-        : undefined;
-
-      if (deviceFrame === null) {
-        logger.info("Skipping {locale}/{device}; not for iOS", {
-          locale,
-          device,
-        });
-        continue;
-      }
-
-      if (deviceFrame === undefined) {
-        logger.warning("Unknown device {device}; skipping", { device, locale });
-        continue;
-      }
-
-      const files = await getScreenshotFiles(screenshotsDirectory, locale, device);
-
-      if (files.length === 0) {
-        logger.warning("No screenshots found for {locale}/{device}", {
-          locale,
-          device,
-        });
-        continue;
-      }
-
-      // Sort files by screenshot order
-      files.sort(compareScreenshotFilenames);
+      if (!deviceFrame) continue;
 
       // Copy files to each App Store locale
       for (const appStoreLocale of appStoreLocales) {
@@ -241,17 +240,10 @@ async function organizeForAndroid(
   screenshotsDirectory: string,
   featureGraphicsDirectory: string,
   outputDir: string,
-  locales: string[],
+  sets: LocaleScreenshots[],
 ): Promise<void> {
-  for (const locale of locales) {
-    const playStoreLocales = hasMappingKey(ANDROID_LOCALE_MAPPING, locale)
-      ? ANDROID_LOCALE_MAPPING[locale]
-      : undefined;
-
-    if (!playStoreLocales) {
-      logger.warning("Unknown locale {locale}; skipping", { locale });
-      continue;
-    }
+  for (const { locale, devices } of sets) {
+    const playStoreLocales = ANDROID_LOCALE_MAPPING[locale];
 
     for (const playStoreLocale of playStoreLocales) {
       const imagesOutputDir = path.join(outputDir, playStoreLocale, "images");
@@ -263,40 +255,10 @@ async function organizeForAndroid(
       logger.info("Copied feature graphic to Android output", { locale, playStoreLocale });
     }
 
-    // Get all devices for this locale
-    const localeDir = path.join(screenshotsDirectory, locale);
-    const devices = await readdir(localeDir);
+    for (const { device, files } of devices) {
+      const screenshotTypes = ANDROID_DEVICE_MAPPING[device];
 
-    for (const device of devices) {
-      const screenshotTypes = hasMappingKey(ANDROID_DEVICE_MAPPING, device)
-        ? ANDROID_DEVICE_MAPPING[device]
-        : undefined;
-
-      if (screenshotTypes === null) {
-        logger.info("Skipping {locale}/{device}; not for Android", {
-          locale,
-          device,
-        });
-        continue;
-      }
-
-      if (screenshotTypes === undefined) {
-        logger.warning("Unknown device {device}; skipping", { device, locale });
-        continue;
-      }
-
-      const files = await getScreenshotFiles(screenshotsDirectory, locale, device);
-
-      if (files.length === 0) {
-        logger.warning("No screenshots found for {locale}/{device}", {
-          locale,
-          device,
-        });
-        continue;
-      }
-
-      // Sort files by screenshot order
-      files.sort(compareScreenshotFilenames);
+      if (!screenshotTypes) continue;
 
       // Copy files to each Play Store locale and screenshot type
       for (const playStoreLocale of playStoreLocales) {
@@ -351,7 +313,9 @@ export async function organizeScreenshots(options: OrganizeScreenshotsOptions): 
     outputDirectory: outputDir,
   });
 
-  // Clean output directory if requested
+  // Validate every input set before removing the approved screenshots.
+  const sets = await readScreenshots(screenshotsDirectory, options.platform);
+
   if (options.clean) {
     logger.info("Cleaning output directory");
 
@@ -375,13 +339,10 @@ export async function organizeScreenshots(options: OrganizeScreenshotsOptions): 
     }
   }
 
-  // Get all locales
-  const locales = await readdir(screenshotsDirectory);
-
   if (options.platform === "ios") {
-    await organizeForIOS(screenshotsDirectory, outputDir, locales);
+    await organizeForIOS(screenshotsDirectory, outputDir, sets);
   } else {
-    await organizeForAndroid(screenshotsDirectory, featureGraphicsDirectory, outputDir, locales);
+    await organizeForAndroid(screenshotsDirectory, featureGraphicsDirectory, outputDir, sets);
   }
 
   logger.info("Finished organizing screenshots");

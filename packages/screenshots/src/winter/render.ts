@@ -3,7 +3,8 @@ import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { FEATURE_GRAPHICS_DIR, validateFeatureGraphicPng } from "../feature-graphic.ts";
-import { layout, screens } from "./layout.ts";
+import { layout } from "./layout.ts";
+import { frames } from "./screens.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = path.join(root, "screenshots");
@@ -36,11 +37,6 @@ try {
     const captures = path.join(root, ".captures/winter", locale);
     const tabletDir = path.join(output, locale, "android-tablet");
     await mkdir(tabletDir, { recursive: true });
-
-    const frames = screens.map((screen, index) => ({
-      screen,
-      name: `0${index + 1}-${screen.id}.png`,
-    }));
 
     for (const { screen, name } of frames) {
       const raw = await readFile(path.join(captures, "tablet", screen.id + ".png"));

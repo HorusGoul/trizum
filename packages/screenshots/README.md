@@ -16,6 +16,15 @@ vp run --filter @trizum/screenshots winter
 vp run --filter @trizum/screenshots preview
 ```
 
+On a fresh runner without a local Portless proxy, use an unprivileged HTTP
+port and a private state directory for the capture step. The manual workflow
+uses the same settings.
+
+```sh
+PORTLESS_HTTPS=0 PORTLESS_PORT=1355 PORTLESS_STATE_DIR="$(mktemp -d)" \
+  vp run --filter @trizum/screenshots winter
+```
+
 The [capture journey](../pwa/e2e/store/winter.capture.ts) builds the local PWA,
 seeds three groups and saves stable screenshots of six screens in each
 language. [The layout](./src/winter/layout.ts) adds the headlines, characters

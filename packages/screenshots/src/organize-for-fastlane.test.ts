@@ -78,11 +78,15 @@ describe("organizeScreenshots", { timeout: 30_000 }, () => {
     await mkdir(path.join(featureGraphicsDirectory, "en"), { recursive: true });
     await writeFile(path.join(featureGraphicsDirectory, "en", "featureGraphic.png"), "graphic");
 
+    const scenes = ["expenses", "balances", "editor", "detail", "stats", "home"];
+
     for (const device of ["iphone-6.9", "android"]) {
       const dir = path.join(screenshotsDirectory, "en", device);
       await mkdir(dir, { recursive: true });
-      await writeFile(path.join(dir, "02-balances.png"), "balances");
-      await writeFile(path.join(dir, "01-expenses.png"), "expenses");
+
+      for (const [index, scene] of scenes.entries()) {
+        await writeFile(path.join(dir, `0${index + 1}-${scene}.png`), scene);
+      }
     }
 
     for (const platform of ["ios", "android"] as const) {
@@ -96,16 +100,49 @@ describe("organizeScreenshots", { timeout: 30_000 }, () => {
     }
 
     const locale = path.join(output, "en-US");
+    const expected = scenes.map((name, index) => `${index + 1}_${name}.png`);
     expect((await readdir(locale)).sort()).toEqual([
-      "iPhone-1_expenses.png",
-      "iPhone-2_balances.png",
+      ...expected.map((file) => `iPhone-${file}`),
       "images",
     ]);
-    expect((await readdir(path.join(locale, "images/phoneScreenshots"))).sort()).toEqual([
-      "1_expenses.png",
-      "2_balances.png",
-    ]);
+    expect((await readdir(path.join(locale, "images/phoneScreenshots"))).sort()).toEqual(expected);
   });
+
+  test.each(["ios", "android"] as const)(
+    "keeps approved %s assets if a campaign scene is duplicated",
+    async (platform) => {
+      const root = await createTemporaryDirectory();
+      const screenshotsDirectory = path.join(root, "input");
+      const device = platform === "ios" ? "iphone-6.9" : "android";
+      const input = path.join(screenshotsDirectory, "en", device);
+      const output = path.join(root, "output");
+
+      const approved =
+        platform === "ios"
+          ? path.join(output, "en-US")
+          : path.join(output, "en-US/images/phoneScreenshots");
+
+      await mkdir(input, { recursive: true });
+      await mkdir(approved, { recursive: true });
+      await writeFile(path.join(approved, "approved.png"), "original");
+
+      for (const name of [
+        "01-expenses",
+        "02-balances",
+        "03-editor",
+        "04-detail",
+        "05-stats",
+        "05-stats-copy",
+      ]) {
+        await writeFile(path.join(input, `${name}.png`), name);
+      }
+
+      await expect(
+        organizeScreenshots({ platform, screenshotsDirectory, output, clean: true }),
+      ).rejects.toThrow(/06-home/);
+      expect(await readFile(path.join(approved, "approved.png"), "utf8")).toBe("original");
+    },
+  );
 
   test("places Android screenshots and feature graphics in Supply directories", async () => {
     const rootDirectory = await createTemporaryDirectory();

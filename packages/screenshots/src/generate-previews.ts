@@ -3,8 +3,12 @@ import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FEATURE_GRAPHICS_DIR } from "./feature-graphic.ts";
-import { compareScreenshotFilenames } from "./organize-for-fastlane.ts";
-import type { STORE_DEVICE_OUTPUTS, StoreLocale } from "./store-design.ts";
+import { orderedScreenshots } from "./organize-for-fastlane.ts";
+import {
+  STORE_SCREENSHOT_ORDER,
+  type STORE_DEVICE_OUTPUTS,
+  type StoreLocale,
+} from "./store-design.ts";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const SCREENSHOTS_DIR = path.resolve(ROOT_DIR, "screenshots");
@@ -69,9 +73,16 @@ export const STORE_PREVIEW_SETS = [
 }[];
 
 export function previewFiles(files: string[]): string[] {
-  const images = files.filter((file) => file.endsWith(".png")).sort(compareScreenshotFilenames);
+  const images = orderedScreenshots(files);
 
   if (images.length !== 6) throw new Error(`Expected six screenshots, received ${images.length}`);
+
+  if (
+    !/^\d+-/.test(images[0]) &&
+    STORE_SCREENSHOT_ORDER.some((name, i) => images[i].split(".")[0] !== name)
+  ) {
+    throw new Error("Expected one screenshot for each draft scene");
+  }
 
   return images;
 }

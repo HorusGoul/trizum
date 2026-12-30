@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import type { StoreLocale } from "../store-design.ts";
 
+import type { Screen } from "./screens.ts";
+
 const assets = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
 const gondola = assets("./trip.svg");
 const celebration = assets("./event.svg");
@@ -9,37 +11,6 @@ const characters = assets("../../../pwa/src/components/onboarding/cast.svg");
 const font = readFileSync(
   new URL(import.meta.resolve("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")),
 ).toString("base64");
-
-export const screens = [
-  {
-    id: "expenses",
-    en: "Split trip costs with friends",
-    es: "Reparte los gastos del viaje",
-    color: "#dcf2ff",
-  },
-  {
-    id: "balances",
-    en: "See who owes you\nand how much",
-    es: "Mira quién te debe dinero y cuánto",
-    color: "#ffb29c",
-  },
-  {
-    id: "editor",
-    en: "Choose who shares each expense",
-    es: "Elige con quién compartes cada gasto",
-    color: "#ffdb84",
-  },
-  {
-    id: "detail",
-    en: "$80 for the cabin,\n$20 each",
-    es: "De los 80 € solo te tocan 20 €",
-    color: "#c2eeea",
-  },
-  { id: "stats", en: "See who paid what", es: "Mira cuánto ha\npagado cada uno", color: "#c6cefe" },
-  { id: "home", en: "Your balance in each group", es: "Tu saldo en cada grupo", color: "#afe6ff" },
-] as const;
-
-type Screen = (typeof screens)[number];
 
 export type Format = "iphone" | "android" | "ipad" | "feature";
 

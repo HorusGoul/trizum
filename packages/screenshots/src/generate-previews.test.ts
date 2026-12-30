@@ -33,4 +33,30 @@ describe("store preview sets", () => {
   test("rejects incomplete sets", () => {
     expect(() => previewFiles(["01-expenses.png"])).toThrow(/six screenshots/);
   });
+
+  test("rejects a second Stats image in place of Home", () => {
+    expect(() =>
+      previewFiles([
+        "01-expenses.png",
+        "02-balances.png",
+        "03-editor.png",
+        "04-detail.png",
+        "05-stats.png",
+        "05-stats-copy.png",
+      ]),
+    ).toThrow(/06-home/);
+  });
+
+  test("rejects duplicate draft scenes across orientations", () => {
+    expect(() =>
+      previewFiles([
+        "expense-log.portrait.png",
+        "balances.portrait.png",
+        "expense-editor.portrait.png",
+        "expense-details.portrait.png",
+        "stats.portrait.png",
+        "stats.landscape.png",
+      ]),
+    ).toThrow(/each draft scene/);
+  });
 });

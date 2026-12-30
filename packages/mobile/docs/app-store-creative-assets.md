@@ -84,9 +84,11 @@ The repository pins Fastlane **2.231.1** in
 [`Fastfile`](../ios/App/fastlane/Fastfile) loads a base64 App Store Connect key,
 uploads metadata and screenshots through `deliver`, and bounds screenshot
 synchronization to 15 minutes with five-minute processing passes. The
-[App Store workflow](../../../.github/workflows/ios-appstore-deploy.yml) generates
-screenshots and invokes `deploy_appstore_full`; it has no creative-asset input or
-upload step of its own; header upload now runs inside `deploy_appstore_full`.
+[App Store workflow](../../../.github/workflows/ios-appstore-deploy.yml) runs
+`deploy_appstore_full` with the [reviewed screenshots](../ios/App/fastlane/screenshots/)
+and the [selected header and search artwork](../ios/App/fastlane/creative_assets/manifest.json).
+To refresh screenshots before a release, follow the
+[artwork review steps](../../screenshots/README.md#prepare-a-release).
 Existing lane documentation is in [Fastlane](./fastlane.md).
 
 Source inspection found no asset-library models, endpoint wrappers, or creative
