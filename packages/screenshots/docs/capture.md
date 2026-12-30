@@ -2,11 +2,10 @@
 
 [Back to package overview](../README.md). Read when changing the store story, deterministic capture, or filtered runs. Run commands from `packages/screenshots`.
 
-## Store Story And Order
+## Draft story and order
 
-Both stores receive the same six-frame product story. The order is encoded once
-in `STORE_SCREENSHOT_ORDER` and reused by the compositor, previews, and Fastlane
-organization:
+For the reviewed store artwork, follow [Prepare a release](../README.md#prepare-a-release).
+The draft capture tool uses `STORE_SCREENSHOT_ORDER` for these six scenes.
 
 1. Expense log — show the shared list and totals.
 2. Balances — show who owes what.

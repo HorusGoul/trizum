@@ -24,6 +24,8 @@
     }
   },
   "scripts": {
+    "winter": "vp run --filter @trizum/pwa test:e2e --config playwright.store.config.ts && vp run winter:compose",
+    "winter:compose": "node src/winter/render.ts",
     "cleanup": "rm -rf .captures feature-graphics previews screenshots creative-assets",
     "compose": "node src/compose-existing.ts",
     "feature-graphic": "node src/generate-feature-graphics.ts",
@@ -36,6 +38,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@trizum/logging": "workspace:*",
     "playwright": "catalog:",
+    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

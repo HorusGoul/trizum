@@ -1,2 +1,1 @@
-• Corrección de errores y mejoras de rendimiento
-
+Consulta el saldo de cada grupo en Inicio. En Balance, toca «¿Por qué este importe?» para ver el desglose. En tu perfil puedes elegir el modo claro, oscuro o automático.

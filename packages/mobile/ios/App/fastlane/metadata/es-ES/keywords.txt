@@ -1,1 +1,1 @@
-cuentas,viaje,grupo,pareja,piso,amigos,deudas,saldar,pagar,dinero,compartir,calculadora,vacaciones
+dividir,compartir,cuentas,grupo,pareja,piso,deudas,saldar,calculadora,esquí,vacaciones,ticket

@@ -1,35 +1,15 @@
-trizum makes shared expenses easy, whether you're on a trip with friends, sharing a flat, or splitting everyday costs as a couple. Add expenses together, see who owes what, and settle up without the awkward math.
+Split expenses with friends and see who pays whom. Start a group for free, share a link or QR code and add costs together. Nobody needs an account to join.
 
-<b>BETTER TOGETHER</b>
+Four friends in the Rockies
+You paid $80 for the cabin. Lily paid $40 for lift passes and Max paid $40 for lunch. That’s $160 in all, or $40 each. You paid $40 more than your share. Once Jo pays you $40, everyone’s even.
 
-• Create a group in seconds and invite friends with a link or QR code. No account needed to get started.
+Pick who’s in
+Split each bill evenly, give people different shares or enter exact amounts. If someone skipped lunch, leave them off that bill. Save a template for repeat expenses like rent.
 
-• Pick who you are and see your friends' avatars pop up while you edit an expense together.
+Keep adding costs offline
+Expenses sync when you reconnect. Add a receipt photo or use the calculator to include a tip. Track costs in different currencies and see each balance in the group’s currency.
 
-• Personal mode shows only the expenses that involve you.
+Check the math
+Open Balances to see who pays whom. Tap “Why this amount?” to see how your total adds up. Pay outside trizum, then record all or part of the payment.
 
-<b>TOOLS FOR TRIPS, GROUPS & COUPLES</b>
-
-• Built-in calculator: add up dinner and the tip while entering an expense.
-
-• Split equally, by weighted shares, or by exact amounts, and fix any split in seconds.
-
-• Paying abroad? Add expenses in different currencies with automatic or custom exchange rates, while balances stay in your group's currency.
-
-• Save expense templates with an emoji, default payer, currency, and split for the costs you repeat.
-
-• Anyone can attach a receipt photo. A Premium member can boost a group so signed-in members get title, total, and currency suggestions from their receipts.
-
-• Keeps working when the signal drops, so you can log that mountain-top coffee on the spot.
-
-<b>SETTLE UP WITHOUT THE HASSLE</b>
-
-• See who should pay whom, then mark each debt as paid.
-
-• Add your payment details so friends can open PayPal, Revolut, Venmo, or Cash App to pay you, or copy your Bizum number or bank details. Supported links fill in the amount for you.
-
-• Move a debt you owe to another group that uses the same currency.
-
-• Coming from Tricount? Import your existing groups.
-
-trizum is free to use. Create and share a group without an account. Sign in only when you want your groups across devices, Premium, or Party Boost.
+Sign in to sync your groups across devices. With Premium, you can boost a group so signed-in members get suggestions for the title, total and currency from a receipt photo.

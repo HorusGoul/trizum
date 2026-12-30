@@ -1,2 +1,1 @@
-trizum
-
+trizum: Reparte gastos

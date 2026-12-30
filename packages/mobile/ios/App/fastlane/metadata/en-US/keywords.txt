@@ -1,1 +1,1 @@
-bills,travel,couple,roommates,friends,settle,debt,owe,money,share,calculator,currency,vacation,iou
+friends,travel,vacation,roommate,couple,owe,debt,costs,calculator,currency,iou,receipt,dinner,ski

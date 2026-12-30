@@ -50,7 +50,7 @@ removes the label.
 
 Published, non-prerelease GitHub releases tagged as `@trizum/mobile@*` also
 trigger the shared release workflow. That path reuses the mobile build and
-store deployment workflows to generate store screenshots, publish Android to the
+store deployment workflows to upload the [reviewed screenshots](../../screenshots/README.md#prepare-a-release), publish Android to the
 Play Store production track with `release_status` `completed`, submit iOS to
 App Store review and release automatically after approval, and
 attach the signed Android APK and AAB to the GitHub release.

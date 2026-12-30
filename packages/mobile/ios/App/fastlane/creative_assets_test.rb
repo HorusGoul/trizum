@@ -335,6 +335,18 @@ class CreativeAssetsTest < Minitest::Test
     assert_empty @uploads
   end
 
+  def test_preflight_rejects_a_header_one_byte_over_the_catalog_limit
+    catalog = @client.catalog
+    header = @manifest.fetch("assets").first
+    catalog.fetch("videoSpecs").first["maxFileSize"] = File.size(header.fetch("path")) - 1
+    @client.define_singleton_method(:catalog) { catalog }
+
+    error = assert_raises(RuntimeError) { run_creatives(preflight: true) }
+    assert_match(/No compatible specification for en-US\/PRODUCT_PAGE_HEADER_ASSET/, error.message)
+    assert_empty @client.mutations
+    assert_empty @uploads
+  end
+
   def test_preflight_and_noneditable_versions_do_not_mutate
     result = run_creatives(preflight: true)
     assert result.fetch("preflight")

@@ -43,16 +43,9 @@ jobs:
       contents: read
     uses: ./.github/workflows/check-pending-changesets.yml
 
-  screenshots:
-    name: Generate Screenshots
-    needs: [check-pending-changesets]
-    uses: ./.github/workflows/screenshots.yml
-    with:
-      artifact_name: android-screenshots
-
   deploy:
     name: Build & Deploy to Play Store
-    needs: [check-pending-changesets, screenshots]
+    needs: [check-pending-changesets]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -83,22 +76,6 @@ jobs:
         run: vp run --filter @trizum/mobile build
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-
-      - name: Download screenshots artifact
-        timeout-minutes: 2
-        uses: actions/download-artifact@v8
-        with:
-          name: android-screenshots
-          path: packages/screenshots
-
-      - name: Organize screenshots for fastlane
-        timeout-minutes: 2
-        working-directory: packages/screenshots
-        run: |
-          vp run organize:fastlane --platform android --output ../mobile/android/fastlane/metadata/android
-          echo "Screenshots organized:"
-          ls -la ../mobile/android/fastlane/metadata/android/ || true
-          ls -la ../mobile/android/fastlane/metadata/android/en-US/images/phoneScreenshots/ || true
 
       - name: Decode Android keystore
         timeout-minutes: 2

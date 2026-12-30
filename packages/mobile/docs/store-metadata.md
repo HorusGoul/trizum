@@ -101,10 +101,11 @@ must remain consistent with `app_store_submission_information` in `Fastfile`.
 
 ### Screenshots
 
-Add screenshots to `ios/App/fastlane/screenshots/en-US/` with naming convention:
-
-- `iPhone 6.9" Display-1_expense-log.png`
-- `iPad 13" Display-1_expense-log.png`
+Update the [reviewed campaign](../../screenshots/README.md#prepare-a-release)
+for both stores. Releases use the PNGs committed to Fastlane's locale
+directories. Each iOS locale contains six iPhone and six iPad screenshots,
+starting with `iPhone-1_expenses.png` and `iPad-1_expenses.png`. Each Android
+locale has six images per phone, seven-inch and ten-inch tablet directory.
 
 Upload screenshots with:
 

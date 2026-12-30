@@ -1,14 +1,13 @@
 import { chromium } from "playwright";
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FEATURE_GRAPHICS_DIR } from "./feature-graphic.ts";
+import { orderedScreenshots } from "./organize-for-fastlane.ts";
 import {
-  STORE_DEVICE_OUTPUTS,
-  STORE_SCENES,
   STORE_SCREENSHOT_ORDER,
+  type STORE_DEVICE_OUTPUTS,
   type StoreLocale,
-  type StoreScreenshotName,
 } from "./store-design.ts";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
@@ -23,70 +22,69 @@ export const STORE_PREVIEW_SETS = [
     locale: "en",
     name: "app-store-iphone-6.9-en",
     platform: "App Store · iPhone 6.9″",
-    slot: "1320×2868",
   },
   {
     device: "iphone-6.9",
     locale: "es",
     name: "app-store-iphone-6.9-es",
     platform: "App Store · iPhone 6.9″",
-    slot: "1320×2868",
   },
   {
     device: "ipad-13",
     locale: "en",
     name: "app-store-ipad-13-en",
     platform: "App Store · iPad 13″",
-    slot: "2064×2752",
   },
   {
     device: "ipad-13",
     locale: "es",
     name: "app-store-ipad-13-es",
     platform: "App Store · iPad 13″",
-    slot: "2064×2752",
   },
   {
     device: "android",
     locale: "en",
     name: "google-play-phone-en",
     platform: "Google Play · Phone",
-    slot: "1080×1920",
   },
   {
     device: "android",
     locale: "es",
     name: "google-play-phone-es",
     platform: "Google Play · Phone",
-    slot: "1080×1920",
   },
   {
     device: "android-tablet",
     locale: "en",
     name: "google-play-tablet-en",
     platform: "Google Play · Tablet",
-    slot: "2560×1600 · 7″ and 10″ slots",
   },
   {
     device: "android-tablet",
     locale: "es",
     name: "google-play-tablet-es",
     platform: "Google Play · Tablet",
-    slot: "2560×1600 · 7″ and 10″ slots",
   },
 ] as const satisfies readonly {
   device: keyof typeof STORE_DEVICE_OUTPUTS;
   locale: StoreLocale;
   name: string;
   platform: string;
-  slot: string;
 }[];
 
-export function getStorePreviewScreenshotFilename(
-  device: keyof typeof STORE_DEVICE_OUTPUTS,
-  name: StoreScreenshotName,
-): string {
-  return `${name}.${STORE_DEVICE_OUTPUTS[device].suffix}.png`;
+export function previewFiles(files: string[]): string[] {
+  const images = orderedScreenshots(files);
+
+  if (images.length !== 6) throw new Error(`Expected six screenshots, received ${images.length}`);
+
+  if (
+    !/^\d+-/.test(images[0]) &&
+    STORE_SCREENSHOT_ORDER.some((name, i) => images[i].split(".")[0] !== name)
+  ) {
+    throw new Error("Expected one screenshot for each draft scene");
+  }
+
+  return images;
 }
 
 function escapeHtml(value: string): string {
@@ -111,33 +109,23 @@ async function main(): Promise<void> {
     await mkdir(PREVIEWS_DIR, { recursive: true });
 
     for (const preview of STORE_PREVIEW_SETS) {
-      const cards = await Promise.all(
-        STORE_SCREENSHOT_ORDER.map(async (name) => {
-          const screenshot = await readFile(
-            path.resolve(
-              SCREENSHOTS_DIR,
-              preview.locale,
-              preview.device,
-              getStorePreviewScreenshotFilename(preview.device, name),
-            ),
-          );
+      const directory = path.join(SCREENSHOTS_DIR, preview.locale, preview.device);
+      const files = previewFiles(await readdir(directory));
+      const images = await Promise.all(files.map((file) => readFile(path.join(directory, file))));
+      const width = images[0].readUInt32BE(16);
+      const height = images[0].readUInt32BE(20);
+      const slot = `${width}×${height}${preview.device === "android-tablet" ? " · 7″ and 10″ slots" : ""}`;
 
-          const scene = STORE_SCENES.find((candidate) => candidate.name === name);
-
-          if (!scene) {
-            throw new Error(`Missing scene for ${name}`);
-          }
-
-          return `<article><img alt="${escapeHtml(scene.copy[preview.locale].title.replaceAll("\n", " "))}" src="data:image/png;base64,${screenshot.toString("base64")}"></article>`;
-        }),
+      const cards = images.map(
+        (image, index) =>
+          `<article><img alt="${escapeHtml(files[index])}" src="data:image/png;base64,${image.toString("base64")}"></article>`,
       );
 
-      const output = STORE_DEVICE_OUTPUTS[preview.device];
       const cardWidth = (2820 - 74 * 2 - 26 * 5) / 6;
 
       const viewportHeight = Math.max(
         760,
-        Math.ceil(64 + 66 + 42 + cardWidth * (output.height / output.width) + 64),
+        Math.ceil(64 + 66 + 42 + cardWidth * (height / width) + 64),
       );
 
       const page = await browser.newPage({ viewport: { width: 2820, height: viewportHeight } });
@@ -156,7 +144,7 @@ async function main(): Promise<void> {
           article { overflow: hidden; border: 1px solid #27272a; border-radius: 28px; background: #18181b; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
           img { display: block; width: 100%; }
         </style></head><body>
-          <header><h1>${preview.platform} · ${preview.locale === "en" ? "English" : "Español"}</h1><p>${preview.slot} · upload-ready store order</p></header>
+          <header><h1>${preview.platform} · ${preview.locale === "en" ? "English" : "Español"}</h1><p>${slot} · upload-ready store order</p></header>
           <main>${cards.join("")}</main>
         </body></html>`);
         await page.evaluate(async () => await document.fonts.ready);

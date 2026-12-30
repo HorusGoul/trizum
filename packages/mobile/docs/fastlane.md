@@ -57,9 +57,11 @@ vp run ruby:check:android
 #### iOS (`packages/mobile/ios/App`)
 
 For product page header and search artwork automation, read the
-[creative asset guide](./app-store-creative-assets.md). The approved English and
-Spanish headers and concept A search images are uploaded and attached by
-`deploy_appstore_full` after metadata upload and before version review. Merging
+[creative asset guide](./app-store-creative-assets.md). The
+[checked-in manifest](../ios/App/fastlane/creative_assets/manifest.json) selects
+the English and Spanish header videos and search images. The
+`deploy_appstore_full` lane stages them before the build and attaches them
+after metadata upload and before version review. Merging
 their files does not upload or publish anything. Editable source and regeneration commands
 are documented in the [creative generation guide](../../screenshots/docs/creative-assets.md).
 

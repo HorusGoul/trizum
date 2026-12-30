@@ -20,9 +20,9 @@ All source lives in [`src/creative-assets`](../src/creative-assets/):
 | `preview-controls.ts`, `preview.html` | Local playback, language and framing controls                    |
 | `manifest.ts`, `schema.ts`            | File inspection and explicit release selection                   |
 
-The release selection includes the approved header and search concept A (Shared
-adventures) in English and Spanish. Both follow the app's monochrome design language (black canvas, neutral shades,
-one accent). Concepts B and C remain drafts. Header financial examples use integer cents. When changing
+The [selected files](../../mobile/ios/App/fastlane/creative_assets/) use the same
+text-free ski gondola video and search image for both locales. The editable
+examples above produce separate drafts. Header financial examples use integer cents. When changing
 expenses or repayments, update the matching story amounts and states together;
 the ledger tests check zero-sum balances and settlement through every frame.
 
@@ -88,7 +88,7 @@ After reviewing a header export:
 vp run creative:prepare --kind header --from creative-assets/header --media video --poster-time-code 00:00:10:48
 ```
 
-To select the approved search concept A:
+To replace the current search image with draft concept A after review, run
 
 ```bash
 vp run creative:prepare --kind search --from creative-assets/search/a --media image
