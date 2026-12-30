@@ -265,7 +265,7 @@ export function AnimatedTabs({
         <div
           className={
             floating
-              ? "bottom-safe-or-3 px-safe-or-3.5 pointer-events-none absolute inset-x-0 z-10 container"
+              ? "navigation-tab-bar pb-safe-or-3 px-safe-or-3.5 pointer-events-none absolute inset-x-0 bottom-0 z-10 container"
               : "relative"
           }
         >

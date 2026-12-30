@@ -1,13 +1,21 @@
 export function focusSheetRow(menu: HTMLDivElement | null, last = false) {
   if (!menu) return;
 
-  // Reduced motion can finish before the sheet has painted its visible frame.
-  // Wait for that frame, and stop if the user has already focused a row.
-  const deadline = performance.now() + 1500;
+  let deadline: number | undefined;
   let frame: number;
 
   function focusVisibleRow(container: HTMLDivElement) {
-    if (container.contains(document.activeElement)) return;
+    if (!container.isConnected || container.contains(document.activeElement)) return;
+
+    // The sheet can stay hidden for several frames, even with reduced motion.
+    // Only spend the row focus timeout once the sheet can receive focus.
+    if (getComputedStyle(container).visibility !== "visible") {
+      frame = requestAnimationFrame(() => focusVisibleRow(container));
+
+      return;
+    }
+
+    deadline ??= performance.now() + 1500;
 
     const rows = container.querySelectorAll<HTMLElement>(
       '[role="menuitem"]:not([aria-disabled="true"]), [role="option"]:not([aria-disabled="true"])',

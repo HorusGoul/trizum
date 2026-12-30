@@ -145,7 +145,8 @@ test("a truncated party title opens settings and Back restores the selected tab"
   page,
 }) => {
   const fixture = createImbalancedPartyFixture();
-  fixture.party.name = "Weekend trip to the lake with friends and family";
+  fixture.party.symbol = "🧑🏽‍🚀";
+  fixture.party.name = "🏄🏽‍♀️ Weekend trip to the lake with friends and family";
 
   const { partyId } = await harness.seedJoinedParty({
     fixture,
@@ -167,6 +168,19 @@ test("a truncated party title opens settings and Back restores the selected tab"
     await expect(label).toHaveCSS("text-overflow", "ellipsis");
     await expect(label).toHaveCSS("white-space", "nowrap");
     expect(await label.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+
+    const bounds = await label.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const text = range.getBoundingClientRect();
+      const clip = element.getBoundingClientRect();
+
+      return { above: text.top - clip.top, below: clip.bottom - text.bottom };
+    });
+
+    expect(bounds.above).toBeGreaterThan(0);
+    expect(bounds.below).toBeGreaterThan(0);
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
     if (tab === "Expenses") await link.tap();
     else await link.press("Enter");

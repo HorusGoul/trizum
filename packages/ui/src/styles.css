@@ -336,6 +336,24 @@ a {
   --navigation-direction: to top;
 }
 
+/* Fade the backdrop behind the tabs, stopping short of the floating action. */
+@utility navigation-tab-bar {
+  @apply navigation-footer;
+
+  @media not (prefers-reduced-transparency: reduce) {
+    &::before {
+      top: -0.75rem;
+      mask-image: linear-gradient(
+        transparent,
+        rgb(0 0 0 / 0.08) 12%,
+        rgb(0 0 0 / 0.5) 40%,
+        rgb(0 0 0 / 0.92) 68%,
+        black 80%
+      );
+    }
+  }
+}
+
 /* Clip the sort button inside its pane, never the shadow of the pane itself.
    The title takes the space released by the button as the user swipes. */
 @media (prefers-reduced-motion: reduce) {
@@ -380,10 +398,5 @@ a {
 @utility navigation-scroll {
   scroll-padding-top: var(--navigation-top);
   scroll-padding-bottom: var(--navigation-bottom);
-  mask-image: linear-gradient(
-    transparent,
-    black var(--navigation-top),
-    black calc(100% - var(--navigation-bottom)),
-    transparent calc(100% - var(--navigation-bottom) + 4rem)
-  );
+  mask-image: linear-gradient(transparent, black var(--navigation-top));
 }

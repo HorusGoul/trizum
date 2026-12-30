@@ -3,13 +3,12 @@ import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@trizum/router";
 import { MenuTrigger } from "react-aria-components";
 import { Popover } from "@trizum/ui/Popover";
-import { Button } from "@trizum/ui/Button";
+import { useAddButtonMotion } from "#src/hooks/useAddButtonMotion.ts";
+import { FloatingAddButton } from "#src/components/FloatingAddButton.tsx";
 import { ProfileGroup, ProfileRow } from "#src/components/profile/ProfileLayout.tsx";
 import { dismissPartyEntryToast } from "#src/lib/partyEntryToast.ts";
 import { RowButton } from "@trizum/ui/RowButton";
-import { useEffect, useRef, useState } from "react";
-import { animate, m, useMotionValue, useTransform } from "motion/react";
-import { useMediaQuery } from "@trizum/ui/useMediaQuery";
+import { useState } from "react";
 import { useViewingParticipant } from "#src/hooks/useViewingParticipant.ts";
 import { usePartyPaginatedExpenses } from "#src/hooks/usePartyPaginatedExpenses.js";
 import { isOnlyActiveParticipant } from "#src/models/party.ts";
@@ -31,86 +30,6 @@ import {
 } from "@trizum/ui/ModalSheet";
 import { cn } from "@trizum/ui/utils";
 import { VirtualizedExpenseList } from "./VirtualizedExpenseList.js";
-
-// One button height of native scrolling takes the action into the bar.
-const buttonTravel = 56;
-
-function useAddButtonMotion(isEmpty: boolean) {
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const distance = useMotionValue(0);
-  const previousTop = useRef(0);
-  const hidden = useRef(false);
-  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const scale = useTransform(distance, [0, buttonTravel], [1, 0.18]);
-  const opacity = useTransform(distance, [0, 14, buttonTravel], [1, 1, 0]);
-  const pointerEvents = useTransform(distance, (value) => (value > 14 ? "none" : "auto"));
-
-  useEffect(() => () => clearTimeout(settleTimer.current), []);
-
-  useEffect(() => {
-    // The empty log has no list scroll events to reveal a hidden action.
-    if (!isEmpty) return;
-    clearTimeout(settleTimer.current);
-    previousTop.current = 0;
-    hidden.current = false;
-    distance.jump(0);
-  }, [distance, isEmpty]);
-
-  function settle() {
-    const current = distance.get();
-    // Require a little more travel to hide than to bring the action back.
-    hidden.current = hidden.current ? current > buttonTravel - 12 : current >= 18;
-    const target = hidden.current ? buttonTravel : 0;
-
-    if (current === target) return;
-
-    if (reducedMotion) distance.jump(target);
-    else animate(distance, target, { type: "spring", stiffness: 440, damping: 42 });
-  }
-
-  function onScrollEnd() {
-    // A wheel or trackpad can send a separate scrollend for every delta.
-    // Wait for a gap so a burst never fights the release spring.
-    clearTimeout(settleTimer.current);
-    const current = distance.get();
-
-    if (current > 0 && current < buttonTravel) {
-      settleTimer.current = setTimeout(settle, 80);
-    }
-  }
-
-  function onListScroll(list: HTMLDivElement) {
-    // Clamp both samples to the current bounds. Virtual row measurement can
-    // shorten the list, which must not look like a reversal at the bottom.
-    const end = Math.max(0, list.scrollHeight - list.clientHeight);
-    const top = Math.max(0, Math.min(list.scrollTop, end));
-    const previous = Math.min(previousTop.current, end);
-    const delta = top - previous;
-    previousTop.current = top;
-
-    if (!delta && top) return;
-
-    clearTimeout(settleTimer.current);
-    distance.stop();
-    // A short scroll can settle fully hidden near the top. Spread the reveal
-    // over the remaining scroll distance so the last pixel never causes a jump.
-    const current = distance.get();
-    const travel = delta < 0 && current > previous ? current * (top / previous) : current + delta;
-    const next = top === 0 ? 0 : Math.max(0, Math.min(buttonTravel, travel));
-    distance.set(next);
-
-    if (next === 0 || next === buttonTravel) hidden.current = next === buttonTravel;
-
-    // Older WebViews don't dispatch scrollend.
-    if (!("onscrollend" in list)) onScrollEnd();
-  }
-
-  return {
-    style: { scale: reducedMotion ? 1 : scale, opacity, pointerEvents },
-    onListScroll,
-    onScrollEnd,
-  };
-}
 
 export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
   const { party, dev, setParticipantDetails } = useCurrentParty();
@@ -191,25 +110,12 @@ export function ExpenseLog({ onInvite }: { onInvite: () => void }) {
   return (
     <>
       <div className="px-safe-or-4 relative container flex min-h-0 flex-1 flex-col">
-        <m.div
+        <FloatingAddButton
           style={style}
-          className="expense-add-action right-safe-or-4 absolute bottom-[calc(var(--navigation-bottom)+0.875rem)] z-10 origin-[50%_125%] has-[:focus-visible]:pointer-events-auto! has-[:focus-visible]:transform-none! has-[:focus-visible]:opacity-100!"
-        >
-          <Button
-            aria-label={t`Add an expense`}
-            color="accent"
-            className={cn(
-              "shadow-raised h-14",
-              isEmpty
-                ? "gap-2 bg-accent-600 pr-3.5 pl-5 font-semibold data-[hovered]:bg-accent-700 dark:bg-accent-600"
-                : "w-14",
-            )}
-            onPress={onAddExpensePress}
-          >
-            {isEmpty && <Trans>Add an expense</Trans>}
-            <Icon icon="lucide.plus" className="size-7" />
-          </Button>
-        </m.div>
+          label={t`Add an expense`}
+          expanded={isEmpty}
+          onPress={onAddExpensePress}
+        />
         {isEmpty ? (
           <div className="navigation-scroll no-scrollbar min-h-0 flex-1 scroll-pb-[calc(var(--navigation-bottom)+5rem)] overflow-y-auto overscroll-y-contain pt-(--navigation-top) pb-[calc(var(--navigation-bottom)+5.5rem)]">
             <div className="mx-auto max-w-md">
